@@ -27,7 +27,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 
 ## S2 · Onboarding + login + consent
 **Goal:** a new person understands the app, picks a role, and can sign in.
-**In:** DESIGN.md §5.0–5.6 exactly: language screen, Welcome (3 cards, skip), role choice, resident journey (tower, interests, kid age bands → `resident_prefs`, stored locally until login then synced), host journey steps 1–4 (type, category, basics, preview) stored as a local draft; Supabase Auth through AuthAdapter: Continue with Google, mobile + SMS code (Twilio), email + 6-digit code (Gmail SMTP); 12-month sign-in; Bigger text switch; "Need help? WhatsApp Aditya" button; `society`, `tower`, `profile`, `resident_prefs`, `consent`, `business` (draft) tables + RLS + pgTAP tests; consent screen with adult declaration, each consent logged; host draft saved to `business` on login; draft checklist screen (S-06) with progress 2/5; Profile with role switch and logout.
+**In:** DESIGN.md §5.0–5.6 exactly: language screen, Welcome (3 cards, skip), role choice, resident journey (tower, interests, kid age bands → `resident_prefs`, stored locally until login then synced), host journey steps 1–4 (type, category, basics, preview) stored as a local draft; Supabase Auth through AuthAdapter: Continue with Google, mobile + SMS code (Message Central VerifyNow via SmsAdapter), email + 6-digit code (Gmail SMTP); 12-month sign-in; Bigger text switch; "Need help? WhatsApp Aditya" button; `society`, `tower`, `profile`, `resident_prefs`, `consent`, `business` (draft) tables + RLS + pgTAP tests; consent screen with adult declaration, each consent logged; host draft saved to `business` on login; draft checklist screen (S-06) with progress 2/5; Profile with role switch and logout.
 **Out:** document upload, batches, publishing.
 **Test:**
 1. Fresh install → Welcome → Skip → lands on Home as guest.
@@ -37,7 +37,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 5. Sign in with your real number → SMS arrives within 30 s and the code fills itself on Android.
 6. Sign in with Google on the Android → one tap. Sign in with email → code arrives in Gmail.
 7. Close the app for a day, reopen → still signed in. Turn on Bigger text → every screen still fits, in Hindi too.
-**Needs (one at a time):** Supabase project (Mumbai) · Google OAuth client in the Aangan Google account · Gmail app password for the Aangan account · Twilio account with a small prepaid balance · confirmed tower list.
+**Needs (one at a time):** Supabase project (Mumbai) · Google OAuth client in the Aangan Google account · Gmail app password for the Aangan account · Message Central (VerifyNow) account with ₹200–500 credit · tower list is A1–A6, B1–B24.
 
 ## S2b · Fingerprint / Face ID (passkeys)
 **Goal:** returning users sign in with a touch.
@@ -86,7 +86,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Test:** book a trial from phone B → host accepts on phone A → B sees the address with flat → host converts → B sees first due.
 
 ## S11 · Food bridge + services + made-at-home
-**In:** menu items (veg/egg mark, mandatory allergens, shelf note, max qty → "8 left"/"Sold out"); guided FSSAI registration guide; FSSAI no. entry → admin check → chip "FSSAI reg. no. on file"; **Food Seller Declaration** (Host Agreement §7A): every line ticked before publish, logged with wording version and time; **Order on WhatsApp** pre-filled message; custom order request; seller order log → daily prep list; tiffin roster with skip/pause notices; mark ready/collected/paid; services and made-at-home catalogue + "Request on WhatsApp"; food exclusions enforced (no meat/fish/infant food category).
+**In:** menu items (veg/egg mark, mandatory allergens, shelf note, max qty → "8 left"/"Sold out"); guided FSSAI registration guide (step by step, with the link to the official FoSCoS portal https://foscos.fssai.gov.in, shown from the draft food listing to sellers without a number); FSSAI no. entry → admin check → chip "FSSAI reg. no. on file"; **Food Seller Declaration** (Host Agreement §7A): every line ticked before publish, logged with wording version and time; **Order on WhatsApp** pre-filled message; custom order request; seller order log → daily prep list; tiffin roster with skip/pause notices; mark ready/collected/paid; services and made-at-home catalogue + "Request on WhatsApp"; food exclusions enforced (no meat/fish/infant food category).
 **Test:** a food page without FSSAI stays draft → add number → admin approves → resident taps Order → WhatsApp opens with items and pickup slot → seller logs it → prep list sums correctly.
 **Gate:** a food listing goes live when its FSSAI number is checked and the declaration is accepted.
 

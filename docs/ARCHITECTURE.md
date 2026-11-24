@@ -12,7 +12,7 @@ Supersedes PRD §11. Provisional until S2 passes; changes are recorded in §9.
 | Hosting | **Vercel Hobby (free)** on `aangan-haat.vercel.app` — founder's decision, 24 Nov 2026 | ₹0 | Hobby terms say non-commercial; accepted risk. **Use no Vercel-only features** (no KV, Blob, Edge Config, Vercel image optimisation limits relied on) so a move to Cloudflare Workers via OpenNext takes ~1 day if needed |
 | Database + files | Supabase (region **ap-south-1 Mumbai**): Postgres, Storage, RLS | ₹0 (500 MB DB, 1 GB files) | Free projects pause after 7 idle days — irrelevant once residents use it daily; Pro $25 if outgrown |
 | Auth — one system | **Supabase Auth** for every method (RLS uses `auth.uid()`), `@supabase/ssr` with server-set httpOnly cookies | see rows below | One identity system; no Firebase |
-| · Mobile | SMS one-time code via Supabase's built-in **Twilio** provider (international route, no DLT registration needed) | ~$0.083 per SMS (~₹7) + Twilio number ~$1/mo | Supabase **test phone numbers** with fixed codes in dev = free. If delivery to Jio/Airtel/Vi is poor, swap to an Indian pre-registered OTP provider via Supabase's Send SMS Hook |
+| · Mobile | SMS one-time code via **Message Central VerifyNow** (Indian, INR billing, its own pre-registered DLT route, so no DLT registration for us), behind `SmsAdapter`. Preferred wiring: Supabase **Send SMS Hook** → a Supabase Edge Function that calls VerifyNow with Supabase's code. If VerifyNow can't send a code we supply, fall back to VerifyNow's own send + verify API and mint the Supabase session server-side (documented pattern; decide in S2 after reading VerifyNow's API docs) | ~₹0.30 per OTP SMS, pay-as-you-go | Supabase **test phone numbers** with fixed codes in dev = free. Twilio rejected: needs an international card. DLT-route providers (2Factor, MSG91, Fast2SMS) rejected: need our own DLT entity registration |
 | · Email | 6-digit email one-time code (`{{ .Token }}` template, not a magic link — links open the wrong browser from a PWA) via **custom SMTP = Gmail** (`smtp.gmail.com:587`, Aangan Google account + app password) | ₹0 (Gmail ~500 sends/day) | No domain needed. Default Supabase SMTP only mails team members, so custom SMTP is mandatory |
 | · Google | "Continue with Google" (Supabase Google OAuth). OAuth consent screen published to *In production* (basic scopes need no Google review) | ₹0 | Without a custom domain the Google screen names the `*.supabase.co` project URL; acceptable for the pilot |
 | · Passkeys | Fingerprint / Face ID via Supabase Passkeys (beta, experimental flag). RP ID = `aangan-haat.vercel.app` | ₹0 | Offered after first sign-in ("Use fingerprint next time?"). Passkeys are tied to the domain: buying a domain later means users re-create them (they fall back to a code). Behind a feature flag; codes always remain |
@@ -22,7 +22,7 @@ Supersedes PRD §11. Provisional until S2 passes; changes are recorded in §9.
 | Errors / analytics | Sentry, PostHog (EU or US cloud; no child data ever sent) | ₹0 | |
 | Email | none | — | Phone is the identity |
 
-Spend cap ₹5,000/month, alert at ₹2,500. Twilio: prepaid balance with auto-recharge OFF; Supabase rate limit on SMS sends (e.g. 30/hour) to block SMS-pumping abuse.
+Spend cap ₹5,000/month, alert at ₹2,500. VerifyNow: prepaid credit, small top-ups; Supabase rate limit on SMS sends (e.g. 30/hour) plus a per-number cooldown, to block SMS-pumping abuse.
 
 **Account linking:** one person, one account. Supabase links Google and email sign-ins with the same verified email automatically. A phone sign-in is a separate identity: Profile → "Add mobile number" / "Add email" verifies and links it. Hosts must have a verified mobile (WhatsApp contact). A parent's account links to a host's roster entry for a child only when the parent's mobile is verified **and** matches, or the host confirms the link.
 
@@ -50,7 +50,7 @@ docs/
 ## 3. Data model (V1.0 tables)
 ```
 society(id, name)                                   -- one row: Tulip Violet
-tower(id, society_id, code, sort)                   -- seeded from a list Aditya confirms; editable in admin
+tower(id, society_id, block[A|B], number, code, sort)  -- seed: A1–A6, B1–B24 (30 towers); editable in admin
 -- flat_no stored as entered in society format, e.g. "B2-102"
 profile(id=firebase uid text, phone, full_name, tower_id, flat_no,
         flat_status[unverified|pending|verified], is_adult_declared, roles text[],
@@ -121,7 +121,8 @@ Admin: normal sign-in + TOTP second factor. Rate-limit code sends and uploads. C
 | Date | Decision |
 |---|---|
 | 24 Nov 2026 | Hosting: Vercel Hobby (free) replaces Cloudflare Workers. Founder accepts the non-commercial-terms risk; code stays portable. |
-| 24 Nov 2026 | Auth: all in Supabase Auth — SMS code (Twilio), email code (Gmail SMTP), Google, passkeys; 12-month sign-in. Firebase dropped. No passwords. |
+| 24 Nov 2026 | Auth: all in Supabase Auth — SMS code (Message Central VerifyNow, ~₹0.30), email code (Gmail SMTP), Google, passkeys; 12-month sign-in. Firebase and Twilio dropped. No passwords. |
+| 24 Nov 2026 | Towers: A1–A6 and B1–B24 (30). Flats written `B2-102`. |
 | 24 Nov 2026 | No domain until the pilot works; everything runs on `*.vercel.app`. |
 | 24 Nov 2026 | No RWA console; periodic PDF report generated from admin (S12). |
 | 24 Nov 2026 | Fonts: Mukta (UI) + Baloo 2 (headlines, big numbers). |

@@ -53,7 +53,7 @@ Shadows: tinted, never black — `0 1px 2px rgba(91,46,224,0.06), 0 8px 24px rgb
 Press scale 0.97 / 120 ms · Chip select 160 ms ease-out · Sheet 300 ms ease-out in, 220 ms ease-in out · Page 220 ms fade+8px slide · Success tick: spring stiffness 500 damping 30. ≤ 400 ms everywhere. `prefers-reduced-motion` → fade only.
 
 ## 3. Components (shadcn/ui base, restyled with tokens)
-Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; brand #25D366 fails AA with white)) · Chip (single / multi, with check) · ChoiceCard (icon tile + title + 1-line example, for onboarding) · ListingCard · CategoryTile · StatTile (value big, label small) · ProgressSteps (starts with step 1 ticked) · BottomSheet (Vaul) · Toast (Sonner) · EmptyState (icon + headline + 2–3 tips + 1 CTA) · FactChip (neutral grey, factual text only) · LangToggle (EN / हिं) · OTPInput (6 boxes, autofill `one-time-code`) · TowerPicker (chip grid from the tower table) · StickyCTA (price + specific action + reassurance line).
+Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; brand #25D366 fails AA with white)) · Chip (single / multi, with check) · ChoiceCard (icon tile + title + 1-line example, for onboarding) · ListingCard · CategoryTile · StatTile (value big, label small) · ProgressSteps (starts with step 1 ticked) · BottomSheet (Vaul) · Toast (Sonner) · EmptyState (icon + headline + 2–3 tips + 1 CTA) · FactChip (neutral grey, factual text only) · LangToggle (EN / हिं) · OTPInput (6 boxes, autofill `one-time-code`) · TowerPicker (block A/B, then number grid) · StickyCTA (price + specific action + reassurance line).
 
 ## 4. Navigation
 - **Resident** bottom nav (4): Home · Saved · My activities · Profile.
@@ -85,7 +85,7 @@ Two big ChoiceCards + one link:
 Copy note: "parent" is avoided in the label because non-parents order food too; parents are the default audience in examples.
 
 ### 5.3 Resident journey (S-03) — 3 steps, all skippable, progress starts "Tulip Violet ✓"
-1. **Which tower?** TowerPicker (chips from the tower table). *Why we ask: "So you see what's close and how many neighbours from your tower go."*
+1. **Which tower?** Two taps: big **A** / **B** buttons, then the tower number as a chip grid (A: 1–6, B: 1–24, 6 per row, ≥ 48 px). Shows "You picked **B2**" with a Change link. *Why we ask: "So you see what's close and how many neighbours from your tower go."*
 2. **What are you looking for?** Multi-select chips: Learn & Play · Food · Services · Made at home · Events.
 3. **Kids' ages (optional)** Chips: 2–4 · 5–7 · 8–10 · 11–13 · No kids / skip. Stored as a filter preference on the parent — **no child record, no names** at this stage.
 → Home, pre-filtered. A one-time toast: "Showing classes for 5–7 near A3. Change anytime."

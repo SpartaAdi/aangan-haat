@@ -1,6 +1,6 @@
 # Aangan Haat — Claude Code rules
 
-Free PWA where residents of **Tulip Violet, Sector 69, Gurugram** (~850 flats; tower list in the `tower` table, flats written like `B2-102`) discover and run home businesses: classes, food, services, made-at-home, events. One society only.
+Free PWA where residents of **Tulip Violet, Sector 69, Gurugram** (~850 flats; 30 towers A1–A6 and B1–B24, flats written like `B2-102`) discover and run home businesses: classes, food, services, made-at-home, events. One society only.
 
 The founder (Aditya) does not read code. He tests behaviour on an iPhone and a borrowed Android, and reports back. Write every report for him in plain English.
 
