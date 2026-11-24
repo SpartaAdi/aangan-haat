@@ -1,0 +1,153 @@
+# Aangan Haat — Design spec (V1)
+
+Source rules: `aangan-ui` skill (wins all conflicts) + `marketplace-ux-architect` toolkit (adopted where compatible, see §9).
+Visual reference: Aangan Haat Design canvas — https://claude.ai/artifact/1g7ELATA2kcPNGmsRQGeRV (S-01…S-09; layout examples, not data).
+
+## 1. Personality
+**"A festive courtyard market, run by neighbours."** Vibrant and warm, never childish or loud.
+- Colour lives in content: category tiles, illustrations, CTAs, progress. **Chrome stays neutral** (top bar, bottom nav = white/cream).
+- Kids will look over a parent's shoulder, so it should delight them — but **accounts are 18+ only**. No kid-facing flows, no gamified screens aimed at children.
+- Benchmark for hosts: WhatsApp, PhonePe, Meesho. Not Dribbble.
+
+## 2. Tokens
+
+### Colour (light; dark tokens defined but dark mode ships V1.1)
+| Token | Hex | Use |
+|---|---|---|
+| `bg` | `#FFF9F1` | App background (warm cream) |
+| `surface` | `#FFFFFF` | Cards, sheets |
+| `ink` | `#1E1A2B` | Headlines, values |
+| `ink-2` | `#55506A` | Body text (softer than headlines) |
+| `ink-3` | `#6E6985` | Labels, meta (≥ 4.5:1 on white) |
+| `line` | `rgba(30,26,43,0.08)` | Hairline dividers |
+| `brand` | `#5B2EE0` | Primary CTA, active tab (Tulip **Violet**) |
+| `brand-press` | `#4A22C4` | Pressed CTA |
+| `brand-tint` | `#EFE9FF` | Selected chips, brand surfaces |
+| `marigold` | `#FFB020` | Festive accent, highlights, goal-gradient fill |
+| `success` | `#16834A` | Paid, present, done |
+| `warn` | `#B45309` | Due, late |
+| `danger` | `#C0262D` | Overdue, report, destructive |
+
+**Category colours** (tile tint / ink on tint — all ink ≥ 4.5:1 on tint):
+| Category | Tint | Ink | Icon |
+|---|---|---|---|
+| Learn & Play | `#EFE9FF` | `#4A22C4` | `palette` |
+| Food | `#FFF0D4` | `#9A4A00` | `cooking-pot` |
+| Services | `#DDF5EE` | `#0B6B5C` | `scissors` |
+| Made at home | `#FFE3EC` | `#A61E57` | `gift` |
+| Events | `#E1F0FF` | `#1D5FA8` | `party-popper` |
+
+Shadows: tinted, never black — `0 1px 2px rgba(91,46,224,0.06), 0 8px 24px rgba(91,46,224,0.08)`.
+
+### Type
+- UI: **Mukta** (Latin + Devanagari, one family, self-hosted, subset). Display: **Baloo 2** for H1, hero and big numbers only (also has Devanagari). *Deliberate exception to "one family" — a rounded display face carries the festive feel; body stays plain.*
+- Scale (px / line-height / weight): Display 32/38/800 · H1 26/32/700 · H2 20/26/700 · Body 16/24/400 · Body-strong 16/24/600 · Small 14/20/500 · Micro 12/16/600 uppercase +0.05em.
+- Value > label: `₹1,500` in Display/H2, `per month` in Small `ink-3`. Never "Price:".
+
+### Space, shape, touch
+- 4-pt grid. Screen margin 16. Card padding 16. Section gap 24.
+- Radius: **8** chips/inputs · **14** cards · **24** sheets · 999 pills. Nothing else.
+- Tap targets ≥ 44×44; primary buttons 52 high, full width, sentence case. Bottom safe-area padding `env(safe-area-inset-bottom)`.
+
+### Motion (`motion` + LazyMotion)
+Press scale 0.97 / 120 ms · Chip select 160 ms ease-out · Sheet 300 ms ease-out in, 220 ms ease-in out · Page 220 ms fade+8px slide · Success tick: spring stiffness 500 damping 30. ≤ 400 ms everywhere. `prefers-reduced-motion` → fade only.
+
+## 3. Components (shadcn/ui base, restyled with tokens)
+Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; brand #25D366 fails AA with white)) · Chip (single / multi, with check) · ChoiceCard (icon tile + title + 1-line example, for onboarding) · ListingCard · CategoryTile · StatTile (value big, label small) · ProgressSteps (starts with step 1 ticked) · BottomSheet (Vaul) · Toast (Sonner) · EmptyState (icon + headline + 2–3 tips + 1 CTA) · FactChip (neutral grey, factual text only) · LangToggle (EN / हिं) · OTPInput (6 boxes, autofill `one-time-code`) · TowerPicker (chip grid from the tower table) · StickyCTA (price + specific action + reassurance line).
+
+## 4. Navigation
+- **Resident** bottom nav (4): Home · Saved · My activities · Profile.
+- **Host** bottom nav (3): Today · My page · More.
+- One account can be both. Switch in Profile: "Switch to host view" / "Switch to resident view". Last mode remembered.
+- Top bar: back, title, LangToggle. No logo in nav bars.
+
+## 5. Onboarding — the flows
+
+### 5.0 Entry rules
+- **Very first open, any route:** a full-screen language choice — two big buttons, **हिंदी** and **English** (each ≥ 64 px tall). Saved on the device; changeable anytime from the top-bar toggle.
+- Arrived from a **shared listing link** → after the language screen, open that listing directly. Onboarding is skipped until they act (join / order / save), then a compact version runs.
+- Arrived from a **claim link** (concierge-built page) → "Priya, we drafted your page from your flyer — check it" → straight to host review. No role question.
+- Otherwise → Welcome.
+- Every screen has **Skip** (top right) → Home as a guest. Sign-in is asked only when an action needs it (join, pay, order, save, publish).
+
+### 5.1 Welcome (S-01) — 3 swipeable cards, one screen
+LangToggle visible top-left from the first pixel.
+1. **"Your society's own haat"** — Classes, food and services from neighbours in Tulip Violet.
+2. **"Run your home business, simply"** — Attendance, fees and messages, working with the WhatsApp you already use.
+3. **"Free for everyone"** — Money goes straight to the host by UPI or cash. Aangan Haat never takes a cut.
+CTA: **Get started** · link: Skip, just look around.
+
+### 5.2 "What brings you here?" (S-02)
+Two big ChoiceCards + one link:
+- **Find for my family** — Classes for kids, home food, tailoring, more. → Resident journey
+- **I run something from home** — A class, kitchen, service or craft. → Host journey
+- *I do both* (secondary link) → Host journey, then a one-line resident step.
+Copy note: "parent" is avoided in the label because non-parents order food too; parents are the default audience in examples.
+
+### 5.3 Resident journey (S-03) — 3 steps, all skippable, progress starts "Tulip Violet ✓"
+1. **Which tower?** TowerPicker (chips from the tower table). *Why we ask: "So you see what's close and how many neighbours from your tower go."*
+2. **What are you looking for?** Multi-select chips: Learn & Play · Food · Services · Made at home · Events.
+3. **Kids' ages (optional)** Chips: 2–4 · 5–7 · 8–10 · 11–13 · No kids / skip. Stored as a filter preference on the parent — **no child record, no names** at this stage.
+→ Home, pre-filtered. A one-time toast: "Showing classes for 5–7 near A3. Change anytime."
+No login yet.
+
+### 5.4 Host journey (S-04 → S-06) — build first, sign in to save (IKEA effect)
+1. **What do you run?** ChoiceCards: Class or coaching · Home food · Service · Made at home · Event or playdate. (Each with one example line.)
+2. **Which one?** Chips by type, with "Other":
+   - Class: Dance, Art & craft, Music, Tuition, Phonics, Abacus, Chess, Yoga & fitness, Coding, Languages, Public speaking
+   - Food: Tiffin, Cakes & bakes, Snacks, Festive sweets, Pickles & preserves, Healthy meals
+   - Service: Tailoring & alterations, Mehendi, Beauty & grooming, Pet sitting, 1:1 tutoring
+   - Made at home: Candles, Jewellery, Crafts & decor, Plants, Gifts
+   - Event: Playdate, Workshop, Birthday activity, Competition, Movie or story time
+3. **Basics** (smart defaults): Page name (pre-filled "Priya's Dance Class" from first name later; editable) · Where: Tower chip or Clubhouse · Who it's for: age-band chips (classes/events) or "Everyone".
+4. **Preview your page** (S-05) — their card + page as residents would see it. Banner: *"Residents see your tower, never your flat number."* CTA **Continue** (not "Sign up").
+5. **Sign in to save** (Google, mobile code or email code) → name → adult + consent screen (see 5.5).
+6. **Your page is a draft** (S-06) — checklist, starts 2/5 done (✓ Page created · ✓ Signed in):
+   - Add your first batch / menu / service
+   - Add 2–4 photos of the space (never children)
+   - Confirm your flat (upload once, deleted after check)
+   - *Food only:* Add your FSSAI reg. no. (link: "How to get one — free guide")
+   - Publish
+   Each item opens one focused screen. "Ask Aangan for help" button on every step → admin requests inbox.
+Then → Host Today screen.
+
+### 5.5 Sign-in + consent (shared)
+One screen, three big buttons, in this order:
+1. **Continue with Google** (one tap on most Android phones)
+2. **Continue with mobile number** → +91 fixed → 6-digit SMS code (6 boxes, `autocomplete="one-time-code"` so Android/iPhone fill it from the SMS) → "Resend in 30 s"
+3. **Continue with email** → 6-digit code by email (code, not a link)
+No passwords anywhere.
+Then: "What should neighbours call you?" (first + last name) → **consent screen**: adult self-declaration ("I am 18 or older") + separate toggles from the Legal Pack (account data required; class photos default **off**; batch-mate visibility default **off**). Each consent logged with timestamp + purpose. "Read in Hindi" link.
+After the first successful sign-in on a phone that supports it: **"Use fingerprint or face next time?"** [Yes, turn on] [Not now] → passkey. Next visit shows "Sign in with fingerprint" first.
+Stay signed in for 12 months on that phone.
+Google users are then asked for a mobile number (hosts: required and verified by SMS, because parents contact them on WhatsApp; residents: optional).
+
+### 5.6 Accessibility switches (Profile)
+- **Bigger text** toggle: scales the whole type ramp by 1.2 (body 16 → 19 px). Layouts must hold at both sizes and in Hindi.
+- **Need help? WhatsApp Aditya** button on every home screen (resident Home and host Today) and in Profile: opens WhatsApp to the Aangan number with "Hi Aditya, I need help with: " pre-filled.
+
+## 6. Key screens
+| ID | Screen | Must have |
+|---|---|---|
+| S-07 | **Host Today** | Greeting + date. **3 big action tiles**: Mark attendance · Fees · Message (food host: Log orders · Payments · Message). Nothing else above the fold except one "next up" line ("Kathak · 4:30 PM · 9 students"). |
+| S-08 | **Resident Home** | Search ("Search dance, tiffin, tuition, tailoring…") with a **mic button (bolo)** — Web Speech API, `hi-IN` or `en-IN` by app language; hidden where the browser has no support → "What are you looking for?" box → 3 big chips Learn & Play · Food · Services & Made at home → feed of ListingCards. |
+| S-09 | **Listing page** | Space photos (40–50% vh, "1/6" pill) · title + "4.8 ★ · 11 reviews" (hidden < 5) · FactChips · "Host states: …" · batches with seats left · StickyCTA "Book free trial · Thu 4:30 PM" + "Free trial · no payment now". |
+| S-10 | **Mark attendance** | Batch picker (default = batch happening now) → list of first names, one tap each → "Done · 8 of 9 present" → parents notified. Undo toast 5 s. |
+| — | Fees | Dues list: name, amount, status chip; one tap "Mark paid" (Cash / UPI / Other); "Send reminder on WhatsApp". |
+| — | Message | Template chips (Class cancelled, Fee reminder, Holiday, Custom) → recipients (batch / selected) → **Share to WhatsApp** + Copy. |
+| — | Food menu | Item rows with veg/egg mark + allergens always visible, "8 left" computed, StickyCTA "Order on WhatsApp · ₹480". |
+
+## 7. Empty states (never dead ends)
+- Feed has nothing in a category → "Nobody offers this here yet" + "Tell us what you need" (writes to demand box) + "Know someone who runs one? Invite them".
+- Host with no students → "Add your first students" + Paste a list / Pick from contacts / Share your page link.
+- Search no results → recent searches + "What parents are asking for" (real counts) + demand box.
+
+## 8. Copy rules
+- Sentence case. Specific CTAs ("Pay ₹1,500 to Priya by UPI", never "Submit").
+- Dates humanised: "Thu, 4 Dec · 4:30–5:30 PM · 1 hr".
+- Brand and marketing copy may use Hinglish in Roman script ("Apne aangan ka haat"); in-app UI strings in Hindi mode use Devanagari Hinglish ("Attendance लगाएं").
+- Banned words on any badge/chip: verified, safe, certified, trusted, approved, compliant, top rated, bestseller, guaranteed.
+
+## 9. What we took from the marketplace-ux toolkit — and what we didn't
+**Adopted:** thumb-zone CTAs; ≥44 px targets; safe-area clearance; 3–5 neutral bottom tabs with two-cue active state; metadata below photos; overlay icons in contrast pills; one radius scale; value > label; smart defaults; goal-gradient progress; IKEA "Continue" before sign-up; value before ask (browse without login); chips instead of dropdowns; zero-click search; single-scroll filter sheet with live count ("Show 12 classes"); actionable empty states; humanised dates; total-in-CTA; tap feedback; skeletons.
+**Rejected (conflict with locked rules):** paywalls/trial timelines/loss-aversion upsells (free product); price anchoring with strikethrough reference prices (fabricated); "Bestseller/Best Match" badges and round social-proof numbers (fact-only rule); "500+ sold this week"-style velocity claims; price histograms (too few listings); risk-reversal "guarantees" (platform holds no money).

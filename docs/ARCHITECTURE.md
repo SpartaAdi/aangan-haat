@@ -1,0 +1,127 @@
+# Aangan Haat — Architecture (V1)
+
+Supersedes PRD §11. Provisional until S2 passes; changes are recorded in §9.
+
+## 1. Stack
+| Layer | Choice | Cost | Notes |
+|---|---|---|---|
+| App | Next.js (App Router, latest stable), TypeScript, React Server Components | ₹0 | One codebase: public pages, resident, host, admin |
+| UI | Tailwind CSS v4, shadcn/ui, `motion` (LazyMotion), Vaul, Sonner, lucide-react | ₹0 | See DESIGN.md |
+| i18n | `next-intl` (`en`, `hi`) | ₹0 | Locale in cookie, not URL, for clean share links |
+| PWA | Serwist (`@serwist/next`): manifest, offline page, install prompt | ₹0 | iOS push only after Add to Home Screen |
+| Hosting | **Vercel Hobby (free)** on `aangan-haat.vercel.app` — founder's decision, 24 Nov 2026 | ₹0 | Hobby terms say non-commercial; accepted risk. **Use no Vercel-only features** (no KV, Blob, Edge Config, Vercel image optimisation limits relied on) so a move to Cloudflare Workers via OpenNext takes ~1 day if needed |
+| Database + files | Supabase (region **ap-south-1 Mumbai**): Postgres, Storage, RLS | ₹0 (500 MB DB, 1 GB files) | Free projects pause after 7 idle days — irrelevant once residents use it daily; Pro $25 if outgrown |
+| Auth — one system | **Supabase Auth** for every method (RLS uses `auth.uid()`), `@supabase/ssr` with server-set httpOnly cookies | see rows below | One identity system; no Firebase |
+| · Mobile | SMS one-time code via Supabase's built-in **Twilio** provider (international route, no DLT registration needed) | ~$0.083 per SMS (~₹7) + Twilio number ~$1/mo | Supabase **test phone numbers** with fixed codes in dev = free. If delivery to Jio/Airtel/Vi is poor, swap to an Indian pre-registered OTP provider via Supabase's Send SMS Hook |
+| · Email | 6-digit email one-time code (`{{ .Token }}` template, not a magic link — links open the wrong browser from a PWA) via **custom SMTP = Gmail** (`smtp.gmail.com:587`, Aangan Google account + app password) | ₹0 (Gmail ~500 sends/day) | No domain needed. Default Supabase SMTP only mails team members, so custom SMTP is mandatory |
+| · Google | "Continue with Google" (Supabase Google OAuth). OAuth consent screen published to *In production* (basic scopes need no Google review) | ₹0 | Without a custom domain the Google screen names the `*.supabase.co` project URL; acceptable for the pilot |
+| · Passkeys | Fingerprint / Face ID via Supabase Passkeys (beta, experimental flag). RP ID = `aangan-haat.vercel.app` | ₹0 | Offered after first sign-in ("Use fingerprint next time?"). Passkeys are tied to the domain: buying a domain later means users re-create them (they fall back to a code). Behind a feature flag; codes always remain |
+| · Sessions | Stay signed in; app forces re-sign-in only after 12 months since last sign-in | — | Server-set cookies avoid Safari's 7-day script-storage wipe |
+| Messaging V1.0 | WhatsApp click-to-chat (`https://wa.me/<num>?text=`) from the user's own WhatsApp | ₹0 | No Business API in V1.0 |
+| Push | Web Push (VAPID) via `web-push` | ₹0 | |
+| Errors / analytics | Sentry, PostHog (EU or US cloud; no child data ever sent) | ₹0 | |
+| Email | none | — | Phone is the identity |
+
+Spend cap ₹5,000/month, alert at ₹2,500. Twilio: prepaid balance with auto-recharge OFF; Supabase rate limit on SMS sends (e.g. 30/hour) to block SMS-pumping abuse.
+
+**Account linking:** one person, one account. Supabase links Google and email sign-ins with the same verified email automatically. A phone sign-in is a separate identity: Profile → "Add mobile number" / "Add email" verifies and links it. Hosts must have a verified mobile (WhatsApp contact). A parent's account links to a host's roster entry for a child only when the parent's mobile is verified **and** matches, or the host confirms the link.
+
+## 2. Repo layout
+```
+src/
+  app/
+    (public)/            # listing pages, share pages — SSR, noindex
+    (resident)/          # home, search, listing actions, my activities
+    (host)/              # today, attendance, fees, message, my page, more/*
+    (admin)/admin/       # desktop-first console, TOTP 2FA
+    onboarding/          # welcome, role, journeys
+    api/                 # route handlers (webhooks, push)
+  components/ui/         # shadcn-based primitives
+  components/aangan/     # ListingCard, ChoiceCard, StatTile…
+  lib/adapters/          # auth, storage, messaging, push, analytics (interface + impl + fake)
+  lib/db/                # typed Supabase client, generated types
+  lib/rules/             # pure functions: seats left, dues, badge eligibility, visibility
+messages/en.json, hi.json
+supabase/migrations/, supabase/tests/ (pgTAP RLS tests)
+tests/e2e/ (Playwright, mobile viewports: iPhone 13, Pixel 5)
+docs/
+```
+
+## 3. Data model (V1.0 tables)
+```
+society(id, name)                                   -- one row: Tulip Violet
+tower(id, society_id, code, sort)                   -- seeded from a list Aditya confirms; editable in admin
+-- flat_no stored as entered in society format, e.g. "B2-102"
+profile(id=firebase uid text, phone, full_name, tower_id, flat_no,
+        flat_status[unverified|pending|verified], is_adult_declared, roles text[],
+        last_mode[resident|host], locale, text_size[normal|large], last_sign_in_at, created_at)
+-- profile.id = auth.users.id (uuid)
+food_declaration(id, business_id, text_version, accepted_at, accepted_by)  -- Host Agreement §7A
+idea(id, kind[business|playdate_kit], category, title, body_md, needs, steps, permissions_md,
+     source_url, last_checked, locale)                                   -- admin-editable content
+import_batch(id, uploaded_by, file_name, rows_ok, rows_failed, created_at)  -- noticeboard sheet
+resident_prefs(profile_id, interests text[], kid_age_bands text[])   -- no child rows
+consent(id, profile_id, purpose, granted bool, granted_at, withdrawn_at, text_version)
+verification_request(id, profile_id, kind[flat|rwa_permission|fssai], method,
+        file_path, status, reason, decided_by, decided_at)          -- file deleted on decision
+business(id, owner_id, type[class|food|service|made|event], category, name, bio,
+        location_kind[tower|clubhouse], tower_id, status[draft|live|paused],
+        upi_id, fssai_no, fssai_status, rwa_permission_on_file_date,
+        created_by_admin bool, claimed_at)
+business_photo(id, business_id, path, sort)          -- space only, never children
+host_statement(business_id, key, value)              -- rendered "Host states: …"
+batch(id, business_id, name, days int[], start_time, end_time, age_band, capacity,
+      fee_amount, fee_cycle[monthly|per_session|one_time], active)
+student(id, business_id, parent_profile_id null, parent_name, parent_phone,
+        child_first_name null, age_band, consent_state[host_only|parent_confirmed])
+enrollment(id, batch_id, student_id, status[trial|active|left], fee_override, joined_on)
+attendance(id, batch_id, student_id, session_date, status[present|absent|late|leave],
+           marked_by, marked_at)
+parent_notice(id, student_id, kind[late|absent|leave], from_date, to_date, note)
+due(id, enrollment_id, period, amount, status[due|paid|waived],
+    paid_method[upi|cash|other], marked_paid_by, marked_paid_at)
+menu_item(id, business_id, name, price, unit, diet[veg|egg], allergens text[],
+          shelf_note, max_qty, active)
+order_log(id, business_id, customer_profile_id null, customer_name, items jsonb,
+          pickup_slot, status[logged|ready|collected], paid_status)
+service_item(id, business_id, name, price, duration_min)
+trial_request(id, batch_id, parent_profile_id, child_first_name, age_band, status, slot)
+demand_entry(id, profile_id null, text, normalized, created_at)  -- counts only after 90 days
+saved(profile_id, business_id)
+report(id, reporter_id, target_kind, target_id, reason, is_child_safety, status)
+grievance(id, profile_id, text, ack_due_at, resolve_due_at, status)
+audit_log(id, actor_id, action, target, reason, at)  -- append-only (no UPDATE/DELETE grants)
+push_subscription(profile_id, endpoint, keys)
+```
+**Rule:** a public "listing" is a view over business + batch/menu/service, never authored separately.
+
+## 4. RLS principles (enforced in SQL, tested in pgTAP)
+1. Default deny on every table.
+2. `profile`: owner reads/writes own row; others read only `full_name` + `tower code` via a security-definer view.
+3. Public listing view exposes business name, type, category, tower code, batches/menu, photos, fact chips, aggregate counts. **Never** flat_no, phones, student rows.
+4. `student`, `enrollment`, `attendance`, `due`: business owner + the linked parent only.
+5. Child first name visible to another parent only via mutual opt-in consent (V1.1).
+6. "Children from your tower" = `count(*)` grouped by tower, exposed only as an aggregate function.
+7. Admin role via `profile.roles @> '{admin}'` **and** TOTP-verified session claim; every admin mutation through a function that inserts into `audit_log`.
+8. Storage: `verification/` bucket private (owner insert, admin read, delete on decision); `space-photos/` public-read.
+
+## 5. Adapters
+`AuthAdapter` (Supabase Auth: SMS, email code, Google, passkey) · `StorageAdapter` (Supabase) · `MessagingAdapter` (`waLink()` now; Business API later) · `PushAdapter` · `AnalyticsAdapter` (PostHog; strips any child field). Each has a **fake** used in tests and local dev.
+
+## 6. Key rules as pure functions (`lib/rules`, unit-tested)
+`seatsLeft(batch)`, `duesFor(enrollment, month)`, `upiLink({vpa, name, amount, note})` → `upi://pay?pa=…&pn=…&am=…&cu=INR&tn=…`, `waLink(phone, text)`, `canPublish(business)` (food needs FSSAI verified; all need ≥1 batch/menu/service), `badgeText()` (whitelist only), `humanDate()`.
+
+## 7. Security
+Admin: normal sign-in + TOTP second factor. Rate-limit code sends and uploads. CSP headers. Images resized client-side to ≤1600 px and EXIF-stripped before upload. `noindex` on every page (resident-only visibility).
+
+## 8. Environments
+`dev` (local Supabase via CLI, or the second free project; Supabase test phone numbers; Mailpit for email codes) · `preview` (Vercel previews per branch) · `prod`. Seed script loads towers and, in dev only, fake hosts labelled "SAMPLE".
+
+## 9. Decision log
+| Date | Decision |
+|---|---|
+| 24 Nov 2026 | Hosting: Vercel Hobby (free) replaces Cloudflare Workers. Founder accepts the non-commercial-terms risk; code stays portable. |
+| 24 Nov 2026 | Auth: all in Supabase Auth — SMS code (Twilio), email code (Gmail SMTP), Google, passkeys; 12-month sign-in. Firebase dropped. No passwords. |
+| 24 Nov 2026 | No domain until the pilot works; everything runs on `*.vercel.app`. |
+| 24 Nov 2026 | No RWA console; periodic PDF report generated from admin (S12). |
+| 24 Nov 2026 | Fonts: Mukta (UI) + Baloo 2 (headlines, big numbers). |

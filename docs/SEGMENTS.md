@@ -1,0 +1,101 @@
+# Aangan Haat — V1 build segments
+
+One segment per Claude Code session (or a few sessions). Aditya tests on his phone and reports PASS/FAIL before the next one. A segment that fails twice is split, not patched.
+
+**Milestones**
+- **M1 · Looks real** (S1–S3): the app installs, onboards, logs in, and I can run it as admin.
+- **M2 · Host pilot** (S4–S7): 1–3 real hosts run attendance and fees on it. ← *first test in the society*
+- **M3 · Society opens** (S8–S11): residents discover, join, order.
+- **M4 · Launch hardening** (S12): privacy, Hindi, speed, security, legal → open to all residents.
+- V1.1 after (see bottom).
+
+Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
+
+---
+
+## S1 · Foundation + design system
+**Goal:** a real, installable, beautiful-but-empty app on the internet.
+**In:** Next.js + TS + Tailwind v4 + shadcn/ui; tokens and fonts from DESIGN.md §2; components from §3 (Storybook-free: a hidden `/dev/ui` gallery page, dev-only); next-intl EN/HI with LangToggle (cookie); Serwist PWA (manifest, icons, offline page, install prompt); motion presets; adapters with fakes; Sentry + PostHog; GitHub Actions running lint, typecheck, unit, Playwright on mobile viewports; `docs/STATE.md` updated; deploy to Vercel.
+**Out:** login, database, features.
+**Test:**
+1. Open the preview link on iPhone and Android → cream background, violet brand, fonts load.
+2. Tap EN/हिं → every word changes; reload → choice kept.
+3. Add to Home Screen → opens full-screen with the Aangan Haat icon.
+4. Airplane mode → friendly offline page.
+5. `/dev/ui` shows every component; buttons shrink slightly on press.
+**Needs:** GitHub repo `SpartaAdi/aangan-haat` (exists), Vercel account (Hobby).
+
+## S2 · Onboarding + login + consent
+**Goal:** a new person understands the app, picks a role, and can sign in.
+**In:** DESIGN.md §5.0–5.6 exactly: language screen, Welcome (3 cards, skip), role choice, resident journey (tower, interests, kid age bands → `resident_prefs`, stored locally until login then synced), host journey steps 1–4 (type, category, basics, preview) stored as a local draft; Supabase Auth through AuthAdapter: Continue with Google, mobile + SMS code (Twilio), email + 6-digit code (Gmail SMTP); 12-month sign-in; Bigger text switch; "Need help? WhatsApp Aditya" button; `society`, `tower`, `profile`, `resident_prefs`, `consent`, `business` (draft) tables + RLS + pgTAP tests; consent screen with adult declaration, each consent logged; host draft saved to `business` on login; draft checklist screen (S-06) with progress 2/5; Profile with role switch and logout.
+**Out:** document upload, batches, publishing.
+**Test:**
+1. Fresh install → Welcome → Skip → lands on Home as guest.
+2. Restart → Find for my family → pick B2, Food + Learn & Play, 5–7 → Home says "Showing … near B2".
+3. Restart → I run something → Class → Dance → see preview "Tower B2, not flat" → Continue → test number + fixed code → consent → draft checklist shows 2/5.
+4. Decline "I am 18 or older" → cannot proceed.
+5. Sign in with your real number → SMS arrives within 30 s and the code fills itself on Android.
+6. Sign in with Google on the Android → one tap. Sign in with email → code arrives in Gmail.
+7. Close the app for a day, reopen → still signed in. Turn on Bigger text → every screen still fits, in Hindi too.
+**Needs (one at a time):** Supabase project (Mumbai) · Google OAuth client in the Aangan Google account · Gmail app password for the Aangan account · Twilio account with a small prepaid balance · confirmed tower list.
+
+## S2b · Fingerprint / Face ID (passkeys)
+**Goal:** returning users sign in with a touch.
+**In:** Supabase Passkeys (beta) behind a feature flag; "Use fingerprint next time?" prompt after first sign-in; "Sign in with fingerprint" first on return; manage/remove passkeys in Profile; codes always remain as fallback.
+**Test:** on iPhone and Android, turn it on → sign out → sign back in with Face ID / fingerprint in one step. Remove it in Profile → next sign-in falls back to a code.
+**If the beta misbehaves:** ship without it and retry in V1.1 — it must never block sign-in.
+
+## S3 · Admin core + flat verification
+**Goal:** Aditya can run the concierge model.
+**In:** **bulk import of the noticeboard sheet** (upload .xlsx/.csv in the audit format → every row becomes a draft business with a claim link; a report of rows that failed and why); `/admin` desktop console with TOTP; verification upload (MyGate screenshot / rent agreement / maintenance bill) → private storage → queue → approve/reject with reason → **file deleted on decision**, only status/method/date/verifier kept; create-on-behalf business drafts + claim link (goes live only after the host approves it signed in to her own account); requests inbox ("Ask Aangan for help"); listing controls (pause/unpublish with reason code, host notified); audit log viewer (append-only); grievance inbox with 24 h / 15 d timers; basic dashboard (counts only).
+**Test:**
+1. As a resident, upload a test bill → see "Under review".
+2. In admin, approve → resident sees "Flat confirmed"; the file is gone from storage (admin shows "file deleted").
+3. Create a draft page for a fake host → open the claim link on the other phone → sign in and approve → page belongs to that account.
+4. Pause it with a reason → host sees the reason; audit log shows both actions.
+**Needs:** an authenticator app on your phone.
+
+## S4 · Host page, photos, share + QR
+**Goal:** every host has a page worth sharing.
+**In:** finish checklist items: photos (2–6, resized, EXIF stripped, space only — upload screen reminds "no children in photos"), bio (template sentences), host statements ("Host states: …"), UPI ID field with test-pay button; public page S-09 (no login to view, `noindex`); publish rules (`canPublish`); share card with Open Graph image; QR code download + printable poster (A5, Hindi/English).
+**Test:** publish your own test page → share in WhatsApp → preview card shows name, category, tower (no flat) → open on a logged-out phone → page loads in < 2 s → download QR poster.
+
+## S5 · Batches + roster (classes)
+**In:** create batch with smart defaults (days chips, time, age band, capacity, fee, cycle); add students by paste-a-list, contacts picker (where supported) or one-by-one (parent name, phone, child first name optional); **per-student discount**: chips 5 / 10 / 15 / 20 % or a custom amount, with an optional reason ("sibling"); parent invite link via WhatsApp; seats-left computed; Excel export (`.xlsx`) of roster.
+**Test:** create "Kathak · Mon Wed · 4:30" for 10 → paste 6 numbers → listing shows "4 seats left" → export opens in Excel/Sheets.
+
+## S6 · Attendance + parent notices
+**In:** Host Today (S-07) with 3 tiles; Mark attendance (S-10) — default batch = now, one tap per child, undo; parent gets push (if installed) and a "Share on WhatsApp" fallback for the host; parent side: "Running late · Absent today · On leave from–to" one-tap notices → host inbox.
+**Test:** mark 8/9 present in ≤ 3 taps → parent phone gets "Aarav marked present, 4:32 PM" → parent taps "Absent today" → host sees it on Today.
+
+## S7 · Fees + UPI + ledger
+**In:** dues auto-generated per cycle; per-student discount applied and shown only on that parent's dues ("₹1,500 → ₹1,350 · 10% sibling discount"); parent "Pay ₹1,500 to Priya by UPI" (UPI deep link to host VPA) → "I've paid" → host confirms; host "Mark paid" (cash / UPI / other); WhatsApp reminder text; monthly summary StatTiles (collected, pending — computed); export.
+**Test:** on Android, Pay opens GPay/PhonePe with amount and note pre-filled → pay ₹1 to yourself → mark "I've paid" → host confirms → ledger shows paid. Mark another as cash.
+**→ MILESTONE M2: put 1–3 real hosts on it for two weeks before S8.**
+
+## S8 · Messages + WhatsApp bridge
+**In:** Message tile: templates (cancel, reschedule, holiday, fee reminder, custom), recipients (batch / selected / one), in-app delivery + **Share to WhatsApp** + Copy; parents not on the app get a pre-filled chat from the host's WhatsApp, one by one; session cancel/reschedule notifies everyone.
+**Test:** cancel Wednesday's batch → app parents get push → for 2 non-app parents, two taps each opens WhatsApp with the message ready.
+
+## S9 · Resident discovery
+**In:** Resident Home (S-08): search with **voice (bolo)** and zero-click state (recent + "what neighbours are asking for" from real demand counts), demand box, 3 big chips, catalog buckets, feed sorted tower → society; quick filters (age band, day, time, price, open seats) + single-scroll filter sheet with live count; ListingCard with computed counts and "children from your tower"; saved; empty states per DESIGN.md §7; "Trending this week" only once ≥ 4 live listings in a category (else hidden); **ideas library**: business ideas (what it is, what you need, how to start, real permissions) and **playdate / event kits** (what to buy, timeline, run-of-show, group size, safety notes) with a "Host this" button that pre-fills a draft listing — content admin-editable, every permissions card carries the disclaimer; events listed as plain listings with "Ask on WhatsApp" (**no RSVP in V1**).
+**Test:** search "swimming" (nothing) → "Tell us what you need" → admin demand view shows it → filter 5–7 + weekday → "Show 3 classes".
+
+## S10 · Trials + My activities
+**In:** "Book free trial · Thu 4:30 PM" → login if needed → child first name + age band with **parental consent** → host accept/decline → flat shown to parent only after accept; convert to enrolment; parent "My activities" (attendance history, dues, notices).
+**Test:** book a trial from phone B → host accepts on phone A → B sees the address with flat → host converts → B sees first due.
+
+## S11 · Food bridge + services + made-at-home
+**In:** menu items (veg/egg mark, mandatory allergens, shelf note, max qty → "8 left"/"Sold out"); guided FSSAI registration guide; FSSAI no. entry → admin check → chip "FSSAI reg. no. on file"; **Food Seller Declaration** (Host Agreement §7A): every line ticked before publish, logged with wording version and time; **Order on WhatsApp** pre-filled message; custom order request; seller order log → daily prep list; tiffin roster with skip/pause notices; mark ready/collected/paid; services and made-at-home catalogue + "Request on WhatsApp"; food exclusions enforced (no meat/fish/infant food category).
+**Test:** a food page without FSSAI stays draft → add number → admin approves → resident taps Order → WhatsApp opens with items and pickup slot → seller logs it → prep list sums correctly.
+**Gate:** a food listing goes live when its FSSAI number is checked and the declaration is accepted.
+
+## S12 · Launch hardening
+**In:** data export + account deletion + one-tap consent withdrawal (child record deleted); scheduled retention jobs (Legal Pack table); monthly **RWA PDF report** (types, timings, counts — no flats, fees or names); report-a-listing on every page with child-safety auto-pause; Hindi quality pass; low-end Android speed pass; security review by a separate review agent (RLS, storage, admin); legal pages plugged in (Terms, Privacy, Host Agreement, Grievance, Disclaimer) with versioned acceptance.
+**Test:** withdraw consent → child gone; export my data → file arrives; every screen reads well in Hindi; feed < 2 s on the borrowed Android on 4G.
+**→ MILESTONE M4: V1.0 opens to residents.**
+
+---
+
+## V1.1 (after V1.0 is live)
+Progress levels · mini CRM + campaigns · RSVP for events (interested / going / paid) · competitions · ratings (attendance-gated, ≥ 5 to show average) · "Most loved" badge · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · custom domain (passkeys then re-created).
