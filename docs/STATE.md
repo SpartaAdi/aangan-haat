@@ -1,21 +1,47 @@
 # STATE
 
-**Current segment:** S1 · Foundation + design system — not started (kit committed 24 Nov 2026)
+**Current segment:** S1 · Foundation + design system — built on branch `seg/S1`, waiting for Aditya's phone test (25 Nov 2026)
 **Last PASS:** —
-**Live preview:** —
+**Live preview:** Vercel preview of branch `seg/S1` (link in the S1 report; Vercel builds every push)
 **Production:** —
 
-## Done
-- (nothing yet)
+## Done (S1)
+- Next.js 16.4 + TypeScript strict + Tailwind v4, pnpm, every version pinned exactly (picked ≥ 1 week old).
+- Design tokens from DESIGN.md §2 in `src/app/globals.css` (Tailwind `@theme`) mirrored in `src/design/tokens.ts`; unit test checks they match and every text/background pair passes WCAG AA. Tailwind's default colours, radii and shadows are removed, so only our tokens exist. Dark tokens defined, switched off (V1.1).
+- Fonts self-hosted via Fontsource: Mukta 400/500/600/700 (UI) + Baloo 2 700/800 (headlines, big numbers). Unicode-range subsets, so Devanagari downloads only when needed.
+- Components (`src/components/aangan`, `src/components/ui`): Button (primary/secondary/ghost/whatsapp), Chip (single/multi), ChoiceCard, CategoryTile, ListingCard, StatTile, ProgressSteps, BottomSheet (Vaul), Toast (Sonner, lazy), EmptyState, FactChip (throws on banned words), LangToggle, OTPInput, TowerPicker, StickyCTA, TopBar, InstallPrompt.
+- EN/HI via next-intl, locale in the `NEXT_LOCALE` cookie (no locale in URLs). Every string in `messages/en.json` + `messages/hi.json`; lint rule `react/jsx-no-literals` blocks hard-coded strings; a test checks both files have the same keys and placeholders.
+- PWA via Serwist: manifest, icons (violet tile, marigold toran, "आ"), offline page `/~offline` (picks language from the cookie), install button (Android native prompt; iPhone gets a 3-step sheet).
+- Motion presets (`src/lib/motion/presets.ts`); press = CSS scale 0.97 / 120 ms; reduced motion → fade only. Motion (`m.*`) only inside `<MotionProvider>` where springs are needed.
+- Adapters with fakes (`src/lib/adapters`): auth, storage, messaging (WhatsApp link), push, analytics (PostHog, lazy, autocapture off), errors (Sentry, lazy). Shared privacy scrubber strips child/flat/phone/name fields.
+- Pure rules (`src/lib/rules`): `waLink`, `upiLink`, `formatINR`, `humanDate`, badge-word guard. Tower list A1–A6, B1–B24 (`src/lib/society.ts`).
+- `/dev/ui` gallery: every colour and component, SAMPLE/Worst-case toggle. Shown on previews, 404 on production (`VERCEL_ENV=production`).
+- `noindex` on every page (meta + `X-Robots-Tag`), basic security headers.
+- GitHub Actions: lint, typecheck, Vitest, Playwright on iPhone 13 (WebKit) + Pixel 5 (Chromium).
+- Checks at hand-off: lint ✓ · typecheck ✓ · 124 unit tests ✓ · 24 Playwright tests ✓ (locally the iPhone 13 project runs on Chromium; CI runs WebKit).
+- First-load JS (gzip, modern browsers): home 157 KB · offline 157 KB (budget 170). `/dev/ui` 227 KB (preview-only gallery, loads every component on purpose).
 
 ## In progress
-- 
+- Waiting for Aditya's S1 phone test (iPhone + Android).
+- PostHog key and Sentry DSN not yet set in Vercel; app runs on fakes until then (nothing is sent).
 
 ## Next
-- S1 per docs/SEGMENTS.md
+- On S1 PASS: merge `seg/S1` → `main`. Then S2 per docs/SEGMENTS.md (only when asked).
 
 ## Open issues from Aditya's tests
-- 
+-
 
 ## Decisions made during build (copy to ARCHITECTURE.md §9 when stable)
-- 
+- 25 Nov 2026 · Brand colours stay DESIGN.md Tulip Violet (not the Minfy blue/yellow org theme) — Aditya's call: Aangan isn't a Minfy product.
+- Service worker: `@serwist/next` webpack plugin, so `pnpm build` = `next build --webpack`. `next dev` stays on Turbopack with the service worker off.
+- ESLint 9 (not 10): `eslint-plugin-react` doesn't support ESLint 10 yet. TypeScript 5.9 (not 7) for lint-tooling support.
+- `cn()` is clsx-only (no tailwind-merge) to save ~7 KB per route: a `className` prop adds classes, it doesn't override the component's own.
+- Sonner, Vaul (on home), PostHog and Sentry all load lazily to stay under 170 KB. Use `notify()` from `src/lib/toast.ts` for toasts.
+- Chip check and progress bar animate with CSS transitions (no Motion on routes that don't need it).
+- New token `chip-neutral` #F1EFF5 for FactChip's "neutral grey" (DESIGN.md §3 asked for grey, §2 had none). AA-checked.
+- Ratings round DOWN to one decimal (4.95 → 4.9), never up.
+- Listing-card titles clamp to 2 lines; full title on the listing page (S4/S9).
+- Hindi never gets letter-spacing (breaks Devanagari conjuncts).
+- Toasts sit top-centre so they never cover the sticky action bar.
+- Exit easing stays ease-in per aangan-ui §6 (Emil's review skill prefers ease-out everywhere; aangan-ui wins).
+- CSP header deferred to S12 (needs nonces with Next.js streaming); basic security headers are on.
