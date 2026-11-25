@@ -104,7 +104,7 @@ export function Gallery() {
               <li key={name} className="flex items-center gap-2.5 rounded-card bg-surface p-2 shadow-card">
                 <span className="size-10 shrink-0 rounded-chip border border-line" style={{ backgroundColor: hex }} />
                 <span className="min-w-0">
-                  <span className="block truncate text-small font-semibold text-ink">{name}</span>
+                  <span className="block break-all text-small font-semibold text-ink">{name}</span>
                   <span className="block text-micro text-ink-3">{hex}</span>
                 </span>
               </li>
@@ -113,7 +113,7 @@ export function Gallery() {
               <span className="size-10 shrink-0 rounded-chip border-2" style={{ borderColor: line }} />
               <span className="min-w-0">
                 <span className="block text-small font-semibold text-ink">{LINE_TOKEN}</span>
-                <span className="block truncate text-micro text-ink-3">{line}</span>
+                <span className="block break-all text-micro text-ink-3">{line}</span>
               </span>
             </li>
           </ul>

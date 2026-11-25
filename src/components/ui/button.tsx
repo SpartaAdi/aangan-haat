@@ -37,6 +37,7 @@ export function Button({ className, variant, size, asChild = false, type, ...pro
   return (
     <Comp
       data-slot="button"
+      data-size={size ?? "lg"}
       type={asChild ? undefined : (type ?? "button")}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}

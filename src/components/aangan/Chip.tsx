@@ -16,6 +16,7 @@ export function Chip({ selected, onSelectedChange, multi = false, className, chi
   return (
     <button
       type="button"
+      data-slot="chip"
       aria-pressed={selected}
       data-selected={selected || undefined}
       onClick={(e) => {

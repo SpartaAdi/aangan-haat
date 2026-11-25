@@ -161,11 +161,6 @@
   .tracking-micro {
     letter-spacing: 0.05em;
   }
-  /* Letter-spacing breaks Devanagari conjuncts and matras: never track Hindi. */
-  :lang(hi) .tracking-micro,
-  .tracking-micro:lang(hi) {
-    letter-spacing: 0;
-  }
 
   /*
    * Press feedback on every tappable (aangan-ui §6): scale 0.97, 120ms, transform only.
@@ -261,4 +256,40 @@
   [data-vaul-drawer][data-state="closed"] {
     animation-name: aangan-fade-out !important;
   }
+}
+
+/*
+ * Hindi (Devanagari) needs more vertical room than Latin: matras sit above the headline bar and
+ * conjuncts below it. When <html lang="hi">, every type token gets taller lines and controls get a
+ * little more padding. Unlayered on purpose so it beats Tailwind utilities.
+ */
+html:lang(hi) {
+  --text-display--line-height: 1.35;
+  --text-h1--line-height: 1.35;
+  --text-h2--line-height: 1.35;
+  --text-body--line-height: 1.7;
+  --text-small--line-height: 1.7;
+  --text-micro--line-height: 1.6;
+  /* Component-level leading overrides (buttons, card titles, big numbers). */
+  --leading-none: 1.2;
+  --leading-tight: 1.4;
+  --leading-snug: 1.5;
+}
+html:lang(hi) body {
+  line-height: 1.7;
+}
+html:lang(hi) :is(h1, h2, h3) {
+  line-height: 1.35;
+}
+/* Letter-spacing breaks Devanagari conjuncts and matras: never track Hindi. */
+html:lang(hi) * {
+  letter-spacing: 0;
+}
+/* A little more vertical padding so a two-line Hindi label never touches the edges. */
+html:lang(hi) [data-slot="button"][data-size="lg"] {
+  padding-block: 0.875rem;
+}
+html:lang(hi) [data-slot="button"][data-size="md"],
+html:lang(hi) [data-slot="chip"] {
+  padding-block: 0.625rem;
 }
