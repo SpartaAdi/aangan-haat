@@ -124,6 +124,7 @@ Admin: normal sign-in + TOTP second factor. Rate-limit code sends and uploads. C
 | 24 Nov 2026 | Auth: all in Supabase Auth — SMS code (Message Central VerifyNow, ~₹0.30), email code (Gmail SMTP), Google, passkeys; 12-month sign-in. Firebase and Twilio dropped. No passwords. |
 | 24 Nov 2026 | Towers: A1–A6 and B1–B24 (30). Flats written `B2-102`. |
 | 24 Nov 2026 | No domain until the pilot works; everything runs on `*.vercel.app`. |
+| 25 Nov 2026 | Still no domain through S2b, QR codes and the pilot. When a domain is bought: keep `aangan-haat.vercel.app` as a permanent redirect to it (old QR codes and shared links keep working); update Google OAuth redirect URLs and Supabase site URL; users re-create passkeys once (codes remain as fallback). Every QR code and share link must use the single canonical `aangan-haat.vercel.app` address, never a per-deployment URL. |
 | 24 Nov 2026 | No RWA console; periodic PDF report generated from admin (S12). |
 | 24 Nov 2026 | Fonts: Mukta (UI) + Baloo 2 (headlines, big numbers). |
 | 25 Nov 2026 | S1: Serwist via webpack plugin (`next build --webpack`); ESLint 9 + TypeScript 5.9; first-load JS budget enforced by lazy-loading Sonner/Vaul/PostHog/Sentry and clsx-only `cn()`. Details in STATE.md. |
