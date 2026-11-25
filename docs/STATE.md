@@ -19,6 +19,7 @@
 - Verified on the seg/S2 preview against the hosted project (25 Nov): language → tower B2 → test number 9999900001 + 123456 → name → consent → Home; Profile shows name, phone, tower B2 (towers seeded, profile trigger works); auth cookies httpOnly + Secure. Account "Test One" is a test user (remove with test numbers in S12). First redeploy didn't see the env vars until Aditya re-saved them with Preview ticked and redeployed.
 - Email templates are locked by Supabase until custom SMTP exists → set them in item 3 (Gmail). Until then email sign-in sends a link, not a code (won't work in the app).
 
+- Item 2 Google (25 Nov): client "Aangan Haat" under aanganhaat.app@gmail.com; Supabase Google provider on. First attempt failed "OAuth client was not found" — the pasted Client ID had lost its first digit; re-pasted, now opens Google's account chooser. Branding: no logo (a logo forces Google verification); home/privacy/terms links point at aangan-haat.vercel.app (live after merge). /terms and /privacy skip the first-open language screen.
 - Accounts rule (25 Nov): everything new goes under aanganhaat.app@gmail.com (ARCHITECTURE.md §8a). Supabase stays on s.aditya.pro@gmail.com; GitHub/Vercel unchanged. Support email shown in Profile + legal pages.
 
 **Next (in this order)**
@@ -27,7 +28,7 @@
 5. Aditya tests on iPhone + Android; fix; merge only after PASS. S2b (passkeys) not started.
 
 **How to run S2 locally (Docker needed)**
-`supabase start -x studio,storage-api,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor` (needs `supabase/.env`, see `supabase/.env.example`), write `.env.local` from `supabase status -o env` (see the CI job), then `pnpm e2e`. Mailpit (email catcher) at http://127.0.0.1:54324. Test numbers 9999900001–05, code 123456; any other number also takes 123456 via the fake SMS adapter.
+`supabase start -x studio,storage-api,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor` (needs `supabase/.env`, see `supabase/.env.example`), write `.env.local` from `supabase status -o env` (see the CI job), then `pnpm e2e`. Mailpit (email catcher) at http://127.0.0.1:54324. In a Claude Code cloud session Docker stops when idle: restart it with `sudo dockerd &` and `supabase start …` again. Test numbers 9999900001–05, code 123456; any other number also takes 123456 via the fake SMS adapter.
 
 **Decisions made in S2** (also in ARCHITECTURE.md §9)
 - Migrations reach the hosted project only through the "Database migrations" Action (Aditya, 25 Nov). It connects via Supabase's connection pooler (session mode, IPv4) because GitHub runners have no IPv6. It refuses edits to already-pushed migrations, and pushes migrations only (never config.toml, which holds local test settings).

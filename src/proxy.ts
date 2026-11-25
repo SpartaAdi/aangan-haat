@@ -11,7 +11,8 @@ import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
  * 3. Keeps the Supabase session fresh (server-set httpOnly cookies, so Safari's 7-day script-storage
  *    wipe never signs anyone out) and forces a new sign-in 12 months after the last one.
  */
-const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/"];
+// Legal pages open directly for anyone (Google's consent screen links to them).
+const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy"];
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

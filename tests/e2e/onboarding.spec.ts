@@ -109,6 +109,14 @@ test.describe("S2 · first open + onboarding", () => {
     expect(order.map((s) => s.trim())).toEqual(["Continue with Google", "Continue with mobile number", "Continue with email"]);
   });
 
+  test("Terms and Privacy open directly for a first-time visitor (linked from Google's sign-in screen)", async ({ page }) => {
+    for (const path of ["/terms", "/privacy"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+      await expect(page.getByText(/Draft placeholder/)).toBeVisible();
+    }
+  });
+
   test("Terms and Privacy placeholders say they are placeholders", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     for (const path of ["/terms", "/privacy"]) {
