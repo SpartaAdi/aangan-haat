@@ -1,4 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { returning } from "./helpers";
+
+// S2 added a first-open language screen and Welcome; these S1 checks run as a returning visitor.
+test.beforeEach(async ({ context, baseURL }) => {
+  await returning(context, baseURL!);
+});
 
 const noHorizontalOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);

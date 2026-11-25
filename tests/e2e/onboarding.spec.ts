@@ -1,0 +1,104 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** Tap Continue and wait until the screen has actually changed (avoids double-taps mid-navigation). */
+async function next(page: Page) {
+  const before = page.url();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL((u) => u.toString() !== before);
+}
+import { noHorizontalOverflow, returning } from "./helpers";
+
+/** S2 onboarding — no sign-in needed (SEGMENTS.md S2 tests 1 and 2). */
+test.describe("S2 · first open + onboarding", () => {
+  test("1 · fresh install → language → Welcome → Skip → Home as a guest", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/language$/);
+    await expect(page.getByRole("button", { name: "हिंदी" })).toBeVisible();
+    const hi = await page.getByRole("button", { name: "हिंदी" }).boundingBox();
+    expect(hi!.height).toBeGreaterThanOrEqual(64);
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/welcome$/);
+    await expect(page.getByRole("heading", { name: "Your society's own haat" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Show the app in English" })).toBeVisible(); // LangToggle top-left
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toHaveAttribute("href", /wa\.me\/.*text=Hi%20Aditya/);
+    await page.reload();
+    await expect(page).toHaveURL(/\/$/); // Welcome doesn't come back
+  });
+
+  test("a shared link opens straight after the language choice", async ({ page }) => {
+    await page.goto("/profile");
+    await expect(page).toHaveURL(/\/language\?next=%2Fprofile$/);
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/profile$/);
+  });
+
+  test("Welcome has 3 swipeable cards", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
+    await page.goto("/welcome");
+    await expect(page.locator('[aria-roledescription="slide"]')).toHaveCount(3);
+    await page.getByRole("button", { name: "Card 3 of 3" }).click();
+    await expect(page.getByRole("heading", { name: "Free for everyone" })).toBeInViewport();
+    expect(await noHorizontalOverflow(page)).toBe(true);
+  });
+
+  test("2 · Find for my family → B2, Food + Learn & Play, 5–7 → Home says Showing … near B2", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
+    await page.goto("/onboarding");
+    await page.getByText("Find for my family").click();
+    await expect(page.getByText("Tulip Violet")).toBeVisible();
+    await page.getByRole("radio", { name: "Block B", exact: true }).click();
+    await page.getByRole("radio", { name: "B2", exact: true }).click();
+    await expect(page.getByText("You picked")).toContainText("B2");
+    await next(page);
+    await page.getByRole("button", { name: "Food" }).click();
+    await page.getByRole("button", { name: "Learn & Play" }).click();
+    await next(page);
+    await page.getByRole("button", { name: "5–7 yrs" }).click();
+    await page.getByRole("button", { name: "Show me what's here" }).click();
+    await expect(page).toHaveURL(/\/\?from=onboarding$/);
+    await expect(page.getByTestId("prefs-summary")).toHaveText("Showing Food, Learn & Play for 5–7 yrs near B2");
+    await expect(page.getByText("Change anytime.")).toBeVisible(); // one-time toast
+  });
+
+  test("resident steps are all skippable", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
+    await page.goto("/onboarding/resident");
+    for (let i = 0; i < 3; i++) {
+      const before = page.url();
+      await page.getByRole("button", { name: "Skip this question" }).click();
+      await page.waitForURL((u) => u.toString() !== before);
+    }
+    await expect(page).toHaveURL(/\/\?from=onboarding$/);
+  });
+
+  test("host preview says tower, never flat; Continue asks to sign in (not 'Sign up')", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    await page.goto("/onboarding/host");
+    await page.getByText("Class or coaching").click();
+    await next(page);
+    await page.getByRole("button", { name: "Dance" }).click();
+    await next(page);
+    await expect(page.getByLabel("Page name")).toHaveValue("Dance class");
+    await page.getByRole("radio", { name: "Block B", exact: true }).click();
+    await page.getByRole("radio", { name: "B2", exact: true }).click();
+    await next(page);
+    await expect(page.getByText("Residents see your tower, never your flat number.")).toBeVisible();
+    await expect(page.getByText("Tower B2")).toBeVisible();
+    await expect(page.getByText(/sign up/i)).toHaveCount(0);
+    await next(page);
+    await expect(page).toHaveURL(/\/signin\?as=host/);
+    const order = await page.locator("main").getByRole("button").or(page.locator("main a[href^='/signin/']")).allTextContents();
+    expect(order.map((s) => s.trim())).toEqual(["Continue with Google", "Continue with mobile number", "Continue with email"]);
+  });
+
+  test("Terms and Privacy placeholders say they are placeholders", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    for (const path of ["/terms", "/privacy"]) {
+      await page.goto(path);
+      await expect(page.getByText(/Draft placeholder/)).toBeVisible();
+    }
+  });
+});

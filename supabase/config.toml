@@ -204,7 +204,8 @@ password_requirements = ""
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
 email_sent = 30
 # Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
-sms_sent = 30
+# Local + CI only (test runs send many codes). Hosted project: 30 per hour, set in the dashboard.
+sms_sent = 200
 # Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
 anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
@@ -307,7 +308,8 @@ max_frequency = "30s"
 # Test numbers above never reach the hook.
 [auth.hook.send_sms]
 enabled = true
-uri = "http://host.docker.internal:3000/api/auth/sms-hook"
+# Where the local auth server reaches the app. Set in supabase/.env (dev server :3000, Playwright :3100).
+uri = "env(SEND_SMS_HOOK_URI)"
 secrets = "env(SEND_SMS_HOOK_SECRET)"
 
 # This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
