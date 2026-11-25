@@ -1,0 +1,50 @@
+"use client";
+
+import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+
+export type Step = { label: string; done: boolean };
+
+/**
+ * ProgressSteps — goal-gradient checklist (aangan-ui §4). Callers start it with step 1 already done.
+ * The bar fills with transform: scaleX (CSS transition, 300ms ease-out), never width.
+ */
+export function ProgressSteps({ steps, className }: { steps: Step[]; className?: string }) {
+  const t = useTranslations("progress");
+  const done = steps.filter((s) => s.done).length;
+  const ratio = steps.length ? done / steps.length : 0;
+  return (
+    <div className={cn("rounded-card bg-surface p-4 shadow-card", className)}>
+      <p className="text-small font-semibold text-ink">{t("summary", { done, total: steps.length })}</p>
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={steps.length}
+        aria-valuenow={done}
+        aria-valuetext={t("summary", { done, total: steps.length })}
+        className="mt-2 h-2.5 overflow-hidden rounded-pill bg-chip-neutral"
+      >
+        <div className="progress-fill h-full origin-left rounded-pill bg-marigold" style={{ transform: `scaleX(${ratio})` }} />
+      </div>
+      <ol className="mt-4 space-y-3">
+        {steps.map((s) => (
+          <li key={s.label} className="flex items-start gap-3">
+            <span
+              className={cn(
+                "grid size-6 shrink-0 place-items-center rounded-pill border-[1.5px]",
+                s.done ? "border-success bg-success text-white" : "border-ink-3/40 bg-surface",
+              )}
+            >
+              {s.done && <Check className="size-4" strokeWidth={3} aria-hidden />}
+              <span className="sr-only">{s.done ? t("stepDone") : t("stepTodo")}</span>
+            </span>
+            <span className={cn("min-w-0 break-words text-body", s.done ? "text-ink-3 line-through decoration-ink-3/40" : "text-ink")}>
+              {s.label}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
