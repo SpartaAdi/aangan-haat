@@ -491,7 +491,8 @@
   "help": {
     "button": "मदद चाहिए? Aditya को WhatsApp करें",
     "askAangan": "Aangan से मदद लें",
-    "prefill": "नमस्ते Aditya, मुझे इसमें मदद चाहिए: "
+    "prefill": "नमस्ते Aditya, मुझे इसमें मदद चाहिए: ",
+    "email": "या हमें email करें: {email}"
   },
   "legal": {
     "placeholder": "यह draft placeholder है। Aangan Haat सबके लिए खुलने से पहले हमारे Legal Pack का पूरा text यहाँ आ जाएगा। सवाल? Aditya को WhatsApp करें।",

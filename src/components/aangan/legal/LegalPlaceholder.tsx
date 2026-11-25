@@ -1,6 +1,7 @@
 import { FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { HelpButton } from "../HelpButton";
+import { SupportEmail } from "../SupportEmail";
 import { TopBar } from "../TopBar";
 
 /** Placeholder until the Legal Pack text is plugged in (S12). States plainly that it's a placeholder. */
@@ -24,6 +25,7 @@ export async function LegalPlaceholder({ kind }: { kind: "terms" | "privacy" }) 
           ))}
         </ul>
         <HelpButton className="w-full" />
+        <SupportEmail />
       </main>
     </>
   );

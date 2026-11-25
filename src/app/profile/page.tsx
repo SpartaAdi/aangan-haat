@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { AlertsSwitch, TextSizeSwitch, TowerEdit } from "./ProfileControls";
 
 export const metadata = { title: "Profile" };
@@ -89,6 +90,7 @@ export default async function ProfilePage() {
         </section>
 
         <HelpButton className="w-full" />
+        <SupportEmail />
 
         <form action={showWelcomeAgain} className="text-center">
           <button type="submit" className="pressable min-h-11 px-3 text-body font-semibold text-brand">

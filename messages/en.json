@@ -491,7 +491,8 @@
   "help": {
     "button": "Need help? WhatsApp Aditya",
     "askAangan": "Ask Aangan for help",
-    "prefill": "Hi Aditya, I need help with: "
+    "prefill": "Hi Aditya, I need help with: ",
+    "email": "Or email us: {email}"
   },
   "legal": {
     "placeholder": "Draft placeholder. The full text from our Legal Pack replaces this page before Aangan Haat opens to everyone. Questions? WhatsApp Aditya.",

@@ -19,9 +19,11 @@
 - Verified on the seg/S2 preview against the hosted project (25 Nov): language → tower B2 → test number 9999900001 + 123456 → name → consent → Home; Profile shows name, phone, tower B2 (towers seeded, profile trigger works); auth cookies httpOnly + Secure. Account "Test One" is a test user (remove with test numbers in S12). First redeploy didn't see the env vars until Aditya re-saved them with Preview ticked and redeployed.
 - Email templates are locked by Supabase until custom SMTP exists → set them in item 3 (Gmail). Until then email sign-in sends a link, not a code (won't work in the app).
 
+- Accounts rule (25 Nov): everything new goes under aanganhaat.app@gmail.com (ARCHITECTURE.md §8a). Supabase stays on s.aditya.pro@gmail.com; GitHub/Vercel unchanged. Support email shown in Profile + legal pages.
+
 **Next (in this order)**
 1. Aditya: Supabase project (Mumbai), in 5 small steps (a–e). Migrations are applied by the GitHub Action `.github/workflows/db-push.yml` (every push to main and seg/*, plus "Run workflow"), using repo secrets SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD. No hand-pasted SQL.
-2. Google OAuth client → 3. Gmail app password (custom SMTP) → 4. Message Central (VerifyNow).
+2. Google OAuth client (aanganhaat.app@gmail.com) → 3. Gmail SMTP from aanganhaat.app@gmail.com (2-Step Verification, then app password; then the two email templates) → 4. Message Central (VerifyNow) under aanganhaat.app@gmail.com.
 5. Aditya tests on iPhone + Android; fix; merge only after PASS. S2b (passkeys) not started.
 
 **How to run S2 locally (Docker needed)**
