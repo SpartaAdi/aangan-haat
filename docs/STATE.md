@@ -33,7 +33,9 @@
 - Sentry DSN (optional) — after PostHog works.
 
 ## Open issues from Aditya's tests
-- PostHog key in Vercel is rejected by PostHog (401 on both EU and US). The deployed key is 48 characters; PostHog project keys are normally 47, so a stray character was likely pasted. Fix: re-copy the Project API key into `NEXT_PUBLIC_POSTHOG_KEY` (Production + Preview) and redeploy. The app works normally meanwhile; analytics just doesn't record.
+- ~~PostHog key rejected~~ — fixed 25 Nov: two characters were swapped in the first key. Aditya replaced it; PostHog EU now accepts it (verified: one test `$pageview` → 200 from `eu.i.posthog.com/e/`).
+- PostHog's dashboard was switching on extra remote scripts (dead-click tracking, web vitals, surveys). Branch `seg/S1-posthog` locks this down in code: `disable_external_dependency_loading`, every auto-capture off, and a `before_send` allowlist (`$pageview`, `app_installed`, `install_prompt`). Waiting for Aditya's OK to merge.
+- Note for testing: PostHog ignores automated/headless browsers by design, so CI never sends analytics.
 
 ## Decisions made during build (copy to ARCHITECTURE.md §9 when stable)
 - 25 Nov 2026 · Brand colours stay DESIGN.md Tulip Violet (not the Minfy blue/yellow org theme) — Aditya's call: Aangan isn't a Minfy product.

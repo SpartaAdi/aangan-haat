@@ -7,6 +7,7 @@ import {
   FakeMessagingAdapter,
   FakePushAdapter,
   FakeStorageAdapter,
+  posthogConfig,
   sanitizePath,
   sanitizeProps,
   scrubString,
@@ -75,5 +76,22 @@ describe("fakes", () => {
     const p = new FakePushAdapter();
     await p.subscribe();
     expect(p.subscribed).toBe(true);
+  });
+});
+
+describe("PostHog settings are locked down in code", () => {
+  const cfg = posthogConfig("https://eu.i.posthog.com");
+  it("loads no remote scripts and auto-tracks nothing", () => {
+    expect(cfg.disable_external_dependency_loading).toBe(true);
+    for (const k of ["autocapture", "capture_dead_clicks", "capture_heatmaps", "capture_performance", "capture_exceptions", "rageclick"] as const) {
+      expect(cfg[k], k).toBe(false);
+    }
+    expect(cfg.disable_session_recording && cfg.disable_surveys && cfg.advanced_disable_flags).toBe(true);
+  });
+  it("only lets our own events through", () => {
+    expect(cfg.before_send({ event: "$pageview", properties: {} })).not.toBeNull();
+    expect(cfg.before_send({ event: "$autocapture", properties: { $el_text: "Priya" } })).toBeNull();
+    expect(cfg.before_send({ event: "$dead_click", properties: {} })).toBeNull();
+    expect(cfg.before_send({ event: "$web_vitals", properties: {} })).toBeNull();
   });
 });
