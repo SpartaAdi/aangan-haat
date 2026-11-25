@@ -27,6 +27,10 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # The CLI validates supabase/config.toml before pushing, even though `db push` sends only
+      # migrations. These placeholders satisfy the local-only settings there; nothing uses them.
+      SEND_SMS_HOOK_URI: "https://placeholder.invalid/local-only-unused"
+      SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN: "local-placeholder-unused"
     steps:
       - name: Check the three secrets are set
         id: secrets
@@ -66,6 +70,13 @@ jobs:
 
       # GitHub's runners have no IPv6 and Supabase's direct database host is IPv6-only, so connect
       # through the project's connection pooler (IPv4), in session mode (port 5432) as migrations need.
+      - name: Placeholder hook secret for the config check (random, thrown away)
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          s="v1,whsec_$(openssl rand -base64 32)"
+          echo "::add-mask::$s"
+          echo "SEND_SMS_HOOK_SECRET=$s" >> "$GITHUB_ENV"
+
       - name: Find the database pooler address
         if: steps.secrets.outputs.ready == 'true'
         run: |
