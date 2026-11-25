@@ -18,7 +18,7 @@
 - `/dev/ui` gallery: every colour and component, SAMPLE/Worst-case toggle. Shown on previews, 404 on production (`VERCEL_ENV=production`).
 - `noindex` on every page (meta + `X-Robots-Tag`), basic security headers.
 - GitHub Actions: lint, typecheck, Vitest, Playwright on iPhone 13 (WebKit) + Pixel 5 (Chromium).
-- Checks at hand-off: lint ✓ · typecheck ✓ · 124 unit tests ✓ · 24 Playwright tests ✓ (locally the iPhone 13 project runs on Chromium; CI runs WebKit).
+- Checks at hand-off: lint ✓ · typecheck ✓ · 124 unit tests ✓ · Playwright ✓ locally (24/24, Chromium) and in GitHub Actions CI run #2 (iPhone 13 on real WebKit + Pixel 5; offline test skipped on WebKit, see below).
 - First-load JS (gzip, modern browsers): home 157 KB · offline 157 KB (budget 170). `/dev/ui` 227 KB (preview-only gallery, loads every component on purpose).
 
 ## In progress
@@ -44,4 +44,6 @@
 - Hindi never gets letter-spacing (breaks Devanagari conjuncts).
 - Toasts sit top-centre so they never cover the sticky action bar.
 - Exit easing stays ease-in per aangan-ui §6 (Emil's review skill prefers ease-out everywhere; aangan-ui wins).
+- Language cookie is `Secure` only when the request came over HTTPS. CI run #1 caught WebKit (Safari) silently dropping a Secure cookie on http://localhost, so EN/हिं didn't stick there.
+- Offline Playwright test runs on Pixel 5 only: Playwright's WebKit can't emulate offline for service workers. iPhone offline = manual test step 4.
 - CSP header deferred to S12 (needs nonces with Next.js streaming); basic security headers are on.
