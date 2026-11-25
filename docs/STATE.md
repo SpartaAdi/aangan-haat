@@ -1,9 +1,9 @@
 # STATE
 
-**Current segment:** S1 · Foundation + design system — built on branch `seg/S1`, waiting for Aditya's phone test (25 Nov 2026)
-**Last PASS:** —
-**Live preview:** Vercel preview of branch `seg/S1` (link in the S1 report; Vercel builds every push)
-**Production:** —
+**Current segment:** S1 · Foundation + design system — **S1 done** (merged to `main` 25 Nov 2026, merge commit 353ef39)
+**Last PASS:** S1 — Aditya, iPhone, 25 Nov 2026 (all 5 checks)
+**Live preview:** each branch gets a Vercel preview automatically
+**Production:** https://aangan-haat.vercel.app — Ready, serving 353ef39 (checked: home 200, offline 200, manifest OK, noindex header, /dev/ui 404)
 
 ## Done (S1)
 - Next.js 16.4 + TypeScript strict + Tailwind v4, pnpm, every version pinned exactly (picked ≥ 1 week old).
@@ -21,20 +21,24 @@
 - Checks at hand-off: lint ✓ · typecheck ✓ · 124 unit tests ✓ · Playwright ✓ locally (24/24, Chromium) and in GitHub Actions CI run #2 (iPhone 13 on real WebKit + Pixel 5; offline test skipped on WebKit, see below).
 - First-load JS (gzip, modern browsers): home 157 KB · offline 157 KB (budget 170). `/dev/ui` 227 KB (preview-only gallery, loads every component on purpose).
 
+## Done after the PASS (same day)
+- `vercel.json` (`framework: nextjs`), `engines.node` = 24.x, CI on Node 24, `@types/node` 24.
+- Roomier Hindi: when `<html lang="hi">` body/small line-height 1.7, headlines 1.35, component leading raised, no letter-spacing on anything, +padding on buttons and chips, top-bar title wraps instead of truncating. New `tests/e2e/hindi.spec.ts` checks it on iPhone 13 + Pixel 5 in sample and worst-case data (no spilled or clipped labels). CI run #4 green (WebKit + Chromium).
+
 ## In progress
-- Waiting for Aditya's S1 phone test (iPhone + Android).
-- PostHog key and Sentry DSN not yet set in Vercel; app runs on fakes until then (nothing is sent).
+- Nothing. Waiting for the go-ahead on S2.
 
 ## Next
-- On S1 PASS: merge `seg/S1` → `main`. Then S2 per docs/SEGMENTS.md (only when asked).
+- S2 per docs/SEGMENTS.md — only when Aditya asks.
+- Sentry DSN (optional) — after PostHog works.
 
 ## Open issues from Aditya's tests
--
+- PostHog key in Vercel is rejected by PostHog (401 on both EU and US). The deployed key is 48 characters; PostHog project keys are normally 47, so a stray character was likely pasted. Fix: re-copy the Project API key into `NEXT_PUBLIC_POSTHOG_KEY` (Production + Preview) and redeploy. The app works normally meanwhile; analytics just doesn't record.
 
 ## Decisions made during build (copy to ARCHITECTURE.md §9 when stable)
 - 25 Nov 2026 · Brand colours stay DESIGN.md Tulip Violet (not the Minfy blue/yellow org theme) — Aditya's call: Aangan isn't a Minfy product.
 - Service worker: `@serwist/next` webpack plugin, so `pnpm build` = `next build --webpack`. `next dev` stays on Turbopack with the service worker off.
-- ESLint 9 (not 10): `eslint-plugin-react` doesn't support ESLint 10 yet. TypeScript 5.9 (not 7) for lint-tooling support.
+- ESLint 9 (not 10): `eslint-plugin-react` doesn't support ESLint 10 yet. ESLint 9 is now marked unsupported upstream — revisit when the React plugin supports 10. TypeScript 5.9 (not 7) for lint-tooling support.
 - `cn()` is clsx-only (no tailwind-merge) to save ~7 KB per route: a `className` prop adds classes, it doesn't override the component's own.
 - Sonner, Vaul (on home), PostHog and Sentry all load lazily to stay under 170 KB. Use `notify()` from `src/lib/toast.ts` for toasts.
 - Chip check and progress bar animate with CSS transitions (no Motion on routes that don't need it).
