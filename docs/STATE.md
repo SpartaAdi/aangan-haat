@@ -15,7 +15,7 @@
 - Checks: lint ✓ · typecheck ✓ · 144 unit ✓ · pgTAP 53 ✓ · Playwright 60/60 locally (Chromium for both phone sizes; CI runs iPhone on WebKit) · first-load JS 145–154 KB gz on every S2 route (budget 170).
 
 **Next (in this order)**
-1. Aditya: Supabase project (Mumbai) → I push the migration + auth settings.
+1. Aditya: Supabase project (Mumbai), in 5 small steps (a–e). Migrations are applied by the GitHub Action `.github/workflows/db-push.yml` (every push to main and seg/*, plus "Run workflow"), using repo secrets SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD. No hand-pasted SQL.
 2. Google OAuth client → 3. Gmail app password (custom SMTP) → 4. Message Central (VerifyNow).
 5. Aditya tests on iPhone + Android; fix; merge only after PASS. S2b (passkeys) not started.
 
@@ -23,6 +23,7 @@
 `supabase start -x studio,storage-api,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor` (needs `supabase/.env`, see `supabase/.env.example`), write `.env.local` from `supabase status -o env` (see the CI job), then `pnpm e2e`. Mailpit (email catcher) at http://127.0.0.1:54324. Test numbers 9999900001–05, code 123456; any other number also takes 123456 via the fake SMS adapter.
 
 **Decisions made in S2** (also in ARCHITECTURE.md §9)
+- Migrations reach the hosted project only through the "Database migrations" Action (Aditya, 25 Nov). It connects via Supabase's connection pooler (session mode, IPv4) because GitHub runners have no IPv6. It refuses edits to already-pushed migrations, and pushes migrations only (never config.toml, which holds local test settings).
 - SMS bridge as above. Consent account-level only (Aditya, 25 Nov). DESIGN.md §5.5 corrected.
 - Draft checklist lists every DESIGN.md §5.4 item: class shows **2 of 6** (the spec's "2/5" predates the flat step), food **2 of 7** (FSSAI). Unbuilt items are greyed, not tappable, "Coming in the next update".
 - `consent.decided_at` (append-only, one row per decision) instead of granted_at/withdrawn_at; `business.category_other` + `audience` added.
