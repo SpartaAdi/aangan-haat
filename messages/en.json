@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "title": "Aangan Haat",
+    "description": "Classes, food and services from neighbours in Tulip Violet."
+  },
+  "common": {
+    "appName": "Aangan Haat",
+    "skip": "Skip",
+    "change": "Change",
+    "close": "Close",
+    "continue": "Continue",
+    "copy": "Copy",
+    "copied": "Copied",
+    "shareWhatsapp": "Share to WhatsApp",
+    "undo": "Undo",
+    "back": "Back",
+    "sample": "Sample"
+  },
+  "lang": {
+    "groupLabel": "Language",
+    "en": "EN",
+    "hi": "हिं",
+    "toEnglish": "Show the app in English",
+    "toHindi": "ऐप हिंदी में दिखाएं"
+  },
+  "units": {
+    "hr": "hr",
+    "min": "min",
+    "perMonth": "per month",
+    "perSession": "per session",
+    "perItem": "each"
+  },
+  "categories": {
+    "learn": "Learn & Play",
+    "food": "Food",
+    "services": "Services",
+    "made": "Made at home",
+    "events": "Events",
+    "servicesMade": "Services & Made at home"
+  },
+  "home": {
+    "title": "Your society's own haat",
+    "subtitle": "Classes, food and services from neighbours in Tulip Violet.",
+    "card1Title": "Find what neighbours offer",
+    "card1Body": "Dance, tuition, tiffin, tailoring and more, run from homes in your own society.",
+    "card2Title": "Run your home business, simply",
+    "card2Body": "Attendance, fees and messages, working with the WhatsApp you already use.",
+    "card3Title": "Free for everyone",
+    "card3Body": "Money goes straight to the host by UPI or cash. Aangan Haat never takes a cut.",
+    "emptyTitle": "Neighbours are setting up their pages",
+    "emptyBody": "Listings appear here as soon as the first page goes live.",
+    "galleryLink": "Open the design gallery (preview only)"
+  },
+  "install": {
+    "button": "Install Aangan Haat",
+    "reassure": "Opens full-screen from your home screen, like your other apps.",
+    "iosTitle": "Add Aangan Haat to your Home Screen",
+    "iosStep1": "Tap the Share button at the bottom of Safari.",
+    "iosStep2": "Scroll down and tap “Add to Home Screen”.",
+    "iosStep3": "Tap “Add”. Aangan Haat appears with your other apps.",
+    "iosDone": "Got it",
+    "installed": "Aangan Haat is installed"
+  },
+  "offline": {
+    "title": "You're offline",
+    "body": "Check your internet, then try again. Pages you opened recently still work.",
+    "retry": "Try again"
+  },
+  "listing": {
+    "free": "Free",
+    "seatsLeft": "{count, plural, =0 {No seats left} one {# seat left} other {# seats left}}",
+    "rating": "{rating} ★ · {count} reviews",
+    "counts": "{interested} interested · {going} going · {paid} paid",
+    "towerKids": "{count, plural, =0 {No children from your tower yet} one {# child from your tower} other {# children from your tower}}",
+    "tower": "Tower {code}",
+    "clubhouse": "Clubhouse",
+    "ages": "Ages {band}",
+    "save": "Save",
+    "saved": "Saved",
+    "noPhoto": "No photo yet"
+  },
+  "facts": {
+    "fssai": "FSSAI reg. no. on file",
+    "societyPermission": "Society permission on file — {date}",
+    "hostStates": "Host states: {statement}"
+  },
+  "cta": {
+    "bookTrial": "Book free trial · {when}",
+    "bookTrialReassure": "Free trial · no payment now",
+    "payUpi": "Pay {amount} to {name} by UPI",
+    "payReassure": "Money goes directly to the host",
+    "orderWhatsapp": "Order on WhatsApp · {amount}",
+    "orderReassure": "Your order opens in WhatsApp, ready to send"
+  },
+  "otp": {
+    "label": "Enter the 6-digit code",
+    "hint": "We sent it by SMS. On most phones it fills in by itself.",
+    "resendIn": "Resend in {seconds} s",
+    "resend": "Resend code"
+  },
+  "tower": {
+    "question": "Which tower?",
+    "why": "So you see what's close and how many neighbours from your tower go.",
+    "block": "Block {block}",
+    "pickNumber": "Tower number in block {block}",
+    "picked": "You picked <b>{tower}</b>"
+  },
+  "progress": {
+    "summary": "{done} of {total} done",
+    "stepDone": "Done",
+    "stepTodo": "To do"
+  },
+  "empty": {
+    "noResultsTitle": "Nobody offers this here yet",
+    "tip1": "Try a shorter word, like “dance” or “tiffin”.",
+    "tip2": "Look in another category.",
+    "tip3": "Tell us what you need — neighbours who could run it will see the demand.",
+    "cta": "Tell us what you need"
+  },
+  "choice": {
+    "familyTitle": "Find for my family",
+    "familyBody": "Classes for kids, home food, tailoring, more.",
+    "hostTitle": "I run something from home",
+    "hostBody": "A class, kitchen, service or craft."
+  },
+  "devui": {
+    "title": "Design gallery",
+    "notice": "Preview only — this page never appears on the live app. Every name and number below is SAMPLE data.",
+    "dataMode": "Data",
+    "modeSample": "Sample",
+    "modeWorst": "Worst case",
+    "pressHint": "Press and hold any button: it shrinks slightly.",
+    "colours": "Colours",
+    "categoryColours": "Category colours",
+    "type": "Type",
+    "radius": "Corners",
+    "buttons": "Buttons",
+    "chips": "Chips",
+    "choiceCards": "Choice cards",
+    "categoryTiles": "Category tiles",
+    "listingCard": "Listing card",
+    "statTiles": "Stat tiles",
+    "progress": "Progress steps",
+    "sheet": "Bottom sheet",
+    "toast": "Toast",
+    "emptyState": "Empty state",
+    "factChips": "Fact chips",
+    "langToggle": "Language toggle",
+    "otp": "Code input",
+    "towerPicker": "Tower picker",
+    "stickyCta": "Sticky action bar",
+    "motion": "Motion",
+    "openSheet": "Open filters",
+    "sheetTitle": "Filters",
+    "sheetBody": "All filters live in one sheet. The button shows how many match.",
+    "sheetCta": "Show {count} classes",
+    "showToast": "Mark paid",
+    "toastText": "Marked paid · Cash",
+    "tickButton": "Mark present",
+    "tickDone": "Present",
+    "typeDisplay": "₹1,500",
+    "typeH1": "Kathak for beginners",
+    "typeH2": "This week",
+    "typeBody": "Classes, food and services from neighbours in Tulip Violet.",
+    "typeSmall": "per month",
+    "typeMicro": "Ages 5–7",
+    "btnPrimary": "Continue",
+    "btnSecondary": "Copy message",
+    "btnGhost": "Skip, just look around",
+    "btnDisabled": "Publish",
+    "statCollected": "Collected",
+    "statPending": "Pending",
+    "statPresent": "Present today",
+    "step1": "Page created",
+    "step2": "Signed in",
+    "step3": "Add your first batch",
+    "step4": "Add 2–4 photos of the space",
+    "step5": "Publish",
+    "ageBand": "{band} yrs",
+    "sample": {
+      "title": "Kathak for beginners",
+      "host": "Priya S.",
+      "hostStatement": "CCTV in class area — yes",
+      "upiName": "Priya",
+      "fact1Date": "12 Oct 2026",
+      "statement": "First class is a free trial"
+    },
+    "worst": {
+      "title": "Bharatanatyam, Kathak & Contemporary Fusion Dance Workshop for Beginners and Intermediate Students",
+      "host": "Venkataraghavan Subramaniam-Chakravarthy",
+      "hostStatement": "Separate entrance for students, CCTV in class area and first-aid kit available — yes",
+      "upiName": "Venkataraghavan Subramaniam-Chakravarthy",
+      "fact1Date": "12 Oct 2026",
+      "statement": "Pickup and drop available for children from towers B18 to B24 on weekdays"
+    }
+  }
+}

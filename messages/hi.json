@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "title": "आंगन हाट",
+    "description": "Tulip Violet के पड़ोसियों की classes, खाना और services."
+  },
+  "common": {
+    "appName": "आंगन हाट",
+    "skip": "छोड़ें",
+    "change": "बदलें",
+    "close": "बंद करें",
+    "continue": "आगे बढ़ें",
+    "copy": "Copy करें",
+    "copied": "Copy हो गया",
+    "shareWhatsapp": "WhatsApp पर भेजें",
+    "undo": "वापस लें",
+    "back": "पीछे",
+    "sample": "नमूना"
+  },
+  "lang": {
+    "groupLabel": "भाषा",
+    "en": "EN",
+    "hi": "हिं",
+    "toEnglish": "Show the app in English",
+    "toHindi": "ऐप हिंदी में दिखाएं"
+  },
+  "units": {
+    "hr": "घंटा",
+    "min": "मिनट",
+    "perMonth": "हर महीने",
+    "perSession": "हर class",
+    "perItem": "एक का"
+  },
+  "categories": {
+    "learn": "सीखें और खेलें",
+    "food": "खाना",
+    "services": "Services",
+    "made": "घर पर बना",
+    "events": "Events",
+    "servicesMade": "Services और घर पर बना"
+  },
+  "home": {
+    "title": "आपकी सोसाइटी का अपना हाट",
+    "subtitle": "Tulip Violet के पड़ोसियों की classes, खाना और services.",
+    "card1Title": "देखें पड़ोसी क्या-क्या करते हैं",
+    "card1Body": "Dance, tuition, tiffin, सिलाई और बहुत कुछ — आपकी अपनी सोसाइटी के घरों से.",
+    "card2Title": "अपना घर का काम, आसानी से चलाएं",
+    "card2Body": "Attendance, fees और messages — उसी WhatsApp के साथ जो आप पहले से चलाते हैं.",
+    "card3Title": "सबके लिए free",
+    "card3Body": "पैसा UPI या cash से सीधे host को जाता है. आंगन हाट कोई हिस्सा नहीं लेता.",
+    "emptyTitle": "पड़ोसी अपने pages बना रहे हैं",
+    "emptyBody": "पहला page live होते ही listings यहां दिखेंगी.",
+    "galleryLink": "Design gallery खोलें (सिर्फ़ preview में)"
+  },
+  "install": {
+    "button": "आंगन हाट install करें",
+    "reassure": "Home screen से पूरी screen पर खुलेगा, बाकी apps की तरह.",
+    "iosTitle": "आंगन हाट को Home Screen पर लगाएं",
+    "iosStep1": "Safari में नीचे Share बटन दबाएं.",
+    "iosStep2": "नीचे scroll करके “Add to Home Screen” दबाएं.",
+    "iosStep3": "“Add” दबाएं. आंगन हाट आपके बाकी apps के साथ दिखेगा.",
+    "iosDone": "समझ गए",
+    "installed": "आंगन हाट install हो गया है"
+  },
+  "offline": {
+    "title": "आप offline हैं",
+    "body": "Internet चेक करें, फिर दोबारा कोशिश करें. हाल में खोले गए pages अभी भी चलेंगे.",
+    "retry": "दोबारा कोशिश करें"
+  },
+  "listing": {
+    "free": "Free",
+    "seatsLeft": "{count, plural, =0 {कोई seat नहीं बची} one {# seat बची} other {# seats बचीं}}",
+    "rating": "{rating} ★ · {count} reviews",
+    "counts": "{interested} interested · {going} आ रहे · {paid} ने pay किया",
+    "towerKids": "{count, plural, =0 {आपके tower से अभी कोई बच्चा नहीं} one {आपके tower से # बच्चा} other {आपके tower से # बच्चे}}",
+    "tower": "Tower {code}",
+    "clubhouse": "Clubhouse",
+    "ages": "उम्र {band}",
+    "save": "Save करें",
+    "saved": "Saved",
+    "noPhoto": "अभी कोई photo नहीं"
+  },
+  "facts": {
+    "fssai": "FSSAI reg. no. रिकॉर्ड में है",
+    "societyPermission": "सोसाइटी की permission रिकॉर्ड में है — {date}",
+    "hostStates": "Host के अनुसार: {statement}"
+  },
+  "cta": {
+    "bookTrial": "Free trial बुक करें · {when}",
+    "bookTrialReassure": "Free trial · अभी कोई payment नहीं",
+    "payUpi": "{name} को UPI से {amount} दें",
+    "payReassure": "पैसा सीधे host को जाता है",
+    "orderWhatsapp": "WhatsApp पर order करें · {amount}",
+    "orderReassure": "आपका order WhatsApp में तैयार खुलेगा, बस भेजना है"
+  },
+  "otp": {
+    "label": "6 अंकों का code डालें",
+    "hint": "हमने SMS से भेजा है. ज़्यादातर phones में यह अपने आप भर जाता है.",
+    "resendIn": "{seconds} सेकंड में दोबारा भेजें",
+    "resend": "Code दोबारा भेजें"
+  },
+  "tower": {
+    "question": "आप किस tower में रहते हैं?",
+    "why": "ताकि आपको पास की चीज़ें दिखें और पता चले आपके tower से कितने पड़ोसी जाते हैं.",
+    "block": "Block {block}",
+    "pickNumber": "Block {block} में tower नंबर",
+    "picked": "आपने <b>{tower}</b> चुना"
+  },
+  "progress": {
+    "summary": "{total} में से {done} पूरे",
+    "stepDone": "पूरा",
+    "stepTodo": "बाकी"
+  },
+  "empty": {
+    "noResultsTitle": "यहां अभी कोई यह नहीं करता",
+    "tip1": "छोटा शब्द लिखकर देखें, जैसे “dance” या “tiffin”.",
+    "tip2": "किसी दूसरी category में देखें.",
+    "tip3": "हमें बताएं आपको क्या चाहिए — जो पड़ोसी यह शुरू कर सकते हैं, उन्हें demand दिखेगी.",
+    "cta": "बताएं आपको क्या चाहिए"
+  },
+  "choice": {
+    "familyTitle": "अपने परिवार के लिए ढूंढें",
+    "familyBody": "बच्चों की classes, घर का खाना, सिलाई और भी बहुत कुछ.",
+    "hostTitle": "मैं घर से कुछ चलाती/चलाता हूं",
+    "hostBody": "कोई class, kitchen, service या craft."
+  },
+  "devui": {
+    "title": "Design gallery",
+    "notice": "सिर्फ़ preview — यह page असली app पर कभी नहीं दिखता. नीचे के सारे नाम और नंबर नमूना (SAMPLE) हैं.",
+    "dataMode": "Data",
+    "modeSample": "नमूना",
+    "modeWorst": "सबसे बुरा case",
+    "pressHint": "कोई भी बटन दबाकर रखें: वह थोड़ा छोटा होता है.",
+    "colours": "रंग",
+    "categoryColours": "Category के रंग",
+    "type": "अक्षर",
+    "radius": "कोने",
+    "buttons": "बटन",
+    "chips": "Chips",
+    "choiceCards": "Choice cards",
+    "categoryTiles": "Category tiles",
+    "listingCard": "Listing card",
+    "statTiles": "Stat tiles",
+    "progress": "Progress steps",
+    "sheet": "Bottom sheet",
+    "toast": "Toast",
+    "emptyState": "Empty state",
+    "factChips": "Fact chips",
+    "langToggle": "भाषा बदलें",
+    "otp": "Code डालने का box",
+    "towerPicker": "Tower चुनें",
+    "stickyCta": "नीचे का action bar",
+    "motion": "Motion",
+    "openSheet": "Filters खोलें",
+    "sheetTitle": "Filters",
+    "sheetBody": "सारे filters एक ही sheet में. बटन बताता है कितनी classes मिलीं.",
+    "sheetCta": "{count} classes दिखाएं",
+    "showToast": "Paid mark करें",
+    "toastText": "Paid mark हुआ · Cash",
+    "tickButton": "Present mark करें",
+    "tickDone": "Present",
+    "typeDisplay": "₹1,500",
+    "typeH1": "शुरुआत करने वालों के लिए कथक",
+    "typeH2": "इस हफ़्ते",
+    "typeBody": "Tulip Violet के पड़ोसियों की classes, खाना और services.",
+    "typeSmall": "हर महीने",
+    "typeMicro": "उम्र 5–7",
+    "btnPrimary": "आगे बढ़ें",
+    "btnSecondary": "Message copy करें",
+    "btnGhost": "छोड़ें, बस देखना है",
+    "btnDisabled": "Publish करें",
+    "statCollected": "मिल गया",
+    "statPending": "बाकी",
+    "statPresent": "आज present",
+    "step1": "Page बन गया",
+    "step2": "Sign in हो गया",
+    "step3": "अपना पहला batch जोड़ें",
+    "step4": "जगह की 2–4 photos जोड़ें",
+    "step5": "Publish करें",
+    "ageBand": "{band} साल",
+    "sample": {
+      "title": "शुरुआत करने वालों के लिए कथक",
+      "host": "प्रिया एस.",
+      "hostStatement": "Class वाली जगह में CCTV — हां",
+      "upiName": "प्रिया",
+      "fact1Date": "12 अक्टू॰ 2026",
+      "statement": "पहली class free trial है"
+    },
+    "worst": {
+      "title": "शुरुआती और इंटरमीडिएट students के लिए भरतनाट्यम, कथक और कंटेम्पररी फ़्यूज़न डांस वर्कशॉप",
+      "host": "वेंकटराघवन सुब्रमण्यम-चक्रवर्ती",
+      "hostStatement": "Students के लिए अलग entrance, class वाली जगह में CCTV और first-aid kit मौजूद — हां",
+      "upiName": "वेंकटराघवन सुब्रमण्यम-चक्रवर्ती",
+      "fact1Date": "12 अक्टू॰ 2026",
+      "statement": "हफ़्ते के दिनों में B18 से B24 towers के बच्चों के लिए pickup और drop मिलता है"
+    }
+  }
+}

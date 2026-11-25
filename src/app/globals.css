@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+/* Dark mode ships in V1.1: the `dark` variant only applies with an explicit class. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens — DESIGN.md §2. Mirrored in src/design/tokens.ts (a unit test keeps them in sync).
+ * Only the tokens below exist: Tailwind's default palette, radii and shadows are removed.
+ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-bg: #fff9f1;
+  --color-surface: #ffffff;
+  --color-ink: #1e1a2b;
+  --color-ink-2: #55506a;
+  --color-ink-3: #6e6985;
+  --color-line: rgba(30, 26, 43, 0.08);
+  --color-brand: #5b2ee0;
+  --color-brand-press: #4a22c4;
+  --color-brand-tint: #efe9ff;
+  --color-marigold: #ffb020;
+  --color-success: #16834a;
+  --color-warn: #b45309;
+  --color-danger: #c0262d;
+  --color-whatsapp: #13804a;
+  --color-chip-neutral: #f1eff5;
+
+  --color-cat-learn-tint: #efe9ff;
+  --color-cat-learn-ink: #4a22c4;
+  --color-cat-food-tint: #fff0d4;
+  --color-cat-food-ink: #9a4a00;
+  --color-cat-services-tint: #ddf5ee;
+  --color-cat-services-ink: #0b6b5c;
+  --color-cat-made-tint: #ffe3ec;
+  --color-cat-made-ink: #a61e57;
+  --color-cat-events-tint: #e1f0ff;
+  --color-cat-events-ink: #1d5fa8;
+
+  --font-*: initial;
+  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-display: "Baloo 2", "Mukta", system-ui, sans-serif;
+
+  /* rem-based so the S2 "Bigger text" switch can scale the whole ramp from <html>. */
+  --text-*: initial;
+  --text-display: 2rem;
+  --text-display--line-height: 2.375rem;
+  --text-display--font-weight: 800;
+  --text-h1: 1.625rem;
+  --text-h1--line-height: 2rem;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.625rem;
+  --text-h2--font-weight: 700;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1rem;
+
+  --radius-*: initial;
+  --radius-chip: 8px;
+  --radius-card: 14px;
+  --radius-sheet: 24px;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgba(91, 46, 224, 0.06), 0 8px 24px rgba(91, 46, 224, 0.08);
+  --shadow-sheet: 0 -8px 32px rgba(91, 46, 224, 0.12);
+
+  /* Motion — DESIGN.md §2 / aangan-ui §6. Mirrored in src/lib/motion/presets.ts. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Dark tokens — defined now, switched on in V1.1 by adding class="dark" to <html>. */
+.dark {
+  --color-bg: #15121f;
+  --color-surface: #1e1a2b;
+  --color-ink: #f6f3ff;
+  --color-ink-2: #cfc9e3;
+  --color-ink-3: #a9a3c0;
+  --color-line: rgba(246, 243, 255, 0.1);
+  --color-brand: #9c7bff;
+  --color-brand-press: #b39bff;
+  --color-brand-tint: #2c2347;
+  --color-success: #4cc283;
+  --color-warn: #f0a44b;
+  --color-danger: #ff6b6b;
+  --color-whatsapp: #2fb36b;
+  --color-chip-neutral: #2a2538;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: var(--color-bg);
+    color-scheme: light;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-ink-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    /* No grey flash on tap (mobile-native). */
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  button,
+  [role="button"],
+  a,
+  label {
+    touch-action: manipulation;
+  }
+
+  /* Inputs at 16px+ so iOS never zooms the page on focus. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  /* Buttons are not text: long-press should not select their label. */
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .tracking-micro {
+    letter-spacing: 0.05em;
+  }
+  /* Letter-spacing breaks Devanagari conjuncts and matras: never track Hindi. */
+  :lang(hi) .tracking-micro,
+  .tracking-micro:lang(hi) {
+    letter-spacing: 0;
+  }
+
+  /*
+   * Press feedback on every tappable (aangan-ui §6): scale 0.97, 120ms, transform only.
+   * Scales on :active only after a hover-capable device or on touch, never on disabled.
+   */
+  .pressable {
+    transition: transform 120ms var(--ease-out);
+    will-change: auto;
+  }
+  .pressable:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+
+  /* Chip check: pops in (160ms ease-out), leaves faster (100ms ease-in). */
+  .chip-check {
+    transform: scale(0.8);
+    opacity: 0;
+    transition:
+      transform 100ms var(--ease-in),
+      opacity 100ms var(--ease-in);
+  }
+  [aria-pressed="true"] .chip-check {
+    transform: scale(1);
+    opacity: 1;
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+  }
+
+  /* Goal-gradient bar: fills with scaleX, 300ms ease-out. */
+  .progress-fill {
+    transition: transform 300ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable {
+    transition: none;
+  }
+  /* Fade only. */
+  .chip-check,
+  [aria-pressed="true"] .chip-check {
+    transition: opacity 160ms linear;
+  }
+  .progress-fill {
+    transition: none;
+  }
+  /* Reduced motion: keep press feedback, but as a fade instead of a scale. */
+  .pressable:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
+    opacity: 0.85;
+  }
+}
+
+/* Vaul bottom sheet: DESIGN.md sheet timing (300ms ease-out in, 220ms ease-in out). Vaul's default is 500ms. */
+[data-vaul-drawer] {
+  transition-duration: 300ms !important;
+  animation-duration: 300ms !important;
+  animation-timing-function: var(--ease-out) !important;
+}
+[data-vaul-drawer][data-state="closed"] {
+  animation-duration: 220ms !important;
+  animation-timing-function: var(--ease-in) !important;
+}
+[data-vaul-overlay][data-state="open"] {
+  animation-duration: 300ms !important;
+}
+[data-vaul-overlay][data-state="closed"] {
+  animation-duration: 220ms !important;
+}
+
+@keyframes aangan-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes aangan-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-vaul-drawer][data-state="open"] {
+    animation-name: aangan-fade-in !important;
+  }
+  [data-vaul-drawer][data-state="closed"] {
+    animation-name: aangan-fade-out !important;
+  }
+}
