@@ -1,0 +1,47 @@
+import { randomUUID } from "node:crypto";
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+import withSerwistInit from "@serwist/next";
+
+// Locale lives in a cookie (no /en or /hi in URLs), see src/i18n/request.ts.
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+// Serwist needs webpack, so production builds run `next build --webpack`.
+// In `next dev` (Turbopack) the service worker is off.
+const revision = process.env.VERCEL_GIT_COMMIT_SHA ?? randomUUID();
+const withSerwist = withSerwistInit({
+  swSrc: "src/app/sw.ts",
+  swDest: "public/sw.js",
+  disable: process.env.NODE_ENV === "development",
+  additionalPrecacheEntries: [{ url: "/~offline", revision }],
+  // Never auto-reload when the network returns: it would wipe half-filled forms.
+  reloadOnOnline: false,
+});
+
+const securityHeaders = [
+  // Resident-only app: keep every page out of search engines.
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
+];
+
+const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+    ];
+  },
+};
+
+export default withSerwist(withNextIntl(nextConfig));

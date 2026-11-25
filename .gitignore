@@ -7,3 +7,8 @@ coverage/
 playwright-report/
 test-results/
 .DS_Store
+public/sw.js
+public/sw.js.map
+public/swe-worker*.js
+next-env.d.ts
+*.tsbuildinfo
