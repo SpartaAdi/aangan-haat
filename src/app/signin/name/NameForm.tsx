@@ -22,9 +22,13 @@ export function NameForm({ first: f0, last: l0 }: { first: string; last: string 
       className="mt-6 space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!first.trim()) return setError(true);
+        // Read the boxes themselves (text typed before the page finished loading isn't in state).
+        const form = new FormData(e.currentTarget);
+        const f = String(form.get("first") ?? first);
+        const l = String(form.get("last") ?? last);
+        if (!f.trim()) return setError(true);
         start(async () => {
-          const res = await saveName({ first, last });
+          const res = await saveName({ first: f, last: l });
           if (res.ok) router.replace(res.to ?? "/");
           else setError(true);
         });
@@ -34,13 +38,13 @@ export function NameForm({ first: f0, last: l0 }: { first: string; last: string 
         <label htmlFor={`${id}-f`} className="block text-body font-semibold text-ink">
           {t("first")}
         </label>
-        <input id={`${id}-f`} value={first} onChange={(e) => { setFirst(e.target.value); setError(false); }} maxLength={40} autoComplete="given-name" autoCapitalize="words" aria-invalid={error || undefined} className={field} />
+        <input id={`${id}-f`} name="first" value={first} onChange={(e) => { setFirst(e.target.value); setError(false); }} maxLength={40} autoComplete="given-name" autoCapitalize="words" aria-invalid={error || undefined} className={field} />
       </div>
       <div>
         <label htmlFor={`${id}-l`} className="block text-body font-semibold text-ink">
           {t("last")}
         </label>
-        <input id={`${id}-l`} value={last} onChange={(e) => setLast(e.target.value)} maxLength={40} autoComplete="family-name" autoCapitalize="words" className={field} />
+        <input id={`${id}-l`} name="last" value={last} onChange={(e) => setLast(e.target.value)} maxLength={40} autoComplete="family-name" autoCapitalize="words" className={field} />
       </div>
       {error && (
         <p role="alert" className="text-small text-danger">

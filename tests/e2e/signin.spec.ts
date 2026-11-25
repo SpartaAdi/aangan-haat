@@ -75,6 +75,23 @@ test.describe("S2 · sign-in + consent", () => {
     await expect(page).toHaveURL(/\/signin\/consent$/);
   });
 
+  test("a number typed before the page finished loading still sends (slow phones)", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto("/signin/phone", { waitUntil: "domcontentloaded" });
+    await page.getByLabel("Mobile number").fill(randomMobile()); // React hasn't started yet
+    release();
+    await page.waitForFunction(() => document.querySelector("button[type=submit]") && !(document.querySelector("button[type=submit]") as HTMLButtonElement).disabled);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Send code by SMS" }).click();
+    await expect(page.getByText("We sent a code to")).toBeVisible();
+  });
+
   test("wrong code is refused, the right one signs in", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/signin/phone");

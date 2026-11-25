@@ -80,7 +80,12 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
         className="mt-6"
         onSubmit={(e) => {
           e.preventDefault();
-          doSend(value);
+          // Read the box itself: on a slow phone people can type before the page finishes loading,
+          // and that text never reached React state.
+          const raw = String(new FormData(e.currentTarget).get("target") ?? value);
+          setValue(raw);
+          if (!raw.trim()) return setError("invalid_input");
+          doSend(raw);
         }}
       >
         <label htmlFor={inputId} className="block text-body font-semibold text-ink">
@@ -94,6 +99,7 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
           )}
           <input
             id={inputId}
+            name="target"
             value={value}
             onChange={(e) => setValue(kind === "phone" ? e.target.value.replace(/[^\d\s]/g, "").slice(0, 14) : e.target.value)}
             type={kind === "phone" ? "tel" : "email"}
@@ -112,7 +118,7 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
             {errorText}
           </p>
         )}
-        <Button type="submit" className="mt-6" disabled={pending || !value.trim()} aria-busy={pending}>
+        <Button type="submit" className="mt-6" disabled={pending} aria-busy={pending}>
           {kind === "phone" ? t("sendSms") : t("sendEmail")}
         </Button>
         <p className="mt-2 text-center text-small text-ink-3">{kind === "phone" ? t("smsReassure") : t("emailReassure")}</p>
