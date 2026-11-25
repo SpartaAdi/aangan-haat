@@ -1,9 +1,35 @@
 # STATE
 
-**Current segment:** S1 · Foundation + design system — **S1 done** (merged to `main` 25 Nov 2026, merge commit 353ef39)
+**Current segment:** S2 · Onboarding + sign-in + consent — **built and tested locally; on branch `seg/S2`, waiting for accounts + Aditya's phone test** (not merged)
 **Last PASS:** S1 — Aditya, iPhone, 25 Nov 2026 (all 5 checks)
-**Live preview:** each branch gets a Vercel preview automatically
-**Production:** https://aangan-haat.vercel.app — Ready, serving 353ef39 (checked: home 200, offline 200, manifest OK, noindex header, /dev/ui 404)
+**Live preview:** each branch gets a Vercel preview automatically (`seg/S2` → its own preview link)
+**Production:** https://aangan-haat.vercel.app — still S1 (353ef39)
+
+## S2 status (25 Nov 2026)
+**Done**
+- Screens: first-open language screen (हिंदी / English, ≥64 px) · Welcome (3 swipe cards, Skip) · "What brings you here?" · resident journey (tower A/B → number, interests, kids' ages; kept on the phone) · host journey (type → category → basics → preview "tower, never flat"; kept on the phone) · sign-in (Google · mobile code · email code, in that order) · name · consent · add mobile (hosts must, residents may skip) · draft checklist (2 of 6; 2 of 7 for food) · Home with "Showing … near B2" · Saved / My activities empty states · Profile (tower, alerts choice, Bigger text, language, role switch, help, see welcome again, sign out) · Terms + Privacy placeholder pages.
+- Consent at sign-up is account-level only: 18+ (required), Terms + Privacy (required), alerts (optional, off). Each decision is a new row in `consent` with time, purpose, wording version `draft-1`, language. Photos / batch-mates move to add-a-child (S10).
+- Database (`supabase/migrations/20261125100000_s2_core.sql`): society, tower (30 seeded), profile (auto-created at first sign-in), resident_prefs, consent (+ `consent_current` view), business (drafts), `private.sms_challenge`. RLS on every table, deny by default, column grants (no self-admin, no self-verified flat, no self-publish, no back-dated consent). pgTAP: 53 checks in `supabase/tests/database/s2_rls.test.sql`.
+- Sign-in, all server-side (`@supabase/ssr`, httpOnly cookies, 400 days; proxy forces a fresh sign-in 365 days after the last one). No Supabase code in the browser.
+- SMS: VerifyNow can't send our code → it sends + checks its own; the Send SMS Hook (`/api/auth/sms-hook`, Standard Webhooks signature) keeps Supabase's code AES-GCM encrypted in `private.sms_challenge` (server functions only, ≤10 min, deleted on use, 5 wrong codes max, once-a-minute sweep via pg_cron); on VerifyNow "yes" the server completes Supabase's normal phone sign-in. Supabase test numbers skip the hook. Dev/CI use a fake SMS adapter (code 123456) — allowed only against a local Supabase.
+- Checks: lint ✓ · typecheck ✓ · 144 unit ✓ · pgTAP 53 ✓ · Playwright 60/60 locally (Chromium for both phone sizes; CI runs iPhone on WebKit) · first-load JS 145–154 KB gz on every S2 route (budget 170).
+
+**Next (in this order)**
+1. Aditya: Supabase project (Mumbai) → I push the migration + auth settings.
+2. Google OAuth client → 3. Gmail app password (custom SMTP) → 4. Message Central (VerifyNow).
+5. Aditya tests on iPhone + Android; fix; merge only after PASS. S2b (passkeys) not started.
+
+**How to run S2 locally (Docker needed)**
+`supabase start -x studio,storage-api,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor` (needs `supabase/.env`, see `supabase/.env.example`), write `.env.local` from `supabase status -o env` (see the CI job), then `pnpm e2e`. Mailpit (email catcher) at http://127.0.0.1:54324. Test numbers 9999900001–05, code 123456; any other number also takes 123456 via the fake SMS adapter.
+
+**Decisions made in S2** (also in ARCHITECTURE.md §9)
+- SMS bridge as above. Consent account-level only (Aditya, 25 Nov). DESIGN.md §5.5 corrected.
+- Draft checklist lists every DESIGN.md §5.4 item: class shows **2 of 6** (the spec's "2/5" predates the flat step), food **2 of 7** (FSSAI). Unbuilt items are greyed, not tappable, "Coming in the next update".
+- `consent.decided_at` (append-only, one row per decision) instead of granted_at/withdrawn_at; `business.category_other` + `audience` added.
+- Local Supabase CLI quirk: phone sign-in needs a placeholder "enabled" SMS provider; it is never used (the hook sends everything). Phone confirmations ON (adding a number always needs a code).
+- Next dev server's server-action argument logging switched off (it printed codes).
+- Resident bottom nav is a server component (keeps icon code out of the browser) → every page got lighter (home 157 → 149 KB).
+- "Need help? WhatsApp Aditya" uses `NEXT_PUBLIC_HELP_WHATSAPP`; until set, WhatsApp opens with the message and asks which chat (no fake number).
 
 ## Done (S1)
 - Next.js 16.4 + TypeScript strict + Tailwind v4, pnpm, every version pinned exactly (picked ≥ 1 week old).
@@ -25,11 +51,7 @@
 - `vercel.json` (`framework: nextjs`), `engines.node` = 24.x, CI on Node 24, `@types/node` 24.
 - Roomier Hindi: when `<html lang="hi">` body/small line-height 1.7, headlines 1.35, component leading raised, no letter-spacing on anything, +padding on buttons and chips, top-bar title wraps instead of truncating. New `tests/e2e/hindi.spec.ts` checks it on iPhone 13 + Pixel 5 in sample and worst-case data (no spilled or clipped labels). CI run #4 green (WebKit + Chromium).
 
-## In progress
-- Nothing. Waiting for the go-ahead on S2.
-
-## Next
-- S2 per docs/SEGMENTS.md — only when Aditya asks.
+## Next (after S2)
 - Sentry DSN (optional) — after PostHog works.
 
 ## Open issues from Aditya's tests
