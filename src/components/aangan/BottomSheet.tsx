@@ -1,0 +1,46 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Drawer } from "vaul";
+import { cn } from "@/lib/utils";
+
+type BottomSheetProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+  /** Sticky footer, e.g. "Show 12 classes". */
+  footer?: ReactNode;
+};
+
+/**
+ * BottomSheet — Vaul drawer, 24px top corners, drag-to-dismiss.
+ * Timing is overridden in globals.css to 300ms in / 220ms out (DESIGN.md §2).
+ */
+export function BottomSheet({ open, onOpenChange, title, description, children, footer }: BottomSheetProps) {
+  return (
+    <Drawer.Root open={open} onOpenChange={onOpenChange}>
+      <Drawer.Portal>
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/40" />
+        <Drawer.Content
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-lg flex-col rounded-t-sheet bg-surface shadow-sheet outline-none",
+          )}
+        >
+          <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-pill bg-ink/15" />
+          <div className="px-4 pt-3">
+            <Drawer.Title className="font-display text-h2 text-ink">{title}</Drawer.Title>
+            {description ? (
+              <Drawer.Description className="mt-1 text-body text-ink-2">{description}</Drawer.Description>
+            ) : (
+              <Drawer.Description className="sr-only">{title}</Drawer.Description>
+            )}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</div>
+          {footer && <div className="pb-safe border-t border-line px-4 pt-3">{footer}</div>}
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
+  );
+}

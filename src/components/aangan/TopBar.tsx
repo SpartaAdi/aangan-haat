@@ -1,0 +1,19 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { LangToggle } from "./LangToggle";
+
+/**
+ * TopBar — back (optional), title, LangToggle. Neutral chrome, no logo (DESIGN.md §4).
+ * The title wraps instead of truncating: overflow clipping cuts Devanagari matras.
+ */
+export function TopBar({ title, start, className }: { title?: string; start?: ReactNode; className?: string }) {
+  return (
+    <header className={cn("pt-safe sticky top-0 z-20 bg-bg/90 backdrop-blur-sm", className)}>
+      <div className="mx-auto flex min-h-14 max-w-lg items-center gap-2 px-4">
+        {start}
+        {title && <p className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{title}</p>}
+        <LangToggle className="ml-auto" />
+      </div>
+    </header>
+  );
+}

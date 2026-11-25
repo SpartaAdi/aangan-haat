@@ -1,0 +1,29 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = Number(process.env.PORT ?? 3100);
+// CI installs WebKit so the iPhone project runs real Safari's engine. Locally only Chromium may exist.
+const iphoneEngine = process.env.PW_WEBKIT ? "webkit" : "chromium";
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: "off",
+    serviceWorkers: "allow",
+  },
+  projects: [
+    { name: "iPhone 13", use: { ...devices["iPhone 13"], browserName: iphoneEngine } },
+    { name: "Pixel 5", use: { ...devices["Pixel 5"] } },
+  ],
+  // Production build: the service worker only exists there.
+  webServer: {
+    command: process.env.E2E_SKIP_BUILD ? `pnpm start -p ${PORT}` : `pnpm build && pnpm start -p ${PORT}`,
+    url: `http://localhost:${PORT}`,
+    timeout: 300_000,
+    reuseExistingServer: !process.env.CI,
+  },
+});

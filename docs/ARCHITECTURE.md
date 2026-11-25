@@ -126,3 +126,4 @@ Admin: normal sign-in + TOTP second factor. Rate-limit code sends and uploads. C
 | 24 Nov 2026 | No domain until the pilot works; everything runs on `*.vercel.app`. |
 | 24 Nov 2026 | No RWA console; periodic PDF report generated from admin (S12). |
 | 24 Nov 2026 | Fonts: Mukta (UI) + Baloo 2 (headlines, big numbers). |
+| 25 Nov 2026 | S1: Serwist via webpack plugin (`next build --webpack`); ESLint 9 + TypeScript 5.9; first-load JS budget enforced by lazy-loading Sonner/Vaul/PostHog/Sentry and clsx-only `cn()`. Details in STATE.md. |
