@@ -7,13 +7,18 @@ import { useEffect, useId, type ReactNode } from "react";
 import { CategoryIcon } from "@/components/aangan/CategoryIcon";
 import { Chip } from "@/components/aangan/Chip";
 import { ChoiceCard } from "@/components/aangan/ChoiceCard";
-import { ListingCard } from "@/components/aangan/ListingCard";
+import dynamic from "next/dynamic";
 import { JourneyProgress } from "@/components/aangan/onboarding/JourneyProgress";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
 import { Button } from "@/components/ui/button";
 import { AUDIENCE, BUSINESS_TYPES, CATEGORIES, INTERESTS, TYPE_TO_CARD_CATEGORY, asksAudience, type AudienceBand, type BusinessType, type Category } from "@/lib/onboarding/catalog";
 import { HOST_KEY, RESIDENT_KEY, isDraftComplete, loadResident, newHostDraft, parseHostDraft, parseResident, saveHostDraft, saveResident, type HostDraft } from "@/lib/onboarding/local";
 import { useStored } from "@/lib/onboarding/useStored";
+
+// The preview card is only needed on step 4: load it then, not with the first screen.
+const ListingCard = dynamic(() => import("@/components/aangan/ListingCard").then((m) => m.ListingCard), {
+  loading: () => <div className="mt-4 aspect-[16/10] w-full rounded-card bg-chip-neutral" aria-hidden />,
+});
 
 const TYPE_ICON: Record<BusinessType, ReactNode> = {
   class: <GraduationCap />,
@@ -59,8 +64,12 @@ export function HostJourney({ step, both }: { step: number; both: boolean }) {
   const canContinue =
     step === 1 ? !!d.type : step === 2 ? !!d.category && (d.category !== "other" || !!d.categoryOther.trim()) : step === 3 ? isDraftComplete(d) : true;
 
+  function withSuggestedName(draft: HostDraft): HostDraft {
+    if (!draft.nameIsSuggested || !draft.type) return draft;
+    return { ...draft, name: suggestedName(draft.type, categoryLabel(draft)).slice(0, 60) };
+  }
+
   const next = () => {
-    if (step === 2 && d.type && d.nameIsSuggested) update({ name: suggestedName(d.type, categoryLabel(d)).slice(0, 60) });
     if (step < total) router.push(q(step + 1));
     else router.push("/signin?as=host");
   };
@@ -100,7 +109,7 @@ export function HostJourney({ step, both }: { step: number; both: boolean }) {
           <h1 className="font-display text-h1 text-ink">{t("category.title")}</h1>
           <div role="group" aria-label={t("category.title")} className="mt-4 flex flex-wrap gap-2">
             {[...CATEGORIES[d.type], "other"].map((c) => (
-              <Chip key={c} selected={d.category === c} onSelectedChange={() => update({ category: c })}>
+              <Chip key={c} selected={d.category === c} onSelectedChange={() => update(withSuggestedName({ ...d, category: c }))}>
                 {c === "other" ? t("category.other") : tCat(c as Category)}
               </Chip>
             ))}
@@ -115,7 +124,7 @@ export function HostJourney({ step, both }: { step: number; both: boolean }) {
                 value={d.categoryOther}
                 maxLength={40}
                 autoComplete="off"
-                onChange={(e) => update({ categoryOther: e.target.value })}
+                onChange={(e) => update(withSuggestedName({ ...d, categoryOther: e.target.value }))}
                 placeholder={t("category.otherPlaceholder")}
                 className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand"
               />
@@ -240,7 +249,7 @@ export function HostJourney({ step, both }: { step: number; both: boolean }) {
         </section>
       )}
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-4 pt-3">
         <div className="mx-auto max-w-lg">
           <Button onClick={next} disabled={!canContinue}>
             {step === total ? t("continueSignIn") : t("continue")}

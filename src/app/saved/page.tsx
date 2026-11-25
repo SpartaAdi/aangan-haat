@@ -16,7 +16,7 @@ export default async function SavedPage() {
       <main className="mx-auto max-w-lg px-4 pt-2 pb-32">
         <EmptyState icon={<Bookmark />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
       </main>
-      <ResidentNav />
+      <ResidentNav active="saved" />
     </>
   );
 }

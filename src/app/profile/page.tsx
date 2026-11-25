@@ -105,7 +105,7 @@ export default async function ProfilePage() {
           </form>
         )}
       </main>
-      <ResidentNav />
+      <ResidentNav active="profile" />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { SlidersHorizontal, Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
@@ -44,7 +44,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <p className="mt-2 text-body text-ink-2">{t("subtitle")}</p>
         </section>
 
-        <PrefsSummary server={serverPrefs} justOnboarded={from === "onboarding"} />
+        <PrefsSummary server={serverPrefs} justOnboarded={from === "onboarding"} icon={<SlidersHorizontal className="size-5 shrink-0 text-brand" aria-hidden />} />
 
         <section className="mt-6 rounded-card border border-dashed border-ink-3/30 p-5 text-center">
           <Sparkles className="mx-auto size-7 text-marigold" aria-hidden />
@@ -72,7 +72,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </p>
         )}
       </main>
-      <ResidentNav />
+      <ResidentNav active="home" />
     </>
   );
 }

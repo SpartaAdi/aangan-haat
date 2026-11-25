@@ -77,7 +77,7 @@ export function ResidentJourney({ step }: { step: number }) {
         </section>
       )}
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-4 pt-3">
         <div className="mx-auto max-w-lg">
           <Button onClick={go} disabled={pending} variant={answered ? "primary" : "secondary"}>
             {answered ? (step === 3 ? t("showMe") : t("continue")) : t("skipQuestion")}

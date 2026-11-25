@@ -1,9 +1,8 @@
 "use client";
 
-import { SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { PREFS_TOAST_KEY, RESIDENT_KEY, hasFlag, parseResident, setFlag, type ResidentAnswers } from "@/lib/onboarding/local";
 import { useStored } from "@/lib/onboarding/useStored";
 import { notify } from "@/lib/toast";
@@ -12,7 +11,7 @@ import { notify } from "@/lib/toast";
  * "Showing Food, Learn & Play for 5–7 near B2 · Change" (DESIGN.md §5.3). Signed-in: from the account;
  * guests: from the answers kept on the phone. After the resident journey, a one-time toast says it too.
  */
-export function PrefsSummary({ server, justOnboarded }: { server: ResidentAnswers | null; justOnboarded: boolean }) {
+export function PrefsSummary({ server, justOnboarded, icon }: { server: ResidentAnswers | null; justOnboarded: boolean; icon: ReactNode }) {
   const t = useTranslations("homePrefs");
   const tc = useTranslations("categories");
   const local = useStored(RESIDENT_KEY, parseResident);
@@ -31,7 +30,7 @@ export function PrefsSummary({ server, justOnboarded }: { server: ResidentAnswer
   if (!a || (!a.tower && !a.interests.length && !a.ages.length)) return null;
   return (
     <div className="mt-4 flex items-center gap-3 rounded-card bg-brand-tint p-3.5">
-      <SlidersHorizontal className="size-5 shrink-0 text-brand" aria-hidden />
+      {icon}
       <p className="min-w-0 flex-1 text-body text-ink" data-testid="prefs-summary">
         {t("showing", sentenceArgs(a, (k) => tc(k), t("everything")))}
       </p>
