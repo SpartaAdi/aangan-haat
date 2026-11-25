@@ -12,13 +12,16 @@ type OTPInputProps = {
   length?: number;
   invalid?: boolean;
   disabled?: boolean;
+  /** Overrides the default "We sent it by SMS…" line (e.g. for email codes). */
+  hint?: string;
+  autoFocus?: boolean;
 };
 
 /**
  * OTPInput — 6 boxes on screen, ONE real input underneath with autocomplete="one-time-code",
  * so Android and iPhone can fill the code straight from the SMS, and paste works.
  */
-export function OTPInput({ value, onChange, onComplete, length = 6, invalid = false, disabled = false }: OTPInputProps) {
+export function OTPInput({ value, onChange, onComplete, length = 6, invalid = false, disabled = false, hint, autoFocus = false }: OTPInputProps) {
   const t = useTranslations("otp");
   const id = useId();
   const ref = useRef<HTMLInputElement>(null);
@@ -36,6 +39,7 @@ export function OTPInput({ value, onChange, onComplete, length = 6, invalid = fa
           id={id}
           value={value}
           disabled={disabled}
+          autoFocus={autoFocus}
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]*"
@@ -68,7 +72,7 @@ export function OTPInput({ value, onChange, onComplete, length = 6, invalid = fa
           })}
         </div>
       </div>
-      <p className="mt-2 text-small text-ink-3">{t("hint")}</p>
+      <p className="mt-2 text-small text-ink-3">{hint ?? t("hint")}</p>
     </div>
   );
 }

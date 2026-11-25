@@ -108,7 +108,7 @@ No login yet.
    - Confirm your flat (upload once, deleted after check)
    - *Food only:* Add your FSSAI reg. no. (link: "How to get one — free guide")
    - Publish
-   Each item opens one focused screen. "Ask Aangan for help" button on every step → admin requests inbox.
+   Each item opens one focused screen. "Ask Aangan for help" button on every step → admin requests inbox. Items whose screen isn't built yet are shown greyed out, not tappable, labelled "Coming in the next update" (never a dead end).
 Then → Host Today screen.
 
 ### 5.5 Sign-in + consent (shared)
@@ -117,7 +117,7 @@ One screen, three big buttons, in this order:
 2. **Continue with mobile number** → +91 fixed → 6-digit SMS code (6 boxes, `autocomplete="one-time-code"` so Android/iPhone fill it from the SMS) → "Resend in 30 s"
 3. **Continue with email** → 6-digit code by email (code, not a link)
 No passwords anywhere.
-Then: "What should neighbours call you?" (first + last name) → **consent screen**: adult self-declaration ("I am 18 or older") + separate toggles from the Legal Pack (account data required; class photos default **off**; batch-mate visibility default **off**). Each consent logged with timestamp + purpose. "Read in Hindi" link.
+Then: "What should neighbours call you?" (first + last name) → **consent screen — account-level only**: "I am 18 or older" (required) + "I accept the Terms of Use and Privacy Notice" (required, links to both) + "Send me alerts about my classes and orders" (optional, default **off**). Each decision logged with timestamp, purpose and wording version. "Read in Hindi" link. *Class photos and batch-mate visibility are **not** asked at sign-up: per the Legal Pack they belong on the add-a-child screens (Screens D and E, built in S10), default off.* (Corrected 25 Nov 2026.)
 After the first successful sign-in on a phone that supports it: **"Use fingerprint or face next time?"** [Yes, turn on] [Not now] → passkey. Next visit shows "Sign in with fingerprint" first.
 Stay signed in for 12 months on that phone.
 Google users are then asked for a mobile number (hosts: required and verified by SMS, because parents contact them on WhatsApp; residents: optional).

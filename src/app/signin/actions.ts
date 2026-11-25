@@ -1,0 +1,248 @@
+"use server";
+
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import type { AuthFailure } from "@/lib/adapters/auth";
+import { auth, currentStep, loadAccount, readIntent } from "@/lib/auth/account";
+import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, ONBOARDED_COOKIE, STEP_PATH, TEXT_SIZE_COOKIE, safeNext, type SignInIntent } from "@/lib/auth/flow";
+import { CONSENT_VERSION, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/consent";
+import { asksAudience } from "@/lib/onboarding/catalog";
+import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
+import { normalizeIndianMobile } from "@/lib/rules/links";
+import { supabaseConfig } from "@/lib/supabase/config";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
+export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure };
+
+const YEAR = 60 * 60 * 24 * 365;
+
+async function cookieBase() {
+  const h = await headers();
+  const secure = h.get("x-forwarded-proto") === "https" || (h.get("origin") ?? "").startsWith("https://");
+  return { path: "/", sameSite: "lax" as const, secure, httpOnly: true };
+}
+
+async function rememberIntent(as: unknown, next: unknown) {
+  const intent: SignInIntent = { as: as === "host" ? "host" : "resident", next: safeNext(next) };
+  (await cookies()).set(INTENT_COOKIE, JSON.stringify(intent), { ...(await cookieBase()), maxAge: 60 * 60 });
+}
+
+function notConfigured(): ActionResult | null {
+  return supabaseConfig() ? null : { ok: false, reason: "not_configured" };
+}
+
+/** Next screen after any successful step. */
+async function nextPath(): Promise<string> {
+  const account = await loadAccount();
+  if (!account) return "/signin";
+  return STEP_PATH[await currentStep(account)];
+}
+
+const CODE = /^\d{6}$/;
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
+
+// ---------- mobile ----------
+export async function sendPhoneCode(input: { phone: string; as?: string; next?: string }): Promise<ActionResult> {
+  const nc = notConfigured();
+  if (nc) return nc;
+  const phone = normalizeIndianMobile(input.phone);
+  if (!phone) return { ok: false, reason: "invalid_input" };
+  await rememberIntent(input.as, input.next);
+  return auth().sendPhoneCode(phone);
+}
+
+export async function verifyPhoneCode(input: { phone: string; code: string }): Promise<ActionResult> {
+  const phone = normalizeIndianMobile(input.phone);
+  if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
+  const res = await auth().verifyPhoneCode(phone, input.code);
+  return res.ok ? { ok: true, to: await nextPath() } : res;
+}
+
+// ---------- email ----------
+export async function sendEmailCode(input: { email: string; as?: string; next?: string }): Promise<ActionResult> {
+  const nc = notConfigured();
+  if (nc) return nc;
+  const email = input.email.trim().toLowerCase();
+  if (!EMAIL.test(email)) return { ok: false, reason: "invalid_input" };
+  await rememberIntent(input.as, input.next);
+  return auth().sendEmailCode(email);
+}
+
+export async function verifyEmailCode(input: { email: string; code: string }): Promise<ActionResult> {
+  const email = input.email.trim().toLowerCase();
+  if (!EMAIL.test(email) || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
+  const res = await auth().verifyEmailCode(email, input.code);
+  return res.ok ? { ok: true, to: await nextPath() } : res;
+}
+
+// ---------- Google ----------
+export async function continueWithGoogle(input: { as?: string; next?: string }): Promise<ActionResult> {
+  const nc = notConfigured();
+  if (nc) return nc;
+  await rememberIntent(input.as, input.next);
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "http";
+  const res = await auth().googleUrl(`${proto}://${host}/auth/callback`);
+  if (!res.ok) return res;
+  redirect(res.url);
+}
+
+// ---------- name ----------
+export async function saveName(input: { first: string; last: string }): Promise<ActionResult> {
+  const first = input.first.trim().replace(/\s+/g, " ");
+  const last = input.last.trim().replace(/\s+/g, " ");
+  if (!first || first.length > 40 || last.length > 40) return { ok: false, reason: "invalid_input" };
+  const account = await loadAccount();
+  if (!account) return { ok: true, to: "/signin" };
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.from("profile").update({ full_name: [first, last].filter(Boolean).join(" ") }).eq("id", account.session.userId);
+  if (error) return { ok: false, reason: "unknown" };
+  return { ok: true, to: await nextPath() };
+}
+
+// ---------- consent ----------
+export async function saveConsent(input: { adult: boolean; terms: boolean; alerts: boolean }): Promise<ActionResult> {
+  // Adults only, and the Terms + Privacy Notice must be accepted: both are hard requirements.
+  if (input.adult !== true || input.terms !== true) return { ok: false, reason: "invalid_input" };
+  const account = await loadAccount();
+  if (!account) return { ok: true, to: "/signin" };
+  const locale = (await getLocale()) === "hi" ? "hi" : "en";
+  const row = (purpose: string, granted: boolean) => ({ purpose, granted, text_version: CONSENT_VERSION, locale });
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase
+    .from("consent")
+    .insert([row("adult_declaration", true), row("terms_privacy", true), row("alerts", input.alerts === true)]);
+  if (error) return { ok: false, reason: "unknown" };
+  return { ok: true, to: await nextPath() };
+}
+
+/** Profile → Your choices: each change is a new logged decision on the current wording. */
+export async function updateChoice(input: { purpose: string; granted: boolean }): Promise<ActionResult> {
+  if (!(OPTIONAL_PURPOSES as readonly string[]).includes(input.purpose)) return { ok: false, reason: "invalid_input" };
+  const account = await loadAccount();
+  if (!account) return { ok: false, reason: "unknown" };
+  const locale = (await getLocale()) === "hi" ? "hi" : "en";
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase
+    .from("consent")
+    .insert({ purpose: input.purpose as OptionalPurpose, granted: input.granted === true, text_version: CONSENT_VERSION, locale });
+  return error ? { ok: false, reason: "unknown" } : { ok: true };
+}
+
+// ---------- add mobile (Google / email accounts) ----------
+export async function sendAddPhoneCode(input: { phone: string }): Promise<ActionResult> {
+  const phone = normalizeIndianMobile(input.phone);
+  if (!phone) return { ok: false, reason: "invalid_input" };
+  return auth().sendAddPhoneCode(phone);
+}
+
+export async function verifyAddPhoneCode(input: { phone: string; code: string }): Promise<ActionResult> {
+  const phone = normalizeIndianMobile(input.phone);
+  if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
+  const res = await auth().verifyAddPhoneCode(phone, input.code);
+  return res.ok ? { ok: true, to: await nextPath() } : res;
+}
+
+export async function skipMobile(): Promise<ActionResult> {
+  const intent = await readIntent();
+  if (intent.as === "host") return { ok: false, reason: "invalid_input" };
+  (await cookies()).set(MOBILE_SKIP_COOKIE, "1", { ...(await cookieBase()), maxAge: YEAR });
+  return { ok: true, to: await nextPath() };
+}
+
+// ---------- finish: sync what was kept on the phone ----------
+export async function finishSignIn(input: { resident: unknown; draft: unknown; textSize: "normal" | "large" }): Promise<ActionResult> {
+  const account = await loadAccount();
+  if (!account) return { ok: true, to: "/signin" };
+  const step = await currentStep(account);
+  if (step !== "finish") return { ok: true, to: STEP_PATH[step] };
+
+  const supabase = await createSupabaseServer();
+  const uid = account.session.userId;
+  const intent = await readIntent();
+  const resident = parseResident(input.resident);
+  const draft = parseHostDraft(input.draft);
+  const towerIds = new Map<string, number>();
+  const codes = [resident.tower, draft?.tower].filter((c): c is string => !!c);
+  if (codes.length) {
+    const { data } = await supabase.from("tower").select("id, code").in("code", codes);
+    for (const t of data ?? []) towerIds.set(t.code as string, t.id as number);
+  }
+
+  const profileUpdate: Record<string, unknown> = {
+    locale: (await getLocale()) === "hi" ? "hi" : "en",
+    text_size: input.textSize === "large" ? "large" : "normal",
+  };
+  if (resident.tower && towerIds.has(resident.tower)) profileUpdate.tower_id = towerIds.get(resident.tower);
+  else if (!account.profile.tower_id && draft?.tower && towerIds.has(draft.tower)) profileUpdate.tower_id = towerIds.get(draft.tower);
+  await supabase.from("profile").update(profileUpdate).eq("id", uid);
+
+  if (resident.interests.length || resident.ages.length || resident.noKids) {
+    const prefs = { interests: resident.interests, kid_age_bands: resident.ages, no_kids: resident.noKids };
+    await insertOrUpdate(supabase, "resident_prefs", { profile_id: uid, ...prefs }, prefs, "profile_id", uid);
+  }
+
+  let to = intent.next;
+  if (draft && isDraftComplete(draft)) {
+    const first = (account.fullName ?? "").split(" ")[0] ?? "";
+    const row = {
+      id: draft.id,
+      type: draft.type,
+      category: draft.category,
+      category_other: draft.category === "other" ? draft.categoryOther.trim() : null,
+      name: draft.name.trim(),
+      location_kind: draft.location,
+      tower_id: draft.location === "tower" && draft.tower ? (towerIds.get(draft.tower) ?? null) : null,
+      audience: asksAudience(draft.type) ? draft.audience : ["everyone"],
+    };
+    if (draft.nameIsSuggested && first) row.name = await possessiveName(first, draft.name.trim());
+    const { id: _id, ...fields } = row;
+    const error = await insertOrUpdate(supabase, "business", row, fields, "id", draft.id);
+    if (!error) {
+      await supabase.from("profile").update({ last_mode: "host" }).eq("id", uid);
+      to = "/host";
+    }
+  } else if (intent.as === "host") {
+    to = "/onboarding/host";
+  }
+
+  const store = await cookies();
+  const base = await cookieBase();
+  store.set(ONBOARDED_COOKIE, "1", { ...base, maxAge: YEAR });
+  store.set(TEXT_SIZE_COOKIE, input.textSize === "large" ? "large" : "normal", { ...base, httpOnly: false, maxAge: YEAR });
+  store.delete(INTENT_COOKIE);
+  return { ok: true, to };
+}
+
+/**
+ * Insert, or update if the row already exists. (A plain upsert would also try to UPDATE the key
+ * column, which the column grants deliberately don't allow.) Returns the error, if any.
+ */
+async function insertOrUpdate(
+  supabase: Awaited<ReturnType<typeof createSupabaseServer>>,
+  table: "business" | "resident_prefs",
+  row: Record<string, unknown>,
+  fields: Record<string, unknown>,
+  key: string,
+  value: string,
+) {
+  const { error } = await supabase.from(table).insert(row);
+  if (!error) return null;
+  if (error.code !== "23505") return error;
+  const res = await supabase.from(table).update(fields).eq(key, value);
+  return res.error;
+}
+
+async function possessiveName(first: string, page: string): Promise<string> {
+  const { getTranslations } = await import("next-intl/server");
+  const t = await getTranslations("host.basics");
+  return t("ownedName", { first, page }).slice(0, 60);
+}
+
+// ---------- session ----------
+export async function signOut(): Promise<void> {
+  if (supabaseConfig()) await auth().signOut();
+  redirect("/");
+}

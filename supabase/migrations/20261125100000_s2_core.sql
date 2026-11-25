@@ -157,7 +157,9 @@ create policy "owner deletes own prefs" on public.resident_prefs
 create table public.consent (
   id bigint generated always as identity primary key,
   profile_id uuid not null default auth.uid() references public.profile (id) on delete cascade,
-  purpose text not null check (purpose in ('adult_declaration', 'account_data', 'class_photos', 'batchmate_visibility')),
+  -- Sign-up asks only account-level purposes: adult_declaration + terms_privacy (required), alerts (optional).
+  -- class_photos / batchmate_visibility are asked per child on the add-a-child screens (S10, Legal Pack D/E).
+  purpose text not null check (purpose in ('adult_declaration', 'terms_privacy', 'alerts', 'class_photos', 'batchmate_visibility')),
   granted boolean not null,
   decided_at timestamptz not null default now(),
   text_version text not null check (text_version ~ '^[a-z0-9.-]{1,40}$'),
@@ -271,21 +273,93 @@ create trigger business_grants_host after insert on public.business
   for each row execute function public.grant_host_role();
 
 -- ---------------------------------------------------------------------------
--- 6. sms_challenge — server-only bridge between Supabase's code and VerifyNow's
---    (see src/lib/adapters/sms). The Supabase code is AES-GCM encrypted by the app,
---    lives ≤ 10 minutes and is deleted on use. No API role can touch it; only the
---    server's secret key (service_role) can.
+-- 6. sms_challenge — the bridge between Supabase's code and VerifyNow's (src/lib/auth/sms-bridge.ts).
+--    Lives in a PRIVATE schema the API never exposes. Only four server functions touch it, and only
+--    the server's secret key (service_role) may call them. Supabase's code is stored AES-GCM encrypted
+--    by the app (key from env), the row is deleted the moment it's used, after 5 wrong codes, or after
+--    10 minutes (checked on every read, plus a once-a-minute sweep), whichever comes first.
 -- ---------------------------------------------------------------------------
-create table public.sms_challenge (
-  phone text primary key check (phone ~ '^[0-9]{10,15}$'),
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table private.sms_challenge (
+  phone text primary key check (phone ~ '^91[6-9][0-9]{9}$'),
   kind text not null check (kind in ('sms', 'phone_change')),
   otp_cipher text not null,
-  provider_ref text,
-  attempts smallint not null default 0,
+  provider_ref text not null,
+  wrong_attempts smallint not null default 0 check (wrong_attempts between 0 and 5),
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '10 minutes'
 );
-alter table public.sms_challenge enable row level security;
-revoke all on public.sms_challenge from anon, authenticated;
-grant select, insert, update, delete on public.sms_challenge to service_role;
--- No policies on purpose: anon and authenticated are denied; service_role bypasses RLS.
+alter table private.sms_challenge enable row level security;
+revoke all on private.sms_challenge from public, anon, authenticated;
+
+create or replace function public.sms_challenge_put(p_phone text, p_kind text, p_cipher text, p_ref text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from private.sms_challenge where expires_at < now();
+  insert into private.sms_challenge (phone, kind, otp_cipher, provider_ref)
+  values (p_phone, p_kind, p_cipher, p_ref)
+  on conflict (phone) do update
+    set kind = excluded.kind, otp_cipher = excluded.otp_cipher, provider_ref = excluded.provider_ref,
+        wrong_attempts = 0, created_at = now(), expires_at = now() + interval '10 minutes';
+$$;
+
+-- Returns the live challenge (or nothing). Expired rows are deleted first.
+create or replace function public.sms_challenge_get(p_phone text, p_kind text)
+returns table (otp_cipher text, provider_ref text, wrong_attempts smallint)
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from private.sms_challenge where expires_at < now();
+  select c.otp_cipher, c.provider_ref, c.wrong_attempts
+    from private.sms_challenge c
+   where c.phone = p_phone and c.kind = p_kind and c.wrong_attempts < 5;
+$$;
+
+-- Counts a wrong code; the 5th wrong code deletes the challenge. Returns attempts left (0 = gone).
+create or replace function public.sms_challenge_wrong(p_phone text)
+returns smallint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  n smallint;
+begin
+  update private.sms_challenge set wrong_attempts = wrong_attempts + 1
+   where phone = p_phone returning wrong_attempts into n;
+  if n is null then return 0; end if;
+  if n >= 5 then
+    delete from private.sms_challenge where phone = p_phone;
+    return 0;
+  end if;
+  return 5 - n;
+end;
+$$;
+
+create or replace function public.sms_challenge_clear(p_phone text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from private.sms_challenge where phone = p_phone;
+$$;
+
+revoke execute on function public.sms_challenge_put(text, text, text, text) from public, anon, authenticated;
+revoke execute on function public.sms_challenge_get(text, text) from public, anon, authenticated;
+revoke execute on function public.sms_challenge_wrong(text) from public, anon, authenticated;
+revoke execute on function public.sms_challenge_clear(text) from public, anon, authenticated;
+grant execute on function public.sms_challenge_put(text, text, text, text) to service_role;
+grant execute on function public.sms_challenge_get(text, text) to service_role;
+grant execute on function public.sms_challenge_wrong(text) to service_role;
+grant execute on function public.sms_challenge_clear(text) to service_role;
+
+-- Once-a-minute sweep so nothing outlives 10 minutes even if nobody reads it again.
+create extension if not exists pg_cron;
+select cron.schedule('aangan-sms-challenge-expiry', '* * * * *', $$delete from private.sms_challenge where expires_at < now()$$);

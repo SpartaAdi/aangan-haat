@@ -1,0 +1,56 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { saveName } from "../actions";
+
+const field =
+  "mt-2 min-h-13 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger";
+
+export function NameForm({ first: f0, last: l0 }: { first: string; last: string }) {
+  const t = useTranslations("name");
+  const router = useRouter();
+  const id = useId();
+  const [first, setFirst] = useState(f0);
+  const [last, setLast] = useState(l0);
+  const [error, setError] = useState(false);
+  const [pending, start] = useTransition();
+  return (
+    <form
+      className="mt-6 space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!first.trim()) return setError(true);
+        start(async () => {
+          const res = await saveName({ first, last });
+          if (res.ok) router.replace(res.to ?? "/");
+          else setError(true);
+        });
+      }}
+    >
+      <div>
+        <label htmlFor={`${id}-f`} className="block text-body font-semibold text-ink">
+          {t("first")}
+        </label>
+        <input id={`${id}-f`} value={first} onChange={(e) => { setFirst(e.target.value); setError(false); }} maxLength={40} autoComplete="given-name" autoCapitalize="words" aria-invalid={error || undefined} className={field} />
+      </div>
+      <div>
+        <label htmlFor={`${id}-l`} className="block text-body font-semibold text-ink">
+          {t("last")}
+        </label>
+        <input id={`${id}-l`} value={last} onChange={(e) => setLast(e.target.value)} maxLength={40} autoComplete="family-name" autoCapitalize="words" className={field} />
+      </div>
+      {error && (
+        <p role="alert" className="text-small text-danger">
+          {t("needFirst")}
+        </p>
+      )}
+      <p className="text-small text-ink-3">{t("privacy")}</p>
+      <Button type="submit" disabled={pending} aria-busy={pending}>
+        {t("cta")}
+      </Button>
+    </form>
+  );
+}

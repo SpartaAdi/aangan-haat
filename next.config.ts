@@ -30,6 +30,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Never print server-action arguments (they include phone numbers and sign-in codes), even in dev.
+  logging: { serverFunctions: false },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -4,7 +4,12 @@ import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-export type Step = { label: string; done: boolean };
+export type Step = {
+  label: string;
+  done: boolean;
+  /** Not available yet: shown greyed out, not tappable, with this note (e.g. "Coming in the next update"). */
+  comingSoon?: string;
+};
 
 /**
  * ProgressSteps — goal-gradient checklist (aangan-ui §4). Callers start it with step 1 already done.
@@ -33,14 +38,19 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
             <span
               className={cn(
                 "grid size-6 shrink-0 place-items-center rounded-pill border-[1.5px]",
-                s.done ? "border-success bg-success text-white" : "border-ink-3/40 bg-surface",
+                s.done ? "border-success bg-success text-white" : s.comingSoon ? "border-dashed border-ink-3/40 bg-chip-neutral" : "border-ink-3/40 bg-surface",
               )}
             >
               {s.done && <Check className="size-4" strokeWidth={3} aria-hidden />}
               <span className="sr-only">{s.done ? t("stepDone") : t("stepTodo")}</span>
             </span>
-            <span className={cn("min-w-0 break-words text-body", s.done ? "text-ink-3 line-through decoration-ink-3/40" : "text-ink")}>
-              {s.label}
+            <span className="min-w-0">
+              <span className={cn("block break-words text-body", s.done ? "text-ink-3 line-through decoration-ink-3/40" : s.comingSoon ? "text-ink-3" : "text-ink")}>
+                {s.label}
+              </span>
+              {s.comingSoon && (
+                <span className="mt-1 inline-block rounded-pill bg-chip-neutral px-2.5 py-0.5 text-small font-medium text-ink-3">{s.comingSoon}</span>
+              )}
             </span>
           </li>
         ))}

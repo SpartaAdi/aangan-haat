@@ -1,56 +1,67 @@
-import { HandCoins, Search, Sparkles, Store } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { HelpButton } from "@/components/aangan/HelpButton";
 import { InstallPrompt } from "@/components/aangan/InstallPrompt";
+import { PrefsSummary } from "@/components/aangan/PrefsSummary";
+import { ResidentNav } from "@/components/aangan/ResidentNav";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
+import { accountOrGuest } from "@/lib/auth/guard";
 import { isDevGalleryEnabled } from "@/lib/env";
+import { parseResident, type ResidentAnswers } from "@/lib/onboarding/local";
+import { createSupabaseServer } from "@/lib/supabase/server";
 
-function ValueCard({ icon, title, body, tint }: { icon: ReactNode; title: string; body: string; tint: string }) {
-  return (
-    <li className="flex gap-3.5 rounded-card bg-surface p-4 shadow-card">
-      <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-chip [&_svg]:size-6 ${tint}`}>
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <h2 className="text-body font-semibold text-ink">{title}</h2>
-        <p className="mt-0.5 text-small text-ink-2">{body}</p>
-      </div>
-    </li>
-  );
-}
-
-export default async function HomePage() {
+/** Resident Home. Listings arrive in S9; until then an honest empty state (no sample numbers). */
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const { from } = await searchParams;
   const t = await getTranslations("home");
   const tc = await getTranslations("common");
+  const account = await accountOrGuest();
   const showGallery = isDevGalleryEnabled();
+
+  let serverPrefs: ResidentAnswers | null = null;
+  if (account) {
+    const supabase = await createSupabaseServer();
+    const { data } = await supabase.from("resident_prefs").select("interests, kid_age_bands, no_kids").maybeSingle();
+    serverPrefs = parseResident({
+      tower: account.profile.tower?.code ?? null,
+      interests: data?.interests ?? [],
+      ages: data?.kid_age_bands ?? [],
+      noKids: data?.no_kids ?? false,
+    });
+  }
+  const first = account?.fullName?.split(" ")[0];
 
   return (
     <>
       <TopBar />
-      <main className="mx-auto max-w-lg px-4 pb-10">
+      <main className="mx-auto max-w-lg px-4 pb-32">
         <Toran className="-mx-4 h-10 w-[calc(100%+2rem)]" />
         <section className="pt-4">
           <p className="text-micro font-semibold uppercase tracking-micro text-brand">{tc("appName")}</p>
-          <h1 className="mt-1 font-display text-display text-ink">{t("title")}</h1>
+          <h1 className="mt-1 font-display text-display text-ink">{first ? t("hello", { name: first }) : t("title")}</h1>
           <p className="mt-2 text-body text-ink-2">{t("subtitle")}</p>
         </section>
 
-        <ul className="mt-6 space-y-3">
-          <ValueCard icon={<Search />} title={t("card1Title")} body={t("card1Body")} tint="bg-cat-learn-tint text-cat-learn-ink" />
-          <ValueCard icon={<Store />} title={t("card2Title")} body={t("card2Body")} tint="bg-cat-food-tint text-cat-food-ink" />
-          <ValueCard icon={<HandCoins />} title={t("card3Title")} body={t("card3Body")} tint="bg-cat-services-tint text-cat-services-ink" />
-        </ul>
+        <PrefsSummary server={serverPrefs} justOnboarded={from === "onboarding"} />
 
         <section className="mt-6 rounded-card border border-dashed border-ink-3/30 p-5 text-center">
           <Sparkles className="mx-auto size-7 text-marigold" aria-hidden />
           <h2 className="mt-2 font-display text-h2 text-ink">{t("emptyTitle")}</h2>
           <p className="mt-1 text-body text-ink-2">{t("emptyBody")}</p>
+          {!account && (
+            <Link href="/onboarding/host" className="pressable mt-3 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+              {t("runSomething")}
+            </Link>
+          )}
         </section>
 
         <div className="mt-6">
           <InstallPrompt />
+        </div>
+        <div className="mt-4">
+          <HelpButton className="w-full" />
         </div>
 
         {showGallery && (
@@ -61,6 +72,7 @@ export default async function HomePage() {
           </p>
         )}
       </main>
+      <ResidentNav />
     </>
   );
 }

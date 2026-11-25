@@ -1,32 +1,46 @@
-import type { AuthAdapter, AuthResult, Session } from "./types";
+import type { AuthAdapter, AuthOutcome, Session } from "./types";
 
-/** Fake for tests and local dev. Every code is FAKE_CODE. Sends nothing. */
+/** Fake for unit tests. Every code is FAKE_CODE. Sends nothing. */
 export const FAKE_CODE = "123456";
 
 export class FakeAuthAdapter implements AuthAdapter {
   private session: Session | null = null;
-  readonly sent: Array<{ to: string; kind: "phone" | "email" }> = [];
+  readonly sent: Array<{ to: string; kind: "phone" | "email" | "add_phone" }> = [];
 
-  async sendPhoneCode(phoneE164: string) {
-    this.sent.push({ to: phoneE164, kind: "phone" });
+  private check(code: string, session: Session): AuthOutcome {
+    if (code !== FAKE_CODE) return { ok: false, reason: "wrong_code" };
+    this.session = session;
     return { ok: true };
   }
-  async verifyPhoneCode(phoneE164: string, code: string): Promise<AuthResult> {
-    if (code !== FAKE_CODE) return { ok: false, reason: "wrong_code" };
-    this.session = { userId: `fake-${phoneE164}`, phone: phoneE164 };
-    return { ok: true, session: this.session };
+  async sendPhoneCode(phone: string): Promise<AuthOutcome> {
+    this.sent.push({ to: phone, kind: "phone" });
+    return { ok: true };
   }
-  async sendEmailCode(email: string) {
+  async verifyPhoneCode(phone: string, code: string) {
+    return this.check(code, { userId: `fake-${phone}`, phone, provider: "phone" });
+  }
+  async sendEmailCode(email: string): Promise<AuthOutcome> {
     this.sent.push({ to: email, kind: "email" });
     return { ok: true };
   }
-  async verifyEmailCode(email: string, code: string): Promise<AuthResult> {
-    if (code !== FAKE_CODE) return { ok: false, reason: "wrong_code" };
-    this.session = { userId: `fake-${email}`, email };
-    return { ok: true, session: this.session };
+  async verifyEmailCode(email: string, code: string) {
+    return this.check(code, { userId: `fake-${email}`, email, provider: "email" });
   }
-  async signInWithGoogle() {
-    this.session = { userId: "fake-google", email: "sample@example.com" };
+  async googleUrl(redirectTo: string) {
+    return { ok: true as const, url: `https://accounts.example.test/?redirect=${encodeURIComponent(redirectTo)}` };
+  }
+  async exchangeCode(): Promise<AuthOutcome> {
+    this.session = { userId: "fake-google", email: "sample@example.com", provider: "google", suggestedName: "Sample Person" };
+    return { ok: true };
+  }
+  async sendAddPhoneCode(phone: string): Promise<AuthOutcome> {
+    if (!this.session) return { ok: false, reason: "unknown" };
+    this.sent.push({ to: phone, kind: "add_phone" });
+    return { ok: true };
+  }
+  async verifyAddPhoneCode(phone: string, code: string): Promise<AuthOutcome> {
+    if (!this.session) return { ok: false, reason: "unknown" };
+    return this.check(code, { ...this.session, phone });
   }
   async getSession() {
     return this.session;

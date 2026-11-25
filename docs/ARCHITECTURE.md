@@ -61,10 +61,11 @@ idea(id, kind[business|playdate_kit], category, title, body_md, needs, steps, pe
      source_url, last_checked, locale)                                   -- admin-editable content
 import_batch(id, uploaded_by, file_name, rows_ok, rows_failed, created_at)  -- noticeboard sheet
 resident_prefs(profile_id, interests text[], kid_age_bands text[])   -- no child rows
-consent(id, profile_id, purpose, granted bool, granted_at, withdrawn_at, text_version)
+consent(id, profile_id, purpose, granted bool, decided_at, text_version, locale)  -- append-only log; latest row per purpose = current (view consent_current)
+-- purposes at sign-up: adult_declaration, terms_privacy (required), alerts (optional). class_photos / batchmate_visibility: add-a-child screens (S10)
 verification_request(id, profile_id, kind[flat|rwa_permission|fssai], method,
         file_path, status, reason, decided_by, decided_at)          -- file deleted on decision
-business(id, owner_id, type[class|food|service|made|event], category, name, bio,
+business(id, owner_id, type[class|food|service|made|event], category, category_other, name, bio, audience text[],
         location_kind[tower|clubhouse], tower_id, status[draft|live|paused],
         upi_id, fssai_no, fssai_status, rwa_permission_on_file_date,
         created_by_admin bool, claimed_at)
@@ -126,4 +127,8 @@ Admin: normal sign-in + TOTP second factor. Rate-limit code sends and uploads. C
 | 24 Nov 2026 | No domain until the pilot works; everything runs on `*.vercel.app`. |
 | 24 Nov 2026 | No RWA console; periodic PDF report generated from admin (S12). |
 | 24 Nov 2026 | Fonts: Mukta (UI) + Baloo 2 (headlines, big numbers). |
+| 25 Nov 2026 | S2 · SMS: VerifyNow cannot send a code we supply (its Send API takes only number, flow type and code length). So VerifyNow sends + checks its own code, and the server completes Supabase's own phone sign-in with Supabase's code, which the Send SMS Hook keeps encrypted in `private.sms_challenge` (≤10 min, deleted on use or after 5 wrong codes). Supabase's own SMS rate limits and cooldown stay in force. |
+| 25 Nov 2026 | S2 · Consent at sign-up is account-level only (18+, Terms + Privacy, optional alerts). Class photos and batch-mate visibility move to the add-a-child screens (S10), per the Legal Pack. DESIGN.md §5.5 corrected. Wording version `draft-1` until the Legal Pack text lands (S12). |
+| 25 Nov 2026 | S2 · All Supabase calls are server-side (Server Actions / Route Handlers / proxy). No Supabase code ships to the browser; auth cookies are httpOnly, 400 days, and the proxy forces a fresh sign-in 365 days after the last one (from the token's `amr` time). |
+| 25 Nov 2026 | S2 · `consent` uses `decided_at` (one row per decision, append-only) instead of `granted_at`/`withdrawn_at`. `business` gains `category_other` and `audience`. |
 | 25 Nov 2026 | S1: Serwist via webpack plugin (`next build --webpack`); ESLint 9 + TypeScript 5.9; first-load JS budget enforced by lazy-loading Sonner/Vaul/PostHog/Sentry and clsx-only `cn()`. Details in STATE.md. |
