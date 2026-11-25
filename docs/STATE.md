@@ -16,6 +16,7 @@
 
 **Accounts progress**
 - Item 1 Supabase (Mumbai) ✓ 25 Nov: project created; migration applied by the Action (run #2); SMS hook → seg/S2 preview URL; phone on + test numbers 9999900001–03 (code 123456); URL config + SMS limit 30/h; Vercel env (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SEND_SMS_HOOK_SECRET) for Production + Preview.
+- Verified on the seg/S2 preview against the hosted project (25 Nov): language → tower B2 → test number 9999900001 + 123456 → name → consent → Home; Profile shows name, phone, tower B2 (towers seeded, profile trigger works); auth cookies httpOnly + Secure. Account "Test One" is a test user (remove with test numbers in S12). First redeploy didn't see the env vars until Aditya re-saved them with Preview ticked and redeployed.
 - Email templates are locked by Supabase until custom SMTP exists → set them in item 3 (Gmail). Until then email sign-in sends a link, not a code (won't work in the app).
 
 **Next (in this order)**
