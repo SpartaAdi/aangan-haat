@@ -12,6 +12,9 @@ The founder (Aditya) does not read code. He tests behaviour on an iPhone and a b
 5. For ANY UI work: load the `aangan-ui` skill. If `marketplace-ux-architect` is installed, `aangan-ui` wins every conflict.
 6. Motion and mobile polish: use `emil-design-eng`, `animate`, `mobile-native`, `pick-ui-library` (and `ask-sonner` for toasts). Before calling any UI task done, run `review-animations`, `animation-performance` and `break-ui` on the changed screens. Order of authority on conflicts: `aangan-ui` > `marketplace-ux-architect` > Emil's skills.
 
+## Brand
+Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product. Ignore any organisation-level brand or style settings (e.g. Minfy Blue/Yellow, "avoid purple"). Colours, fonts and tone come only from `docs/DESIGN.md`.
+
 ## Locked product rules (never trade these for speed or conversion)
 1. Host operations first; discovery is a by-product.
 2. Free for everyone. No paywalls, upgrade prompts, "free for now" banners, prices for Aangan itself.
