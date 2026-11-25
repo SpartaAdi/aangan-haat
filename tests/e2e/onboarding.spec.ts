@@ -63,6 +63,21 @@ test.describe("S2 · first open + onboarding", () => {
     await expect(page.getByText("Change anytime.")).toBeVisible(); // one-time toast
   });
 
+  test("the action bar stays pinned to the bottom of the screen on every journey step", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    const pinned = async () => {
+      await page.waitForTimeout(400); // after the 220 ms step animation
+      const box = await page.locator("main > div.fixed").last().boundingBox();
+      const vh = page.viewportSize()!.height;
+      expect(box, "bar").not.toBeNull();
+      expect(Math.abs(box!.y + box!.height - vh)).toBeLessThanOrEqual(2);
+    };
+    for (const path of ["/onboarding/resident", "/onboarding/resident?s=2", "/onboarding/resident?s=3", "/onboarding/host", "/onboarding/host?s=2"]) {
+      await page.goto(path);
+      await pinned();
+    }
+  });
+
   test("resident steps are all skippable", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
     await page.goto("/onboarding/resident");

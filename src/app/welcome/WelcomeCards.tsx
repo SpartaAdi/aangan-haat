@@ -74,7 +74,7 @@ export function WelcomeCards({ cards, cta, skip, dotsLabel, cardLabel }: { cards
             onClick={() => goTo(i)}
             className="grid size-11 place-items-center"
           >
-            <span className={cn("block h-2 rounded-pill transition-transform duration-200", active === i ? "w-6 bg-brand" : "w-2 bg-ink-3/40")} />
+            <span className={cn("block h-2 rounded-pill", active === i ? "w-6 bg-brand" : "w-2 bg-ink-3/40")} />
           </button>
         ))}
       </div>

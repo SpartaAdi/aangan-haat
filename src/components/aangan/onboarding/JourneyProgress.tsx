@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -6,8 +7,8 @@ import { cn } from "@/lib/utils";
  * ("Tulip Violet ✓"), so people start part-way. Fill = transform scaleX (CSS), never width.
  */
 export function JourneyProgress({ firstLabel, current, total, label }: { firstLabel: string; current: number; total: number; label: string }) {
-  // `total` counts the pre-done first segment; `current` is 1-based among the remaining steps.
-  const done = current; // first segment + steps before the current one
+  // `total` counts the pre-done first segment, so segments 0..current-1 are filled.
+  const done = current;
   return (
     <div className="mt-2">
       <div className="flex items-center gap-2 text-small font-semibold text-success">
@@ -20,7 +21,7 @@ export function JourneyProgress({ firstLabel, current, total, label }: { firstLa
       <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-hidden>
         {Array.from({ length: total }, (_, i) => (
           <div key={i} className="h-1.5 overflow-hidden rounded-pill bg-chip-neutral">
-            <div className={cn("progress-fill h-full origin-left rounded-pill bg-marigold")} style={{ transform: `scaleX(${i < done ? 1 : 0})` }} />
+            <div className={cn("progress-fill h-full origin-left rounded-pill bg-marigold")} style={{ "--fill": i < done ? 1 : 0 } as CSSProperties} />
           </div>
         ))}
       </div>

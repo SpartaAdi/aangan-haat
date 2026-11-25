@@ -19,7 +19,7 @@ export type ResidentTab = (typeof TABS)[number]["key"];
 export async function ResidentNav({ active }: { active: ResidentTab }) {
   const t = await getTranslations("nav");
   return (
-    <nav aria-label={t("label")} className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-sm">
+    <nav aria-label={t("label")} className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface">
       <ul className="mx-auto grid max-w-lg grid-cols-4">
         {TABS.map(({ href, key, Icon }) => {
           const on = key === active;

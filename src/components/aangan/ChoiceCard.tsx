@@ -19,7 +19,9 @@ export function ChoiceCard({ icon, title, example, selected = false, iconClassNa
     <Comp
       {...(asSpan ? {} : { type: "button" as const, "aria-pressed": selected })}
       className={cn(
-        "pressable flex w-full items-center gap-3.5 rounded-card border-[1.5px] bg-surface p-4 text-left shadow-card",
+        // Inside a link the link itself is .pressable; scaling both would shrink to 0.94.
+        !asSpan && "pressable",
+        "flex w-full items-center gap-3.5 rounded-card border-[1.5px] bg-surface p-4 text-left shadow-card",
         selected ? "border-brand bg-brand-tint" : "border-transparent",
         className,
       )}

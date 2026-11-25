@@ -11,7 +11,7 @@ import { LangToggle } from "../LangToggle";
 export async function OnboardingBar({ backHref, skip = true }: { backHref?: string; skip?: boolean }) {
   const t = await getTranslations("common");
   return (
-    <header className="pt-safe sticky top-0 z-20 bg-bg/90 backdrop-blur-sm">
+    <header className="pt-safe sticky top-0 z-20 bg-bg">
       <div className="mx-auto flex min-h-14 max-w-lg items-center gap-2 px-4">
         {backHref && (
           <Link href={backHref} aria-label={t("back")} className="pressable -ml-2 grid size-11 place-items-center rounded-pill text-ink">

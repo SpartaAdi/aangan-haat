@@ -12,7 +12,8 @@ export default async function ConsentPage() {
   return (
     <>
       <SignInBar />
-      <main className="step-enter mx-auto max-w-lg px-4 pb-44">
+      {/* Not animated: ConsentForm holds a fixed action bar, which a transformed ancestor would trap. */}
+      <main className="mx-auto max-w-lg px-4 pb-44">
         <h1 className="mt-4 font-display text-h1 text-ink">{t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{t("body")}</p>
         <ConsentForm />

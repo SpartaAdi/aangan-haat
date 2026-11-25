@@ -32,8 +32,10 @@ export function ResidentJourney({ step }: { step: number }) {
   };
 
   return (
-    <main key={step} className="step-enter mx-auto max-w-lg px-4 pb-40">
+    <main className="mx-auto max-w-lg px-4 pb-40">
       <JourneyProgress firstLabel={t("progressFirst")} current={step} total={4} label={t("stepOf", { step, total: 3 })} />
+      {/* Only the step content animates: a transformed ancestor would pin the fixed bar to the page. */}
+      <div key={step} className="step-enter">
 
       {step === 1 && (
         <section className="mt-6">
@@ -76,6 +78,7 @@ export function ResidentJourney({ step }: { step: number }) {
           <p className="mt-3 text-small text-ink-3">{t("agesPrivacy")}</p>
         </section>
       )}
+      </div>
 
       <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-4 pt-3">
         <div className="mx-auto max-w-lg">

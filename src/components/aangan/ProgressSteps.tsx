@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 export type Step = {
@@ -30,7 +31,7 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
         aria-valuetext={t("summary", { done, total: steps.length })}
         className="mt-2 h-2.5 overflow-hidden rounded-pill bg-chip-neutral"
       >
-        <div className="progress-fill h-full origin-left rounded-pill bg-marigold" style={{ transform: `scaleX(${ratio})` }} />
+        <div className="progress-fill h-full origin-left rounded-pill bg-marigold" style={{ "--fill": ratio } as CSSProperties} />
       </div>
       <ol className="mt-4 space-y-3">
         {steps.map((s) => (
