@@ -3,7 +3,7 @@
 **Current segment:** S1 · Foundation + design system — **S1 done** (merged to `main` 25 Nov 2026, merge commit 353ef39)
 **Last PASS:** S1 — Aditya, iPhone, 25 Nov 2026 (all 5 checks)
 **Live preview:** each branch gets a Vercel preview automatically
-**Production:** https://aangan-haat.vercel.app — Ready, serving 353ef39 (checked: home 200, offline 200, manifest OK, noindex header, /dev/ui 404)
+**Production:** https://aangan-haat.vercel.app — Ready, serving 6ecda57 (S1 + PostHog lock-down) (checked: home 200, offline 200, manifest OK, noindex header, /dev/ui 404)
 
 ## Done (S1)
 - Next.js 16.4 + TypeScript strict + Tailwind v4, pnpm, every version pinned exactly (picked ≥ 1 week old).
@@ -34,7 +34,7 @@
 
 ## Open issues from Aditya's tests
 - ~~PostHog key rejected~~ — fixed 25 Nov: two characters were swapped in the first key. Aditya replaced it; PostHog EU now accepts it (verified: one test `$pageview` → 200 from `eu.i.posthog.com/e/`).
-- PostHog's dashboard was switching on extra remote scripts (dead-click tracking, web vitals, surveys). Branch `seg/S1-posthog` locks this down in code: `disable_external_dependency_loading`, every auto-capture off, and a `before_send` allowlist (`$pageview`, `app_installed`, `install_prompt`). Waiting for Aditya's OK to merge.
+- PostHog's dashboard was switching on extra remote scripts (dead-click tracking, web vitals, surveys). Branch `seg/S1-posthog` locks this down in code: `disable_external_dependency_loading`, every auto-capture off, and a `before_send` allowlist (`$pageview`, `app_installed`, `install_prompt`). Merged to `main` 25 Nov (6ecda57) with Aditya's OK; live — production loads no PostHog remote scripts.
 - Note for testing: PostHog ignores automated/headless browsers by design, so CI never sends analytics.
 
 ## Decisions made during build (copy to ARCHITECTURE.md §9 when stable)
