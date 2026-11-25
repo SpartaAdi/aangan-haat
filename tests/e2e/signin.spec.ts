@@ -150,7 +150,9 @@ test.describe("S2 · sign-in + consent", () => {
     expect(auth.length).toBeGreaterThan(0);
     for (const c of auth) {
       expect(c.httpOnly).toBe(true);
-      expect(c.expires - Date.now() / 1000).toBeGreaterThan(390 * 24 * 3600);
+      // We ask for 400 days; Chrome keeps 400, Safari/WebKit caps at 365. Both cover the 12-month rule,
+      // and every visit renews the cookie.
+      expect(c.expires - Date.now() / 1000).toBeGreaterThan(364 * 24 * 3600);
     }
     const again = await browser.newContext({ ...test.info().project.use });
     await again.addCookies(cookies);

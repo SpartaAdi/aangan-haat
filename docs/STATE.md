@@ -28,6 +28,8 @@
 - `consent.decided_at` (append-only, one row per decision) instead of granted_at/withdrawn_at; `business.category_other` + `audience` added.
 - Local Supabase CLI quirk: phone sign-in needs a placeholder "enabled" SMS provider; it is never used (the hook sends everything). Phone confirmations ON (adding a number always needs a code).
 - Next dev server's server-action argument logging switched off (it printed codes).
+- Cookies: we set 400 days; Safari (WebKit) caps any cookie at 365 days, Chrome at 400. Each visit renews it, so "12 months since last sign-in" holds on both (CI run on WebKit confirmed the 365-day cap).
+- WebKit CI caught a real bug: a number/name typed before the page finished loading was ignored and the button stayed greyed. Fixed (forms read the box on submit) + regression test that holds the page's JS back while typing.
 - Resident bottom nav is a server component (keeps icon code out of the browser) → every page got lighter (home 157 → 149 KB).
 - "Need help? WhatsApp Aditya" uses `NEXT_PUBLIC_HELP_WHATSAPP`; until set, WhatsApp opens with the message and asks which chat (no fake number).
 
