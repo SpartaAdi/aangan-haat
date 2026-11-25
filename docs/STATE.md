@@ -14,6 +14,10 @@
 - SMS: VerifyNow can't send our code → it sends + checks its own; the Send SMS Hook (`/api/auth/sms-hook`, Standard Webhooks signature) keeps Supabase's code AES-GCM encrypted in `private.sms_challenge` (server functions only, ≤10 min, deleted on use, 5 wrong codes max, once-a-minute sweep via pg_cron); on VerifyNow "yes" the server completes Supabase's normal phone sign-in. Supabase test numbers skip the hook. Dev/CI use a fake SMS adapter (code 123456) — allowed only against a local Supabase.
 - Checks: lint ✓ · typecheck ✓ · 144 unit ✓ · pgTAP 53 ✓ · Playwright 60/60 locally (Chromium for both phone sizes; CI runs iPhone on WebKit) · first-load JS 145–154 KB gz on every S2 route (budget 170).
 
+**Accounts progress**
+- Item 1 Supabase (Mumbai) ✓ 25 Nov: project created; migration applied by the Action (run #2); SMS hook → seg/S2 preview URL; phone on + test numbers 9999900001–03 (code 123456); URL config + SMS limit 30/h; Vercel env (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SEND_SMS_HOOK_SECRET) for Production + Preview.
+- Email templates are locked by Supabase until custom SMTP exists → set them in item 3 (Gmail). Until then email sign-in sends a link, not a code (won't work in the app).
+
 **Next (in this order)**
 1. Aditya: Supabase project (Mumbai), in 5 small steps (a–e). Migrations are applied by the GitHub Action `.github/workflows/db-push.yml` (every push to main and seg/*, plus "Run workflow"), using repo secrets SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD. No hand-pasted SQL.
 2. Google OAuth client → 3. Gmail app password (custom SMTP) → 4. Message Central (VerifyNow).
