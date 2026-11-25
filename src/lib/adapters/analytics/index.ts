@@ -1,0 +1,75 @@
+/**
+ * AnalyticsAdapter — PostHog behind an interface. ARCHITECTURE.md §5.
+ * Loads posthog-js lazily (separate chunk), only when NEXT_PUBLIC_POSTHOG_KEY is set.
+ * Autocapture and session recording are OFF: screens can show names, so only explicit,
+ * sanitised events leave the phone.
+ */
+import { sanitizePath, sanitizeProps } from "../privacy";
+
+export interface AnalyticsAdapter {
+  page(path: string): void;
+  track(event: string, props?: Record<string, unknown>): void;
+}
+
+export class FakeAnalyticsAdapter implements AnalyticsAdapter {
+  readonly events: Array<{ event: string; props: Record<string, unknown> }> = [];
+  page(path: string) {
+    this.events.push({ event: "$pageview", props: { path: sanitizePath(path) } });
+  }
+  track(event: string, props?: Record<string, unknown>) {
+    this.events.push({ event, props: sanitizeProps(props) });
+  }
+}
+
+type PostHogLike = { capture: (event: string, props?: Record<string, unknown>) => void };
+
+export class PostHogAnalyticsAdapter implements AnalyticsAdapter {
+  private client: Promise<PostHogLike> | null = null;
+  constructor(
+    private readonly key: string,
+    private readonly host: string,
+  ) {}
+
+  private load(): Promise<PostHogLike> {
+    if (!this.client) {
+      // Wait for the phone to be idle so analytics never competes with first paint.
+      const idle = new Promise<void>((resolve) =>
+        "requestIdleCallback" in window ? window.requestIdleCallback(() => resolve(), { timeout: 4000 }) : setTimeout(resolve, 2000),
+      );
+      this.client = idle.then(() => import("posthog-js")).then(({ default: posthog }) => {
+        posthog.init(this.key, {
+          api_host: this.host,
+          autocapture: false,
+          capture_pageview: false,
+          capture_pageleave: false,
+          disable_session_recording: true,
+          person_profiles: "identified_only",
+          persistence: "localStorage",
+          ip: false,
+        });
+        return posthog;
+      });
+    }
+    return this.client;
+  }
+
+  page(path: string) {
+    const safe = sanitizePath(path);
+    void this.load().then((p) => p.capture("$pageview", { $current_url: safe, $pathname: safe }));
+  }
+
+  track(event: string, props?: Record<string, unknown>) {
+    const safe = sanitizeProps(props);
+    void this.load().then((p) => p.capture(event, safe));
+  }
+}
+
+let instance: AnalyticsAdapter | null = null;
+
+export function getAnalytics(): AnalyticsAdapter {
+  if (instance) return instance;
+  const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+  const host = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
+  instance = key && typeof window !== "undefined" ? new PostHogAnalyticsAdapter(key, host) : new FakeAnalyticsAdapter();
+  return instance;
+}
