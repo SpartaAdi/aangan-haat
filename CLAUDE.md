@@ -10,6 +10,7 @@ The founder (Aditya) does not read code. He tests behaviour on an iPhone and a b
 3. `docs/ARCHITECTURE.md` — stack, data model, RLS rules, adapters.
 4. `docs/DESIGN.md` — tokens, components, screens, onboarding flows.
 5. For ANY UI work: load the `aangan-ui` skill. If `marketplace-ux-architect` is installed, `aangan-ui` wins every conflict.
+6. Motion and mobile polish: use `emil-design-eng`, `animate`, `mobile-native`, `pick-ui-library` (and `ask-sonner` for toasts). Before calling any UI task done, run `review-animations`, `animation-performance` and `break-ui` on the changed screens. Order of authority on conflicts: `aangan-ui` > `marketplace-ux-architect` > Emil's skills.
 
 ## Locked product rules (never trade these for speed or conversion)
 1. Host operations first; discovery is a by-product.
