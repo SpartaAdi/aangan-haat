@@ -21,6 +21,42 @@ export class FakeAnalyticsAdapter implements AnalyticsAdapter {
   }
 }
 
+/**
+ * Events we send ourselves. Anything else (PostHog's own automatic events) is dropped before it
+ * leaves the phone, whatever is switched on in the PostHog dashboard.
+ */
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt"]);
+
+/** Locked-down PostHog settings. Code wins over the dashboard: no remote scripts, no auto-tracking. */
+export function posthogConfig(host: string) {
+  return {
+    api_host: host,
+    // Never download extra scripts (surveys, dead-click tracking, web vitals, toolbar…).
+    disable_external_dependency_loading: true,
+    autocapture: false,
+    capture_pageview: false,
+    capture_pageleave: false,
+    capture_dead_clicks: false,
+    capture_heatmaps: false,
+    capture_performance: false,
+    capture_exceptions: false,
+    rageclick: false,
+    disable_session_recording: true,
+    disable_surveys: true,
+    disable_conversations: true,
+    disable_product_tours: true,
+    disable_web_experiments: true,
+    advanced_disable_flags: true,
+    person_profiles: "identified_only" as const,
+    persistence: "localStorage" as const,
+    ip: false,
+    before_send: <E extends { event: string; properties: Record<string, unknown> }>(e: E | null): E | null => {
+      if (!e || !ALLOWED_EVENTS.has(e.event)) return null;
+      return e;
+    },
+  };
+}
+
 type PostHogLike = { capture: (event: string, props?: Record<string, unknown>) => void };
 
 export class PostHogAnalyticsAdapter implements AnalyticsAdapter {
@@ -37,16 +73,7 @@ export class PostHogAnalyticsAdapter implements AnalyticsAdapter {
         "requestIdleCallback" in window ? window.requestIdleCallback(() => resolve(), { timeout: 4000 }) : setTimeout(resolve, 2000),
       );
       this.client = idle.then(() => import("posthog-js")).then(({ default: posthog }) => {
-        posthog.init(this.key, {
-          api_host: this.host,
-          autocapture: false,
-          capture_pageview: false,
-          capture_pageleave: false,
-          disable_session_recording: true,
-          person_profiles: "identified_only",
-          persistence: "localStorage",
-          ip: false,
-        });
+        posthog.init(this.key, posthogConfig(this.host));
         return posthog;
       });
     }
