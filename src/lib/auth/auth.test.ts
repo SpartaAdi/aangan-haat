@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { hasRequiredConsent, CONSENT_VERSION } from "@/lib/consent";
 import { FakeSmsAdapter, FAKE_SMS_CODE, VerifyNowSmsAdapter, getSmsAdapter } from "@/lib/adapters/sms";
-import { lastSignInSeconds, nextStep, parseIntent, safeNext, signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
+import { lastSignInSeconds, nextStep, parseIntent, safeNext, safeReturn, signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
 import { openOtp, sealOtp } from "./sms-crypto";
 import { signWebhook, verifyWebhook } from "./webhook";
 
@@ -139,6 +139,11 @@ describe("sign-in flow", () => {
     expect(safeNext("/\\evil")).toBe("/");
     expect(safeNext("/signin/name")).toBe("/");
     expect(parseIntent("not json")).toEqual({ as: "resident", next: "/" });
+    // After the first-open language choice, a shared sign-in link must land on sign-in.
+    expect(safeReturn("/signin?as=host")).toBe("/signin?as=host");
+    expect(safeReturn("//evil.example")).toBe("/welcome");
+    expect(safeReturn("/auth/callback?code=x")).toBe("/welcome");
+    expect(safeReturn("/api/auth/sms-hook")).toBe("/welcome");
     expect(parseIntent(JSON.stringify({ as: "host", next: "//x" }))).toEqual({ as: "host", next: "/" });
   });
 });

@@ -20,6 +20,16 @@ export function safeNext(path: unknown, fallback = "/"): string {
   return path.slice(0, 300);
 }
 
+/**
+ * Where to continue after the first-open language choice: any same-site page, including sign-in
+ * (a shared sign-in link must land on sign-in). Never the API or auth callbacks.
+ */
+export function safeReturn(path: unknown, fallback = "/welcome"): string {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return fallback;
+  if (path.startsWith("/api") || path.startsWith("/auth") || path.startsWith("/language")) return fallback;
+  return path.slice(0, 300);
+}
+
 export function parseIntent(raw: string | undefined): SignInIntent {
   try {
     const v = JSON.parse(raw ?? "{}") as Record<string, unknown>;

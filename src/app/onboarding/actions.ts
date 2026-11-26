@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { setLocale } from "@/i18n/actions";
 import { loadAccountFresh } from "@/lib/auth/account";
-import { ONBOARDED_COOKIE, TEXT_SIZE_COOKIE, safeNext } from "@/lib/auth/flow";
+import { ONBOARDED_COOKIE, TEXT_SIZE_COOKIE, safeReturn } from "@/lib/auth/flow";
 import { isTower } from "@/lib/society";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -24,7 +24,7 @@ export async function chooseLanguage(locale: string, next: string | null): Promi
     const supabase = await createSupabaseServer();
     await supabase.from("profile").update({ locale: locale === "hi" ? "hi" : "en" }).eq("id", account.session.userId);
   }
-  redirect(next ? safeNext(next, "/welcome") : "/welcome");
+  redirect(next ? safeReturn(next) : "/welcome");
 }
 
 /** "Skip" on any onboarding screen → Home as a guest. */

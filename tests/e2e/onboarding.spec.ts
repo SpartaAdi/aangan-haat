@@ -35,6 +35,14 @@ test.describe("S2 · first open + onboarding", () => {
     await expect(page).toHaveURL(/\/profile$/);
   });
 
+  test("a shared sign-in link lands on sign-in after the language choice (Aditya's Incognito test)", async ({ page }) => {
+    await page.goto("/signin");
+    await expect(page).toHaveURL(/\/language\?next=%2Fsignin$/);
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/signin$/);
+    await expect(page.getByRole("link", { name: "Continue with mobile number" })).toBeVisible();
+  });
+
   test("Welcome has 3 swipeable cards", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
     await page.goto("/welcome");
