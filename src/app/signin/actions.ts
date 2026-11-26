@@ -76,19 +76,6 @@ export async function verifyEmailCode(input: { email: string; code: string }): P
   return res.ok ? { ok: true, to: await nextPath() } : res;
 }
 
-// ---------- Google ----------
-export async function continueWithGoogle(input: { as?: string; next?: string }): Promise<ActionResult> {
-  const nc = notConfigured();
-  if (nc) return nc;
-  await rememberIntent(input.as, input.next);
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  const res = await auth().googleUrl(`${proto}://${host}/auth/callback`);
-  if (!res.ok) return res;
-  redirect(res.url);
-}
-
 // ---------- name ----------
 export async function saveName(input: { first: string; last: string }): Promise<ActionResult> {
   const first = input.first.trim().replace(/\s+/g, " ");

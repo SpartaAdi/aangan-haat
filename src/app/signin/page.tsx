@@ -6,7 +6,7 @@ import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { Button } from "@/components/ui/button";
 import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
-import { GoogleButton } from "./GoogleButton";
+import { GoogleIcon } from "@/components/aangan/signin/GoogleIcon";
 
 export const metadata = { title: "Sign in" };
 
@@ -29,13 +29,19 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <h1 className="mt-4 font-display text-h1 text-ink">{as === "host" ? t("titleHost") : t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{as === "host" ? t("bodyHost") : t("body")}</p>
         {sp.expired && <p className="mt-4 rounded-card bg-brand-tint p-4 text-body text-ink">{t("expired")}</p>}
-        {sp.error === "google" && (
+        {(sp.error === "google" || sp.error === "google-off") && (
           <p role="alert" className="mt-4 rounded-card bg-surface p-4 text-body text-danger shadow-card">
-            {t("googleFailed")}
+            {sp.error === "google-off" ? t("googleNotReady") : t("googleFailed")}
           </p>
         )}
         <div className="mt-6 space-y-3">
-          <GoogleButton as={as} next={next} label={t("google")} notReady={t("googleNotReady")} failed={t("googleFailed")} />
+          {/* A plain link (not a server action): works before JS loads and across releases. */}
+          <Button asChild variant="secondary" className="border-ink-3/30 text-ink">
+            <a href={`/auth/google?${q}`}>
+              <GoogleIcon />
+              {t("google")}
+            </a>
+          </Button>
           <Button asChild variant="secondary">
             <Link href={`/signin/phone?${q}`}>
               <Smartphone aria-hidden />

@@ -92,6 +92,21 @@ test.describe("S2 · sign-in + consent", () => {
     await expect(page.getByText("We sent a code to")).toBeVisible();
   });
 
+  test("Continue with Google is a plain link that hands off to Supabase's Google sign-in", async ({ page, context, baseURL, request }) => {
+    await returning(context, baseURL!);
+    await page.goto("/signin?as=host");
+    const link = page.getByRole("link", { name: "Continue with Google" });
+    await expect(link).toHaveAttribute("href", /^\/auth\/google\?as=host&next=%2F$/);
+    const res = await request.get("/auth/google?as=host&next=%2F", { maxRedirects: 0 });
+    expect(res.status()).toBe(307);
+    const to = new URL(res.headers()["location"]!);
+    expect(to.pathname).toBe("/auth/v1/authorize");
+    expect(to.searchParams.get("provider")).toBe("google");
+    expect(to.searchParams.get("redirect_to")).toMatch(/\/auth\/callback$/);
+    expect(res.headers()["set-cookie"]).toMatch(/aangan_signin=/);
+    expect(res.headers()["set-cookie"]).toMatch(/code-verifier/);
+  });
+
   test("wrong code is refused, the right one signs in", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/signin/phone");
