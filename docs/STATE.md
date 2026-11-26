@@ -20,6 +20,7 @@
 - Email templates are locked by Supabase until custom SMTP exists → set them in item 3 (Gmail). Until then email sign-in sends a link, not a code (won't work in the app).
 
 - Item 2 Google (25 Nov): client "Aangan Haat" under aanganhaat.app@gmail.com; Supabase Google provider on. First attempt failed "OAuth client was not found" — the pasted Client ID had lost its first digit; re-pasted, now opens Google's account chooser. Branding: no logo (a logo forces Google verification); home/privacy/terms links point at aangan-haat.vercel.app (live after merge). /terms and /privacy skip the first-open language screen.
+- Item 2 Google ✓ (26 Nov): Aditya signed in with Google end-to-end in a Chrome Incognito window. In his normal Chrome window the Google link does nothing (works in Incognito → an extension or local site data on his laptop, not the app). Re-check on the phones. "Continue with Google" is now a plain link to /auth/google (no server action).
 - Accounts rule (25 Nov): everything new goes under aanganhaat.app@gmail.com (ARCHITECTURE.md §8a). Supabase stays on s.aditya.pro@gmail.com; GitHub/Vercel unchanged. Support email shown in Profile + legal pages.
 
 **Next (in this order)**
