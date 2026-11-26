@@ -6,12 +6,10 @@ import { showWelcomeAgain, switchMode } from "@/app/onboarding/actions";
 import { signOut } from "@/app/signin/actions";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { LangToggle } from "@/components/aangan/LangToggle";
-import { ResidentNav } from "@/components/aangan/ResidentNav";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
-import { createSupabaseServer } from "@/lib/supabase/server";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { AlertsSwitch, TextSizeSwitch, TowerEdit } from "./ProfileControls";
 
@@ -24,12 +22,8 @@ export default async function ProfilePage() {
   const t = await getTranslations("profile");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
 
-  let alerts = false;
-  if (account) {
-    const supabase = await createSupabaseServer();
-    const { data } = await supabase.from("consent_current").select("granted").eq("purpose", "alerts").maybeSingle();
-    alerts = data?.granted === true;
-  }
+  // Already loaded with the account: no extra database trip.
+  const alerts = !!account?.consents.some((c) => c.purpose === "alerts" && c.granted);
   const isHost = !!account?.profile.roles.includes("host");
   const phone = account?.phone ? `+91 ${account.phone.replace(/\D/g, "").slice(-10)}` : null;
 
@@ -107,7 +101,6 @@ export default async function ProfilePage() {
           </form>
         )}
       </main>
-      <ResidentNav active="profile" />
     </>
   );
 }

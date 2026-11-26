@@ -368,3 +368,28 @@ html[data-text="large"] {
     scroll-behavior: auto;
   }
 }
+
+/* Active bottom-nav tab: filled icon, bolder stroke (DESIGN.md §4). */
+.nav-tab[aria-current="page"] svg {
+  fill: var(--color-brand-tint);
+  stroke-width: 2.4;
+}
+
+/* Loading skeleton: a slow, soft opacity pulse means "coming"; still under reduced motion. */
+@keyframes aangan-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  animation: aangan-skeleton 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

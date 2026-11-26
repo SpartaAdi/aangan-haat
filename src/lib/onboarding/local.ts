@@ -123,3 +123,26 @@ export function isDraftComplete(d: HostDraft | null): d is HostDraft & { type: B
   if (d.location === "tower" && !d.tower) return false;
   return true;
 }
+
+function readRaw(key: string): unknown {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as unknown) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Everything kept on the phone, sent with each sign-in step so the server can finish in one trip. */
+export function localAnswers(): { resident: unknown; draft: unknown; textSize: "normal" | "large" } {
+  return {
+    resident: readRaw(RESIDENT_KEY),
+    draft: readRaw(HOST_KEY),
+    textSize: document.documentElement.dataset.text === "large" ? "large" : "normal",
+  };
+}
+
+/** After sign-in lands on the host draft, the draft lives in the account, not on the phone. */
+export function afterSignInStep(to: string | undefined) {
+  if (to === "/host") clearKey(HOST_KEY);
+}

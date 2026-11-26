@@ -4,12 +4,13 @@ import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { InstallPrompt } from "@/components/aangan/InstallPrompt";
 import { PrefsSummary } from "@/components/aangan/PrefsSummary";
-import { ResidentNav } from "@/components/aangan/ResidentNav";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { isDevGalleryEnabled } from "@/lib/env";
 import { parseResident, type ResidentAnswers } from "@/lib/onboarding/local";
+import { cookies } from "next/headers";
+import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /** Resident Home. Listings arrive in S9; until then an honest empty state (no sample numbers). */
@@ -17,13 +18,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { from } = await searchParams;
   const t = await getTranslations("home");
   const tc = await getTranslations("common");
-  const account = await accountOrGuest();
   const showGallery = isDevGalleryEnabled();
+  // Account and preferences load at the same time (one round trip, not two).
+  const signedInCookie = (await cookies()).getAll().some((c) => c.name.startsWith("sb-"));
+  const [account, prefs] = await Promise.all([
+    accountOrGuest(),
+    signedInCookie && supabaseConfig()
+      ? createSupabaseServer().then((s) => s.from("resident_prefs").select("interests, kid_age_bands, no_kids").maybeSingle())
+      : Promise.resolve(null),
+  ]);
+  const data = prefs?.data ?? null;
 
   let serverPrefs: ResidentAnswers | null = null;
   if (account) {
-    const supabase = await createSupabaseServer();
-    const { data } = await supabase.from("resident_prefs").select("interests, kid_age_bands, no_kids").maybeSingle();
     serverPrefs = parseResident({
       tower: account.profile.tower?.code ?? null,
       interests: data?.interests ?? [],
@@ -72,7 +79,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </p>
         )}
       </main>
-      <ResidentNav active="home" />
     </>
   );
 }

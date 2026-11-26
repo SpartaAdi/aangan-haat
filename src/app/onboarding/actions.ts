@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { setLocale } from "@/i18n/actions";
-import { loadAccount } from "@/lib/auth/account";
+import { loadAccountFresh } from "@/lib/auth/account";
 import { ONBOARDED_COOKIE, TEXT_SIZE_COOKIE, safeNext } from "@/lib/auth/flow";
 import { isTower } from "@/lib/society";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -19,7 +19,7 @@ async function base() {
 /** Very first open: save the language, then go where they were heading (a shared link) or to Welcome. */
 export async function chooseLanguage(locale: string, next: string | null): Promise<void> {
   await setLocale(locale);
-  const account = await loadAccount().catch(() => null);
+  const account = await loadAccountFresh().catch(() => null);
   if (account) {
     const supabase = await createSupabaseServer();
     await supabase.from("profile").update({ locale: locale === "hi" ? "hi" : "en" }).eq("id", account.session.userId);
@@ -43,7 +43,7 @@ export async function finishResidentJourney(): Promise<void> {
 export async function setTextSize(size: "normal" | "large"): Promise<void> {
   const value = size === "large" ? "large" : "normal";
   (await cookies()).set(TEXT_SIZE_COOKIE, value, { ...(await base()), httpOnly: false });
-  const account = await loadAccount().catch(() => null);
+  const account = await loadAccountFresh().catch(() => null);
   if (account) {
     const supabase = await createSupabaseServer();
     await supabase.from("profile").update({ text_size: value }).eq("id", account.session.userId);
@@ -52,7 +52,7 @@ export async function setTextSize(size: "normal" | "large"): Promise<void> {
 
 /** Profile → Switch to host / resident view. The database refuses host view without a host page. */
 export async function switchMode(mode: "resident" | "host"): Promise<void> {
-  const account = await loadAccount();
+  const account = await loadAccountFresh();
   if (!account) redirect("/signin");
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("profile").update({ last_mode: mode }).eq("id", account.session.userId);
@@ -60,7 +60,7 @@ export async function switchMode(mode: "resident" | "host"): Promise<void> {
 }
 
 export async function saveTower(code: string | null): Promise<{ ok: boolean }> {
-  const account = await loadAccount();
+  const account = await loadAccountFresh();
   if (!account) return { ok: false };
   const supabase = await createSupabaseServer();
   let towerId: number | null = null;

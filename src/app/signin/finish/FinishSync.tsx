@@ -3,17 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { HOST_KEY, RESIDENT_KEY, clearKey } from "@/lib/onboarding/local";
+import { afterSignInStep, localAnswers } from "@/lib/onboarding/local";
 import { finishSignIn } from "../actions";
-
-function readRaw(key: string): unknown {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as unknown) : null;
-  } catch {
-    return null;
-  }
-}
 
 export function FinishSync({ saving, failed, retry }: { saving: string; failed: string; retry: string }) {
   const router = useRouter();
@@ -23,11 +14,10 @@ export function FinishSync({ saving, failed, retry }: { saving: string; failed: 
   const run = useCallback(async () => {
     setError(false);
     try {
-      const textSize = document.documentElement.dataset.text === "large" ? "large" : "normal";
-      const res = await finishSignIn({ resident: readRaw(RESIDENT_KEY), draft: readRaw(HOST_KEY), textSize });
+      const res = await finishSignIn(localAnswers());
       if (!res.ok) return setError(true);
       // The draft now lives in the account; the resident answers stay on the phone too (Home reads them).
-      if (res.to === "/host") clearKey(HOST_KEY);
+      afterSignInStep(res.to);
       router.replace(res.to ?? "/");
     } catch {
       setError(true);

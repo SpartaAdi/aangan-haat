@@ -1,5 +1,5 @@
 /**
- * Toast helper that loads Sonner on demand (keeps it out of every route's first-load JS).
+ * Toast helper that loads Sonner only when the first toast is shown (keeps it out of every page).
  * Undo toasts: notify(text, { action: { label, onClick }, duration: 5000 }).
  */
 type ToastOptions = {
@@ -7,7 +7,22 @@ type ToastOptions = {
   action?: { label: string; onClick: () => void };
 };
 
+export const TOAST_HOST_EVENT = "aangan-toast-host";
+let hostReady: Promise<void> | null = null;
+
+function ensureHost(): Promise<void> {
+  if (!hostReady) {
+    hostReady = new Promise<void>((resolve) => {
+      window.addEventListener(`${TOAST_HOST_EVENT}:ready`, () => resolve(), { once: true });
+      window.dispatchEvent(new Event(TOAST_HOST_EVENT));
+      // If no host is mounted (e.g. a test page), don't wait forever.
+      window.setTimeout(resolve, 3000);
+    }).then(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+  }
+  return hostReady;
+}
+
 export async function notify(message: string, options: ToastOptions = {}): Promise<void> {
-  const { toast } = await import("sonner");
+  const [{ toast }] = await Promise.all([import("sonner"), ensureHost()]);
   toast(message, options);
 }

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { setLocale } from "@/i18n/actions";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { cn } from "@/lib/utils";
+import { afterSignInStep, localAnswers } from "@/lib/onboarding/local";
 import { saveConsent } from "../actions";
 
 /** A real checkbox, drawn large. Unticked by default: the person must choose. */
@@ -50,8 +51,11 @@ export function ConsentForm() {
     setTried(true);
     if (!adult || !terms) return;
     start(async () => {
-      const res = await saveConsent({ adult, terms, alerts });
-      if (res.ok) router.replace(res.to ?? "/");
+      const res = await saveConsent({ adult, terms, alerts, local: localAnswers() });
+      if (res.ok) {
+        afterSignInStep(res.to);
+        router.replace(res.to ?? "/");
+      }
       else setFailed(true);
     });
   };

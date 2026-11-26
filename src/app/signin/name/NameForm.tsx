@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { afterSignInStep, localAnswers } from "@/lib/onboarding/local";
 import { saveName } from "../actions";
 
 const field =
@@ -28,8 +29,11 @@ export function NameForm({ first: f0, last: l0 }: { first: string; last: string 
         const l = String(form.get("last") ?? last);
         if (!f.trim()) return setError(true);
         start(async () => {
-          const res = await saveName({ first: f, last: l });
-          if (res.ok) router.replace(res.to ?? "/");
+          const res = await saveName({ first: f, last: l, local: localAnswers() });
+          if (res.ok) {
+            afterSignInStep(res.to);
+            router.replace(res.to ?? "/");
+          }
           else setError(true);
         });
       }}

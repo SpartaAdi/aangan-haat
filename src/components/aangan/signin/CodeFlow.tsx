@@ -8,6 +8,7 @@ import type { ActionResult } from "@/app/signin/actions";
 import { OTPInput } from "@/components/aangan/OTPInput";
 import { Button } from "@/components/ui/button";
 import type { AuthFailure } from "@/lib/adapters/auth";
+import { afterSignInStep } from "@/lib/onboarding/local";
 
 const RESEND_SECONDS = 30;
 
@@ -64,6 +65,7 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
       verifying.current = false;
       if (res.ok) {
         setDone(true);
+        afterSignInStep(res.to);
         router.replace(res.to ?? "/");
       } else {
         setError(res.reason);
@@ -130,7 +132,10 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
               onClick={() =>
                 start(async () => {
                   const res = await onSkip();
-                  if (res.ok) router.replace(res.to ?? "/");
+                  if (res.ok) {
+                    afterSignInStep(res.to);
+                    router.replace(res.to ?? "/");
+                  }
                 })
               }
             >

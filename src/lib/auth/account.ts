@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { SupabaseAuthAdapter } from "@/lib/adapters/auth/supabase";
 import type { Session } from "@/lib/adapters/auth";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -23,10 +24,42 @@ export type Profile = {
 
 export type Account = AccountState & { session: Session; profile: Profile };
 
-/** Signed-in person with profile + current consents, or null for guests / auth not set up. */
-export async function loadAccount(): Promise<Account | null> {
+type Claims = {
+  sub?: string;
+  phone?: string;
+  email?: string;
+  app_metadata?: { provider?: string };
+  user_metadata?: { full_name?: string; name?: string };
+};
+
+/**
+ * Who is signed in, from the access token itself (getClaims verifies the signature locally with the
+ * project's public key; no round trip to the Auth server on every page).
+ */
+async function sessionFromClaims(): Promise<Session | null> {
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.auth.getClaims();
+  const c = (data?.claims ?? null) as Claims | null;
+  if (error || !c?.sub) return null;
+  const meta = c.user_metadata ?? {};
+  return {
+    userId: c.sub,
+    phone: c.phone || undefined,
+    email: c.email || undefined,
+    provider: c.app_metadata?.provider,
+    suggestedName: meta.full_name ?? meta.name,
+  };
+}
+
+/**
+ * Signed-in person with profile + current consents, or null for guests / auth not set up.
+ * Use this in Server Actions (always fresh). Pages use `loadAccount` (once per request).
+ */
+export async function loadAccountFresh(): Promise<Account | null> {
   if (!supabaseConfig()) return null;
-  const session = await auth().getSession();
+  const store = await cookies();
+  if (!store.getAll().some((c) => c.name.startsWith("sb-"))) return null; // guest: no network at all
+  const session = await sessionFromClaims();
   if (!session) return null;
   const supabase = await createSupabaseServer();
   const [{ data: profile }, { data: consents }] = await Promise.all([
@@ -43,6 +76,9 @@ export async function loadAccount(): Promise<Account | null> {
     consents: (consents ?? []) as ConsentRow[],
   };
 }
+
+/** Same as loadAccountFresh, but computed once per page render however many components ask. */
+export const loadAccount = cache(loadAccountFresh);
 
 export async function readIntent(): Promise<SignInIntent> {
   return parseIntent((await cookies()).get(INTENT_COOKIE)?.value);

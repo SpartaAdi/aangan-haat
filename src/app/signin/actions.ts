@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import type { AuthFailure } from "@/lib/adapters/auth";
-import { auth, currentStep, loadAccount, readIntent } from "@/lib/auth/account";
+import { auth, currentStep, loadAccountFresh, readIntent } from "@/lib/auth/account";
 import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, ONBOARDED_COOKIE, STEP_PATH, TEXT_SIZE_COOKIE, safeNext, type SignInIntent } from "@/lib/auth/flow";
 import { CONSENT_VERSION, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/consent";
 import { asksAudience } from "@/lib/onboarding/catalog";
@@ -14,6 +14,9 @@ import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure };
+
+/** What the phone kept before sign-in (tower, interests, ages, host draft) + text size. */
+export type LocalAnswers = { resident: unknown; draft: unknown; textSize: "normal" | "large" };
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -32,11 +35,20 @@ function notConfigured(): ActionResult | null {
   return supabaseConfig() ? null : { ok: false, reason: "not_configured" };
 }
 
-/** Next screen after any successful step. */
-async function nextPath(): Promise<string> {
-  const account = await loadAccount();
+/**
+ * Next screen after any successful step. When nothing is left to ask and the phone sent its saved
+ * answers, save them right here and go straight to the destination: one round trip instead of
+ * loading a separate "Saving…" page and calling the server again.
+ */
+async function nextPath(local?: LocalAnswers): Promise<string> {
+  const account = await loadAccountFresh();
   if (!account) return "/signin";
-  return STEP_PATH[await currentStep(account)];
+  const step = await currentStep(account);
+  if (step === "finish" && local) {
+    const res = await completeSignIn(account, local);
+    if (res.ok && res.to) return res.to;
+  }
+  return STEP_PATH[step];
 }
 
 const CODE = /^\d{6}$/;
@@ -52,11 +64,11 @@ export async function sendPhoneCode(input: { phone: string; as?: string; next?: 
   return auth().sendPhoneCode(phone);
 }
 
-export async function verifyPhoneCode(input: { phone: string; code: string }): Promise<ActionResult> {
+export async function verifyPhoneCode(input: { phone: string; code: string; local?: LocalAnswers }): Promise<ActionResult> {
   const phone = normalizeIndianMobile(input.phone);
   if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
   const res = await auth().verifyPhoneCode(phone, input.code);
-  return res.ok ? { ok: true, to: await nextPath() } : res;
+  return res.ok ? { ok: true, to: await nextPath(input.local) } : res;
 }
 
 // ---------- email ----------
@@ -69,31 +81,31 @@ export async function sendEmailCode(input: { email: string; as?: string; next?: 
   return auth().sendEmailCode(email);
 }
 
-export async function verifyEmailCode(input: { email: string; code: string }): Promise<ActionResult> {
+export async function verifyEmailCode(input: { email: string; code: string; local?: LocalAnswers }): Promise<ActionResult> {
   const email = input.email.trim().toLowerCase();
   if (!EMAIL.test(email) || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
   const res = await auth().verifyEmailCode(email, input.code);
-  return res.ok ? { ok: true, to: await nextPath() } : res;
+  return res.ok ? { ok: true, to: await nextPath(input.local) } : res;
 }
 
 // ---------- name ----------
-export async function saveName(input: { first: string; last: string }): Promise<ActionResult> {
+export async function saveName(input: { first: string; last: string; local?: LocalAnswers }): Promise<ActionResult> {
   const first = input.first.trim().replace(/\s+/g, " ");
   const last = input.last.trim().replace(/\s+/g, " ");
   if (!first || first.length > 40 || last.length > 40) return { ok: false, reason: "invalid_input" };
-  const account = await loadAccount();
+  const account = await loadAccountFresh();
   if (!account) return { ok: true, to: "/signin" };
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("profile").update({ full_name: [first, last].filter(Boolean).join(" ") }).eq("id", account.session.userId);
   if (error) return { ok: false, reason: "unknown" };
-  return { ok: true, to: await nextPath() };
+  return { ok: true, to: await nextPath(input.local) };
 }
 
 // ---------- consent ----------
-export async function saveConsent(input: { adult: boolean; terms: boolean; alerts: boolean }): Promise<ActionResult> {
+export async function saveConsent(input: { adult: boolean; terms: boolean; alerts: boolean; local?: LocalAnswers }): Promise<ActionResult> {
   // Adults only, and the Terms + Privacy Notice must be accepted: both are hard requirements.
   if (input.adult !== true || input.terms !== true) return { ok: false, reason: "invalid_input" };
-  const account = await loadAccount();
+  const account = await loadAccountFresh();
   if (!account) return { ok: true, to: "/signin" };
   const locale = (await getLocale()) === "hi" ? "hi" : "en";
   const row = (purpose: string, granted: boolean) => ({ purpose, granted, text_version: CONSENT_VERSION, locale });
@@ -102,13 +114,13 @@ export async function saveConsent(input: { adult: boolean; terms: boolean; alert
     .from("consent")
     .insert([row("adult_declaration", true), row("terms_privacy", true), row("alerts", input.alerts === true)]);
   if (error) return { ok: false, reason: "unknown" };
-  return { ok: true, to: await nextPath() };
+  return { ok: true, to: await nextPath(input.local) };
 }
 
 /** Profile → Your choices: each change is a new logged decision on the current wording. */
 export async function updateChoice(input: { purpose: string; granted: boolean }): Promise<ActionResult> {
   if (!(OPTIONAL_PURPOSES as readonly string[]).includes(input.purpose)) return { ok: false, reason: "invalid_input" };
-  const account = await loadAccount();
+  const account = await loadAccountFresh();
   if (!account) return { ok: false, reason: "unknown" };
   const locale = (await getLocale()) === "hi" ? "hi" : "en";
   const supabase = await createSupabaseServer();
@@ -125,27 +137,31 @@ export async function sendAddPhoneCode(input: { phone: string }): Promise<Action
   return auth().sendAddPhoneCode(phone);
 }
 
-export async function verifyAddPhoneCode(input: { phone: string; code: string }): Promise<ActionResult> {
+export async function verifyAddPhoneCode(input: { phone: string; code: string; local?: LocalAnswers }): Promise<ActionResult> {
   const phone = normalizeIndianMobile(input.phone);
   if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
   const res = await auth().verifyAddPhoneCode(phone, input.code);
-  return res.ok ? { ok: true, to: await nextPath() } : res;
+  return res.ok ? { ok: true, to: await nextPath(input.local) } : res;
 }
 
-export async function skipMobile(): Promise<ActionResult> {
+export async function skipMobile(local?: LocalAnswers): Promise<ActionResult> {
   const intent = await readIntent();
   if (intent.as === "host") return { ok: false, reason: "invalid_input" };
   (await cookies()).set(MOBILE_SKIP_COOKIE, "1", { ...(await cookieBase()), maxAge: YEAR });
-  return { ok: true, to: await nextPath() };
+  return { ok: true, to: await nextPath(local) };
 }
 
 // ---------- finish: sync what was kept on the phone ----------
-export async function finishSignIn(input: { resident: unknown; draft: unknown; textSize: "normal" | "large" }): Promise<ActionResult> {
-  const account = await loadAccount();
+export async function finishSignIn(input: LocalAnswers): Promise<ActionResult> {
+  const account = await loadAccountFresh();
   if (!account) return { ok: true, to: "/signin" };
   const step = await currentStep(account);
   if (step !== "finish") return { ok: true, to: STEP_PATH[step] };
+  return completeSignIn(account, input);
+}
 
+/** Saves what the phone kept and returns where to go. Database writes run in parallel. */
+async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loadAccountFresh>>>, input: LocalAnswers): Promise<ActionResult> {
   const supabase = await createSupabaseServer();
   const uid = account.session.userId;
   const intent = await readIntent();
@@ -158,20 +174,24 @@ export async function finishSignIn(input: { resident: unknown; draft: unknown; t
     for (const t of data ?? []) towerIds.set(t.code as string, t.id as number);
   }
 
-  const profileUpdate: Record<string, unknown> = {
-    locale: (await getLocale()) === "hi" ? "hi" : "en",
-    text_size: input.textSize === "large" ? "large" : "normal",
-  };
+  // Only write what changed (a returning person usually needs no writes at all).
+  const locale = (await getLocale()) === "hi" ? "hi" : "en";
+  const textSize = input.textSize === "large" ? "large" : "normal";
+  const profileUpdate: Record<string, unknown> = {};
+  if (account.profile.locale !== locale) profileUpdate.locale = locale;
+  if (account.profile.text_size !== textSize) profileUpdate.text_size = textSize;
   if (resident.tower && towerIds.has(resident.tower)) profileUpdate.tower_id = towerIds.get(resident.tower);
   else if (!account.profile.tower_id && draft?.tower && towerIds.has(draft.tower)) profileUpdate.tower_id = towerIds.get(draft.tower);
-  await supabase.from("profile").update(profileUpdate).eq("id", uid);
 
+  const writes: Array<PromiseLike<unknown>> = [];
+  if (Object.keys(profileUpdate).length) writes.push(supabase.from("profile").update(profileUpdate).eq("id", uid));
   if (resident.interests.length || resident.ages.length || resident.noKids) {
     const prefs = { interests: resident.interests, kid_age_bands: resident.ages, no_kids: resident.noKids };
-    await insertOrUpdate(supabase, "resident_prefs", { profile_id: uid, ...prefs }, prefs, "profile_id", uid);
+    writes.push(insertOrUpdate(supabase, "resident_prefs", { profile_id: uid, ...prefs }, prefs, "profile_id", uid));
   }
 
   let to = intent.next;
+  let draftSave: Promise<unknown> | null = null;
   if (draft && isDraftComplete(draft)) {
     const first = (account.fullName ?? "").split(" ")[0] ?? "";
     const row = {
@@ -186,14 +206,16 @@ export async function finishSignIn(input: { resident: unknown; draft: unknown; t
     };
     if (draft.nameIsSuggested && first) row.name = await possessiveName(first, draft.name.trim());
     const { id: _id, ...fields } = row;
-    const error = await insertOrUpdate(supabase, "business", row, fields, "id", draft.id);
-    if (!error) {
+    // Host view needs the host role, which the database grants when the draft is saved: so this one waits.
+    draftSave = insertOrUpdate(supabase, "business", row, fields, "id", draft.id).then(async (error) => {
+      if (error) return;
       await supabase.from("profile").update({ last_mode: "host" }).eq("id", uid);
       to = "/host";
-    }
+    });
   } else if (intent.as === "host") {
     to = "/onboarding/host";
   }
+  await Promise.all([...writes, ...(draftSave ? [draftSave] : [])]);
 
   const store = await cookies();
   const base = await cookieBase();

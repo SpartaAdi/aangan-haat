@@ -105,6 +105,7 @@ test.describe("S2 · first open + onboarding", () => {
     await expect(page.getByText(/sign up/i)).toHaveCount(0);
     await next(page);
     await expect(page).toHaveURL(/\/signin\?as=host/);
+    await expect(page.getByRole("link", { name: "Continue with Google" })).toBeVisible(); // after the loading skeleton
     const order = await page.locator("main a[href^='/auth/google'], main a[href^='/signin/']").allTextContents();
     expect(order.map((s) => s.trim())).toEqual(["Continue with Google", "Continue with mobile number", "Continue with email"]);
   });
