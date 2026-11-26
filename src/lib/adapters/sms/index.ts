@@ -16,11 +16,13 @@ let cached: SmsAdapter | null = null;
 export function getSmsAdapter(env: NodeJS.ProcessEnv = process.env): SmsAdapter {
   if (cached && env === process.env) return cached;
   const customerId = env.MESSAGE_CENTRAL_CUSTOMER_ID;
-  const key = env.MESSAGE_CENTRAL_KEY;
+  // Message Central's token call wants the account password Base64-encoded. We store the plain
+  // password as a Vercel secret and encode it here, so nobody pastes a password into an online tool.
+  const key = env.MESSAGE_CENTRAL_KEY || (env.MESSAGE_CENTRAL_PASSWORD ? Buffer.from(env.MESSAGE_CENTRAL_PASSWORD, "utf8").toString("base64") : undefined);
   let adapter: SmsAdapter;
   if (customerId && key) adapter = new VerifyNowSmsAdapter(customerId, key);
   else if (isLocalSupabase(supabaseConfig(env)?.url)) adapter = new FakeSmsAdapter();
-  else throw new Error("SMS is not configured: set MESSAGE_CENTRAL_CUSTOMER_ID and MESSAGE_CENTRAL_KEY");
+  else throw new Error("SMS is not configured: set MESSAGE_CENTRAL_CUSTOMER_ID and MESSAGE_CENTRAL_PASSWORD");
   if (env === process.env) cached = adapter;
   return adapter;
 }

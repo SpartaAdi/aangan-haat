@@ -92,6 +92,9 @@ describe("which SMS adapter runs", () => {
   it("VerifyNow when its keys are set", () => {
     expect(getSmsAdapter({ MESSAGE_CENTRAL_CUSTOMER_ID: "C", MESSAGE_CENTRAL_KEY: "K", SUPABASE_URL: "https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY: "p" } as unknown as NodeJS.ProcessEnv).name).toBe("verifynow");
   });
+  it("VerifyNow also with the plain account password (encoded on the server)", () => {
+    expect(getSmsAdapter({ MESSAGE_CENTRAL_CUSTOMER_ID: "C", MESSAGE_CENTRAL_PASSWORD: "p@ss wörd", SUPABASE_URL: "https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY: "p" } as unknown as NodeJS.ProcessEnv).name).toBe("verifynow");
+  });
   it("the fake only against a local Supabase", () => {
     expect(getSmsAdapter({ SUPABASE_URL: "http://127.0.0.1:54321", SUPABASE_PUBLISHABLE_KEY: "p" } as unknown as NodeJS.ProcessEnv).name).toBe("fake");
   });
