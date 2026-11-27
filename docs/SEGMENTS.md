@@ -37,7 +37,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 5. Sign in with your real number → SMS arrives within 30 s and the code fills itself on Android.
 6. Sign in with Google on the Android → one tap. Sign in with email → code arrives in Gmail.
 7. Close the app for a day, reopen → still signed in. Turn on Bigger text → every screen still fits, in Hindi too.
-**Needs (one at a time):** Supabase project (Mumbai) · Google OAuth client in the Aangan Google account · Gmail app password for the Aangan account · Message Central (VerifyNow) account with ₹200–500 credit · tower list is A1–A6, B1–B24.
+**Needs (one at a time):** Supabase project (Mumbai) · Google OAuth client in aanganhaat.app@gmail.com · Gmail app password for aanganhaat.app@gmail.com · Message Central (VerifyNow) account under aanganhaat.app@gmail.com with ₹200–500 credit · tower list is A1–A6, B1–B24.
 
 ## S2b · Fingerprint / Face ID (passkeys)
 **Goal:** returning users sign in with a touch.

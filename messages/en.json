@@ -49,7 +49,9 @@
     "card3Body": "Money goes straight to the host by UPI or cash. Aangan Haat never takes a cut.",
     "emptyTitle": "Neighbours are setting up their pages",
     "emptyBody": "Listings appear here as soon as the first page goes live.",
-    "galleryLink": "Open the design gallery (preview only)"
+    "galleryLink": "Open the design gallery (preview only)",
+    "hello": "Namaste, {name}",
+    "runSomething": "Run something from home? Set up your page"
   },
   "install": {
     "button": "Install Aangan Haat",
@@ -96,7 +98,8 @@
     "label": "Enter the 6-digit code",
     "hint": "We sent it by SMS. On most phones it fills in by itself.",
     "resendIn": "Resend in {seconds} s",
-    "resend": "Resend code"
+    "resend": "Resend code",
+    "paste": "Paste code"
   },
   "tower": {
     "question": "Which tower?",
@@ -192,6 +195,321 @@
       "upiName": "Venkataraghavan Subramaniam-Chakravarthy",
       "fact1Date": "12 Oct 2026",
       "statement": "Pickup and drop available for children from towers B18 to B24 on weekdays"
+    }
+  },
+  "language": {
+    "titleHi": "अपनी भाषा चुनें",
+    "titleEn": "Choose your language",
+    "laterHi": "आप इसे कभी भी ऊपर से बदल सकते हैं।",
+    "laterEn": "You can change this anytime from the top of the screen.",
+    "hindi": "हिंदी",
+    "english": "English"
+  },
+  "welcome": {
+    "card1Title": "Your society's own haat",
+    "card1Body": "Classes, food and services from neighbours in Tulip Violet.",
+    "card2Title": "Run your home business, simply",
+    "card2Body": "Attendance, fees and messages, working with the WhatsApp you already use.",
+    "card3Title": "Free for everyone",
+    "card3Body": "Money goes straight to the host by UPI or cash. Aangan Haat never takes a cut.",
+    "cta": "Get started",
+    "skipLink": "Skip, just look around",
+    "dotsLabel": "Welcome cards",
+    "cardLabel": "Card {n} of {total}"
+  },
+  "role": {
+    "title": "What brings you here?",
+    "both": "I do both"
+  },
+  "resident": {
+    "progressFirst": "Tulip Violet",
+    "stepOf": "Step {step} of {total}",
+    "towerTitle": "Which tower?",
+    "interestsTitle": "What are you looking for?",
+    "interestsHint": "Pick as many as you like.",
+    "agesTitle": "Kids' ages (optional)",
+    "agesHint": "We show classes that fit. Pick all that apply.",
+    "ageBand": "{band} yrs",
+    "noKids": "No kids / skip",
+    "agesPrivacy": "This only filters what you see. We don't save names or details of children.",
+    "showMe": "Show me what's here",
+    "continue": "Continue",
+    "skipQuestion": "Skip this question"
+  },
+  "host": {
+    "progressFirst": "Tulip Violet",
+    "stepOf": "Step {step} of {total}",
+    "type": {
+      "title": "What do you run?",
+      "class": {
+        "title": "Class or coaching",
+        "example": "Dance, tuition, art, yoga, chess…"
+      },
+      "food": {
+        "title": "Home food",
+        "example": "Tiffin, cakes, snacks, festive sweets…"
+      },
+      "service": {
+        "title": "Service",
+        "example": "Tailoring, mehendi, pet sitting…"
+      },
+      "made": {
+        "title": "Made at home",
+        "example": "Candles, jewellery, plants, gifts…"
+      },
+      "event": {
+        "title": "Event or playdate",
+        "example": "Workshop, birthday activity, story time…"
+      }
+    },
+    "category": {
+      "title": "Which one?",
+      "other": "Other",
+      "otherLabel": "What is it called?",
+      "otherPlaceholder": "For example: Bharatanatyam"
+    },
+    "missing": "Let's pick what you run first.",
+    "missingCta": "Go back",
+    "basics": {
+      "title": "The basics",
+      "nameLabel": "Page name",
+      "nameHint": "This is what neighbours see. You can change it anytime.",
+      "whereLabel": "Where",
+      "atTower": "Tower {tower}",
+      "myTower": "My tower",
+      "clubhouse": "Clubhouse",
+      "whoLabel": "Who it's for",
+      "adults": "Adults",
+      "ages": "{band} yrs",
+      "everyone": "Everyone",
+      "suggested": {
+        "class": "{category} class",
+        "food": "Home {category}",
+        "service": "{category}",
+        "made": "{category}",
+        "event": "{category}"
+      },
+      "ownedName": "{first}'s {page}"
+    },
+    "preview": {
+      "title": "Preview your page",
+      "body": "This is how residents will see your card.",
+      "banner": "Residents see your tower, never your flat number.",
+      "you": "You",
+      "later": "Batches, timings, fees and photos come next. Nothing is public until you publish."
+    },
+    "both": {
+      "title": "And what are you looking for?"
+    },
+    "continue": "Continue",
+    "continueSignIn": "Continue",
+    "reassure": "Next: sign in to save your draft. It stays private until you publish."
+  },
+  "hostCategories": {
+    "dance": "Dance",
+    "art_craft": "Art & craft",
+    "music": "Music",
+    "tuition": "Tuition",
+    "phonics": "Phonics",
+    "abacus": "Abacus",
+    "chess": "Chess",
+    "yoga_fitness": "Yoga & fitness",
+    "coding": "Coding",
+    "languages": "Languages",
+    "public_speaking": "Public speaking",
+    "tiffin": "Tiffin",
+    "cakes_bakes": "Cakes & bakes",
+    "snacks": "Snacks",
+    "festive_sweets": "Festive sweets",
+    "pickles": "Pickles & preserves",
+    "healthy_meals": "Healthy meals",
+    "tailoring": "Tailoring & alterations",
+    "mehendi": "Mehendi",
+    "beauty": "Beauty & grooming",
+    "pet_sitting": "Pet sitting",
+    "tutoring_1on1": "1:1 tutoring",
+    "candles": "Candles",
+    "jewellery": "Jewellery",
+    "crafts_decor": "Crafts & decor",
+    "plants": "Plants",
+    "gifts": "Gifts",
+    "playdate": "Playdate",
+    "workshop": "Workshop",
+    "birthday": "Birthday activity",
+    "competition": "Competition",
+    "movie_story": "Movie or story time"
+  },
+  "signin": {
+    "title": "Sign in",
+    "titleHost": "Sign in to save your page",
+    "body": "To join, save and order. It takes a minute.",
+    "bodyHost": "Your draft is ready. Sign in once and it's saved to your account.",
+    "expired": "It's been a year since you last signed in on this phone. Please sign in again.",
+    "googleFailed": "Google sign-in didn't finish. Try again, or use your mobile number.",
+    "googleNotReady": "Google sign-in isn't switched on yet. Use your mobile number or email for now.",
+    "google": "Continue with Google",
+    "mobile": "Continue with mobile number",
+    "email": "Continue with email",
+    "noPasswords": "No passwords. We send a 6-digit code instead.",
+    "cancel": "Cancel",
+    "errorCode": "Error code for support: {code}"
+  },
+  "code": {
+    "phoneTitle": "Your mobile number",
+    "emailTitle": "Your email",
+    "phoneLabel": "Mobile number",
+    "emailLabel": "Email address",
+    "phonePlaceholder": "98765 43210",
+    "emailPlaceholder": "name@gmail.com",
+    "sendSms": "Send code by SMS",
+    "sendEmail": "Email me a code",
+    "smsReassure": "We only use it to sign you in and so hosts can reach you on WhatsApp.",
+    "emailReassure": "We send a 6-digit code, not a link.",
+    "skipForNow": "Skip for now",
+    "sentSms": "We sent a code to <b>{to}</b>.",
+    "sentEmail": "We sent a code to <b>{to}</b>.",
+    "changeNumber": "Change number",
+    "changeEmail": "Change email",
+    "emailHint": "Check your inbox (and Spam). The code works for 1 hour.",
+    "signedIn": "Signed in",
+    "resendIn": "Resend in {seconds} s",
+    "resend": "Send a new code"
+  },
+  "authErrors": {
+    "invalid_input": "That doesn't look right. Please check and try again.",
+    "wrong_code": "That code didn't work. Check it, or send a new one.",
+    "expired": "That code has expired. Send a new one.",
+    "rate_limited": "Too many tries. Please wait a few minutes, then try again.",
+    "send_failed": "We couldn't send the code. Please try again in a minute.",
+    "not_configured": "Sign-in isn't switched on yet on this version of the app.",
+    "phone_taken": "This number is already linked to another account. Sign out and sign in with it instead.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "name": {
+    "title": "What should neighbours call you?",
+    "body": "Hosts and neighbours see this name.",
+    "first": "First name",
+    "last": "Last name",
+    "needFirst": "Please add your first name.",
+    "privacy": "Public pages show your name and tower — never your flat number.",
+    "cta": "Continue"
+  },
+  "consent": {
+    "title": "Before you start",
+    "body": "Two things are needed, one is up to you.",
+    "readOther": "हिंदी में पढ़ें",
+    "adultRequired": "Aangan Haat accounts are for adults (18+). If you're under 18, please ask a parent or guardian to sign in instead.",
+    "on": "On",
+    "off": "Off",
+    "saveFailed": "We couldn't save that. Please try again.",
+    "cta": "Agree and continue",
+    "reassure": "You can turn alerts on or off anytime in Profile.",
+    "draft-1": {
+      "adultTitle": "I am 18 or older",
+      "adultBody": "Accounts are only for adults. Children never sign in.",
+      "termsTitle": "I accept the Terms of Use and Privacy Notice",
+      "termsBody": "Read the <terms>Terms of Use</terms> and the <privacy>Privacy Notice</privacy>. Your flat number is never shown on public pages.",
+      "alertsTitle": "Send me alerts about my classes and orders",
+      "alertsBody": "For example: class cancelled today, fee reminder, order ready. Off unless you turn it on."
+    },
+    "termsRequired": "Please accept the Terms of Use and Privacy Notice to continue.",
+    "optional": "optional",
+    "logged": "We note the date and time of each choice and which wording you saw."
+  },
+  "addMobile": {
+    "title": "Add your mobile number?",
+    "titleHost": "Add your mobile number",
+    "body": "Hosts can reach you on WhatsApp, and you can sign in with an SMS code too.",
+    "bodyHost": "Parents and customers contact you on WhatsApp, so hosts need a mobile number. We check it with a code."
+  },
+  "finish": {
+    "saving": "Saving your answers…",
+    "failed": "We couldn't save that. Check your internet and try again.",
+    "retry": "Try again"
+  },
+  "homePrefs": {
+    "showing": "Showing {what}{ages, select, none {} other { for {ages} yrs}}{tower, select, none {} other { near {tower}}}",
+    "toast": "Showing {what}{ages, select, none {} other { for {ages} yrs}}{tower, select, none {} other { near {tower}}}. Change anytime.",
+    "everything": "everything",
+    "change": "Change"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "saved": "Saved",
+    "activities": "My activities",
+    "profile": "Profile"
+  },
+  "saved": {
+    "title": "Saved",
+    "emptyTitle": "Nothing saved yet",
+    "tip1": "Tap the bookmark on any class or kitchen to keep it here.",
+    "tip2": "Saved pages stay on your account, on any phone.",
+    "cta": "Look around"
+  },
+  "activities": {
+    "title": "My activities",
+    "emptyTitle": "No classes or orders yet",
+    "tip1": "Free trials you book and classes you join show up here.",
+    "tip2": "So do fees due and your food orders.",
+    "cta": "Find something nearby"
+  },
+  "profile": {
+    "title": "Profile",
+    "guestTitle": "You're looking around as a guest",
+    "guestBody": "Sign in to save pages, book trials and run your own page.",
+    "signIn": "Sign in",
+    "toResident": "Switch to resident view",
+    "toHost": "Switch to host view",
+    "tower": "Your tower",
+    "choices": "Your choices",
+    "display": "Display",
+    "biggerText": "Bigger text",
+    "biggerTextBody": "Makes every word on every screen larger.",
+    "language": "Language",
+    "welcomeAgain": "See the welcome screens again",
+    "signOut": "Sign out",
+    "choiceFailed": "Couldn't save that change. Please try again.",
+    "choiceOn": "Turned on. Saved with today's date.",
+    "choiceOff": "Turned off. Saved with today's date."
+  },
+  "draft": {
+    "bar": "Your page",
+    "title": "Your page is a draft",
+    "body": "Only you can see it. Finish these steps to publish.",
+    "created": "Page created",
+    "signedIn": "Signed in",
+    "firstBatch": "Add your first batch",
+    "firstMenu": "Add your menu",
+    "firstItem": "Add your first service or item",
+    "photos": "Add 2–4 photos of the space (never children)",
+    "flat": "Confirm your flat (upload once, deleted after the check)",
+    "fssai": "Add your FSSAI reg. no.",
+    "publish": "Publish",
+    "nextUpdate": "Coming in the next update",
+    "toResident": "Switch to resident view",
+    "profile": "Profile and settings",
+    "saved": "Your draft is saved."
+  },
+  "help": {
+    "button": "Need help? WhatsApp Aditya",
+    "askAangan": "Ask Aangan for help",
+    "prefill": "Hi Aditya, I need help with: ",
+    "email": "Or email us: {email}"
+  },
+  "legal": {
+    "placeholder": "Draft placeholder. The full text from our Legal Pack replaces this page before Aangan Haat opens to everyone. Questions? WhatsApp Aditya.",
+    "terms": {
+      "title": "Terms of Use",
+      "p1": "Aangan Haat is free. It helps neighbours in Tulip Violet find and run home classes, food and services.",
+      "p2": "Hosts run their own business. Money goes straight from you to the host by UPI or cash; Aangan Haat never handles it.",
+      "p3": "Accounts are for adults (18+). Be kind, be honest, and report anything that worries you."
+    },
+    "privacy": {
+      "title": "Privacy Notice",
+      "p1": "We keep your name, mobile or email, tower, language and the choices you make here — nothing more at sign-up.",
+      "p2": "Public pages show your name and tower, never your flat number. We never sell or share your data for ads.",
+      "p3": "You can change your choices in Profile anytime. Every choice is logged with date, time and the wording you saw."
     }
   }
 }

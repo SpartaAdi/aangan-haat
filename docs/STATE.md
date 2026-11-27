@@ -1,9 +1,54 @@
 # STATE
 
-**Current segment:** S1 · Foundation + design system — **S1 done** (merged to `main` 25 Nov 2026, merge commit 353ef39)
+**Current segment:** S2 · Onboarding + sign-in + consent — **built and tested locally; on branch `seg/S2`, waiting for accounts + Aditya's phone test** (not merged)
 **Last PASS:** S1 — Aditya, iPhone, 25 Nov 2026 (all 5 checks)
-**Live preview:** each branch gets a Vercel preview automatically
-**Production:** https://aangan-haat.vercel.app — Ready, serving 6ecda57 (S1 + PostHog lock-down) (checked: home 200, offline 200, manifest OK, noindex header, /dev/ui 404)
+**Live preview:** each branch gets a Vercel preview automatically (`seg/S2` → its own preview link)
+**Production:** https://aangan-haat.vercel.app — still S1 (353ef39)
+
+## S2 status (25 Nov 2026)
+**Done**
+- Screens: first-open language screen (हिंदी / English, ≥64 px) · Welcome (3 swipe cards, Skip) · "What brings you here?" · resident journey (tower A/B → number, interests, kids' ages; kept on the phone) · host journey (type → category → basics → preview "tower, never flat"; kept on the phone) · sign-in (Google · mobile code · email code, in that order) · name · consent · add mobile (hosts must, residents may skip) · draft checklist (2 of 6; 2 of 7 for food) · Home with "Showing … near B2" · Saved / My activities empty states · Profile (tower, alerts choice, Bigger text, language, role switch, help, see welcome again, sign out) · Terms + Privacy placeholder pages.
+- Consent at sign-up is account-level only: 18+ (required), Terms + Privacy (required), alerts (optional, off). Each decision is a new row in `consent` with time, purpose, wording version `draft-1`, language. Photos / batch-mates move to add-a-child (S10).
+- Database (`supabase/migrations/20261125100000_s2_core.sql`): society, tower (30 seeded), profile (auto-created at first sign-in), resident_prefs, consent (+ `consent_current` view), business (drafts), `private.sms_challenge`. RLS on every table, deny by default, column grants (no self-admin, no self-verified flat, no self-publish, no back-dated consent). pgTAP: 53 checks in `supabase/tests/database/s2_rls.test.sql`.
+- Sign-in, all server-side (`@supabase/ssr`, httpOnly cookies, 400 days; proxy forces a fresh sign-in 365 days after the last one). No Supabase code in the browser.
+- SMS: VerifyNow can't send our code → it sends + checks its own; the Send SMS Hook (`/api/auth/sms-hook`, Standard Webhooks signature) keeps Supabase's code AES-GCM encrypted in `private.sms_challenge` (server functions only, ≤10 min, deleted on use, 5 wrong codes max, once-a-minute sweep via pg_cron); on VerifyNow "yes" the server completes Supabase's normal phone sign-in. Supabase test numbers skip the hook. Dev/CI use a fake SMS adapter (code 123456) — allowed only against a local Supabase.
+- Checks: lint ✓ · typecheck ✓ · 144 unit ✓ · pgTAP 53 ✓ · Playwright 60/60 locally (Chromium for both phone sizes; CI runs iPhone on WebKit) · first-load JS 147–162 KB gz on every S2 route incl. everything loaded until idle (budget 170).
+
+**Accounts progress**
+- Item 1 Supabase (Mumbai) ✓ 25 Nov: project created; migration applied by the Action (run #2); SMS hook → seg/S2 preview URL; phone on + test numbers 9999900001–03 (code 123456); URL config + SMS limit 30/h; Vercel env (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SEND_SMS_HOOK_SECRET) for Production + Preview.
+- Verified on the seg/S2 preview against the hosted project (25 Nov): language → tower B2 → test number 9999900001 + 123456 → name → consent → Home; Profile shows name, phone, tower B2 (towers seeded, profile trigger works); auth cookies httpOnly + Secure. Account "Test One" is a test user (remove with test numbers in S12). First redeploy didn't see the env vars until Aditya re-saved them with Preview ticked and redeployed.
+- Email templates are locked by Supabase until custom SMTP exists → set them in item 3 (Gmail). Until then email sign-in sends a link, not a code (won't work in the app).
+
+- Item 2 Google (25 Nov): client "Aangan Haat" under aanganhaat.app@gmail.com; Supabase Google provider on. First attempt failed "OAuth client was not found" — the pasted Client ID had lost its first digit; re-pasted, now opens Google's account chooser. Branding: no logo (a logo forces Google verification); home/privacy/terms links point at aangan-haat.vercel.app (live after merge). /terms and /privacy skip the first-open language screen.
+- Item 2 Google ✓ (26 Nov): Aditya signed in with Google end-to-end in a Chrome Incognito window. In his normal Chrome window the Google link does nothing (works in Incognito → an extension or local site data on his laptop, not the app). Re-check on the phones. "Continue with Google" is now a plain link to /auth/google (no server action).
+- Item 4 VerifyNow ✓ (26 Nov): account under aanganhaat.app@gmail.com (₹10 free credit ≈ 30 SMS; top up to ₹200–500 before residents). Vercel env MESSAGE_CENTRAL_CUSTOMER_ID + MESSAGE_CENTRAL_PASSWORD (server Base64-encodes it). Real SMS to Aditya's iPhone worked and signed him in. Sender **AD-UTOMOB-S / AX-UTOMOB-S** (prefix varies by network). Text: "Dear Message Central User, your authentication OTP is 123456. This OTP is valid for 10 minutes. Do not share it with anyone. Powered by U2opia" — brand name "Message Central User" changeable in their console (to do).
+- Fixed 26 Nov: opening /signin fresh → language → it went to Welcome instead of back to sign-in (safeNext refused /signin). Now `safeReturn` for the language step + e2e test.
+- Aditya's iPhone test (27 Nov): 1–5 and 7 PASS; 6 Google FAIL on iPhone ("Google sign-in didn't finish"), email PASS but pasting the code failed; no way to back out of name/consent; "Or email us" missing on Home. Fixes: code box takes the 6 digits out of any paste (no maxLength cut, not opacity:0 so iOS offers Paste) + a "Paste code" button; "Cancel" on name/consent/mobile (deletes the half-made account if consent was never given, else signs out); Google callback now shows a reason code (access_denied / verifier_missing / exchange_*) and logs it; support email on Home and host page. Google on iPhone then failed with `exchange_unknown` (verifier present, code swap refused). Fix: the service worker now never handles /auth/* or /api/* (it could make Google's one-time code reach the server twice); error codes now show Supabase's exact reason. **Re-test 27 Nov: Google sign-in PASS on iPhone** (reached Home, "Namaste, Aditya"). Paste + Cancel re-test pending.
+- **Before launch (S12) checklist:** delete every test account (test numbers 9999900001–03 and Aditya's test sign-ups), remove the test numbers from Supabase, top up VerifyNow, set the SMS brand name.
+- **All 4 accounts connected.** Speed re-test deferred by Aditya to the end.
+- Speed pass (26 Nov, Aditya: "code → signed in ~5 s, Profile 3–4 s"). Measured from the US: code → Home 8.6 s, Home → Profile 1.5–2.4 s. Causes + fixes: (1) server ran in Washington (iad1), database in Mumbai → `vercel.json` regions ["bom1"]; (2) too many round trips → account read once per page (React cache), token verified locally (getClaims) instead of an Auth-server call, Home loads prefs in parallel, Profile reuses consents, and the last sign-in step saves the phone's answers inside the same request (no separate "Saving…" page); (3) no feedback on tap → loading skeletons, and the bottom nav now lives in a shared (resident) layout so it stays put. Toast library now downloads only when a toast is shown → every page 147–162 KB gz (honest count).
+- Accounts rule (25 Nov): everything new goes under aanganhaat.app@gmail.com (ARCHITECTURE.md §8a). Supabase stays on s.aditya.pro@gmail.com; GitHub/Vercel unchanged. Support email shown in Profile + legal pages.
+
+**Next (in this order)**
+0. Aditya runs the S2 phone test list (iPhone; no Android available) and reports PASS/FAIL. Then: merge to main, switch the Supabase Send SMS Hook URL to https://aangan-haat.vercel.app/api/auth/sms-hook, re-time speed.
+1. (done) Supabase project (Mumbai), in 5 small steps (a–e). Migrations are applied by the GitHub Action `.github/workflows/db-push.yml` (every push to main and seg/*, plus "Run workflow"), using repo secrets SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD. No hand-pasted SQL.
+2. Google OAuth client (aanganhaat.app@gmail.com) → 3. Gmail SMTP from aanganhaat.app@gmail.com (2-Step Verification, then app password; then the two email templates) → 4. Message Central (VerifyNow) under aanganhaat.app@gmail.com.
+5. Aditya tests on iPhone + Android; fix; merge only after PASS. S2b (passkeys) not started.
+
+**How to run S2 locally (Docker needed)**
+`supabase start -x studio,storage-api,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor` (needs `supabase/.env`, see `supabase/.env.example`), write `.env.local` from `supabase status -o env` (see the CI job), then `pnpm e2e`. Mailpit (email catcher) at http://127.0.0.1:54324. In a Claude Code cloud session Docker stops when idle: restart it with `sudo dockerd &` and `supabase start …` again. Test numbers 9999900001–05, code 123456; any other number also takes 123456 via the fake SMS adapter.
+
+**Decisions made in S2** (also in ARCHITECTURE.md §9)
+- Migrations reach the hosted project only through the "Database migrations" Action (Aditya, 25 Nov). It connects via Supabase's connection pooler (session mode, IPv4) because GitHub runners have no IPv6. It refuses edits to already-pushed migrations, and pushes migrations only (never config.toml, which holds local test settings).
+- SMS bridge as above. Consent account-level only (Aditya, 25 Nov). DESIGN.md §5.5 corrected.
+- Draft checklist lists every DESIGN.md §5.4 item: class shows **2 of 6** (the spec's "2/5" predates the flat step), food **2 of 7** (FSSAI). Unbuilt items are greyed, not tappable, "Coming in the next update".
+- `consent.decided_at` (append-only, one row per decision) instead of granted_at/withdrawn_at; `business.category_other` + `audience` added.
+- Local Supabase CLI quirk: phone sign-in needs a placeholder "enabled" SMS provider; it is never used (the hook sends everything). Phone confirmations ON (adding a number always needs a code).
+- Next dev server's server-action argument logging switched off (it printed codes).
+- Cookies: we set 400 days; Safari (WebKit) caps any cookie at 365 days, Chrome at 400. Each visit renews it, so "12 months since last sign-in" holds on both (CI run on WebKit confirmed the 365-day cap).
+- WebKit CI caught a real bug: a number/name typed before the page finished loading was ignored and the button stayed greyed. Fixed (forms read the box on submit) + regression test that holds the page's JS back while typing.
+- Resident bottom nav is a server component (keeps icon code out of the browser) → every page got lighter (home 157 → 149 KB).
+- "Need help? WhatsApp Aditya" uses `NEXT_PUBLIC_HELP_WHATSAPP`; until set, WhatsApp opens with the message and asks which chat (no fake number).
 
 ## Done (S1)
 - Next.js 16.4 + TypeScript strict + Tailwind v4, pnpm, every version pinned exactly (picked ≥ 1 week old).
@@ -25,11 +70,7 @@
 - `vercel.json` (`framework: nextjs`), `engines.node` = 24.x, CI on Node 24, `@types/node` 24.
 - Roomier Hindi: when `<html lang="hi">` body/small line-height 1.7, headlines 1.35, component leading raised, no letter-spacing on anything, +padding on buttons and chips, top-bar title wraps instead of truncating. New `tests/e2e/hindi.spec.ts` checks it on iPhone 13 + Pixel 5 in sample and worst-case data (no spilled or clipped labels). CI run #4 green (WebKit + Chromium).
 
-## In progress
-- Nothing. Waiting for the go-ahead on S2.
-
-## Next
-- S2 per docs/SEGMENTS.md — only when Aditya asks.
+## Next (after S2)
 - Sentry DSN (optional) — after PostHog works.
 
 ## Open issues from Aditya's tests

@@ -16,3 +16,6 @@ export function isTower(code: string): boolean {
 export function towersInBlock(block: Block): string[] {
   return TOWERS.filter((t) => t.startsWith(block));
 }
+
+/** Aangan Haat's one contact address (ARCHITECTURE.md §8a). Shown in Profile and on the legal pages. */
+export const SUPPORT_EMAIL = "aanganhaat.app@gmail.com";

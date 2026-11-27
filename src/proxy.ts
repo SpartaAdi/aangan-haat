@@ -1,0 +1,70 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { LOCALE_COOKIE } from "@/i18n/config";
+import { ONBOARDED_COOKIE, signInTooOld } from "@/lib/auth/flow";
+import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
+
+/**
+ * Runs before every page:
+ * 1. Very first open (no language cookie) → full-screen language choice, then back to where they were going.
+ * 2. First open of the home page → Welcome (until they skip or finish onboarding).
+ * 3. Keeps the Supabase session fresh (server-set httpOnly cookies, so Safari's 7-day script-storage
+ *    wipe never signs anyone out) and forces a new sign-in 12 months after the last one.
+ */
+// Legal pages open directly for anyone (Google's consent screen links to them).
+const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy"];
+
+export async function proxy(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  const isPage = req.method === "GET" && !NO_LANGUAGE_GATE.some((p) => pathname.startsWith(p));
+
+  if (isPage && !req.cookies.get(LOCALE_COOKIE)) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/language";
+    url.search = "";
+    if (pathname !== "/") url.searchParams.set("next", `${pathname}${search}`);
+    return NextResponse.redirect(url);
+  }
+  if (isPage && pathname === "/" && !req.cookies.get(ONBOARDED_COOKIE)) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/welcome";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  let res = NextResponse.next({ request: req });
+  const config = supabaseConfig();
+  const hasAuthCookie = req.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+  if (!config || !hasAuthCookie) return res;
+
+  const secure = req.headers.get("x-forwarded-proto") === "https" || req.nextUrl.protocol === "https:";
+  const supabase = createServerClient(config.url, config.publishableKey, {
+    cookieOptions: { httpOnly: true, sameSite: "lax", secure, path: "/", maxAge: AUTH_COOKIE_MAX_AGE },
+    cookies: {
+      getAll: () => req.cookies.getAll(),
+      setAll: (list) => {
+        for (const { name, value } of list) req.cookies.set(name, value);
+        res = NextResponse.next({ request: req });
+        for (const { name, value, options } of list) res.cookies.set(name, value, { ...options, httpOnly: true, sameSite: "lax", secure, path: "/" });
+      },
+    },
+  });
+
+  // getClaims verifies the token (and refreshes it when expired, writing new cookies via setAll).
+  const { data } = await supabase.auth.getClaims();
+  if (data?.claims && signInTooOld(data.claims.amr)) {
+    await supabase.auth.signOut({ scope: "local" });
+    const url = req.nextUrl.clone();
+    url.pathname = "/signin";
+    url.search = "?expired=1";
+    const out = NextResponse.redirect(url);
+    for (const c of res.cookies.getAll()) out.cookies.set(c);
+    return out;
+  }
+  return res;
+}
+
+export const config = {
+  // Pages only: skip static files, images, the service worker and the manifest.
+  matcher: ["/((?!_next/static|_next/image|favicon|icon|apple-icon|manifest|sw.js|swe-worker|.*\\.(?:png|jpg|svg|webp|ico|js|css|woff2?|txt|map)$).*)"],
+};

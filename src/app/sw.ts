@@ -30,4 +30,14 @@ const serwist = new Serwist({
   },
 });
 
+// Sign-in and server endpoints never go through the service worker: no caching, no preload, no
+// retries — a Google one-time code must reach the server exactly once. Registered before Serwist's
+// listener so it can stop it; the browser then fetches these natively.
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  if (url.origin === self.location.origin && (url.pathname.startsWith("/auth/") || url.pathname.startsWith("/api/"))) {
+    event.stopImmediatePropagation();
+  }
+});
+
 serwist.addEventListeners();

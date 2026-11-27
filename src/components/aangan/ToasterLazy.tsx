@@ -1,9 +1,23 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { useEffect, useState, type ComponentType } from "react";
+import { TOAST_HOST_EVENT } from "@/lib/toast";
 
 /**
- * Sonner (~20 KB) is kept out of first-load JS: the toast host loads right after the page is
- * interactive. Use `notify()` from "@/lib/toast" to show a toast without importing Sonner eagerly.
+ * Sonner (~9 KB gz) downloads only when the first toast is shown, not on every page.
+ * `notify()` from "@/lib/toast" asks for the host, waits for it to mount, then shows the toast.
  */
-export const ToasterLazy = dynamic(() => import("./Toaster").then((m) => m.Toaster), { ssr: false });
+export function ToasterLazy() {
+  const [Host, setHost] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    const load = () => {
+      void import("./Toaster").then((m) => {
+        setHost(() => m.Toaster);
+        window.dispatchEvent(new Event(`${TOAST_HOST_EVENT}:ready`));
+      });
+    };
+    window.addEventListener(TOAST_HOST_EVENT, load, { once: true });
+    return () => window.removeEventListener(TOAST_HOST_EVENT, load);
+  }, []);
+  return Host ? <Host /> : null;
+}

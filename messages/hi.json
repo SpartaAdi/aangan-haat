@@ -49,7 +49,9 @@
     "card3Body": "पैसा UPI या cash से सीधे host को जाता है. आंगन हाट कोई हिस्सा नहीं लेता.",
     "emptyTitle": "पड़ोसी अपने pages बना रहे हैं",
     "emptyBody": "पहला page live होते ही listings यहां दिखेंगी.",
-    "galleryLink": "Design gallery खोलें (सिर्फ़ preview में)"
+    "galleryLink": "Design gallery खोलें (सिर्फ़ preview में)",
+    "hello": "नमस्ते, {name}",
+    "runSomething": "घर से कुछ चलाते हैं? अपना पेज बनाएं"
   },
   "install": {
     "button": "आंगन हाट install करें",
@@ -96,7 +98,8 @@
     "label": "6 अंकों का code डालें",
     "hint": "हमने SMS से भेजा है. ज़्यादातर phones में यह अपने आप भर जाता है.",
     "resendIn": "{seconds} सेकंड में दोबारा भेजें",
-    "resend": "Code दोबारा भेजें"
+    "resend": "Code दोबारा भेजें",
+    "paste": "कोड paste करें"
   },
   "tower": {
     "question": "आप किस tower में रहते हैं?",
@@ -192,6 +195,321 @@
       "upiName": "वेंकटराघवन सुब्रमण्यम-चक्रवर्ती",
       "fact1Date": "12 अक्टू॰ 2026",
       "statement": "हफ़्ते के दिनों में B18 से B24 towers के बच्चों के लिए pickup और drop मिलता है"
+    }
+  },
+  "language": {
+    "titleHi": "अपनी भाषा चुनें",
+    "titleEn": "Choose your language",
+    "laterHi": "आप इसे कभी भी ऊपर से बदल सकते हैं।",
+    "laterEn": "You can change this anytime from the top of the screen.",
+    "hindi": "हिंदी",
+    "english": "English"
+  },
+  "welcome": {
+    "card1Title": "आपकी सोसाइटी का अपना हाट",
+    "card1Body": "Tulip Violet के पड़ोसियों की classes, खाना और services।",
+    "card2Title": "घर का बिज़नेस, आसानी से चलाएं",
+    "card2Body": "Attendance, fees और messages — उसी WhatsApp के साथ जो आप पहले से चलाते हैं।",
+    "card3Title": "सबके लिए मुफ़्त",
+    "card3Body": "पैसा UPI या cash से सीधे host को जाता है। Aangan Haat कोई हिस्सा नहीं लेता।",
+    "cta": "शुरू करें",
+    "skipLink": "छोड़ें, बस देखना है",
+    "dotsLabel": "Welcome कार्ड",
+    "cardLabel": "कार्ड {n} / {total}"
+  },
+  "role": {
+    "title": "आप यहाँ किसलिए आए हैं?",
+    "both": "मैं दोनों करता/करती हूँ"
+  },
+  "resident": {
+    "progressFirst": "Tulip Violet",
+    "stepOf": "स्टेप {step} / {total}",
+    "towerTitle": "कौन सा टावर?",
+    "interestsTitle": "आप क्या ढूंढ रहे हैं?",
+    "interestsHint": "जितने चाहें उतने चुनें।",
+    "agesTitle": "बच्चों की उम्र (ज़रूरी नहीं)",
+    "agesHint": "हम उसी उम्र की classes दिखाएंगे। जो भी लागू हो, चुनें।",
+    "ageBand": "{band} साल",
+    "noKids": "बच्चे नहीं / छोड़ें",
+    "agesPrivacy": "इससे सिर्फ़ दिखने वाली चीज़ें छंटती हैं। हम बच्चों के नाम या जानकारी सेव नहीं करते।",
+    "showMe": "दिखाइए यहाँ क्या है",
+    "continue": "आगे बढ़ें",
+    "skipQuestion": "यह सवाल छोड़ें"
+  },
+  "host": {
+    "progressFirst": "Tulip Violet",
+    "stepOf": "स्टेप {step} / {total}",
+    "type": {
+      "title": "आप क्या चलाते हैं?",
+      "class": {
+        "title": "Class या coaching",
+        "example": "Dance, tuition, art, yoga, chess…"
+      },
+      "food": {
+        "title": "घर का खाना",
+        "example": "Tiffin, cake, snacks, त्योहार की मिठाई…"
+      },
+      "service": {
+        "title": "Service",
+        "example": "सिलाई, मेहंदी, pet sitting…"
+      },
+      "made": {
+        "title": "घर पर बना सामान",
+        "example": "Candles, jewellery, पौधे, gifts…"
+      },
+      "event": {
+        "title": "Event या playdate",
+        "example": "Workshop, birthday activity, story time…"
+      }
+    },
+    "category": {
+      "title": "कौन सा?",
+      "other": "कुछ और",
+      "otherLabel": "इसे क्या कहते हैं?",
+      "otherPlaceholder": "जैसे: भरतनाट्यम"
+    },
+    "missing": "पहले चुनिए कि आप क्या चलाते हैं।",
+    "missingCta": "वापस जाएं",
+    "basics": {
+      "title": "ज़रूरी बातें",
+      "nameLabel": "पेज का नाम",
+      "nameHint": "पड़ोसी यही नाम देखेंगे। आप इसे कभी भी बदल सकते हैं।",
+      "whereLabel": "कहाँ",
+      "atTower": "टावर {tower}",
+      "myTower": "मेरा टावर",
+      "clubhouse": "Clubhouse",
+      "whoLabel": "किसके लिए",
+      "adults": "बड़ों के लिए",
+      "ages": "{band} साल",
+      "everyone": "सबके लिए",
+      "suggested": {
+        "class": "{category} class",
+        "food": "घर का {category}",
+        "service": "{category}",
+        "made": "{category}",
+        "event": "{category}"
+      },
+      "ownedName": "{first} की {page}"
+    },
+    "preview": {
+      "title": "अपना पेज देखें",
+      "body": "Residents को आपका कार्ड ऐसा दिखेगा।",
+      "banner": "Residents को आपका टावर दिखता है, flat नंबर कभी नहीं।",
+      "you": "आप",
+      "later": "Batches, timing, fees और photos अगले स्टेप में। Publish करने तक कुछ भी public नहीं होता।"
+    },
+    "both": {
+      "title": "और आप क्या ढूंढ रहे हैं?"
+    },
+    "continue": "आगे बढ़ें",
+    "continueSignIn": "आगे बढ़ें",
+    "reassure": "अगला: draft सेव करने के लिए sign in करें। Publish करने तक यह private रहता है।"
+  },
+  "hostCategories": {
+    "dance": "Dance",
+    "art_craft": "Art और craft",
+    "music": "Music",
+    "tuition": "Tuition",
+    "phonics": "Phonics",
+    "abacus": "Abacus",
+    "chess": "Chess",
+    "yoga_fitness": "Yoga और fitness",
+    "coding": "Coding",
+    "languages": "भाषाएं",
+    "public_speaking": "Public speaking",
+    "tiffin": "Tiffin",
+    "cakes_bakes": "Cake और bakes",
+    "snacks": "Snacks",
+    "festive_sweets": "त्योहार की मिठाई",
+    "pickles": "अचार और मुरब्बे",
+    "healthy_meals": "Healthy खाना",
+    "tailoring": "सिलाई और alteration",
+    "mehendi": "मेहंदी",
+    "beauty": "Beauty और grooming",
+    "pet_sitting": "Pet sitting",
+    "tutoring_1on1": "1:1 tutoring",
+    "candles": "Candles",
+    "jewellery": "Jewellery",
+    "crafts_decor": "Craft और decor",
+    "plants": "पौधे",
+    "gifts": "Gifts",
+    "playdate": "Playdate",
+    "workshop": "Workshop",
+    "birthday": "Birthday activity",
+    "competition": "Competition",
+    "movie_story": "Movie या story time"
+  },
+  "signin": {
+    "title": "Sign in करें",
+    "titleHost": "अपना पेज सेव करने के लिए sign in करें",
+    "body": "Join, save और order करने के लिए। बस एक मिनट लगेगा।",
+    "bodyHost": "आपका draft तैयार है। एक बार sign in करें, यह आपके account में सेव हो जाएगा।",
+    "expired": "इस फ़ोन पर आपको sign in किए एक साल हो गया है। कृपया फिर से sign in करें।",
+    "googleFailed": "Google sign-in पूरा नहीं हुआ। फिर से कोशिश करें, या मोबाइल नंबर से करें।",
+    "googleNotReady": "Google sign-in अभी चालू नहीं है। अभी मोबाइल नंबर या email से करें।",
+    "google": "Google से आगे बढ़ें",
+    "mobile": "मोबाइल नंबर से आगे बढ़ें",
+    "email": "Email से आगे बढ़ें",
+    "noPasswords": "कोई password नहीं। हम 6 अंकों का कोड भेजते हैं।",
+    "cancel": "रद्द करें",
+    "errorCode": "Support के लिए error code: {code}"
+  },
+  "code": {
+    "phoneTitle": "आपका मोबाइल नंबर",
+    "emailTitle": "आपका email",
+    "phoneLabel": "मोबाइल नंबर",
+    "emailLabel": "Email address",
+    "phonePlaceholder": "98765 43210",
+    "emailPlaceholder": "name@gmail.com",
+    "sendSms": "SMS से कोड भेजें",
+    "sendEmail": "Email पर कोड भेजें",
+    "smsReassure": "इसका इस्तेमाल सिर्फ़ sign in के लिए और ताकि hosts आपसे WhatsApp पर बात कर सकें।",
+    "emailReassure": "हम 6 अंकों का कोड भेजते हैं, link नहीं।",
+    "skipForNow": "अभी छोड़ें",
+    "sentSms": "हमने <b>{to}</b> पर कोड भेजा है।",
+    "sentEmail": "हमने <b>{to}</b> पर कोड भेजा है।",
+    "changeNumber": "नंबर बदलें",
+    "changeEmail": "Email बदलें",
+    "emailHint": "Inbox (और Spam) देखें। कोड 1 घंटे तक चलेगा।",
+    "signedIn": "Sign in हो गया",
+    "resendIn": "{seconds} सेकंड में दोबारा भेजें",
+    "resend": "नया कोड भेजें"
+  },
+  "authErrors": {
+    "invalid_input": "यह सही नहीं लग रहा। कृपया जाँचकर फिर से डालें।",
+    "wrong_code": "यह कोड नहीं चला। जाँचें, या नया कोड भेजें।",
+    "expired": "यह कोड पुराना हो गया है। नया कोड भेजें।",
+    "rate_limited": "बहुत बार कोशिश हो गई। कुछ मिनट रुककर फिर से करें।",
+    "send_failed": "कोड नहीं भेज पाए। एक मिनट बाद फिर से कोशिश करें।",
+    "not_configured": "ऐप के इस version में sign-in अभी चालू नहीं है।",
+    "phone_taken": "यह नंबर किसी दूसरे account से जुड़ा है। Sign out करके इसी नंबर से sign in करें।",
+    "unknown": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।"
+  },
+  "name": {
+    "title": "पड़ोसी आपको किस नाम से बुलाएं?",
+    "body": "Hosts और पड़ोसियों को यही नाम दिखेगा।",
+    "first": "पहला नाम",
+    "last": "सरनेम",
+    "needFirst": "कृपया अपना पहला नाम डालें।",
+    "privacy": "Public पेजों पर आपका नाम और टावर दिखता है — flat नंबर कभी नहीं।",
+    "cta": "आगे बढ़ें"
+  },
+  "consent": {
+    "title": "शुरू करने से पहले",
+    "body": "दो बातें ज़रूरी हैं, एक आपकी मर्ज़ी।",
+    "readOther": "Read in English",
+    "adultRequired": "Aangan Haat account सिर्फ़ बड़ों (18+) के लिए है। अगर आपकी उम्र 18 से कम है, तो माता-पिता या अभिभावक से sign in करने को कहें।",
+    "on": "चालू",
+    "off": "बंद",
+    "saveFailed": "सेव नहीं हो पाया। कृपया फिर से कोशिश करें।",
+    "cta": "सहमत हूँ, आगे बढ़ें",
+    "reassure": "Alerts आप Profile में कभी भी चालू या बंद कर सकते हैं।",
+    "draft-1": {
+      "adultTitle": "मेरी उम्र 18 साल या उससे ज़्यादा है",
+      "adultBody": "Account सिर्फ़ बड़ों के लिए हैं। बच्चे कभी sign in नहीं करते।",
+      "termsTitle": "मैं Terms of Use और Privacy Notice स्वीकार करता/करती हूँ",
+      "termsBody": "<terms>Terms of Use</terms> और <privacy>Privacy Notice</privacy> पढ़ें। आपका flat नंबर public पेजों पर कभी नहीं दिखता।",
+      "alertsTitle": "मेरी classes और orders के alerts भेजें",
+      "alertsBody": "जैसे: आज class cancel, fee reminder, order तैयार। जब तक आप चालू न करें, बंद रहेगा।"
+    },
+    "termsRequired": "आगे बढ़ने के लिए Terms of Use और Privacy Notice स्वीकार करें।",
+    "optional": "ज़रूरी नहीं",
+    "logged": "हम हर पसंद की तारीख, समय और आपने कौन सी wording देखी, नोट करते हैं।"
+  },
+  "addMobile": {
+    "title": "अपना मोबाइल नंबर जोड़ें?",
+    "titleHost": "अपना मोबाइल नंबर जोड़ें",
+    "body": "Hosts आपसे WhatsApp पर बात कर सकेंगे, और आप SMS कोड से भी sign in कर सकेंगे।",
+    "bodyHost": "माता-पिता और ग्राहक आपसे WhatsApp पर बात करते हैं, इसलिए hosts के लिए मोबाइल नंबर ज़रूरी है। हम इसे कोड से जाँचते हैं।"
+  },
+  "finish": {
+    "saving": "आपके जवाब सेव हो रहे हैं…",
+    "failed": "सेव नहीं हो पाया। इंटरनेट जाँचकर फिर से कोशिश करें।",
+    "retry": "फिर से कोशिश करें"
+  },
+  "homePrefs": {
+    "showing": "{tower, select, none {} other {{tower} के पास }}{ages, select, none {} other {{ages} साल के लिए }}{what} दिखा रहे हैं",
+    "toast": "{tower, select, none {} other {{tower} के पास }}{ages, select, none {} other {{ages} साल के लिए }}{what} दिखा रहे हैं। कभी भी बदलें।",
+    "everything": "सब कुछ",
+    "change": "बदलें"
+  },
+  "nav": {
+    "label": "मुख्य",
+    "home": "Home",
+    "saved": "सेव किए",
+    "activities": "मेरी activities",
+    "profile": "Profile"
+  },
+  "saved": {
+    "title": "सेव किए",
+    "emptyTitle": "अभी कुछ सेव नहीं किया",
+    "tip1": "किसी भी class या kitchen पर bookmark दबाएं, वह यहाँ आ जाएगा।",
+    "tip2": "सेव किए पेज आपके account में रहते हैं, किसी भी फ़ोन पर।",
+    "cta": "देखिए क्या है"
+  },
+  "activities": {
+    "title": "मेरी activities",
+    "emptyTitle": "अभी कोई class या order नहीं",
+    "tip1": "आपकी बुक की गई free trial और जॉइन की गई classes यहाँ दिखेंगी।",
+    "tip2": "बाकी fees और खाने के orders भी।",
+    "cta": "पास में कुछ ढूंढें"
+  },
+  "profile": {
+    "title": "Profile",
+    "guestTitle": "आप guest के तौर पर देख रहे हैं",
+    "guestBody": "पेज सेव करने, trial बुक करने और अपना पेज चलाने के लिए sign in करें।",
+    "signIn": "Sign in करें",
+    "toResident": "Resident view पर जाएं",
+    "toHost": "Host view पर जाएं",
+    "tower": "आपका टावर",
+    "choices": "आपकी पसंद",
+    "display": "दिखावट",
+    "biggerText": "बड़े अक्षर",
+    "biggerTextBody": "हर स्क्रीन पर हर शब्द बड़ा दिखेगा।",
+    "language": "भाषा",
+    "welcomeAgain": "Welcome स्क्रीन फिर से देखें",
+    "signOut": "Sign out करें",
+    "choiceFailed": "यह बदलाव सेव नहीं हुआ। फिर से कोशिश करें।",
+    "choiceOn": "चालू किया। आज की तारीख के साथ सेव हुआ।",
+    "choiceOff": "बंद किया। आज की तारीख के साथ सेव हुआ।"
+  },
+  "draft": {
+    "bar": "आपका पेज",
+    "title": "आपका पेज अभी draft है",
+    "body": "इसे सिर्फ़ आप देख सकते हैं। Publish करने के लिए ये स्टेप पूरे करें।",
+    "created": "पेज बन गया",
+    "signedIn": "Sign in हो गया",
+    "firstBatch": "पहला batch जोड़ें",
+    "firstMenu": "अपना menu जोड़ें",
+    "firstItem": "पहली service या item जोड़ें",
+    "photos": "जगह की 2–4 photos जोड़ें (बच्चों की कभी नहीं)",
+    "flat": "अपना flat कन्फ़र्म करें (एक बार upload, जाँच के बाद delete)",
+    "fssai": "अपना FSSAI reg. no. जोड़ें",
+    "publish": "Publish करें",
+    "nextUpdate": "अगले update में आएगा",
+    "toResident": "Resident view पर जाएं",
+    "profile": "Profile और settings",
+    "saved": "आपका draft सेव है।"
+  },
+  "help": {
+    "button": "मदद चाहिए? Aditya को WhatsApp करें",
+    "askAangan": "Aangan से मदद लें",
+    "prefill": "नमस्ते Aditya, मुझे इसमें मदद चाहिए: ",
+    "email": "या हमें email करें: {email}"
+  },
+  "legal": {
+    "placeholder": "यह draft placeholder है। Aangan Haat सबके लिए खुलने से पहले हमारे Legal Pack का पूरा text यहाँ आ जाएगा। सवाल? Aditya को WhatsApp करें।",
+    "terms": {
+      "title": "Terms of Use",
+      "p1": "Aangan Haat मुफ़्त है। यह Tulip Violet के पड़ोसियों को घर की classes, खाना और services ढूंढने और चलाने में मदद करता है।",
+      "p2": "Hosts अपना बिज़नेस खुद चलाते हैं। पैसा UPI या cash से सीधे आपसे host को जाता है; Aangan Haat इसे कभी नहीं छूता।",
+      "p3": "Account बड़ों (18+) के लिए हैं। अच्छे से पेश आएं, सच बताएं, और कुछ भी चिंता वाला लगे तो report करें।"
+    },
+    "privacy": {
+      "title": "Privacy Notice",
+      "p1": "हम आपका नाम, मोबाइल या email, टावर, भाषा और यहाँ की गई पसंद रखते हैं — sign up पर इससे ज़्यादा कुछ नहीं।",
+      "p2": "Public पेजों पर आपका नाम और टावर दिखता है, flat नंबर कभी नहीं। हम आपका data ads के लिए न बेचते हैं, न share करते हैं।",
+      "p3": "अपनी पसंद आप Profile में कभी भी बदल सकते हैं। हर पसंद तारीख, समय और wording के साथ नोट होती है।"
     }
   }
 }

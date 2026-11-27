@@ -190,9 +190,13 @@
       opacity 160ms var(--ease-out);
   }
 
-  /* Goal-gradient bar: fills with scaleX, 300ms ease-out. */
+  /* Goal-gradient bar: fills with scaleX (from --fill), 300ms ease-out; grows from 0 on first paint. */
   .progress-fill {
+    transform: scaleX(var(--fill, 0));
     transition: transform 300ms var(--ease-out);
+    @starting-style {
+      transform: scaleX(0);
+    }
   }
 }
 
@@ -292,4 +296,100 @@ html:lang(hi) [data-slot="button"][data-size="lg"] {
 html:lang(hi) [data-slot="button"][data-size="md"],
 html:lang(hi) [data-slot="chip"] {
   padding-block: 0.625rem;
+}
+
+/* ---------- S2 ---------- */
+
+/* Bigger text (DESIGN.md §5.6): every type token is rem-based, so scaling the root scales the ramp by 1.2. */
+html[data-text="large"] {
+  font-size: 120%;
+}
+
+/* Step / page change: 220ms fade + 8px rise, ease-out (DESIGN.md §2 motion). */
+@keyframes aangan-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.step-enter {
+  /* backwards, not both: nothing stays transformed after 220 ms. */
+  animation: aangan-step-in 220ms var(--ease-out) backwards;
+}
+
+/* Welcome cards: native horizontal swipe with snap points (no JS gesture code). */
+.snap-row {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.snap-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Success tick on the code screen: pops in, 200ms ease-out. */
+@keyframes aangan-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.pop-in {
+  animation: aangan-pop-in 200ms var(--ease-out) both;
+}
+
+/* Switch thumb slides with transform only. */
+.switch-thumb {
+  transition: transform 160ms var(--ease-out);
+}
+[aria-checked="true"] > .switch-thumb {
+  /* Travel = track − thumb − 2 × inset = exactly one thumb width, at any text size. */
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-enter,
+  .pop-in {
+    animation: aangan-fade-in 160ms linear both;
+  }
+  .switch-thumb {
+    transition: none;
+  }
+  .snap-row {
+    scroll-behavior: auto;
+  }
+}
+
+/* Active bottom-nav tab: filled icon, bolder stroke (DESIGN.md §4). */
+.nav-tab[aria-current="page"] svg {
+  fill: var(--color-brand-tint);
+  stroke-width: 2.4;
+}
+
+/* Loading skeleton: a slow, soft opacity pulse means "coming"; still under reduced motion. */
+@keyframes aangan-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  animation: aangan-skeleton 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }

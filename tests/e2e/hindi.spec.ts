@@ -6,7 +6,10 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
+  await context.addCookies([
+    { name: "NEXT_LOCALE", value: "hi", url: baseURL! },
+    { name: "aangan_onboarded", value: "1", url: baseURL! },
+  ]);
 });
 
 const ratio = (page: Page, selector: string) =>

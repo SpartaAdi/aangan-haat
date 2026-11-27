@@ -13,7 +13,7 @@ Supersedes PRD §11. Provisional until S2 passes; changes are recorded in §9.
 | Database + files | Supabase (region **ap-south-1 Mumbai**): Postgres, Storage, RLS | ₹0 (500 MB DB, 1 GB files) | Free projects pause after 7 idle days — irrelevant once residents use it daily; Pro $25 if outgrown |
 | Auth — one system | **Supabase Auth** for every method (RLS uses `auth.uid()`), `@supabase/ssr` with server-set httpOnly cookies | see rows below | One identity system; no Firebase |
 | · Mobile | SMS one-time code via **Message Central VerifyNow** (Indian, INR billing, its own pre-registered DLT route, so no DLT registration for us), behind `SmsAdapter`. Preferred wiring: Supabase **Send SMS Hook** → a Supabase Edge Function that calls VerifyNow with Supabase's code. If VerifyNow can't send a code we supply, fall back to VerifyNow's own send + verify API and mint the Supabase session server-side (documented pattern; decide in S2 after reading VerifyNow's API docs) | ~₹0.30 per OTP SMS, pay-as-you-go | Supabase **test phone numbers** with fixed codes in dev = free. Twilio rejected: needs an international card. DLT-route providers (2Factor, MSG91, Fast2SMS) rejected: need our own DLT entity registration |
-| · Email | 6-digit email one-time code (`{{ .Token }}` template, not a magic link — links open the wrong browser from a PWA) via **custom SMTP = Gmail** (`smtp.gmail.com:587`, Aangan Google account + app password) | ₹0 (Gmail ~500 sends/day) | No domain needed. Default Supabase SMTP only mails team members, so custom SMTP is mandatory |
+| · Email | 6-digit email one-time code (`{{ .Token }}` template, not a magic link — links open the wrong browser from a PWA) via **custom SMTP = Gmail** (`smtp.gmail.com:587`, aanganhaat.app@gmail.com + app password, From name "Aangan Haat") | ₹0 (Gmail ~500 sends/day) | No domain needed. Default Supabase SMTP only mails team members, so custom SMTP is mandatory |
 | · Google | "Continue with Google" (Supabase Google OAuth). OAuth consent screen published to *In production* (basic scopes need no Google review) | ₹0 | Without a custom domain the Google screen names the `*.supabase.co` project URL; acceptable for the pilot |
 | · Passkeys | Fingerprint / Face ID via Supabase Passkeys (beta, experimental flag). RP ID = `aangan-haat.vercel.app` | ₹0 | Offered after first sign-in ("Use fingerprint next time?"). Passkeys are tied to the domain: buying a domain later means users re-create them (they fall back to a code). Behind a feature flag; codes always remain |
 | · Sessions | Stay signed in; app forces re-sign-in only after 12 months since last sign-in | — | Server-set cookies avoid Safari's 7-day script-storage wipe |
@@ -61,10 +61,11 @@ idea(id, kind[business|playdate_kit], category, title, body_md, needs, steps, pe
      source_url, last_checked, locale)                                   -- admin-editable content
 import_batch(id, uploaded_by, file_name, rows_ok, rows_failed, created_at)  -- noticeboard sheet
 resident_prefs(profile_id, interests text[], kid_age_bands text[])   -- no child rows
-consent(id, profile_id, purpose, granted bool, granted_at, withdrawn_at, text_version)
+consent(id, profile_id, purpose, granted bool, decided_at, text_version, locale)  -- append-only log; latest row per purpose = current (view consent_current)
+-- purposes at sign-up: adult_declaration, terms_privacy (required), alerts (optional). class_photos / batchmate_visibility: add-a-child screens (S10)
 verification_request(id, profile_id, kind[flat|rwa_permission|fssai], method,
         file_path, status, reason, decided_by, decided_at)          -- file deleted on decision
-business(id, owner_id, type[class|food|service|made|event], category, name, bio,
+business(id, owner_id, type[class|food|service|made|event], category, category_other, name, bio, audience text[],
         location_kind[tower|clubhouse], tower_id, status[draft|live|paused],
         upi_id, fssai_no, fssai_status, rwa_permission_on_file_date,
         created_by_admin bool, claimed_at)
@@ -117,6 +118,22 @@ Admin: normal sign-in + TOTP second factor. Rate-limit code sends and uploads. C
 ## 8. Environments
 `dev` (local Supabase via CLI, or the second free project; Supabase test phone numbers; Mailpit for email codes) · `preview` (Vercel previews per branch) · `prod`. Seed script loads towers and, in dev only, fake hosts labelled "SAMPLE".
 
+## 8a. Accounts
+One rule: **aanganhaat.app@gmail.com is the Aangan Haat account for everything new.** Never use any other personal or work email for Aangan. (Aditya, 25 Nov 2026.)
+
+| Service | Account | Notes |
+|---|---|---|
+| Google Cloud project + OAuth client ("Continue with Google") | aanganhaat.app@gmail.com | Project created under this account; also the consent-screen support email |
+| Gmail SMTP sender (email sign-in codes) | aanganhaat.app@gmail.com | App password (needs 2-Step Verification); From name "Aangan Haat" |
+| Message Central / VerifyNow (SMS codes) | aanganhaat.app@gmail.com | Prepaid INR credit |
+| PostHog, Sentry (when added) | aanganhaat.app@gmail.com | The PostHog key from S1 is to be re-created under this account |
+| Support / contact email shown in the app and legal pages | aanganhaat.app@gmail.com | `SUPPORT_EMAIL` in `src/lib/society.ts` |
+| Google Play Console, Apple developer (future) | aanganhaat.app@gmail.com | |
+| Supabase organisation + project `aangan-haat` (Mumbai) | s.aditya.pro@gmail.com | **Exception — stays as is**, not migrated now |
+| GitHub (`SpartaAdi/aangan-haat`), Vercel | existing accounts | **Exception — stay as they are** |
+
+Secrets never go into chat or the repo: GitHub repo secrets (migrations Action), Vercel environment variables (app), Supabase dashboard (Google client secret, SMTP password, hook secret).
+
 ## 9. Decision log
 | Date | Decision |
 |---|---|
@@ -127,4 +144,11 @@ Admin: normal sign-in + TOTP second factor. Rate-limit code sends and uploads. C
 | 25 Nov 2026 | Still no domain through S2b, QR codes and the pilot. When a domain is bought: keep `aangan-haat.vercel.app` as a permanent redirect to it (old QR codes and shared links keep working); update Google OAuth redirect URLs and Supabase site URL; users re-create passkeys once (codes remain as fallback). Every QR code and share link must use the single canonical `aangan-haat.vercel.app` address, never a per-deployment URL. |
 | 24 Nov 2026 | No RWA console; periodic PDF report generated from admin (S12). |
 | 24 Nov 2026 | Fonts: Mukta (UI) + Baloo 2 (headlines, big numbers). |
+| 25 Nov 2026 | S2 · SMS: VerifyNow cannot send a code we supply (its Send API takes only number, flow type and code length). So VerifyNow sends + checks its own code, and the server completes Supabase's own phone sign-in with Supabase's code, which the Send SMS Hook keeps encrypted in `private.sms_challenge` (≤10 min, deleted on use or after 5 wrong codes). Supabase's own SMS rate limits and cooldown stay in force. |
+| 25 Nov 2026 | S2 · Consent at sign-up is account-level only (18+, Terms + Privacy, optional alerts). Class photos and batch-mate visibility move to the add-a-child screens (S10), per the Legal Pack. DESIGN.md §5.5 corrected. Wording version `draft-1` until the Legal Pack text lands (S12). |
+| 26 Nov 2026 | Vercel functions run in **bom1 (Mumbai)** (`vercel.json` regions), next to Supabase ap-south-1 and the residents. Default iad1 put an ocean between every page and its database. |
+| 25 Nov 2026 | Accounts: aanganhaat.app@gmail.com owns everything new (Google Cloud/OAuth, Gmail SMTP, VerifyNow, PostHog/Sentry, support email, app stores). Supabase stays on s.aditya.pro@gmail.com; GitHub and Vercel unchanged. No other personal or work email is ever used for Aangan. See §8a. |
+| 25 Nov 2026 | S2 · Migrations applied by GitHub Action (`db-push.yml`) on every push to main and seg/*, repo secrets SUPABASE_ACCESS_TOKEN / SUPABASE_PROJECT_REF / SUPABASE_DB_PASSWORD; via the IPv4 pooler; already-pushed migrations may never be edited. |
+| 25 Nov 2026 | S2 · All Supabase calls are server-side (Server Actions / Route Handlers / proxy). No Supabase code ships to the browser; auth cookies are httpOnly, 400 days, and the proxy forces a fresh sign-in 365 days after the last one (from the token's `amr` time). |
+| 25 Nov 2026 | S2 · `consent` uses `decided_at` (one row per decision, append-only) instead of `granted_at`/`withdrawn_at`. `business` gains `category_other` and `audience`. |
 | 25 Nov 2026 | S1: Serwist via webpack plugin (`next build --webpack`); ESLint 9 + TypeScript 5.9; first-load JS budget enforced by lazy-loading Sonner/Vaul/PostHog/Sentry and clsx-only `cn()`. Details in STATE.md. |
