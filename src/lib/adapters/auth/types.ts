@@ -13,7 +13,8 @@ export type AuthFailure =
   | "phone_taken"
   | "unknown";
 
-export type AuthOutcome = { ok: true } | { ok: false; reason: AuthFailure };
+/** `detail` = the provider's own short error code (e.g. "flow_state_expired"), for support only. */
+export type AuthOutcome = { ok: true } | { ok: false; reason: AuthFailure; detail?: string };
 
 export interface Session {
   userId: string;

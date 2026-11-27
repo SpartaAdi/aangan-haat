@@ -96,10 +96,12 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     return { ok: true as const, url: data.url };
   }
 
-  async exchangeCode(code: string) {
+  async exchangeCode(code: string): Promise<AuthOutcome> {
     const supabase = await this.client();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    return error ? fail(mapAuthError(error, true)) : ok;
+    if (!error) return ok;
+    const raw = (error.code ?? `status_${error.status ?? "x"}`).toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40);
+    return { ok: false, reason: mapAuthError(error, true), detail: raw };
   }
 
   async sendAddPhoneCode(phone: string) {

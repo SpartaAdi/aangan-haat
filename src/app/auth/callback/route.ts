@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   } else {
     const hasVerifier = req.cookies.getAll().some((c) => c.name.endsWith("-auth-token-code-verifier"));
     const res = await auth().exchangeCode(code);
-    if (!res.ok) why = hasVerifier ? `exchange_${res.reason}` : "verifier_missing";
+    if (!res.ok) why = hasVerifier ? `x_${res.detail ?? res.reason}`.slice(0, 40) : "verifier_missing";
   }
 
   if (why) {
