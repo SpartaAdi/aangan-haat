@@ -64,4 +64,8 @@ export async function nameAndConsent(page: Page, first = "Asha", last = "K") {
   await page.getByRole("button", { name: "Agree and continue" }).click();
 }
 
-export const noHorizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+/** Waits for the page to settle (e.g. after a language switch re-renders it), then checks for sideways scroll. */
+export async function noHorizontalOverflow(page: Page): Promise<boolean> {
+  await page.waitForLoadState("networkidle");
+  return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+}

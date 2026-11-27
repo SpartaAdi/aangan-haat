@@ -1,9 +1,15 @@
 # STATE
 
-**Current segment:** S2 · Onboarding + sign-in + consent — **built and tested locally; on branch `seg/S2`, waiting for accounts + Aditya's phone test** (not merged)
-**Last PASS:** S1 — Aditya, iPhone, 25 Nov 2026 (all 5 checks)
-**Live preview:** each branch gets a Vercel preview automatically (`seg/S2` → its own preview link)
-**Production:** https://aangan-haat.vercel.app — still S1 (353ef39)
+**Current segment:** S2 · Onboarding + sign-in + consent — **S2 done** (merged to `main` 27 Nov 2026). S3 not started.
+**Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
+**Live preview:** each branch gets a Vercel preview automatically
+**Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
+
+**Open follow-ups from S2 (do first in S3 session, one at a time)**
+1. Aditya: Supabase → Authentication → Hooks → Send SMS hook URL → `https://aangan-haat.vercel.app/api/auth/sms-hook` (it still points at the seg/S2 preview, which keeps working until that preview is gone).
+2. Aditya re-tests on iPhone: paste the email code ("Paste code" / long-press), "Cancel" on the name screen; speed timings.
+3. Message Central console: change SMS brand "Message Central User" → "Aangan Haat"; top up ₹200–500 before residents.
+4. Before launch (S12): delete all test accounts and test numbers (9999900001–03).
 
 ## S2 status (25 Nov 2026)
 **Done**
