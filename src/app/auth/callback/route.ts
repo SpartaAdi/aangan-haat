@@ -1,20 +1,38 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth/account";
 
-/** Google sends people back here with ?code=…; we swap it for a session (PKCE) and continue sign-in. */
+/**
+ * Google sends people back here with ?code=… (or ?error=… if Google refused); we swap the code for
+ * a session (PKCE) and continue sign-in. On failure, a short reason code goes to the sign-in page
+ * (shown small, for support) and to the server log. Never the code, tokens or personal data.
+ */
 export const dynamic = "force-dynamic";
 
+const SAFE = /^[a-z0-9_]{1,40}$/;
+
 export async function GET(req: NextRequest) {
-  const code = req.nextUrl.searchParams.get("code");
+  const q = req.nextUrl.searchParams;
+  const code = q.get("code");
   const url = req.nextUrl.clone();
   url.search = "";
+  url.pathname = "/signin";
+
+  let why: string | null = null;
   if (!code) {
-    url.pathname = "/signin";
+    const providerError = (q.get("error_code") ?? q.get("error") ?? "no_code").toLowerCase();
+    why = SAFE.test(providerError) ? providerError : "provider_error";
+  } else {
+    const hasVerifier = req.cookies.getAll().some((c) => c.name.endsWith("-auth-token-code-verifier"));
+    const res = await auth().exchangeCode(code);
+    if (!res.ok) why = hasVerifier ? `exchange_${res.reason}` : "verifier_missing";
+  }
+
+  if (why) {
+    console.warn(`[auth/callback] google sign-in failed: ${why}`);
     url.searchParams.set("error", "google");
+    url.searchParams.set("why", why);
     return NextResponse.redirect(url);
   }
-  const res = await auth().exchangeCode(code);
-  url.pathname = res.ok ? "/signin/continue" : "/signin";
-  if (!res.ok) url.searchParams.set("error", "google");
+  url.pathname = "/signin/continue";
   return NextResponse.redirect(url);
 }

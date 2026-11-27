@@ -11,7 +11,7 @@ import { GoogleIcon } from "@/components/aangan/signin/GoogleIcon";
 export const metadata = { title: "Sign in" };
 
 /** Sign-in (DESIGN.md §5.5): Google · mobile number · email — in that order. No passwords anywhere. */
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; expired?: string; error?: string }> }) {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; expired?: string; error?: string; why?: string }> }) {
   const sp = await searchParams;
   const account = await loadAccount().catch(() => null);
   if (account) redirect(STEP_PATH[await currentStep(account)]);
@@ -32,6 +32,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         {(sp.error === "google" || sp.error === "google-off") && (
           <p role="alert" className="mt-4 rounded-card bg-surface p-4 text-body text-danger shadow-card">
             {sp.error === "google-off" ? t("googleNotReady") : t("googleFailed")}
+            {sp.why && /^[a-z0-9_]{1,40}$/.test(sp.why) && (
+              <span className="mt-1 block text-small text-ink-3">{t("errorCode", { code: sp.why })}</span>
+            )}
           </p>
         )}
         <div className="mt-6 space-y-3">

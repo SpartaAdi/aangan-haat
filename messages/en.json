@@ -98,7 +98,8 @@
     "label": "Enter the 6-digit code",
     "hint": "We sent it by SMS. On most phones it fills in by itself.",
     "resendIn": "Resend in {seconds} s",
-    "resend": "Resend code"
+    "resend": "Resend code",
+    "paste": "Paste code"
   },
   "tower": {
     "question": "Which tower?",
@@ -349,7 +350,9 @@
     "google": "Continue with Google",
     "mobile": "Continue with mobile number",
     "email": "Continue with email",
-    "noPasswords": "No passwords. We send a 6-digit code instead."
+    "noPasswords": "No passwords. We send a 6-digit code instead.",
+    "cancel": "Cancel",
+    "errorCode": "Error code for support: {code}"
   },
   "code": {
     "phoneTitle": "Your mobile number",

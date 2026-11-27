@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
 import { HelpButton } from "@/components/aangan/HelpButton";
+import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { ListingCard } from "@/components/aangan/ListingCard";
 import { ProgressSteps } from "@/components/aangan/ProgressSteps";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -69,6 +70,7 @@ export default async function HostDraftPage() {
           place={d.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: d.tower?.code ?? "" }}
         />
         <HelpButton className="w-full" />
+        <SupportEmail />
         <form action={switchMode.bind(null, "resident")}>
           <button type="submit" className="pressable inline-flex min-h-11 w-full items-center justify-center gap-2 text-body font-semibold text-brand">
             {t("toResident")}

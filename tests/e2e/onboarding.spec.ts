@@ -24,6 +24,7 @@ test.describe("S2 · first open + onboarding", () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toHaveAttribute("href", /wa\.me\/.*text=Hi%20Aditya/);
+    await expect(page.getByRole("link", { name: /Or email us: aanganhaat\.app@gmail\.com/ })).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");
     await page.reload();
     await expect(page).toHaveURL(/\/$/); // Welcome doesn't come back
   });

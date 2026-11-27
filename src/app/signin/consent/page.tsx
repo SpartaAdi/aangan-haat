@@ -11,7 +11,7 @@ export default async function ConsentPage() {
   const t = await getTranslations("consent");
   return (
     <>
-      <SignInBar />
+      <SignInBar cancel />
       {/* Not animated: ConsentForm holds a fixed action bar, which a transformed ancestor would trap. */}
       <main className="mx-auto max-w-lg px-4 pb-44">
         <h1 className="mt-4 font-display text-h1 text-ink">{t("title")}</h1>

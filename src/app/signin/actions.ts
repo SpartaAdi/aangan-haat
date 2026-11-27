@@ -250,6 +250,26 @@ async function possessiveName(first: string, page: string): Promise<string> {
   return t("ownedName", { first, page }).slice(0, 60);
 }
 
+// ---------- cancel a half-finished sign-up ----------
+/**
+ * "Cancel" on the name / consent / mobile screens. If the person never agreed to the consent screen,
+ * nothing is kept: the half-made account is deleted (its profile and any draft go with it).
+ * If they had agreed before (e.g. wording changed later), they are just signed out.
+ */
+export async function cancelSignIn(): Promise<void> {
+  const account = await loadAccountFresh();
+  if (account) {
+    const neverAgreed = account.consents.length === 0;
+    await auth().signOut();
+    if (neverAgreed) {
+      const { createSupabaseAdmin } = await import("@/lib/supabase/admin");
+      await createSupabaseAdmin().auth.admin.deleteUser(account.session.userId);
+    }
+  }
+  (await cookies()).delete(INTENT_COOKIE);
+  redirect("/");
+}
+
 // ---------- session ----------
 export async function signOut(): Promise<void> {
   if (supabaseConfig()) await auth().signOut();

@@ -98,7 +98,8 @@
     "label": "6 अंकों का code डालें",
     "hint": "हमने SMS से भेजा है. ज़्यादातर phones में यह अपने आप भर जाता है.",
     "resendIn": "{seconds} सेकंड में दोबारा भेजें",
-    "resend": "Code दोबारा भेजें"
+    "resend": "Code दोबारा भेजें",
+    "paste": "कोड paste करें"
   },
   "tower": {
     "question": "आप किस tower में रहते हैं?",
@@ -349,7 +350,9 @@
     "google": "Google से आगे बढ़ें",
     "mobile": "मोबाइल नंबर से आगे बढ़ें",
     "email": "Email से आगे बढ़ें",
-    "noPasswords": "कोई password नहीं। हम 6 अंकों का कोड भेजते हैं।"
+    "noPasswords": "कोई password नहीं। हम 6 अंकों का कोड भेजते हैं।",
+    "cancel": "रद्द करें",
+    "errorCode": "Support के लिए error code: {code}"
   },
   "code": {
     "phoneTitle": "आपका मोबाइल नंबर",

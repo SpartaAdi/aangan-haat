@@ -2,6 +2,7 @@ import { SlidersHorizontal, Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
+import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { InstallPrompt } from "@/components/aangan/InstallPrompt";
 import { PrefsSummary } from "@/components/aangan/PrefsSummary";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -69,6 +70,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
         <div className="mt-4">
           <HelpButton className="w-full" />
+          <SupportEmail className="mt-1" />
         </div>
 
         {showGallery && (

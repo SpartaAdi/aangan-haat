@@ -13,7 +13,7 @@ export default async function NamePage() {
   const [first = "", ...rest] = full.split(/\s+/);
   return (
     <>
-      <SignInBar />
+      <SignInBar cancel />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
         <h1 className="mt-4 font-display text-h1 text-ink">{t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{t("body")}</p>
