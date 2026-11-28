@@ -1,15 +1,37 @@
 # STATE
 
-**Current segment:** S2 · Onboarding + sign-in + consent — **S2 done** (merged to `main` 27 Nov 2026). S3 not started.
+**Current segment:** S2 follow-up · **SMS codes by Firebase** (branch `seg/S2-firebase-sms`, 28 Nov 2026) — built, waiting for Aditya's phone test. Not merged. S3 not started.
 **Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
 
-**Open follow-ups from S2 (do first in S3 session, one at a time)**
-1. Aditya: Supabase → Authentication → Hooks → Send SMS hook URL → `https://aangan-haat.vercel.app/api/auth/sms-hook` (it still points at the seg/S2 preview, which keeps working until that preview is gone).
+## S2 follow-up · Firebase SMS (28 Nov 2026)
+**Why:** VerifyNow's SMS said "Dear Message Central User… Powered by U2opia"; fixing the brand needs a ₹3,000 / 30-day top-up. Aditya's decision: Firebase phone auth now, WhatsApp codes in V1.1.
+
+**Done (branch `seg/S2-firebase-sms`, preview https://aangan-haat-git-seg-s2-firebase-sms-spartaadis-projects.vercel.app)**
+- Same screens as S2. The browser asks Firebase to send + check the code (invisible reCAPTCHA; SMS language = app language). Firebase's code (~33 KB gz) downloads only when the person taps into the number box.
+- Server (`completePhoneSignIn` / `completeAddPhone` in `src/app/signin/actions.ts`, logic in `src/lib/auth/phone-token.ts`): per-IP limit (60/h) → Firebase ID token checked with Google's public keys (jose; RS256, aud, iss, exp, iat, auth_time ≤ 10 min, phone sign-in, Indian number) → token number must equal the typed number → per-number limit (6/h) → token single use → Supabase `signInWithOtp` / `updateUser` → the Send SMS Hook stores Supabase's code and **sends nothing** → server reads it once, deletes it, `verifyOtp` → httpOnly cookies as before. No service account.
+- Afterwards the browser deletes the Firebase user (Firebase keeps no numbers) — best effort.
+- Firebase refuses to send → "Couldn't send the code. Sign in with Google or email instead." + both buttons (add-mobile screen: "try again in a few minutes, or ask us on WhatsApp" + WhatsApp button). EN + HI.
+- Counts only (no numbers, no IPs) per day in `private.phone_event_count`: sms_sent, send_blocked, send_quota, send_too_many, send_network, send_other, code_wrong, code_expired, code_limit, token_ok, token_rejected, token_stale, phone_mismatch, token_reused, throttled_ip, throttled_number, bridge_failed. Read with SQL until the admin console (S3).
+- `PhoneVerifyAdapter` = `src/lib/adapters/phone-verify` (was `sms`), env `PHONE_VERIFY_PROVIDER` = firebase (default) | verifynow (rollback; delete in S12) | fake (local Supabase only). The VerifyNow code path refuses to release a code stashed in Firebase mode.
+- Migration `20261128100000_s2_firebase_sms.sql` (applied to hosted by the Action, run #17 ✓): private `rate_hit`, `used_phone_token`, `phone_event_count`, service_role-only functions, hourly sweep. pgTAP `s2_firebase_rls.test.sql` (22 checks).
+- Checks: lint ✓ · typecheck ✓ · 177 unit ✓ · pgTAP 75 ✓ · Playwright 84/84 locally (Chromium both sizes; 2 live-Firebase tests skipped — they run against the preview) · JS until idle, with Firebase on: /signin 158.7 · /signin/phone 158.4 KB gz, **190.9 KB after the number box is touched** (Firebase 32.5 KB) · / 159.5. Plus Google's reCAPTCHA script (Google-hosted, not counted). Tool: `scripts/measure-js.mjs`.
+- Fixed on the way: any server call during "Send" (cookie or count) briefly disabled the code box and it lost focus (1 in 12 runs). Intent cookie now set at the last step; counts go by `sendBeacon` to `/api/auth/phone-event`.
+
+**Waiting on Aditya (one at a time)**
+1. Vercel env vars (Preview + Production): NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID, NEXT_PUBLIC_FIREBASE_APP_ID, NEXT_PUBLIC_HELP_WHATSAPP; then redeploy the branch.
+2. Firebase → Authentication → Settings → Authorized domains: add `aangan-haat-git-seg-s2-firebase-sms-spartaadis-projects.vercel.app`.
+3. Firebase → Authentication → Sign-in method → Phone → Phone numbers for testing: +91 99999 00011, code 246810.
+4. Supabase Send SMS Hook URL → the branch preview while testing; → production after merge (see report).
+5. Supabase → Authentication → Rate Limits → SMS messages per hour: 30 → 150 (every phone sign-in counts there even though Supabase sends nothing).
+6. Phone test (iPhone real number, second phone on another network, fallback, SMS wording) → PASS/FAIL.
+
+**Open follow-ups from S2**
+1. (replaced) Send SMS Hook URL — now item 4 above.
 2. Aditya re-tests on iPhone: paste the email code ("Paste code" / long-press), "Cancel" on the name screen; speed timings.
-3. Message Central console: change SMS brand "Message Central User" → "Aangan Haat"; top up ₹200–500 before residents.
-4. Before launch (S12): delete all test accounts and test numbers (9999900001–03).
+3. (dropped 28 Nov) Message Central brand/top-up — not needed with Firebase. VerifyNow account stays for the rollback until S12.
+4. Before launch (S12): delete all test accounts and test numbers (Supabase 9999900001–03, Firebase fictional +91 99999 00011); delete VerifyNow code + env vars; Privacy Notice must name Google Firebase as the SMS processor.
 
 ## S2 status (25 Nov 2026)
 **Done**
