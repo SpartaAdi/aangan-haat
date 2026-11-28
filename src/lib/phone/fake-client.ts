@@ -11,7 +11,7 @@ export function createFakeSender(): PhoneSender {
   let sentTo: string | null = null;
   return {
     async send(phone) {
-      if (phone === FAKE_BLOCKED_NUMBER) return { ok: false, reason: "send_failed", event: "send_blocked" };
+      if (phone === FAKE_BLOCKED_NUMBER) return { ok: false, reason: "send_failed", event: "send_blocked", detail: "captcha-check-failed" };
       sentTo = phone;
       return { ok: true };
     },

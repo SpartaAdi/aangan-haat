@@ -54,3 +54,17 @@ export function mapConfirmError(code: unknown): { reason: AuthFailure; event: Cl
 }
 
 export const firebaseCode = (e: unknown): unknown => (e && typeof e === "object" ? (e as { code?: unknown }).code : undefined);
+
+/**
+ * Short code shown under the fallback ("Error code for support: …") so a failed send on someone's
+ * phone can be diagnosed. Firebase's own code, plus the server's UPPER_CASE reason when Firebase only
+ * says something generic. Never any digit run (no phone numbers), ≤ 60 characters.
+ */
+export function supportCode(e: unknown): string {
+  const raw = e && typeof e === "object" ? (e as { code?: unknown; message?: unknown }) : {};
+  const code = typeof raw.code === "string" && /^auth\/[a-z0-9-]{1,50}$/.test(raw.code) ? raw.code.slice(5) : null;
+  if (!code) return "unknown";
+  const msg = typeof raw.message === "string" ? raw.message : "";
+  const reason = msg.match(/\b[A-Z][A-Z_]{5,40}\b/)?.[0];
+  return (reason ? `${code} · ${reason}` : code).replace(/\d{4,}/g, "").slice(0, 60);
+}

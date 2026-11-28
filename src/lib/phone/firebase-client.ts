@@ -10,7 +10,7 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { firebaseCode, mapConfirmError, mapSendError } from "./errors";
+import { firebaseCode, mapConfirmError, mapSendError, supportCode } from "./errors";
 import type { PhoneSender, SenderOptions } from "./types";
 
 /**
@@ -72,7 +72,7 @@ export function createFirebaseSender(o: SenderOptions): PhoneSender {
         dropVerifier();
         confirmation = null;
         const m = mapSendError(firebaseCode(e));
-        return { ok: false, reason: m.reason, event: m.event };
+        return { ok: false, reason: m.reason, event: m.event, detail: supportCode(e) };
       }
     },
     async confirm(code) {

@@ -17,6 +17,7 @@ test.describe("S2 follow-up · Firebase SMS", () => {
     await page.getByLabel("Mobile number").fill(BLOCKED);
     await page.getByRole("button", { name: "Send code by SMS" }).click();
     await expect(page.getByText("Couldn't send the code. Sign in with Google or email instead.")).toBeVisible();
+    await expect(page.getByText("Error code for support: captcha-check-failed")).toBeVisible();
     await expect(page.getByRole("link", { name: "Continue with Google" })).toHaveAttribute("href", "/auth/google?as=host&next=%2F");
     await page.getByRole("link", { name: "Continue with email" }).click();
     await expect(page).toHaveURL(/\/signin\/email\?as=host&next=%2F$/);

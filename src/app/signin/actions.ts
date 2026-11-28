@@ -16,7 +16,8 @@ import { normalizeIndianMobile } from "@/lib/rules/links";
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
-export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure };
+/** detail = short support code, shown in small print (never personal data). */
+export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure; detail?: string };
 
 /** What the phone kept before sign-in (tower, interests, ages, host draft) + text size. */
 export type LocalAnswers = { resident: unknown; draft: unknown; textSize: "normal" | "large" };

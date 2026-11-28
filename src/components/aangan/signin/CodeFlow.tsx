@@ -32,12 +32,14 @@ type Props = {
 export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }: Props) {
   const t = useTranslations("code");
   const tErr = useTranslations("authErrors");
+  const tSignin = useTranslations("signin");
   const router = useRouter();
   const inputId = useId();
   const [value, setValue] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<AuthFailure | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [left, setLeft] = useState(0);
   const [pending, start] = useTransition();
@@ -52,12 +54,16 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }:
   const doSend = (target: string) =>
     start(async () => {
       setError(null);
+      setDetail(null);
       const res = await send(target);
       if (res.ok) {
         setSentTo(target);
         setCode("");
         setLeft(RESEND_SECONDS);
-      } else setError(res.reason);
+      } else {
+        setError(res.reason);
+        setDetail(res.detail && /^[a-z0-9 ·_-]{1,60}$/i.test(res.detail) ? res.detail : null);
+      }
     });
 
   const doVerify = (c: string) => {
@@ -80,7 +86,12 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }:
 
   const showFallback = error === "send_failed" && !!sendFallback;
   const errorText = error && !showFallback ? tErr(error) : null;
-  const fallback = showFallback ? <div role="alert" className="mt-4">{sendFallback}</div> : null;
+  const fallback = showFallback ? (
+    <div role="alert" className="mt-4">
+      {sendFallback}
+      {detail && <p className="mt-2 break-words text-small text-ink-3">{tSignin("errorCode", { code: detail })}</p>}
+    </div>
+  ) : null;
 
   if (!sentTo) {
     return (

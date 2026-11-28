@@ -2,7 +2,8 @@ import type { AuthFailure } from "@/lib/adapters/auth/types";
 import type { ClientPhoneEvent } from "@/lib/auth/phone-events";
 
 /** Browser half of phone sign-in: send the SMS and check the code with the provider (Firebase). */
-export type SendOutcome = { ok: true } | { ok: false; reason: AuthFailure; event: ClientPhoneEvent | null };
+/** detail = short support code (Firebase's error), shown in small print under the fallback. */
+export type SendOutcome = { ok: true } | { ok: false; reason: AuthFailure; event: ClientPhoneEvent | null; detail?: string };
 export type ConfirmOutcome = { ok: true; idToken: string } | { ok: false; reason: AuthFailure; event: ClientPhoneEvent | null };
 
 export interface PhoneSender {

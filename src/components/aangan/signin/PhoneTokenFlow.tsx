@@ -69,7 +69,7 @@ export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, 
       return { ok: true };
     }
     report(res.event);
-    return { ok: false, reason: res.reason };
+    return { ok: false, reason: res.reason, detail: res.detail };
   };
 
   const verify = async (raw: string, code: string): Promise<ActionResult> => {

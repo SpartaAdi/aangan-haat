@@ -226,3 +226,23 @@ describe("Firebase errors → screen + counts", () => {
     expect(isClientPhoneEvent("+919876543210")).toBe(false);
   });
 });
+
+describe("support code shown under the fallback (Firebase's own error, nothing personal)", () => {
+  it("shows Firebase's error code", async () => {
+    const { supportCode } = await import("@/lib/phone/errors");
+    expect(supportCode({ code: "auth/quota-exceeded", message: "Firebase: Error (auth/quota-exceeded)." })).toBe("quota-exceeded");
+  });
+  it("adds the server's reason when Firebase only says internal-error / invalid-app-credential", async () => {
+    const { supportCode } = await import("@/lib/phone/errors");
+    expect(supportCode({ code: "auth/internal-error", message: 'Firebase: Error (auth/internal-error). {"error":{"message":"SMS_UNABLE_TO_BE_SENT : region"}}' })).toBe("internal-error · SMS_UNABLE_TO_BE_SENT");
+    expect(supportCode({ code: "auth/invalid-app-credential", message: "Firebase: Error (auth/invalid-app-credential)." })).toBe("invalid-app-credential");
+  });
+  it("never contains digits that could be a phone number, and stays short", async () => {
+    const { supportCode } = await import("@/lib/phone/errors");
+    const c = supportCode({ code: "auth/internal-error", message: "INVALID_PHONE_NUMBER : +919876543210 TOO_SHORT" });
+    expect(c).not.toMatch(/\d{4,}/);
+    expect(c.length).toBeLessThanOrEqual(60);
+    expect(supportCode(null)).toBe("unknown");
+    expect(supportCode({ code: "<script>" })).toBe("unknown");
+  });
+});
