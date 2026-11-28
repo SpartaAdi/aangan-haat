@@ -58,17 +58,21 @@ test.describe("S2 follow-up · Firebase SMS", () => {
     await page.getByLabel("Mobile number").fill(mine);
     await page.getByRole("button", { name: "Send code by SMS" }).click();
     await page.getByText("We sent a code to").waitFor();
-    // Tamper with what the browser sends to the server: swap the number in the action call.
-    // route.fetch sends the edited request from Playwright itself, so this works on every engine
-    // (WebKit ignores postData in route.continue).
-    await page.route("**/signin/phone**", async (route) => {
-      const req = route.request();
-      const body = req.postData();
-      if (req.method() === "POST" && body?.includes(`"fake.+91${mine}.`)) {
-        const res = await route.fetch({ postData: body.replace(`"phone":"91${mine}"`, `"phone":"91${randomMobile()}"`) });
-        await route.fulfill({ response: res });
-      } else await route.continue();
-    });
+    // Tamper with what the browser sends to the server: swap the typed number in the final call, but
+    // keep the (genuine) token for `mine`. Done inside the page by wrapping fetch, because WebKit
+    // doesn't expose request bodies to Playwright's network interception.
+    await page.evaluate(
+      ({ from, to }) => {
+        const real = window.fetch.bind(window);
+        window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+          if (init && typeof init.body === "string" && init.body.includes("fake.+") && init.body.includes(from)) {
+            init = { ...init, body: init.body.replace(from, to) };
+          }
+          return real(input, init);
+        };
+      },
+      { from: `"phone":"91${mine}"`, to: `"phone":"91${randomMobile()}"` },
+    );
     await page.getByLabel("Enter the 6-digit code").fill("123456");
     await expect(page.getByText("Something went wrong. Please try again.")).toBeVisible();
     await expect(page).toHaveURL(/\/signin\/phone/);

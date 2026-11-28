@@ -174,7 +174,9 @@ test.describe("S2 · sign-in + consent", () => {
     }
     await p2.getByRole("button", { name: "ऐप हिंदी में दिखाएं" }).click();
     await expect(p2.locator("html")).toHaveAttribute("lang", "hi");
-    // The language switch refreshes the page; let it finish before navigating away (WebKit raced here).
+    // The language switch saves + refreshes in the background; let it finish before navigating away
+    // (WebKit raced here: the refresh landed on top of the next page.goto).
+    await expect(p2.locator('[role="group"][aria-busy="true"]')).toHaveCount(0);
     await p2.waitForLoadState("networkidle");
     for (const path of ["/", "/profile", "/signin/consent", "/onboarding/host?s=1"]) {
       await p2.goto(`${baseURL}${path}`);
