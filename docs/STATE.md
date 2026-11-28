@@ -25,7 +25,7 @@
 - Aditya's phone test so far: sign-in with real number ✓ · Help → WhatsApp ✓ · deferred by Aditya: wrong code ×5, fallback (Airplane mode), Hindi SMS on a second phone, SMS wording screenshot.
 - 28 Nov: phone enforcement switched back to **ENFORCE** (Aditya, Cloud Shell; threshold 0.5). Aditya: PASS for merge; deferred tests listed below. Merged to `main`.
 - Deferred phone tests (do later, one sitting): wrong code ×5 → "send a new code"; fallback with Airplane mode; Hindi SMS on a second phone/network; screenshot of the SMS wording (sender + text). Don't retry the same number many times in a row: Firebase locks it for a while (`too-many-requests`).
-- Next: Aditya switches the Supabase Send SMS Hook URL to production (below), then I verify production sign-in → Supabase Send SMS Hook URL → https://aangan-haat.vercel.app/api/auth/sms-hook.
+- Production verified 28 Nov (live Firebase test → signed in, httpOnly cookies). **Next: Aditya switches the Supabase Send SMS Hook URL to `https://aangan-haat.vercel.app/api/auth/sms-hook`** (still on the branch preview); then one real sign-in on production to confirm. Then S2b.
 
 
 **Decisions from Aditya (28 Nov, advisor chat)**
