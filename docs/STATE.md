@@ -32,7 +32,7 @@
 - Next segment after this follow-up is **S2b (passkeys)**, then S3. Not S3 directly.
 - Admin = the account on Aditya's mobile number (S3). Help button = WhatsApp 919811147045 (`NEXT_PUBLIC_HELP_WHATSAPP`).
 - Android testing happens once, at the end, on a borrowed phone. Deferred S2 re-tests (paste code, Cancel, speed) carry forward.
-- **Before launch (S12): switch Firebase phone enforcement from AUDIT back to ENFORCE** (audit mode can fall back to a visible reCAPTCHA puzzle; enforce never shows one). Tune the threshold from `private.phone_event_count` if > ~1 in 50 genuine sends are blocked.
+- ~~Before launch (S12): switch Firebase phone enforcement from AUDIT back to ENFORCE~~ — **done 28 Nov** (ENFORCE, threshold 0.5). Tune the threshold from `private.phone_event_count` + Cloud Monitoring `recaptcha/verdict_count` if > ~1 in 50 genuine sends are blocked.
 - WhatsApp login codes (V1.1): can start without GST (unverified = 250 users/day); verification later via Udyam. Open risk: whether unverified accounts may send authentication templates.
 
 **Setup items (all done 28 Nov except the post-merge hook switch)**
