@@ -39,6 +39,11 @@ export interface AuthAdapter {
   /** Add a mobile number to the signed-in account (Google/email users). */
   sendAddPhoneCode(phone: string): Promise<AuthOutcome>;
   verifyAddPhoneCode(phone: string, code: string): Promise<AuthOutcome>;
+  /**
+   * Firebase path: open a Supabase session for a number the server has ALREADY proven
+   * (checked Firebase token). kind "sms" = sign in; "phone_change" = add it to the signed-in account.
+   */
+  bridgePhone(phone: string, kind: "sms" | "phone_change"): Promise<AuthOutcome>;
   getSession(): Promise<Session | null>;
   signOut(): Promise<void>;
 }

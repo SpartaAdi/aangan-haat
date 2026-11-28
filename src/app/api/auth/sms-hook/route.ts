@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
-import { getSmsAdapter } from "@/lib/adapters/sms";
-import { stashChallenge, type ChallengeKind } from "@/lib/auth/sms-bridge";
+import { getSmsAdapter, phoneVerifyMode } from "@/lib/adapters/phone-verify";
+import { stashChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
 import { verifyWebhook } from "@/lib/auth/webhook";
 
 /**
  * Supabase Auth "Send SMS" hook. Supabase calls this instead of an SMS provider whenever someone
  * asks for a phone code (sign-in, or adding a number to an account).
  * 1. Check the Standard Webhooks signature (secret shared with the Supabase dashboard).
- * 2. Ask VerifyNow to text the person its own code.
- * 3. Keep Supabase's code (encrypted, ≤10 min) so the server can finish the sign-in once VerifyNow says yes.
+ * 2. Firebase mode (default): SEND NOTHING. The person already got Firebase's SMS in the browser; the
+ *    server asked Supabase for this code only after checking the Firebase token (bridgePhone).
+ *    VerifyNow mode (rollback): ask VerifyNow to text the person its own code.
+ * 3. Keep Supabase's code (encrypted, ≤10 min, single use) for the server to finish the sign-in.
  * Never logs numbers or codes.
  */
 export const dynamic = "force-dynamic";
@@ -43,6 +45,11 @@ export async function POST(req: Request) {
   const phone = digits(payload.sms?.phone) || digits(payload.user?.phone);
   const kind: ChallengeKind = phone && digits(payload.user?.new_phone) === phone ? "phone_change" : "sms";
   if (!otp || !/^91[6-9]\d{9}$/.test(phone)) return fail(400, "only Indian mobile numbers are supported");
+
+  if (phoneVerifyMode().mode === "token") {
+    await stashChallenge(phone, kind, otp, TOKEN_REF);
+    return NextResponse.json({});
+  }
 
   const sms = getSmsAdapter();
   const sent = await sms.send(phone);

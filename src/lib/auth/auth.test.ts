@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { hasRequiredConsent, CONSENT_VERSION } from "@/lib/consent";
-import { FakeSmsAdapter, FAKE_SMS_CODE, VerifyNowSmsAdapter, getSmsAdapter } from "@/lib/adapters/sms";
+import { FakeSmsAdapter, FAKE_SMS_CODE, VerifyNowSmsAdapter, getSmsAdapter } from "@/lib/adapters/phone-verify";
 import { lastSignInSeconds, nextStep, parseIntent, safeNext, safeReturn, signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
 import { openOtp, sealOtp } from "./sms-crypto";
 import { signWebhook, verifyWebhook } from "./webhook";

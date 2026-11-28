@@ -373,7 +373,10 @@
     "emailHint": "Check your inbox (and Spam). The code works for 1 hour.",
     "signedIn": "Signed in",
     "resendIn": "Resend in {seconds} s",
-    "resend": "Send a new code"
+    "resend": "Send a new code",
+    "sendFailedFallback": "Couldn't send the code. Sign in with Google or email instead.",
+    "addSendFailed": "Couldn't send the code. Please try again in a few minutes, or ask us on WhatsApp.",
+    "recaptchaNote": "This site is protected by reCAPTCHA. Google's <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply."
   },
   "authErrors": {
     "invalid_input": "That doesn't look right. Please check and try again.",

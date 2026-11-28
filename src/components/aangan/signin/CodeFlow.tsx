@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from "react";
 import type { ActionResult } from "@/app/signin/actions";
 import { OTPInput } from "@/components/aangan/OTPInput";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,10 @@ type Props = {
   verify: (value: string, code: string) => Promise<ActionResult>;
   /** Optional "Skip for now" (residents adding a mobile). */
   onSkip?: () => Promise<ActionResult>;
+  /** Shown instead of the plain error when the code couldn't be SENT (e.g. Google/email buttons). */
+  sendFallback?: ReactNode;
+  /** Small print under the send button (e.g. the reCAPTCHA notice). */
+  sendNote?: ReactNode;
 };
 
 /**
@@ -25,15 +29,17 @@ type Props = {
  * The code boxes use autocomplete="one-time-code", so iPhone and Android offer the code from the
  * SMS above the keyboard; all 6 digits in = verify automatically.
  */
-export function CodeFlow({ kind, send, verify, onSkip }: Props) {
+export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }: Props) {
   const t = useTranslations("code");
   const tErr = useTranslations("authErrors");
+  const tSignin = useTranslations("signin");
   const router = useRouter();
   const inputId = useId();
   const [value, setValue] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<AuthFailure | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [left, setLeft] = useState(0);
   const [pending, start] = useTransition();
@@ -48,12 +54,16 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
   const doSend = (target: string) =>
     start(async () => {
       setError(null);
+      setDetail(null);
       const res = await send(target);
       if (res.ok) {
         setSentTo(target);
         setCode("");
         setLeft(RESEND_SECONDS);
-      } else setError(res.reason);
+      } else {
+        setError(res.reason);
+        setDetail(res.detail && /^[a-z0-9 ·_-]{1,60}$/i.test(res.detail) ? res.detail : null);
+      }
     });
 
   const doVerify = (c: string) => {
@@ -74,7 +84,14 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
     });
   };
 
-  const errorText = error ? tErr(error) : null;
+  const showFallback = error === "send_failed" && !!sendFallback;
+  const errorText = error && !showFallback ? tErr(error) : null;
+  const fallback = showFallback ? (
+    <div role="alert" className="mt-4">
+      {sendFallback}
+      {detail && <p className="mt-2 break-words text-small text-ink-3">{tSignin("errorCode", { code: detail })}</p>}
+    </div>
+  ) : null;
 
   if (!sentTo) {
     return (
@@ -120,10 +137,12 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
             {errorText}
           </p>
         )}
+        {fallback}
         <Button type="submit" className="mt-6" disabled={pending} aria-busy={pending}>
           {kind === "phone" ? t("sendSms") : t("sendEmail")}
         </Button>
         <p className="mt-2 text-center text-small text-ink-3">{kind === "phone" ? t("smsReassure") : t("emailReassure")}</p>
+        {sendNote}
         {onSkip && (
           <div className="mt-4 text-center">
             <button
@@ -174,6 +193,7 @@ export function CodeFlow({ kind, send, verify, onSkip }: Props) {
           {errorText}
         </p>
       )}
+      {fallback}
       {done && (
         <p className="pop-in mt-4 flex items-center gap-2 text-body font-semibold text-success" role="status">
           <span className="grid size-7 place-items-center rounded-pill bg-success text-white">

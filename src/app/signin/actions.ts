@@ -9,11 +9,15 @@ import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, ONBOARDED_COOKIE, STEP_PATH, TEXT_SI
 import { CONSENT_VERSION, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/consent";
 import { asksAudience } from "@/lib/onboarding/catalog";
 import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
+import { getTokenVerifier, phoneVerifyMode } from "@/lib/adapters/phone-verify";
+import { allow, claimToken, clientIp, countEvent } from "@/lib/auth/phone-guard";
+import { completeWithToken, type PhoneKind } from "@/lib/auth/phone-token";
 import { normalizeIndianMobile } from "@/lib/rules/links";
-import { supabaseConfig } from "@/lib/supabase/config";
+import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
-export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure };
+/** detail = short support code, shown in small print (never personal data). */
+export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure; detail?: string };
 
 /** What the phone kept before sign-in (tower, interests, ages, host draft) + text size. */
 export type LocalAnswers = { resident: unknown; draft: unknown; textSize: "normal" | "large" };
@@ -54,9 +58,53 @@ async function nextPath(local?: LocalAnswers): Promise<string> {
 const CODE = /^\d{6}$/;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 
-// ---------- mobile ----------
-export async function sendPhoneCode(input: { phone: string; as?: string; next?: string }): Promise<ActionResult> {
+/** The VerifyNow actions below run only in the rollback mode (PHONE_VERIFY_PROVIDER=verifynow). */
+function serverCodesOff(): ActionResult | null {
+  return phoneVerifyMode().mode === "server" ? null : { ok: false, reason: "not_configured" };
+}
+
+// ---------- mobile, Firebase (default) ----------
+async function finishWithToken(input: { idToken: string; phone: string }, kind: PhoneKind): Promise<ActionResult> {
   const nc = notConfigured();
+  if (nc) return nc;
+  let verifier;
+  try {
+    verifier = getTokenVerifier();
+  } catch {
+    return { ok: false, reason: "not_configured" };
+  }
+  const ip = clientIp(await headers());
+  return completeWithToken(
+    { idToken: input.idToken, typedPhone: input.phone, kind, ip },
+    {
+      verifier,
+      allow,
+      claimToken,
+      count: (e) => countEvent(e).catch(() => undefined),
+      bridge: (phone, k) => auth().bridgePhone(phone, k),
+      limitScale: isLocalSupabase(supabaseConfig()?.url) ? 100 : 1,
+    },
+  );
+}
+
+/** Firebase confirmed the code in the browser; the server checks its token, then opens the Supabase session. */
+export async function completePhoneSignIn(input: { idToken: string; phone: string; as?: string; next?: string; local?: LocalAnswers }): Promise<ActionResult> {
+  const res = await finishWithToken(input, "sms");
+  // Set here, not at "Send": a cookie change re-renders the page and the code box would lose focus.
+  if (res.ok) await rememberIntent(input.as, input.next);
+  return res.ok ? { ok: true, to: await nextPath(input.local) } : { ok: false, reason: res.reason };
+}
+
+/** Same, for a Google / email account adding its mobile. */
+export async function completeAddPhone(input: { idToken: string; phone: string; local?: LocalAnswers }): Promise<ActionResult> {
+  if (!(await loadAccountFresh())) return { ok: false, reason: "unknown" };
+  const res = await finishWithToken(input, "phone_change");
+  return res.ok ? { ok: true, to: await nextPath(input.local) } : { ok: false, reason: res.reason };
+}
+
+// ---------- mobile, VerifyNow (rollback only; delete in S12) ----------
+export async function sendPhoneCode(input: { phone: string; as?: string; next?: string }): Promise<ActionResult> {
+  const nc = notConfigured() ?? serverCodesOff();
   if (nc) return nc;
   const phone = normalizeIndianMobile(input.phone);
   if (!phone) return { ok: false, reason: "invalid_input" };
@@ -65,6 +113,8 @@ export async function sendPhoneCode(input: { phone: string; as?: string; next?: 
 }
 
 export async function verifyPhoneCode(input: { phone: string; code: string; local?: LocalAnswers }): Promise<ActionResult> {
+  const off = serverCodesOff();
+  if (off) return off;
   const phone = normalizeIndianMobile(input.phone);
   if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
   const res = await auth().verifyPhoneCode(phone, input.code);
@@ -132,12 +182,16 @@ export async function updateChoice(input: { purpose: string; granted: boolean })
 
 // ---------- add mobile (Google / email accounts) ----------
 export async function sendAddPhoneCode(input: { phone: string }): Promise<ActionResult> {
+  const off = serverCodesOff();
+  if (off) return off;
   const phone = normalizeIndianMobile(input.phone);
   if (!phone) return { ok: false, reason: "invalid_input" };
   return auth().sendAddPhoneCode(phone);
 }
 
 export async function verifyAddPhoneCode(input: { phone: string; code: string; local?: LocalAnswers }): Promise<ActionResult> {
+  const off = serverCodesOff();
+  if (off) return off;
   const phone = normalizeIndianMobile(input.phone);
   if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
   const res = await auth().verifyAddPhoneCode(phone, input.code);

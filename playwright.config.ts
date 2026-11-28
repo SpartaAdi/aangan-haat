@@ -20,7 +20,8 @@ export default defineConfig({
     { name: "Pixel 5", use: { ...devices["Pixel 5"] } },
   ],
   // Production build: the service worker only exists there.
-  webServer: {
+  // FIREBASE_E2E_URL = run firebase-live.spec.ts against a deployed preview instead (no local server).
+  webServer: process.env.FIREBASE_E2E_URL ? undefined : {
     command: process.env.E2E_SKIP_BUILD ? `pnpm start -p ${PORT}` : `pnpm build && pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     timeout: 300_000,

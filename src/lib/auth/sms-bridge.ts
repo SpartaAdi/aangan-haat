@@ -8,6 +8,9 @@ import { openOtp, sealOtp } from "./sms-crypto";
  */
 export type ChallengeKind = "sms" | "phone_change";
 
+/** provider_ref for codes stashed in Firebase mode: nothing was sent; only bridgePhone may release it. */
+export const TOKEN_REF = "token";
+
 /** Encryption secret from env: SMS_CHALLENGE_KEY if set, otherwise derived from SEND_SMS_HOOK_SECRET. */
 function keySecret(): string {
   const s = process.env.SMS_CHALLENGE_KEY || process.env.SEND_SMS_HOOK_SECRET;

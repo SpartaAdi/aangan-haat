@@ -10,7 +10,8 @@ import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, rand
 
 /**
  * S2 sign-in against the LOCAL Supabase (supabase start): real Supabase Auth, the real Send SMS
- * Hook with the fake SMS adapter (code 123456), Supabase test numbers, and Mailpit for email codes.
+ * Hook (stores Supabase's code, sends nothing), the fake Firebase stand-in in the browser (code
+ * 123456, src/lib/phone/fake-client.ts) and its fake token on the server, and Mailpit for email codes.
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
 
@@ -42,16 +43,6 @@ test.describe("S2 · sign-in + consent", () => {
     await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toBeVisible();
     // The host draft no longer lives on the phone.
     expect(await page.evaluate(() => localStorage.getItem("aangan.hostDraft.v1"))).toBeNull();
-  });
-
-  test("3b · a Supabase test number with its fixed code works (no SMS sent)", async ({ page, context, baseURL }, info) => {
-    await returning(context, baseURL!);
-    await page.goto("/signin/phone");
-    const n = info.project.name.startsWith("iPhone") ? "9999900004" : "9999900005";
-    await page.getByLabel("Mobile number").fill(n);
-    await page.getByRole("button", { name: "Send code by SMS" }).click();
-    await page.getByLabel("Enter the 6-digit code").fill("123456");
-    await expect(page).toHaveURL(/\/signin\/(name|consent|finish)|\/$/);
   });
 
   test("4 · declining 'I am 18 or older' blocks the account", async ({ page, context, baseURL }) => {
@@ -183,6 +174,10 @@ test.describe("S2 · sign-in + consent", () => {
     }
     await p2.getByRole("button", { name: "ऐप हिंदी में दिखाएं" }).click();
     await expect(p2.locator("html")).toHaveAttribute("lang", "hi");
+    // The language switch saves + refreshes in the background; let it finish before navigating away
+    // (WebKit raced here: the refresh landed on top of the next page.goto).
+    await expect(p2.locator('[role="group"][aria-busy="true"]')).toHaveCount(0);
+    await p2.waitForLoadState("networkidle");
     for (const path of ["/", "/profile", "/signin/consent", "/onboarding/host?s=1"]) {
       await p2.goto(`${baseURL}${path}`);
       expect(await noHorizontalOverflow(p2), `hi ${path}`).toBe(true);

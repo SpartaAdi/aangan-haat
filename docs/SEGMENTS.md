@@ -9,6 +9,9 @@ One segment per Claude Code session (or a few sessions). Aditya tests on his pho
 - **M4 · Launch hardening** (S12): privacy, Hindi, speed, security, legal → open to all residents.
 - V1.1 after (see bottom).
 
+**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → **S2b** → S3 → … Never skip ahead.
+**Devices:** every segment is tested on Aditya's iPhone. Android checks are batched for one day at the end (borrowed phone) — Android-only test steps are deferred to that day, not blocking.
+
 Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
 
 ---
@@ -47,6 +50,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 
 ## S3 · Admin core + flat verification
 **Goal:** Aditya can run the concierge model.
+**Admin account:** the account signed in with Aditya's own mobile number becomes the first admin (seeded by migration, not by hand). He also adds a passkey (S2b) or Google sign-in to that account so he is never locked out if SMS fails.
 **In:** **bulk import of the noticeboard sheet** (upload .xlsx/.csv in the audit format → every row becomes a draft business with a claim link; a report of rows that failed and why); `/admin` desktop console with TOTP; verification upload (MyGate screenshot / rent agreement / maintenance bill) → private storage → queue → approve/reject with reason → **file deleted on decision**, only status/method/date/verifier kept; create-on-behalf business drafts + claim link (goes live only after the host approves it signed in to her own account); requests inbox ("Ask Aangan for help"); listing controls (pause/unpublish with reason code, host notified); audit log viewer (append-only); grievance inbox with 24 h / 15 d timers; basic dashboard (counts only).
 **Test:**
 1. As a resident, upload a test bill → see "Under review".
@@ -98,4 +102,4 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 ---
 
 ## V1.1 (after V1.0 is live)
-Progress levels · mini CRM + campaigns · RSVP for events (interested / going / paid) · competitions · ratings (attendance-gated, ≥ 5 to show average) · "Most loved" badge · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · custom domain (passkeys then re-created).
+Progress levels · mini CRM + campaigns · RSVP for events (interested / going / paid) · competitions · ratings (attendance-gated, ≥ 5 to show average) · "Most loved" badge · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · custom domain (passkeys then re-created) · WhatsApp login codes (Meta authentication template), offered next to SMS.

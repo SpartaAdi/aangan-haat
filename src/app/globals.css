@@ -393,3 +393,17 @@ html[data-text="large"] {
     animation: none;
   }
 }
+
+/* Firebase phone sign-in: the invisible reCAPTCHA needs a holder in the page but never shows.
+   Its badge is hidden; the required notice is shown under the Send button instead (RecaptchaNote). */
+.recaptcha-holder {
+  position: fixed;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+.grecaptcha-badge {
+  visibility: hidden !important;
+}
