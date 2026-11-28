@@ -174,6 +174,8 @@ test.describe("S2 · sign-in + consent", () => {
     }
     await p2.getByRole("button", { name: "ऐप हिंदी में दिखाएं" }).click();
     await expect(p2.locator("html")).toHaveAttribute("lang", "hi");
+    // The language switch refreshes the page; let it finish before navigating away (WebKit raced here).
+    await p2.waitForLoadState("networkidle");
     for (const path of ["/", "/profile", "/signin/consent", "/onboarding/host?s=1"]) {
       await p2.goto(`${baseURL}${path}`);
       expect(await noHorizontalOverflow(p2), `hi ${path}`).toBe(true);

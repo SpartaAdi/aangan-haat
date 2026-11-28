@@ -59,11 +59,14 @@ test.describe("S2 follow-up · Firebase SMS", () => {
     await page.getByRole("button", { name: "Send code by SMS" }).click();
     await page.getByText("We sent a code to").waitFor();
     // Tamper with what the browser sends to the server: swap the number in the action call.
+    // route.fetch sends the edited request from Playwright itself, so this works on every engine
+    // (WebKit ignores postData in route.continue).
     await page.route("**/signin/phone**", async (route) => {
       const req = route.request();
       const body = req.postData();
       if (req.method() === "POST" && body?.includes(`"fake.+91${mine}.`)) {
-        await route.continue({ postData: body.replace(`"phone":"91${mine}"`, `"phone":"91${randomMobile()}"`) });
+        const res = await route.fetch({ postData: body.replace(`"phone":"91${mine}"`, `"phone":"91${randomMobile()}"`) });
+        await route.fulfill({ response: res });
       } else await route.continue();
     });
     await page.getByLabel("Enter the 6-digit code").fill("123456");
