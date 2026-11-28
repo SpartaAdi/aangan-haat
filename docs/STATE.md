@@ -27,6 +27,14 @@
 - Deferred phone tests (do later, one sitting): wrong code ×5 → "send a new code"; fallback with Airplane mode; Hindi SMS on a second phone/network; screenshot of the SMS wording (sender + text). Don't retry the same number many times in a row: Firebase locks it for a while (`too-many-requests`).
 - Next: Aditya switches the Supabase Send SMS Hook URL to production (below), then I verify production sign-in → Supabase Send SMS Hook URL → https://aangan-haat.vercel.app/api/auth/sms-hook.
 
+
+**Decisions from Aditya (28 Nov, advisor chat)**
+- Next segment after this follow-up is **S2b (passkeys)**, then S3. Not S3 directly.
+- Admin = the account on Aditya's mobile number (S3). Help button = WhatsApp 919811147045 (`NEXT_PUBLIC_HELP_WHATSAPP`).
+- Android testing happens once, at the end, on a borrowed phone. Deferred S2 re-tests (paste code, Cancel, speed) carry forward.
+- **Before launch (S12): switch Firebase phone enforcement from AUDIT back to ENFORCE** (audit mode can fall back to a visible reCAPTCHA puzzle; enforce never shows one). Tune the threshold from `private.phone_event_count` if > ~1 in 50 genuine sends are blocked.
+- WhatsApp login codes (V1.1): can start without GST (unverified = 250 users/day); verification later via Udyam. Open risk: whether unverified accounts may send authentication templates.
+
 **Setup items (all done 28 Nov except the post-merge hook switch)**
 1. Vercel env vars (Preview + Production): NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID, NEXT_PUBLIC_FIREBASE_APP_ID, NEXT_PUBLIC_HELP_WHATSAPP; then redeploy the branch.
 2. Firebase → Authentication → Settings → Authorized domains: add `aangan-haat-git-seg-s2-firebase-sms-spartaadis-projects.vercel.app`.
