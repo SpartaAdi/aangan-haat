@@ -1,5 +1,5 @@
 /**
- * SmsAdapter — sends a one-time code by SMS and checks what the person typed.
+ * SmsAdapter (VerifyNow rollback path, PHONE_VERIFY_PROVIDER=verifynow; delete in S12) — sends a one-time code by SMS and checks what the person typed.
  *
  * Why the provider checks the code (not Supabase): Message Central VerifyNow generates its own code
  * and has no way to send one we supply (its Send API takes only number, flow type and code length;

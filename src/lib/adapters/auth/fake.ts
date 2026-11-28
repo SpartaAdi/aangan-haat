@@ -42,6 +42,13 @@ export class FakeAuthAdapter implements AuthAdapter {
     if (!this.session) return { ok: false, reason: "unknown" };
     return this.check(code, { ...this.session, phone });
   }
+  async bridgePhone(phone: string, kind: "sms" | "phone_change"): Promise<AuthOutcome> {
+    if (kind === "phone_change") {
+      if (!this.session) return { ok: false, reason: "unknown" };
+      this.session = { ...this.session, phone };
+    } else this.session = { userId: `fake-${phone}`, phone, provider: "phone" };
+    return { ok: true };
+  }
   async getSession() {
     return this.session;
   }

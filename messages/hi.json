@@ -373,7 +373,10 @@
     "emailHint": "Inbox (और Spam) देखें। कोड 1 घंटे तक चलेगा।",
     "signedIn": "Sign in हो गया",
     "resendIn": "{seconds} सेकंड में दोबारा भेजें",
-    "resend": "नया कोड भेजें"
+    "resend": "नया कोड भेजें",
+    "sendFailedFallback": "कोड नहीं भेज पाए। इसकी जगह Google या email से sign in करें।",
+    "addSendFailed": "कोड नहीं भेज पाए। कुछ मिनट बाद फिर से कोशिश करें, या हमसे WhatsApp पर पूछें।",
+    "recaptchaNote": "यह साइट reCAPTCHA से सुरक्षित है। Google की <privacy>Privacy Policy</privacy> और <terms>Terms of Service</terms> लागू होती हैं।"
   },
   "authErrors": {
     "invalid_input": "यह सही नहीं लग रहा। कृपया जाँचकर फिर से डालें।",

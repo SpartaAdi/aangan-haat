@@ -1,7 +1,7 @@
 import "server-only";
 import type { AuthError, SupabaseClient, User } from "@supabase/supabase-js";
-import { getSmsAdapter } from "@/lib/adapters/sms";
-import { clearChallenge, countWrongAttempt, readChallenge, type ChallengeKind } from "@/lib/auth/sms-bridge";
+import { getSmsAdapter } from "@/lib/adapters/phone-verify";
+import { clearChallenge, countWrongAttempt, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { AuthAdapter, AuthFailure, AuthOutcome, Session } from "./types";
 
@@ -41,6 +41,9 @@ export function toSession(user: User): Session {
 async function verifyPhone(supabase: SupabaseClient, phone: string, code: string, kind: ChallengeKind): Promise<AuthOutcome> {
   const challenge = await readChallenge(phone, kind);
   let token = code;
+  // Firebase mode: a stashed code is released ONLY by bridgePhone (after a checked Firebase token),
+  // never in exchange for a typed code.
+  if (challenge?.providerRef === TOKEN_REF) return fail("not_configured");
   if (challenge) {
     const result = await getSmsAdapter().verify(phone, challenge.providerRef, code);
     if (result === "wrong_code") {
@@ -112,6 +115,26 @@ export class SupabaseAuthAdapter implements AuthAdapter {
 
   async verifyAddPhoneCode(phone: string, code: string) {
     return verifyPhone(await this.client(), phone, code, "phone_change");
+  }
+
+  /**
+   * Firebase path: the number is already proven (checked Firebase token, matching number). Ask
+   * Supabase for its normal phone sign-in; the Send SMS Hook keeps Supabase's code (encrypted) and
+   * SENDS NOTHING; read it back once, delete it, and complete the sign-in → httpOnly session cookies.
+   */
+  async bridgePhone(phone: string, kind: ChallengeKind): Promise<AuthOutcome> {
+    const supabase = await this.client();
+    const start =
+      kind === "sms"
+        ? await supabase.auth.signInWithOtp({ phone: `+${phone}`, options: { channel: "sms", shouldCreateUser: true } })
+        : await supabase.auth.updateUser({ phone: `+${phone}` });
+    if (start.error) return fail(mapAuthError(start.error));
+    const challenge = await readChallenge(phone, kind);
+    if (!challenge || challenge.providerRef !== TOKEN_REF) return fail("send_failed");
+    // Single use: delete before anything else can read it.
+    await clearChallenge(phone);
+    const { error } = await supabase.auth.verifyOtp({ phone: `+${phone}`, token: challenge.supabaseOtp, type: kind });
+    return error ? fail(mapAuthError(error, true)) : ok;
   }
 
   async getSession() {
