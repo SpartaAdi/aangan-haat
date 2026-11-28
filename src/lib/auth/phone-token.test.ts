@@ -201,7 +201,7 @@ describe("which phone provider runs", () => {
   });
   it("the fake token is accepted only in its own shape", async () => {
     const f = new FakeTokenVerifier();
-    expect(await f.verifyToken("fake.+919876543210")).toEqual({ ok: true, phone: "919876543210" });
+    expect(await f.verifyToken("fake.+919876543210.abc")).toEqual({ ok: true, phone: "919876543210" });
     expect((await f.verifyToken("eyJhbGciOi.x.y")).ok).toBe(false);
   });
 });

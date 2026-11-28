@@ -29,7 +29,7 @@ export async function returning(context: BrowserContext, baseURL: string, locale
   ]);
 }
 
-/** A fresh Indian mobile each run (goes through the Send SMS Hook → fake SMS adapter, code 123456). */
+/** A fresh Indian mobile each run (fake Firebase in the browser, code 123456 → real Send SMS Hook → Supabase). */
 export function randomMobile(): string {
   return `98${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
 }

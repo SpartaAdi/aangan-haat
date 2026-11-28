@@ -17,8 +17,11 @@ import type { ServerPhoneEvent } from "./phone-events";
 export type PhoneKind = "sms" | "phone_change";
 
 export const LIMITS = {
-  /** Finished sign-ins per IP per hour (a whole family on one Wi-Fi fits easily). */
-  ip: { bucket: "signin_ip", limit: 20, windowSeconds: 3600 },
+  /**
+   * Finished sign-ins per IP per hour. Generous: mobile networks put many phones behind one IP, and
+   * each try already needs a valid Firebase token (an SMS Firebase agreed to send).
+   */
+  ip: { bucket: "signin_ip", limit: 60, windowSeconds: 3600 },
   /** Finished sign-ins per number per hour. */
   number: { bucket: "signin_number", limit: 6, windowSeconds: 3600 },
 } as const;
@@ -29,6 +32,8 @@ export type PhoneTokenDeps = {
   claimToken: (idToken: string) => Promise<boolean>;
   count: (event: ServerPhoneEvent) => Promise<void>;
   bridge: (phone: string, kind: PhoneKind) => Promise<AuthOutcome>;
+  /** Limits multiplier: 1 everywhere except a LOCAL Supabase (the e2e suite signs in hundreds of times). */
+  limitScale?: number;
 };
 
 export type PhoneTokenInput = { idToken: string; typedPhone: string; kind: PhoneKind; ip: string };
@@ -39,7 +44,7 @@ export async function completeWithToken(input: PhoneTokenInput, deps: PhoneToken
   const typed = normalizeIndianMobile(String(input.typedPhone ?? ""));
   if (!typed || typeof input.idToken !== "string" || !input.idToken) return fail("invalid_input");
 
-  if (!(await deps.allow(LIMITS.ip.bucket, `ip:${input.ip}`, LIMITS.ip.limit, LIMITS.ip.windowSeconds))) {
+  if (!(await deps.allow(LIMITS.ip.bucket, `ip:${input.ip}`, LIMITS.ip.limit * (deps.limitScale ?? 1), LIMITS.ip.windowSeconds))) {
     await deps.count("throttled_ip");
     return fail("rate_limited");
   }
@@ -54,7 +59,7 @@ export async function completeWithToken(input: PhoneTokenInput, deps: PhoneToken
     return fail("unknown");
   }
 
-  if (!(await deps.allow(LIMITS.number.bucket, `phone:${check.phone}`, LIMITS.number.limit, LIMITS.number.windowSeconds))) {
+  if (!(await deps.allow(LIMITS.number.bucket, `phone:${check.phone}`, LIMITS.number.limit * (deps.limitScale ?? 1), LIMITS.number.windowSeconds))) {
     await deps.count("throttled_number");
     return fail("rate_limited");
   }

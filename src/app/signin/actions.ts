@@ -10,11 +10,10 @@ import { CONSENT_VERSION, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/
 import { asksAudience } from "@/lib/onboarding/catalog";
 import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
 import { getTokenVerifier, phoneVerifyMode } from "@/lib/adapters/phone-verify";
-import { isClientPhoneEvent } from "@/lib/auth/phone-events";
 import { allow, claimToken, clientIp, countEvent } from "@/lib/auth/phone-guard";
 import { completeWithToken, type PhoneKind } from "@/lib/auth/phone-token";
 import { normalizeIndianMobile } from "@/lib/rules/links";
-import { supabaseConfig } from "@/lib/supabase/config";
+import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure };
@@ -64,14 +63,6 @@ function serverCodesOff(): ActionResult | null {
 }
 
 // ---------- mobile, Firebase (default) ----------
-/** Called as the browser asks Firebase to send the SMS: remembers host/resident + where to return. */
-export async function startPhoneSignIn(input: { as?: string; next?: string }): Promise<ActionResult> {
-  const nc = notConfigured();
-  if (nc) return nc;
-  await rememberIntent(input.as, input.next);
-  return { ok: true };
-}
-
 async function finishWithToken(input: { idToken: string; phone: string }, kind: PhoneKind): Promise<ActionResult> {
   const nc = notConfigured();
   if (nc) return nc;
@@ -84,13 +75,22 @@ async function finishWithToken(input: { idToken: string; phone: string }, kind: 
   const ip = clientIp(await headers());
   return completeWithToken(
     { idToken: input.idToken, typedPhone: input.phone, kind, ip },
-    { verifier, allow, claimToken, count: (e) => countEvent(e).catch(() => undefined), bridge: (phone, k) => auth().bridgePhone(phone, k) },
+    {
+      verifier,
+      allow,
+      claimToken,
+      count: (e) => countEvent(e).catch(() => undefined),
+      bridge: (phone, k) => auth().bridgePhone(phone, k),
+      limitScale: isLocalSupabase(supabaseConfig()?.url) ? 100 : 1,
+    },
   );
 }
 
 /** Firebase confirmed the code in the browser; the server checks its token, then opens the Supabase session. */
-export async function completePhoneSignIn(input: { idToken: string; phone: string; local?: LocalAnswers }): Promise<ActionResult> {
+export async function completePhoneSignIn(input: { idToken: string; phone: string; as?: string; next?: string; local?: LocalAnswers }): Promise<ActionResult> {
   const res = await finishWithToken(input, "sms");
+  // Set here, not at "Send": a cookie change re-renders the page and the code box would lose focus.
+  if (res.ok) await rememberIntent(input.as, input.next);
   return res.ok ? { ok: true, to: await nextPath(input.local) } : { ok: false, reason: res.reason };
 }
 
@@ -99,17 +99,6 @@ export async function completeAddPhone(input: { idToken: string; phone: string; 
   if (!(await loadAccountFresh())) return { ok: false, reason: "unknown" };
   const res = await finishWithToken(input, "phone_change");
   return res.ok ? { ok: true, to: await nextPath(input.local) } : { ok: false, reason: res.reason };
-}
-
-/** Browser-side Firebase outcomes, as counts only. Per-IP throttled; unknown events are dropped. */
-export async function reportPhoneEvent(event: string): Promise<void> {
-  if (!isClientPhoneEvent(event) || !supabaseConfig()) return;
-  try {
-    if (!(await allow("event_ip", `ip:${clientIp(await headers())}`, 60, 3600))) return;
-    await countEvent(event);
-  } catch {
-    // counts are best-effort
-  }
 }
 
 // ---------- mobile, VerifyNow (rollback only; delete in S12) ----------

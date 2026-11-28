@@ -18,7 +18,8 @@ export function createFakeSender(): PhoneSender {
     async confirm(code) {
       if (!sentTo) return { ok: false, reason: "expired", event: "code_expired" };
       if (code !== FAKE_CODE) return { ok: false, reason: "wrong_code", event: "code_wrong" };
-      return { ok: true, idToken: `fake.+${sentTo}` };
+      // Unique per sign-in, like a real Firebase token (each token is single use).
+      return { ok: true, idToken: `fake.+${sentTo}.${crypto.randomUUID()}` };
     },
     async discard() {
       sentTo = null;

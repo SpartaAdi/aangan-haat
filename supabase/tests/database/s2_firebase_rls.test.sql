@@ -40,6 +40,9 @@ select is(public.rate_limit_hit('signin_ip', repeat('c', 32), 2, 3600), true, 'b
 select is(public.phone_token_claim(repeat('d', 64)), true, 'a token is accepted once');
 select is(public.phone_token_claim(repeat('d', 64)), false, '… and refused the second time');
 select throws_ok($$select public.rate_limit_hit('x', '+919876543210', 1, 60)$$, '23514', null, 'a raw phone number can never be stored as a throttle key');
+reset role;
+delete from private.phone_event_count; -- start from zero inside this rolled-back test
+set local role service_role;
 select public.phone_event_bump('send_blocked');
 select public.phone_event_bump('send_blocked');
 reset role;

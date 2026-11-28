@@ -1,8 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import type { ActionResult } from "@/app/signin/actions";
-import { completeAddPhone, completePhoneSignIn, reportPhoneEvent, startPhoneSignIn } from "@/app/signin/actions";
+import { completeAddPhone, completePhoneSignIn } from "@/app/signin/actions";
 import type { ClientPhoneEvent } from "@/lib/auth/phone-events";
 import { localAnswers } from "@/lib/onboarding/local";
 import { loadSender } from "@/lib/phone/load";
@@ -26,7 +26,7 @@ type Props = SenderOptions & {
  * Same screens as S2 (number → 6-digit code); only the SMS delivery changed:
  * the browser asks Firebase to send + check the code, then hands the Firebase ID token to our
  * server, which checks it and opens the normal Supabase session (httpOnly cookies).
- * Firebase's code is fetched in the background once this screen is open, never before.
+ * Firebase's code is fetched only when the person taps into the number box (or taps Send).
  */
 export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, onSkip, sendFallback, sendNote }: Props) {
   const senderRef = useRef<Promise<PhoneSender> | null>(null);
@@ -37,17 +37,18 @@ export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, 
     return senderRef.current;
   };
 
-  useEffect(() => {
-    // Warm up after the screen is idle, so tapping "Send" doesn't wait for the download.
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
-    const go = () => void sender().catch(() => (senderRef.current = null));
-    if (w.requestIdleCallback) w.requestIdleCallback(go);
-    else window.setTimeout(go, 300);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per screen
-  }, []);
+  // Download Firebase (~33 KB gz) only once the person starts on the number box: the screen's first
+  // load stays inside the 170 KB budget, and the download finishes while they type 10 digits.
+  const warm = () => void sender().catch(() => (senderRef.current = null));
 
+  // Counts only, in the background (a server action here would hold the screen busy for a moment).
   const report = (event: ClientPhoneEvent | null) => {
-    if (event) void reportPhoneEvent(event).catch(() => undefined);
+    if (!event) return;
+    try {
+      if (!navigator.sendBeacon?.("/api/auth/phone-event", event)) void fetch("/api/auth/phone-event", { method: "POST", body: event, keepalive: true }).catch(() => undefined);
+    } catch {
+      // best effort
+    }
   };
 
   const send = async (raw: string): Promise<ActionResult> => {
@@ -61,7 +62,7 @@ export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, 
       report("send_network");
       return { ok: false, reason: "send_failed" };
     }
-    const [res] = await Promise.all([s.send(phone), purpose === "sign_in" ? startPhoneSignIn({ as, next }).catch(() => null) : null]);
+    const res = await s.send(phone);
     wrong.current = 0;
     if (res.ok) {
       report("sms_sent");
@@ -86,11 +87,15 @@ export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, 
       return { ok: false, reason: res.reason };
     }
     const input = { idToken: res.idToken, phone, local: localAnswers() };
-    const done = purpose === "sign_in" ? await completePhoneSignIn(input) : await completeAddPhone(input);
+    const done = purpose === "sign_in" ? await completePhoneSignIn({ ...input, as, next }) : await completeAddPhone(input);
     // Whatever the server said, this Firebase sign-in is spent: forget it.
     void s.discard();
     return done;
   };
 
-  return <CodeFlow kind="phone" send={send} verify={verify} onSkip={onSkip} sendFallback={sendFallback} sendNote={sendNote} />;
+  return (
+    <div onFocusCapture={warm} onPointerDownCapture={warm}>
+      <CodeFlow kind="phone" send={send} verify={verify} onSkip={onSkip} sendFallback={sendFallback} sendNote={sendNote} />
+    </div>
+  );
 }
