@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S2 follow-up · **SMS codes by Firebase** (branch `seg/S2-firebase-sms`, 28 Nov 2026) — built, waiting for Aditya's phone test. Not merged. S3 not started.
+**Current segment:** S2 follow-up · **SMS codes by Firebase** — **done**, merged to `main` 28 Nov 2026 (Aditya PASS: real-number sign-in on iPhone + Help). S3 not started.
 **Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
@@ -23,7 +23,9 @@
 - 28 Nov, real-number debugging: every real number failed with `auth/invalid-recaptcha-token` (Cloud Monitoring: token_state=invalid, no risk scores; test numbers skip the check). Ruled out: our code (Chrome + WebKit both send a proper Enterprise token), Vercel/Supabase/Firebase settings, the key (SCORE, domains correct), iPhone (laptop failed too). Fixed by the Google Cloud prerequisites the Firebase toggle had not done: Identity Platform service identity created + `roles/identitytoolkit.serviceAgent`, reCAPTCHA Enterprise API enabled, SMS defense enabled under Security → reCAPTCHA → Settings; then a few minutes to propagate. Phone enforcement set to AUDIT while testing. After that: **real SMS to Aditya's iPhone, signed in** — token_state=valid, verdict=passed, risk score 0.0–0.1 (threshold 0.5). Firebase project ID is `aangan-haat-f4031`. Repeated tries trigger Firebase's temporary `too-many-requests` lock on that number (clears by itself).
 - Added: Firebase's error code shown in small print under the send fallback ("Error code for support: …", never digits) — this is what found the cause.
 - Aditya's phone test so far: sign-in with real number ✓ · Help → WhatsApp ✓ · deferred by Aditya: wrong code ×5, fallback (Airplane mode), Hindi SMS on a second phone, SMS wording screenshot.
-- Next: Aditya's PASS/merge go-ahead → merge to main → Supabase Send SMS Hook URL → https://aangan-haat.vercel.app/api/auth/sms-hook.
+- 28 Nov: phone enforcement switched back to **ENFORCE** (Aditya, Cloud Shell; threshold 0.5). Aditya: PASS for merge; deferred tests listed below. Merged to `main`.
+- Deferred phone tests (do later, one sitting): wrong code ×5 → "send a new code"; fallback with Airplane mode; Hindi SMS on a second phone/network; screenshot of the SMS wording (sender + text). Don't retry the same number many times in a row: Firebase locks it for a while (`too-many-requests`).
+- Next: Aditya switches the Supabase Send SMS Hook URL to production (below), then I verify production sign-in → Supabase Send SMS Hook URL → https://aangan-haat.vercel.app/api/auth/sms-hook.
 
 **Setup items (all done 28 Nov except the post-merge hook switch)**
 1. Vercel env vars (Preview + Production): NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID, NEXT_PUBLIC_FIREBASE_APP_ID, NEXT_PUBLIC_HELP_WHATSAPP; then redeploy the branch.
