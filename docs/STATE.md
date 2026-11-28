@@ -19,7 +19,10 @@
 - Checks: lint ✓ · typecheck ✓ · 177 unit ✓ · pgTAP 75 ✓ · Playwright 84/84 locally (Chromium both sizes; 2 live-Firebase tests skipped — they run against the preview) · JS until idle, with Firebase on: /signin 158.7 · /signin/phone 158.4 KB gz, **190.9 KB after the number box is touched** (Firebase 32.5 KB) · / 159.5. Plus Google's reCAPTCHA script (Google-hosted, not counted). Tool: `scripts/measure-js.mjs`.
 - Fixed on the way: any server call during "Send" (cookie or count) briefly disabled the code box and it lost focus (1 in 12 runs). Intent cookie now set at the last step; counts go by `sendBeacon` to `/api/auth/phone-event`.
 
-**Waiting on Aditya (one at a time)**
+- 28 Nov: Aditya finished setup items 1–5 (Vercel env, authorized domain, Firebase test number, hook → branch preview, SMS limit 150/h). **Live Playwright test PASS against the preview** (Firebase fictional number → real Firebase → token check → hosted Supabase session, httpOnly cookies). **GitHub CI run #35 green** (iPhone on WebKit + Pixel 5). Two tests made WebKit-proof on the way (number-swap done inside the page; wait for the language save before navigating).
+- Next: Aditya's phone test → on PASS merge to main → Supabase Send SMS Hook URL → https://aangan-haat.vercel.app/api/auth/sms-hook.
+
+**Setup items (all done 28 Nov except the post-merge hook switch)**
 1. Vercel env vars (Preview + Production): NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID, NEXT_PUBLIC_FIREBASE_APP_ID, NEXT_PUBLIC_HELP_WHATSAPP; then redeploy the branch.
 2. Firebase → Authentication → Settings → Authorized domains: add `aangan-haat-git-seg-s2-firebase-sms-spartaadis-projects.vercel.app`.
 3. Firebase → Authentication → Sign-in method → Phone → Phone numbers for testing: +91 99999 00011, code 246810.
