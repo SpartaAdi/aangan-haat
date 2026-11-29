@@ -26,6 +26,15 @@ export interface Session {
   suggestedName?: string;
 }
 
+/** Passkeys (S2b). WebAuthn JSON passes through untouched: Supabase checks every byte. */
+export type PasskeyFailureReason = import("@/lib/auth/passkey").PasskeyFailure;
+export type PasskeyStep<T> = ({ ok: true } & T) | { ok: false; reason: PasskeyFailureReason; detail?: string };
+/** Options for navigator.credentials.create/get, as JSON (base64url strings). */
+export type PasskeyOptionsJSON = Record<string, unknown>;
+/** Serialized PublicKeyCredential from the browser. */
+export type PasskeyCredentialJSON = Record<string, unknown>;
+export type PasskeyItem = { id: string; name: string | null; createdAt: string; lastUsedAt: string | null };
+
 export interface AuthAdapter {
   /** phone = 12 digits 91XXXXXXXXXX */
   sendPhoneCode(phone: string): Promise<AuthOutcome>;
@@ -44,6 +53,16 @@ export interface AuthAdapter {
    * (checked Firebase token). kind "sms" = sign in; "phone_change" = add it to the signed-in account.
    */
   bridgePhone(phone: string, kind: "sms" | "phone_change"): Promise<AuthOutcome>;
+  /** Signed-in user: challenge to create a passkey on this device. */
+  passkeyRegisterOptions(): Promise<PasskeyStep<{ challengeId: string; options: PasskeyOptionsJSON }>>;
+  /** Signed-in user: store the new passkey, named by device type ("iphone" | "android" | …). */
+  passkeyRegisterVerify(challengeId: string, credential: PasskeyCredentialJSON, name: string): Promise<PasskeyStep<{ id: string }>>;
+  /** Nobody signed in: challenge for a passkey sign-in. */
+  passkeySignInOptions(): Promise<PasskeyStep<{ challengeId: string; options: PasskeyOptionsJSON }>>;
+  /** Check the signed challenge; on success the session cookies are set (httpOnly). */
+  passkeySignInVerify(challengeId: string, credential: PasskeyCredentialJSON): Promise<PasskeyStep<object>>;
+  listPasskeys(): Promise<PasskeyStep<{ items: PasskeyItem[] }>>;
+  removePasskey(id: string): Promise<PasskeyStep<object>>;
   getSession(): Promise<Session | null>;
   signOut(): Promise<void>;
 }

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 3100);
+/** Same build, PASSKEYS=off (tests/e2e/passkeys.spec.ts). */
+const OFF_PORT = PORT + 1;
 // CI installs WebKit so the iPhone project runs real Safari's engine. Locally only Chromium may exist.
 const iphoneEngine = process.env.PW_WEBKIT ? "webkit" : "chromium";
 
@@ -21,10 +23,22 @@ export default defineConfig({
   ],
   // Production build: the service worker only exists there.
   // FIREBASE_E2E_URL = run firebase-live.spec.ts against a deployed preview instead (no local server).
-  webServer: process.env.FIREBASE_E2E_URL ? undefined : {
-    command: process.env.E2E_SKIP_BUILD ? `pnpm start -p ${PORT}` : `pnpm build && pnpm start -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    timeout: 300_000,
-    reuseExistingServer: !process.env.CI,
-  },
+  // Two servers from ONE build: :3100 with passkeys on (the passkey tests), :3101 with PASSKEYS=off
+  // (proves every passkey screen is hidden). PASSKEYS is read at run time, so no second build.
+  webServer: process.env.FIREBASE_E2E_URL ? undefined : [
+    {
+      command: process.env.E2E_SKIP_BUILD ? `pnpm start -p ${PORT}` : `pnpm build && pnpm start -p ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      timeout: 300_000,
+      reuseExistingServer: !process.env.CI,
+      env: { PASSKEYS: "on" },
+    },
+    {
+      command: `node scripts/wait-url.mjs http://localhost:${PORT} && pnpm start -p ${OFF_PORT}`,
+      url: `http://localhost:${OFF_PORT}`,
+      timeout: 600_000,
+      reuseExistingServer: !process.env.CI,
+      env: { PASSKEYS: "off" },
+    },
+  ],
 });

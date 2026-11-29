@@ -14,7 +14,7 @@ select is(
 set local role anon;
 select throws_ok('select * from private.rate_hit', '42501', null, 'anon cannot read private.rate_hit');
 select throws_ok('select * from private.used_phone_token', '42501', null, 'anon cannot read private.used_phone_token');
-select throws_ok('select * from private.phone_event_count', '42501', null, 'anon cannot read private.phone_event_count');
+select throws_ok('select * from private.auth_event_count', '42501', null, 'anon cannot read private.auth_event_count');
 select throws_ok($$select public.rate_limit_hit('x', repeat('a', 32), 1, 60)$$, '42501', null, 'anon cannot call rate_limit_hit');
 select throws_ok($$select public.phone_token_claim(repeat('a', 64))$$, '42501', null, 'anon cannot call phone_token_claim');
 select throws_ok($$select public.phone_event_bump('sms_sent')$$, '42501', null, 'anon cannot call phone_event_bump');
@@ -25,7 +25,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 select throws_ok('select * from private.rate_hit', '42501', null, 'a signed-in person cannot read private.rate_hit');
 select throws_ok('select * from private.used_phone_token', '42501', null, 'a signed-in person cannot read private.used_phone_token');
-select throws_ok('select * from private.phone_event_count', '42501', null, 'a signed-in person cannot read private.phone_event_count');
+select throws_ok('select * from private.auth_event_count', '42501', null, 'a signed-in person cannot read private.auth_event_count');
 select throws_ok($$select public.rate_limit_hit('x', repeat('a', 32), 100, 60)$$, '42501', null, 'a signed-in person cannot reset their own throttle');
 select throws_ok($$select public.phone_token_claim(repeat('b', 64))$$, '42501', null, 'a signed-in person cannot claim tokens');
 select throws_ok($$select public.phone_event_bump('sms_sent')$$, '42501', null, 'a signed-in person cannot inflate the counts');
@@ -41,13 +41,13 @@ select is(public.phone_token_claim(repeat('d', 64)), true, 'a token is accepted 
 select is(public.phone_token_claim(repeat('d', 64)), false, '… and refused the second time');
 select throws_ok($$select public.rate_limit_hit('x', '+919876543210', 1, 60)$$, '23514', null, 'a raw phone number can never be stored as a throttle key');
 reset role;
-delete from private.phone_event_count; -- start from zero inside this rolled-back test
+delete from private.auth_event_count; -- start from zero inside this rolled-back test
 set local role service_role;
 select public.phone_event_bump('send_blocked');
 select public.phone_event_bump('send_blocked');
 reset role;
-select is((select n from private.phone_event_count where event = 'send_blocked'), 2, 'blocked sends are counted per day');
-select is((select count(*)::int from information_schema.columns where table_schema = 'private' and table_name = 'phone_event_count'), 3, 'the count table has only day, event, n (no numbers, no IPs)');
+select is((select n from private.auth_event_count where event = 'send_blocked'), 2, 'blocked sends are counted per day');
+select is((select count(*)::int from information_schema.columns where table_schema = 'private' and table_name = 'auth_event_count'), 3, 'the count table has only day, event, n (no numbers, no IPs)');
 
 select * from finish();
 rollback;

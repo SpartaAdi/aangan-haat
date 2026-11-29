@@ -33,3 +33,17 @@ export type PhoneEvent = ServerPhoneEvent | ClientPhoneEvent;
 export function isClientPhoneEvent(v: unknown): v is ClientPhoneEvent {
   return typeof v === "string" && (CLIENT_PHONE_EVENTS as readonly string[]).includes(v);
 }
+
+/** Passkey events (S2b), same daily-counts-only table. Server-side outcomes: */
+export const SERVER_PASSKEY_EVENTS = ["pk_registered", "pk_register_failed", "pk_signin_ok", "pk_signin_failed", "pk_removed"] as const;
+/** Only the browser knows these (prompt shown/dismissed, Face ID cancelled, device refused). */
+export const CLIENT_PASSKEY_EVENTS = ["pk_offer_shown", "pk_offer_accepted", "pk_offer_dismissed", "pk_signin_cancelled", "pk_signin_failed", "pk_register_failed"] as const;
+
+export type ServerPasskeyEvent = (typeof SERVER_PASSKEY_EVENTS)[number];
+export type ClientPasskeyEvent = (typeof CLIENT_PASSKEY_EVENTS)[number];
+export type AuthEvent = PhoneEvent | ServerPasskeyEvent | ClientPasskeyEvent;
+
+/** Events the browser may report through /api/auth/phone-event. */
+export function isClientAuthEvent(v: unknown): v is ClientPhoneEvent | ClientPasskeyEvent {
+  return isClientPhoneEvent(v) || (typeof v === "string" && (CLIENT_PASSKEY_EVENTS as readonly string[]).includes(v));
+}

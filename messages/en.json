@@ -514,5 +514,44 @@
       "p2": "Public pages show your name and tower, never your flat number. We never sell or share your data for ads.",
       "p3": "You can change your choices in Profile anytime. Every choice is logged with date, time and the wording you saw."
     }
+  },
+  "passkey": {
+    "offerTitle": "Sign in with Face ID or fingerprint next time?",
+    "offerBody": "One touch instead of a code. Your face or fingerprint stays on your phone. Aangan never sees it.",
+    "offerOn": "Turn on",
+    "offerLater": "Not now",
+    "offerCodes": "Codes always work too.",
+    "done": "Done. Next time, sign in with one touch.",
+    "offerFailed": "Couldn't turn it on. You can try again from Profile.",
+    "signIn": "Sign in with Face ID / fingerprint",
+    "signInWorking": "Waiting for Face ID / fingerprint…",
+    "failed": "Face ID sign-in didn't work. Use a code instead.",
+    "removed": "Face ID sign-in was removed for this phone. Use a code instead.",
+    "busy": "Too many tries from this network. Use a code instead.",
+    "section": "Face ID & fingerprint",
+    "sectionBody": "Sign in with one touch on these devices. Codes always work too.",
+    "none": "Not turned on yet.",
+    "addedOn": "Added {date}",
+    "device": {
+      "iphone": "iPhone",
+      "ipad": "iPad",
+      "android": "Android phone",
+      "computer": "Computer",
+      "other": "Passkey"
+    },
+    "remove": "Remove",
+    "removeLabel": "Remove {device}, added {date}",
+    "removeTitle": "Remove {device}?",
+    "removeBody": "You'll sign in with a code on that device. You can turn this on again any time.",
+    "keep": "Keep it",
+    "removedToast": "Removed. Codes work as before.",
+    "removeFailed": "Couldn't remove it. Please try again.",
+    "add": "Add this device",
+    "adding": "Waiting for Face ID / fingerprint…",
+    "already": "This device is already set up.",
+    "limit": "You've added 10 devices, the most allowed. Remove one first.",
+    "addFailed": "Couldn't turn it on. Please try again.",
+    "cancelled": "Cancelled. Nothing changed.",
+    "listFailed": "Couldn't load your devices right now. Codes work as always."
   }
 }

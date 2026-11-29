@@ -1,0 +1,86 @@
+"use server";
+
+import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { auth, loadAccountFresh } from "@/lib/auth/account";
+import { deviceFromUserAgent, passkeysAllowedFor, UUID, type PasskeyFailure } from "@/lib/auth/passkey";
+import { clearPasskeyHint, isChallengeId, isCredentialJSON, setPasskeyHint } from "@/lib/auth/passkey-server";
+import { allow, clientIp, countEvent } from "@/lib/auth/phone-guard";
+import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
+
+/**
+ * Passkeys for a SIGNED-IN person (S2b): the offer after sign-in, "Add this device", remove.
+ * Each one checks the PASSKEYS flag + allowlist on the server. None of them ever throws:
+ * a failure is a small line on screen, never a dead end.
+ */
+type Fail = { ok: false; reason: PasskeyFailure; detail?: string };
+
+async function allowedUser(): Promise<{ userId: string } | Fail> {
+  const account = await loadAccountFresh().catch(() => null);
+  if (!account) return { ok: false, reason: "signed_out" };
+  if (!passkeysAllowedFor(account.session.userId)) return { ok: false, reason: "off" };
+  return { userId: account.session.userId };
+}
+
+/** Offer sheet: only if this person may use passkeys and has none yet. The device checks are in the browser. */
+export async function passkeyOfferCheck(): Promise<{ show: boolean }> {
+  try {
+    const who = await allowedUser();
+    if ("ok" in who) return { show: false };
+    const list = await auth().listPasskeys();
+    return { show: list.ok && list.items.length === 0 };
+  } catch {
+    return { show: false };
+  }
+}
+
+export async function passkeyRegisterStart(): Promise<{ ok: true; challengeId: string; options: Record<string, unknown> } | Fail> {
+  try {
+    const who = await allowedUser();
+    if ("ok" in who) return who;
+    const scale = isLocalSupabase(supabaseConfig()?.url) ? 100 : 1;
+    if (!(await allow("pk_register_ip", `ip:${clientIp(await headers())}`, 30 * scale, 3600))) return { ok: false, reason: "rate_limited" };
+    return await auth().passkeyRegisterOptions();
+  } catch {
+    return { ok: false, reason: "failed", detail: "start_exception" };
+  }
+}
+
+export async function passkeyRegisterFinish(input: { challengeId: string; credential: unknown }): Promise<{ ok: true } | Fail> {
+  try {
+    const who = await allowedUser();
+    if ("ok" in who) return who;
+    if (!isChallengeId(input.challengeId) || !isCredentialJSON(input.credential)) return { ok: false, reason: "failed", detail: "bad_request" };
+    // Named by device type only ("iphone", "android", "computer"); the user agent itself is never stored.
+    const name = deviceFromUserAgent((await headers()).get("user-agent"));
+    const res = await auth().passkeyRegisterVerify(input.challengeId, input.credential, name);
+    if (!res.ok) {
+      await countEvent("pk_register_failed").catch(() => undefined);
+      return res;
+    }
+    await countEvent("pk_registered").catch(() => undefined);
+    await setPasskeyHint();
+    revalidatePath("/profile");
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "failed", detail: "verify_exception" };
+  }
+}
+
+export async function passkeyRemove(input: { id: string }): Promise<{ ok: true } | Fail> {
+  try {
+    if (typeof input.id !== "string" || !UUID.test(input.id)) return { ok: false, reason: "failed", detail: "bad_request" };
+    const account = await loadAccountFresh().catch(() => null);
+    if (!account) return { ok: false, reason: "signed_out" };
+    const res = await auth().removePasskey(input.id);
+    if (!res.ok) return res;
+    await countEvent("pk_removed").catch(() => undefined);
+    const left = await auth().listPasskeys();
+    // No passkeys left on the account: codes next time, so the device hint goes too.
+    if (left.ok && left.items.length === 0) await clearPasskeyHint();
+    revalidatePath("/profile");
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "failed", detail: "remove_exception" };
+  }
+}

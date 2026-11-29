@@ -45,7 +45,15 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 ## S2b · Fingerprint / Face ID (passkeys)
 **Goal:** returning users sign in with a touch.
 **In:** Supabase Passkeys (beta) behind a feature flag; "Use fingerprint next time?" prompt after first sign-in; "Sign in with fingerprint" first on return; manage/remove passkeys in Profile; codes always remain as fallback.
-**Test:** on iPhone and Android, turn it on → sign out → sign back in with Face ID / fingerprint in one step. Remove it in Profile → next sign-in falls back to a code.
+**Test (production, allowlist, iPhone; Android on the end day):**
+1. Sign in with an SMS code → the sheet appears → Turn on → Face ID → "Done".
+2. Sign out → /signin shows the Face ID option first → one Face ID → Home.
+3. Same from the Home Screen app (its hint cookie may be missing, so the option may sit last; it still works).
+4. Cancel the Face ID prompt → back on sign-in with every option, one short line, no error wall.
+5. Profile → remove the passkey → sign out → code sign-in works; the Face ID option fails gracefully with "use a code".
+6. Sign in with Google in Safari → the offer appears → Turn on works for a Google account too.
+7. Hindi + Bigger text: the sheet, the sign-in button and the Profile section read well and fit.
+**Dark launch:** merge with `PASSKEYS=off` → Aditya sets `allowlist` + his user ID in Production → tests → PASS → `on`.
 **If the beta misbehaves:** ship without it and retry in V1.1 — it must never block sign-in.
 
 ## S3 · Admin core + flat verification

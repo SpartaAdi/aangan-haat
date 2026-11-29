@@ -4,6 +4,7 @@ import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { InstallPrompt } from "@/components/aangan/InstallPrompt";
+import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { PrefsSummary } from "@/components/aangan/PrefsSummary";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
@@ -65,6 +66,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           )}
         </section>
 
+        {account && <PasskeyOfferSlot userId={account.session.userId} />}
         <div className="mt-6">
           <InstallPrompt />
         </div>

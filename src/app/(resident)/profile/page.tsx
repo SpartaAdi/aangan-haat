@@ -12,6 +12,7 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { AlertsSwitch, TextSizeSwitch, TowerEdit } from "./ProfileControls";
+import { PasskeySection } from "./PasskeySection";
 
 export const metadata = { title: "Profile" };
 
@@ -73,6 +74,8 @@ export default async function ProfilePage() {
             <AlertsSwitch initial={alerts} />
           </section>
         )}
+
+        {account && <PasskeySection userId={account.session.userId} />}
 
         <section className={card}>
           <h2 className="pt-3 text-micro font-semibold uppercase tracking-micro text-ink-3">{t("display")}</h2>

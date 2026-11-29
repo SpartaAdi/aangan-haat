@@ -2,8 +2,9 @@ import "server-only";
 import type { AuthError, SupabaseClient, User } from "@supabase/supabase-js";
 import { getSmsAdapter } from "@/lib/adapters/phone-verify";
 import { clearChallenge, countWrongAttempt, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
+import { passkeyFailureFromSupabase, supportCode } from "@/lib/auth/passkey";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import type { AuthAdapter, AuthFailure, AuthOutcome, Session } from "./types";
+import type { AuthAdapter, AuthFailure, AuthOutcome, PasskeyCredentialJSON, PasskeyStep, Session } from "./types";
 
 const ok: AuthOutcome = { ok: true };
 const fail = (reason: AuthFailure): AuthOutcome => ({ ok: false, reason });
@@ -18,6 +19,11 @@ export function mapAuthError(error: Pick<AuthError, "code" | "status"> | null | 
   if (code === "validation_failed" || code === "email_address_invalid" || code === "phone_not_confirmed") return "invalid_input";
   if (code === "sms_send_failed" || code.startsWith("hook_") || code === "unexpected_failure") return "send_failed";
   return "unknown";
+}
+
+/** Supabase passkey error → our reason + its own short code for the small print. */
+function pkFail(error: { code?: string; status?: number; name?: string }): { ok: false; reason: ReturnType<typeof passkeyFailureFromSupabase>; detail?: string } {
+  return { ok: false, reason: passkeyFailureFromSupabase(error.code, error.status), detail: supportCode(error.code ?? (error.status ? `status_${error.status}` : undefined)) };
 }
 
 export function toSession(user: User): Session {
@@ -135,6 +141,54 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     await clearChallenge(phone);
     const { error } = await supabase.auth.verifyOtp({ phone: `+${phone}`, token: challenge.supabaseOtp, type: kind });
     return error ? fail(mapAuthError(error, true)) : ok;
+  }
+
+  // ---------- passkeys (Supabase beta): the server half of each WebAuthn ceremony ----------
+  async passkeyRegisterOptions() {
+    const { data, error } = await (await this.client()).auth.passkey.startRegistration();
+    if (error || !data) return pkFail(error ?? {});
+    return { ok: true as const, challengeId: data.challenge_id, options: data.options as unknown as Record<string, unknown> };
+  }
+
+  async passkeyRegisterVerify(challengeId: string, credential: PasskeyCredentialJSON, name: string): Promise<PasskeyStep<{ id: string }>> {
+    const supabase = await this.client();
+    const { data, error } = await supabase.auth.passkey.verifyRegistration({
+      challengeId,
+      // Supabase validates the whole credential; we only pass it on.
+      credential: credential as unknown as Parameters<typeof supabase.auth.passkey.verifyRegistration>[0]["credential"],
+    });
+    if (error || !data) return pkFail(error ?? {});
+    // The name is a device type, never the user agent. Best effort: a missing name is shown as "Passkey".
+    await supabase.auth.passkey.update({ passkeyId: data.id, friendlyName: name }).catch(() => undefined);
+    return { ok: true, id: data.id };
+  }
+
+  async passkeySignInOptions() {
+    const { data, error } = await (await this.client()).auth.passkey.startAuthentication();
+    if (error || !data) return pkFail(error ?? {});
+    return { ok: true as const, challengeId: data.challenge_id, options: data.options as unknown as Record<string, unknown> };
+  }
+
+  async passkeySignInVerify(challengeId: string, credential: PasskeyCredentialJSON): Promise<PasskeyStep<object>> {
+    const supabase = await this.client();
+    const { data, error } = await supabase.auth.passkey.verifyAuthentication({
+      challengeId,
+      credential: credential as unknown as Parameters<typeof supabase.auth.passkey.verifyAuthentication>[0]["credential"],
+    });
+    if (error || !data?.session) return pkFail(error ?? {});
+    return { ok: true };
+  }
+
+  async listPasskeys() {
+    const { data, error } = await (await this.client()).auth.passkey.list();
+    if (error || !data) return pkFail(error ?? {});
+    const items = data.map((p) => ({ id: p.id, name: p.friendly_name ?? null, createdAt: p.created_at, lastUsedAt: p.last_used_at ?? null }));
+    return { ok: true as const, items };
+  }
+
+  async removePasskey(id: string): Promise<PasskeyStep<object>> {
+    const { error } = await (await this.client()).auth.passkey.delete({ passkeyId: id });
+    return error ? pkFail(error) : { ok: true };
   }
 
   async getSession() {
