@@ -1,9 +1,22 @@
 # STATE
 
-**Current segment:** S2 follow-up · **SMS codes by Firebase** — **done**, merged to `main` 28 Nov 2026 (Aditya PASS: real-number sign-in on iPhone + Help). S3 not started.
+**Current segment:** S2b · **Passkeys** — Step 0 spike **PASSED** (29 Nov), waiting for Aditya's go before any UI. Branch `seg/S2b-passkeys`.
+**Previous:** S2 follow-up · SMS codes by Firebase — done, merged to `main` 28 Nov 2026. S3 not started.
 **Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
+
+## S2b · Passkeys — Step 0 spike (29 Nov 2026)
+Proved locally (Supabase CLI 3.2.0, auth server v2.198.0, supabase-js 2.118.0, Playwright Chromium virtual authenticator) with `scripts/passkey-spike.mjs`. No Supabase code and no library in the browser: plain `navigator.credentials.create/get` + ~30 lines of base64url conversion.
+- Register: server (user's session cookies) `auth.passkey.startRegistration()` → options to browser → `navigator.credentials.create()` → server `auth.passkey.verifyRegistration({ challengeId, credential })` ✓
+- Sign in: server (no session) `auth.passkey.startAuthentication()` → browser `navigator.credentials.get()` → server `auth.passkey.verifyAuthentication()` → session saved by @supabase/ssr as httpOnly cookie `sb-…-auth-token` ✓. Same user ID as the registered one.
+- Session `amr` = `[{ method: "passkey", timestamp }]`, `aal1`. The 12-month proxy rule reads the timestamp only, so it already works.
+- (a) Google user (identity `google`, `is_sso_user` false) registers ✓. The refusal "SSO users cannot register passkeys" fires only when `is_sso_user` = true (SAML SSO), checked by flipping the flag.
+- (b) Phone-only user registers ✓. (c) Max **10 per account** (`too_many_passkeys`, 422; auth-server default `max_passkeys_per_user`=10). Logged-out registration refused ("Auth session missing").
+- Cancel / failed Face ID → browser `NotAllowedError`, server untouched. Same device twice → browser `InvalidStateError`.
+- Passkey deleted on the server but still on the phone → local auth server returns `webauthn_verification_failed` (400), **not** `webauthn_credential_not_found` (docs name it; the local version doesn't send it). Plan: treat both as "removed passkey" and clear the hint.
+- (d) Free plan: Supabase docs and pricing don't list passkeys as paid or excluded; confirmed only when Aditya turns it on in the dashboard (setup item a).
+- Risk noted: the auth server has its own passkey rate limit (`GOTRUE_RATE_LIMIT_PASSKEY`), counted per IP. All our calls come from Vercel's servers, same as the S2 SMS/email flows. Our own per-IP limit sits in front.
 
 ## S2 follow-up · Firebase SMS (28 Nov 2026)
 **Why:** VerifyNow's SMS said "Dear Message Central User… Powered by U2opia"; fixing the brand needs a ₹3,000 / 30-day top-up. Aditya's decision: Firebase phone auth now, WhatsApp codes in V1.1.

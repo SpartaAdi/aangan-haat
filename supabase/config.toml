@@ -355,6 +355,16 @@ max_frequency = "5s"
 # enroll_enabled = true
 # verify_enabled = true
 
+# Passkeys (Supabase beta). Local dev/CI only: rp_id localhost; the dev server (:3000) and
+# Playwright (:3100) are the allowed origins. Hosted: rp_id aangan-haat.vercel.app (dashboard).
+[auth.passkey]
+enabled = true
+
+[auth.webauthn]
+rp_display_name = "Aangan Haat"
+rp_id = "localhost"
+rp_origins = ["http://localhost:3000", "http://localhost:3100"]
+
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
