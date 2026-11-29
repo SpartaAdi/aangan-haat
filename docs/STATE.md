@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S2b · **Passkeys** — **built** (29 Nov), **GitHub CI run #46 green** (iPhone 13 on WebKit + Pixel 5). Waiting for Aditya's setup items and his OK for a dark merge. Branch `seg/S2b-passkeys`. Not merged.
+**Current segment:** S2b · **Passkeys** — **merged dark to `main` 29 Nov** (Aditya's explicit OK; `PASSKEYS=off` in Production + Preview). CI run #46 green. Next: setup item c (allowlist) → Aditya's phone test on production → PASS → `on`. Branch `seg/S2b-passkeys`. Not merged.
 **Previous:** S2 follow-up · SMS codes by Firebase — done, merged to `main` 28 Nov 2026. S3 not started.
 **Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
 **Live preview:** each branch gets a Vercel preview automatically
@@ -22,7 +22,7 @@
 
 **Setup items for Aditya (one at a time, after CI is green)**
 a. ✓ 29 Nov (Aditya). Supabase → Authentication → Passkeys: enable; display name "Aangan Haat"; RP ID `aangan-haat.vercel.app`; origin `https://aangan-haat.vercel.app`. (Also confirms passkeys work on the Free plan.)
-b. Vercel env `PASSKEYS=off` (Production + Preview), `PASSKEYS_ALLOWLIST` empty.
+b. ✓ 29 Nov (Aditya). Vercel env `PASSKEYS=off` (Production + Preview), `PASSKEYS_ALLOWLIST` empty.
 c. After the dark merge (needs Aditya's explicit OK): his user ID in `PASSKEYS_ALLOWLIST`, `PASSKEYS=allowlist` in Production, redeploy. Then the phone test in SEGMENTS.md S2b. PASS → `on`.
 
 ### Step 0 spike (29 Nov 2026)
