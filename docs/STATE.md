@@ -21,7 +21,7 @@
 - Out of scope (unchanged): passkey as second factor, autofill, admin TOTP (S3), Android (end day), custom domain.
 
 **Setup items for Aditya (one at a time, after CI is green)**
-a. Supabase → Authentication → Passkeys: enable; display name "Aangan Haat"; RP ID `aangan-haat.vercel.app`; origin `https://aangan-haat.vercel.app`. (Also confirms passkeys work on the Free plan.)
+a. ✓ 29 Nov (Aditya). Supabase → Authentication → Passkeys: enable; display name "Aangan Haat"; RP ID `aangan-haat.vercel.app`; origin `https://aangan-haat.vercel.app`. (Also confirms passkeys work on the Free plan.)
 b. Vercel env `PASSKEYS=off` (Production + Preview), `PASSKEYS_ALLOWLIST` empty.
 c. After the dark merge (needs Aditya's explicit OK): his user ID in `PASSKEYS_ALLOWLIST`, `PASSKEYS=allowlist` in Production, redeploy. Then the phone test in SEGMENTS.md S2b. PASS → `on`.
 
