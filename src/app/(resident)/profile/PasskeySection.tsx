@@ -18,13 +18,14 @@ export async function PasskeySection({ userId }: { userId: string }) {
     .listPasskeys()
     .catch(() => null);
   const date = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
-  const rows: PasskeyRow[] =
+  // null = couldn't load: say so, never "Not turned on yet." (that would be a guess).
+  const rows: PasskeyRow[] | null =
     list && list.ok
       ? list.items.map((p) => {
           const kind = isPasskeyDevice(p.name) ? p.name : "other";
           return { id: p.id, kind, device: t(`device.${kind}`), added: date.format(new Date(p.createdAt)) };
         })
-      : [];
+      : null;
   return (
     <section className={card} aria-labelledby="pk-title">
       <h2 id="pk-title" className="pt-3 text-micro font-semibold uppercase tracking-micro text-ink-3">

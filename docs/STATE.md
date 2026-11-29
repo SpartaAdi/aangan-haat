@@ -1,12 +1,30 @@
 # STATE
 
-**Current segment:** S2b · **Passkeys** — Step 0 spike **PASSED** (29 Nov), waiting for Aditya's go before any UI. Branch `seg/S2b-passkeys`.
+**Current segment:** S2b · **Passkeys** — **built** (29 Nov), CI + Aditya's OK for a dark merge pending. Branch `seg/S2b-passkeys`. Not merged.
 **Previous:** S2 follow-up · SMS codes by Firebase — done, merged to `main` 28 Nov 2026. S3 not started.
 **Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
 
-## S2b · Passkeys — Step 0 spike (29 Nov 2026)
+## S2b · Passkeys — built (29 Nov 2026)
+**Done (branch `seg/S2b-passkeys`)**
+- Switch: server env `PASSKEYS` = off (default) | allowlist | on, `PASSKEYS_ALLOWLIST` = Supabase user IDs (`src/lib/auth/passkey.ts`). Off hides every passkey screen. Previews stay off (RP ID is production-only).
+- Offer after sign-in (Home and the host draft page): bottom sheet "Sign in with Face ID or fingerprint next time?" [Turn on] [Not now]. Only if the flag allows the person, the device has Face ID / fingerprint, the account has no passkey and "Not now" wasn't tapped in the last 30 days (kept on the device). Closing it any way = Not now. Never during name/consent.
+- /signin: "Sign in with Face ID / fingerprint" goes first when the device hint cookie `ah_pk=1` exists (set after turning it on or a passkey sign-in; cleared when Supabase says the passkey is gone, or when the last one is removed), otherwise last. Any failure: stays on /signin with every option, one line ("Face ID sign-in didn't work. Use a code instead." / "…was removed for this phone…" / "Too many tries…") + error code in small print.
+- Profile → "Face ID & fingerprint": device type ("iPhone", "Android phone", "Computer", "iPad") + date added; Remove with a confirm sheet; "Add this device". If the list can't load it says so (never "Not turned on yet" as a guess).
+- Server: `passkeySignInStart/Finish` in `src/app/signin/actions.ts`; `passkeyOfferCheck`, `passkeyRegisterStart/Finish`, `passkeyRemove` in `src/app/signin/passkey-actions.ts`; Supabase calls only in `SupabaseAuthAdapter` (fake adapter for unit tests). Per-IP limits on the start calls: sign-in 60/h, register 30/h (`private.rate_hit`). Browser half: `src/lib/passkey/webauthn.ts` (~1 KB gz, loaded on tap, no library).
+- Counts: `private.phone_event_count` renamed `private.auth_event_count` (migration `20261129100000_s2b_passkeys.sql`, `auth_event_bump`; old `phone_event_bump` kept as an alias so production keeps counting until merge; drop in S12). New events: pk_offer_shown, pk_offer_accepted, pk_offer_dismissed, pk_registered, pk_register_failed, pk_signin_ok, pk_signin_cancelled, pk_signin_failed, pk_removed. Counts only.
+- 12-month rule: unchanged code; it reads the passkey `amr` timestamp like any other (unit test added).
+- Checks: lint ✓ · typecheck ✓ · 201 unit ✓ · pgTAP 89 ✓ (new `s2b_passkeys.test.sql`, 14) · Playwright 94 passed / 2 skipped locally (Chromium for both phone sizes; new `passkeys.spec.ts`: offer → turn on → sign out → passkey sign-in → remove → fallback; cancel; Not now + Add this device; Hindi + Bigger text; PASSKEYS=off hides everything, run against a second server on :3101 from the same build — also runs on WebKit in CI).
+- JS until idle (gzip): /signin **165.0 KB with passkeys on, 161.2 off** · / 159.9 · /profile 158.6 · /signin/phone 158.8 (budget 170). Passkey pieces load only when rendered (3.9 KB button chunk) and the WebAuthn code only on tap.
+- Out of scope (unchanged): passkey as second factor, autofill, admin TOTP (S3), Android (end day), custom domain.
+
+**Setup items for Aditya (one at a time, after CI is green)**
+a. Supabase → Authentication → Passkeys: enable; display name "Aangan Haat"; RP ID `aangan-haat.vercel.app`; origin `https://aangan-haat.vercel.app`. (Also confirms passkeys work on the Free plan.)
+b. Vercel env `PASSKEYS=off` (Production + Preview), `PASSKEYS_ALLOWLIST` empty.
+c. After the dark merge (needs Aditya's explicit OK): his user ID in `PASSKEYS_ALLOWLIST`, `PASSKEYS=allowlist` in Production, redeploy. Then the phone test in SEGMENTS.md S2b. PASS → `on`.
+
+### Step 0 spike (29 Nov 2026)
 Proved locally (Supabase CLI 3.2.0, auth server v2.198.0, supabase-js 2.118.0, Playwright Chromium virtual authenticator) with `scripts/passkey-spike.mjs`. No Supabase code and no library in the browser: plain `navigator.credentials.create/get` + ~30 lines of base64url conversion.
 - Register: server (user's session cookies) `auth.passkey.startRegistration()` → options to browser → `navigator.credentials.create()` → server `auth.passkey.verifyRegistration({ challengeId, credential })` ✓
 - Sign in: server (no session) `auth.passkey.startAuthentication()` → browser `navigator.credentials.get()` → server `auth.passkey.verifyAuthentication()` → session saved by @supabase/ssr as httpOnly cookie `sb-…-auth-token` ✓. Same user ID as the registered one.

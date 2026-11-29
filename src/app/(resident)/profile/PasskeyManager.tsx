@@ -16,7 +16,7 @@ const ICON = { iphone: Smartphone, ipad: Smartphone, android: Smartphone, comput
 export type PasskeyRow = { id: string; kind: "iphone" | "ipad" | "android" | "computer" | "other"; device: string; added: string };
 
 /** List + remove (with a confirm sheet) + "Add this device". The list itself comes from the server. */
-export function PasskeyManager({ rows }: { rows: PasskeyRow[] }) {
+export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
   const t = useTranslations("passkey");
   const [canAdd, setCanAdd] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -67,7 +67,9 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] }) {
 
   return (
     <>
-      {rows.length === 0 ? (
+      {rows === null ? (
+        <p className="py-3 text-body text-ink-2">{t("listFailed")}</p>
+      ) : rows.length === 0 ? (
         <p className="py-3 text-body text-ink-2">{t("none")}</p>
       ) : (
         <ul className="mt-2">

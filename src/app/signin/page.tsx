@@ -39,7 +39,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           <p role="alert" className="mt-4 rounded-card bg-surface p-4 text-body text-danger shadow-card">
             {sp.error === "google-off" ? t("googleNotReady") : t("googleFailed")}
             {sp.why && /^[a-z0-9_]{1,40}$/.test(sp.why) && (
-              <span className="mt-1 block text-small text-ink-3">{t("errorCode", { code: sp.why })}</span>
+              <span className="mt-1 block text-small text-ink-3 [overflow-wrap:anywhere]">{t("errorCode", { code: sp.why })}</span>
             )}
           </p>
         )}

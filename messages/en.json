@@ -551,6 +551,7 @@
     "already": "This device is already set up.",
     "limit": "You've added 10 devices, the most allowed. Remove one first.",
     "addFailed": "Couldn't turn it on. Please try again.",
-    "cancelled": "Cancelled. Nothing changed."
+    "cancelled": "Cancelled. Nothing changed.",
+    "listFailed": "Couldn't load your devices right now. Codes work as always."
   }
 }

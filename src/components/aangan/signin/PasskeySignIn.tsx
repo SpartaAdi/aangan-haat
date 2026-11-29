@@ -84,7 +84,7 @@ export function PasskeySignIn({ hinted, as, next }: Props) {
         <p role="alert" className="mt-3 rounded-card bg-surface p-4 text-body text-ink shadow-card">
           {t(problem.line)}
           {problem.code && /^[A-Za-z0-9_]{1,40}$/.test(problem.code) && (
-            <span className="mt-1 block text-small text-ink-3">{tc("errorCode", { code: problem.code })}</span>
+            <span className="mt-1 block text-small text-ink-3 [overflow-wrap:anywhere]">{tc("errorCode", { code: problem.code })}</span>
           )}
         </p>
       )}
