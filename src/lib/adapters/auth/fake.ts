@@ -1,4 +1,4 @@
-import type { AuthAdapter, AuthOutcome, Session } from "./types";
+import type { AuthAdapter, AuthOutcome, PasskeyItem, PasskeyStep, Session } from "./types";
 
 /** Fake for unit tests. Every code is FAKE_CODE. Sends nothing. */
 export const FAKE_CODE = "123456";
@@ -47,6 +47,40 @@ export class FakeAuthAdapter implements AuthAdapter {
       if (!this.session) return { ok: false, reason: "unknown" };
       this.session = { ...this.session, phone };
     } else this.session = { userId: `fake-${phone}`, phone, provider: "phone" };
+    return { ok: true };
+  }
+  // Passkeys: one fake device; the "credential" is just the challenge id signed back.
+  readonly passkeys: Array<PasskeyItem & { userId: string }> = [];
+  private challenge = 0;
+  async passkeyRegisterOptions() {
+    if (!this.session) return { ok: false as const, reason: "signed_out" as const };
+    return { ok: true as const, challengeId: `reg-${++this.challenge}`, options: { challenge: "fake" } };
+  }
+  async passkeyRegisterVerify(challengeId: string, _credential: Record<string, unknown>, name: string): Promise<PasskeyStep<{ id: string }>> {
+    if (!this.session) return { ok: false, reason: "signed_out" };
+    if (this.passkeys.filter((p) => p.userId === this.session!.userId).length >= 10) return { ok: false, reason: "limit" };
+    const id = `pk-${challengeId}`;
+    this.passkeys.push({ id, name, createdAt: new Date(0).toISOString(), lastUsedAt: null, userId: this.session.userId });
+    return { ok: true, id };
+  }
+  async passkeySignInOptions() {
+    return { ok: true as const, challengeId: `auth-${++this.challenge}`, options: { challenge: "fake" } };
+  }
+  async passkeySignInVerify(_challengeId: string, credential: Record<string, unknown>): Promise<PasskeyStep<object>> {
+    const found = this.passkeys.find((p) => p.id === credential.id);
+    if (!found) return { ok: false, reason: "not_found", detail: "webauthn_verification_failed" };
+    this.session = { userId: found.userId, provider: "passkey" };
+    return { ok: true };
+  }
+  async listPasskeys() {
+    if (!this.session) return { ok: false as const, reason: "signed_out" as const };
+    const uid = this.session.userId;
+    return { ok: true as const, items: this.passkeys.filter((p) => p.userId === uid).map(({ userId: _u, ...p }) => p) };
+  }
+  async removePasskey(id: string): Promise<PasskeyStep<object>> {
+    const i = this.passkeys.findIndex((p) => p.id === id && p.userId === this.session?.userId);
+    if (i < 0) return { ok: false, reason: "failed" };
+    this.passkeys.splice(i, 1);
     return { ok: true };
   }
   async getSession() {

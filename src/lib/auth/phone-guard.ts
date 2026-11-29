@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, createHmac, hkdfSync } from "node:crypto";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
-import type { PhoneEvent } from "./phone-events";
+import type { AuthEvent } from "./phone-events";
 import { hookSecretBytes } from "./webhook";
 
 /**
@@ -38,8 +38,9 @@ export async function claimToken(idToken: string): Promise<boolean> {
   return !error && data === true;
 }
 
-export async function countEvent(event: PhoneEvent): Promise<void> {
-  await createSupabaseAdmin().rpc("phone_event_bump", { p_event: event });
+/** Daily count only (private.auth_event_count). */
+export async function countEvent(event: AuthEvent): Promise<void> {
+  await createSupabaseAdmin().rpc("auth_event_bump", { p_event: event });
 }
 
 /** The caller's IP as Vercel reports it (first x-forwarded-for hop). Only ever hashed. */

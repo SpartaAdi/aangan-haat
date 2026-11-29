@@ -13,6 +13,8 @@ import { getTokenVerifier, phoneVerifyMode } from "@/lib/adapters/phone-verify";
 import { allow, claimToken, clientIp, countEvent } from "@/lib/auth/phone-guard";
 import { completeWithToken, type PhoneKind } from "@/lib/auth/phone-token";
 import { normalizeIndianMobile } from "@/lib/rules/links";
+import { passkeySignInOffered, type PasskeyFailure } from "@/lib/auth/passkey";
+import { clearPasskeyHint, isCredentialJSON, isChallengeId, setPasskeyHint } from "@/lib/auth/passkey-server";
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -119,6 +121,44 @@ export async function verifyPhoneCode(input: { phone: string; code: string; loca
   if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
   const res = await auth().verifyPhoneCode(phone, input.code);
   return res.ok ? { ok: true, to: await nextPath(input.local) } : res;
+}
+
+// ---------- passkey sign-in (S2b) ----------
+export type PasskeyStartResult = { ok: true; challengeId: string; options: Record<string, unknown> } | { ok: false; reason: PasskeyFailure; detail?: string };
+export type PasskeyFinishResult = { ok: true; to: string } | { ok: false; reason: PasskeyFailure; detail?: string };
+
+/** Nobody signed in yet: ask Supabase for a challenge. Per-IP limited. Never throws. */
+export async function passkeySignInStart(): Promise<PasskeyStartResult> {
+  if (!passkeySignInOffered() || !supabaseConfig()) return { ok: false, reason: "off" };
+  try {
+    const scale = isLocalSupabase(supabaseConfig()?.url) ? 100 : 1;
+    if (!(await allow("pk_signin_ip", `ip:${clientIp(await headers())}`, 60 * scale, 3600))) return { ok: false, reason: "rate_limited" };
+    return await auth().passkeySignInOptions();
+  } catch {
+    return { ok: false, reason: "failed", detail: "start_exception" };
+  }
+}
+
+/** The phone signed the challenge: Supabase checks it and opens the session (httpOnly cookies). */
+export async function passkeySignInFinish(input: { challengeId: string; credential: unknown; as?: string; next?: string; local?: LocalAnswers }): Promise<PasskeyFinishResult> {
+  if (!passkeySignInOffered() || !supabaseConfig()) return { ok: false, reason: "off" };
+  if (!isChallengeId(input.challengeId) || !isCredentialJSON(input.credential)) return { ok: false, reason: "failed", detail: "bad_request" };
+  let res;
+  try {
+    res = await auth().passkeySignInVerify(input.challengeId, input.credential);
+  } catch {
+    res = { ok: false as const, reason: "failed" as const, detail: "verify_exception" };
+  }
+  if (!res.ok) {
+    await countEvent("pk_signin_failed").catch(() => undefined);
+    // Removed on our side but still on the phone: forget the hint so the button stops going first.
+    if (res.reason === "not_found") await clearPasskeyHint();
+    return { ok: false, reason: res.reason, detail: res.detail };
+  }
+  await countEvent("pk_signin_ok").catch(() => undefined);
+  await setPasskeyHint();
+  await rememberIntent(input.as, input.next);
+  return { ok: true, to: await nextPath(input.local) };
 }
 
 // ---------- email ----------
