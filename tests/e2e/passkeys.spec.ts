@@ -1,0 +1,199 @@
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { hasLocalSupabase, nameAndConsent, randomMobile, returning, signInWithMobile } from "./helpers";
+
+/**
+ * S2b · Face ID / fingerprint (passkeys) against the LOCAL Supabase (rp_id localhost, origin :3100),
+ * with Chromium's virtual authenticator standing in for Face ID. WebKit has no virtual authenticator,
+ * so the ceremony tests run on Chromium only; the "flag off hides everything" test runs on both.
+ */
+test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
+
+const offUrl = (baseURL: string) => {
+  const u = new URL(baseURL);
+  u.port = String(Number(u.port) + 1);
+  return u.origin;
+};
+
+/** A phone with Face ID / fingerprint that says yes (or no, to simulate a cancelled prompt). */
+async function faceId(context: BrowserContext, page: Page) {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
+  return {
+    refuse: () => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified: false }),
+    accept: () => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified: true }),
+    count: async () => (await cdp.send("WebAuthn.getCredentials", { authenticatorId })).credentials.length,
+  };
+}
+
+async function signUp(page: Page, first = "Meera") {
+  await page.goto("/signin/phone");
+  await signInWithMobile(page, randomMobile());
+  await nameAndConsent(page, first, "S");
+  await page.waitForURL((u) => u.pathname === "/");
+}
+
+async function signOut(page: Page) {
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL((u) => u.pathname === "/");
+}
+
+const OFFER = "Sign in with Face ID or fingerprint next time?";
+const PK_BUTTON = "Sign in with Face ID / fingerprint";
+
+test.describe("S2b · passkeys (flag on)", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "virtual authenticator is Chromium-only");
+
+  test("offer → turn on → sign out → one-touch sign-in → remove → falls back to codes", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    const device = await faceId(context, page);
+    await signUp(page);
+
+    // 1. The offer appears on Home after name + consent, and turning it on creates the passkey.
+    const sheet = page.getByRole("dialog", { name: OFFER });
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Turn on" }).click();
+    await expect(page.getByText("Done. Next time, sign in with one touch.")).toBeVisible();
+    expect(await device.count()).toBe(1);
+    expect((await context.cookies()).find((c) => c.name === "ah_pk")).toMatchObject({ value: "1", httpOnly: false });
+
+    // Profile lists it by device type + date (no user agent).
+    await page.goto("/profile");
+    const section = page.getByRole("region", { name: "Face ID & fingerprint" });
+    await expect(section.getByText(/^(iPhone|Android phone|Computer)$/)).toBeVisible();
+    await expect(section.getByText(/^Added \d{1,2} \w{3} \d{4}$/)).toBeVisible();
+
+    // 2. Sign out → the Face ID button goes FIRST (device hint) → one touch → Home.
+    await signOut(page);
+    await page.goto("/signin");
+    const buttons = page.locator("main").getByRole("button").or(page.locator("main").getByRole("link"));
+    await expect(buttons.first()).toHaveText(PK_BUTTON);
+    await page.getByRole("button", { name: PK_BUTTON }).click();
+    await page.waitForURL((u) => u.pathname === "/");
+    await expect(page.getByRole("heading", { name: "Namaste, Meera" })).toBeVisible();
+    // Signed in with httpOnly session cookies set by our server; no offer this time (hint present).
+    expect((await context.cookies()).filter((c) => c.name.startsWith("sb-")).every((c) => c.httpOnly)).toBe(true);
+    await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
+
+    // 5. Remove it (confirm sheet) → "Not turned on yet."
+    await page.goto("/profile");
+    await page.getByRole("button", { name: /^Remove .*, added / }).click();
+    const confirm = page.getByRole("dialog", { name: /^Remove .*\?$/ });
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole("button", { name: "Remove", exact: true }).click();
+    await expect(page.getByText("Removed. Codes work as before.")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Face ID & fingerprint" }).getByText("Not turned on yet.")).toBeVisible();
+    expect((await context.cookies()).find((c) => c.name === "ah_pk")).toBeUndefined();
+
+    // Sign out → the button is now last (no hint); the phone still holds the old passkey → quiet fallback.
+    await signOut(page);
+    await page.goto("/signin");
+    await expect(page.getByRole("link", { name: "Continue with mobile number" })).toBeVisible();
+    await page.getByRole("button", { name: PK_BUTTON }).click();
+    await expect(page.locator("main").getByRole("alert")).toContainText("Face ID sign-in was removed for this phone. Use a code instead.");
+    await expect(page.locator("main").getByRole("alert")).toContainText("Error code for support: webauthn_");
+    await expect(page).toHaveURL(/\/signin$/);
+    for (const name of ["Continue with Google", "Continue with mobile number", "Continue with email"]) {
+      await expect(page.getByRole("link", { name })).toBeVisible();
+    }
+    // A code still signs in.
+    await page.getByRole("link", { name: "Continue with mobile number" }).click();
+    await expect(page.getByLabel("Mobile number")).toBeVisible();
+  });
+
+  test("4 · cancelling the Face ID prompt keeps every option, one short line, no error wall", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    const device = await faceId(context, page);
+    await device.refuse();
+    await page.goto("/signin");
+    await page.getByRole("button", { name: PK_BUTTON }).click();
+    const alert = page.locator("main").getByRole("alert");
+    await expect(alert).toContainText("Face ID sign-in didn't work. Use a code instead.");
+    await expect(alert).toContainText("Error code for support: NotAllowedError");
+    await expect(page).toHaveURL(/\/signin$/);
+    await expect(page.getByRole("link", { name: "Continue with Google" })).toBeVisible();
+    await expect(page.getByRole("button", { name: PK_BUTTON })).toBeEnabled();
+  });
+
+  test("Not now → the offer stays away (30 days); Add this device from Profile still works", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    const device = await faceId(context, page);
+    await signUp(page, "Ravi");
+    const sheet = page.getByRole("dialog", { name: OFFER });
+    await sheet.getByRole("button", { name: "Not now" }).click();
+    await expect(sheet).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Namaste, Ravi" })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
+
+    await page.goto("/profile");
+    await page.getByRole("button", { name: "Add this device" }).click();
+    await expect(page.getByText("Done. Next time, sign in with one touch.")).toBeVisible();
+    expect(await device.count()).toBe(1);
+    await expect(page.getByRole("region", { name: "Face ID & fingerprint" }).getByText(/^Added /)).toBeVisible();
+  });
+
+  test("Hindi + Bigger text: the offer sheet, the sign-in button and Profile fit", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    await faceId(context, page);
+    await page.goto("/signin/phone");
+    await signInWithMobile(page, randomMobile());
+    await nameAndConsent(page, "Sunita", "R");
+    await page.waitForURL((u) => u.pathname === "/");
+    // Switch to Hindi + Bigger text, then come back to Home: the offer is asked in Hindi.
+    await context.addCookies([
+      { name: "NEXT_LOCALE", value: "hi", url: baseURL! },
+      { name: "aangan_text", value: "large", url: baseURL! },
+    ]);
+    await page.reload();
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    const notClipped = (l: import("@playwright/test").Locator) => l.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+    const sheet = page.getByRole("dialog", { name: "अगली बार Face ID या फिंगरप्रिंट से साइन इन करें?" });
+    await expect(sheet).toBeVisible();
+    for (const name of ["चालू करें", "अभी नहीं"]) expect(await notClipped(sheet.getByRole("button", { name }))).toBe(true);
+    const box = await sheet.boundingBox();
+    expect(box && box.width <= page.viewportSize()!.width + 1).toBe(true);
+    await sheet.getByRole("button", { name: "चालू करें" }).click();
+    await expect(page.getByText("हो गया। अगली बार एक टच में साइन इन करें।")).toBeVisible();
+
+    await page.goto("/profile");
+    const section = page.getByRole("region", { name: "Face ID और फिंगरप्रिंट" });
+    await expect(section.getByText(/को जोड़ा$/)).toBeVisible();
+    expect(await notClipped(section.getByRole("button", { name: "यह डिवाइस जोड़ें" }))).toBe(true);
+    expect(await fits()).toBe(true);
+
+    await page.getByRole("button", { name: "Sign out करें" }).click();
+    await page.waitForURL((u) => u.pathname === "/");
+    await page.goto("/signin");
+    const btn = page.getByRole("button", { name: "Face ID / फिंगरप्रिंट से साइन इन करें" });
+    await expect(btn).toBeVisible();
+    expect(await notClipped(btn)).toBe(true);
+    expect(await fits()).toBe(true);
+  });
+});
+
+test.describe("S2b · PASSKEYS=off hides everything", () => {
+  test("no button on /signin, no offer on Home, no Profile section", async ({ page, context, baseURL }) => {
+    const off = offUrl(baseURL!);
+    await returning(context, off);
+    if (test.info().project.use.browserName === "chromium") await faceId(context, page);
+    await page.goto(`${off}/signin`);
+    await expect(page.getByRole("link", { name: "Continue with Google" })).toBeVisible();
+    await page.waitForTimeout(1000);
+    await expect(page.getByRole("button", { name: PK_BUTTON })).toHaveCount(0);
+
+    await page.goto(`${off}/signin/phone`);
+    await signInWithMobile(page, randomMobile());
+    await nameAndConsent(page, "Off", "Flag");
+    await page.waitForURL((u) => u.pathname === "/");
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
+    await page.goto(`${off}/profile`);
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await expect(page.getByText("Face ID & fingerprint")).toHaveCount(0);
+  });
+});

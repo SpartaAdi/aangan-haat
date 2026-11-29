@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
 import { GoogleIcon } from "@/components/aangan/signin/GoogleIcon";
-import { PasskeySignIn } from "@/components/aangan/signin/PasskeySignIn";
+import { PasskeySignInLazy as PasskeySignIn } from "@/components/aangan/PasskeyLazy";
 import { passkeySignInOffered } from "@/lib/auth/passkey";
 import { hasPasskeyHint } from "@/lib/auth/passkey-server";
 

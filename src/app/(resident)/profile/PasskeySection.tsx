@@ -1,7 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth/account";
 import { isPasskeyDevice, passkeysAllowedFor } from "@/lib/auth/passkey";
-import { PasskeyManager, type PasskeyRow } from "./PasskeyManager";
+import { PasskeyManagerLazy as PasskeyManager } from "@/components/aangan/PasskeyLazy";
+import type { PasskeyRow } from "./PasskeyManager";
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 

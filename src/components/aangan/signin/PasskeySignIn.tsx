@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { passkeySignInFinish, passkeySignInStart } from "@/app/signin/actions";
 import { Button } from "@/components/ui/button";
 import type { PasskeyFailure } from "@/lib/auth/passkey";
-import { afterSignInStep, localAnswers } from "@/lib/onboarding/local";
 import { platformPasskeyAvailable, reportPasskeyEvent } from "@/lib/passkey/device";
 
 type Props = {
@@ -48,7 +47,8 @@ export function PasskeySignIn({ hinted, as, next }: Props) {
     setBusy(true);
     setProblem(null);
     try {
-      const [ceremony, start] = await Promise.all([import("@/lib/passkey/webauthn"), passkeySignInStart()]);
+      // Everything a sign-in needs downloads on tap, not with the screen.
+      const [ceremony, local, start] = await Promise.all([import("@/lib/passkey/webauthn"), import("@/lib/onboarding/local"), passkeySignInStart()]);
       if (!start.ok) {
         setProblem({ line: lineFor(start.reason), code: start.detail ?? start.reason });
         return;
@@ -59,12 +59,12 @@ export function PasskeySignIn({ hinted, as, next }: Props) {
         setProblem({ line: "failed", code: signed.detail ?? signed.reason });
         return;
       }
-      const done = await passkeySignInFinish({ challengeId: start.challengeId, credential: signed.credential, as, next, local: localAnswers() });
+      const done = await passkeySignInFinish({ challengeId: start.challengeId, credential: signed.credential, as, next, local: local.localAnswers() });
       if (!done.ok) {
         setProblem({ line: lineFor(done.reason), code: done.detail ?? done.reason });
         return;
       }
-      afterSignInStep(done.to);
+      local.afterSignInStep(done.to);
       router.replace(done.to);
     } catch {
       // Network gone, chunk failed to load…: same quiet fallback.
