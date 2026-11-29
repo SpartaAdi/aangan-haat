@@ -6,6 +6,7 @@ import { switchMode } from "@/app/onboarding/actions";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { ListingCard } from "@/components/aangan/ListingCard";
+import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { ProgressSteps } from "@/components/aangan/ProgressSteps";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -82,6 +83,7 @@ export default async function HostDraftPage() {
             {t("profile")}
           </Link>
         </p>
+        <PasskeyOfferSlot userId={account.session.userId} />
       </main>
     </>
   );

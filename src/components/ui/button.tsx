@@ -16,6 +16,7 @@ export const buttonVariants = cva(
         secondary: "border-[1.5px] border-brand bg-surface text-brand hover:bg-brand-tint active:bg-brand-tint",
         ghost: "bg-transparent text-brand underline-offset-4 hover:underline",
         whatsapp: "bg-whatsapp text-white shadow-card active:brightness-95",
+        danger: "bg-danger text-white shadow-card active:brightness-95",
       },
       size: {
         lg: "min-h-[52px] w-full px-5 py-3 text-body",

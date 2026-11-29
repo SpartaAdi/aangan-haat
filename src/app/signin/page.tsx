@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
 import { GoogleIcon } from "@/components/aangan/signin/GoogleIcon";
+import { PasskeySignIn } from "@/components/aangan/signin/PasskeySignIn";
+import { passkeySignInOffered } from "@/lib/auth/passkey";
+import { hasPasskeyHint } from "@/lib/auth/passkey-server";
 
 export const metadata = { title: "Sign in" };
 
@@ -21,6 +24,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const next = safeNext(sp.next);
   const q = new URLSearchParams({ as, next }).toString();
   const back = as === "host" ? "/onboarding/host?s=4" : "/profile";
+  // Face ID / fingerprint (S2b): first when this browser used one before, otherwise last. Hidden when PASSKEYS=off.
+  const passkeys = passkeySignInOffered();
+  const hinted = passkeys && (await hasPasskeyHint());
 
   return (
     <>
@@ -38,6 +44,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           </p>
         )}
         <div className="mt-6 space-y-3">
+          {hinted && <PasskeySignIn hinted as={as} next={next} />}
           {/* A plain link (not a server action): works before JS loads and across releases. */}
           <Button asChild variant="secondary" className="border-ink-3/30 text-ink">
             <a href={`/auth/google?${q}`}>
@@ -57,6 +64,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
               {t("email")}
             </Link>
           </Button>
+          {passkeys && !hinted && <PasskeySignIn hinted={false} as={as} next={next} />}
         </div>
         <p className="mt-6 text-small text-ink-3">{t("noPasswords")}</p>
       </main>
