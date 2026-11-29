@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S2b · **Passkeys** — **built** (29 Nov), CI + Aditya's OK for a dark merge pending. Branch `seg/S2b-passkeys`. Not merged.
+**Current segment:** S2b · **Passkeys** — **built** (29 Nov), **GitHub CI run #46 green** (iPhone 13 on WebKit + Pixel 5). Waiting for Aditya's setup items and his OK for a dark merge. Branch `seg/S2b-passkeys`. Not merged.
 **Previous:** S2 follow-up · SMS codes by Firebase — done, merged to `main` 28 Nov 2026. S3 not started.
 **Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
 **Live preview:** each branch gets a Vercel preview automatically
@@ -17,6 +17,7 @@
 - 12-month rule: unchanged code; it reads the passkey `amr` timestamp like any other (unit test added).
 - Checks: lint ✓ · typecheck ✓ · 201 unit ✓ · pgTAP 89 ✓ (new `s2b_passkeys.test.sql`, 14) · Playwright 94 passed / 2 skipped locally (Chromium for both phone sizes; new `passkeys.spec.ts`: offer → turn on → sign out → passkey sign-in → remove → fallback; cancel; Not now + Add this device; Hindi + Bigger text; PASSKEYS=off hides everything, run against a second server on :3101 from the same build — also runs on WebKit in CI).
 - JS until idle (gzip): /signin **165.0 KB with passkeys on, 161.2 off** · / 159.9 · /profile 158.6 · /signin/phone 158.8 (budget 170). Passkey pieces load only when rendered (3.9 KB button chunk) and the WebAuthn code only on tap.
+- 29 Nov: the "Database migrations" Action (run #30) applied `20261129100000_s2b_passkeys.sql` to the hosted project (it runs on every seg/* push). Production keeps counting through the `phone_event_bump` alias.
 - Out of scope (unchanged): passkey as second factor, autofill, admin TOTP (S3), Android (end day), custom domain.
 
 **Setup items for Aditya (one at a time, after CI is green)**
