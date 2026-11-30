@@ -475,7 +475,11 @@
     "signOut": "Sign out",
     "choiceFailed": "Couldn't save that change. Please try again.",
     "choiceOn": "Turned on. Saved with today's date.",
-    "choiceOff": "Turned off. Saved with today's date."
+    "choiceOff": "Turned off. Saved with today's date.",
+    "editName": "Edit name",
+    "nameTitle": "Your name",
+    "nameSave": "Save name",
+    "nameSaved": "Name saved."
   },
   "draft": {
     "bar": "Your page",

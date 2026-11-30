@@ -45,6 +45,9 @@ export default async function ProfilePage() {
                 <h1 className="break-words font-display text-h2 text-ink">{account.fullName}</h1>
                 {phone && <p className="text-small text-ink-2">{phone}</p>}
                 {account.session.email && <p className="break-all text-small text-ink-2">{account.session.email}</p>}
+                <Link href="/profile/name" className="pressable mt-1 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+                  {t("editName")}
+                </Link>
               </div>
             </div>
           </section>

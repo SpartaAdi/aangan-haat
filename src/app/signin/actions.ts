@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
@@ -189,6 +191,20 @@ export async function saveName(input: { first: string; last: string; local?: Loc
   const { error } = await supabase.from("profile").update({ full_name: [first, last].filter(Boolean).join(" ") }).eq("id", account.session.userId);
   if (error) return { ok: false, reason: "unknown" };
   return { ok: true, to: await nextPath(input.local) };
+}
+
+/** Profile → Edit name (after sign-up). Same rules as the sign-up step; stays on Profile. */
+export async function updateName(input: { first: string; last: string }): Promise<{ ok: boolean }> {
+  const first = String(input.first ?? "").trim().replace(/\s+/g, " ");
+  const last = String(input.last ?? "").trim().replace(/\s+/g, " ");
+  if (!first || first.length > 40 || last.length > 40) return { ok: false };
+  const account = await loadAccountFresh();
+  if (!account) return { ok: false };
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.from("profile").update({ full_name: [first, last].filter(Boolean).join(" ") }).eq("id", account.session.userId);
+  if (error) return { ok: false };
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
 
 // ---------- consent ----------

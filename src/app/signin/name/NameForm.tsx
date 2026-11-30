@@ -5,12 +5,17 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { afterSignInStep, localAnswers } from "@/lib/onboarding/local";
-import { saveName } from "../actions";
+import { notify } from "@/lib/toast";
+import { saveName, updateName } from "../actions";
 
 const field =
   "mt-2 min-h-13 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger";
 
-export function NameForm({ first: f0, last: l0 }: { first: string; last: string }) {
+/**
+ * First + last name. `edit` = Profile → Edit name: saves and goes back to Profile with a toast.
+ * Otherwise the sign-up step: saves and continues the sign-in flow.
+ */
+export function NameForm({ first: f0, last: l0, edit }: { first: string; last: string; edit?: { cta: string; saved: string } }) {
   const t = useTranslations("name");
   const router = useRouter();
   const id = useId();
@@ -29,6 +34,13 @@ export function NameForm({ first: f0, last: l0 }: { first: string; last: string 
         const l = String(form.get("last") ?? last);
         if (!f.trim()) return setError(true);
         start(async () => {
+          if (edit) {
+            const done = await updateName({ first: f, last: l }).catch(() => ({ ok: false }));
+            if (!done.ok) return setError(true);
+            router.replace("/profile");
+            void notify(edit.saved);
+            return;
+          }
           const res = await saveName({ first: f, last: l, local: localAnswers() });
           if (res.ok) {
             afterSignInStep(res.to);
@@ -57,7 +69,7 @@ export function NameForm({ first: f0, last: l0 }: { first: string; last: string 
       )}
       <p className="text-small text-ink-3">{t("privacy")}</p>
       <Button type="submit" disabled={pending} aria-busy={pending}>
-        {t("cta")}
+        {edit ? edit.cta : t("cta")}
       </Button>
     </form>
   );
