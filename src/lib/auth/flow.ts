@@ -68,7 +68,8 @@ export const MAX_SIGN_IN_AGE_SECONDS = 365 * 24 * 60 * 60;
 
 export function lastSignInSeconds(amr: unknown): number | null {
   if (!Array.isArray(amr)) return null;
-  const times = amr.map((a) => (a && typeof a === "object" ? Number((a as { timestamp?: unknown }).timestamp) : NaN)).filter(Number.isFinite);
+  // The admin's TOTP code is a second step, not a sign-in: it must not reset the 12-month clock.
+  const times = amr.filter((a) => !(a && typeof a === "object" && (a as { method?: unknown }).method === "totp")).map((a) => (a && typeof a === "object" ? Number((a as { timestamp?: unknown }).timestamp) : NaN)).filter(Number.isFinite);
   return times.length ? Math.max(...times) : null;
 }
 

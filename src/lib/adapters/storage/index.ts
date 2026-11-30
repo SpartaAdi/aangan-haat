@@ -1,2 +1,2 @@
-export type { Bucket, StorageAdapter } from "./types";
+export type { Bucket, StorageAdapter, StorageResult } from "./types";
 export { FakeStorageAdapter } from "./fake";

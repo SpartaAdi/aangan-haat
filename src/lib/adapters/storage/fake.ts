@@ -2,14 +2,20 @@ import type { Bucket, StorageAdapter } from "./types";
 
 export class FakeStorageAdapter implements StorageAdapter {
   readonly files = new Map<string, Blob>();
-  async upload(bucket: Bucket, path: string, file: Blob) {
-    this.files.set(`${bucket}/${path}`, file);
-    return { path };
+  /** Makes the next remove() fail, to test "delete failed → decision not saved". */
+  failNextRemove = false;
+  async signedUploadUrl(bucket: Bucket, path: string) {
+    return { ok: true as const, url: `/fake-storage/upload/${bucket}/${encodeURI(path)}` };
+  }
+  async signedReadUrl(bucket: "verification", path: string) {
+    return this.files.has(`${bucket}/${path}`) ? { ok: true as const, url: `/fake-storage/${bucket}/${encodeURI(path)}` } : { ok: false as const, detail: "not_found" };
   }
   async remove(bucket: Bucket, path: string) {
+    if (this.failNextRemove) {
+      this.failNextRemove = false;
+      return { ok: false as const, detail: "fake_failure" };
+    }
     this.files.delete(`${bucket}/${path}`);
-  }
-  publicUrl(bucket: "space-photos", path: string) {
-    return `/fake-storage/${bucket}/${encodeURI(path)}`;
+    return { ok: true as const };
   }
 }

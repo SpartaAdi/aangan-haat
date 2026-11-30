@@ -83,6 +83,39 @@ export class FakeAuthAdapter implements AuthAdapter {
     this.passkeys.splice(i, 1);
     return { ok: true };
   }
+  /** Fake TOTP: the factor exists once enrolled; FAKE_CODE verifies it. */
+  private totp: { id: string; verified: boolean } | null = null;
+  private aal2At: number | null = null;
+  async mfaStatus() {
+    return {
+      aal: this.session ? (this.aal2At ? ("aal2" as const) : ("aal1" as const)) : null,
+      amr: this.aal2At ? [{ method: "totp", timestamp: Math.floor(this.aal2At / 1000) }] : [],
+      totpFactorId: this.totp?.verified ? this.totp.id : null,
+      hasEmail: !!this.session?.email,
+    };
+  }
+  async mfaEnrolStart() {
+    if (!this.session) return { ok: false as const, reason: "unknown" as const };
+    this.totp = { id: "fake-factor", verified: false };
+    return { ok: true as const, factorId: this.totp.id, qr: "data:image/svg+xml;utf8,<svg/>", secret: "FAKESECRET" };
+  }
+  async mfaVerify(factorId: string, code: string) {
+    if (!this.session || this.totp?.id !== factorId) return { ok: false as const, reason: "unknown" as const };
+    if (code !== FAKE_CODE) return { ok: false as const, reason: "wrong_code" as const };
+    this.totp.verified = true;
+    this.aal2At = Date.now();
+    return { ok: true as const };
+  }
+  async addEmailStart(email: string) {
+    if (!this.session) return { ok: false as const, reason: "unknown" as const };
+    this.sent.push({ to: email, kind: "email" });
+    return { ok: true as const };
+  }
+  async addEmailVerify(email: string, code: string) {
+    if (!this.session || code !== FAKE_CODE) return { ok: false as const, reason: "wrong_code" as const };
+    this.session = { ...this.session, email };
+    return { ok: true as const };
+  }
   async getSession() {
     return this.session;
   }

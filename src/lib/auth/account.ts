@@ -19,6 +19,9 @@ export type Profile = {
   last_mode: "resident" | "host";
   locale: "en" | "hi";
   text_size: "normal" | "large";
+  /** Seen only by the owner (RLS) — never public, never hosts. */
+  flat_no: string | null;
+  flat_status: "unverified" | "pending" | "verified";
   tower: { code: string } | null;
 };
 
@@ -63,7 +66,7 @@ export async function loadAccountFresh(): Promise<Account | null> {
   if (!session) return null;
   const supabase = await createSupabaseServer();
   const [{ data: profile }, { data: consents }] = await Promise.all([
-    supabase.from("profile").select("id, phone, full_name, tower_id, roles, last_mode, locale, text_size, tower:tower_id(code)").eq("id", session.userId).maybeSingle(),
+    supabase.from("profile").select("id, phone, full_name, tower_id, roles, last_mode, locale, text_size, flat_no, flat_status, tower:tower_id(code)").eq("id", session.userId).maybeSingle(),
     supabase.from("consent_current").select("purpose, granted, text_version"),
   ]);
   if (!profile) return null;

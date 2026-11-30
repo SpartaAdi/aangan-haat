@@ -230,14 +230,10 @@ begin
   if exists (select 1 from public.profile p where p.id = uid and p.flat_status = 'verified') then
     raise exception 'already confirmed' using errcode = '23505';
   end if;
-  -- A reserved upload that never finished is replaced (its file, if any, is swept by the daily job).
+  -- A reserved upload that never finished is replaced. Its file, if one arrived, is now an orphan
+  -- and the daily job deletes it.
   update public.verification_request r set status = 'abandoned', file_path = null
-   where r.profile_id = uid and r.kind = 'flat' and r.status = 'uploading'
-     and not exists (select 1 from storage.objects o where o.bucket_id = 'verification' and o.name = r.file_path);
-  if exists (select 1 from public.verification_request r where r.profile_id = uid and r.kind = 'flat' and r.status = 'uploading') then
-    -- The file arrived but "submit" never ran: finish that one instead of uploading twice.
-    raise exception 'upload waiting' using errcode = '23505';
-  end if;
+   where r.profile_id = uid and r.kind = 'flat' and r.status = 'uploading';
   path := uid::text || '/' || rid::text || case p_file_kind when 'pdf' then '.pdf' else '.jpg' end;
   insert into public.verification_request (id, profile_id, kind, flat_no, method, file_kind, file_path)
   values (rid, uid, 'flat', p_flat_no, p_method, p_file_kind, path);
@@ -458,3 +454,21 @@ create policy "verification: admin reads" on storage.objects
 create policy "verification: admin deletes" on storage.objects
   for delete to authenticated
   using (bucket_id = 'verification' and (select public.is_admin()));
+
+-- ---------------------------------------------------------------------------
+-- 10. Audit viewer: names for the actor ids on screen (admins only).
+-- ---------------------------------------------------------------------------
+create or replace function public.admin_names(p_ids uuid[])
+returns table (id uuid, full_name text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then raise exception 'admin only' using errcode = '42501'; end if;
+  return query select p.id, p.full_name from public.profile p where p.id = any (p_ids[1:200]);
+end;
+$$;
+revoke execute on function public.admin_names(uuid[]) from public, anon;
+grant execute on function public.admin_names(uuid[]) to authenticated;

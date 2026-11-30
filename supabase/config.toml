@@ -265,6 +265,12 @@ otp_expiry = 3600
 subject = "Your Aangan Haat code: {{ .Token }}"
 content_path = "./supabase/templates/email-code.html"
 
+# S3a: an admin's phone-only account adds an email before TOTP (Supabase names the authenticator
+# entry after the email). Hosted: Authentication → Emails → "Change email address" uses the same code template.
+[auth.email.template.email_change]
+subject = "Your Aangan Haat code: {{ .Token }}"
+content_path = "./supabase/templates/email-code.html"
+
 [auth.email.template.magic_link]
 subject = "Your Aangan Haat code: {{ .Token }}"
 content_path = "./supabase/templates/email-code.html"
