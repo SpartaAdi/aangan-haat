@@ -37,7 +37,11 @@ test.describe("S2 · sign-in + consent", () => {
     await expect(page).toHaveURL(/\/host$/);
     await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "2 of 6 done");
     await expect(page.getByText("Asha's Dance class")).toBeVisible();
-    await expect(page.getByText("Coming in the next update")).toHaveCount(4);
+    await expect(page.getByText("Coming in the next update")).toHaveCount(3);
+    // S3a: "Confirm your flat" is live and opens Profile → Confirm your flat.
+    await page.getByRole("link", { name: /Confirm your flat/ }).click();
+    await expect(page).toHaveURL(/\/profile\/flat$/);
+    await page.goBack();
     // Greyed items are plain text: nothing to tap into.
     await expect(page.getByRole("link", { name: /Add your first batch/ })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toBeVisible();

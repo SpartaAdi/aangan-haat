@@ -1,0 +1,190 @@
+"use client";
+
+import { FileText, ImageIcon, Upload } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useId, useRef, useState } from "react";
+import { Chip } from "@/components/aangan/Chip";
+import { TowerPicker } from "@/components/aangan/TowerPicker";
+import { Button } from "@/components/ui/button";
+import { checkPicked, flatNo, METHODS, type Method } from "@/lib/verification/rules";
+import { flatCheckStart, flatCheckSubmit } from "./actions";
+
+type Problem = "tooBig" | "type" | "badFlat" | "noTower" | "noMethod" | "noFile" | "image" | "failed" | "busy" | "already";
+type Phase = "idle" | "preparing" | "sending";
+
+const sizeText = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+/**
+ * Confirm your flat — tower (pre-filled), flat number, what it is, one file → "Send for checking".
+ * Photos are shrunk + stripped of EXIF in the browser (code loaded on send). The file goes straight
+ * to private storage through a one-time link; our server only reserves the path and confirms it.
+ */
+export function FlatForm({ initialTower }: { initialTower: string | null }) {
+  const t = useTranslations("flat");
+  const router = useRouter();
+  const ids = useId();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [tower, setTower] = useState<string | null>(initialTower);
+  const [number, setNumber] = useState("");
+  const [method, setMethod] = useState<Method | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const busy = phase !== "idle";
+  const preview = tower ? flatNo(tower, number) : null;
+  const prefix = tower ? `${tower}-` : "";
+  const fileMeta = file ? `${sizeText(file.size)} · ${t("pickAnother")}` : "";
+
+  const pick = (f: File | null) => {
+    setProblem(null);
+    if (!f) return setFile(null);
+    const check = checkPicked(f);
+    if (!check.ok) {
+      setFile(null);
+      setProblem(check.problem === "too_big" ? "tooBig" : "type");
+      if (fileInput.current) fileInput.current.value = "";
+      return;
+    }
+    setFile(f);
+  };
+
+  const send = async (form: HTMLFormElement) => {
+    setProblem(null);
+    // Read the boxes on submit (WebKit: typing before hydration must still count).
+    const typed = String(new FormData(form).get("flat") ?? number);
+    if (!tower) return setProblem("noTower");
+    if (!flatNo(tower, typed)) return setProblem("badFlat");
+    if (!method) return setProblem("noMethod");
+    const chosen = file ?? fileInput.current?.files?.[0] ?? null;
+    if (!chosen) return setProblem("noFile");
+    const check = checkPicked(chosen);
+    if (!check.ok) return setProblem(check.problem === "too_big" ? "tooBig" : "type");
+
+    let body: Blob;
+    try {
+      setPhase("preparing");
+      const lib = await import("@/lib/verification/shrink-photo");
+      if (check.kind === "pdf") {
+        if (!(await lib.looksLikePdf(chosen))) throw new Error("not pdf");
+        body = chosen;
+      } else {
+        body = await lib.shrinkPhoto(chosen);
+      }
+    } catch {
+      setPhase("idle");
+      return setProblem(check.kind === "pdf" ? "type" : "image");
+    }
+
+    try {
+      setPhase("sending");
+      const start = await flatCheckStart({ tower, number: typed, method, kind: check.kind });
+      if (!start.ok) {
+        setPhase("idle");
+        return setProblem(start.problem === "busy" ? "busy" : start.problem === "already" ? "already" : start.problem === "bad_flat" ? "badFlat" : "failed");
+      }
+      const put = await fetch(start.uploadUrl, {
+        method: "PUT",
+        body,
+        headers: { "content-type": check.kind === "pdf" ? "application/pdf" : "image/jpeg", "x-upsert": "false" },
+      });
+      if (!put.ok) throw new Error(`upload ${put.status}`);
+      const done = await flatCheckSubmit(start.requestId);
+      if (!done.ok) throw new Error("submit");
+      router.refresh();
+    } catch {
+      setPhase("idle");
+      setProblem("failed");
+    }
+  };
+
+  return (
+    <form
+      noValidate
+      className="space-y-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send(e.currentTarget);
+      }}
+    >
+      <fieldset className="space-y-2">
+        <legend className="mb-2 text-body font-semibold text-ink">{t("tower")}</legend>
+        <TowerPicker value={tower} onChange={setTower} />
+      </fieldset>
+
+      <div className="space-y-2">
+        <label htmlFor={`${ids}-flat`} className="block text-body font-semibold text-ink">
+          {t("flatLabel")}
+        </label>
+        <div className="flex items-stretch overflow-hidden rounded-chip border-[1.5px] border-ink-3/40 bg-surface focus-within:border-brand">
+          {tower && (
+            <span aria-hidden className="grid place-items-center bg-brand-tint px-3 font-display text-h2 text-brand">
+              {prefix}
+            </span>
+          )}
+          <input
+            id={`${ids}-flat`}
+            name="flat"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={4}
+            value={number}
+            onChange={(e) => setNumber(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            aria-describedby={`${ids}-flathint`}
+            className="min-h-[52px] min-w-0 flex-1 bg-transparent px-3 text-h2 text-ink outline-none"
+          />
+        </div>
+        <p id={`${ids}-flathint`} className="text-small text-ink-3">
+          {preview ? t("flatPreview", { flat: preview }) : t("flatHint")}
+        </p>
+      </div>
+
+      <fieldset>
+        <legend className="mb-2 text-body font-semibold text-ink">{t("methodLabel")}</legend>
+        <div role="radiogroup" aria-label={t("methodLabel")} className="flex flex-wrap gap-2">
+          {METHODS.map((m) => (
+            <Chip key={m} selected={method === m} onSelectedChange={() => setMethod(m)}>
+              {t(`method.${m}`)}
+            </Chip>
+          ))}
+        </div>
+      </fieldset>
+
+      <div>
+        <p className="mb-2 text-body font-semibold text-ink">{t("fileLabel")}</p>
+        <label
+          htmlFor={`${ids}-file`}
+          className="pressable flex min-h-[72px] cursor-pointer items-center gap-3 rounded-card border-[1.5px] border-dashed border-brand/50 bg-brand-tint/50 p-4"
+        >
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-pill bg-surface text-brand">
+            {file ? file.type === "application/pdf" ? <FileText className="size-5" /> : <ImageIcon className="size-5" /> : <Upload className="size-5" />}
+          </span>
+          <span className="min-w-0">
+            <span className="block break-words text-body font-semibold text-brand">{file ? file.name : t("pick")}</span>
+            {file && <span className="block text-small text-ink-3">{fileMeta}</span>}
+          </span>
+        </label>
+        <input
+          ref={fileInput}
+          id={`${ids}-file`}
+          name="file"
+          type="file"
+          accept="image/*,application/pdf"
+          className="sr-only"
+          onChange={(e) => pick(e.target.files?.[0] ?? null)}
+        />
+        <p className="mt-2 text-small text-ink-3">{t("fileHint")}</p>
+      </div>
+
+      {problem && (
+        <p role="alert" className="rounded-card bg-surface p-4 text-body text-danger shadow-card">
+          {t(`error.${problem}`)}
+        </p>
+      )}
+
+      <Button type="submit" disabled={busy} aria-busy={busy}>
+        {phase === "preparing" ? t("preparing") : phase === "sending" ? t("sending") : t("send")}
+      </Button>
+    </form>
+  );
+}

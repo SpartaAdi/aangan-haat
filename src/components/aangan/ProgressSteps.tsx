@@ -1,6 +1,7 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,10 @@ export type Step = {
   done: boolean;
   /** Not available yet: shown greyed out, not tappable, with this note (e.g. "Coming in the next update"). */
   comingSoon?: string;
+  /** Live step: the whole row opens this screen. */
+  href?: string;
+  /** Current state under the label (e.g. "Under review"). */
+  note?: string;
 };
 
 /**
@@ -45,14 +50,25 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
               {s.done && <Check className="size-4" strokeWidth={3} aria-hidden />}
               <span className="sr-only">{s.done ? t("stepDone") : t("stepTodo")}</span>
             </span>
-            <span className="min-w-0">
-              <span className={cn("block break-words text-body", s.done ? "text-ink-3 line-through decoration-ink-3/40" : s.comingSoon ? "text-ink-3" : "text-ink")}>
-                {s.label}
+            {s.href && !s.done ? (
+              <Link href={s.href} className="pressable -my-1 flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1">
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words text-body font-semibold text-brand">{s.label}</span>
+                  {s.note && <span className="mt-0.5 block text-small text-ink-3">{s.note}</span>}
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+              </Link>
+            ) : (
+              <span className="min-w-0">
+                <span className={cn("block break-words text-body", s.done ? "text-ink-3 line-through decoration-ink-3/40" : s.comingSoon ? "text-ink-3" : "text-ink")}>
+                  {s.label}
+                </span>
+                {s.note && <span className="mt-0.5 block text-small text-ink-3">{s.note}</span>}
+                {s.comingSoon && (
+                  <span className="mt-1 inline-block rounded-pill bg-chip-neutral px-2.5 py-0.5 text-small font-medium text-ink-3">{s.comingSoon}</span>
+                )}
               </span>
-              {s.comingSoon && (
-                <span className="mt-1 inline-block rounded-pill bg-chip-neutral px-2.5 py-0.5 text-small font-medium text-ink-3">{s.comingSoon}</span>
-              )}
-            </span>
+            )}
           </li>
         ))}
       </ol>

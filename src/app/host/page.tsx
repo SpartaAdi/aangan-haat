@@ -12,6 +12,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { TYPE_TO_CARD_CATEGORY, type BusinessType } from "@/lib/onboarding/catalog";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadFlatView } from "@/lib/verification/load";
 
 export const metadata = { title: "Your page" };
 
@@ -42,7 +43,8 @@ export default async function HostDraftPage() {
     .maybeSingle();
   if (!data) redirect("/onboarding/host");
   const d = data as unknown as Draft;
-  const t = await getTranslations("draft");
+  const [t, tf, flat] = await Promise.all([getTranslations("draft"), getTranslations("flat"), loadFlatView(account)]);
+  const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
 
   // Steps 3+ arrive in later segments: greyed out, not tappable, labelled — never a dead end.
   const soon = t("nextUpdate");
@@ -51,7 +53,8 @@ export default async function HostDraftPage() {
     { label: t("signedIn"), done: true },
     { label: d.type === "food" ? t("firstMenu") : d.type === "service" || d.type === "made" ? t("firstItem") : t("firstBatch"), done: false, comingSoon: soon },
     { label: t("photos"), done: false, comingSoon: soon },
-    { label: t("flat"), done: false, comingSoon: soon },
+    // Live since S3a: opens Profile → Confirm your flat and shows its status.
+    { label: t("flat"), done: flat.state === "confirmed", href: "/profile/flat", note: flatNote },
     ...(d.type === "food" ? [{ label: t("fssai"), done: false, comingSoon: soon }] : []),
     { label: t("publish"), done: false, comingSoon: soon },
   ];

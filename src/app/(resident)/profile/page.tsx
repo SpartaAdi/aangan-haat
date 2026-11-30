@@ -1,4 +1,4 @@
-import { LogOut, Repeat, UserRound } from "lucide-react";
+import { ChevronRight, LogOut, Repeat, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -13,6 +13,7 @@ import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { AlertsSwitch, TextSizeSwitch, TowerEdit } from "./ProfileControls";
 import { PasskeySection } from "./PasskeySection";
+import { loadFlatView } from "@/lib/verification/load";
 
 export const metadata = { title: "Profile" };
 
@@ -21,6 +22,8 @@ const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 export default async function ProfilePage() {
   const account = await accountOrGuest();
   const t = await getTranslations("profile");
+  const tf = await getTranslations("flat");
+  const flat = account ? await loadFlatView(account) : null;
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
 
   // Already loaded with the account: no extra database trip.
@@ -67,6 +70,20 @@ export default async function ProfilePage() {
         <section className={card}>
           <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />
         </section>
+
+        {account && flat && (
+          <section className={card}>
+            <Link href="/profile/flat" className="pressable flex min-h-14 items-center gap-3 py-3">
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-semibold text-ink">{tf("title")}</span>
+                <span className={`block text-small ${flat.state === "confirmed" ? "text-success" : flat.state === "rejected" || flat.state === "expired" ? "text-danger" : "text-ink-2"}`}>
+                  {tf(`status.${flat.state}`)}
+                </span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+            </Link>
+          </section>
+        )}
 
         {account && (
           <section className={card}>
