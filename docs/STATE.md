@@ -72,7 +72,7 @@ Proved locally (Supabase CLI 3.2.0, auth server v2.198.0, supabase-js 2.118.0, P
 
 **Decisions from Aditya (28 Nov, advisor chat)**
 - Next segment after this follow-up is **S2b (passkeys)**, then S3. Not S3 directly.
-- Admin = the account on Aditya's mobile number (S3). Help button = WhatsApp 919811147045 (`NEXT_PUBLIC_HELP_WHATSAPP`).
+- Admin = the account on Aditya's mobile number (S3). Help button = Aditya's WhatsApp number, set only in Vercel as `NEXT_PUBLIC_HELP_WHATSAPP` (never written in the repo).
 - Android testing happens once, at the end, on a borrowed phone. Deferred S2 re-tests (paste code, Cancel, speed) carry forward.
 - ~~Before launch (S12): switch Firebase phone enforcement from AUDIT back to ENFORCE~~ — **done 28 Nov** (ENFORCE, threshold 0.5). Tune the threshold from `private.phone_event_count` + Cloud Monitoring `recaptcha/verdict_count` if > ~1 in 50 genuine sends are blocked.
 - WhatsApp login codes (V1.1): can start without GST (unverified = 250 users/day); verification later via Udyam. Open risk: whether unverified accounts may send authentication templates.

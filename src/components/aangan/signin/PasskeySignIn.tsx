@@ -103,6 +103,8 @@ export function PasskeySignIn({ hinted, as, next }: Props) {
         <Fingerprint aria-hidden />
         {busy ? t("signInWorking") : t("signIn")}
       </Button>
+      {/* Without the hint the button shows only in the Home Screen app, for everyone: say who it's for. */}
+      {!hinted && <p className="mt-2 text-center text-small text-ink-3">{t("signInInstalledNote")}</p>}
       {problem && (
         <p role="alert" className="mt-3 rounded-card bg-surface p-4 text-body text-ink shadow-card">
           {t(problem.line)}

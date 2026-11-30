@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { auth, loadAccountFresh } from "@/lib/auth/account";
-import { deviceFromUserAgent, passkeysAllowedFor, UUID, type PasskeyFailure } from "@/lib/auth/passkey";
+import { getTranslations } from "next-intl/server";
+import { deviceFromUserAgent, passkeyAccountLabel, passkeysAllowedFor, UUID, withAccountLabel, type PasskeyFailure } from "@/lib/auth/passkey";
 import { clearPasskeyHint, isChallengeId, isCredentialJSON, setPasskeyHint } from "@/lib/auth/passkey-server";
 import { allow, clientIp, countEvent } from "@/lib/auth/phone-guard";
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
@@ -15,11 +16,11 @@ import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
  */
 type Fail = { ok: false; reason: PasskeyFailure; detail?: string };
 
-async function allowedUser(): Promise<{ userId: string } | Fail> {
+async function allowedUser(): Promise<{ userId: string; fullName: string | null } | Fail> {
   const account = await loadAccountFresh().catch(() => null);
   if (!account) return { ok: false, reason: "signed_out" };
   if (!passkeysAllowedFor(account.session.userId)) return { ok: false, reason: "off" };
-  return { userId: account.session.userId };
+  return { userId: account.session.userId, fullName: account.profile.full_name };
 }
 
 /** Offer sheet: only if this person may use passkeys and has none yet. The device checks are in the browser. */
@@ -40,7 +41,12 @@ export async function passkeyRegisterStart(): Promise<{ ok: true; challengeId: s
     if ("ok" in who) return who;
     const scale = isLocalSupabase(supabaseConfig()?.url) ? 100 : 1;
     if (!(await allow("pk_register_ip", `ip:${clientIp(await headers())}`, 30 * scale, 3600))) return { ok: false, reason: "rate_limited" };
-    return await auth().passkeyRegisterOptions();
+    const start = await auth().passkeyRegisterOptions();
+    if (!start.ok) return start;
+    // The phone's sheet would otherwise say "…for 919800000000". Only the label changes; Supabase
+    // checks user.id and the signed challenge, not the name (proved by tests/e2e/passkeys.spec.ts).
+    const t = await getTranslations("passkey");
+    return { ...start, options: withAccountLabel(start.options, passkeyAccountLabel(who.fullName, t("accountBrand"))) };
   } catch {
     return { ok: false, reason: "failed", detail: "start_exception" };
   }

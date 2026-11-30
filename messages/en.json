@@ -552,6 +552,8 @@
     "limit": "You've added 10 devices, the most allowed. Remove one first.",
     "addFailed": "Couldn't turn it on. Please try again.",
     "cancelled": "Cancelled. Nothing changed.",
-    "listFailed": "Couldn't load your devices right now. Codes work as always."
+    "listFailed": "Couldn't load your devices right now. Codes work as always.",
+    "accountBrand": "Aangan Haat",
+    "signInInstalledNote": "Only if you turned it on before."
   }
 }
