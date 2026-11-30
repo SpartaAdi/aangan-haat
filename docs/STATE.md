@@ -15,6 +15,7 @@
 
 **Follow-ups Aditya asked for (30 Nov)**
 1. Change the account name from Profile — Aditya: "go name" (30 Nov). Built on branch `seg/S3a-name`: Profile → "Edit name" → same First/Last name form → "Save name" → back on Profile with "Name saved." (EN + HI). e2e `profile-name.spec.ts`.
+   - Same branch, bug fix: main's CI after the S3a merge failed on iPhone/WebKit — a flat number typed before the page finished loading was wiped on hydration ("Check the flat number"). Flat box now uncontrolled (like the S2 phone box) + regression test. Branch CI green (WebKit + Pixel 5, 107 passed, no flaky). Main goes green when this merges.
 2. Full UI/UX quality pass — Aditya chose **before M2**: new segment **S7b** in SEGMENTS.md (after S7, before the first real hosts).
 
 ## S3a · Admin access + flat verification — built (30 Nov 2026)
