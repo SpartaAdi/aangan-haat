@@ -1,11 +1,21 @@
 # STATE
 
-**Current segment:** S3a · **Admin access + flat verification** — built on branch `seg/S3a-admin` (30 Nov 2026), waiting for Aditya's setup items and phone test. Not merged.
+**Current segment:** S3a · **Admin access + flat verification** — **PASS 1–6** (Aditya, laptop + iPhone, preview, 30 Nov 2026) → merge to `main`. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
 **Previous:** S2b · Passkeys — PASS (Aditya, iPhone, production, 30 Nov 2026), merged to `main`.
 **Last PASS:** S2b — Aditya, iPhone, 30 Nov 2026: all 7 steps (offer after SMS sign-in → Turn on; Face ID first after sign-out; Home Screen app; cancel → quiet fallback; remove → code works; Google account (its User UID allowlisted) → offer + Turn on; Hindi + Bigger text). Android steps wait for the end day.
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
+
+## S3a · Admin access + flat verification — Aditya's test (30 Nov 2026, preview)
+- 1 PASS: number sign-in → add email → QR → authenticator code → console. Note: the SMS code took 4–5 s to be accepted (S2 sign-in path; on the deferred speed list).
+- 2, 3, 4, 6 PASS. 5 (reject + reason + Try again) deferred by Aditya — covered by e2e; check on the phone later.
+- 7 (passkey sheet "<name> · Aangan Haat"): Production only (passkeys are off on previews) → first check after the merge.
+- Preview domain had to be added to Firebase → Authentication → Authorized domains (real-number SMS failed with `invalid-recaptcha-token` until then). Every new branch preview needs this for real-number sign-in.
+
+**Follow-ups Aditya asked for (30 Nov)**
+1. Change the account name from Profile (there's no name edit after sign-up yet; his admin account is named "Test"). Small, own branch, on his go.
+2. Full UI/UX quality pass (2026 standard: interactions, motion, polish) across every built screen — to be scheduled; see the report for the proposed timing.
 
 ## S3a · Admin access + flat verification — built (30 Nov 2026)
 **Done (branch `seg/S3a-admin`)**
