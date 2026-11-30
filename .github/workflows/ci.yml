@@ -60,6 +60,7 @@ jobs:
             echo "SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
             echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
             grep SEND_SMS_HOOK_SECRET supabase/.env
+            echo "CRON_SECRET=$(openssl rand -hex 24)"
           } > .env.local
 
       - name: RLS tests (pgTAP)
