@@ -41,7 +41,7 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      # Local Supabase (Postgres + Auth + Mailpit) for the RLS tests and the sign-in e2e tests.
+      # Local Supabase (Postgres + Auth + Storage + Mailpit) for the RLS tests and the sign-in e2e tests.
       - uses: supabase/setup-cli@v1
         with:
           version: 3.2.0
@@ -53,7 +53,7 @@ jobs:
             echo 'SEND_SMS_HOOK_URI="http://host.docker.internal:3100/api/auth/sms-hook"'
             echo 'SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN="local-placeholder-unused"'
           } > supabase/.env
-          supabase start -x studio,storage-api,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
+          supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
           eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
           {
             echo "SUPABASE_URL=$API_URL"
