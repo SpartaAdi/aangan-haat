@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { passkeySignInFinish, passkeySignInStart } from "@/app/signin/actions";
 import { Button } from "@/components/ui/button";
-import type { PasskeyFailure } from "@/lib/auth/passkey";
+import { PASSKEY_HINT_COOKIE, type PasskeyFailure } from "@/lib/auth/passkey";
 import { platformPasskeyAvailable, reportPasskeyEvent } from "@/lib/passkey/device";
 
 type Props = {
@@ -18,11 +18,29 @@ type Props = {
 
 type Problem = { line: "failed" | "removed" | "busy"; code?: string };
 
+function isInstalledApp(): boolean {
+  try {
+    return window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  } catch {
+    return false;
+  }
+}
+
+/** The passkey is gone on our side: next visit, no Face ID button in this browser. */
+function forgetHint() {
+  try {
+    document.cookie = `${PASSKEY_HINT_COOKIE}=; Max-Age=0; path=/; SameSite=Lax`;
+  } catch {
+    // best effort
+  }
+}
+
 const lineFor = (reason: PasskeyFailure): Problem["line"] => (reason === "not_found" ? "removed" : reason === "rate_limited" ? "busy" : "failed");
 
 /**
  * "Sign in with Face ID / fingerprint" on /signin (S2b). Shown only when the PASSKEYS flag isn't off
- * (decided on the server) AND this device can hold a passkey. Any failure keeps every other option on
+ * (decided on the server), this device can hold a passkey, AND either this browser used / turned on
+ * Face ID before (hint cookie; then it goes first) or this is the Home Screen app (then it goes last). Any failure keeps every other option on
  * screen and adds one short line + the error code in small print. The WebAuthn code loads on tap.
  */
 export function PasskeySignIn({ hinted, as, next }: Props) {
@@ -35,11 +53,15 @@ export function PasskeySignIn({ hinted, as, next }: Props) {
 
   useEffect(() => {
     let live = true;
-    void platformPasskeyAvailable().then((yes) => live && setSupported(yes));
+    // Without the hint, only the Home Screen app shows it (it keeps its own cookies, so it never
+    // sees Safari's hint). In a browser tab the button would only lead to iPhone's "no passkeys
+    // saved · scan QR code" sheet for someone who never turned it on there.
+    const check = !hinted && !isInstalledApp() ? Promise.resolve(false) : platformPasskeyAvailable();
+    void check.then((yes) => live && setSupported(yes));
     return () => {
       live = false;
     };
-  }, []);
+  }, [hinted]);
 
   if (!supported) return null;
 
@@ -61,6 +83,7 @@ export function PasskeySignIn({ hinted, as, next }: Props) {
       }
       const done = await passkeySignInFinish({ challengeId: start.challengeId, credential: signed.credential, as, next, local: local.localAnswers() });
       if (!done.ok) {
+        if (done.reason === "not_found") forgetHint();
         setProblem({ line: lineFor(done.reason), code: done.detail ?? done.reason });
         return;
       }

@@ -88,10 +88,15 @@ test.describe("S2b · passkeys (flag on)", () => {
     await expect(page.getByRole("region", { name: "Face ID & fingerprint" }).getByText("Not turned on yet.")).toBeVisible();
     expect((await context.cookies()).find((c) => c.name === "ah_pk")).toBeUndefined();
 
-    // Sign out → the button is now last (no hint); the phone still holds the old passkey → quiet fallback.
+    // Sign out → no hint in this browser tab any more → no Face ID button (no iPhone "scan QR code" sheet).
     await signOut(page);
     await page.goto("/signin");
     await expect(page.getByRole("link", { name: "Continue with mobile number" })).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(page.getByRole("button", { name: PK_BUTTON })).toHaveCount(0);
+    // A phone that still has the hint (passkey removed from another device): the old passkey is refused → quiet fallback.
+    await context.addCookies([{ name: "ah_pk", value: "1", url: baseURL! }]);
+    await page.reload();
     await page.getByRole("button", { name: PK_BUTTON }).click();
     await expect(page.locator("main").getByRole("alert")).toContainText("Face ID sign-in was removed for this phone. Use a code instead.");
     await expect(page.locator("main").getByRole("alert")).toContainText("Error code for support: webauthn_");
@@ -99,6 +104,8 @@ test.describe("S2b · passkeys (flag on)", () => {
     for (const name of ["Continue with Google", "Continue with mobile number", "Continue with email"]) {
       await expect(page.getByRole("link", { name })).toBeVisible();
     }
+    // …and the browser forgot the hint, so next time there's no Face ID button here.
+    expect((await context.cookies()).find((c) => c.name === "ah_pk")).toBeUndefined();
     // A code still signs in.
     await page.getByRole("link", { name: "Continue with mobile number" }).click();
     await expect(page.getByLabel("Mobile number")).toBeVisible();
@@ -130,10 +137,20 @@ test.describe("S2b · passkeys (flag on)", () => {
     await ctx.close();
   });
 
+  test("a browser tab that never used Face ID shows no Face ID button", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    await faceId(context, page);
+    await page.goto("/signin");
+    await expect(page.getByRole("link", { name: "Continue with email" })).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(page.getByRole("button", { name: PK_BUTTON })).toHaveCount(0);
+  });
+
   test("4 · cancelling the Face ID prompt keeps every option, one short line, no error wall", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     const device = await faceId(context, page);
     await device.refuse();
+    await context.addCookies([{ name: "ah_pk", value: "1", url: baseURL! }]);
     await page.goto("/signin");
     await page.getByRole("button", { name: PK_BUTTON }).click();
     const alert = page.locator("main").getByRole("alert");
@@ -149,6 +166,11 @@ test.describe("S2b · passkeys (flag on)", () => {
     const device = await faceId(context, page);
     await signUp(page, "Ravi");
     const sheet = page.getByRole("dialog", { name: OFFER });
+    await expect(sheet).toBeVisible();
+    // iPhone regression (29 Nov): a stray tap outside must NOT close it (that was counted as "Not now").
+    await page.mouse.click(20, 120);
+    await page.waitForTimeout(500);
+    await expect(sheet).toBeVisible();
     await sheet.getByRole("button", { name: "Not now" }).click();
     await expect(sheet).toHaveCount(0);
     await page.reload();

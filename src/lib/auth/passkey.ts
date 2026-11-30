@@ -122,7 +122,8 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 /** Offer sheet: not again for 30 days after "Not now" (kept on the device). */
 export const OFFER_SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
-export const OFFER_SNOOZE_KEY = "aangan.pkOfferSnoozed.v1";
+// v2: v1 snoozes were set by an iPhone auto-close, not by the person (29 Nov fix) — start fresh.
+export const OFFER_SNOOZE_KEY = "aangan.pkOfferSnoozed.v2";
 
 export function offerSnoozed(stored: string | null, now: number = Date.now()): boolean {
   const t = Number(stored);
