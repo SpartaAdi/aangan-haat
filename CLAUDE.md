@@ -42,7 +42,7 @@ Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product.
 1. Start in plan mode. Read STATE.md + the segment. Post a short plan and wait for "go" if anything in the segment is ambiguous; otherwise proceed.
 2. Build in small commits on branch `seg/<id>`. Run `pnpm lint && pnpm typecheck && pnpm test` and the segment's Playwright tests before saying done.
 3. Run the `aangan-ui` §7 self-audit on every changed screen. List findings.
-4. Deploy a preview. Merge to `main` only after Aditya posts PASS on the full STATE.md test list. A dark merge behind an `off` flag needs his explicit OK.
+4. Deploy a preview. Merge to `main` only after Aditya posts PASS on the full STATE.md test list. A dark merge behind an `off` flag needs his explicit OK. After his PASS, Claude does the merge itself (Aditya, 30 Nov 2026): merge the segment branch into an up-to-date `main` locally (merge commit, never a force push or history rewrite), run the checks, `git push origin HEAD:main`, then confirm CI and the Production deploy. `.claude/settings.json` (added by Aditya) allows exactly that push; force pushes are denied.
 5. Finish with a report in this exact shape:
    - **What I built** (3–6 bullets, plain English)
    - **Test it** (numbered steps on the phone, each with the expected result)

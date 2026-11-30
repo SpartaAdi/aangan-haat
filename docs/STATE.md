@@ -1,6 +1,7 @@
 # STATE
 
-**Current segment:** S3a · **Admin access + flat verification** — **PASS 1–6** (Aditya, laptop + iPhone, preview, 30 Nov 2026), **merged to `main`** (PR #2). Follow-up branch `seg/S3a-name` (Edit name) waiting for Aditya's test. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
+**Current segment:** S3a · **Admin access + flat verification** — **PASS** (Aditya, 30 Nov 2026): steps 1–6 on the preview, step 7 (passkey sheet "<name> · Aangan Haat") on Production; merged (PR #2). Follow-up `seg/S3a-name` (Edit name + Face ID on an account with an authenticator + slow-phone flat fix) PASS and merged (PR #3). Step 5 (reject on the phone) deferred by Aditya. **S3b not started** — next session, on Aditya's go.
+**Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
 **Previous:** S2b · Passkeys — PASS (Aditya, iPhone, production, 30 Nov 2026), merged to `main`.
 **Last PASS:** S2b — Aditya, iPhone, 30 Nov 2026: all 7 steps (offer after SMS sign-in → Turn on; Face ID first after sign-out; Home Screen app; cancel → quiet fallback; remove → code works; Google account (its User UID allowlisted) → offer + Turn on; Hindi + Bigger text). Android steps wait for the end day.
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
