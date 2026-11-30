@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S2b · **Passkeys** — fix round 1 on `seg/S2b-passkeys` (30 Nov), not yet on `main`. Merged dark to `main` 29 Nov (Aditya's explicit OK; `PASSKEYS=off` in Production + Preview). CI green on the branch (#46) and on `main` (#50); Database migrations on `main` #35 ✓. Next: setup item c (allowlist) → Aditya's phone test on production → PASS → `on`. Branch `seg/S2b-passkeys`. Not merged.
+**Current segment:** S2b · **Passkeys** — fix round 1 merged to `main` 30 Nov (CI #54 green, Aditya's OK); waiting for his iPhone retest. Merged dark to `main` 29 Nov (Aditya's explicit OK; `PASSKEYS=off` in Production + Preview). CI green on the branch (#46) and on `main` (#50); Database migrations on `main` #35 ✓. Next: setup item c (allowlist) → Aditya's phone test on production → PASS → `on`. Branch `seg/S2b-passkeys`. Not merged.
 **Previous:** S2 follow-up · SMS codes by Firebase — done, merged to `main` 28 Nov 2026. S3 not started.
 **Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
 **Live preview:** each branch gets a Vercel preview automatically
