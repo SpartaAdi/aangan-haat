@@ -8,6 +8,16 @@
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
 
+## Deferred tests
+Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile. **Clear by S7b, before M2.**
+
+| Segment | Step | Why deferred | Clear by |
+|---|---|---|---|
+| S2 | Paste the SMS code; Cancel on the code screen; sign-in speed (code took 4–5 s to be accepted) | Aditya's call, 30 Nov — not blocking; e2e covers paste + cancel | S7b, before M2 |
+| S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
+| S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
+| S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
+
 ## S3a · Admin access + flat verification — Aditya's test (30 Nov 2026, preview)
 - 1 PASS: number sign-in → add email → QR → authenticator code → console. Note: the SMS code took 4–5 s to be accepted (S2 sign-in path; on the deferred speed list).
 - 2, 3, 4, 6 PASS. 5 (reject + reason + Try again) deferred by Aditya — covered by e2e; check on the phone later.

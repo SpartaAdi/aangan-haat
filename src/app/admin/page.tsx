@@ -74,6 +74,7 @@ export default async function AdminFlatsPage() {
           <p className="text-body font-semibold text-ink-2">{t("flats.waiting", { count: waiting.length })}</p>
         </div>
         <p className="text-small text-ink-3">{t("flats.waitingHint")}</p>
+        <p className="text-small font-semibold text-ink-2" data-testid="no-download">{t("flats.noDownload")}</p>
         {waiting.length === 0 ? (
           <p className="rounded-card bg-surface p-6 text-body text-ink-2 shadow-card">{t("flats.empty")}</p>
         ) : (
