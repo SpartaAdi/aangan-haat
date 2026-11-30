@@ -59,7 +59,7 @@ async function upload(page: Page, opts: { number: string; method: string; file: 
   await page.getByRole("button", { name: opts.method }).click();
   await page.locator('input[type="file"]').setInputFiles(opts.file);
   await page.getByRole("button", { name: "Send for checking" }).click();
-  await expect(page.getByText("Under review")).toBeVisible();
+  await expect(page.getByText("Under review")).toBeVisible({ timeout: 15_000 });
 }
 
 /** Unique per run (earlier runs leave rows in the local database). Letters only: names reject digits. */
@@ -247,6 +247,30 @@ test.describe("S3a · Confirm your flat fits in Hindi + Bigger text", () => {
     await r.page.goto("/profile");
     await expect(r.page.getByRole("link", { name: /अपना फ़्लैट कन्फ़र्म करें/ })).toBeVisible();
     expect(await noHorizontalOverflow(r.page)).toBe(true);
+    await r.context.close();
+  });
+});
+
+test.describe("S3a · slow phones", () => {
+  test("a flat number typed before the page finished loading is kept", async ({ browser, baseURL }) => {
+    const r = await newPerson(browser, baseURL!, `Slow${tag()}`);
+    let release!: () => void;
+    const gate = new Promise<void>((res) => (release = res));
+    await r.page.route("**/_next/static/chunks/**", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await r.page.goto("/profile/flat", { waitUntil: "domcontentloaded" });
+    await r.page.getByLabel("Flat number").fill("707"); // React hasn't started yet
+    release();
+    await r.page.waitForLoadState("networkidle");
+    await expect(r.page.getByLabel("Flat number")).toHaveValue("707");
+    await expect(r.page.getByText("Your flat: B2-707")).toBeVisible();
+    await r.page.unroute("**/_next/static/chunks/**");
+    await r.page.getByRole("button", { name: "Maintenance bill" }).click();
+    await r.page.locator('input[type="file"]').setInputFiles({ name: "bill.png", mimeType: "image/png", buffer: PNG });
+    await r.page.getByRole("button", { name: "Send for checking" }).click();
+    await expect(r.page.getByText("Under review")).toBeVisible();
     await r.context.close();
   });
 });

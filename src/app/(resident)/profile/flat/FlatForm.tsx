@@ -3,7 +3,7 @@
 import { FileText, ImageIcon, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Chip } from "@/components/aangan/Chip";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
   const router = useRouter();
   const ids = useId();
   const fileInput = useRef<HTMLInputElement>(null);
+  const flatInput = useRef<HTMLInputElement>(null);
   const [tower, setTower] = useState<string | null>(initialTower);
   const [number, setNumber] = useState("");
   const [method, setMethod] = useState<Method | null>(null);
@@ -32,6 +33,12 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const busy = phase !== "idle";
+  // The flat box is uncontrolled: digits typed before the page finished loading (slow phones,
+  // WebKit) must survive hydration. Pick up anything already typed once the page is live.
+  useEffect(() => {
+    const typed = flatInput.current?.value ?? "";
+    if (typed) setNumber(typed.replace(/\D/g, "").slice(0, 4));
+  }, []);
   const preview = tower ? flatNo(tower, number) : null;
   const prefix = tower ? `${tower}-` : "";
   const fileMeta = file ? `${sizeText(file.size)} · ${t("pickAnother")}` : "";
@@ -52,7 +59,7 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
   const send = async (form: HTMLFormElement) => {
     setProblem(null);
     // Read the boxes on submit (WebKit: typing before hydration must still count).
-    const typed = String(new FormData(form).get("flat") ?? number);
+    const typed = String(new FormData(form).get("flat") ?? number).replace(/\D/g, "");
     if (!tower) return setProblem("noTower");
     if (!flatNo(tower, typed)) return setProblem("badFlat");
     if (!method) return setProblem("noMethod");
@@ -123,13 +130,18 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
             </span>
           )}
           <input
+            ref={flatInput}
             id={`${ids}-flat`}
             name="flat"
             inputMode="numeric"
             autoComplete="off"
             maxLength={4}
-            value={number}
-            onChange={(e) => setNumber(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            defaultValue=""
+            onChange={(e) => {
+              const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+              if (digits !== e.target.value) e.target.value = digits;
+              setNumber(digits);
+            }}
             aria-describedby={`${ids}-flathint`}
             className="min-h-[52px] min-w-0 flex-1 bg-transparent px-3 text-h2 text-ink outline-none"
           />
