@@ -59,7 +59,12 @@ profile(id=firebase uid text, phone, full_name, tower_id, flat_no,
 food_declaration(id, business_id, text_version, accepted_at, accepted_by)  -- Host Agreement §7A
 idea(id, kind[business|playdate_kit], category, title, body_md, needs, steps, permissions_md,
      source_url, last_checked, locale)                                   -- admin-editable content
-import_batch(id, uploaded_by, file_name, rows_ok, rows_failed, created_at)  -- noticeboard sheet
+import_batch(id, uploaded_by, file_name, rows_ok, rows_failed, rows_skipped, created_at)  -- S3b. noticeboard sheet; no API grants (admin functions only)
+draft_contact(business_id, import_batch_id, contact_phone null, contact_name null, claim_language[en|hi], seen_on,
+        admin_note, expires_at, created_by, created_at)   -- S3b. admin-only (no grants, no policies). phone + first name deleted on claim;
+                                                    -- unclaimed draft deleted after 60 days. NO flat / fee / child / photo column, ever
+claim_token(id, business_id, token_hash, created_by, created_at, expires_at, used_at, used_by, revoked_at)
+                                                    -- S3b. SHA-256 only; single use; 14 days; one live link per draft
 resident_prefs(profile_id, interests text[], kid_age_bands text[])   -- no child rows
 consent(id, profile_id, purpose, granted bool, decided_at, text_version, locale)  -- append-only log; latest row per purpose = current (view consent_current)
 -- purposes at sign-up: adult_declaration, terms_privacy (required), alerts (optional). class_photos / batchmate_visibility: add-a-child screens (S10)
@@ -67,10 +72,11 @@ verification_request(id, profile_id, kind[flat|rwa_permission|fssai], flat_no, m
         file_kind[image|pdf], file_path null, status[uploading|pending|approved|rejected|expired|abandoned],
         reason[unclear|mismatch|wrong_document|other] null, reason_note null, created_at, submitted_at,
         decided_at, decided_by, file_deleted_at)   -- S3a. file deleted on decision (or after 30 days); one open request per person+kind
-business(id, owner_id, type[class|food|service|made|event], category, category_other, name, bio, audience text[],
+business(id, owner_id null, type[class|food|service|made|event], category, category_other, name, bio, audience text[],
         location_kind[tower|clubhouse], tower_id, status[draft|live|paused],
         upi_id, fssai_no, fssai_status, rwa_permission_on_file_date,
-        created_by_admin bool, claimed_at)
+        created_by_admin bool, claimed_at, source[host|noticeboard|concierge], timings_note, flagged_not_mine_at)
+        -- S3b: owner_id is null only for an unclaimed admin draft (check constraint)
 business_photo(id, business_id, path, sort)          -- space only, never children
 host_statement(business_id, key, value)              -- rendered "Host states: …"
 batch(id, business_id, name, days int[], start_time, end_time, age_band, capacity,
@@ -92,8 +98,11 @@ trial_request(id, batch_id, parent_profile_id, child_first_name, age_band, statu
 demand_entry(id, profile_id null, text, normalized, created_at)  -- counts only after 90 days
 saved(profile_id, business_id)
 report(id, reporter_id, target_kind, target_id, reason, is_child_safety, status)
-grievance(id, profile_id, text, ack_due_at, resolve_due_at, status)
-audit_log(id, at, actor_id null, actor_kind[admin|system], action "area.verb", target "table:id", reason code)
+grievance(id, ref, profile_id, category null, body, status[open|acknowledged|resolved], created_at, ack_due_at (+24 h),
+          resolve_due_at (+15 d), acknowledged_at, resolved_at, reply_note, handled_by)   -- S3b. person reads own (not handled_by)
+help_request(id, profile_id, business_id null, kind[make_page|fix_details|other|claim_confirm], note,
+          status[open|done|approved|refused], created_at, closed_at, closed_by)          -- S3b. person reads own
+audit_log(id, at, actor_id null, actor_kind[admin|system|user], action "area.verb", target "table:id", reason code)
                                                   -- S3a. append-only: no INSERT/UPDATE/DELETE grants, trigger blocks UPDATE/DELETE/TRUNCATE; never phone/flat/name
 push_subscription(profile_id, endpoint, keys)
 ```
@@ -109,6 +118,8 @@ push_subscription(profile_id, endpoint, keys)
 7. Admin = `public.is_admin()`: `profile.roles` has `admin` **and** JWT `aal` = aal2 **and** a `totp` entry in `amr` younger than 12 h. Used by every admin RLS policy and checked first in every admin function (security definer, `search_path=''`); each admin mutation writes `audit_log` inside the same function. The app checks the same rule (`src/lib/admin/rules.ts`) only to choose the screen.
 8. Storage: `verification` bucket private, 5 MB, jpeg/pdf. Owner: INSERT only, only into the path reserved by `verify_flat_start` (`<uid>/<request id>.jpg|pdf`, status uploading); no SELECT/UPDATE/DELETE, so no reading, listing or overwriting. Admin (is_admin): SELECT (signed links ≤ 2 min) + DELETE. A decision is refused in SQL while the file still exists. `space-photos/` public-read (S4).
 9. Flat numbers: `profile.flat_no` is set only by an approved check; readable by the owner (RLS) and admins (`admin_verification_list`). No public view or host-facing query includes it.
+10. Concierge drafts (S3b): an admin draft has `owner_id = null`, so every owner policy hides it from everyone; the admin reads it only through `admin_draft_list()`. `draft_contact`, `claim_token`, `import_batch` have no grants for any API role. A claim (`claim_accept`) succeeds only when the caller's **confirmed** mobile (`auth.users.phone` with `phone_confirmed_at`) equals `draft_contact.contact_phone`; anyone else can only `claim_ask_confirm` (requests inbox; admin approves with `admin_request_close`). Link states: invalid · revoked · used · expired · claimed · ok. Opening any contact phone is `admin_contact_phone(kind, id, reason)` → `audit_log` `contact.phone_opened` + reason (`claim_link`, `reply_request`, `reply_grievance`, `confirm_claim`, `other`). Lists show only the last 4 digits.
+11. Inboxes (S3b): `help_request` and `grievance` rows are written only by `help_request_open` / `grievance_open` / `claim_ask_confirm` (rate-limited: 5 open requests, 5 complaints a day); the person reads their own rows; admin reads and decides through admin functions that write `audit_log`. Host actions on a claim are logged as `actor_kind = 'user'`.
 
 ## 5. Adapters
 `AuthAdapter` (Supabase Auth: SMS, email code, Google, passkey) · `PhoneVerifyAdapter` (Firebase token check · VerifyNow rollback · fake for dev/CI) · `StorageAdapter` (Supabase) · `MessagingAdapter` (`waLink()` now; Business API later) · `PushAdapter` · `AnalyticsAdapter` (PostHog; strips any child field). Each has a **fake** used in tests and local dev.
@@ -156,6 +167,10 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 30 Nov 2026 | S3a · Supabase TOTP names the authenticator entry after the account's email and refuses phone-only accounts ("AccountName must be set"). So a phone-only admin adds an email (6-digit code, Supabase `email_change`) before the QR. It doubles as a second sign-in if SMS fails. |
 | 30 Nov 2026 | S3a · Verification uploads go browser → Supabase Storage directly via a one-time signed upload URL (plain `fetch`, no Supabase code in the browser), because Vercel caps request bodies at 4.5 MB and PDFs may be 5 MB. Photos are re-encoded to JPEG ≤ 1600 px in the browser (strips EXIF). Decision order: delete file (Storage API) → save decision (SQL refuses if the file exists). |
 | 30 Nov 2026 | S3a · Retention job on Vercel Cron (daily 03:00 IST, `CRON_SECRET`) — the route is plain Next.js, so it moves to any scheduler if we leave Vercel. Postgres can't delete Storage files itself (Supabase blocks direct deletes), so pg_cron isn't enough. |
+| 1 Dec 2026 | S3b · Concierge. Admin drafts have no owner until claimed; noticeboard contact lives in admin-only `draft_contact` (template fields only, never flat / fees / children / photos). Claim link = 24 random bytes from Postgres, only the SHA-256 stored, single use, 14 days, a new link kills the old; direct claim only when the confirmed mobile matches, else "Ask Aangan to confirm". On claim the contact phone + first name are deleted. Unclaimed drafts deleted after 60 days by the existing nightly job (`system_expire_drafts`, audit + count). Claim pages send `Referrer-Policy: no-referrer`; analytics paths scrub long random segments. Links point at the canonical address on Production and at the current deployment on previews (same database). |
+| 1 Dec 2026 | S3b · Import files are read on the server only (ExcelJS 4.4.0; never in a phone bundle): first sheet of .xlsx, or UTF-8 .csv; ≤ 1 MB, ≤ 1,000 rows; extra columns refused; the confirm step re-reads the file and inserts everything in one database transaction. Excel's shortened phone numbers (9.81E+09) are refused, not guessed (Aditya: recommendation 1). |
+| 1 Dec 2026 | S3b · Help moves into Profile → Help (WhatsApp Aditya · Ask Aangan for help · Raise a complaint · status of each); it moves into host More when the host bottom bar arrives (S6). The complaint reply note is shown to the person. No daily overdue email yet — proposed for S12 (counts only, never complaint text) (Aditya: recommendations 2–4). |
+| 1 Dec 2026 | S3b · Flat checks move to `/admin/flats`; `/admin` is the counts-only dashboard with overdue complaints in red at the top. Sign-ins counted by method (`signin_phone`, `signin_email`, `signin_google`, + `pk_signin_ok`). |
 | 26 Nov 2026 | Vercel functions run in **bom1 (Mumbai)** (`vercel.json` regions), next to Supabase ap-south-1 and the residents. Default iad1 put an ocean between every page and its database. |
 | 25 Nov 2026 | Accounts: aanganhaat.app@gmail.com owns everything new (Google Cloud/OAuth, Gmail SMTP, VerifyNow, PostHog/Sentry, support email, app stores). Supabase stays on s.aditya.pro@gmail.com; GitHub and Vercel unchanged. No other personal or work email is ever used for Aangan. See §8a. |
 | 25 Nov 2026 | S2 · Migrations applied by GitHub Action (`db-push.yml`) on every push to main and seg/*, repo secrets SUPABASE_ACCESS_TOKEN / SUPABASE_PROJECT_REF / SUPABASE_DB_PASSWORD; via the IPv4 pooler; already-pushed migrations may never be edited. |

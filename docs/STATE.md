@@ -1,9 +1,9 @@
 # STATE
 
-**Current segment:** S3a · **Admin access + flat verification** — **PASS** (Aditya, 30 Nov 2026): steps 1–6 on the preview, step 7 (passkey sheet "<name> · Aangan Haat") on Production; merged (PR #2). Follow-up `seg/S3a-name` (Edit name + Face ID on an account with an authenticator + slow-phone flat fix) PASS and merged (PR #3). Step 5 (reject on the phone) deferred by Aditya. **S3b not started** — next session, on Aditya's go.
+**Current segment:** S3b · **Concierge tools** — **built on `seg/S3b-concierge`, waiting for Aditya's test** (1 Dec 2026). Not merged. Test list: SEGMENTS.md → S3b.
+**Previous:** S3a · Admin access + flat verification — **PASS** (Aditya, 30 Nov 2026): steps 1–6 on the preview, step 7 on Production; merged (PR #2). Follow-up `seg/S3a-name` PASS and merged (PR #3). Step 5 (reject on the phone) deferred (see Deferred tests).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
-**Previous:** S2b · Passkeys — PASS (Aditya, iPhone, production, 30 Nov 2026), merged to `main`.
-**Last PASS:** S2b — Aditya, iPhone, 30 Nov 2026: all 7 steps (offer after SMS sign-in → Turn on; Face ID first after sign-out; Home Screen app; cancel → quiet fallback; remove → code works; Google account (its User UID allowlisted) → offer + Turn on; Hindi + Bigger text). Android steps wait for the end day.
+**Last PASS:** S3a — Aditya, 30 Nov 2026 (S3a + Edit name follow-up). Before that S2b — iPhone, production, 30 Nov 2026.
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
@@ -17,6 +17,34 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
+
+## S3b · Concierge tools — built (1 Dec 2026, branch `seg/S3b-concierge`)
+Aditya's choices before the build ("go, your recommendations on 1–4"): (1) Excel's shortened phone numbers (9.81E+09) are refused with "Excel shortened this number… set the column to Text"; full ones (9.811234567E+09) and real number cells are accepted. (2) Help lives in **Profile → Help** (+ "Ask Aangan for help" on the draft checklist); it moves into host More in S6. (3) The complaint reply note is shown to the person. (4) No daily overdue email now; proposed for S12 (counts only).
+
+**Done**
+- Housekeeping (first commit): Deferred tests table (above). Admin flat checks: "Don't download proof files."; the proof file opens in the browser (e2e checks it is never served as a download, content type image/jpeg). A PDF still shows the browser's own download button — can't be removed.
+- **Import** `/admin/import`: downloads = empty template and a 3-row SAMPLE (fake people + numbers, every row labelled SAMPLE, admin note "Don't send"), each as .xlsx (phone + date columns formatted as Text, a "How to fill" sheet) or .csv. Upload (.xlsx first sheet or UTF-8 .csv, ≤ 1 MB, ≤ 1,000 rows) → preview: rows ready / rows failed with field + reason / duplicates skipped (same phone + same name, inside the file or already in the database) → "Create N drafts": the server re-reads the file and inserts everything in ONE transaction (any refusal → nothing saved). Failure report CSV (row, field, reason). Extra columns refused by name ("never flat numbers, fees, children or photos"). Category free text → our keys (Kathak → dance, Alterations → tailoring…); unknown → Other + the text. Food rows naming meat, fish or baby food are refused (V1 rule).
+- **Drafts** `/admin/drafts`: list (flagged "Not mine" first), new, edit, delete (audit-logged). Phone never shown in full (last 4 only; leave the box empty when editing to keep it). Batches / Menu / Photos greyed "Coming later".
+- **Claim link**: "Make claim link and send on WhatsApp" → new single-use link (14 days; the old one dies) + the message in the draft's language greeting the first name, with Copy + Open WhatsApp. Host: `/claim/<link>` → sign in (as a host; comes back to the link afterwards) → "<name>, we drafted your page from your flyer — check it" → **Yes, it's mine** (only if her verified mobile = the draft's phone) → "It's yours" → her checklist (still draft). Other number → "This page was made for a different mobile number" → **Ask Aangan to confirm** → requests inbox → Approve / Refuse. **Not mine** (with a "Sure?") → link dies, draft flagged. Opening a used link → "Link already used" (+ "already in your account" for her). The admin note is never readable by the host. On claim the contact phone + first name are deleted.
+- **Requests** `/admin/requests`: open (oldest first) + done; WhatsApp (message in their language; phone opening logged with a reason), Mark done, Approve/Refuse for claims (shows whether the mobile matches, never the number).
+- **Complaints**: Profile → Help → "Raise a complaint" (text + optional category chip) → "Your reference number: G-0007 · We reply within 24 hours." `/admin/grievances`: acknowledge-by / resolve-by timers (red when late), reply note (shown to the person), Acknowledge → Mark resolved, WhatsApp. Overdue complaints in red at the top of `/admin`.
+- **Dashboard** `/admin` (flat checks moved to `/admin/flats`): counts only — flat checks waiting, requests open, complaints open/overdue; drafts imported / made by hand / claimed / deleted after 60 days / marked Not mine; accounts, hosts; sign-ins this week by method (new counts `signin_phone`, `signin_email`, `signin_google`, + `pk_signin_ok`).
+- **60-day rule**: the existing nightly job (03:00 IST) also deletes unclaimed drafts older than 60 days, phone included; audit row `draft.expired` + count each.
+- Counts: import_rows_ok, import_rows_failed, draft_created, claim_sent, claim_ok, claim_mismatch, claim_rejected, draft_expired, request_opened, grievance_opened.
+- Audit actions added: import.batch_created, draft.created/edited/deleted/expired, claim.link_created, contact.phone_opened (+ reason), claim.accepted/confirm_asked/rejected (host, actor "user"), claim.approved/refused, request.closed, grievance.acknowledged/replied/resolved.
+- Bug fixed on the way: a host signing in from a link was sent to "create your page" instead of back to the link.
+- Privacy: claim pages send `Referrer-Policy: no-referrer` + `no-store`; analytics paths replace the link key with `:id`. Only the SHA-256 of a link is stored.
+- Migration `20261201100000_s3b_concierge.sql`. New dependency: ExcelJS 4.4.0 (server only). `pnpm audit`: it brings `uuid` with a moderate advisory (buffer bounds in v3/v5/v6 with a caller buffer; ExcelJS doesn't use that path) — noted, not blocking.
+
+**Checks (local, 1 Dec)** — see the report for numbers: lint ✓ · typecheck ✓ · unit ✓ · pgTAP ✓ (new `s3b_concierge.test.sql`, 86) · Playwright ✓ (new `concierge.spec.ts`; `admin.spec.ts` updated for /admin/flats).
+
+**Next:** Aditya runs the S3b test list (SEGMENTS.md) on the preview. Setup item: add this branch's preview address to Firebase → Authentication → Authorized domains (real-number SMS).
+
+**Legal Pack / PRD — what changes (copy across)**
+- Retention table: noticeboard contact (business name, type, category, tower, mobile, first name, timings, language, date seen, admin note) — deleted with the draft after 60 days if unclaimed; on claim the mobile + first name are deleted at once; admin note kept admin-only for the life of the page. Claim links: hash only, single use, 14 days.
+- Grievance policy: acknowledge within 24 h, resolve within 15 days, reference number G-NNNN, reply note shown to the person; complaints kept until account deletion (S12 to confirm a fixed period).
+- Privacy notice: the noticeboard data fields above, the source (society noticeboard), the purpose (offer the owner her draft), and that nothing is public until she claims and publishes.
+- PRD §5e (concierge guardrails): counts-only dashboards, phone opening logged with a reason, drafts admin-only until claimed — now enforced as built.
 
 ## S3a · Admin access + flat verification — Aditya's test (30 Nov 2026, preview)
 - 1 PASS: number sign-in → add email → QR → authenticator code → console. Note: the SMS code took 4–5 s to be accepted (S2 sign-in path; on the deferred speed list).
