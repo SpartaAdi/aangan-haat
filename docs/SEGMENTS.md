@@ -9,7 +9,7 @@ One segment per Claude Code session (or a few sessions). Aditya tests on his pho
 - **M4 · Launch hardening** (S12): privacy, Hindi, speed, security, legal → open to all residents.
 - V1.1 after (see bottom).
 
-**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → … Never skip ahead.
+**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S4 … S7 → S7b (polish) → M2 … Never skip ahead.
 **Devices:** every segment is tested on Aditya's iPhone. Android checks are batched for one day at the end (borrowed phone) — Android-only test steps are deferred to that day, not blocking.
 
 Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
@@ -96,6 +96,12 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 ## S7 · Fees + UPI + ledger
 **In:** dues auto-generated per cycle; per-student discount applied and shown only on that parent's dues ("₹1,500 → ₹1,350 · 10% sibling discount"); parent "Pay ₹1,500 to Priya by UPI" (UPI deep link to host VPA) → "I've paid" → host confirms; host "Mark paid" (cash / UPI / other); WhatsApp reminder text; monthly summary StatTiles (collected, pending — computed); export.
 **Test:** on Android, Pay opens GPay/PhonePe with amount and note pre-filled → pay ₹1 to yourself → mark "I've paid" → host confirms → ledger shows paid. Mark another as cash.
+## S7b · UI/UX polish pass (before the first real hosts)
+**Goal:** every built screen feels smooth, obvious and 2026-grade before real hosts touch it (Aditya, 30 Nov).
+**In:** audit first, then fix, across every screen from S1–S7 (sign-in, onboarding, Profile, flat check, host Today, attendance, fees, page, admin): `aangan-ui` §7 + `marketplace-ux-architect` (where compatible) + Emil's skills (`emil-design-eng`, `animate`, `review-animations`, `animation-performance`, `mobile-native`, `break-ui`). Shared pieces first (buttons, sheets, page transitions, toasts, skeletons, empty states) so every screen inherits them; then per-screen fixes. Press feedback, transitions and loading states; worst-case data (long names, Hindi +30 %, Bigger text, 0 / 999 counts); 60 fps on a ₹12k Android; tap targets, safe areas, keyboard behaviour on iPhone.
+**Out:** new features. JS budget stays ≤ 170 KB per route.
+**Test:** Aditya walks every core flow on the iPhone (and the borrowed Android) and reports anything that feels slow, unclear or clumsy; the findings list is closed before M2.
+
 **→ MILESTONE M2: put 1–3 real hosts on it for two weeks before S8.**
 
 ## S8 · Messages + WhatsApp bridge

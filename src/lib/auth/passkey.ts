@@ -66,6 +66,7 @@ export type PasskeyFailure =
   | "expired" // challenge older than 5 minutes
   | "rate_limited"
   | "signed_out"
+  | "needs_code" // account has an authenticator app (admin): Supabase wants aal2 to add/remove passkeys
   | "failed"; // anything else (beta errors included)
 
 /**
@@ -87,6 +88,9 @@ export function passkeyFailureFromSupabase(code: string | undefined, status?: nu
       return "already";
     case "over_request_rate_limit":
       return "rate_limited";
+    // "AAL2 session is required to manage passkeys when MFA is enabled" (S3a admins).
+    case "insufficient_aal":
+      return "needs_code";
     case "session_not_found":
     case "no_authorization":
       return "signed_out";

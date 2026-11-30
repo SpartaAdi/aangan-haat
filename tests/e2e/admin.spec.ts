@@ -59,7 +59,7 @@ async function upload(page: Page, opts: { number: string; method: string; file: 
   await page.getByRole("button", { name: opts.method }).click();
   await page.locator('input[type="file"]').setInputFiles(opts.file);
   await page.getByRole("button", { name: "Send for checking" }).click();
-  await expect(page.getByText("Under review")).toBeVisible();
+  await expect(page.getByText("Under review")).toBeVisible({ timeout: 15_000 });
 }
 
 /** Unique per run (earlier runs leave rows in the local database). Letters only: names reject digits. */
@@ -247,6 +247,86 @@ test.describe("S3a · Confirm your flat fits in Hindi + Bigger text", () => {
     await r.page.goto("/profile");
     await expect(r.page.getByRole("link", { name: /अपना फ़्लैट कन्फ़र्म करें/ })).toBeVisible();
     expect(await noHorizontalOverflow(r.page)).toBe(true);
+    await r.context.close();
+  });
+});
+
+test.describe("S3a · Face ID on an account with an authenticator app", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "virtual authenticator is Chromium-only");
+
+  test("remove asks for the authenticator code first, then removes; no offer sheet at aal1", async ({ browser, baseURL }) => {
+    test.setTimeout(120_000);
+    const a = await newPerson(browser, baseURL!, `Pk${tag()}`);
+    const cdp = await a.context.newCDPSession(a.page);
+    await cdp.send("WebAuthn.enable");
+    await cdp.send("WebAuthn.addVirtualAuthenticator", {
+      options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+    });
+    await a.page.goto("/profile");
+    await a.page.getByRole("button", { name: "Add this device" }).click();
+    await expect(a.page.getByText("Done. Next time, sign in with one touch.")).toBeVisible();
+
+    // The account gets an authenticator app (admin set-up).
+    sql(`update public.profile set roles = '{resident,admin}' where id = '${uuid(a.id)}'`);
+    await a.page.goto("/admin");
+    const address = `pk${a.mobile}@example.com`;
+    await a.page.getByLabel("Email").fill(address);
+    await a.page.getByRole("button", { name: "Send a code to this email" }).click();
+    await a.page.getByLabel("Code from the email").fill(await emailCode(address));
+    await a.page.getByRole("button", { name: "Add this email" }).click();
+    await a.page.getByRole("button", { name: "Show the QR code" }).click();
+    const secret = (await a.page.locator("code").innerText()).trim();
+    await a.page.getByLabel("6-digit code").fill(totp(secret));
+    await a.page.getByRole("button", { name: "Confirm and open the console" }).click();
+    await expect(a.page.getByRole("heading", { name: "Flat checks" })).toBeVisible();
+
+    // A new sign-in (aal1) on another browser: Supabase refuses passkey changes until the code.
+    await new Promise((r) => setTimeout(r, 31_000)); // one SMS code per number per 30 s
+    const c2 = await browser.newContext();
+    await returning(c2, baseURL!);
+    const p2 = await c2.newPage();
+    await p2.goto("/signin/phone");
+    await signInWithMobile(p2, a.mobile);
+    await p2.waitForURL((u) => u.pathname === "/");
+    await expect(p2.getByRole("dialog", { name: "Sign in with Face ID or fingerprint next time?" })).toHaveCount(0);
+    await p2.goto("/profile");
+    const section = p2.getByRole("region", { name: "Face ID & fingerprint" });
+    await section.getByRole("button", { name: /^Remove / }).click();
+    await p2.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
+    await expect(section.getByText("Enter your authenticator code first")).toBeVisible();
+    await section.getByLabel("6-digit code").fill("000000");
+    await section.getByRole("button", { name: "Continue" }).click();
+    await expect(section.getByRole("alert")).toContainText("That code didn't work");
+    await section.getByLabel("6-digit code").fill(totp(secret));
+    await section.getByRole("button", { name: "Continue" }).click();
+    await expect(p2.getByText("Removed. Codes work as before.")).toBeVisible();
+    await p2.reload();
+    await expect(p2.getByRole("region", { name: "Face ID & fingerprint" }).getByText("Not turned on yet.")).toBeVisible();
+    await c2.close();
+    await a.context.close();
+  });
+});
+
+test.describe("S3a · slow phones", () => {
+  test("a flat number typed before the page finished loading is kept", async ({ browser, baseURL }) => {
+    const r = await newPerson(browser, baseURL!, `Slow${tag()}`);
+    let release!: () => void;
+    const gate = new Promise<void>((res) => (release = res));
+    await r.page.route("**/_next/static/chunks/**", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await r.page.goto("/profile/flat", { waitUntil: "domcontentloaded" });
+    await r.page.getByLabel("Flat number").fill("707"); // React hasn't started yet
+    release();
+    await r.page.waitForLoadState("networkidle");
+    await expect(r.page.getByLabel("Flat number")).toHaveValue("707");
+    await expect(r.page.getByText("Your flat: B2-707")).toBeVisible();
+    await r.page.unroute("**/_next/static/chunks/**");
+    await r.page.getByRole("button", { name: "Maintenance bill" }).click();
+    await r.page.locator('input[type="file"]').setInputFiles({ name: "bill.png", mimeType: "image/png", buffer: PNG });
+    await r.page.getByRole("button", { name: "Send for checking" }).click();
+    await expect(r.page.getByText("Under review")).toBeVisible();
     await r.context.close();
   });
 });

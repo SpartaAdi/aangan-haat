@@ -475,7 +475,11 @@
     "signOut": "Sign out",
     "choiceFailed": "Couldn't save that change. Please try again.",
     "choiceOn": "Turned on. Saved with today's date.",
-    "choiceOff": "Turned off. Saved with today's date."
+    "choiceOff": "Turned off. Saved with today's date.",
+    "editName": "Edit name",
+    "nameTitle": "Your name",
+    "nameSave": "Save name",
+    "nameSaved": "Name saved."
   },
   "draft": {
     "bar": "Your page",
@@ -555,7 +559,15 @@
     "cancelled": "Cancelled. Nothing changed.",
     "listFailed": "Couldn't load your devices right now. Codes work as always.",
     "accountBrand": "Aangan Haat",
-    "signInInstalledNote": "Only if you turned it on before."
+    "signInInstalledNote": "Only if you turned it on before.",
+    "needsCodeTitle": "Enter your authenticator code first",
+    "needsCodeBody": "This account uses an authenticator app. Type its 6-digit code to change Face ID & fingerprint.",
+    "codeLabel": "6-digit code",
+    "codeContinue": "Continue",
+    "codeChecking": "Checking…",
+    "codeWrong": "That code didn't work. Codes change every 30 seconds: try the newest one.",
+    "codeBusy": "Too many tries. Wait a minute and try again.",
+    "codeCancel": "Cancel"
   },
   "flat": {
     "title": "Confirm your flat",
