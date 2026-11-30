@@ -1,0 +1,62 @@
+name: Grant admin
+
+# Makes the account on FIRST_ADMIN_PHONE an admin in the hosted database (S3a). Manual only:
+# Actions → "Grant admin" → Run workflow. The number lives only in the repo secret (never in git,
+# never in the log); the database writes an audit_log row with the account id, not the number.
+# Needs repo secrets: FIRST_ADMIN_PHONE (91XXXXXXXXXX) + the three migration secrets.
+# The account must have signed in to the app once, and the S3a migration must already be applied.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "grant" to confirm'
+        required: true
+
+concurrency:
+  group: supabase-db-push
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  grant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event.inputs.confirm == 'grant'
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      FIRST_ADMIN_PHONE: ${{ secrets.FIRST_ADMIN_PHONE }}
+    steps:
+      - name: Check the secrets are set
+        run: |
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD FIRST_ADMIN_PHONE; do
+            [ -n "${!name}" ] || { echo "::error::Repo secret $name is not set."; exit 1; }
+          done
+          echo "::add-mask::$FIRST_ADMIN_PHONE"
+
+      # Same pooler route as the "Database migrations" workflow (GitHub runners have no IPv6).
+      - name: Find the database pooler address
+        run: |
+          echo "::add-mask::$SUPABASE_DB_PASSWORD"
+          res=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/database/pooler") || {
+            echo "::error::Couldn't read the pooler settings."; exit 1; }
+          url=$(echo "$res" | jq -r '[.[] | select(.database_type == "PRIMARY")][0].connection_string // empty')
+          [ -n "$url" ] || { echo "::error::No pooler address in the API reply."; exit 1; }
+          pw=$(jq -rn --arg p "$SUPABASE_DB_PASSWORD" '$p | @uri')
+          echo "::add-mask::$pw"
+          url="${url/\[YOUR-PASSWORD\]/$pw}"
+          url=$(echo "$url" | sed -E 's#(pooler\.supabase\.com):6543#\1:5432#')
+          echo "::add-mask::$url"
+          echo "DB_URL=$url" >> "$GITHUB_ENV"
+
+      - name: Grant admin
+        run: |
+          # psql reads the number from the environment (\getenv), so it is never on a command line.
+          uid=$(printf '%s\n' '\getenv phone FIRST_ADMIN_PHONE' "select private.grant_admin_by_phone(:'phone');" \
+            | psql "$DB_URL" -X -q -t -A -v ON_ERROR_STOP=1)
+          echo "Admin account id: $uid"
