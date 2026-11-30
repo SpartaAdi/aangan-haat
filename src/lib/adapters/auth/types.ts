@@ -11,6 +11,7 @@ export type AuthFailure =
   | "send_failed"
   | "not_configured"
   | "phone_taken"
+  | "email_taken"
   | "unknown";
 
 /** `detail` = the provider's own short error code (e.g. "flow_state_expired"), for support only. */
@@ -25,6 +26,8 @@ export interface Session {
   /** Name from Google, if any — used to pre-fill "What should neighbours call you?". */
   suggestedName?: string;
 }
+
+export type MfaStatus = { aal: "aal1" | "aal2" | null; amr: unknown; totpFactorId: string | null; hasEmail: boolean };
 
 /** Passkeys (S2b). WebAuthn JSON passes through untouched: Supabase checks every byte. */
 export type PasskeyFailureReason = import("@/lib/auth/passkey").PasskeyFailure;
@@ -63,6 +66,16 @@ export interface AuthAdapter {
   passkeySignInVerify(challengeId: string, credential: PasskeyCredentialJSON): Promise<PasskeyStep<object>>;
   listPasskeys(): Promise<PasskeyStep<{ items: PasskeyItem[] }>>;
   removePasskey(id: string): Promise<PasskeyStep<object>>;
+  // ---------- admin second factor (S3a): TOTP via Supabase MFA ----------
+  /** aal + amr from the verified access token, and the person's verified TOTP factor (if any). */
+  mfaStatus(): Promise<MfaStatus>;
+  /** New TOTP factor: QR (SVG data URI) + the secret for typing in by hand. Drops unfinished ones first. */
+  mfaEnrolStart(): Promise<{ ok: true; factorId: string; qr: string; secret: string } | { ok: false; reason: AuthFailure; detail?: string }>;
+  /** Checks a 6-digit code against the factor; on success the session becomes aal2 (new cookies). */
+  mfaVerify(factorId: string, code: string): Promise<AuthOutcome>;
+  /** Adds an email to the signed-in account (6-digit code to that address). Needed before TOTP. */
+  addEmailStart(email: string): Promise<AuthOutcome>;
+  addEmailVerify(email: string, code: string): Promise<AuthOutcome>;
   getSession(): Promise<Session | null>;
   signOut(): Promise<void>;
 }

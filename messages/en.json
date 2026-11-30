@@ -386,7 +386,8 @@
     "send_failed": "We couldn't send the code. Please try again in a minute.",
     "not_configured": "Sign-in isn't switched on yet on this version of the app.",
     "phone_taken": "This number is already linked to another account. Sign out and sign in with it instead.",
-    "unknown": "Something went wrong. Please try again."
+    "unknown": "Something went wrong. Please try again.",
+    "email_taken": "Another account already uses this email."
   },
   "name": {
     "title": "What should neighbours call you?",
@@ -552,6 +553,67 @@
     "limit": "You've added 10 devices, the most allowed. Remove one first.",
     "addFailed": "Couldn't turn it on. Please try again.",
     "cancelled": "Cancelled. Nothing changed.",
-    "listFailed": "Couldn't load your devices right now. Codes work as always."
+    "listFailed": "Couldn't load your devices right now. Codes work as always.",
+    "accountBrand": "Aangan Haat",
+    "signInInstalledNote": "Only if you turned it on before."
+  },
+  "flat": {
+    "title": "Confirm your flat",
+    "intro": "Upload one document with your name and flat number. Only Aangan's admin sees it, and it's deleted as soon as it's checked.",
+    "tower": "Tower",
+    "flatLabel": "Flat number",
+    "flatHint": "Only the number, like 102 or 1204",
+    "flatPreview": "Your flat: {flat}",
+    "methodLabel": "What are you uploading?",
+    "method": {
+      "mygate": "MyGate screenshot",
+      "rent_agreement": "Rent agreement",
+      "maintenance_bill": "Maintenance bill"
+    },
+    "fileLabel": "Photo or PDF",
+    "pick": "Choose a photo or PDF",
+    "pickAnother": "Choose another",
+    "fileHint": "Photos are made smaller on your phone and their hidden details (like location) are removed. PDF: up to 5 MB.",
+    "send": "Send for checking",
+    "preparing": "Getting your photo ready…",
+    "sending": "Sending…",
+    "privacy": "Your flat number is never shown to hosts or on public pages.",
+    "error": {
+      "tooBig": "This PDF is over 5 MB. Send a photo of the page instead.",
+      "type": "Choose a photo or a PDF.",
+      "badFlat": "Check the flat number: 2 to 4 digits, like 102.",
+      "noTower": "Pick your tower.",
+      "noMethod": "Pick what you're uploading.",
+      "noFile": "Choose a photo or PDF.",
+      "image": "Couldn't read this photo. Try another, or take a screenshot of it.",
+      "failed": "Couldn't send it. Please try again.",
+      "busy": "Too many tries. Please wait a few minutes.",
+      "already": "This is already under review."
+    },
+    "status": {
+      "none": "Not confirmed",
+      "review": "Under review",
+      "confirmed": "Flat confirmed",
+      "rejected": "Not accepted",
+      "expired": "Expired, please upload again"
+    },
+    "reviewBody": "Sent {date}. You'll see the result here.",
+    "confirmedBody": "Flat {flat}. Only you and Aangan's admin can see this number.",
+    "rejectedBody": "Reason: {reason}",
+    "reason": {
+      "unclear": "the document wasn't clear enough to read",
+      "mismatch": "the name or flat number didn't match",
+      "wrong_document": "this document can't confirm a flat",
+      "other": "see the note below"
+    },
+    "note": "Note from Aangan: {note}",
+    "expiredBody": "It wasn't checked within 30 days, so the file was deleted.",
+    "deletedLine": "Your document has been deleted.",
+    "tryAgain": "Try again",
+    "wa": {
+      "approved": "Hi {name}, your flat {flat} is now confirmed on Aangan Haat. The document you uploaded has been deleted.",
+      "rejected": "Hi {name}, we couldn't confirm your flat on Aangan Haat: {reason}. The document you uploaded has been deleted. To try again: Profile → Confirm your flat.",
+      "rejectedNote": "Hi {name}, we couldn't confirm your flat on Aangan Haat: {note}. The document you uploaded has been deleted. To try again: Profile → Confirm your flat."
+    }
   }
 }

@@ -12,7 +12,8 @@ import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
  *    wipe never signs anyone out) and forces a new sign-in 12 months after the last one.
  */
 // Legal pages open directly for anyone (Google's consent screen links to them).
-const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy"];
+// /admin is English only (S3a), so it never needs the language choice.
+const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy", "/admin"];
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

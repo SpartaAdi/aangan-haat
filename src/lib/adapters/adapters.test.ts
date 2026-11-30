@@ -69,10 +69,14 @@ describe("fakes", () => {
   });
   it("storage and push fakes round-trip", async () => {
     const s = new FakeStorageAdapter();
-    await s.upload("space-photos", "a.jpg", new Blob(["x"]));
+    s.files.set("verification/u/a.jpg", new Blob(["x"]));
+    expect(await s.signedReadUrl("verification", "u/a.jpg")).toMatchObject({ ok: true });
+    s.failNextRemove = true;
+    expect(await s.remove("verification", "u/a.jpg")).toMatchObject({ ok: false });
     expect(s.files.size).toBe(1);
-    await s.remove("space-photos", "a.jpg");
+    expect(await s.remove("verification", "u/a.jpg")).toEqual({ ok: true });
     expect(s.files.size).toBe(0);
+    expect(await s.signedReadUrl("verification", "u/a.jpg")).toMatchObject({ ok: false });
     const p = new FakePushAdapter();
     await p.subscribe();
     expect(p.subscribed).toBe(true);

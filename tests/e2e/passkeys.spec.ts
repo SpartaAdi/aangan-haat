@@ -25,6 +25,8 @@ async function faceId(context: BrowserContext, page: Page) {
     refuse: () => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified: false }),
     accept: () => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified: true }),
     count: async () => (await cdp.send("WebAuthn.getCredentials", { authenticatorId })).credentials.length,
+    /** The account label stored with the first passkey (what iPhone's sheet shows). */
+    label: async () => (await cdp.send("WebAuthn.getCredentials", { authenticatorId })).credentials[0]?.userName,
   };
 }
 
@@ -58,6 +60,9 @@ test.describe("S2b · passkeys (flag on)", () => {
     await sheet.getByRole("button", { name: "Turn on" }).click();
     await expect(page.getByText("Done. Next time, sign in with one touch.")).toBeVisible();
     expect(await device.count()).toBe(1);
+    // S3a polish: the phone's sheet names the person + app, never the phone number. Supabase still
+    // verified the registration (the one-touch sign-in below uses this passkey).
+    expect(await device.label()).toBe("Meera · Aangan Haat");
     expect((await context.cookies()).find((c) => c.name === "ah_pk")).toMatchObject({ value: "1", httpOnly: false });
 
     // Profile lists it by device type + date (no user agent).

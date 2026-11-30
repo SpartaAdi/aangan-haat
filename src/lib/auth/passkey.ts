@@ -129,3 +129,26 @@ export function offerSnoozed(stored: string | null, now: number = Date.now()): b
   const t = Number(stored);
   return Number.isFinite(t) && t > 0 && now - t < OFFER_SNOOZE_MS;
 }
+
+/**
+ * The account label the phone shows in its passkey sheet and password manager (S3a polish):
+ * "<first name> · Aangan Haat", or "Aangan Haat" when there's no usable name. Never a phone
+ * number or email (Supabase fills `user.name` with one of those). `brand` comes from messages.
+ */
+export function passkeyAccountLabel(fullName: string | null | undefined, brand: string): string {
+  const first = (fullName ?? "")
+    .replace(/[\p{Cc}\p{Cf}]/gu, "")
+    .trim()
+    .split(/\s+/)[0]
+    ?.slice(0, 32);
+  // A "name" made only of digits or an email shape would leak contact details: drop it.
+  if (!first || /^[+\d\s-]+$/.test(first) || first.includes("@")) return brand;
+  return `${first} · ${brand}`;
+}
+
+/** Same options, with the label the phone shows replaced. user.id (what Supabase checks) is untouched. */
+export function withAccountLabel(options: Record<string, unknown>, label: string): Record<string, unknown> {
+  const user = options.user;
+  if (!user || typeof user !== "object") return options;
+  return { ...options, user: { ...(user as Record<string, unknown>), name: label, displayName: label } };
+}

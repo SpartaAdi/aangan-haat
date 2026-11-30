@@ -9,7 +9,7 @@ One segment per Claude Code session (or a few sessions). Aditya tests on his pho
 - **M4 · Launch hardening** (S12): privacy, Hindi, speed, security, legal → open to all residents.
 - V1.1 after (see bottom).
 
-**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → **S2b** → S3 → … Never skip ahead.
+**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → … Never skip ahead.
 **Devices:** every segment is tested on Aditya's iPhone. Android checks are batched for one day at the end (borrowed phone) — Android-only test steps are deferred to that day, not blocking.
 
 Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
@@ -56,21 +56,34 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Dark launch:** merge with `PASSKEYS=off` → Aditya sets `allowlist` + his user ID in Production → tests → PASS → `on`.
 **If the beta misbehaves:** ship without it and retry in V1.1 — it must never block sign-in.
 
-## S3 · Admin core + flat verification
+## S3a · Admin access + flat verification
+**Goal:** Aditya signs in to a protected admin console and confirms residents' flats. The proof file is deleted the moment he decides; only the decision stays.
+**Admin account:** the account on Aditya's own mobile number becomes the first admin through the manual "Grant admin" GitHub Action (number in a repo secret, never in git; writes `audit_log`). He also keeps a passkey or Google sign-in on that account so SMS trouble never locks him out.
+**In:** admin role + TOTP second factor (aal2, re-asked after 12 h; RLS and every admin function check both); `/admin` desktop console (English, noindex, unlinked); append-only `audit_log` + viewer (newest first, filter by action); resident "Confirm your flat" (flat no., method MyGate / rent agreement / maintenance bill, photo resized ≤ 1600 px + EXIF stripped in the browser, PDF ≤ 5 MB) → private `verification` storage → admin queue (oldest first, ≤ 5 min signed link) → approve / reject with reason → **file deleted in the same action, or the decision isn't saved**; WhatsApp-the-resident button (EN/HI); draft checklist "flat" item live; pending > 30 days → file auto-deleted, "Expired, please upload again" (daily Vercel cron); counts only (verify_submitted / approved / rejected / expired).
+**Out:** bulk import, claim links, inboxes, dashboard (S3b) · listing controls (S4) · push · RWA permission and FSSAI verification screens (schema allows the kinds).
+**Test (iPhone = resident, laptop = admin):**
+1. Laptop: sign in with your number → open /admin → add an email (code from that inbox) → QR → scan → code → console opens. A second account gets "not found" at /admin.
+2. iPhone, test account (+91 99999 00011): Profile → Confirm your flat → upload a test bill → "Under review".
+3. Laptop: open it → Approve → "file deleted ✓" → WhatsApp button opens a pre-filled chat.
+4. iPhone: shows "Flat confirmed"; draft checklist item ticked.
+5. Repeat with a reject + reason → iPhone shows the reason and "Try again".
+6. Audit log shows the grant, both decisions and both deletions.
+7. Passkey polish (production): create a new passkey → the iPhone sheet shows "<name> · Aangan Haat", not your number.
+**Needs (one at a time):** repo secret `FIRST_ADMIN_PHONE` + run "Grant admin" · Supabase "Change email address" template with `{{ .Token }}` · TOTP on in Supabase (default) · `CRON_SECRET` in Vercel · an authenticator app on your phone.
+
+## S3b · Concierge tools
 **Goal:** Aditya can run the concierge model.
-**Admin account:** the account signed in with Aditya's own mobile number becomes the first admin (seeded by migration, not by hand). He also adds a passkey (S2b) or Google sign-in to that account so he is never locked out if SMS fails.
-**In:** **bulk import of the noticeboard sheet** (upload .xlsx/.csv in the audit format → every row becomes a draft business with a claim link; a report of rows that failed and why); `/admin` desktop console with TOTP; verification upload (MyGate screenshot / rent agreement / maintenance bill) → private storage → queue → approve/reject with reason → **file deleted on decision**, only status/method/date/verifier kept; create-on-behalf business drafts + claim link (goes live only after the host approves it signed in to her own account); requests inbox ("Ask Aangan for help"); listing controls (pause/unpublish with reason code, host notified); audit log viewer (append-only); grievance inbox with 24 h / 15 d timers; basic dashboard (counts only).
+**In:** **bulk import of the noticeboard sheet** (upload .xlsx/.csv in the audit format → every row becomes a draft business with a claim link; a report of rows that failed and why); create-on-behalf business drafts + claim link (goes live only after the host approves it signed in to her own account); requests inbox ("Ask Aangan for help"); grievance inbox with 24 h / 15 d timers; basic dashboard (counts only).
 **Test:**
-1. As a resident, upload a test bill → see "Under review".
-2. In admin, approve → resident sees "Flat confirmed"; the file is gone from storage (admin shows "file deleted").
-3. Create a draft page for a fake host → open the claim link on the other phone → sign in and approve → page belongs to that account.
-4. Pause it with a reason → host sees the reason; audit log shows both actions.
-**Needs:** an authenticator app on your phone.
+1. Import the noticeboard sheet → report shows rows imported and rows failed with reasons.
+2. Create a draft page for a fake host → open the claim link on the other phone → sign in and approve → page belongs to that account.
+3. "Ask Aangan for help" from a host step → appears in the requests inbox; a grievance shows its 24 h / 15 d timers.
+4. Dashboard numbers match the database (counts only).
 
 ## S4 · Host page, photos, share + QR
 **Goal:** every host has a page worth sharing.
-**In:** finish checklist items: photos (2–6, resized, EXIF stripped, space only — upload screen reminds "no children in photos"), bio (template sentences), host statements ("Host states: …"), UPI ID field with test-pay button; public page S-09 (no login to view, `noindex`); publish rules (`canPublish`); share card with Open Graph image; QR code download + printable poster (A5, Hindi/English).
-**Test:** publish your own test page → share in WhatsApp → preview card shows name, category, tower (no flat) → open on a logged-out phone → page loads in < 2 s → download QR poster.
+**In:** finish checklist items: photos (2–6, resized, EXIF stripped, space only — upload screen reminds "no children in photos"), bio (template sentences), host statements ("Host states: …"), UPI ID field with test-pay button; public page S-09 (no login to view, `noindex`); publish rules (`canPublish`); share card with Open Graph image; QR code download + printable poster (A5, Hindi/English); **admin listing controls** (pause / unpublish with a reason code, host sees the reason, audit-logged) — moved from S3 (nothing is published before S4).
+**Test:** publish your own test page → share in WhatsApp → preview card shows name, category, tower (no flat) → open on a logged-out phone → page loads in < 2 s → download QR poster → in admin, pause it with a reason → host sees the reason; audit log shows it.
 
 ## S5 · Batches + roster (classes)
 **In:** create batch with smart defaults (days chips, time, age band, capacity, fee, cycle); add students by paste-a-list, contacts picker (where supported) or one-by-one (parent name, phone, child first name optional); **per-student discount**: chips 5 / 10 / 15 / 20 % or a custom amount, with an optional reason ("sibling"); parent invite link via WhatsApp; seats-left computed; Excel export (`.xlsx`) of roster.

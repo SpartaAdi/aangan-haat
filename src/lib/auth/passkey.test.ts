@@ -3,6 +3,8 @@ import { FakeAuthAdapter, FAKE_CODE } from "@/lib/adapters/auth";
 import { signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
 import {
   deviceFromUserAgent,
+  passkeyAccountLabel,
+  withAccountLabel,
   isPasskeyDevice,
   OFFER_SNOOZE_MS,
   offerSnoozed,
@@ -146,5 +148,26 @@ describe("fake adapter: register → sign out → passkey sign-in → remove →
     await a.signOut();
     const again = await a.passkeySignInVerify("c", { id: reg.id });
     expect(again).toEqual({ ok: false, reason: "not_found", detail: "webauthn_verification_failed" });
+  });
+});
+
+describe("passkeyAccountLabel (S3a polish)", () => {
+  it("uses the first name + brand", () => {
+    expect(passkeyAccountLabel("Priya Sharma", "Aangan Haat")).toBe("Priya · Aangan Haat");
+    expect(passkeyAccountLabel("  प्रिया  शर्मा ", "Aangan Haat")).toBe("प्रिया · Aangan Haat");
+  });
+  it("falls back to the brand, never a number or email", () => {
+    expect(passkeyAccountLabel(null, "Aangan Haat")).toBe("Aangan Haat");
+    expect(passkeyAccountLabel("   ", "Aangan Haat")).toBe("Aangan Haat");
+    expect(passkeyAccountLabel("919811100000", "Aangan Haat")).toBe("Aangan Haat");
+    expect(passkeyAccountLabel("a@b.in", "Aangan Haat")).toBe("Aangan Haat");
+  });
+  it("caps very long names", () => {
+    expect(passkeyAccountLabel("x".repeat(80), "B")).toBe(`${"x".repeat(32)} · B`);
+  });
+  it("replaces only name/displayName, keeps user.id", () => {
+    const out = withAccountLabel({ challenge: "c", user: { id: "u1", name: "919800000000", displayName: "" } }, "P · A");
+    expect(out).toEqual({ challenge: "c", user: { id: "u1", name: "P · A", displayName: "P · A" } });
+    expect(withAccountLabel({ challenge: "c" }, "x")).toEqual({ challenge: "c" });
   });
 });

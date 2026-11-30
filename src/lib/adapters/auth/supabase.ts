@@ -4,7 +4,7 @@ import { getSmsAdapter } from "@/lib/adapters/phone-verify";
 import { clearChallenge, countWrongAttempt, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
 import { passkeyFailureFromSupabase, supportCode } from "@/lib/auth/passkey";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import type { AuthAdapter, AuthFailure, AuthOutcome, PasskeyCredentialJSON, PasskeyStep, Session } from "./types";
+import type { AuthAdapter, AuthFailure, AuthOutcome, MfaStatus, PasskeyCredentialJSON, PasskeyStep, Session } from "./types";
 
 const ok: AuthOutcome = { ok: true };
 const fail = (reason: AuthFailure): AuthOutcome => ({ ok: false, reason });
@@ -189,6 +189,46 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   async removePasskey(id: string): Promise<PasskeyStep<object>> {
     const { error } = await (await this.client()).auth.passkey.delete({ passkeyId: id });
     return error ? pkFail(error) : { ok: true };
+  }
+
+  // ---------- admin TOTP ----------
+  async mfaStatus(): Promise<MfaStatus> {
+    const supabase = await this.client();
+    const [{ data: claims }, { data: factors }] = await Promise.all([supabase.auth.getClaims(), supabase.auth.mfa.listFactors()]);
+    const c = (claims?.claims ?? {}) as { aal?: string; amr?: unknown; email?: string };
+    const totp = factors?.totp?.find((f) => f.status === "verified") ?? null;
+    return { aal: c.aal === "aal2" ? "aal2" : c.aal === "aal1" ? "aal1" : null, amr: c.amr ?? null, totpFactorId: totp?.id ?? null, hasEmail: !!c.email };
+  }
+
+  async mfaEnrolStart() {
+    const supabase = await this.client();
+    // A half-finished enrolment (QR shown, code never typed) blocks a new one with the same name.
+    const { data: list } = await supabase.auth.mfa.listFactors();
+    for (const f of list?.all ?? []) {
+      if (f.factor_type === "totp" && f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+    }
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Aangan admin ${Date.now()}`, issuer: "Aangan Haat" });
+    if (error || !data || data.type !== "totp") return { ok: false as const, reason: mapAuthError(error), detail: supportCode(error?.code) };
+    return { ok: true as const, factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+  }
+
+  async mfaVerify(factorId: string, code: string): Promise<AuthOutcome> {
+    const supabase = await this.client();
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
+    if (!error) return ok;
+    if (error.code === "mfa_verification_failed" || error.code === "invalid_credentials") return fail("wrong_code");
+    return fail(mapAuthError(error, true));
+  }
+
+  async addEmailStart(email: string): Promise<AuthOutcome> {
+    const { error } = await (await this.client()).auth.updateUser({ email });
+    if (error?.code === "email_exists") return fail("email_taken");
+    return error ? fail(mapAuthError(error)) : ok;
+  }
+
+  async addEmailVerify(email: string, code: string): Promise<AuthOutcome> {
+    const { error } = await (await this.client()).auth.verifyOtp({ email, token: code, type: "email_change" });
+    return error ? fail(mapAuthError(error, true)) : ok;
   }
 
   async getSession() {

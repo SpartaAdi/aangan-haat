@@ -153,6 +153,8 @@ describe("12-month sign-in rule", () => {
   it("reads the latest sign-in time from the token", () => {
     expect(lastSignInSeconds([{ method: "otp", timestamp: 10 }, { method: "oauth", timestamp: 20 }])).toBe(20);
     expect(lastSignInSeconds(undefined)).toBeNull();
+    // S3a: an admin TOTP step is not a sign-in.
+    expect(lastSignInSeconds([{ method: "otp", timestamp: 10 }, { method: "totp", timestamp: 99 }])).toBe(10);
   });
   it("stays signed in up to 365 days, asks again after", () => {
     expect(signInTooOld([{ method: "otp", timestamp: now - MAX_SIGN_IN_AGE_SECONDS + 60 }], now)).toBe(false);
