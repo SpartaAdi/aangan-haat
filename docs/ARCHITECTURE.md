@@ -63,8 +63,10 @@ import_batch(id, uploaded_by, file_name, rows_ok, rows_failed, created_at)  -- n
 resident_prefs(profile_id, interests text[], kid_age_bands text[])   -- no child rows
 consent(id, profile_id, purpose, granted bool, decided_at, text_version, locale)  -- append-only log; latest row per purpose = current (view consent_current)
 -- purposes at sign-up: adult_declaration, terms_privacy (required), alerts (optional). class_photos / batchmate_visibility: add-a-child screens (S10)
-verification_request(id, profile_id, kind[flat|rwa_permission|fssai], method,
-        file_path, status, reason, decided_by, decided_at)          -- file deleted on decision
+verification_request(id, profile_id, kind[flat|rwa_permission|fssai], flat_no, method[mygate|rent_agreement|maintenance_bill],
+        file_kind[image|pdf], file_path null, status[uploading|pending|approved|rejected|expired|abandoned],
+        reason[unclear|mismatch|wrong_document|other] null, reason_note null, created_at, submitted_at,
+        decided_at, decided_by, file_deleted_at)   -- S3a. file deleted on decision (or after 30 days); one open request per person+kind
 business(id, owner_id, type[class|food|service|made|event], category, category_other, name, bio, audience text[],
         location_kind[tower|clubhouse], tower_id, status[draft|live|paused],
         upi_id, fssai_no, fssai_status, rwa_permission_on_file_date,
@@ -91,7 +93,8 @@ demand_entry(id, profile_id null, text, normalized, created_at)  -- counts only 
 saved(profile_id, business_id)
 report(id, reporter_id, target_kind, target_id, reason, is_child_safety, status)
 grievance(id, profile_id, text, ack_due_at, resolve_due_at, status)
-audit_log(id, actor_id, action, target, reason, at)  -- append-only (no UPDATE/DELETE grants)
+audit_log(id, at, actor_id null, actor_kind[admin|system], action "area.verb", target "table:id", reason code)
+                                                  -- S3a. append-only: no INSERT/UPDATE/DELETE grants, trigger blocks UPDATE/DELETE/TRUNCATE; never phone/flat/name
 push_subscription(profile_id, endpoint, keys)
 ```
 **Rule:** a public "listing" is a view over business + batch/menu/service, never authored separately.
@@ -103,8 +106,9 @@ push_subscription(profile_id, endpoint, keys)
 4. `student`, `enrollment`, `attendance`, `due`: business owner + the linked parent only.
 5. Child first name visible to another parent only via mutual opt-in consent (V1.1).
 6. "Children from your tower" = `count(*)` grouped by tower, exposed only as an aggregate function.
-7. Admin role via `profile.roles @> '{admin}'` **and** TOTP-verified session claim; every admin mutation through a function that inserts into `audit_log`.
-8. Storage: `verification/` bucket private (owner insert, admin read, delete on decision); `space-photos/` public-read.
+7. Admin = `public.is_admin()`: `profile.roles` has `admin` **and** JWT `aal` = aal2 **and** a `totp` entry in `amr` younger than 12 h. Used by every admin RLS policy and checked first in every admin function (security definer, `search_path=''`); each admin mutation writes `audit_log` inside the same function. The app checks the same rule (`src/lib/admin/rules.ts`) only to choose the screen.
+8. Storage: `verification` bucket private, 5 MB, jpeg/pdf. Owner: INSERT only, only into the path reserved by `verify_flat_start` (`<uid>/<request id>.jpg|pdf`, status uploading); no SELECT/UPDATE/DELETE, so no reading, listing or overwriting. Admin (is_admin): SELECT (signed links ≤ 2 min) + DELETE. A decision is refused in SQL while the file still exists. `space-photos/` public-read (S4).
+9. Flat numbers: `profile.flat_no` is set only by an approved check; readable by the owner (RLS) and admins (`admin_verification_list`). No public view or host-facing query includes it.
 
 ## 5. Adapters
 `AuthAdapter` (Supabase Auth: SMS, email code, Google, passkey) · `PhoneVerifyAdapter` (Firebase token check · VerifyNow rollback · fake for dev/CI) · `StorageAdapter` (Supabase) · `MessagingAdapter` (`waLink()` now; Business API later) · `PushAdapter` · `AnalyticsAdapter` (PostHog; strips any child field). Each has a **fake** used in tests and local dev.
@@ -113,7 +117,7 @@ push_subscription(profile_id, endpoint, keys)
 `seatsLeft(batch)`, `duesFor(enrollment, month)`, `upiLink({vpa, name, amount, note})` → `upi://pay?pa=…&pn=…&am=…&cu=INR&tn=…`, `waLink(phone, text)`, `canPublish(business)` (food needs FSSAI verified; all need ≥1 batch/menu/service), `badgeText()` (whitelist only), `humanDate()`.
 
 ## 7. Security
-Admin: normal sign-in + TOTP second factor. Rate-limit code sends and uploads. CSP headers. Images resized client-side to ≤1600 px and EXIF-stripped before upload. `noindex` on every page (resident-only visibility).
+Admin: normal sign-in + TOTP second factor (aal2, re-asked after 12 h; recovery = delete the factor in the Supabase dashboard, see STATE.md). Rate-limit code sends and uploads. CSP headers. Images resized client-side to ≤1600 px and EXIF-stripped before upload. `noindex` on every page (resident-only visibility).
 
 ## 8. Environments
 `dev` (local Supabase via CLI, or the second free project; Supabase test phone numbers; Mailpit for email codes) · `preview` (Vercel previews per branch) · `prod`. Seed script loads towers and, in dev only, fake hosts labelled "SAMPLE".
@@ -148,6 +152,10 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 25 Nov 2026 | S2 · SMS: VerifyNow cannot send a code we supply (its Send API takes only number, flow type and code length). So VerifyNow sends + checks its own code, and the server completes Supabase's own phone sign-in with Supabase's code, which the Send SMS Hook keeps encrypted in `private.sms_challenge` (≤10 min, deleted on use or after 5 wrong codes). Supabase's own SMS rate limits and cooldown stay in force. |
 | 25 Nov 2026 | S2 · Consent at sign-up is account-level only (18+, Terms + Privacy, optional alerts). Class photos and batch-mate visibility move to the add-a-child screens (S10), per the Legal Pack. DESIGN.md §5.5 corrected. Wording version `draft-1` until the Legal Pack text lands (S12). |
 | 29 Nov 2026 | S2b · Passkeys behind `PASSKEYS` (off/allowlist/on). Dark launch: CI green + Aditya's OK → merge with `off` in Production → `allowlist` with Aditya's user ID → he tests on production → PASS → `on`. Previews stay `off`; CI tests passkeys locally with Chromium's virtual authenticator (rp_id localhost). Any passkey failure falls back quietly to the code options. Removed-passkey errors: handle both `webauthn_credential_not_found` (docs) and `webauthn_verification_failed` (what the auth server actually sends). Daily counts table renamed `private.auth_event_count` (`auth_event_bump`; `phone_event_bump` alias kept until S12). If a domain is bought, passkeys must be re-created. |
+| 30 Nov 2026 | S3a · Admin = role + aal2 + TOTP < 12 h, in SQL and the app. First admin through the manual "Grant admin" Action (number only in repo secret `FIRST_ADMIN_PHONE`). `/admin` strings in `messages/admin.en.json` (English only; kept out of `en.json` because every resident page downloads that file). |
+| 30 Nov 2026 | S3a · Supabase TOTP names the authenticator entry after the account's email and refuses phone-only accounts ("AccountName must be set"). So a phone-only admin adds an email (6-digit code, Supabase `email_change`) before the QR. It doubles as a second sign-in if SMS fails. |
+| 30 Nov 2026 | S3a · Verification uploads go browser → Supabase Storage directly via a one-time signed upload URL (plain `fetch`, no Supabase code in the browser), because Vercel caps request bodies at 4.5 MB and PDFs may be 5 MB. Photos are re-encoded to JPEG ≤ 1600 px in the browser (strips EXIF). Decision order: delete file (Storage API) → save decision (SQL refuses if the file exists). |
+| 30 Nov 2026 | S3a · Retention job on Vercel Cron (daily 03:00 IST, `CRON_SECRET`) — the route is plain Next.js, so it moves to any scheduler if we leave Vercel. Postgres can't delete Storage files itself (Supabase blocks direct deletes), so pg_cron isn't enough. |
 | 26 Nov 2026 | Vercel functions run in **bom1 (Mumbai)** (`vercel.json` regions), next to Supabase ap-south-1 and the residents. Default iad1 put an ocean between every page and its database. |
 | 25 Nov 2026 | Accounts: aanganhaat.app@gmail.com owns everything new (Google Cloud/OAuth, Gmail SMTP, VerifyNow, PostHog/Sentry, support email, app stores). Supabase stays on s.aditya.pro@gmail.com; GitHub and Vercel unchanged. No other personal or work email is ever used for Aangan. See §8a. |
 | 25 Nov 2026 | S2 · Migrations applied by GitHub Action (`db-push.yml`) on every push to main and seg/*, repo secrets SUPABASE_ACCESS_TOKEN / SUPABASE_PROJECT_REF / SUPABASE_DB_PASSWORD; via the IPv4 pooler; already-pushed migrations may never be edited. |

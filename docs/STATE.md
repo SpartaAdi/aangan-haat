@@ -1,10 +1,44 @@
 # STATE
 
-**Current segment:** S2b · **Passkeys** — **PASS** (Aditya, iPhone, production, 30 Nov 2026), merged to `main`. S3 not started (next session, on Aditya's go).
+**Current segment:** S3a · **Admin access + flat verification** — built on branch `seg/S3a-admin` (30 Nov 2026), waiting for Aditya's setup items and phone test. Not merged.
+**Previous:** S2b · Passkeys — PASS (Aditya, iPhone, production, 30 Nov 2026), merged to `main`.
 **Last PASS:** S2b — Aditya, iPhone, 30 Nov 2026: all 7 steps (offer after SMS sign-in → Turn on; Face ID first after sign-out; Home Screen app; cancel → quiet fallback; remove → code works; Google account (its User UID allowlisted) → offer + Turn on; Hindi + Bigger text). Android steps wait for the end day.
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
+
+## S3a · Admin access + flat verification — built (30 Nov 2026)
+**Done (branch `seg/S3a-admin`)**
+- S2b polish (first commit): the passkey sheet now reads "<first name> · Aangan Haat" (server replaces `user.name`/`displayName` in the registration options; `user.id` untouched). e2e proves Supabase still verifies it and one-touch sign-in works. Home Screen app: "Only if you turned it on before." under the Face ID button (EN + HI). SEGMENTS: S3 → S3a + S3b; listing controls → S4. Aditya's number removed from this file.
+- Admin = `profile.roles` has `admin` **and** the token is aal2 **and** its TOTP step is < 12 h old. Checked in SQL (`public.is_admin()`, used by RLS and every admin function) and in the app (`src/lib/admin/rules.ts`). Admin TOTP never resets the 12-month sign-in clock.
+- First admin: GitHub Action **"Grant admin"** (manual, type `grant`), number only in repo secret `FIRST_ADMIN_PHONE`, read by psql from the environment; calls `private.grant_admin_by_phone()` (exactly one account or it refuses; idempotent); `audit_log` row `admin.granted` with the account id, never the number.
+- `/admin` (English only, `messages/admin.en.json`, noindex, unlinked, not behind the language screen). Anyone else gets the normal 404. Gate: add an email (phone-only accounts; see decision below) → QR + manual key → 6-digit code → console. After 12 h, or a new sign-in: code again. 10 code tries / 10 min per account.
+- `audit_log`: no INSERT/UPDATE/DELETE grant to any API role (service_role included); trigger refuses UPDATE/DELETE/TRUNCATE for everyone. Viewer `/admin/audit`: newest first, filter by action. Actions: admin.granted, mfa.enrolled, verification.file_opened, verification.file_deleted, verification.approved, verification.rejected (+reason code), verification.expired.
+- Resident: Profile → "Confirm your flat" (row shows the status) → tower pre-filled + flat number + MyGate / rent agreement / maintenance bill + photo or PDF. Photos: re-drawn ≤ 1600 px and re-encoded as JPEG in the browser (EXIF gone; code loads on Send). PDF ≤ 5 MB and must start with `%PDF-`. The file goes straight from the phone to private storage through a one-time upload link (never through Vercel's 4.5 MB limit); the server reserves the path and the database checks the file arrived. Statuses: Not confirmed → Under review → Flat confirmed, or Not accepted + reason (+ note) + Try again, or "Expired, please upload again". The draft checklist's flat item is live (link + status). 10 starts / hour per account.
+- Admin queue `/admin`: oldest first; Open file (≤ 2-min signed link, open logged); Approve / Reject (unclear · name/flat mismatch · wrong document · other + note shown to the resident). Server deletes the file through Storage first; if that fails nothing is saved. The database refuses the decision while the file still exists. Kept: status, method, decided_at, decided_by (+ reason/note on a refusal). "file deleted ✓" + "WhatsApp resident" (wa.me, pre-filled in the resident's language; hidden if the account has no mobile).
+- Flat number is written to `profile.flat_no` only on approval (and the tower set to match). Visible to the owner (RLS) and the admin (`admin_verification_list`) only. Never in public views, never to hosts.
+- Retention: Vercel cron daily 03:00 IST → `/api/cron/verification-expiry` (Bearer `CRON_SECRET`, else 404) → files pending > 30 days deleted, status `expired`; unfinished uploads (> 1 day) and stray files deleted too.
+- Counts (counts only, `private.auth_event_count`): verify_submitted, verify_approved, verify_rejected, verify_expired.
+- Migration `20261130100000_s3a_admin.sql`. Storage bucket `verification`: private, 5 MB, image/jpeg + application/pdf; owner insert-only into the reserved path; admin read + delete; nobody lists.
+- Checks: lint ✓ · typecheck ✓ · 214 unit ✓ · pgTAP 150 ✓ (new `s3a_admin.test.sql`, 61: aal2 + 12 h, append-only, storage policies, decision refused while file exists, flat never visible to another resident, expiry) · Playwright 112 passed / 2 skipped locally (Chromium, both phone sizes; new `admin.spec.ts`: email → QR → TOTP → console; upload → approve → file gone → Flat confirmed; reject + note → Hindi WhatsApp text → Try again; audit log; aal1 admin needs a code, stale code refused; 30-day job; Hindi + Bigger text; guests/residents get 404). CI also runs the flow on WebKit.
+- JS until idle (gzip): /profile/flat **159.0 KB** (signed in) · /profile 159.7 · / 160.9 · /signin 161.0 · /signin/phone 159.0 · /host 153.3 · /admin 152.1 (budget 170).
+
+**Recovery: lost authenticator (write this down)**
+1. Sign in to Supabase (s.aditya.pro@gmail.com) → project aangan-haat → Authentication → Users → find your account (search your number) → open it → Multi-factor authentication / Factors → delete the TOTP factor.
+2. Open /admin again → it asks you to set up a new authenticator (QR) → scan → code.
+Your admin role stays; only the second step is reset. The email you added in step 1 of the set-up also works as a sign-in (email code) if SMS is down.
+
+**Legal Pack — retention table notes (copy into the Legal Pack)**
+- Flat proof document (MyGate screenshot / rent agreement / maintenance bill): deleted when the admin decides; if undecided, deleted automatically after 30 days (daily job). Never kept after a decision.
+- Kept after the decision: status, method (which kind of document), decision time, who decided, refusal reason (+ the note the resident sees). The confirmed flat number stays on the profile (owner + admin only) until account deletion (S12).
+- Audit log: append-only, kept for the life of the service; holds account ids and action names, never phone numbers, flat numbers or names.
+
+**Setup items for Aditya (one at a time, after CI is green)**
+1. GitHub → repo → Settings → Secrets and variables → Actions → New secret `FIRST_ADMIN_PHONE` = your number as 91XXXXXXXXXX. Then sign in once to the app with that number (already done), then Actions → "Grant admin" → Run workflow → type `grant`.
+2. Supabase → Authentication → Emails → "Change email address": subject `Your Aangan Haat code: {{ .Token }}`, body = the same HTML as the sign-in code email (must contain `{{ .Token }}`). Needed for the add-email step.
+3. Supabase → Authentication → Multi-Factor: TOTP (App Authenticator) enabled (the default).
+4. Vercel → Settings → Environment Variables → `CRON_SECRET` (Production; random 48 characters). The cron runs only on Production, after merge.
+5. An authenticator app on your phone (Google Authenticator, Microsoft Authenticator or 1Password).
 
 ## S2b · Passkeys — Aditya's production test, 30 Nov (allowlist, iPhone)
 - Result: 2, 3, 4, 5, 7 pass once a passkey existed (added via Profile → "Add this device"). **1 FAIL:** no offer after SMS sign-in. **6:** no offer for his Google login, a separate account; expected unless its User UID is in the allowlist.

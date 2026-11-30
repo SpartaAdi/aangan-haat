@@ -62,14 +62,14 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **In:** admin role + TOTP second factor (aal2, re-asked after 12 h; RLS and every admin function check both); `/admin` desktop console (English, noindex, unlinked); append-only `audit_log` + viewer (newest first, filter by action); resident "Confirm your flat" (flat no., method MyGate / rent agreement / maintenance bill, photo resized ≤ 1600 px + EXIF stripped in the browser, PDF ≤ 5 MB) → private `verification` storage → admin queue (oldest first, ≤ 5 min signed link) → approve / reject with reason → **file deleted in the same action, or the decision isn't saved**; WhatsApp-the-resident button (EN/HI); draft checklist "flat" item live; pending > 30 days → file auto-deleted, "Expired, please upload again" (daily Vercel cron); counts only (verify_submitted / approved / rejected / expired).
 **Out:** bulk import, claim links, inboxes, dashboard (S3b) · listing controls (S4) · push · RWA permission and FSSAI verification screens (schema allows the kinds).
 **Test (iPhone = resident, laptop = admin):**
-1. Laptop: sign in with your number → /admin asks to set up the authenticator → scan → code → console opens. A second account can't open /admin.
+1. Laptop: sign in with your number → open /admin → add an email (code from that inbox) → QR → scan → code → console opens. A second account gets "not found" at /admin.
 2. iPhone, test account (+91 99999 00011): Profile → Confirm your flat → upload a test bill → "Under review".
 3. Laptop: open it → Approve → "file deleted ✓" → WhatsApp button opens a pre-filled chat.
 4. iPhone: shows "Flat confirmed"; draft checklist item ticked.
 5. Repeat with a reject + reason → iPhone shows the reason and "Try again".
 6. Audit log shows the grant, both decisions and both deletions.
 7. Passkey polish (production): create a new passkey → the iPhone sheet shows "<name> · Aangan Haat", not your number.
-**Needs (one at a time):** repo secret `FIRST_ADMIN_PHONE` · TOTP on in Supabase (default) · `CRON_SECRET` in Vercel · an authenticator app on your phone.
+**Needs (one at a time):** repo secret `FIRST_ADMIN_PHONE` + run "Grant admin" · Supabase "Change email address" template with `{{ .Token }}` · TOTP on in Supabase (default) · `CRON_SECRET` in Vercel · an authenticator app on your phone.
 
 ## S3b · Concierge tools
 **Goal:** Aditya can run the concierge model.
