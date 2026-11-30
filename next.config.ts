@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Claim links carry a one-time key in the address: never pass it on to another site.
+      { source: "/claim/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "Cache-Control", value: "private, no-store" }] },
       {
         source: "/sw.js",
         headers: [

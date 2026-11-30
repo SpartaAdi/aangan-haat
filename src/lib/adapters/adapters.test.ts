@@ -39,6 +39,8 @@ describe("privacy scrubber — no child data, contacts or flats leave the phone"
   });
   it("strips query strings and ids from paths", () => {
     expect(sanitizePath("/listing/8f14e45f-ceea-467a-9575-0a1b2c3d4e5f?ref=wa")).toBe("/listing/:id");
+    expect(sanitizePath("/claim/Ab3dE_fGh-1jKlMnOpQrStUvWxYz0123")).toBe("/claim/:id");
+    expect(sanitizePath("/profile/help")).toBe("/profile/help");
   });
 });
 

@@ -661,9 +661,7 @@
     "mismatchBody": "For safety, only the number on the flyer can take it over directly. Ask Aangan to confirm it's yours: Aditya will check and reply on WhatsApp.",
     "askConfirm": "Ask Aangan to confirm",
     "noPhoneTitle": "Add your mobile number first",
-    "noPhoneBody": "This page is linked to the mobile number on your flyer. Add and verify that number, then open the link again.",
-    "addPhone": "Add mobile number",
-    "orAsk": "Or ask Aangan to confirm",
+    "noPhoneBody": "This page is linked to the mobile number on your flyer, and your account has no mobile number. Ask Aangan to confirm it's yours: Aditya will check and reply on WhatsApp.",
     "askedTitle": "Sent to Aangan",
     "askedBody": "Aditya will check and reply on WhatsApp, usually within a day.",
     "rejectedTitle": "Thanks for telling us",
@@ -692,7 +690,8 @@
     "kind": {
       "make_page": "Make my page",
       "fix_details": "Fix my details",
-      "other": "Something else"
+      "other": "Something else",
+      "claim_confirm": "Confirm my page"
     },
     "pickKind": "What do you need?",
     "note": "Anything to add? (optional)",

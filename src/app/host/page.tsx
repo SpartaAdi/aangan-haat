@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LifeBuoy } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,6 +9,7 @@ import { ListingCard } from "@/components/aangan/ListingCard";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { ProgressSteps } from "@/components/aangan/ProgressSteps";
 import { TopBar } from "@/components/aangan/TopBar";
+import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { TYPE_TO_CARD_CATEGORY, type BusinessType } from "@/lib/onboarding/catalog";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -38,12 +39,14 @@ export default async function HostDraftPage() {
   const { data } = await supabase
     .from("business")
     .select("id, type, category, category_other, name, location_kind, status, tower:tower_id(code)")
+    // A claimed concierge draft counts as her newest page.
+    .order("claimed_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (!data) redirect("/onboarding/host");
   const d = data as unknown as Draft;
-  const [t, tf, flat] = await Promise.all([getTranslations("draft"), getTranslations("flat"), loadFlatView(account)]);
+  const [t, tf, th, flat] = await Promise.all([getTranslations("draft"), getTranslations("flat"), getTranslations("help"), loadFlatView(account)]);
   const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
 
   // Steps 3+ arrive in later segments: greyed out, not tappable, labelled — never a dead end.
@@ -73,6 +76,12 @@ export default async function HostDraftPage() {
           category={TYPE_TO_CARD_CATEGORY[d.type]}
           place={d.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: d.tower?.code ?? "" }}
         />
+        <Button asChild variant="secondary">
+          <Link href="/profile/help#ask" data-testid="ask-aangan">
+            <LifeBuoy aria-hidden />
+            {th("askAangan")}
+          </Link>
+        </Button>
         <HelpButton className="w-full" />
         <SupportEmail />
         <form action={switchMode.bind(null, "resident")}>
