@@ -1,8 +1,8 @@
 # STATE
 
-**Current segment:** S2b · **Passkeys** — fix round 1 merged to `main` 30 Nov (CI #54 green, Aditya's OK). **Aditya's iPhone retest 30 Nov: PASS** (offer after SMS sign-in stays → Turn on → Face ID first after sign-out → no button in a Private tab). Only test 6 (Google account) left; then `PASSKEYS=on`. Merged dark to `main` 29 Nov (Aditya's explicit OK; `PASSKEYS=off` in Production + Preview). CI green on the branch (#46) and on `main` (#50); Database migrations on `main` #35 ✓. Next: setup item c (allowlist) → Aditya's phone test on production → PASS → `on`. Branch `seg/S2b-passkeys`. Not merged.
-**Previous:** S2 follow-up · SMS codes by Firebase — done, merged to `main` 28 Nov 2026. S3 not started.
-**Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
+**Current segment:** S2b · **Passkeys** — **PASS** (Aditya, iPhone, production, 30 Nov 2026), merged to `main`. S3 not started (next session, on Aditya's go).
+**Last PASS:** S2b — Aditya, iPhone, 30 Nov 2026: all 7 steps (offer after SMS sign-in → Turn on; Face ID first after sign-out; Home Screen app; cancel → quiet fallback; remove → code works; Google account (its User UID allowlisted) → offer + Turn on; Hindi + Bigger text). Android steps wait for the end day.
+**Open for Aditya:** Vercel → Production → `PASSKEYS` = `on` → Redeploy (then `PASSKEYS_ALLOWLIST` is no longer needed). Until then passkeys work only for the two allowlisted accounts.
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
 
