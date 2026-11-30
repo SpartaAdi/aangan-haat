@@ -12,15 +12,17 @@ type BottomSheetProps = {
   children: ReactNode;
   /** Sticky footer, e.g. "Show 12 classes". */
   footer?: ReactNode;
+  /** false = only the sheet's own buttons close it (no drag, no tap outside). */
+  dismissible?: boolean;
 };
 
 /**
  * BottomSheet — Vaul drawer, 24px top corners, drag-to-dismiss.
  * Timing is overridden in globals.css to 300ms in / 220ms out (DESIGN.md §2).
  */
-export function BottomSheet({ open, onOpenChange, title, description, children, footer }: BottomSheetProps) {
+export function BottomSheet({ open, onOpenChange, title, description, children, footer, dismissible = true }: BottomSheetProps) {
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange}>
+    <Drawer.Root open={open} onOpenChange={onOpenChange} dismissible={dismissible}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/40" />
         <Drawer.Content

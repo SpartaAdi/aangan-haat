@@ -32,7 +32,10 @@ function snooze() {
  * "Sign in with Face ID or fingerprint next time?" (S2b). Rendered by the server only for a
  * signed-in, fully onboarded person the PASSKEYS flag allows, on a browser without the device hint.
  * It opens only if: the device can hold a passkey, the person has none yet, and they didn't tap
- * "Not now" in the last 30 days. It never blocks: closing it in any way = "Not now".
+ * "Not now" in the last 30 days. It never blocks: "Not now" is one tap.
+ * Only its two buttons close it: on iPhone the tap that finished the code screen reached the new
+ * sheet's backdrop and closed it at once (counted as dismissed), so tap-outside / drag are off,
+ * and it opens a moment after Home has settled.
  */
 export function PasskeyOffer() {
   const t = useTranslations("passkey");
@@ -43,6 +46,9 @@ export function PasskeyOffer() {
     let live = true;
     void (async () => {
       if (snoozed() || !(await platformPasskeyAvailable())) return;
+      // Let the sign-in navigation and the on-screen keyboard settle first.
+      await new Promise((r) => setTimeout(r, 700));
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       const { show } = await passkeyOfferCheck().catch(() => ({ show: false }));
       if (!live || !show) return;
       setOpen(true);
@@ -91,9 +97,8 @@ export function PasskeyOffer() {
   return (
     <BottomSheet
       open={open}
-      onOpenChange={(o) => {
-        if (!o && !busy) later();
-      }}
+      dismissible={false}
+      onOpenChange={() => undefined}
       title={t("offerTitle")}
       description={t("offerBody")}
       footer={

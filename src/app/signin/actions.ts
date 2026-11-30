@@ -14,7 +14,7 @@ import { allow, claimToken, clientIp, countEvent } from "@/lib/auth/phone-guard"
 import { completeWithToken, type PhoneKind } from "@/lib/auth/phone-token";
 import { normalizeIndianMobile } from "@/lib/rules/links";
 import { passkeySignInOffered, type PasskeyFailure } from "@/lib/auth/passkey";
-import { clearPasskeyHint, isCredentialJSON, isChallengeId, setPasskeyHint } from "@/lib/auth/passkey-server";
+import { isCredentialJSON, isChallengeId, setPasskeyHint } from "@/lib/auth/passkey-server";
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -151,8 +151,8 @@ export async function passkeySignInFinish(input: { challengeId: string; credenti
   }
   if (!res.ok) {
     await countEvent("pk_signin_failed").catch(() => undefined);
-    // Removed on our side but still on the phone: forget the hint so the button stops going first.
-    if (res.reason === "not_found") await clearPasskeyHint();
+    // Removed on our side but still on the phone: the BROWSER forgets the hint (clearing it here
+    // would re-render /signin and wipe the one-line message before it is read).
     return { ok: false, reason: res.reason, detail: res.detail };
   }
   await countEvent("pk_signin_ok").catch(() => undefined);

@@ -1,10 +1,18 @@
 # STATE
 
-**Current segment:** S2b · **Passkeys** — **merged dark to `main` 29 Nov** (Aditya's explicit OK; `PASSKEYS=off` in Production + Preview). CI green on the branch (#46) and on `main` (#50); Database migrations on `main` #35 ✓. Next: setup item c (allowlist) → Aditya's phone test on production → PASS → `on`. Branch `seg/S2b-passkeys`. Not merged.
+**Current segment:** S2b · **Passkeys** — fix round 1 merged to `main` 30 Nov (CI #54 green, Aditya's OK); waiting for his iPhone retest. Merged dark to `main` 29 Nov (Aditya's explicit OK; `PASSKEYS=off` in Production + Preview). CI green on the branch (#46) and on `main` (#50); Database migrations on `main` #35 ✓. Next: setup item c (allowlist) → Aditya's phone test on production → PASS → `on`. Branch `seg/S2b-passkeys`. Not merged.
 **Previous:** S2 follow-up · SMS codes by Firebase — done, merged to `main` 28 Nov 2026. S3 not started.
 **Last PASS:** S2 — Aditya, iPhone, 27 Nov 2026 (tests 1–7; Google re-test PASS). Deferred by Aditya: re-test of "Paste code" and "Cancel" fixes; speed re-timing.
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
+
+## S2b · Passkeys — Aditya's production test, 30 Nov (allowlist, iPhone)
+- Result: 2, 3, 4, 5, 7 pass once a passkey existed (added via Profile → "Add this device"). **1 FAIL:** no offer after SMS sign-in. **6:** no offer for his Google login, a separate account; expected unless its User UID is in the allowlist.
+- Cause of 1, from the daily counts (pk_offer_shown 1, pk_offer_dismissed 1): on iPhone the offer opened and closed itself straight away (the tap that finished the code screen reached the sheet's backdrop), and that counted as "Not now" → hidden for 30 days.
+- Fixes: the offer opens 0.7 s after Home settles; only its two buttons close it (no tap-outside / swipe); the 30-day pause starts only on a real "Not now" tap; pause key v2 resets the bad pause on his phone.
+- Aditya chose **option 1**: in Safari the Face ID button shows only where Face ID was used or turned on before (hint cookie, then first); the Home Screen app always shows it (last). No more iPhone "no passkeys saved · scan QR code" sheet for people who never turned it on.
+- Also fixed: after a removed passkey, the message stayed visible (the hint is now cleared in the browser, not by the server, which re-rendered the page and wiped it).
+- Tests: +3 e2e (returning SMS account gets the offer; stray tap doesn't close it; no button in a tab without the hint). Locally 98 passed / 2 skipped, 201 unit.
 
 ## S2b · Passkeys — built (29 Nov 2026)
 **Done (branch `seg/S2b-passkeys`)**
