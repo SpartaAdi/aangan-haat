@@ -2,7 +2,7 @@
 
 import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Chip } from "@/components/aangan/Chip";
 import { Button } from "@/components/ui/button";
 import { askForHelp, raiseComplaint } from "./actions";
@@ -18,19 +18,20 @@ export function AskForm() {
   const t = useTranslations("support");
   const id = useId();
   const [kind, setKind] = useState<(typeof KINDS)[number] | null>(null);
-  const [note, setNote] = useState("");
+  // Uncontrolled: text typed before the page finishes loading (slow phones) is never wiped.
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<"idle" | "sent" | "too_many" | "failed">("idle");
 
   const send = async () => {
     if (!kind) return;
     setBusy(true);
-    const r = await askForHelp(kind, note).catch(() => ({ ok: false as const, problem: "failed" as const }));
+    const r = await askForHelp(kind, noteRef.current?.value ?? "").catch(() => ({ ok: false as const, problem: "failed" as const }));
     setBusy(false);
     if (r.ok) {
       setState("sent");
       setKind(null);
-      setNote("");
+      if (noteRef.current) noteRef.current.value = "";
     } else setState(r.problem);
   };
 
@@ -48,7 +49,7 @@ export function AskForm() {
       </fieldset>
       <div>
         <label htmlFor={`${id}-n`} className="block text-body font-semibold text-ink">{t("note")}</label>
-        <textarea id={`${id}-n`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className={field} />
+        <textarea id={`${id}-n`} ref={noteRef} name="note" defaultValue="" maxLength={500} className={field} />
       </div>
       <Button onClick={send} disabled={!kind || busy} data-testid="ask-send">
         {busy ? t("sending") : t("send")}
@@ -71,7 +72,8 @@ export function ComplaintForm() {
   const t = useTranslations("support");
   const id = useId();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number] | null>(null);
-  const [body, setBody] = useState("");
+  // Uncontrolled (see AskForm).
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [busy, setBusy] = useState(false);
   const [ref, setRef] = useState<string | null>(null);
   const [problem, setProblem] = useState<"too_many" | "short" | "failed" | null>(null);
@@ -79,11 +81,10 @@ export function ComplaintForm() {
   const send = async () => {
     setBusy(true);
     setProblem(null);
-    const r = await raiseComplaint(category ?? "", body).catch(() => ({ ok: false as const, problem: "failed" as const }));
+    const r = await raiseComplaint(category ?? "", bodyRef.current?.value ?? "").catch(() => ({ ok: false as const, problem: "failed" as const }));
     setBusy(false);
     if (!r.ok) return setProblem(r.problem);
     setRef(r.ref);
-    setBody("");
     setCategory(null);
   };
 
@@ -106,8 +107,10 @@ export function ComplaintForm() {
         <label htmlFor={`${id}-b`} className="block text-body font-semibold text-ink">{t("complaintLabel")}</label>
         <textarea
           id={`${id}-b`}
-          value={body}
-          onChange={(e) => { setBody(e.target.value); setProblem(null); }}
+          ref={bodyRef}
+          name="complaint"
+          defaultValue=""
+          onChange={() => setProblem(null)}
           maxLength={1000}
           placeholder={t("complaintPlaceholder")}
           aria-invalid={problem === "short" || undefined}

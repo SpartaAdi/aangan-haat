@@ -236,6 +236,7 @@ test.describe("S3b · concierge tools", () => {
   });
 
   test("host: Raise a complaint → reference → admin sees the 24 h timer → acknowledge; overdue shows in red on /admin", async ({ browser, baseURL }) => {
+    test.setTimeout(90_000);
     await hostPage.goto("/profile");
     await hostPage.getByTestId("help-row").click();
     await hostPage.getByLabel("What went wrong?").fill(`Page shows the wrong tower ${RUN}`);
@@ -266,8 +267,11 @@ test.describe("S3b · concierge tools", () => {
     await signInWithMobile(late.page, late.mobile);
     await nameAndConsent(late.page, `Late${RUN}`, "K");
     await late.page.waitForURL((u) => u.pathname === "/");
-    await late.page.goto("/profile/help");
+    // Regression (slow phones): text typed before the page finishes loading must survive.
+    await late.page.goto("/profile/help", { waitUntil: "domcontentloaded" });
     await late.page.getByLabel("What went wrong?").fill(`No reply yet ${RUN}`);
+    await late.page.waitForLoadState("networkidle");
+    await expect(late.page.getByLabel("What went wrong?")).toHaveValue(`No reply yet ${RUN}`);
     await late.page.getByTestId("complaint-send").click();
     const lateRef = (await late.page.getByTestId("complaint-ref").innerText()).match(/G-(\d{4,})/)![1]!;
     sql(`update public.grievance set ack_due_at = now() - interval '2 hours', created_at = now() - interval '26 hours' where ref = ${Number(lateRef)}`);

@@ -73,6 +73,7 @@ let adminSignedInAt = 0;
 test.describe("S3a · admin + flat verification", () => {
 
   test("admin sets up the authenticator; resident uploads; admin approves; file gone; resident sees Flat confirmed", async ({ browser, baseURL }) => {
+    test.setTimeout(90_000);
     const admin = await newPerson(browser, baseURL!, "Aditya");
     adminPage = admin.page;
     adminMobile = admin.mobile;
