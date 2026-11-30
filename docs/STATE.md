@@ -2,7 +2,7 @@
 
 **Current segment:** S2b · **Passkeys** — **PASS** (Aditya, iPhone, production, 30 Nov 2026), merged to `main`. S3 not started (next session, on Aditya's go).
 **Last PASS:** S2b — Aditya, iPhone, 30 Nov 2026: all 7 steps (offer after SMS sign-in → Turn on; Face ID first after sign-out; Home Screen app; cancel → quiet fallback; remove → code works; Google account (its User UID allowlisted) → offer + Turn on; Hindi + Bigger text). Android steps wait for the end day.
-**Open for Aditya:** Vercel → Production → `PASSKEYS` = `on` → Redeploy (then `PASSKEYS_ALLOWLIST` is no longer needed). Until then passkeys work only for the two allowlisted accounts.
+**Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
 **Live preview:** each branch gets a Vercel preview automatically
 **Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
 
