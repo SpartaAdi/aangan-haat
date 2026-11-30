@@ -33,9 +33,11 @@ Your admin role stays; only the second step is reset. The email you added in ste
 - Kept after the decision: status, method (which kind of document), decision time, who decided, refusal reason (+ the note the resident sees). The confirmed flat number stays on the profile (owner + admin only) until account deletion (S12).
 - Audit log: append-only, kept for the life of the service; holds account ids and action names, never phone numbers, flat numbers or names.
 
+- 30 Nov: Aditya deleted every hosted test account except his admin (phone) account and the Firebase test number +91 99999 00011 (pre-launch clean-up, his call; S12 still removes the test number). His Google account was deleted so its email can be added to the admin account (one email = one Supabase account); Google sign-in with that email should then link to the admin account.
+
 **Setup items for Aditya (one at a time, after CI is green)**
-1. GitHub → repo → Settings → Secrets and variables → Actions → New secret `FIRST_ADMIN_PHONE` = your number as 91XXXXXXXXXX. Then sign in once to the app with that number (already done), then Actions → "Grant admin" → Run workflow → type `grant`.
-2. Supabase → Authentication → Emails → "Change email address": subject `Your Aangan Haat code: {{ .Token }}`, body = the same HTML as the sign-in code email (must contain `{{ .Token }}`). Needed for the add-email step.
+1. ✓ 30 Nov (Aditya). The Grant admin workflow had to be on `main` to get a Run button: only that file was merged to main (PR #1, Aditya's OK); run #3 green, admin = account id …7b9d0bf36b4b. The main "Database migrations" run is red until S3a merges (the hosted DB already has the S3a migration; main doesn't have the file yet) — expected, harmless. Original step: GitHub → repo → Settings → Secrets and variables → Actions → New secret `FIRST_ADMIN_PHONE` = your number as 91XXXXXXXXXX. Then sign in once to the app with that number (already done), then Actions → "Grant admin" → Run workflow → type `grant`.
+2. ✓ 30 Nov (Aditya). Supabase → Authentication → Emails → "Change email address": subject `Your Aangan Haat code: {{ .Token }}`, body = the same HTML as the sign-in code email (must contain `{{ .Token }}`). Needed for the add-email step.
 3. Supabase → Authentication → Multi-Factor: TOTP (App Authenticator) enabled (the default).
 4. Vercel → Settings → Environment Variables → `CRON_SECRET` (Production; random 48 characters). The cron runs only on Production, after merge.
 5. An authenticator app on your phone (Google Authenticator, Microsoft Authenticator or 1Password).
@@ -61,6 +63,8 @@ Your admin role stays; only the second step is reset. The email you added in ste
 - JS until idle (gzip): /signin **165.0 KB with passkeys on, 161.2 off** · / 159.9 · /profile 158.6 · /signin/phone 158.8 (budget 170). Passkey pieces load only when rendered (3.9 KB button chunk) and the WebAuthn code only on tap.
 - 29 Nov: the "Database migrations" Action (run #30) applied `20261129100000_s2b_passkeys.sql` to the hosted project (it runs on every seg/* push). Production keeps counting through the `phone_event_bump` alias.
 - Out of scope (unchanged): passkey as second factor, autofill, admin TOTP (S3), Android (end day), custom domain.
+
+- 30 Nov: Aditya deleted every hosted test account except his admin (phone) account and the Firebase test number +91 99999 00011 (pre-launch clean-up, his call; S12 still removes the test number). His Google account was deleted so its email can be added to the admin account (one email = one Supabase account); Google sign-in with that email should then link to the admin account.
 
 **Setup items for Aditya (one at a time, after CI is green)**
 a. ✓ 29 Nov (Aditya). Supabase → Authentication → Passkeys: enable; display name "Aangan Haat"; RP ID `aangan-haat.vercel.app`; origin `https://aangan-haat.vercel.app`. (Also confirms passkeys work on the Free plan.)
