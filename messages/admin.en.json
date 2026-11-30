@@ -1,0 +1,130 @@
+{
+  "admin": {
+    "title": "Aangan admin",
+    "nav": {
+      "flats": "Flat checks",
+      "audit": "Audit log",
+      "back": "Back to the app"
+    },
+    "signedInAs": "Signed in as {name}",
+    "setup": {
+      "title": "Set up your authenticator",
+      "body": "The admin console needs a second step: a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or 1Password).",
+      "start": "Show the QR code",
+      "starting": "Getting it ready…",
+      "scan": "1. In the authenticator app, add an account and scan this QR code.",
+      "manual": "Can't scan? Type this key instead:",
+      "enter": "2. Type the 6-digit code the app shows.",
+      "confirm": "Confirm and open the console",
+      "failed": "Couldn't start the set-up. Reload the page and try again."
+    },
+    "code": {
+      "title": "Enter your authenticator code",
+      "body": "Open your authenticator app and type the 6-digit code for Aangan Haat. We ask again every 12 hours.",
+      "label": "6-digit code",
+      "submit": "Open the console",
+      "checking": "Checking…",
+      "wrong": "That code didn't work. Codes change every 30 seconds: try the newest one.",
+      "busy": "Too many tries. Wait a minute and try again.",
+      "failed": "Something went wrong. Reload the page and try again."
+    },
+    "flats": {
+      "title": "Flat checks",
+      "waiting": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
+      "waitingHint": "Oldest first. Open the file, then decide. The file is deleted the moment you decide.",
+      "empty": "No flat checks are waiting.",
+      "recent": "Recent decisions",
+      "recentEmpty": "No decisions yet.",
+      "col": {
+        "person": "Resident",
+        "flat": "Flat",
+        "method": "Document",
+        "sent": "Sent",
+        "actions": "Decide",
+        "status": "Result",
+        "decided": "Decided",
+        "by": "By",
+        "file": "File"
+      },
+      "method": {
+        "mygate": "MyGate screenshot",
+        "rent_agreement": "Rent agreement",
+        "maintenance_bill": "Maintenance bill"
+      },
+      "kind": {
+        "image": "photo",
+        "pdf": "PDF"
+      },
+      "noPhone": "no mobile on account",
+      "open": "Open file",
+      "opening": "Opening…",
+      "openAgain": "Open file again (link valid 2 min)",
+      "openFailed": "Couldn't open the file. Try again.",
+      "popupBlocked": "Your browser blocked the new tab. Use this link instead:",
+      "approve": "Approve",
+      "reject": "Reject",
+      "reasonLabel": "Reason",
+      "reason": {
+        "unclear": "Unclear",
+        "mismatch": "Name / flat mismatch",
+        "wrong_document": "Wrong document",
+        "other": "Other (add a note)"
+      },
+      "noteLabel": "Note for the resident (shown to them)",
+      "notePlaceholder": "e.g. Please upload the first page of the agreement",
+      "confirmReject": "Reject and delete the file",
+      "cancel": "Cancel",
+      "working": "Deleting the file…",
+      "fileDeleted": "file deleted ✓",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "expired": "Expired (30 days)",
+      "whatsapp": "WhatsApp resident",
+      "deleteFailed": "Couldn't delete the file, so nothing was saved. Try again.",
+      "saveFailed": "The file is deleted, but the decision didn't save. Click the same button again.",
+      "gone": "Someone already decided this one. Reload the page.",
+      "needNote": "Add a note when the reason is Other.",
+      "notAdmin": "Your admin session ended. Reload the page and enter your code.",
+      "close": "Close",
+      "reasonShort": {
+        "unclear": "Unclear",
+        "mismatch": "Name / flat mismatch",
+        "wrong_document": "Wrong document",
+        "other": "Other"
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "hint": "Newest first. Nothing here can be edited or deleted.",
+      "filter": "Action",
+      "all": "All actions",
+      "apply": "Show",
+      "empty": "No entries.",
+      "col": {
+        "at": "When",
+        "who": "Who",
+        "action": "Action",
+        "target": "Target",
+        "reason": "Reason"
+      },
+      "system": "system",
+      "more": "Showing the latest {count}."
+    },
+    "email": {
+      "title": "First, add an email to this account",
+      "body": "Authenticator apps label each account with an email, and this account only has a mobile number. Add an email you check (for example aanganhaat.app@gmail.com). It also becomes a second way to sign in.",
+      "label": "Email",
+      "send": "Send a code to this email",
+      "sending": "Sending…",
+      "sent": "We sent a 6-digit code to {email}.",
+      "codeLabel": "Code from the email",
+      "confirm": "Add this email",
+      "checking": "Checking…",
+      "invalid": "That doesn't look like an email address.",
+      "taken": "Another Aangan account already uses this email. Use a different one.",
+      "wrong": "That code didn't work. Check the newest email and try again.",
+      "busy": "Too many tries. Wait a few minutes.",
+      "failed": "Couldn't send the code. Check the email settings and try again."
+    }
+  }
+}
