@@ -41,7 +41,11 @@ export const CLIENT_PASSKEY_EVENTS = ["pk_offer_shown", "pk_offer_accepted", "pk
 
 export type ServerPasskeyEvent = (typeof SERVER_PASSKEY_EVENTS)[number];
 export type ClientPasskeyEvent = (typeof CLIENT_PASSKEY_EVENTS)[number];
-export type AuthEvent = PhoneEvent | ServerPasskeyEvent | ClientPasskeyEvent;
+/** Completed sign-ins by method (S3b dashboard). Passkeys use pk_signin_ok. */
+export const SIGNIN_EVENTS = ["signin_phone", "signin_email", "signin_google"] as const;
+export type SigninEvent = (typeof SIGNIN_EVENTS)[number];
+
+export type AuthEvent = PhoneEvent | ServerPasskeyEvent | ClientPasskeyEvent | SigninEvent;
 
 /** Events the browser may report through /api/auth/phone-event. */
 export function isClientAuthEvent(v: unknown): v is ClientPhoneEvent | ClientPasskeyEvent {

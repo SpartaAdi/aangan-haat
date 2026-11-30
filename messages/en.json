@@ -627,5 +627,115 @@
       "rejected": "Hi {name}, we couldn't confirm your flat on Aangan Haat: {reason}. The document you uploaded has been deleted. To try again: Profile → Confirm your flat.",
       "rejectedNote": "Hi {name}, we couldn't confirm your flat on Aangan Haat: {note}. The document you uploaded has been deleted. To try again: Profile → Confirm your flat."
     }
+  },
+  "concierge": {
+    "wa": {
+      "claim": "Hi {name}! I'm Aditya from Aangan Haat, the free app for home businesses in Tulip Violet. I saw your flyer for “{business}” on the noticeboard and made a draft page for you. Nothing is public. Open this link to check it and make it yours (it works once, for 14 days): {link}",
+      "claimNoName": "Hi! I'm Aditya from Aangan Haat, the free app for home businesses in Tulip Violet. I saw your flyer for “{business}” on the noticeboard and made a draft page for you. Nothing is public. Open this link to check it and make it yours (it works once, for 14 days): {link}",
+      "request": "Hi {name}, this is Aditya from Aangan Haat, about your request “{kind}”: ",
+      "claimConfirm": "Hi {name}, this is Aditya from Aangan Haat. You asked us to confirm that “{business}” is your business. ",
+      "grievance": "Hi {name}, this is Aditya from Aangan Haat, about your complaint G-{ref}: "
+    }
+  },
+  "claim": {
+    "bar": "Your page",
+    "signInTitle": "Your page is waiting",
+    "signInBody": "Aangan made a draft page from your flyer. Sign in with the mobile number on the flyer to check it.",
+    "signIn": "Sign in to see it",
+    "previewTitle": "{name}, we drafted your page from your flyer — check it",
+    "previewTitleNoName": "We drafted your page from your flyer — check it",
+    "question": "Is this your business?",
+    "timings": "Timings on the flyer",
+    "yes": "Yes, it's mine",
+    "no": "Not mine",
+    "reassure": "Nothing is public. You decide what goes live.",
+    "notMineSure": "Sure? This link will stop working and Aangan will be told.",
+    "notMineYes": "Yes, not mine",
+    "back": "Go back",
+    "working": "One moment…",
+    "failed": "That didn't work. Check your connection and try again.",
+    "claimedTitle": "It's yours",
+    "claimedBody": "The page is in your account now, still a draft. Only you can see it.",
+    "goToPage": "Go to your page",
+    "mismatchTitle": "This page was made for a different mobile number",
+    "mismatchBody": "For safety, only the number on the flyer can take it over directly. Ask Aangan to confirm it's yours: Aditya will check and reply on WhatsApp.",
+    "askConfirm": "Ask Aangan to confirm",
+    "noPhoneTitle": "Add your mobile number first",
+    "noPhoneBody": "This page is linked to the mobile number on your flyer. Add and verify that number, then open the link again.",
+    "addPhone": "Add mobile number",
+    "orAsk": "Or ask Aangan to confirm",
+    "askedTitle": "Sent to Aangan",
+    "askedBody": "Aditya will check and reply on WhatsApp, usually within a day.",
+    "rejectedTitle": "Thanks for telling us",
+    "rejectedBody": "This link won't work any more. Aangan will look into it.",
+    "state": {
+      "usedTitle": "Link already used",
+      "usedBody": "This link has already been used.",
+      "mineBody": "This page is already in your account.",
+      "claimedTitle": "This page has already been claimed",
+      "claimedBody": "If you think it's yours, message Aangan.",
+      "revokedTitle": "This link no longer works",
+      "revokedBody": "Aangan made a newer link, or it was marked “Not mine”. Ask Aangan for a new one.",
+      "expiredTitle": "This link has expired",
+      "expiredBody": "Links work for 14 days. Ask Aangan for a new one.",
+      "invalidTitle": "This link doesn't work",
+      "invalidBody": "Check that you opened the whole link, or ask Aangan for a new one."
+    },
+    "home": "Go to Home"
+  },
+  "support": {
+    "title": "Help",
+    "intro": "Message Aditya, ask Aangan to help with your page, or raise a complaint.",
+    "row": "Help and complaints",
+    "askTitle": "Ask Aangan for help",
+    "askBody": "Aditya replies on WhatsApp.",
+    "kind": {
+      "make_page": "Make my page",
+      "fix_details": "Fix my details",
+      "other": "Something else"
+    },
+    "pickKind": "What do you need?",
+    "note": "Anything to add? (optional)",
+    "send": "Send to Aangan",
+    "sending": "Sending…",
+    "sent": "Sent. Aditya will reply on WhatsApp.",
+    "tooMany": "You have 5 requests open. Wait for a reply first.",
+    "failed": "That didn't send. Check your connection and try again.",
+    "yourRequests": "Your requests",
+    "requestStatus": {
+      "open": "Waiting for Aangan",
+      "done": "Done",
+      "approved": "Confirmed: the page is yours",
+      "refused": "Not confirmed"
+    },
+    "complaintTitle": "Raise a complaint",
+    "complaintBody": "Tell us what went wrong. We reply within 24 hours.",
+    "complaintLabel": "What went wrong?",
+    "complaintPlaceholder": "Write a few lines",
+    "categoryLabel": "About (optional)",
+    "category": {
+      "listing": "A listing or host",
+      "payment": "Payment",
+      "safety": "Safety",
+      "privacy": "Privacy",
+      "app": "The app",
+      "other": "Something else"
+    },
+    "complaintSend": "Send complaint",
+    "complaintShort": "Write at least 5 characters.",
+    "promise": "We reply within 24 hours.",
+    "sentTitle": "Complaint sent",
+    "ref": "Your reference number: {ref}",
+    "tooManyComplaints": "You've sent 5 complaints today. We'll reply to those first.",
+    "yourComplaints": "Your complaints",
+    "status": {
+      "open": "Sent",
+      "acknowledged": "Seen by Aangan",
+      "resolved": "Resolved"
+    },
+    "dueBy": "Reply due by {time}",
+    "reply": "Aangan's reply",
+    "signInTitle": "Sign in to raise a complaint",
+    "signIn": "Sign in"
   }
 }

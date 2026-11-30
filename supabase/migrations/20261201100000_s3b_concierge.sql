@@ -239,7 +239,8 @@ begin
      where id = bid and owner_id is null and created_by_admin;
     if not found then raise exception 'not an unclaimed draft' using errcode = 'P0002'; end if;
     update public.draft_contact
-       set contact_phone = p ->> 'contact_phone', contact_name = nullif(btrim(p ->> 'contact_name'), ''),
+       -- No phone in the edit form = keep the one we have (the admin never sees it in full).
+       set contact_phone = coalesce(nullif(p ->> 'contact_phone', ''), contact_phone), contact_name = nullif(btrim(p ->> 'contact_name'), ''),
            claim_language = coalesce(nullif(p ->> 'claim_language', ''), 'en'), seen_on = (p ->> 'seen_on')::date,
            admin_note = nullif(btrim(p ->> 'admin_note'), '')
      where business_id = bid;
@@ -345,7 +346,9 @@ declare
   d uuid;
 begin
   if not public.is_admin() then raise exception 'admin only' using errcode = '42501'; end if;
-  if private.is_duplicate(p ->> 'contact_phone', p ->> 'business_name', p_id) then
+  if private.is_duplicate(
+       coalesce(nullif(p ->> 'contact_phone', ''), (select c.contact_phone from public.draft_contact c where c.business_id = p_id)),
+       p ->> 'business_name', p_id) then
     raise exception 'duplicate' using errcode = '23505';
   end if;
   d := private.draft_write(p_id, p, 'concierge', null);
@@ -794,7 +797,8 @@ begin
   if p_status not in ('acknowledged', 'resolved') then raise exception 'bad status' using errcode = '22023'; end if;
   select * into g from public.grievance x where x.id = p_id for update;
   if not found or g.status = 'resolved' then raise exception 'not open' using errcode = 'P0002'; end if;
-  if p_status = 'acknowledged' and g.status <> 'open' then raise exception 'already acknowledged' using errcode = 'P0002'; end if;
+  -- Acknowledged again = only a new reply note (refused without one).
+  if p_status = 'acknowledged' and g.status <> 'open' and reply is null then raise exception 'already acknowledged' using errcode = 'P0002'; end if;
   update public.grievance
      set status = p_status,
          acknowledged_at = coalesce(acknowledged_at, now()),
@@ -802,7 +806,9 @@ begin
          reply_note = coalesce(reply, reply_note),
          handled_by = uid
    where id = p_id;
-  perform private.audit(uid, 'grievance.' || p_status, target);
+  if not (p_status = 'acknowledged' and g.status = 'acknowledged') then
+    perform private.audit(uid, 'grievance.' || p_status, target);
+  end if;
   if reply is not null then perform private.audit(uid, 'grievance.replied', target); end if;
 end;
 $$;

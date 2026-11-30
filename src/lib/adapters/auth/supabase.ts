@@ -3,10 +3,17 @@ import type { AuthError, SupabaseClient, User } from "@supabase/supabase-js";
 import { getSmsAdapter } from "@/lib/adapters/phone-verify";
 import { clearChallenge, countWrongAttempt, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
 import { passkeyFailureFromSupabase, supportCode } from "@/lib/auth/passkey";
+import { countEvent } from "@/lib/auth/phone-guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { AuthAdapter, AuthFailure, AuthOutcome, MfaStatus, PasskeyCredentialJSON, PasskeyStep, Session } from "./types";
 
 const ok: AuthOutcome = { ok: true };
+
+/** Daily count of a completed sign-in (counts only; never blocks the sign-in). */
+async function counted(outcome: AuthOutcome, event: "signin_phone" | "signin_email" | "signin_google"): Promise<AuthOutcome> {
+  if (outcome.ok) await countEvent(event).catch(() => undefined);
+  return outcome;
+}
 const fail = (reason: AuthFailure): AuthOutcome => ({ ok: false, reason });
 
 /** Maps Supabase Auth errors to the few reasons the screens explain. */
@@ -80,7 +87,7 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   }
 
   async verifyPhoneCode(phone: string, code: string) {
-    return verifyPhone(await this.client(), phone, code, "sms");
+    return counted(await verifyPhone(await this.client(), phone, code, "sms"), "signin_phone");
   }
 
   async sendEmailCode(email: string) {
@@ -92,7 +99,7 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   async verifyEmailCode(email: string, code: string) {
     const supabase = await this.client();
     const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
-    return error ? fail(mapAuthError(error, true)) : ok;
+    return counted(error ? fail(mapAuthError(error, true)) : ok, "signin_email");
   }
 
   async googleUrl(redirectTo: string) {
@@ -108,7 +115,7 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   async exchangeCode(code: string): Promise<AuthOutcome> {
     const supabase = await this.client();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return ok;
+    if (!error) return counted(ok, "signin_google");
     const raw = (error.code ?? `status_${error.status ?? "x"}`).toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40);
     return { ok: false, reason: mapAuthError(error, true), detail: raw };
   }
@@ -140,7 +147,8 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     // Single use: delete before anything else can read it.
     await clearChallenge(phone);
     const { error } = await supabase.auth.verifyOtp({ phone: `+${phone}`, token: challenge.supabaseOtp, type: kind });
-    return error ? fail(mapAuthError(error, true)) : ok;
+    const outcome = error ? fail(mapAuthError(error, true)) : ok;
+    return kind === "sms" ? counted(outcome, "signin_phone") : outcome;
   }
 
   // ---------- passkeys (Supabase beta): the server half of each WebAuthn ceremony ----------
