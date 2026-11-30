@@ -104,6 +104,32 @@ test.describe("S2b · passkeys (flag on)", () => {
     await expect(page.getByLabel("Mobile number")).toBeVisible();
   });
 
+  test("1 · a RETURNING account signing in with an SMS code gets the offer on Home", async ({ browser, baseURL }) => {
+    test.setTimeout(90_000);
+    const mobile = randomMobile();
+    // First visit: make the account, leave without answering the offer.
+    const first = await browser.newContext();
+    const p1 = await first.newPage();
+    await returning(first, baseURL!);
+    await p1.goto("/signin/phone");
+    await signInWithMobile(p1, mobile);
+    await nameAndConsent(p1, "Aditi", "B");
+    await p1.waitForURL((u) => u.pathname === "/");
+    await first.close();
+    await new Promise((r) => setTimeout(r, 31_000)); // Supabase: one code per number per 30 s
+    // Later, on this phone: sign in with a code only.
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await returning(ctx, baseURL!);
+    await faceId(ctx, page);
+    await page.goto("/signin");
+    await page.getByRole("link", { name: "Continue with mobile number" }).click();
+    await signInWithMobile(page, mobile);
+    await page.waitForURL((u) => u.pathname === "/");
+    await expect(page.getByRole("dialog", { name: OFFER })).toBeVisible();
+    await ctx.close();
+  });
+
   test("4 · cancelling the Face ID prompt keeps every option, one short line, no error wall", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     const device = await faceId(context, page);
