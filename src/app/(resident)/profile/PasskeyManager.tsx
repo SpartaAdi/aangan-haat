@@ -3,8 +3,8 @@
 import { Fingerprint, Laptop, Smartphone, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
-import { passkeyRegisterFinish, passkeyRegisterStart, passkeyRemove } from "@/app/signin/passkey-actions";
+import { useEffect, useId, useState } from "react";
+import { passkeyRegisterFinish, passkeyRegisterStart, passkeyRemove, passkeyStepUp } from "@/app/signin/passkey-actions";
 import { Button } from "@/components/ui/button";
 import { platformPasskeyAvailable, reportPasskeyEvent } from "@/lib/passkey/device";
 import { notify } from "@/lib/toast";
@@ -22,6 +22,8 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
   const [adding, setAdding] = useState(false);
   const [confirm, setConfirm] = useState<PasskeyRow | null>(null);
   const [removing, setRemoving] = useState(false);
+  // Accounts with an authenticator app (admins): Supabase first wants its code (aal2).
+  const [stepUp, setStepUp] = useState<{ retry: "add" } | { retry: "remove"; row: PasskeyRow } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -37,6 +39,11 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
     try {
       const [ceremony, start] = await Promise.all([import("@/lib/passkey/webauthn"), passkeyRegisterStart()]);
       if (!start.ok) {
+        if (start.reason === "needs_code") {
+          setAdding(false);
+          setStepUp({ retry: "add" });
+          return;
+        }
         if (start.reason === "limit") message = t("limit");
       } else {
         const made = await ceremony.createPasskey(start.options);
@@ -55,13 +62,16 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
     void notify(message);
   };
 
-  const remove = async () => {
-    if (!confirm) return;
+  const removeRow = async (row: PasskeyRow) => {
     setRemoving(true);
-    const res = await passkeyRemove({ id: confirm.id }).catch(() => ({ ok: false as const }));
+    const res = await passkeyRemove({ id: row.id }).catch(() => ({ ok: false as const, reason: "failed" as const }));
     setRemoving(false);
     setConfirm(null);
+    if (!res.ok && "reason" in res && res.reason === "needs_code") return setStepUp({ retry: "remove", row });
     void notify(res.ok ? t("removedToast") : t("removeFailed"));
+  };
+  const remove = async () => {
+    if (confirm) await removeRow(confirm);
   };
 
 
@@ -95,7 +105,18 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
           })}
         </ul>
       )}
-      {canAdd && (
+      {stepUp && (
+        <CodeStep
+          onCancel={() => setStepUp(null)}
+          onDone={() => {
+            const next = stepUp;
+            setStepUp(null);
+            if (next.retry === "add") void add();
+            else void removeRow(next.row);
+          }}
+        />
+      )}
+      {canAdd && !stepUp && (
         <div className="border-t border-line py-3">
           <Button variant="secondary" onClick={add} disabled={adding} aria-busy={adding}>
             <Fingerprint aria-hidden />
@@ -127,5 +148,57 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
         </BottomSheet>
       )}
     </>
+  );
+}
+
+/** "Enter your authenticator code first" — inline, then the add/remove carries on. */
+function CodeStep({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+  const t = useTranslations("passkey");
+  const id = useId();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<"wrong" | "busy" | "failed" | null>(null);
+  return (
+    <form
+      className="space-y-3 border-t border-line py-3"
+      aria-labelledby={`${id}-t`}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const code = String(new FormData(e.currentTarget).get("code") ?? "").replace(/\D/g, "");
+        setBusy(true);
+        setProblem(null);
+        const res = await passkeyStepUp(code).catch(() => ({ ok: false as const, problem: "failed" as const }));
+        setBusy(false);
+        if (res.ok) onDone();
+        else setProblem(res.problem);
+      }}
+    >
+      <p id={`${id}-t`} className="text-body font-semibold text-ink">
+        {t("needsCodeTitle")}
+      </p>
+      <p className="text-small text-ink-2">{t("needsCodeBody")}</p>
+      <label htmlFor={`${id}-c`} className="block text-small font-semibold text-ink">
+        {t("codeLabel")}
+      </label>
+      <input
+        id={`${id}-c`}
+        name="code"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={6}
+        disabled={busy}
+        className="min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 font-display text-h2 tracking-[0.3em] text-ink outline-none focus:border-brand"
+      />
+      {problem && (
+        <p role="alert" className="text-small text-danger">
+          {problem === "busy" ? t("codeBusy") : problem === "wrong" ? t("codeWrong") : t("removeFailed")}
+        </p>
+      )}
+      <Button type="submit" disabled={busy} aria-busy={busy}>
+        {busy ? t("codeChecking") : t("codeContinue")}
+      </Button>
+      <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
+        {t("codeCancel")}
+      </Button>
+    </form>
   );
 }

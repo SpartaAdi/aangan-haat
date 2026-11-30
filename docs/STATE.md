@@ -15,6 +15,8 @@
 
 **Follow-ups Aditya asked for (30 Nov)**
 1. Change the account name from Profile — Aditya: "go name" (30 Nov). Built on branch `seg/S3a-name`: Profile → "Edit name" → same First/Last name form → "Save name" → back on Profile with "Name saved." (EN + HI). e2e `profile-name.spec.ts`.
+   - Aditya: Edit name steps 1–5 **PASS** (30 Nov, preview).
+   - Same branch, bug fix (Aditya couldn't remove his Face ID): once an account has an authenticator app, Supabase refuses passkey add/remove at aal1 ("AAL2 session is required to manage passkeys when MFA is enabled", `insufficient_aal`, reproduced locally). Profile now asks "Enter your authenticator code first" inline, then carries on; the after-sign-in offer is hidden for such accounts at aal1. e2e added. Workaround before merge: enter the code at /admin first.
    - Same branch, bug fix: main's CI after the S3a merge failed on iPhone/WebKit — a flat number typed before the page finished loading was wiped on hydration ("Check the flat number"). Flat box now uncontrolled (like the S2 phone box) + regression test. Branch CI green (WebKit + Pixel 5, 107 passed, no flaky). Main goes green when this merges.
 2. Full UI/UX quality pass — Aditya chose **before M2**: new segment **S7b** in SEGMENTS.md (after S7, before the first real hosts).
 

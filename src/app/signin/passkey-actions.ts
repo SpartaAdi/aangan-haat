@@ -28,6 +28,10 @@ export async function passkeyOfferCheck(): Promise<{ show: boolean }> {
   try {
     const who = await allowedUser();
     if ("ok" in who) return { show: false };
+    // An account with an authenticator app (admin) can't add a passkey before typing its code:
+    // no offer then (Profile asks for the code instead).
+    const mfa = await auth().mfaStatus();
+    if (mfa.totpFactorId && mfa.aal !== "aal2") return { show: false };
     const list = await auth().listPasskeys();
     return { show: list.ok && list.items.length === 0 };
   } catch {
@@ -88,5 +92,26 @@ export async function passkeyRemove(input: { id: string }): Promise<{ ok: true }
     return { ok: true };
   } catch {
     return { ok: false, reason: "failed", detail: "remove_exception" };
+  }
+}
+
+/**
+ * Accounts with an authenticator app (S3a admins): Supabase lets them add or remove passkeys only
+ * after the authenticator code in this sign-in (aal2). Profile asks for the code, then retries.
+ */
+export async function passkeyStepUp(code: string): Promise<{ ok: true } | { ok: false; problem: "wrong" | "busy" | "failed" }> {
+  try {
+    const account = await loadAccountFresh().catch(() => null);
+    if (!account) return { ok: false, problem: "failed" };
+    const c = String(code ?? "").replace(/\D/g, "");
+    if (!/^\d{6}$/.test(c)) return { ok: false, problem: "wrong" };
+    const mfa = await auth().mfaStatus();
+    if (!mfa.totpFactorId) return { ok: false, problem: "failed" };
+    if (!(await allow("pk_totp", `user:${account.session.userId}`, 10, 600))) return { ok: false, problem: "busy" };
+    const res = await auth().mfaVerify(mfa.totpFactorId, c);
+    if (res.ok) return { ok: true };
+    return { ok: false, problem: res.reason === "wrong_code" ? "wrong" : res.reason === "rate_limited" ? "busy" : "failed" };
+  } catch {
+    return { ok: false, problem: "failed" };
   }
 }

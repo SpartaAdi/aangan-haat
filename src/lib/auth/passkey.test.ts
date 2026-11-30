@@ -171,3 +171,9 @@ describe("passkeyAccountLabel (S3a polish)", () => {
     expect(withAccountLabel({ challenge: "c" }, "x")).toEqual({ challenge: "c" });
   });
 });
+
+describe("passkeys on an account with an authenticator app (S3a admins)", () => {
+  it("maps Supabase's insufficient_aal to needs_code", () => {
+    expect(passkeyFailureFromSupabase("insufficient_aal", 403)).toBe("needs_code");
+  });
+});
