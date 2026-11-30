@@ -108,7 +108,7 @@ export function ClaimFlow({ token, preview, hostName }: { token: string; preview
       <h1 className="font-display text-h1 text-ink">{preview.contact_name ? t("previewTitle", { name: preview.contact_name }) : t("previewTitleNoName")}</h1>
       <ListingCard
         title={preview.name ?? ""}
-        hostName={hostName}
+        hostName={preview.phone_matches ? hostName : (preview.contact_name ?? "")}
         category={TYPE_TO_CARD_CATEGORY[type]}
         place={{ kind: "tower", code: preview.tower ?? "" }}
         facts={[preview.category === "other" || !preview.category ? (preview.category_other ?? "") : tc(preview.category as "dance")].filter(Boolean)}
