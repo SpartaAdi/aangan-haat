@@ -44,7 +44,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <TopBar />
+      <TopBar
+        action={
+          !account && (
+            <Link href="/signin" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-brand bg-surface px-3.5 text-body font-semibold text-brand" data-testid="home-signin">
+              {t("signIn")}
+            </Link>
+          )
+        }
+      />
       <main className="mx-auto max-w-lg px-4 pb-32">
         <Toran className="-mx-4 h-10 w-[calc(100%+2rem)]" />
         <section className="pt-4">

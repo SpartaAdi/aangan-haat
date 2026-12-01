@@ -59,7 +59,8 @@ Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; 
 - **Resident** bottom nav (4): Home · Saved · My activities · Profile.
 - **Host** bottom nav (3): Today · My page · More.
 - One account can be both. Switch in Profile: "Switch to host view" / "Switch to resident view". Last mode remembered.
-- Top bar: back, title, LangToggle. No logo in nav bars.
+- Top bar: back, title, LangToggle. No logo in nav bars. Guests on Home also get a small **Sign in** button just before LangToggle (S3c).
+- Profile shows an **Admin console** row only to accounts with the admin role (server-checked; `/admin` stays a 404 for everyone else and still asks for the authenticator code).
 
 ## 5. Onboarding — the flows
 
@@ -75,7 +76,7 @@ LangToggle visible top-left from the first pixel.
 1. **"Your society's own haat"** — Classes, food and services from neighbours in Tulip Violet.
 2. **"Run your home business, simply"** — Attendance, fees and messages, working with the WhatsApp you already use.
 3. **"Free for everyone"** — Money goes straight to the host by UPI or cash. Aangan Haat never takes a cut.
-CTA: **Get started** · link: Skip, just look around.
+CTA: **Get started** · links: **Already on Aangan? Sign in** (→ sign-in, 1 tap; added S3c, 1 Dec 2026, for returning people, hosts and the admin) · Skip, just look around.
 
 ### 5.2 "What brings you here?" (S-02)
 Two big ChoiceCards + one link:

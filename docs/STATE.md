@@ -1,7 +1,7 @@
 # STATE
 
-**Current segment:** S3b · **Concierge tools** — **PASS 1–7** (Aditya, laptop + iPhone, preview, 1 Dec 2026), merged to `main`. Next segment (S4) only on Aditya's go.
-**Previous:** S3a · Admin access + flat verification — **PASS** (Aditya, 30 Nov 2026): steps 1–6 on the preview, step 7 on Production; merged (PR #2). Follow-up `seg/S3a-name` PASS and merged (PR #3). Step 5 (reject on the phone) deferred (see Deferred tests).
+**Current segment:** S3c · **Sign-in shortcuts** — built on `seg/S3c-signin-shortcuts`, waiting for Aditya's test (SEGMENTS.md → S3c). Then S4 (Aditya: "go, then S4 after this", 1 Dec).
+**Previous:** S3b · Concierge tools — **PASS 1–7** (Aditya, 1 Dec 2026), merged to `main` (merge c026db6; CI green; Production serves the claim pages).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
 **Last PASS:** S3a — Aditya, 30 Nov 2026 (S3a + Edit name follow-up). Before that S2b — iPhone, production, 30 Nov 2026.
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
@@ -17,6 +17,14 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
+
+## S3c · Sign-in shortcuts — built (1 Dec 2026, branch `seg/S3c-signin-shortcuts`)
+Why: Aditya had to tap Skip → Profile → Sign in to sign in, and type /admin by hand. The original rule (look around before any sign-in, DESIGN §5.0) stays for newcomers; returning people get a direct way in.
+- Welcome: "Already on Aangan? Sign in" text link under Get started (Get started stays the big button). EN + HI.
+- Home (guests only): small **Sign in** button in the top bar, next to EN/हिं. Fits at 320 px in Hindi.
+- Profile: **Admin console** row, only when the database says the account has the admin role (`has_admin_role`); link not prefetched. `/admin` unchanged: 404 for everyone else, authenticator code for the admin.
+- Why the language screen kept appearing: each preview is a new address, so the phone treats it as a new app. On Production it shows once per phone.
+- Checks: lint ✓ · typecheck ✓ · unit 262 ✓ · Playwright 142 passed / 2 skipped locally (new `signin-shortcuts.spec.ts`, 4 × 2 phones). JS (guest, gzip): / 161.2 · /welcome 155.4 · /profile 160.1 KB (unchanged ±0). Local test database had to be restarted after the machine restart (Docker), nothing to do with the app.
 
 ## S3b · Concierge tools — Aditya's test (1 Dec 2026, preview)
 - Steps 1–7 **PASS** (laptop = admin, iPhone = host with the test number). Audit log screenshot showed draft.created → claim.link_created → contact.phone_opened → claim.accepted (host) → claim.confirm_asked (host) → request.closed → grievance.acknowledged.

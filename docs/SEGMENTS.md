@@ -9,7 +9,7 @@ One segment per Claude Code session (or a few sessions). Aditya tests on his pho
 - **M4 · Launch hardening** (S12): privacy, Hindi, speed, security, legal → open to all residents.
 - V1.1 after (see bottom).
 
-**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S4 … S7 → S7b (polish) → M2 … Never skip ahead.
+**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S3c → S4 … S7 → S7b (polish) → M2 … Never skip ahead.
 **Devices:** every segment is tested on Aditya's iPhone. Android checks are batched for one day at the end (borrowed phone) — Android-only test steps are deferred to that day, not blocking.
 
 Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
@@ -83,6 +83,15 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 5. iPhone: Ask Aangan for help → appears in the inbox → mark done.
 6. iPhone: Raise a complaint → reference number → /admin shows it with the 24 h timer → Acknowledge.
 7. Dashboard numbers match what I just did; audit log shows every step.
+
+## S3c · Sign-in shortcuts (Aditya's feedback after the S3b test, 1 Dec 2026)
+**In:** Welcome → "Already on Aangan? Sign in"; a Sign in button on Home for guests; Profile → "Admin console" row for admin accounts only.
+**Test (iPhone + laptop):**
+1. iPhone, a fresh preview (language screen shows) → pick English → Welcome shows "Already on Aangan? Sign in" under Get started → tap → sign-in screen.
+2. iPhone, sign out → Home shows **Sign in** at the top → tap → sign-in screen. Signed in, the button is gone.
+3. Laptop, signed in with your admin number → Profile → **Admin console** → asks for the authenticator code → console.
+4. iPhone, test number (not admin) → Profile has no Admin console row; typing /admin still shows "page not found".
+5. Switch to हिं on Welcome and Home: the new link/button read in Hindi and nothing is cut off.
 
 ## S4 · Host page, photos, share + QR
 **Goal:** every host has a page worth sharing.
