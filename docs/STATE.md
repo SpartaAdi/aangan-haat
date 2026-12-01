@@ -1,7 +1,7 @@
 # STATE
 
-**Current segment:** S3b · **Concierge tools** — **PASS 1–7** (Aditya, laptop + iPhone, preview, 1 Dec 2026), merged to `main`. Next segment (S4) only on Aditya's go.
-**Previous:** S3a · Admin access + flat verification — **PASS** (Aditya, 30 Nov 2026): steps 1–6 on the preview, step 7 on Production; merged (PR #2). Follow-up `seg/S3a-name` PASS and merged (PR #3). Step 5 (reject on the phone) deferred (see Deferred tests).
+**Current segment:** S3c · **Sign-in shortcuts** — **PASS 1–5** (Aditya, 1 Dec 2026) + /host prefetch fix (Aditya's OK), merged to `main`. **Next: S4** — plan first, on Aditya's go ("then S4 after this").
+**Previous:** S3b · Concierge tools — **PASS 1–7** (Aditya, 1 Dec 2026), merged to `main` (merge c026db6; CI green; Production serves the claim pages).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
 **Last PASS:** S3a — Aditya, 30 Nov 2026 (S3a + Edit name follow-up). Before that S2b — iPhone, production, 30 Nov 2026.
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
@@ -17,6 +17,15 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
+
+## S3c · Sign-in shortcuts — built (1 Dec 2026, branch `seg/S3c-signin-shortcuts`)
+Why: Aditya had to tap Skip → Profile → Sign in to sign in, and type /admin by hand. The original rule (look around before any sign-in, DESIGN §5.0) stays for newcomers; returning people get a direct way in.
+- Welcome: "Already on Aangan? Sign in" text link under Get started (Get started stays the big button). EN + HI.
+- Home (guests only): small **Sign in** button in the top bar, next to EN/हिं. Fits at 320 px in Hindi.
+- Profile: **Admin console** row, only when the database says the account has the admin role (`has_admin_role`); link not prefetched. `/admin` unchanged: 404 for everyone else, authenticator code for the admin.
+- Why the language screen kept appearing: each preview is a new address, so the phone treats it as a new app. On Production it shows once per phone.
+- Aditya: steps 1–5 **PASS** (1 Dec). Then, with his OK: the draft checklist's links are no longer prefetched → `/host` signed in **171.5 → 161.7 KB** (budget 170). Links load on tap.
+- Checks: lint ✓ · typecheck ✓ · unit 262 ✓ · Playwright 142 passed / 2 skipped locally (new `signin-shortcuts.spec.ts`, 4 × 2 phones). JS (guest, gzip): / 161.2 · /welcome 155.4 · /profile 160.1 KB (unchanged ±0). Local test database had to be restarted after the machine restart (Docker), nothing to do with the app.
 
 ## S3b · Concierge tools — Aditya's test (1 Dec 2026, preview)
 - Steps 1–7 **PASS** (laptop = admin, iPhone = host with the test number). Audit log screenshot showed draft.created → claim.link_created → contact.phone_opened → claim.accepted (host) → claim.confirm_asked (host) → request.closed → grievance.acknowledged.
@@ -41,7 +50,7 @@ Aditya's choices before the build ("go, your recommendations on 1–4"): (1) Exc
 - Migration `20261201100000_s3b_concierge.sql`. New dependency: ExcelJS 4.4.0 (server only). `pnpm audit`: it brings `uuid` with a moderate advisory (buffer bounds in v3/v5/v6 with a caller buffer; ExcelJS doesn't use that path) — noted, not blocking.
 
 **Checks (local, 1 Dec):** lint ✓ · typecheck ✓ · unit 262 ✓ (new: import reader 43 + files 4) · pgTAP 236 ✓ (new `s3b_concierge.test.sql`, 86) · Playwright 134 passed / 2 skipped (live-Firebase), Chromium, both phone sizes (new `concierge.spec.ts` 16; `admin.spec.ts` updated for /admin/flats + view-only file). **CI green** (WebKit iPhone 13 + Pixel 5): 124 passed, 12 skipped, no flaky (run 46472933732). Fixed on the way: Help text typed before the page finished loading was wiped on WebKit (same class as the S3a flat box) — regression test added.
-- JS until idle (gzip, Pixel 5): /profile/help 157.5 (signed in) · /claim/<link> 159.0 (signed in) · / 165.9 (signed in) · /profile 165.8 (signed in) · /signin 165.6 · /signin/phone 159.2 · signed out: / 161.2, /profile 160.1. **/host signed in = 171.5 KB, over the 170 budget — identical on `main` before S3b** (measured both builds, same script): it comes from Next.js prefetching the checklist's existing links (/profile/flat page + resident layout). Proposed fix (needs Aditya's OK): `prefetch={false}` on those links. Earlier STATE figures for /host were signed out.
+- JS until idle (gzip, Pixel 5): /profile/help 157.5 (signed in) · /claim/<link> 159.0 (signed in) · / 165.9 (signed in) · /profile 165.8 (signed in) · /signin 165.6 · /signin/phone 159.2 · signed out: / 161.2, /profile 160.1. /host signed in was 171.5 KB (same on `main` before S3b: Next.js prefetching the checklist's links) — **fixed in S3c: 161.7 KB**. Earlier STATE figures for /host were signed out.
 
 **Next:** Aditya runs the S3b test list (SEGMENTS.md) on the preview. Setup item done 1 Dec (Aditya): preview address added to Firebase → Authorized domains.
 - 1 Dec, Aditya asked why Google Cloud lists two Aangan projects: `aangan-haat` ("Aangan Haat", 25 Nov — Google sign-in OAuth client) and `aangan-haat-f4031` ("aangan-haat", 28 Nov — Firebase SMS). Both in use; don't delete. Aditya to confirm the first by matching its OAuth Client ID with Supabase's Google provider.

@@ -51,7 +51,7 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
               <span className="sr-only">{s.done ? t("stepDone") : t("stepTodo")}</span>
             </span>
             {s.href && !s.done ? (
-              <Link href={s.href} className="pressable -my-1 flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1">
+              <Link href={s.href} prefetch={false} className="pressable -my-1 flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1">
                 <span className="min-w-0 flex-1">
                   <span className="block break-words text-body font-semibold text-brand">{s.label}</span>
                   {s.note && <span className="mt-0.5 block text-small text-ink-3">{s.note}</span>}

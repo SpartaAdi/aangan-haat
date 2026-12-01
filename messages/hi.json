@@ -51,7 +51,8 @@
     "emptyBody": "पहला page live होते ही listings यहां दिखेंगी.",
     "galleryLink": "Design gallery खोलें (सिर्फ़ preview में)",
     "hello": "नमस्ते, {name}",
-    "runSomething": "घर से कुछ चलाते हैं? अपना पेज बनाएं"
+    "runSomething": "घर से कुछ चलाते हैं? अपना पेज बनाएं",
+    "signIn": "Sign in"
   },
   "install": {
     "button": "आंगन हाट install करें",
@@ -215,7 +216,8 @@
     "cta": "शुरू करें",
     "skipLink": "छोड़ें, बस देखना है",
     "dotsLabel": "Welcome कार्ड",
-    "cardLabel": "कार्ड {n} / {total}"
+    "cardLabel": "कार्ड {n} / {total}",
+    "signIn": "पहले से Aangan पर हैं? Sign in करें"
   },
   "role": {
     "title": "आप यहाँ किसलिए आए हैं?",
@@ -479,7 +481,9 @@
     "editName": "नाम बदलें",
     "nameTitle": "आपका नाम",
     "nameSave": "नाम सेव करें",
-    "nameSaved": "नाम सेव हो गया।"
+    "nameSaved": "नाम सेव हो गया।",
+    "adminConsole": "Admin console",
+    "adminConsoleBody": "यह सिर्फ़ आपको दिखता है। Authenticator code मांगेगा।"
   },
   "draft": {
     "bar": "आपका पेज",

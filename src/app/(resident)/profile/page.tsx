@@ -1,4 +1,4 @@
-import { ChevronRight, LifeBuoy, LogOut, Repeat, UserRound } from "lucide-react";
+import { ChevronRight, LifeBuoy, LogOut, Repeat, ShieldCheck, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { AlertsSwitch, TextSizeSwitch, TowerEdit } from "./ProfileControls";
 import { PasskeySection } from "./PasskeySection";
 import { loadFlatView } from "@/lib/verification/load";
+import { createSupabaseServer } from "@/lib/supabase/server";
 
 export const metadata = { title: "Profile" };
 
@@ -26,6 +27,9 @@ export default async function ProfilePage() {
   const tsup = await getTranslations("support");
   const flat = account ? await loadFlatView(account) : null;
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
+  // The admin row: only for accounts the database says hold the admin role. Everyone else sees nothing,
+  // and /admin stays a plain 404 for them (S3a). The console still asks for the authenticator code.
+  const isAdmin = account ? (await (await createSupabaseServer()).rpc("has_admin_role")).data === true : false;
 
   // Already loaded with the account: no extra database trip.
   const alerts = !!account?.consents.some((c) => c.purpose === "alerts" && c.granted);
@@ -106,6 +110,19 @@ export default async function ProfilePage() {
             <LangToggle />
           </div>
         </section>
+
+        {isAdmin && (
+          <section className={card}>
+            <Link href="/admin" prefetch={false} className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="admin-row">
+              <ShieldCheck className="size-5 shrink-0 text-brand" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-semibold text-ink">{t("adminConsole")}</span>
+                <span className="block text-small text-ink-2">{t("adminConsoleBody")}</span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+            </Link>
+          </section>
+        )}
 
         <section className={card}>
           <Link href="/profile/help" className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="help-row">

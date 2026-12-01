@@ -51,7 +51,8 @@
     "emptyBody": "Listings appear here as soon as the first page goes live.",
     "galleryLink": "Open the design gallery (preview only)",
     "hello": "Namaste, {name}",
-    "runSomething": "Run something from home? Set up your page"
+    "runSomething": "Run something from home? Set up your page",
+    "signIn": "Sign in"
   },
   "install": {
     "button": "Install Aangan Haat",
@@ -215,7 +216,8 @@
     "cta": "Get started",
     "skipLink": "Skip, just look around",
     "dotsLabel": "Welcome cards",
-    "cardLabel": "Card {n} of {total}"
+    "cardLabel": "Card {n} of {total}",
+    "signIn": "Already on Aangan? Sign in"
   },
   "role": {
     "title": "What brings you here?",
@@ -479,7 +481,9 @@
     "editName": "Edit name",
     "nameTitle": "Your name",
     "nameSave": "Save name",
-    "nameSaved": "Name saved."
+    "nameSaved": "Name saved.",
+    "adminConsole": "Admin console",
+    "adminConsoleBody": "Only you can see this. Asks for your authenticator code."
   },
   "draft": {
     "bar": "Your page",

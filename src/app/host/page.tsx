@@ -16,6 +16,8 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFlatView } from "@/lib/verification/load";
 
 export const metadata = { title: "Your page" };
+// Links below are not prefetched: on a ₹12k phone the page must stay under the 170 KB JS budget
+// (prefetching /profile/flat + the resident layout pushed it to 171.5 KB). They load on tap instead.
 
 type Draft = {
   id: string;
@@ -77,7 +79,7 @@ export default async function HostDraftPage() {
           place={d.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: d.tower?.code ?? "" }}
         />
         <Button asChild variant="secondary">
-          <Link href="/profile/help#ask" data-testid="ask-aangan">
+          <Link href="/profile/help#ask" prefetch={false} data-testid="ask-aangan">
             <LifeBuoy aria-hidden />
             {th("askAangan")}
           </Link>
@@ -91,7 +93,7 @@ export default async function HostDraftPage() {
           </button>
         </form>
         <p className="text-center">
-          <Link href="/profile" className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+          <Link href="/profile" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
             {t("profile")}
           </Link>
         </p>

@@ -19,7 +19,7 @@ const TINT = {
  * Native horizontal scroll with snap points: the swipe is the browser's own (60 fps, no JS
  * gesture code). Dots follow the visible card via IntersectionObserver and are tappable.
  */
-export function WelcomeCards({ cards, cta, skip, dotsLabel, cardLabel }: { cards: Card[]; cta: string; skip: string; dotsLabel: string; cardLabel: string }) {
+export function WelcomeCards({ cards, cta, skip, signIn, dotsLabel, cardLabel }: { cards: Card[]; cta: string; skip: string; signIn: string; dotsLabel: string; cardLabel: string }) {
   const row = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -82,7 +82,13 @@ export function WelcomeCards({ cards, cta, skip, dotsLabel, cardLabel }: { cards
         <Button asChild>
           <Link href="/onboarding">{cta}</Link>
         </Button>
-        <form action={skipOnboarding} className="mt-2 text-center">
+        {/* Returning people (and hosts, admin) go straight to sign-in; newcomers still look around first. */}
+        <p className="mt-2 text-center">
+          <Link href="/signin" className="pressable inline-flex min-h-11 items-center px-3 text-body font-semibold text-brand underline underline-offset-4" data-testid="welcome-signin">
+            {signIn}
+          </Link>
+        </p>
+        <form action={skipOnboarding} className="text-center">
           <button type="submit" className="pressable min-h-11 px-3 text-body font-semibold text-brand underline-offset-4 hover:underline">
             {skip}
           </button>

@@ -21,6 +21,7 @@ export default async function WelcomePage() {
           ]}
           cta={t("cta")}
           skip={t("skipLink")}
+          signIn={t("signIn")}
           dotsLabel={t("dotsLabel")}
           cardLabel={t.raw("cardLabel") as string}
         />
