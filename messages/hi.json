@@ -627,5 +627,114 @@
       "rejected": "नमस्ते {name}, Aangan Haat पर आपका फ़्लैट कन्फ़र्म नहीं हो पाया: {reason}। आपका अपलोड किया डॉक्यूमेंट डिलीट कर दिया गया है। फिर से कोशिश के लिए: Profile → फ़्लैट कन्फ़र्म करें।",
       "rejectedNote": "नमस्ते {name}, Aangan Haat पर आपका फ़्लैट कन्फ़र्म नहीं हो पाया: {note}। आपका अपलोड किया डॉक्यूमेंट डिलीट कर दिया गया है। फिर से कोशिश के लिए: Profile → फ़्लैट कन्फ़र्म करें।"
     }
+  },
+  "concierge": {
+    "wa": {
+      "claim": "नमस्ते {name}! मैं Aditya, Aangan Haat से — Tulip Violet के home businesses का free app। नोटिसबोर्ड पर आपका “{business}” का फ़्लायर देखा और आपके लिए एक draft पेज बनाया है। अभी कुछ भी public नहीं है। इस लिंक से देखिए और इसे अपना बनाइए (एक बार चलेगा, 14 दिन तक): {link}",
+      "claimNoName": "नमस्ते! मैं Aditya, Aangan Haat से — Tulip Violet के home businesses का free app। नोटिसबोर्ड पर आपका “{business}” का फ़्लायर देखा और आपके लिए एक draft पेज बनाया है। अभी कुछ भी public नहीं है। इस लिंक से देखिए और इसे अपना बनाइए (एक बार चलेगा, 14 दिन तक): {link}",
+      "request": "नमस्ते {name}, मैं Aditya, Aangan Haat से — आपकी request “{kind}” के बारे में: ",
+      "claimConfirm": "नमस्ते {name}, मैं Aditya, Aangan Haat से। आपने कन्फ़र्म करने को कहा था कि “{business}” आपका business है। ",
+      "grievance": "नमस्ते {name}, मैं Aditya, Aangan Haat से — आपकी शिकायत G-{ref} के बारे में: "
+    }
+  },
+  "claim": {
+    "bar": "आपका पेज",
+    "signInTitle": "आपका पेज तैयार है",
+    "signInBody": "Aangan ने आपके फ़्लायर से एक draft पेज बनाया है। देखने के लिए फ़्लायर वाले मोबाइल नंबर से sign in करें।",
+    "signIn": "देखने के लिए sign in करें",
+    "previewTitle": "{name}, आपके फ़्लायर से आपका पेज बनाया है — एक बार देख लीजिए",
+    "previewTitleNoName": "आपके फ़्लायर से आपका पेज बनाया है — एक बार देख लीजिए",
+    "question": "क्या यह आपका business है?",
+    "timings": "फ़्लायर पर लिखा समय",
+    "yes": "हाँ, मेरा है",
+    "no": "मेरा नहीं है",
+    "reassure": "अभी कुछ भी public नहीं है। क्या दिखेगा, यह आप तय करेंगे।",
+    "notMineSure": "पक्का? यह लिंक बंद हो जाएगा और Aangan को बताया जाएगा।",
+    "notMineYes": "हाँ, मेरा नहीं है",
+    "back": "वापस जाएं",
+    "working": "एक पल…",
+    "failed": "नहीं हो पाया। इंटरनेट देखकर फिर से कोशिश करें।",
+    "claimedTitle": "अब यह आपका है",
+    "claimedBody": "पेज अब आपके account में है, अभी draft है। इसे सिर्फ़ आप देख सकते हैं।",
+    "goToPage": "अपने पेज पर जाएं",
+    "mismatchTitle": "यह पेज किसी और मोबाइल नंबर के लिए बना था",
+    "mismatchBody": "सुरक्षा के लिए, सिर्फ़ फ़्लायर वाला नंबर ही इसे सीधे ले सकता है। Aangan से कन्फ़र्म करवाइए: Aditya जाँचकर WhatsApp पर जवाब देंगे।",
+    "askConfirm": "Aangan से कन्फ़र्म करवाएं",
+    "noPhoneTitle": "पहले अपना मोबाइल नंबर जोड़ें",
+    "noPhoneBody": "यह पेज आपके फ़्लायर वाले मोबाइल नंबर से जुड़ा है, और आपके account में कोई मोबाइल नंबर नहीं है। Aangan से कन्फ़र्म करवाइए: Aditya जाँचकर WhatsApp पर जवाब देंगे।",
+    "askedTitle": "Aangan को भेज दिया",
+    "askedBody": "Aditya जाँचकर WhatsApp पर जवाब देंगे, आमतौर पर एक दिन में।",
+    "rejectedTitle": "बताने के लिए धन्यवाद",
+    "rejectedBody": "यह लिंक अब नहीं चलेगा। Aangan इसे देखेगा।",
+    "state": {
+      "usedTitle": "लिंक पहले ही इस्तेमाल हो चुका है",
+      "usedBody": "यह लिंक पहले ही इस्तेमाल हो चुका है।",
+      "mineBody": "यह पेज पहले से आपके account में है।",
+      "claimedTitle": "यह पेज कोई और ले चुका है",
+      "claimedBody": "अगर आपको लगता है कि यह आपका है, तो Aangan को मैसेज करें।",
+      "revokedTitle": "यह लिंक अब नहीं चलता",
+      "revokedBody": "Aangan ने नया लिंक बनाया है, या इसे “मेरा नहीं है” बताया गया। Aangan से नया लिंक मांगें।",
+      "expiredTitle": "इस लिंक का समय खत्म हो गया",
+      "expiredBody": "लिंक 14 दिन तक चलते हैं। Aangan से नया लिंक मांगें।",
+      "invalidTitle": "यह लिंक नहीं चल रहा",
+      "invalidBody": "देखिए कि पूरा लिंक खुला है, या Aangan से नया लिंक मांगें।"
+    },
+    "home": "Home पर जाएं"
+  },
+  "support": {
+    "title": "मदद",
+    "intro": "Aditya को मैसेज करें, अपने पेज के लिए Aangan से मदद लें, या शिकायत दर्ज करें।",
+    "row": "मदद और शिकायत",
+    "askTitle": "Aangan से मदद लें",
+    "askBody": "Aditya WhatsApp पर जवाब देंगे।",
+    "kind": {
+      "make_page": "मेरा पेज बना दें",
+      "fix_details": "मेरी जानकारी ठीक करें",
+      "other": "कुछ और",
+      "claim_confirm": "मेरा पेज कन्फ़र्म करें"
+    },
+    "pickKind": "आपको क्या चाहिए?",
+    "note": "कुछ और बताना है? (ज़रूरी नहीं)",
+    "send": "Aangan को भेजें",
+    "sending": "भेज रहे हैं…",
+    "sent": "भेज दिया। Aditya WhatsApp पर जवाब देंगे।",
+    "tooMany": "आपकी 5 requests पहले से खुली हैं। पहले जवाब का इंतज़ार करें।",
+    "failed": "नहीं भेजा जा सका। इंटरनेट देखकर फिर से कोशिश करें।",
+    "yourRequests": "आपकी requests",
+    "requestStatus": {
+      "open": "Aangan के जवाब का इंतज़ार",
+      "done": "हो गया",
+      "approved": "कन्फ़र्म: पेज आपका है",
+      "refused": "कन्फ़र्म नहीं हुआ"
+    },
+    "complaintTitle": "शिकायत दर्ज करें",
+    "complaintBody": "बताइए क्या गलत हुआ। हम 24 घंटे में जवाब देते हैं।",
+    "complaintLabel": "क्या गलत हुआ?",
+    "complaintPlaceholder": "कुछ लाइनें लिखें",
+    "categoryLabel": "किस बारे में (ज़रूरी नहीं)",
+    "category": {
+      "listing": "कोई listing या host",
+      "payment": "पेमेंट",
+      "safety": "सुरक्षा",
+      "privacy": "Privacy",
+      "app": "ऐप",
+      "other": "कुछ और"
+    },
+    "complaintSend": "शिकायत भेजें",
+    "complaintShort": "कम से कम 5 अक्षर लिखें।",
+    "promise": "हम 24 घंटे में जवाब देते हैं।",
+    "sentTitle": "शिकायत भेज दी",
+    "ref": "आपका reference नंबर: {ref}",
+    "tooManyComplaints": "आज आप 5 शिकायतें भेज चुके हैं। पहले उनका जवाब देंगे।",
+    "yourComplaints": "आपकी शिकायतें",
+    "status": {
+      "open": "भेज दी",
+      "acknowledged": "Aangan ने देख ली",
+      "resolved": "सुलझ गई"
+    },
+    "dueBy": "जवाब {time} तक",
+    "reply": "Aangan का जवाब",
+    "signInTitle": "शिकायत दर्ज करने के लिए sign in करें",
+    "signIn": "Sign in करें"
   }
 }

@@ -2,7 +2,12 @@
   "admin": {
     "title": "Aangan admin",
     "nav": {
+      "home": "Home",
       "flats": "Flat checks",
+      "import": "Import",
+      "drafts": "Drafts",
+      "requests": "Requests",
+      "grievances": "Complaints",
       "audit": "Audit log",
       "back": "Back to the app"
     },
@@ -32,6 +37,7 @@
       "title": "Flat checks",
       "waiting": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
       "waitingHint": "Oldest first. Open the file, then decide. The file is deleted the moment you decide.",
+      "noDownload": "Don't download proof files.",
       "empty": "No flat checks are waiting.",
       "recent": "Recent decisions",
       "recentEmpty": "No decisions yet.",
@@ -108,7 +114,8 @@
         "reason": "Reason"
       },
       "system": "system",
-      "more": "Showing the latest {count}."
+      "more": "Showing the latest {count}.",
+      "host": "host (own account)"
     },
     "email": {
       "title": "First, add an email to this account",
@@ -125,6 +132,277 @@
       "wrong": "That code didn't work. Check the newest email and try again.",
       "busy": "Too many tries. Wait a few minutes.",
       "failed": "Couldn't send the code. Check the email settings and try again."
+    },
+    "common": {
+      "type": {
+        "class": "Class",
+        "food": "Food",
+        "service": "Service",
+        "made": "Made at home",
+        "event": "Event"
+      },
+      "lang": {
+        "en": "English",
+        "hi": "Hindi"
+      },
+      "working": "Working…",
+      "failed": "Something went wrong. Reload the page and try again.",
+      "notAdmin": "Your admin session has ended. Reload the page and enter your code.",
+      "whatsapp": "WhatsApp",
+      "noPhone": "No mobile on this account",
+      "copy": "Copy message",
+      "copied": "Copied",
+      "openWhatsapp": "Open WhatsApp",
+      "popupBlocked": "Your browser blocked the new tab:",
+      "openHere": "open WhatsApp here",
+      "phoneLogged": "Opening a phone number is written to the audit log.",
+      "dash": "—"
+    },
+    "home": {
+      "title": "Home",
+      "countsOnly": "Counts only. Every number comes from the database.",
+      "overdueTitle": "{count, plural, one {# complaint is overdue} other {# complaints are overdue}}",
+      "overdueAck": "G-{ref}: not acknowledged, {late} late",
+      "overdueResolve": "G-{ref}: not resolved, {late} late",
+      "openInbox": "Open complaints",
+      "people": "People",
+      "drafts": "Drafts",
+      "inboxes": "Inboxes",
+      "signins": "Sign-ins this week (last 7 days)",
+      "tile": {
+        "accounts": "Accounts",
+        "hosts": "Hosts",
+        "draftsImported": "Imported, not claimed",
+        "draftsCreated": "Made by hand, not claimed",
+        "draftsClaimed": "Claimed",
+        "draftsExpired": "Deleted after 60 days",
+        "draftsFlagged": "Marked “Not mine”",
+        "flatChecks": "Flat checks waiting",
+        "requestsOpen": "Requests open",
+        "grievancesOpen": "Complaints open",
+        "grievancesOverdue": "Complaints overdue",
+        "signinPhone": "Mobile code",
+        "signinEmail": "Email code",
+        "signinGoogle": "Google",
+        "signinPasskey": "Face ID / fingerprint"
+      }
+    },
+    "import": {
+      "title": "Import the noticeboard",
+      "intro": "Upload the sheet. You'll see every row first; nothing is saved until you press Create.",
+      "downloads": "Downloads",
+      "template": "Empty template",
+      "sample": "SAMPLE file (3 fake rows)",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV",
+      "rules": "Columns: business_name, type, category, tower, contact_phone, contact_name, timings_note, claim_language, seen_on, admin_note. Never flat numbers, fees, children or photos.",
+      "file": "Sheet (.xlsx or .csv, up to 1 MB, 1,000 rows)",
+      "check": "Check the file",
+      "checking": "Checking…",
+      "previewTitle": "Preview: {file}",
+      "okCount": "{count, plural, =0 {No rows ready} one {# row ready} other {# rows ready}}",
+      "failedCount": "{count, plural, =0 {No rows failed} one {# row failed} other {# rows failed}}",
+      "skippedCount": "{count, plural, =0 {No duplicates} one {# duplicate skipped} other {# duplicates skipped}}",
+      "create": "{count, plural, one {Create # draft} other {Create # drafts}}",
+      "creating": "Creating…",
+      "nothingToCreate": "No rows to create. Fix the sheet and check it again.",
+      "created": "{count, plural, one {# draft created.} other {# drafts created.}} They're private: only you can see them until a host claims one.",
+      "seeDrafts": "See the drafts",
+      "another": "Import another file",
+      "report": "Download failure report (CSV)",
+      "reportName": "import-failures.csv",
+      "reportHeader": {
+        "row": "row",
+        "field": "field",
+        "reason": "reason"
+      },
+      "col": {
+        "row": "Row",
+        "name": "Business",
+        "type": "Type",
+        "category": "Category",
+        "tower": "Tower",
+        "phone": "Phone",
+        "field": "Field",
+        "reason": "Why"
+      },
+      "otherCategory": "Other: {text}",
+      "phoneEnd": "…{last4}",
+      "fileProblem": {
+        "too_big": "The file is bigger than 1 MB.",
+        "bad_type": "Upload an .xlsx or .csv file.",
+        "unreadable": "This file couldn't be read. Save it again as .xlsx or CSV UTF-8 and retry.",
+        "empty": "The sheet has no rows under the header.",
+        "too_many_rows": "More than {max} rows. Split the sheet into smaller files.",
+        "extra_columns": "Extra columns aren't allowed: {columns}. Remove them (never flat numbers, fees, children or photos) and upload again.",
+        "missing_columns": "Required columns are missing: {columns}.",
+        "duplicate_columns": "These columns appear twice: {columns}."
+      },
+      "reason": {
+        "required": "Required, but empty",
+        "too_long": "Too long",
+        "type_invalid": "Use class, food, service, made or event",
+        "tower_invalid": "Not a tower (A1–A6, B1–B24)",
+        "phone_invalid": "Not a 10-digit Indian mobile",
+        "phone_shortened": "Excel shortened this number (like 9.81E+09). Set the column to Text and save again",
+        "language_invalid": "Use en or hi",
+        "date_invalid": "Use DD-MM-YYYY",
+        "date_future": "Date is in the future",
+        "date_old": "Date is before 2020",
+        "food_not_allowed": "Not allowed in V1: meat, fish or baby food",
+        "duplicate_in_file": "Same phone and name as row {row}",
+        "duplicate_existing": "Already a draft or page with this phone and name"
+      },
+      "changed": "The file changed since the preview. Check it again.",
+      "duplicateSince": "A row became a duplicate since the preview. Check the file again.",
+      "failedSave": "Nothing was saved: a row was refused by the database. Check the file again."
+    },
+    "drafts": {
+      "title": "Drafts",
+      "intro": "Private pages you made. Only you see them until the host claims one. Unclaimed drafts are deleted after 60 days, phone included.",
+      "new": "New draft",
+      "empty": "No drafts yet. Import the noticeboard or make one by hand.",
+      "col": {
+        "business": "Business",
+        "tower": "Tower",
+        "source": "From",
+        "seen": "Seen",
+        "expires": "Deleted on",
+        "link": "Claim link",
+        "state": "State"
+      },
+      "source": {
+        "noticeboard": "Noticeboard",
+        "concierge": "By hand",
+        "host": "Host"
+      },
+      "link": {
+        "none": "No link yet",
+        "live": "Sent, until {date}",
+        "used": "Used",
+        "revoked": "Replaced",
+        "expired": "Expired",
+        "claimed": "Claimed"
+      },
+      "claimedBy": "Claimed by {name}",
+      "flagged": "Marked “Not mine”",
+      "asked": "Waiting for your confirmation (Requests)",
+      "open": "Open",
+      "newTitle": "New draft",
+      "editTitle": "Edit draft",
+      "back": "← All drafts",
+      "field": {
+        "business_name": "Business name (as on the flyer)",
+        "type": "Type",
+        "category": "Category",
+        "categoryOther": "Category (in a few words)",
+        "tower": "Tower",
+        "contact_phone": "Mobile number",
+        "contact_name": "First name (optional)",
+        "timings_note": "Timings from the flyer (optional)",
+        "claim_language": "Claim message language",
+        "seen_on": "Seen on the noticeboard",
+        "admin_note": "Admin note (only you see this)"
+      },
+      "pickType": "Choose a type",
+      "pickCategory": "Choose a category",
+      "other": "Other",
+      "pickTower": "Choose a tower",
+      "phoneHint": "10 digits. The claim works only for an account with this verified mobile.",
+      "comingLater": "Coming later",
+      "later": {
+        "batches": "Batches",
+        "menu": "Menu",
+        "photos": "Photos"
+      },
+      "save": "Save draft",
+      "saving": "Saving…",
+      "saved": "Draft saved.",
+      "delete": "Delete draft",
+      "deleteConfirm": "Delete this draft and its phone number? This can't be undone.",
+      "deleteYes": "Yes, delete",
+      "cancel": "Cancel",
+      "deleted": "Draft deleted.",
+      "duplicate": "There's already a draft or page with this mobile and business name.",
+      "fixFields": "Check the fields marked below.",
+      "gone": "This draft was claimed or deleted. Reload the page.",
+      "claimTitle": "Claim link",
+      "claimHint": "One link per draft. It works once, for 14 days, and only for an account with the mobile above. A new link kills the old one.",
+      "makeLink": "Make claim link and send on WhatsApp",
+      "newLink": "Make a new link and send it",
+      "linkMade": "Link ready (until {date}). The message:",
+      "claimedNote": "Claimed {date} by {name}. The phone number and first name were deleted.",
+      "noteAfterClaim": "Admin note (still only you):"
+    },
+    "requests": {
+      "title": "Requests",
+      "intro": "“Ask Aangan for help” from hosts, and claims that need your confirmation.",
+      "open": "Open",
+      "recent": "Done recently",
+      "empty": "No open requests.",
+      "recentEmpty": "Nothing done yet.",
+      "kind": {
+        "make_page": "Make my page",
+        "fix_details": "Fix my details",
+        "other": "Something else",
+        "claim_confirm": "Ask Aangan to confirm (claim)"
+      },
+      "col": {
+        "when": "When",
+        "who": "Who",
+        "what": "What",
+        "page": "Page",
+        "actions": "Actions",
+        "result": "Result",
+        "by": "By"
+      },
+      "claimHint": "Their verified mobile {match, select, yes {matches} other {does not match}} the draft's number. Approve only after you've checked on WhatsApp it's really her business.",
+      "done": "Mark done",
+      "approve": "Approve claim",
+      "refuse": "Refuse",
+      "status": {
+        "done": "Done",
+        "approved": "Claim approved",
+        "refused": "Refused"
+      },
+      "noPage": "No page yet",
+      "pageGone": "Draft deleted"
+    },
+    "grievances": {
+      "title": "Complaints",
+      "intro": "Acknowledge within 24 hours, resolve within 15 days. The reply note is shown to the person.",
+      "empty": "No complaints.",
+      "col": {
+        "ref": "Ref",
+        "when": "Raised",
+        "who": "Who",
+        "complaint": "Complaint",
+        "timer": "Timer",
+        "actions": "Actions"
+      },
+      "category": {
+        "listing": "A listing or host",
+        "payment": "Payment",
+        "safety": "Safety",
+        "privacy": "Privacy",
+        "app": "The app",
+        "other": "Something else",
+        "none": "No category"
+      },
+      "status": {
+        "open": "Open",
+        "acknowledged": "Acknowledged",
+        "resolved": "Resolved"
+      },
+      "ackBy": "Acknowledge by {time} ({left})",
+      "resolveBy": "Resolve by {time} ({left})",
+      "left": "{time} left",
+      "late": "{time} late",
+      "resolvedAt": "Resolved {time}",
+      "reply": "Reply note (the person sees it)",
+      "acknowledge": "Acknowledge",
+      "resolve": "Mark resolved",
+      "saveReply": "Save reply"
     }
   }
 }

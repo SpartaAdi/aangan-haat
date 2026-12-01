@@ -2,11 +2,18 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { adminDate, adminT as t } from "@/lib/admin/t";
 import { loadAdminGate } from "@/lib/admin/session";
 
-type Entry = { id: number; at: string; actor_id: string | null; actor_kind: "admin" | "system"; action: string; target: string | null; reason: string | null };
+type Entry = { id: number; at: string; actor_id: string | null; actor_kind: "admin" | "system" | "user"; action: string; target: string | null; reason: string | null };
 
 const LIMIT = 200;
-// Every action the database can write (S3a). Kept as a list so the filter is a plain menu.
-const ACTIONS = ["admin.granted", "mfa.enrolled", "verification.file_opened", "verification.file_deleted", "verification.approved", "verification.rejected", "verification.expired"];
+// Every action the database can write (S3a + S3b). Kept as a list so the filter is a plain menu.
+const ACTIONS = [
+  "admin.granted", "mfa.enrolled",
+  "verification.file_opened", "verification.file_deleted", "verification.approved", "verification.rejected", "verification.expired",
+  // S3b
+  "import.batch_created", "draft.created", "draft.edited", "draft.deleted", "draft.expired",
+  "claim.link_created", "contact.phone_opened", "claim.accepted", "claim.confirm_asked", "claim.rejected", "claim.approved", "claim.refused",
+  "request.closed", "grievance.acknowledged", "grievance.replied", "grievance.resolved",
+];
 const th = "px-3 py-2 text-left text-micro font-semibold uppercase tracking-micro text-ink-3";
 const td = "px-3 py-2 align-top text-small text-ink";
 
@@ -67,7 +74,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               {rows.map((r) => (
                 <tr key={r.id} className="border-b border-line last:border-0">
                   <td className={`${td} whitespace-nowrap`}>{adminDate(r.at)}</td>
-                  <td className={`${td} break-words`}>{r.actor_id ? (names.get(r.actor_id) ?? r.actor_id.slice(0, 8)) : t("audit.system")}</td>
+                  <td className={`${td} break-words`}>{r.actor_id ? (names.get(r.actor_id) ?? r.actor_id.slice(0, 8)) : t("audit.system")}{r.actor_kind === "user" && <span className="block text-micro text-ink-3">{t("audit.host")}</span>}</td>
                   <td className={`${td} font-semibold`}>{r.action}</td>
                   <td className={`${td} break-all font-mono text-micro`}>{r.target ?? "—"}</td>
                   <td className={td}>{r.reason ?? "—"}</td>

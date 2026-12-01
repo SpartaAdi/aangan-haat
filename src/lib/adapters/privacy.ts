@@ -36,6 +36,7 @@ export function sanitizePath(path: string): string {
   const [p = "/"] = path.split(/[?#]/);
   return p
     .split("/")
-    .map((seg) => (/^[0-9a-f-]{16,}$/i.test(seg) || /\d{4,}/.test(seg) ? ":id" : seg))
+    // ids, and any long random-looking segment (claim links: 32 url-safe characters)
+    .map((seg) => (/^[0-9a-f-]{16,}$/i.test(seg) || /\d{4,}/.test(seg) || /^[A-Za-z0-9_-]{20,}$/.test(seg) ? ":id" : seg))
     .join("/");
 }

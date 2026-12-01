@@ -72,13 +72,17 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Needs (one at a time):** repo secret `FIRST_ADMIN_PHONE` + run "Grant admin" · Supabase "Change email address" template with `{{ .Token }}` · TOTP on in Supabase (default) · `CRON_SECRET` in Vercel · an authenticator app on your phone.
 
 ## S3b · Concierge tools
-**Goal:** Aditya can run the concierge model.
-**In:** **bulk import of the noticeboard sheet** (upload .xlsx/.csv in the audit format → every row becomes a draft business with a claim link; a report of rows that failed and why); create-on-behalf business drafts + claim link (goes live only after the host approves it signed in to her own account); requests inbox ("Ask Aangan for help"); grievance inbox with 24 h / 15 d timers; basic dashboard (counts only).
-**Test:**
-1. Import the noticeboard sheet → report shows rows imported and rows failed with reasons.
-2. Create a draft page for a fake host → open the claim link on the other phone → sign in and approve → page belongs to that account.
-3. "Ask Aangan for help" from a host step → appears in the requests inbox; a grievance shows its 24 h / 15 d timers.
-4. Dashboard numbers match the database (counts only).
+**Goal:** Aditya can turn the noticeboard into private drafts, build a page for a host who asks, let her take it over safely from her own account, and run the inboxes.
+**In:** import template (CSV + XLSX, one header row: business_name, type, category, tower, contact_phone, contact_name, timings_note, claim_language, seen_on, admin_note; extra columns refused) + a 3-row SAMPLE file; upload → preview (rows OK / failed + why / duplicates skipped) → "Create N drafts" in one transaction + failure report CSV; create-on-behalf form (batches, menu, photos greyed "Coming later"), edit, delete (audit-logged); claim link (single use, 14 days, renewable; WhatsApp message in the draft's language) → sign in → "Is this your business?" → Yes (only if the verified mobile matches) / Not mine / Ask Aangan to confirm; unclaimed drafts deleted after 60 days; requests inbox ("Ask Aangan for help" on the checklist and Profile → Help); grievance inbox (reference, 24 h / 15 day timers, reply note, overdue in red on /admin); dashboard at /admin (counts only); flat checks move to /admin/flats; counts import_rows_ok, import_rows_failed, draft_created, claim_sent, claim_ok, claim_mismatch, claim_rejected, draft_expired, request_opened, grievance_opened.
+**Out:** listing controls (S4) · publishing, photos, batches, menus · push · RWA/FSSAI verification screens · in-app document requests · daily overdue email (proposed for S12).
+**Test (laptop = admin, iPhone = host):**
+1. Download the SAMPLE file, add 2 rows (1 deliberately bad), import → 4 drafts + a failure report naming the bad row.
+2. Create one draft by hand using the test number +91 99999 00011 as the phone → Send on WhatsApp → message ready, in the chosen language.
+3. iPhone, signed in with the test number: open the link → "Is this your business?" → Yes → it's in my checklist. Open the same link again → "Link already used".
+4. Make a draft with a different phone, open its link on the test account → "Ask Aangan to confirm" → it appears in my requests inbox.
+5. iPhone: Ask Aangan for help → appears in the inbox → mark done.
+6. iPhone: Raise a complaint → reference number → /admin shows it with the 24 h timer → Acknowledge.
+7. Dashboard numbers match what I just did; audit log shows every step.
 
 ## S4 · Host page, photos, share + QR
 **Goal:** every host has a page worth sharing.

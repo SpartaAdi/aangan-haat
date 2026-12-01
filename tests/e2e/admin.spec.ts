@@ -73,6 +73,7 @@ let adminSignedInAt = 0;
 test.describe("S3a · admin + flat verification", () => {
 
   test("admin sets up the authenticator; resident uploads; admin approves; file gone; resident sees Flat confirmed", async ({ browser, baseURL }) => {
+    test.setTimeout(90_000);
     const admin = await newPerson(browser, baseURL!, "Aditya");
     adminPage = admin.page;
     adminMobile = admin.mobile;
@@ -103,7 +104,7 @@ test.describe("S3a · admin + flat verification", () => {
     await expect(adminPage.locator("main").getByRole("alert")).toContainText("That code didn't work");
     await adminPage.getByLabel("6-digit code").fill(totp(adminSecret));
     await adminPage.getByRole("button", { name: "Confirm and open the console" }).click();
-    await expect(adminPage.getByRole("heading", { name: "Flat checks" })).toBeVisible();
+    await expect(adminPage.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
 
     // Resident: Profile → Confirm your flat → photo → Under review.
     const rhea = `Rhea${tag()}`;
@@ -119,13 +120,19 @@ test.describe("S3a · admin + flat verification", () => {
     expect(pub.ok).toBe(false);
 
     // Admin: the row is there, oldest first; open the file (signed link), approve.
-    await adminPage.reload();
+    await adminPage.goto("/admin/flats");
+    await expect(adminPage.getByTestId("no-download")).toHaveText("Don't download proof files.");
     const row = adminPage.getByTestId("flat-check").filter({ hasText: `${rhea} T` });
     await expect(row).toContainText("B2-102");
     await expect(row).toContainText("Maintenance bill");
     const [tab] = await Promise.all([adminPage.waitForEvent("popup"), row.getByRole("button", { name: "Open file" }).click()]);
     await tab.waitForURL(/\/storage\/v1\/object\/sign\/verification\//);
     expect(new URL(tab.url()).searchParams.get("token")).toBeTruthy();
+    // View-only in the browser: never served as a download (S3b housekeeping).
+    const served = await fetch(tab.url());
+    expect(served.ok).toBe(true);
+    expect(served.headers.get("content-disposition") ?? "inline").not.toMatch(/attachment/i);
+    expect(served.headers.get("content-type")).toBe("image/jpeg");
     await tab.close();
     await row.getByRole("button", { name: "Approve" }).click();
     await expect(row.getByText("file deleted ✓")).toBeVisible();
@@ -149,7 +156,7 @@ test.describe("S3a · admin + flat verification", () => {
     await upload(r.page, { number: "1204", method: "Rent agreement", file: { name: "agreement.pdf", mimeType: "application/pdf", buffer: PDF } });
     expect((await filesFor(r.id))[0]).toMatch(/\.pdf$/);
 
-    await adminPage.goto("/admin");
+    await adminPage.goto("/admin/flats");
     const row = adminPage.getByTestId("flat-check").filter({ hasText: `${meena} T` });
     await row.getByRole("button", { name: "Reject" }).click();
     await row.getByLabel("Reason").selectOption("other");
@@ -200,7 +207,7 @@ test.describe("S3a · admin + flat verification", () => {
     await expect(page.locator("main").getByRole("alert")).toContainText("That code didn't work");
     await page.getByLabel("6-digit code").fill(totp(adminSecret));
     await page.getByRole("button", { name: "Open the console" }).click();
-    await expect(page.getByRole("heading", { name: "Flat checks" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
     await context.close();
   });
 });
@@ -278,7 +285,7 @@ test.describe("S3a · Face ID on an account with an authenticator app", () => {
     const secret = (await a.page.locator("code").innerText()).trim();
     await a.page.getByLabel("6-digit code").fill(totp(secret));
     await a.page.getByRole("button", { name: "Confirm and open the console" }).click();
-    await expect(a.page.getByRole("heading", { name: "Flat checks" })).toBeVisible();
+    await expect(a.page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
 
     // A new sign-in (aal1) on another browser: Supabase refuses passkey changes until the code.
     await new Promise((r) => setTimeout(r, 31_000)); // one SMS code per number per 30 s

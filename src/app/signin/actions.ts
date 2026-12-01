@@ -322,7 +322,8 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
       await supabase.from("profile").update({ last_mode: "host" }).eq("id", uid);
       to = "/host";
     });
-  } else if (intent.as === "host") {
+  } else if (intent.as === "host" && intent.next === "/") {
+    // A host with nowhere else to go starts her page. One arriving from a claim link goes back to it.
     to = "/onboarding/host";
   }
   await Promise.all([...writes, ...(draftSave ? [draftSave] : [])]);
