@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S3b · **Concierge tools** — **built on `seg/S3b-concierge`, waiting for Aditya's test** (1 Dec 2026). Not merged. Test list: SEGMENTS.md → S3b.
+**Current segment:** S3b · **Concierge tools** — **PASS 1–7** (Aditya, laptop + iPhone, preview, 1 Dec 2026), merged to `main`. Next segment (S4) only on Aditya's go.
 **Previous:** S3a · Admin access + flat verification — **PASS** (Aditya, 30 Nov 2026): steps 1–6 on the preview, step 7 on Production; merged (PR #2). Follow-up `seg/S3a-name` PASS and merged (PR #3). Step 5 (reject on the phone) deferred (see Deferred tests).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
 **Last PASS:** S3a — Aditya, 30 Nov 2026 (S3a + Edit name follow-up). Before that S2b — iPhone, production, 30 Nov 2026.
@@ -17,6 +17,10 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
+
+## S3b · Concierge tools — Aditya's test (1 Dec 2026, preview)
+- Steps 1–7 **PASS** (laptop = admin, iPhone = host with the test number). Audit log screenshot showed draft.created → claim.link_created → contact.phone_opened → claim.accepted (host) → claim.confirm_asked (host) → request.closed → grievance.acknowledged.
+- Feedback (1 Dec), proposals waiting for Aditya's go: (1) a Sign in button on the first screens (no more Skip → Profile → Sign in); (2) a way into /admin for admin accounts without typing the address.
 
 ## S3b · Concierge tools — built (1 Dec 2026, branch `seg/S3b-concierge`)
 Aditya's choices before the build ("go, your recommendations on 1–4"): (1) Excel's shortened phone numbers (9.81E+09) are refused with "Excel shortened this number… set the column to Text"; full ones (9.811234567E+09) and real number cells are accepted. (2) Help lives in **Profile → Help** (+ "Ask Aangan for help" on the draft checklist); it moves into host More in S6. (3) The complaint reply note is shown to the person. (4) No daily overdue email now; proposed for S12 (counts only).
