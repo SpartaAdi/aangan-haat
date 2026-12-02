@@ -17,6 +17,11 @@ type Dash = {
   requests_open: number;
   grievances_open: number;
   grievances_overdue: number;
+  photos_waiting: number;
+  photos_waiting_overdue: number;
+  photos_new_post: number;
+  pages_live: number;
+  pages_paused: number;
   signins_week: Partial<Record<"signin_phone" | "signin_email" | "signin_google" | "pk_signin_ok", number>>;
 };
 type G = { id: string; ref: number; status: string; ack_due_at: string; resolve_due_at: string };
@@ -61,6 +66,15 @@ export default async function AdminHome() {
         </section>
       )}
 
+      {d.photos_waiting_overdue > 0 && (
+        <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4 shadow-card" data-testid="photos-overdue">
+          <h2 className="font-display text-h2 text-danger">{t("home.photosOverdue", { count: d.photos_waiting_overdue })}</h2>
+          <Link href="/admin/photos" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
+            {t("home.openPhotos")}
+          </Link>
+        </section>
+      )}
+
       <div className="space-y-1">
         <h1 className="font-display text-h1 text-ink">{t("home.title")}</h1>
         <p className="text-small text-ink-3">{t("home.countsOnly")}</p>
@@ -73,6 +87,16 @@ export default async function AdminHome() {
           <Link href="/admin/requests"><StatTile value={n(d.requests_open)} label={t("home.tile.requestsOpen")} /></Link>
           <Link href="/admin/grievances"><StatTile value={n(d.grievances_open)} label={t("home.tile.grievancesOpen")} /></Link>
           <Link href="/admin/grievances"><StatTile value={n(d.grievances_overdue)} label={t("home.tile.grievancesOverdue")} tone={d.grievances_overdue ? "warn" : "default"} /></Link>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-h2 text-ink">{t("home.pages")}</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="dash-pages">
+          <Link href="/admin/photos"><StatTile value={n(d.photos_waiting)} label={t("home.tile.photosWaiting")} tone={d.photos_waiting_overdue ? "warn" : "default"} /></Link>
+          <Link href="/admin/photos"><StatTile value={n(d.photos_new_post)} label={t("home.tile.photosNew")} /></Link>
+          <Link href="/admin/pages"><StatTile value={n(d.pages_live)} label={t("home.tile.pagesLive")} tone="success" /></Link>
+          <Link href="/admin/pages"><StatTile value={n(d.pages_paused)} label={t("home.tile.pagesPaused")} tone={d.pages_paused ? "warn" : "default"} /></Link>
         </div>
       </section>
 

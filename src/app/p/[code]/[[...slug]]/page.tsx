@@ -1,0 +1,207 @@
+import { Clock, MapPin, Users } from "lucide-react";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { CategoryIcon } from "@/components/aangan/CategoryIcon";
+import { FactChip } from "@/components/aangan/FactChip";
+import { ShareButtons } from "@/components/aangan/ShareButtons";
+import { StickyCTA } from "@/components/aangan/StickyCTA";
+import { TopBar } from "@/components/aangan/TopBar";
+import { LOCALE_COOKIE } from "@/i18n/config";
+import { loadPublicPage } from "@/lib/host/public";
+import { labelsFrom, timingsLine, timingsValid } from "@/lib/host/timings";
+import { HOST_STATE_KEYS, pagePath, pageUrl, photoUrl, slugify } from "@/lib/host/rules";
+import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { appOrigin } from "@/lib/site";
+import { supabaseConfig } from "@/lib/supabase/config";
+import { getUser } from "@/lib/supabase/server";
+import { ContactButton } from "./ContactButton";
+import { Gallery } from "./Gallery";
+import { LanguageBar } from "./LanguageBar";
+
+type Params = { params: Promise<{ code: string; slug?: string[] }> };
+
+export const dynamic = "force-dynamic";
+
+async function placeText(page: { location_kind: "tower" | "clubhouse"; tower: string | null }) {
+  const t = await getTranslations("listing");
+  return page.location_kind === "clubhouse" ? t("clubhouse") : t("tower", { code: page.tower ?? "" });
+}
+
+async function categoryText(page: { category: string; category_other: string | null }) {
+  const tc = await getTranslations("hostCategories");
+  return page.category === "other" ? (page.category_other ?? "") : tc(page.category as never);
+}
+
+/** WhatsApp / social preview card: name, category, tower. Never the flat. Still noindex. */
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { code } = await params;
+  const page = await loadPublicPage(code);
+  if (page.state !== "live") return { title: page.state === "paused" ? page.name : undefined, robots: { index: false, follow: false } };
+  const origin = await appOrigin();
+  const description = `${await categoryText(page)} · ${await placeText(page)} · Tulip Violet`;
+  const image = `${origin}/og/p/${page.code}?v=${encodeURIComponent(page.updated_at)}`;
+  return {
+    title: page.name,
+    description,
+    metadataBase: new URL(origin),
+    alternates: { canonical: pageUrl(origin, page.code, page.name) },
+    robots: { index: false, follow: false },
+    openGraph: {
+      type: "website",
+      siteName: "Aangan Haat",
+      title: page.name,
+      description,
+      url: pageUrl(origin, page.code, page.name),
+      images: [{ url: image, width: 1200, height: 630, alt: page.name }],
+    },
+    twitter: { card: "summary_large_image", title: page.name, description, images: [image] },
+  };
+}
+
+/**
+ * Public host page S-09 (S4). No login to view, noindex, opens straight away from a shared link (no
+ * language screen first: first-time visitors get a slim language bar instead, so WhatsApp's preview
+ * reader and a parent on 4G both get the page itself). Tower only, first name only, never the flat.
+ * "WhatsApp <name>" needs any signed-in account; the number is fetched only on tap.
+ */
+export default async function PublicPageView({ params }: Params) {
+  const { code, slug } = await params;
+  const page = await loadPublicPage(code);
+  if (page.state === "gone") notFound();
+  const t = await getTranslations("pub");
+
+  if (page.state === "paused") {
+    return (
+      <>
+        <TopBar />
+        <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-6 pb-12">
+          <h1 className="font-display text-h1 text-ink">{t("pausedTitle")}</h1>
+          <p className="text-body text-ink-2">{t("pausedBody", { name: page.name })}</p>
+          <Link href="/" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+            {t("home")}
+          </Link>
+        </main>
+      </>
+    );
+  }
+
+  // Old or missing name part → the current one (the code is what finds the page).
+  const want = slugify(page.name);
+  const have = slug?.[0] ?? "";
+  if ((slug?.length ?? 0) > 1 || have !== want) permanentRedirect(pagePath(page.code, page.name));
+
+  const [origin, user, store] = await Promise.all([appOrigin(), getUser(), cookies()]);
+  const base = supabaseConfig()?.url ?? "";
+  const photos = page.photos.map((p) => ({
+    small: photoUrl(base, page.id, p.id, "small"),
+    large: photoUrl(base, page.id, p.id, "large"),
+    w: p.w,
+    h: p.h,
+  }));
+  const host = page.host_first_name;
+  const category = await categoryText(page);
+  const place = await placeText(page);
+  const audience = page.audience.includes("everyone")
+    ? t("everyone")
+    : page.audience.map((a) => (a === "adults" ? t("adults") : t("ages", { band: a }))).join(" · ");
+  const tStates = await getTranslations("states");
+  const tWhen = await getTranslations("when");
+  // Picked days / times read in the viewer's language; older pages fall back to the saved line.
+  const when = page.timings && timingsValid(page.timings) ? timingsLine(page.timings, labelsFrom((k, v) => tWhen(k as never, v as never))) : page.when;
+  const tFacts = await getTranslations("facts");
+  const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
+  // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
+  // Old S4 test pages may hold a retired item ("separate_area"): skip anything not in today's list.
+  const states = page.host_answers.filter((a) => (HOST_STATE_KEYS as readonly string[]).includes(a.key)).map((a) =>
+    tStates("answer", { item: tStates(`items.${a.key === "camera" ? cameraKey : a.key}`), answer: a.yes ? tStates("yes") : tStates("no") }),
+  );
+  const url = pageUrl(origin, page.code, page.name);
+  const firstVisit = !store.get(LOCALE_COOKIE);
+
+  return (
+    <>
+      {firstVisit && <LanguageBar />}
+      <TopBar />
+      <main className="mx-auto max-w-lg pb-44">
+        <Gallery photos={photos} title={page.name} />
+        <div className="space-y-5 px-4 pt-4">
+          <header>
+            <p className="inline-flex items-center gap-1.5 text-small font-semibold text-ink-3">
+              <CategoryIcon category={TYPE_TO_CARD_CATEGORY[page.type]} className="size-4" />
+              {category}
+            </p>
+            <h1 className="mt-1 break-words font-display text-h1 text-ink">{page.name}</h1>
+            {host && <p className="mt-0.5 text-body text-ink-2">{t("by", { name: host })}</p>}
+            <p className="mt-2 inline-flex items-center gap-1.5 text-body text-ink-2">
+              <MapPin className="size-4 shrink-0 text-ink-3" aria-hidden />
+              {place}
+              <span aria-hidden className="text-ink-3">
+                ·
+              </span>
+              {t("society")}
+            </p>
+          </header>
+
+          {when && (
+            <section className="flex gap-3">
+              <Clock className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
+              <div className="min-w-0">
+                <h2 className="text-micro uppercase tracking-micro text-ink-3">{t("when")}</h2>
+                <p className="break-words text-body-strong text-ink">{when}</p>
+              </div>
+            </section>
+          )}
+
+          <section className="flex gap-3">
+            <Users className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
+            <div className="min-w-0">
+              <h2 className="text-micro uppercase tracking-micro text-ink-3">{t("forWhom")}</h2>
+              <p className="text-body-strong text-ink">{audience}</p>
+            </div>
+          </section>
+
+          {page.bio && (
+            <section>
+              <h2 className="font-display text-h2 text-ink">{t("about")}</h2>
+              <p className="mt-1 whitespace-pre-line break-words text-body text-ink-2">{page.bio}</p>
+            </section>
+          )}
+
+          {states.length > 0 && (
+            <section>
+              <h2 className="sr-only">{t("hostStates")}</h2>
+              <FactChip text={tFacts("hostStates", { statement: states.join(" · ") })} />
+            </section>
+          )}
+
+          <section className="space-y-2 border-t border-line pt-5">
+            <ShareButtons url={url} name={page.name} />
+          </section>
+
+          <Link href="/" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+            {t("home")}
+          </Link>
+        </div>
+      </main>
+      <StickyCTA
+        action={
+          user ? (
+            <ContactButton code={page.code} label={host ? t("whatsapp", { name: host }) : t("whatsappNoName")} />
+          ) : (
+            <Link
+              href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
+              data-testid="signin-to-message"
+              className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card"
+            >
+              <span className="break-words">{host ? t("signInToMessage", { name: host }) : t("whatsappNoName")}</span>
+            </Link>
+          )
+        }
+        reassurance={user ? t("whatsappReassure") : t("signInReassure")}
+      />
+    </>
+  );
+}

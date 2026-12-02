@@ -1,0 +1,31 @@
+"use server";
+
+import { getTranslations } from "next-intl/server";
+import { whatsappMessaging } from "@/lib/adapters/messaging";
+import { loadAccountFresh } from "@/lib/auth/account";
+import { loadPublicPage } from "@/lib/host/public";
+import { isPageCode } from "@/lib/host/rules";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
+export type ContactResult = { ok: true; href: string } | { ok: false; problem: "signed_out" | "busy" | "unavailable" };
+
+/**
+ * "WhatsApp <name>": the host's number is fetched only now, only for a signed-in account
+ * (public.page_contact: live pages only, 40 a day per account, counted), and never put in the page.
+ */
+export async function pageContactLink(code: string): Promise<ContactResult> {
+  if (!isPageCode(code)) return { ok: false, problem: "unavailable" };
+  const account = await loadAccountFresh().catch(() => null);
+  if (!account) return { ok: false, problem: "signed_out" };
+  try {
+    const supabase = await createSupabaseServer();
+    const { data, error } = await supabase.rpc("page_contact", { p_code: code });
+    if (error || typeof data !== "string") return { ok: false, problem: error?.code === "54000" ? "busy" : "unavailable" };
+    const [page, t] = await Promise.all([loadPublicPage(code), getTranslations("pub")]);
+    const name = page.state === "live" ? (page.host_first_name ?? "") : "";
+    const title = page.state === "live" ? page.name : "";
+    return { ok: true, href: whatsappMessaging.whatsappLink(t("prefill", { name, page: title }), data) };
+  } catch {
+    return { ok: false, problem: "unavailable" };
+  }
+}

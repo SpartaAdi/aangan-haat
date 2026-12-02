@@ -29,20 +29,22 @@ async function buildDanceDraft(page: import("@playwright/test").Page) {
 }
 
 test.describe("S2 · sign-in + consent", () => {
-  test("3 · host: Class → Dance → preview → mobile code → consent → draft checklist 2 of 6", async ({ page, context, baseURL }) => {
+  test("3 · host: Class → Dance → preview → mobile code → consent → draft checklist 3 of 9", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await buildDanceDraft(page);
     await signInWithMobile(page, randomMobile());
     await nameAndConsent(page);
     await expect(page).toHaveURL(/\/host$/);
-    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "2 of 6 done");
+    // S4: created · signed in · mobile ✓ (signed in by SMS) of 9 (photos, about you, when, host states, flat, publish open).
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 of 9 done");
     await expect(page.getByText("Asha's Dance class")).toBeVisible();
-    await expect(page.getByText("Coming in the next update")).toHaveCount(3);
+    await expect(page.getByText("Coming in the next update")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Add 2–6 photos of the space/ })).toBeVisible();
     // S3a: "Confirm your flat" is live and opens Profile → Confirm your flat.
     await page.getByRole("link", { name: /Confirm your flat/ }).click();
     await expect(page).toHaveURL(/\/profile\/flat$/);
     await page.goBack();
-    // Greyed items are plain text: nothing to tap into.
+    // No batch item in S4 (it returns in S5 as a nudge, Aditya 2 Dec).
     await expect(page.getByRole("link", { name: /Add your first batch/ })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toBeVisible();
     // The host draft no longer lives on the phone.
@@ -214,6 +216,6 @@ test.describe("S2 · sign-in + consent", () => {
     await expect(page.getByRole("button", { name: "Skip for now" })).toHaveCount(0);
     await signInWithMobile(page, randomMobile());
     await expect(page).toHaveURL(/\/host$/);
-    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "2 of 7 done"); // food adds FSSAI
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 of 10 done"); // food adds FSSAI (coming later); publish waits for it
   });
 });

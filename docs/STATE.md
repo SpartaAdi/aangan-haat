@@ -1,12 +1,13 @@
 # STATE
 
-**Current segment:** S3c · **Sign-in shortcuts** — **PASS 1–5** (Aditya, 1 Dec 2026) + /host prefetch fix (Aditya's OK), merged to `main`. **Next: S4** — plan first, on Aditya's go ("then S4 after this").
-**Previous:** S3b · Concierge tools — **PASS 1–7** (Aditya, 1 Dec 2026), merged to `main` (merge c026db6; CI green; Production serves the claim pages).
-**Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
-**Last PASS:** S3a — Aditya, 30 Nov 2026 (S3a + Edit name follow-up). Before that S2b — iPhone, production, 30 Nov 2026.
+**Current segment:** S4 · **Host page, photos, share** — built on branch `seg/S4-host-page` (2 Dec 2026), **PASS** (Aditya, 2 Dec 2026: round 1 steps 1–9, round 2 steps 1–6, round 3 steps 1–6 — When picker + 7 host states). Merged to `main`. **Next: S4b** (QR + poster), on Aditya's go. QR + poster split into **S4b** (next, on Aditya's go); UPI ID moved to S7.
+**Previous:** S3c · Sign-in shortcuts — **PASS 1–5** (Aditya, 1 Dec 2026) + /host prefetch fix, merged to `main`.
+**Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
+**Last PASS:** S4 — Aditya, 2 Dec 2026. Before that S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically
-**Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
+**Live preview:** each branch gets a Vercel preview automatically — S4: https://aangan-haat-git-seg-s4-host-page-spartaadis-projects.vercel.app
+**Production:** https://aangan-haat.vercel.app — S1 … S4 (functions in bom1, Mumbai)
+**Note:** the S4 migration is already applied to the shared database (db-push runs on `seg/*`). It only adds things; Production's screens don't use it until the merge.
 
 ## Deferred tests
 Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile. **Clear by S7b, before M2.**
@@ -17,6 +18,54 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
+| S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S4 · Aditya's phone test, round 3 (2 Dec 2026, preview)
+- When picker + 7 host states: steps 1–6 **PASS**. S4 complete. Optional post-mode photo step (SEGMENTS S4 step 13) not run — covered by e2e `host-page.spec.ts`; added to the deferred list.
+
+## S4 · Aditya's phone test, round 2 (2 Dec 2026, preview)
+- Round-1 fix steps 1–6 **PASS**.
+- Feedback → fixed:
+  1. **"Why remove First-aid / Separate area / Parents may stay?"** First-aid and Parents-may-stay were never removed for classes and events (food / service / made-at-home pages get the 4 home items only). "Separate area" was dropped by the "Merge" option; Aditya wants it → back. Classes + events now answer 7: Smoke-free home · Pets at home · Air purifier at home · Camera (CCTV) in the class area · First-aid kit at hand · Separate area for the class · Parents may stay and watch. Pages answered with 6 items show Host states as not done until re-answered (one tap each).
+  2. **"When" is picked, not typed**: examples to tap (per page type), "How does it work?" (Fixed days and time / By appointment / Message me to fix a time), Mon–Sun chips + Weekdays / Weekends / Every day, From–To time pickers (every half hour, 6 AM–10 PM), optional short note with tap examples, live "Neighbours will see:" preview. Stored as `business.timings` (migration `20261203110000_s4_when_and_states.sql`, checked in SQL), shown in the viewer's language (सोम, बुध, शुक्र …); an English line is kept in `timings_note`.
+  3. **Examples to tap everywhere** — new rule in DESIGN.md §8; Photos also shows "Ideas for good photos" until 2 are added. Older screens are checked against it in S7b.
+
+## S4 · Aditya's phone test, round 1 (2 Dec 2026, preview)
+- Steps 1–9 **PASS**. Firebase + reCAPTCHA preview domain added by Aditya.
+- Feedback → fixed on the same branch:
+  1. **Host states couldn't be changed after saving** — done checklist items weren't tappable. Now every done item stays a link with "Change"; answers are pre-filled.
+  2. **Host states list + Yes / No** (Aditya's answers: merge, Yes/No shown both ways) — migration `20261203100000_s4_host_answers.sql` (`host_answers` jsonb, `host_answers_save`, every item required; public page shows both answers; old tick lists read as Yes; the tick-list function retired).
+  3. **No way back to the checklist from Profile** — Profile and Home now show a **Your page** row/card for hosts (status: Draft / Live / Paused).
+  4. **"Progress lost"** — two causes fixed: (a) after publishing, Your page swapped the checklist for an edit list, which looked like everything was gone → the full checklist now stays, all ticked, under "Your page is live"; (b) an account with more than one business (old onboarding draft + claimed page, test runs) could show a different draft → `loadMyPage` now picks the same page every time: published first, then the one most recently worked on. Nothing was deleted from the database by the app. If it happens again: the exact steps please.
+  5. **After publishing, where is my page?** — Your page (Profile / Home) → "See your page". Residents will find pages in the Home feed from S9 (discovery).
+- Aditya also asked: S4 summary for his project chat **only when S4 is fully done and tested** (then S4b prompt).
+- Housekeeping told to Aditya: old preview domains (s2, s3a, s3b, s3c) can be removed from Firebase Authorized domains and the reCAPTCHA key; the reCAPTCHA key lists the S4 preview twice (remove one). From now on: add the preview domain when a segment starts, remove it after the merge.
+
+## S4 · Host page, photos, share — built (2 Dec 2026, branch `seg/S4-host-page`)
+Aditya's answers before the build: the 5 decisions (SEGMENTS.md → S4) + "go, your recommendations on 1–3" (QR/poster → S4b; UPI → S7; host states by type).
+
+**Done**
+- **Database** (`20261202100000_s4_host_page.sql`, pgTAP `s4_host_page.test.sql` 77): permanent 6-character page code on every business; `business_photo` (uploading → pending → live / rejected / removed); host states as one `text[]` column; publish decided in SQL (`business_checklist`, `business_publish`, backstop check `live_has_basics`); `public_page(code)` for logged-out visitors (no flat, phone, surname, reasons); `page_contact(code)` signed-in only, 40 a day, counted; admin photo review + pause / resume / unpublish, all audit-logged; dashboard counts.
+- **Host screens** (EN + HI): checklist on Your page (photos, About you, When, Host states, flat, mobile, Publish); Photos (two sizes made in the phone, EXIF gone, reorder with up/down, remove, "Under review" / reason); About you (tap-to-add sentences per type); When (tap an example); Host states (tick or "None of these"); add mobile (existing screen, as a host); Publish (what's left, or preview + ••••last-4 + one button → "You're live!" + Share); live page: share, edit rows, Hide my page; paused / taken-down reason + note on top.
+- **Public page** `/p/<code>/<name>`: no login, noindex, no full-screen language screen first (slim हिंदी / English bar instead), gallery with "1 / N", tower + first name only, When, For, About, Host states, Share; sticky "WhatsApp <name>" (number fetched on tap) or "Sign in to message <name>"; old / missing name part → redirect; paused → "This page is paused"; drafts / unknown codes → "This page isn't here".
+- **WhatsApp preview card**: og:title = page name, description "Dance · Tower B2 · Tulip Violet", picture `/og/p/<code>` (cover photo + tower line; name drawn only if Latin script, see ARCHITECTURE §9).
+- **Admin**: `/admin/photos` (switch "before / after going live", waiting queue oldest first, New photos list in after-mode, approve / looks fine / reject with reason → files deleted), `/admin/pages` (pause / resume / unpublish with reason + note), dashboard "Host pages" tiles + red banner when a photo waited > 24 h.
+- **Nightly job** also finishes photo moves / deletions left half-done and deletes orphan review files.
+- **Guard** (found in the worst-case pass): About you / When refuse a flat number ("B2-102") or a phone number with a friendly line — public pages show the tower only.
+
+**Decisions I made (tell me if any is wrong)**
+- The photo-review switch lives in the database and is flipped on /admin/photos (audit-logged), not a Vercel env var `PHOTO_REVIEW`: an env var is only seen by the app, and a host could call the upload function directly and skip review. Same names: pre = before going live, post = after.
+- Public page shows the host's first name only; no "flat confirmed" chip anywhere public.
+- Only an admin can resume a paused page; an unpublished page goes back to draft and the host can publish again. The host can hide her own live page.
+- A live page must keep ≥ 2 photos (removing below 2 is refused, not an auto-unpublish).
+- Share links on the preview point at the preview (same database); Production uses https://aangan-haat.vercel.app/p/<code>.
+- The batch item is gone from the S4 checklist (returns in S5 as a nudge).
+
+**Checks (local, 2 Dec):** lint ✓ · typecheck ✓ · unit 281 ✓ · pgTAP 321 ✓ (S4: 85) · Playwright 160 passed / 2 skipped (live-Firebase), Chromium, iPhone 13 + Pixel 5 sizes (new `host-page.spec.ts`, 9 per phone; `signin.spec.ts` checklist counts updated and re-run: 18 ✓). JS until idle (gzip, Pixel 5): `/p/<code>` 154.8 (guest) · `/host` 163.7 · `/host/photos` 154.6 · `/host/bio` 155.4 · `/host/when` 155.4 · `/host/states` 154.8 · `/host/publish` 158.7 (signed in) — all under 170.
+- **CI green** on 580af12 (WebKit iPhone 13 + Pixel 5, run 46895550994).
+- aangan-ui §7 self-audit: no §0 breach; findings + fixes in the S4 report (flat/phone guard; first name on the Your page card).
+
+**Setup items for Aditya:** (1) Firebase authorized domain for this preview — done by Aditya (2 Dec).
 
 ## S3c · Sign-in shortcuts — built (1 Dec 2026, branch `seg/S3c-signin-shortcuts`)
 Why: Aditya had to tap Skip → Profile → Sign in to sign in, and type /admin by hand. The original rule (look around before any sign-in, DESIGN §5.0) stays for newcomers; returning people get a direct way in.

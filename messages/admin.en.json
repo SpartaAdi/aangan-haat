@@ -4,6 +4,8 @@
     "nav": {
       "home": "Home",
       "flats": "Flat checks",
+      "photos": "Photos",
+      "pages": "Pages",
       "import": "Import",
       "drafts": "Drafts",
       "requests": "Requests",
@@ -184,8 +186,15 @@
         "signinPhone": "Mobile code",
         "signinEmail": "Email code",
         "signinGoogle": "Google",
-        "signinPasskey": "Face ID / fingerprint"
-      }
+        "signinPasskey": "Face ID / fingerprint",
+        "photosWaiting": "Photos waiting",
+        "photosNew": "New photos to look at (after mode)",
+        "pagesLive": "Pages live",
+        "pagesPaused": "Pages paused"
+      },
+      "pages": "Host pages",
+      "photosOverdue": "{count, plural, one {# photo has waited more than 24 hours} other {# photos have waited more than 24 hours}}",
+      "openPhotos": "Review photos"
     },
     "import": {
       "title": "Import the noticeboard",
@@ -403,6 +412,86 @@
       "acknowledge": "Acknowledge",
       "resolve": "Mark resolved",
       "saveReply": "Save reply"
+    },
+    "photos": {
+      "title": "Photos",
+      "modeTitle": "Photo review",
+      "modePre": "Before going live: every new photo stays hidden until you approve it.",
+      "modePost": "After going live: new photos show at once; look at them in “New photos”.",
+      "modeNowPre": "Now: before going live",
+      "modeNowPost": "Now: after going live",
+      "switchToPre": "Switch to: before going live",
+      "switchToPost": "Switch to: after going live",
+      "waiting": "{count} waiting",
+      "waitingHint": "Oldest first. Approve only photos of the space or the work: no children, no faces of others, no flat number or name plate.",
+      "newTitle": "New photos (already live)",
+      "newHint": "These went live straight away. Mark each one looked at, or remove it with a reason.",
+      "empty": "Nothing waiting.",
+      "page": "Page",
+      "sent": "Sent {date}",
+      "approve": "Approve",
+      "ok": "Looks fine",
+      "reject": "Reject",
+      "remove": "Remove",
+      "reasonLabel": "Reason",
+      "reason": {
+        "children": "A child is in the photo",
+        "not_the_space": "Doesn't show the space or the work",
+        "unclear": "Too dark or blurry",
+        "personal_info": "Shows a face, flat number or other personal details",
+        "other": "Other (write a note)"
+      },
+      "noteLabel": "Note for the host (shown to her)",
+      "confirmReject": "Reject and delete the photo",
+      "cancel": "Cancel",
+      "working": "Working…",
+      "approved": "Approved · live",
+      "rejected": "Rejected · photo deleted",
+      "looked": "Marked looked at",
+      "needNote": "Add a note for “Other”.",
+      "failed": "That didn't save. Try again.",
+      "viewPage": "Open page",
+      "noImage": "Preview link expired: reload the page."
+    },
+    "pages": {
+      "title": "Host pages",
+      "hint": "Pages that belong to a host. Pause hides a live page until you resume it. Unpublish puts it back to draft; the host can publish again after fixing it. The host sees the reason.",
+      "empty": "No host pages yet.",
+      "col": {
+        "page": "Page",
+        "host": "Host",
+        "status": "Status",
+        "photos": "Photos",
+        "actions": "Actions"
+      },
+      "status": {
+        "live": "Live",
+        "paused": "Paused",
+        "draft": "Draft"
+      },
+      "photosCount": "{live} live · {pending} waiting",
+      "since": "since {date}",
+      "open": "Open page",
+      "pause": "Pause",
+      "resume": "Resume",
+      "unpublish": "Unpublish",
+      "reasonLabel": "Reason (the host sees it)",
+      "reason": {
+        "photos": "A photo needs changing",
+        "wrong_details": "Some details look wrong",
+        "food_rules": "Food rules",
+        "child_safety": "Child-safety concern",
+        "complaint": "A complaint is being looked at",
+        "host_asked": "The host asked",
+        "other": "Other"
+      },
+      "noteLabel": "Note for the host (optional)",
+      "confirmPause": "Pause the page",
+      "confirmUnpublish": "Unpublish the page",
+      "cancel": "Cancel",
+      "working": "Working…",
+      "failed": "That didn't save. Try again.",
+      "resumeFailed": "Can't resume: the page is missing something it needs to be live. Unpublish it instead."
     }
   }
 }

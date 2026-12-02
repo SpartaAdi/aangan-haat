@@ -1,0 +1,352 @@
+import { execFileSync } from "node:child_process";
+import { createClient } from "@supabase/supabase-js";
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { emailCode, hasLocalSupabase, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { totp } from "./totp";
+
+/**
+ * S4 · host page, photos, publish, share, admin controls — against the LOCAL Supabase.
+ * Aditya's test list end to end: host fills photos / bio / When / host states → photos wait for the
+ * admin → approve → publish → share link → logged-out phone opens the page (no flat, no language
+ * screen, preview card) → a signed-in neighbour gets WhatsApp → admin pauses with a reason → host sees
+ * it → resume. Post mode: a new photo is live at once; the admin removes it with a reason.
+ */
+test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
+test.describe.configure({ mode: "serial" });
+
+const env = localEnv();
+const service = () => createClient(env.SUPABASE_URL!, env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+function sql(query: string): string {
+  return execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", query], { encoding: "utf8" }).trim();
+}
+const digits = (v: string) => v.replace(/\D/g, "");
+const uuid = (v: string) => {
+  if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error("bad uuid");
+  return v;
+};
+const tag = () => Array.from({ length: 5 }, () => "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)]).join("");
+const RUN = tag();
+
+async function newPerson(browser: Browser, baseURL: string, first: string, as: "host" | "resident" = "resident") {
+  const context = await browser.newContext();
+  await returning(context, baseURL);
+  const page = await context.newPage();
+  const mobile = randomMobile();
+  await page.goto(as === "host" ? "/signin/phone?as=host" : "/signin/phone");
+  await signInWithMobile(page, mobile);
+  await nameAndConsent(page, first, "Sharma");
+  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
+  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
+  return { context, page, mobile, id };
+}
+
+async function uploadPhoto(page: Page) {
+  await page.waitForLoadState("networkidle"); // hydrated: the picker's change handler is attached
+  const before = await page.getByTestId("photo-item").count();
+  await page.getByTestId("photo-input").setInputFiles({ name: "room.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByTestId("photo-item")).toHaveCount(before + 1, { timeout: 20_000 });
+}
+
+let admin: Page;
+let host: { context: BrowserContext; page: Page; mobile: string; id: string };
+let businessId = "";
+let code = "";
+const pageName = `Kathak with Priya ${RUN}`;
+const slug = `kathak-with-priya-${RUN}`;
+
+test.describe("S4 · host page", () => {
+  test("admin sets up the authenticator (console needed for photo review)", async ({ browser, baseURL }) => {
+    test.setTimeout(90_000);
+    const a = await newPerson(browser, baseURL!, "Aditya");
+    admin = a.page;
+    await admin.setViewportSize({ width: 1280, height: 900 });
+    sql(`update public.profile set roles = '{resident,admin}' where id = '${a.id}'`);
+    await admin.goto("/admin");
+    const address = `admin-${a.mobile}@example.com`;
+    await admin.getByLabel("Email").fill(address);
+    await admin.getByRole("button", { name: "Send a code to this email" }).click();
+    await admin.getByLabel("Code from the email").fill(await emailCode(address));
+    await admin.getByRole("button", { name: "Add this email" }).click();
+    await admin.getByRole("button", { name: "Show the QR code" }).click();
+    const secret = (await admin.locator("code").innerText()).trim();
+    await admin.getByLabel("6-digit code").fill(totp(secret));
+    await admin.getByRole("button", { name: "Confirm and open the console" }).click();
+    await expect(admin.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+    // Pre-approval is the default (Aditya, 2 Dec).
+    sql(`update private.app_setting set value = 'pre' where key = 'photo_review'`);
+  });
+
+  test("host: checklist → photos under review, About you, When, Host states; publish waits for photos", async ({ browser, baseURL }) => {
+    test.setTimeout(120_000);
+    host = await newPerson(browser, baseURL!, "Priya", "host");
+    // Her draft (the S2 onboarding is tested elsewhere) + a confirmed flat (S3a is tested elsewhere).
+    businessId = uuid(
+      sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience)
+           values ('${host.id}', 'class', 'dance', '${pageName}', 'tower', (select id from public.tower where code = 'B2'), '{5-7,8-10}') returning id`),
+    );
+    code = sql(`select page_code from public.business where id = '${businessId}'`);
+    expect(code).toMatch(/^[23456789abcdefghjkmnpqrstuvwxyz]{6}$/);
+    sql(`update public.profile set flat_status = 'verified', flat_no = 'B2-102', tower_id = (select id from public.tower where code = 'B2') where id = '${host.id}'`);
+
+    const p = host.page;
+    // Before publishing, the public link finds nothing (a draft is never public).
+    expect((await p.request.get(`/p/${code}`)).status()).toBe(404);
+
+    await p.goto("/host");
+    await expect(p.getByRole("heading", { name: "Your page is a draft" })).toBeVisible();
+    await expect(p.getByText("Add your mobile number")).toBeVisible();
+
+    // Photos: two uploads → Under review.
+    await p.getByRole("link", { name: /Add 2–6 photos of the space/ }).click();
+    await expect(p.getByText("No children in photos. Not even from the back.")).toBeVisible();
+    await uploadPhoto(p);
+    await expect(p.getByTestId("photo-item")).toHaveCount(1);
+    await uploadPhoto(p);
+    await expect(p.getByTestId("photo-item")).toHaveCount(2);
+    await expect(p.getByText("Under review")).toHaveCount(2);
+    // Hidden from everyone: the public bucket has nothing yet; the review bucket has 2 × 2 files.
+    const { data: pub } = await service().storage.from("space-photos").list(businessId);
+    expect(pub ?? []).toHaveLength(0);
+    const { data: review } = await service().storage.from("photo-review").list(businessId);
+    expect((review ?? []).map((f) => f.name).sort().every((n) => /\.jpg$/.test(n))).toBe(true);
+    expect(review ?? []).toHaveLength(4);
+
+    // About you: tap a sentence, then add words.
+    await p.goto("/host/bio");
+    await p.getByRole("button", { name: /I teach dance at home in Tulip Violet/ }).click();
+    await p.getByRole("button", { name: /Small groups, so every child gets attention/ }).click();
+    await p.getByRole("button", { name: "Save" }).click();
+    await p.waitForURL("**/host");
+
+    // When: tap an example.
+    await p.goto("/host/when");
+    await p.waitForLoadState("networkidle");
+    // Nothing picked → a clear line, not an error later.
+    await p.getByRole("button", { name: "Save" }).click();
+    await expect(p.locator("main").getByRole("alert")).toContainText("Pick at least one day and a start time");
+    // Pick by hand: Tue + Thu, 5–6 PM → live preview.
+    await p.getByRole("button", { name: "Tue", exact: true }).click();
+    await p.getByRole("button", { name: "Thu", exact: true }).click();
+    await p.getByLabel("From", { exact: true }).selectOption("17:00");
+    await p.getByLabel("To", { exact: true }).selectOption("18:00");
+    await expect(p.getByTestId("when-preview")).toContainText("Tue, Thu · 5–6 PM");
+    // Or tap an example: the whole form fills in.
+    await p.getByRole("button", { name: /Mon, Wed, Fri · 4:30–5:30 PM/ }).click();
+    await expect(p.getByRole("button", { name: "Tue", exact: true })).toHaveAttribute("aria-pressed", "false");
+    await p.getByRole("button", { name: /Closed on festival days/ }).click();
+    await expect(p.getByTestId("when-preview")).toContainText("Mon, Wed, Fri · 4:30–5:30 PM · Closed on festival days");
+    await p.getByRole("button", { name: "Save" }).click();
+    await p.waitForURL("**/host");
+
+    // Host states: Yes / No for every item (seven for a class); nothing missing allowed.
+    await p.goto("/host/states");
+    await p.waitForLoadState("networkidle");
+    const answer = (item: string, v: "Yes" | "No") => p.getByRole("radiogroup", { name: item }).getByRole("radio", { name: v }).click();
+    await answer("Smoke-free home", "Yes");
+    await p.getByRole("button", { name: "Save" }).click();
+    await expect(p.locator("main").getByRole("alert")).toContainText("Answer every item with Yes or No");
+    await answer("Pets at home", "No");
+    await answer("Air purifier at home", "Yes");
+    await answer("Camera (CCTV) in the class area", "No");
+    await answer("First-aid kit at hand", "Yes");
+    await answer("Separate area for the class", "Yes");
+    await answer("Parents may stay and watch", "Yes");
+    await p.getByRole("button", { name: "Save" }).click();
+    await p.waitForURL("**/host");
+    // A done item stays tappable: change an answer later, the old answers are filled in.
+    await p.getByRole("link", { name: /Answer "Host states".*Change/ }).click();
+    await expect(p.getByRole("radiogroup", { name: "Pets at home" }).getByRole("radio", { name: "No" })).toHaveAttribute("aria-checked", "true");
+    await answer("Pets at home", "Yes");
+    await p.getByRole("button", { name: "Save" }).click();
+    await p.waitForURL("**/host");
+
+    // Leaving and coming back (Profile → Your page; Home → Your page) keeps every tick.
+    await p.goto("/profile");
+    await p.getByTestId("my-page-row").click();
+    await p.waitForURL("**/host");
+    await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "7 of 9 done");
+    await p.goto("/");
+    await expect(p.getByTestId("home-my-page")).toContainText("Draft");
+
+    // Publish lists what's left: only the photos (still under review).
+    await p.goto("/host/publish");
+    const open = p.getByTestId("publish-open");
+    await expect(open).toBeVisible();
+    await expect(open.getByRole("link")).toHaveCount(1);
+    await expect(open.getByRole("link", { name: /photos/ })).toBeVisible();
+  });
+
+  test("admin approves both photos → files move to the public bucket", async () => {
+    await admin.goto("/admin/photos");
+    await admin.waitForLoadState("networkidle");
+    await expect(admin.getByTestId("photo-mode")).toContainText("Now: before going live");
+    const cards = admin.getByTestId("photo-waiting").filter({ hasText: pageName });
+    await expect(cards).toHaveCount(2);
+    // An approved photo leaves the queue (the page refreshes after each decision).
+    await cards.first().getByRole("button", { name: "Approve" }).click();
+    await expect(cards).toHaveCount(1);
+    await cards.first().getByRole("button", { name: "Approve" }).click();
+    await expect(cards).toHaveCount(0);
+    const { data: pub } = await service().storage.from("space-photos").list(businessId);
+    expect(pub ?? []).toHaveLength(4);
+    const { data: review } = await service().storage.from("photo-review").list(businessId);
+    expect(review ?? []).toHaveLength(0);
+  });
+
+  test("host publishes → You're live → share link with the permanent code", async () => {
+    const p = host.page;
+    await p.goto("/host/publish");
+    await expect(p.getByText("This is what neighbours will see")).toBeVisible();
+    await expect(p.getByText(`••••${digits(host.mobile).slice(-4)}`)).toBeVisible();
+    await expect(p.getByText("They see your tower, never your flat number.")).toBeVisible();
+    await p.getByTestId("publish-go").click();
+    await expect(p.getByTestId("publish-done")).toContainText("You're live!");
+    await expect(p.getByTestId("share-url")).toHaveText(new RegExp(`/p/${code}/${slug}$`));
+    const wa = decodeURIComponent((await p.getByTestId("share-whatsapp").getAttribute("href"))!);
+    expect(wa).toMatch(new RegExp(`^https://wa\\.me/\\?text=${pageName} is on Aangan Haat: http.+/p/${code}/${slug}$`));
+    await p.goto("/host");
+    await expect(p.getByTestId("page-live")).toBeVisible();
+    // After publishing the checklist is still there, all ticked, each item can be changed.
+    await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "9 of 9 done");
+    await expect(p.getByRole("link", { name: /Write a few lines about you.*Change/ })).toBeVisible();
+    await p.goto("/profile");
+    await expect(p.getByTestId("my-page-row")).toContainText("Live");
+    expect(sql(`select count(*) from public.audit_log where action = 'page.published' and target = 'business:${businessId}'`)).toBe("1");
+  });
+
+  test("logged-out phone: page opens straight away (no language screen), tower not flat, preview card, sign in to message", async ({ browser }) => {
+    const context = await browser.newContext(); // no cookies at all: a first visit from WhatsApp
+    const p = await context.newPage();
+    const started = Date.now();
+    const res = await p.goto(`/p/${code}/${slug}`);
+    expect(res?.status()).toBe(200);
+    expect(new URL(p.url()).pathname).toBe(`/p/${code}/${slug}`);
+    await expect(p.getByRole("heading", { name: pageName, level: 1 })).toBeVisible();
+    expect(Date.now() - started).toBeLessThan(5_000); // local sanity bound; the 2 s goal is checked on the phone
+    await expect(p.getByTestId("language-bar")).toBeVisible();
+    await expect(p.getByText("Tower B2")).toBeVisible();
+    await expect(p.getByText("by Priya")).toBeVisible();
+    await expect(
+      p.getByText("Host states: Smoke-free home: Yes · Pets at home: Yes · Air purifier at home: Yes · Camera (CCTV) in the class area: No · First-aid kit at hand: Yes · Separate area for the class: Yes · Parents may stay and watch: Yes"),
+    ).toBeVisible();
+    await expect(p.getByText("Mon, Wed, Fri · 4:30–5:30 PM · Closed on festival days")).toBeVisible();
+    const html = await p.content();
+    expect(html).not.toContain("B2-102");
+    expect(html).not.toContain(digits(host.mobile));
+    expect(html).not.toContain("Sharma");
+    await expect(p.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(p.locator('meta[property="og:title"]')).toHaveAttribute("content", pageName);
+    await expect(p.locator('meta[property="og:description"]')).toHaveAttribute("content", "Dance · Tower B2 · Tulip Violet");
+    const og = await p.locator('meta[property="og:image"]').getAttribute("content");
+    expect(og).toContain(`/og/p/${code}`);
+    const img = await p.request.get(new URL(og!).pathname + new URL(og!).search);
+    expect(img.status()).toBe(200);
+    expect(img.headers()["content-type"]).toBe("image/png");
+    // Two photos in the gallery, from the public bucket.
+    await expect(p.locator("main img")).toHaveCount(2);
+    // Guests are asked to sign in to message; no number anywhere.
+    await expect(p.getByTestId("signin-to-message")).toHaveText("Sign in to message Priya");
+    // An old or missing name part redirects to the current one.
+    await p.goto(`/p/${code}/some-old-name`);
+    expect(new URL(p.url()).pathname).toBe(`/p/${code}/${slug}`);
+    await p.goto(`/p/${code}`);
+    expect(new URL(p.url()).pathname).toBe(`/p/${code}/${slug}`);
+    // Language bar → Hindi, then the page reads in Hindi without sideways scroll.
+    await p.getByTestId("language-bar").getByRole("button", { name: "हिंदी" }).click();
+    await expect(p.getByTestId("signin-to-message")).toContainText("sign in करें");
+    // "When" is read in the viewer's language (days from the picks); the host's own note stays as she wrote it.
+    await expect(p.getByText("सोम, बुध, शुक्र · 4:30–5:30 PM · Closed on festival days")).toBeVisible();
+    expect(await noHorizontalOverflow(p)).toBe(true);
+    await context.close();
+  });
+
+  test("signed-in neighbour: WhatsApp Priya opens her chat with a hello", async ({ browser, baseURL }) => {
+    const n = await newPerson(browser, baseURL!, "Om");
+    let opened = "";
+    await n.context.route("https://wa.me/**", async (route) => {
+      opened = route.request().url();
+      await route.fulfill({ status: 200, body: "ok" });
+    });
+    await n.page.goto(`/p/${code}/${slug}`);
+    await expect(n.page.getByTestId("language-bar")).toHaveCount(0); // language already chosen
+    await n.page.getByTestId("whatsapp-host").click();
+    await expect.poll(() => opened).toContain(`https://wa.me/91${digits(host.mobile)}?text=`);
+    expect(decodeURIComponent(opened)).toContain(`Hi Priya, I saw your page "${pageName}" on Aangan Haat.`);
+    await n.context.close();
+  });
+
+  test("admin pauses with a reason → public page paused, host sees the reason; resume; audit log", async ({ browser }) => {
+    await admin.goto("/admin/pages");
+    const row = admin.getByTestId("admin-page-row").filter({ hasText: pageName });
+    await expect(row).toContainText("Live");
+    await row.getByRole("button", { name: "Pause" }).click();
+    await row.getByLabel("Reason (the host sees it)").selectOption("wrong_details");
+    await row.getByLabel("Note for the host (optional)").fill("Please check the timings");
+    await row.getByRole("button", { name: "Pause the page" }).click();
+    await expect(row).toContainText("Paused");
+
+    const guest = await (await browser.newContext()).newPage();
+    await guest.goto(`/p/${code}/${slug}`);
+    await expect(guest.getByRole("heading", { name: "This page is paused" })).toBeVisible();
+    expect(await guest.content()).not.toContain("Please check the timings");
+
+    await host.page.goto("/host");
+    const paused = host.page.getByTestId("page-paused");
+    await expect(paused).toContainText("Aangan paused your page");
+    await expect(paused).toContainText("Reason: some details look wrong");
+    await expect(paused).toContainText("Note from Aangan: Please check the timings");
+
+    await row.getByRole("button", { name: "Resume" }).click();
+    await expect(row).toContainText("Live");
+    await guest.goto(`/p/${code}/${slug}`);
+    await expect(guest.getByRole("heading", { name: pageName, level: 1 })).toBeVisible();
+
+    await admin.goto("/admin/audit");
+    const table = admin.getByTestId("audit-table");
+    for (const action of ["photo.approved", "page.paused", "page.resumed"]) {
+      await expect(table.getByText(action, { exact: true }).first()).toBeVisible();
+    }
+  });
+
+  test("post mode: a new photo is live at once; admin removes it with a reason → files deleted, host sees why", async () => {
+    await admin.goto("/admin/photos");
+    await admin.getByRole("button", { name: "Switch to: after going live" }).click();
+    await expect(admin.getByTestId("photo-mode")).toContainText("Now: after going live");
+
+    const p = host.page;
+    await p.goto("/host/photos");
+    await uploadPhoto(p);
+    await expect(p.getByTestId("photo-item")).toHaveCount(3);
+    await expect(p.locator('[data-testid="photo-item"][data-status="live"]')).toHaveCount(3);
+    // A live page keeps at least 2 photos — removing is fine with 3.
+
+    await admin.goto("/admin/photos");
+    const card = admin.getByTestId("photo-new").filter({ hasText: pageName });
+    await expect(card).toHaveCount(1);
+    await card.getByRole("button", { name: "Remove" }).click();
+    await card.getByLabel("Reason").selectOption("children");
+    await card.getByRole("button", { name: "Reject and delete the photo" }).click();
+    await expect(card).toHaveCount(0);
+    const { data: pub } = await service().storage.from("space-photos").list(businessId);
+    expect(pub ?? []).toHaveLength(4); // the 2 approved photos, 2 sizes each
+
+    await p.goto("/host/photos");
+    await expect(p.getByText("Not accepted")).toBeVisible();
+    await expect(p.getByText("Reason: a child is in the photo")).toBeVisible();
+    // Removing a live photo when only 2 remain is refused while the page is live.
+    await p.locator('[data-testid="photo-item"][data-status="live"]').first().getByRole("button", { name: "Remove" }).click();
+    await p.getByRole("group", { name: "Remove this photo?" }).getByRole("button", { name: "Remove" }).click();
+    await expect(p.locator("main").getByRole("alert")).toContainText("A live page needs at least 2 photos");
+
+    sql(`update private.app_setting set value = 'pre' where key = 'photo_review'`);
+  });
+
+  test("dashboard counts pages and photos from the database", async () => {
+    await admin.goto("/admin");
+    const tiles = admin.getByTestId("dash-pages");
+    const live = sql(`select count(*) from public.business where status = 'live'`);
+    await expect(tiles).toContainText(`${Number(live).toLocaleString("en-IN")}Pages live`);
+  });
+});

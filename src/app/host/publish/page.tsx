@@ -1,0 +1,80 @@
+import { ChevronRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ListingCard } from "@/components/aangan/ListingCard";
+import { TopBar } from "@/components/aangan/TopBar";
+import { accountOrGuest } from "@/lib/auth/guard";
+import { loadChecklist, loadMyPage } from "@/lib/host/load";
+import { last4, openItems, pageUrl } from "@/lib/host/rules";
+import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { appOrigin } from "@/lib/site";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { BackToPage } from "../BackToPage";
+import { PublishButton } from "./PublishButton";
+
+export const metadata = { title: "Publish" };
+export const dynamic = "force-dynamic";
+
+const ITEM_HREF = { photos: "/host/photos", bio: "/host/bio", when: "/host/when", host_states: "/host/states", flat: "/profile/flat", mobile: "/host/mobile" } as const;
+const ITEM_LABEL = { photos: "photos", bio: "bio", when: "when", host_states: "states", flat: "flat", mobile: "mobile" } as const;
+
+/**
+ * Publish (S4). Shows what's left (each a link), or the preview + who can reach her + one button.
+ * The database re-checks everything on publish.
+ */
+export default async function PublishPage() {
+  const account = await accountOrGuest();
+  if (!account) redirect("/signin?as=host&next=/host/publish");
+  const supabase = await createSupabaseServer();
+  const page = await loadMyPage(supabase);
+  if (!page) redirect("/onboarding/host");
+  if (page.status === "live") redirect("/host");
+  const [t, tp, td, check, origin] = await Promise.all([getTranslations("publish"), getTranslations("page"), getTranslations("draft"), loadChecklist(supabase, page.id), appOrigin()]);
+  const open = check ? openItems(check) : [];
+  const digits = last4(account.phone);
+
+  return (
+    <>
+      <TopBar title={t("title")} start={<BackToPage />} />
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
+        {page.status === "paused" ? (
+          <p className="rounded-card bg-surface p-4 text-body text-warn shadow-card">{t("paused")}</p>
+        ) : page.type === "food" ? (
+          <p className="rounded-card bg-surface p-4 text-body text-ink-2 shadow-card">{tp("food")}</p>
+        ) : open.length > 0 || !check ? (
+          <section className="rounded-card bg-surface p-4 shadow-card" data-testid="publish-open">
+            <p className="text-body font-semibold text-ink">{t("notReady")}</p>
+            <ul className="mt-2 divide-y divide-line">
+              {open.map((k) => (
+                <li key={k}>
+                  <Link href={ITEM_HREF[k]} prefetch={false} className="pressable flex min-h-12 items-center justify-between gap-2 py-2 text-body font-semibold text-brand">
+                    <span className="break-words">{k === "flat" ? td("flat") : tp(ITEM_LABEL[k])}</span>
+                    <ChevronRight className="size-5 shrink-0" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <>
+            <p className="text-body text-ink-2">{t("ready")}</p>
+            <ListingCard
+              title={page.name}
+              hostName={(account.fullName ?? "").split(" ")[0] ?? ""}
+              category={TYPE_TO_CARD_CATEGORY[page.type]}
+              place={page.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: page.tower?.code ?? "" }}
+            />
+            <ul className="space-y-1 text-body text-ink-2">
+              <li>{digits ? t("contact", { last4: digits }) : t("contactNone")}</li>
+              <li>{t("towerOnly")}</li>
+              <li>{t("free")}</li>
+            </ul>
+            <PublishButton url={pageUrl(origin, page.page_code, page.name)} name={page.name} />
+          </>
+        )}
+      </main>
+    </>
+  );
+}

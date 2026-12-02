@@ -15,11 +15,14 @@ export type Step = {
   href?: string;
   /** Current state under the label (e.g. "Under review"). */
   note?: string;
+  /** Shown under a done item that can still be opened, e.g. "Change". */
+  editLabel?: string;
 };
 
 /**
  * ProgressSteps — goal-gradient checklist (aangan-ui §4). Callers start it with step 1 already done.
  * The bar fills with transform: scaleX (CSS transition, 300ms ease-out), never width.
+ * A step with an href is always a link, done or not (done ones read "Change").
  */
 export function ProgressSteps({ steps, className }: { steps: Step[]; className?: string }) {
   const t = useTranslations("progress");
@@ -50,10 +53,12 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
               {s.done && <Check className="size-4" strokeWidth={3} aria-hidden />}
               <span className="sr-only">{s.done ? t("stepDone") : t("stepTodo")}</span>
             </span>
-            {s.href && !s.done ? (
+            {s.href ? (
+              // Done items stay tappable: a host can always go back and change an answer (Aditya, 2 Dec).
               <Link href={s.href} prefetch={false} className="pressable -my-1 flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1">
                 <span className="min-w-0 flex-1">
-                  <span className="block break-words text-body font-semibold text-brand">{s.label}</span>
+                  <span className={cn("block break-words text-body", s.done ? "text-ink-2" : "font-semibold text-brand")}>{s.label}</span>
+                  {s.done && s.editLabel && <span className="mt-0.5 block text-small font-semibold text-brand">{s.editLabel}</span>}
                   {s.note && <span className="mt-0.5 block text-small text-ink-3">{s.note}</span>}
                 </span>
                 <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />

@@ -147,6 +147,7 @@ Google users are then asked for a mobile number (hosts: required and verified by
 - Sentence case. Specific CTAs ("Pay ₹1,500 to Priya by UPI", never "Submit").
 - Dates humanised: "Thu, 4 Dec · 4:30–5:30 PM · 1 hr".
 - Brand and marketing copy may use Hinglish in Roman script ("Apne aangan ka haat"); in-app UI strings in Hindi mode use Devanagari Hinglish ("Attendance लगाएं").
+- **Examples to tap, everywhere** (Aditya, 2 Dec 2026): every place a person has to write or pick something offers 3–4 tap-to-start examples that are meaningful, realistic and practical for Tulip Violet (real class times, real tiffin habits, real wording) — tapping fills the field or the whole form, then they adjust. Prefer picking (chips, day/time pickers) over typing. Blank boxes with only a placeholder are a bug. S7b checks every screen built before S4 against this.
 - Banned words on any badge/chip: verified, safe, certified, trusted, approved, compliant, top rated, bestseller, guaranteed.
 
 ## 9. What we took from the marketplace-ux toolkit — and what we didn't

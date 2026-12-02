@@ -20,10 +20,20 @@ export class SupabaseStorageAdapter implements StorageAdapter {
     return { ok: true as const, url: data.signedUrl };
   }
 
-  async signedReadUrl(bucket: "verification", path: string, seconds: number) {
+  async signedReadUrl(bucket: "verification" | "photo-review", path: string, seconds: number) {
     const { data, error } = await (await this.client()).storage.from(bucket).createSignedUrl(path, Math.min(seconds, 300));
     if (error || !data) return { ok: false as const, detail: error?.message ?? "no_url" };
     return { ok: true as const, url: data.signedUrl };
+  }
+
+  async copyAcross(from: Bucket, to: Bucket, path: string) {
+    const client = await this.client();
+    const { data, error } = await client.storage.from(from).download(path);
+    if (error || !data) return { ok: false as const, detail: error?.message ?? "no_file" };
+    // Paths are unique per photo and never rewritten, so the public copy can be cached for a year.
+    const up = await client.storage.from(to).upload(path, data, { contentType: "image/jpeg", cacheControl: "31536000", upsert: true });
+    if (up.error) return { ok: false as const, detail: up.error.message };
+    return { ok: true as const };
   }
 
   async remove(bucket: Bucket, path: string) {

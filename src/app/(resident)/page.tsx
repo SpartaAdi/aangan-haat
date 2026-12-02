@@ -6,6 +6,7 @@ import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { InstallPrompt } from "@/components/aangan/InstallPrompt";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { PrefsSummary } from "@/components/aangan/PrefsSummary";
+import { MyPageRow } from "@/components/aangan/MyPageRow";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -60,6 +61,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <h1 className="mt-1 font-display text-display text-ink">{first ? t("hello", { name: first }) : t("title")}</h1>
           <p className="mt-2 text-body text-ink-2">{t("subtitle")}</p>
         </section>
+
+        {account?.profile.roles.includes("host") && <MyPageRow className="mt-4" testId="home-my-page" />}
 
         <PrefsSummary server={serverPrefs} justOnboarded={from === "onboarding"} icon={<SlidersHorizontal className="size-5 shrink-0 text-brand" aria-hidden />} />
 
