@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BusinessType } from "@/lib/onboarding/catalog";
 import type { Checklist, HostAnswers, PageReason, PhotoReason } from "./rules";
+import type { Timings } from "./timings";
 
 export type MyPage = {
   id: string;
@@ -11,6 +12,7 @@ export type MyPage = {
   name: string;
   bio: string | null;
   timings_note: string | null;
+  timings: Timings | null;
   host_answers: HostAnswers | null;
   host_states_at: string | null;
   location_kind: "tower" | "clubhouse";
@@ -35,7 +37,7 @@ export type MyPhoto = {
 };
 
 const PAGE_COLUMNS =
-  "id, type, category, category_other, name, bio, timings_note, host_answers, host_states_at, location_kind, status, status_reason, status_note, page_code, published_at, tower:tower_id(code)";
+  "id, type, category, category_other, name, bio, timings_note, timings, host_answers, host_states_at, location_kind, status, status_reason, status_note, page_code, published_at, tower:tower_id(code)";
 
 /**
  * The host's page (RLS: owner only). One account can hold more than one business (an old draft from

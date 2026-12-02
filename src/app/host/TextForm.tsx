@@ -6,14 +6,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { notify } from "@/lib/toast";
-import { saveBio, saveWhen } from "./actions";
+import { saveBio } from "./actions";
 
 /**
  * Bio (multi-line, tap a sentence to ADD it) or When (one line, tap an example to START from it).
  * Templates over blank forms (aangan-ui §1). Uncontrolled box: text typed before the page finished
  * loading (slow phones, WebKit) survives hydration.
  */
-export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio" | "when"; initial: string; suggestions: string[]; min: number; max: number }) {
+export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"; initial: string; suggestions: string[]; min: number; max: number }) {
   const t = useTranslations(kind);
   const tp = useTranslations("page");
   const router = useRouter();
@@ -43,14 +43,14 @@ export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"
   const save = (value: string) =>
     start(async () => {
       setProblem(null);
-      const r = kind === "bio" ? await saveBio(value) : await saveWhen(value);
+      const r = await saveBio(value);
       if (r.ok) {
         void notify(tp("saved"));
         router.push("/host");
         router.refresh();
         return;
       }
-      setProblem(r.problem === "short" ? t("short", { min }) : r.problem === "long" ? t("long", { max }) : r.problem === "empty" ? t("empty") : r.problem === "flat" ? tp("noFlat") : r.problem === "phone" ? tp("noPhone") : tp("failed"));
+      setProblem(r.problem === "short" ? t("short", { min }) : r.problem === "long" ? t("long", { max }) : r.problem === "flat" ? tp("noFlat") : r.problem === "phone" ? tp("noPhone") : tp("failed"));
     });
 
   const boxClass = "w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-3 text-body text-ink outline-none focus:border-brand";
@@ -65,7 +65,6 @@ export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"
       }}
     >
       <div>
-        {kind === "when" && <p className="mb-2 text-small font-semibold text-ink-3">{t("examplesTitle")}</p>}
         <div className="flex flex-wrap gap-2">
           {suggestions.map((s) => (
             <button

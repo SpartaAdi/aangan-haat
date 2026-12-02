@@ -5,7 +5,7 @@
 -- admin pause / resume / unpublish carry reasons and write audit_log; page codes never change.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(81);
+select plan(85);
 
 -- H = host (confirmed mobile, flat confirmed later), O = other resident, F = food host, A = admin.
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
@@ -48,6 +48,7 @@ select throws_ok('select * from public.business', '42501', null, 'anon cannot re
 select is(public.public_page((select v from t where k = 'code')) ->> 'state', 'gone', 'a draft page is not public');
 select is(public.public_page('not-a-code') ->> 'state', 'gone', 'a malformed code finds nothing');
 select throws_ok($$select public.page_contact('abcdef')$$, '42501', null, 'anon cannot get a host number');
+select throws_ok($$select public.timings_save('11111111-0000-0000-0000-000000000001', '{"mode":"message","days":[]}', 'x')$$, '42501', null, 'anon cannot set When');
 select throws_ok($$select * from public.photo_start('11111111-0000-0000-0000-000000000001')$$, '42501', null, 'anon cannot upload');
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '42501', null, 'anon cannot publish');
 select throws_ok($$select * from public.admin_photo_queue()$$, '42501', null, 'anon cannot see the photo queue');
@@ -96,12 +97,14 @@ select is(public.photo_submit((select v from t where k = 'p2')::uuid, 900, 1200)
 select is((public.business_checklist('11111111-0000-0000-0000-000000000001') ->> 'can_publish')::boolean, false, 'cannot publish yet');
 select is((public.business_checklist('11111111-0000-0000-0000-000000000001') ->> 'photos_pending')::int, 2, 'checklist counts 2 photos under review');
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '23514', null, 'publish refused while the checklist is open');
-update public.business set bio = 'I teach Kathak to children aged 5 and up.', timings_note = 'Mon, Wed · 4:30–5:30 PM'
- where id = '11111111-0000-0000-0000-000000000001';
+update public.business set bio = 'I teach Kathak to children aged 5 and up.' where id = '11111111-0000-0000-0000-000000000001';
+select throws_ok($$select public.timings_save('11111111-0000-0000-0000-000000000001', '{"mode":"times","days":[]}', 'x')$$, '22023', null, 'When: fixed times need a day and a start time');
+select throws_ok($$select public.timings_save('11111111-0000-0000-0000-000000000001', '{"mode":"times","days":[1],"start":"17:00","end":"16:00"}', 'x')$$, '22023', null, 'When: cannot end before it starts');
+select lives_ok($$select public.timings_save('11111111-0000-0000-0000-000000000001', '{"mode":"times","days":[1,3],"start":"16:30","end":"17:30"}', 'Mon, Wed · 4:30–5:30 PM')$$, 'When saved (days + time)');
 select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false}')$$, '22023', null, 'every item must be answered');
-select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"parents_watch":"maybe"}')$$, '22023', null, 'answers are Yes / No only');
-select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"separate_area":true}')$$, '22023', null, 'a retired or unknown item is refused');
-select lives_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"parents_watch":true}')$$, 'host states saved (Yes / No each)');
+select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"separate_area":true,"parents_watch":"maybe"}')$$, '22023', null, 'answers are Yes / No only');
+select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"separate_area":true,"cctv":true}')$$, '22023', null, 'an unknown item is refused');
+select lives_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"separate_area":true,"parents_watch":true}')$$, 'host states saved (Yes / No each)');
 reset role;
 
 -- Other person cannot see her pending photos
@@ -160,7 +163,7 @@ set local role anon;
 select is(public.public_page((select v from t where k = 'code')) ->> 'state', 'live', 'live page is public');
 select is(public.public_page((select v from t where k = 'code')) ->> 'tower', 'B2', 'shows the tower');
 select is(public.public_page((select v from t where k = 'code')) ->> 'host_first_name', 'Priya', 'first name only');
-select is(jsonb_array_length(public.public_page((select v from t where k = 'code')) -> 'host_answers'), 6, 'all six answers are public, in order');
+select is(jsonb_array_length(public.public_page((select v from t where k = 'code')) -> 'host_answers'), 7, 'all seven answers are public, in order');
 select is(public.public_page((select v from t where k = 'code')) -> 'host_answers' -> 1, '{"key":"pets","yes":false}'::jsonb, 'a No answer is shown too');
 select is(jsonb_array_length(public.public_page((select v from t where k = 'code')) -> 'photos'), 2, 'shows the 2 live photos');
 select ok(public.public_page((select v from t where k = 'code'))::text !~ '(B2-102|9999900011|Sharma|flat_no|phone)', 'no flat number, phone or surname anywhere in the public data');

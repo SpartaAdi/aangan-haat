@@ -38,8 +38,8 @@ describe("page links", () => {
 });
 
 describe("host states", () => {
-  it("classes and events get six items, others four", () => {
-    expect(hostStateKeysFor("class")).toEqual(["smoke_free", "pets", "air_purifier", "camera", "first_aid", "parents_watch"]);
+  it("classes and events get seven items, others four", () => {
+    expect(hostStateKeysFor("class")).toEqual(["smoke_free", "pets", "air_purifier", "camera", "first_aid", "separate_area", "parents_watch"]);
     expect(hostStateKeysFor("event")).toContain("parents_watch");
     expect(hostStateKeysFor("food")).toEqual(["smoke_free", "pets", "air_purifier", "camera"]);
   });

@@ -5,7 +5,8 @@ import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { loadMyPage } from "@/lib/host/load";
 import { runPhotoWork } from "@/lib/host/photo-files";
-import { BIO_MAX, BIO_MIN, hostStateKeysFor, revealsPrivate, WHEN_MAX, type HostAnswers } from "@/lib/host/rules";
+import { BIO_MAX, BIO_MIN, hostStateKeysFor, revealsPrivate, type HostAnswers } from "@/lib/host/rules";
+import { cleanTimings, EN_LABELS, timingsLine, timingsValid, type Timings } from "@/lib/host/timings";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -109,16 +110,34 @@ export async function saveBio(text: string): Promise<SaveResult> {
   return updatePage({ bio });
 }
 
-export async function saveWhen(text: string): Promise<SaveResult> {
-  const when = String(text ?? "").replace(/\s+/g, " ").trim();
-  if (!when) return { ok: false, problem: "empty" };
-  if (when.length > WHEN_MAX) return { ok: false, problem: "long" };
-  const leak = revealsPrivate(when);
-  if (leak) return { ok: false, problem: leak };
-  return updatePage({ timings_note: when });
+/** "When": days / time / appointment / message + short note. English line saved for admin + fallback. */
+export async function saveTimings(input: Timings): Promise<SaveResult> {
+  try {
+    const t = cleanTimings({
+      mode: input?.mode,
+      days: Array.isArray(input?.days) ? input.days.map(Number) : [],
+      start: typeof input?.start === "string" ? input.start : undefined,
+      end: typeof input?.end === "string" ? input.end : undefined,
+      note: typeof input?.note === "string" ? input.note : undefined,
+    });
+    if (!timingsValid(t)) return { ok: false, problem: "empty" };
+    if (t.note) {
+      const leak = revealsPrivate(t.note);
+      if (leak) return { ok: false, problem: leak };
+    }
+    const supabase = await createSupabaseServer();
+    const page = await loadMyPage(supabase);
+    if (!page) return { ok: false, problem: "failed" };
+    const { error } = await supabase.rpc("timings_save", { p_business: page.id, p_timings: t, p_line: timingsLine(t, EN_LABELS) });
+    if (error) return { ok: false, problem: error.code === "22023" ? "empty" : "failed" };
+    refresh(page.page_code);
+    return { ok: true };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
 }
 
-async function updatePage(fields: { bio?: string; timings_note?: string }): Promise<SaveResult> {
+async function updatePage(fields: { bio?: string }): Promise<SaveResult> {
   try {
     const supabase = await createSupabaseServer();
     const page = await loadMyPage(supabase);

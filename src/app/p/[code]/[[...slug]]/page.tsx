@@ -11,6 +11,7 @@ import { StickyCTA } from "@/components/aangan/StickyCTA";
 import { TopBar } from "@/components/aangan/TopBar";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { loadPublicPage } from "@/lib/host/public";
+import { labelsFrom, timingsLine, timingsValid } from "@/lib/host/timings";
 import { HOST_STATE_KEYS, pagePath, pageUrl, photoUrl, slugify } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { appOrigin } from "@/lib/site";
@@ -107,6 +108,9 @@ export default async function PublicPageView({ params }: Params) {
     ? t("everyone")
     : page.audience.map((a) => (a === "adults" ? t("adults") : t("ages", { band: a }))).join(" · ");
   const tStates = await getTranslations("states");
+  const tWhen = await getTranslations("when");
+  // Picked days / times read in the viewer's language; older pages fall back to the saved line.
+  const when = page.timings && timingsValid(page.timings) ? timingsLine(page.timings, labelsFrom((k, v) => tWhen(k as never, v as never))) : page.when;
   const tFacts = await getTranslations("facts");
   const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
   // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
@@ -141,12 +145,12 @@ export default async function PublicPageView({ params }: Params) {
             </p>
           </header>
 
-          {page.when && (
+          {when && (
             <section className="flex gap-3">
               <Clock className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
               <div className="min-w-0">
                 <h2 className="text-micro uppercase tracking-micro text-ink-3">{t("when")}</h2>
-                <p className="break-words text-body-strong text-ink">{page.when}</p>
+                <p className="break-words text-body-strong text-ink">{when}</p>
               </div>
             </section>
           )}

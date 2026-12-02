@@ -832,6 +832,12 @@
       "paused": "Your page is paused, so photos can't be added right now.",
       "keepTwo": "A live page needs at least 2 photos. Add another before removing this one.",
       "failed": "That didn't go through. Check your internet and try again."
+    },
+    "ideasTitle": "Ideas for good photos",
+    "ideas": {
+      "s1": "The room or corner where it happens, tidy and well lit",
+      "s2": "What you use: mats, easel, sewing machine, oven",
+      "s3": "Your finished work laid out on a table"
     }
   },
   "bio": {
@@ -877,18 +883,42 @@
   },
   "when": {
     "title": "When do you run it?",
-    "intro": "One line neighbours can read at a glance.",
-    "label": "Days and times",
-    "examplesTitle": "Tap an example to start from it",
-    "examples": {
-      "s1": "Mon, Wed, Fri · 4:30–5:30 PM",
-      "s2": "Weekends · 10 AM–1 PM",
-      "s3": "Weekdays · orders by 8 PM for the next day",
-      "s4": "By appointment · message me"
+    "intro": "Tap a ready example, or pick days and a time. Change anything after.",
+    "examplesTitle": "Start from an example",
+    "daysTitle": "Which days?",
+    "d1": "Mon",
+    "d2": "Tue",
+    "d3": "Wed",
+    "d4": "Thu",
+    "d5": "Fri",
+    "d6": "Sat",
+    "d7": "Sun",
+    "everyDay": "Every day",
+    "weekdays": "Weekdays",
+    "weekends": "Weekends",
+    "timeTitle": "What time?",
+    "fromLabel": "From",
+    "toLabel": "To",
+    "noTime": "No fixed time",
+    "noEnd": "No end time",
+    "appointment": "By appointment",
+    "message": "Message me to fix a time",
+    "noteTitle": "Anything else? (optional)",
+    "noteLabel": "Short note",
+    "noteExamples": {
+      "s1": "Order a day before",
+      "s2": "Closed on festival days",
+      "s3": "New batch starts in April",
+      "s4": "Orders by 8 PM for the next day"
     },
-    "hint": "{count}/{max}",
-    "empty": "Write when you run it, for example \"Mon, Wed · 4:30–5:30 PM\".",
-    "long": "That's too long: {max} characters at most."
+    "noteHint": "{count}/{max}",
+    "preview": "Neighbours will see:",
+    "previewEmpty": "Pick days and a time, or choose an option above.",
+    "needPick": "Pick at least one day and a start time, or choose \"By appointment\" or \"Message me to fix a time\".",
+    "from": "from {time}",
+    "long": "That note is too long: {max} characters at most.",
+    "modeTitle": "How does it work?",
+    "modeTimes": "Fixed days and time"
   },
   "states": {
     "title": "Host states",
@@ -900,6 +930,7 @@
       "camera": "Camera (CCTV) in the class area",
       "cameraWork": "Camera (CCTV) where you work",
       "first_aid": "First-aid kit at hand",
+      "separate_area": "Separate area for the class",
       "parents_watch": "Parents may stay and watch"
     },
     "pick": "Answer every item with Yes or No.",

@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S4 · **Host page, photos, share** — built on branch `seg/S4-host-page` (2 Dec 2026), round 1 PASS 1–9 + feedback fixed (2 Dec); waiting for Aditya's re-test (SEGMENTS.md → S4, steps 3, 10–13). QR + poster split into **S4b** (next, on Aditya's go); UPI ID moved to S7.
+**Current segment:** S4 · **Host page, photos, share** — built on branch `seg/S4-host-page` (2 Dec 2026), round 1 PASS 1–9, round 2 PASS 1–6, round-2 feedback fixed (2 Dec); waiting for Aditya's re-test of When + Host states. QR + poster split into **S4b** (next, on Aditya's go); UPI ID moved to S7.
 **Previous:** S3c · Sign-in shortcuts — **PASS 1–5** (Aditya, 1 Dec 2026) + /host prefetch fix, merged to `main`.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S3c — Aditya, 1 Dec 2026. Before that S3b (1 Dec), S3a (30 Nov).
@@ -18,6 +18,13 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
+
+## S4 · Aditya's phone test, round 2 (2 Dec 2026, preview)
+- Round-1 fix steps 1–6 **PASS**.
+- Feedback → fixed:
+  1. **"Why remove First-aid / Separate area / Parents may stay?"** First-aid and Parents-may-stay were never removed for classes and events (food / service / made-at-home pages get the 4 home items only). "Separate area" was dropped by the "Merge" option; Aditya wants it → back. Classes + events now answer 7: Smoke-free home · Pets at home · Air purifier at home · Camera (CCTV) in the class area · First-aid kit at hand · Separate area for the class · Parents may stay and watch. Pages answered with 6 items show Host states as not done until re-answered (one tap each).
+  2. **"When" is picked, not typed**: examples to tap (per page type), "How does it work?" (Fixed days and time / By appointment / Message me to fix a time), Mon–Sun chips + Weekdays / Weekends / Every day, From–To time pickers (every half hour, 6 AM–10 PM), optional short note with tap examples, live "Neighbours will see:" preview. Stored as `business.timings` (migration `20261203110000_s4_when_and_states.sql`, checked in SQL), shown in the viewer's language (सोम, बुध, शुक्र …); an English line is kept in `timings_note`.
+  3. **Examples to tap everywhere** — new rule in DESIGN.md §8; Photos also shows "Ideas for good photos" until 2 are added. Older screens are checked against it in S7b.
 
 ## S4 · Aditya's phone test, round 1 (2 Dec 2026, preview)
 - Steps 1–9 **PASS**. Firebase + reCAPTCHA preview domain added by Aditya.
@@ -50,7 +57,7 @@ Aditya's answers before the build: the 5 decisions (SEGMENTS.md → S4) + "go, y
 - Share links on the preview point at the preview (same database); Production uses https://aangan-haat.vercel.app/p/<code>.
 - The batch item is gone from the S4 checklist (returns in S5 as a nudge).
 
-**Checks (local, 2 Dec):** lint ✓ · typecheck ✓ · unit 275 ✓ · pgTAP 317 ✓ (S4: 81) · Playwright 160 passed / 2 skipped (live-Firebase), Chromium, iPhone 13 + Pixel 5 sizes (new `host-page.spec.ts`, 9 per phone; `signin.spec.ts` checklist counts updated and re-run: 18 ✓). JS until idle (gzip, Pixel 5): `/p/<code>` 154.8 (guest) · `/host` 163.7 · `/host/photos` 154.6 · `/host/bio` 155.4 · `/host/when` 155.4 · `/host/states` 154.8 · `/host/publish` 158.7 (signed in) — all under 170.
+**Checks (local, 2 Dec):** lint ✓ · typecheck ✓ · unit 281 ✓ · pgTAP 321 ✓ (S4: 85) · Playwright 160 passed / 2 skipped (live-Firebase), Chromium, iPhone 13 + Pixel 5 sizes (new `host-page.spec.ts`, 9 per phone; `signin.spec.ts` checklist counts updated and re-run: 18 ✓). JS until idle (gzip, Pixel 5): `/p/<code>` 154.8 (guest) · `/host` 163.7 · `/host/photos` 154.6 · `/host/bio` 155.4 · `/host/when` 155.4 · `/host/states` 154.8 · `/host/publish` 158.7 (signed in) — all under 170.
 - **CI green** on 580af12 (WebKit iPhone 13 + Pixel 5, run 46895550994).
 - aangan-ui §7 self-audit: no §0 breach; findings + fixes in the S4 report (flat/phone guard; first name on the Your page card).
 

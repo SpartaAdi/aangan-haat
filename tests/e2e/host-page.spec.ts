@@ -122,11 +122,25 @@ test.describe("S4 · host page", () => {
 
     // When: tap an example.
     await p.goto("/host/when");
+    await p.waitForLoadState("networkidle");
+    // Nothing picked → a clear line, not an error later.
+    await p.getByRole("button", { name: "Save" }).click();
+    await expect(p.locator("main").getByRole("alert")).toContainText("Pick at least one day and a start time");
+    // Pick by hand: Tue + Thu, 5–6 PM → live preview.
+    await p.getByRole("button", { name: "Tue", exact: true }).click();
+    await p.getByRole("button", { name: "Thu", exact: true }).click();
+    await p.getByLabel("From", { exact: true }).selectOption("17:00");
+    await p.getByLabel("To", { exact: true }).selectOption("18:00");
+    await expect(p.getByTestId("when-preview")).toContainText("Tue, Thu · 5–6 PM");
+    // Or tap an example: the whole form fills in.
     await p.getByRole("button", { name: /Mon, Wed, Fri · 4:30–5:30 PM/ }).click();
+    await expect(p.getByRole("button", { name: "Tue", exact: true })).toHaveAttribute("aria-pressed", "false");
+    await p.getByRole("button", { name: /Closed on festival days/ }).click();
+    await expect(p.getByTestId("when-preview")).toContainText("Mon, Wed, Fri · 4:30–5:30 PM · Closed on festival days");
     await p.getByRole("button", { name: "Save" }).click();
     await p.waitForURL("**/host");
 
-    // Host states: Yes / No for every item (six for a class); nothing missing allowed.
+    // Host states: Yes / No for every item (seven for a class); nothing missing allowed.
     await p.goto("/host/states");
     await p.waitForLoadState("networkidle");
     const answer = (item: string, v: "Yes" | "No") => p.getByRole("radiogroup", { name: item }).getByRole("radio", { name: v }).click();
@@ -137,6 +151,7 @@ test.describe("S4 · host page", () => {
     await answer("Air purifier at home", "Yes");
     await answer("Camera (CCTV) in the class area", "No");
     await answer("First-aid kit at hand", "Yes");
+    await answer("Separate area for the class", "Yes");
     await answer("Parents may stay and watch", "Yes");
     await p.getByRole("button", { name: "Save" }).click();
     await p.waitForURL("**/host");
@@ -214,9 +229,9 @@ test.describe("S4 · host page", () => {
     await expect(p.getByText("Tower B2")).toBeVisible();
     await expect(p.getByText("by Priya")).toBeVisible();
     await expect(
-      p.getByText("Host states: Smoke-free home: Yes · Pets at home: Yes · Air purifier at home: Yes · Camera (CCTV) in the class area: No · First-aid kit at hand: Yes · Parents may stay and watch: Yes"),
+      p.getByText("Host states: Smoke-free home: Yes · Pets at home: Yes · Air purifier at home: Yes · Camera (CCTV) in the class area: No · First-aid kit at hand: Yes · Separate area for the class: Yes · Parents may stay and watch: Yes"),
     ).toBeVisible();
-    await expect(p.getByText("Mon, Wed, Fri · 4:30–5:30 PM")).toBeVisible();
+    await expect(p.getByText("Mon, Wed, Fri · 4:30–5:30 PM · Closed on festival days")).toBeVisible();
     const html = await p.content();
     expect(html).not.toContain("B2-102");
     expect(html).not.toContain(digits(host.mobile));
@@ -241,6 +256,8 @@ test.describe("S4 · host page", () => {
     // Language bar → Hindi, then the page reads in Hindi without sideways scroll.
     await p.getByTestId("language-bar").getByRole("button", { name: "हिंदी" }).click();
     await expect(p.getByTestId("signin-to-message")).toContainText("sign in करें");
+    // "When" is read in the viewer's language (days from the picks); the host's own note stays as she wrote it.
+    await expect(p.getByText("सोम, बुध, शुक्र · 4:30–5:30 PM · Closed on festival days")).toBeVisible();
     expect(await noHorizontalOverflow(p)).toBe(true);
     await context.close();
   });

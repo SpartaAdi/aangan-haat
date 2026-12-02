@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { AudienceBand, BusinessType } from "@/lib/onboarding/catalog";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isPageCode, type HostStateKey } from "./rules";
+import type { Timings } from "./timings";
 
 export type PublicPage =
   | { state: "gone" }
@@ -19,6 +20,7 @@ export type PublicPage =
       tower: string | null;
       bio: string | null;
       when: string | null;
+      timings: Timings | null;
       audience: AudienceBand[];
       host_answers: Array<{ key: HostStateKey; yes: boolean }>;
       host_first_name: string | null;

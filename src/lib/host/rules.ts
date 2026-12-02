@@ -16,7 +16,7 @@ export const BIO_MIN = 20;
 export const BIO_MAX = 500;
 export const WHEN_MAX = 200;
 
-export const HOST_STATE_KEYS = ["smoke_free", "pets", "air_purifier", "camera", "first_aid", "parents_watch"] as const;
+export const HOST_STATE_KEYS = ["smoke_free", "pets", "air_purifier", "camera", "first_aid", "separate_area", "parents_watch"] as const;
 export type HostStateKey = (typeof HOST_STATE_KEYS)[number];
 /** Yes / No per item (Aditya, 2 Dec): neighbours see both answers. */
 export type HostAnswers = Partial<Record<HostStateKey, boolean>>;

@@ -53,6 +53,16 @@ export default async function PhotosPage() {
             <p className="mt-0.5 text-small text-ink-2">{t("noPersonal")}</p>
           </div>
         </div>
+        {views.length < 2 && (
+          <section className="rounded-card bg-surface p-4 shadow-card">
+            <h2 className="text-small font-semibold text-ink-3">{t("ideasTitle")}</h2>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-body text-ink-2">
+              {(["s1", "s2", "s3"] as const).map((k) => (
+                <li key={k}>{t(`ideas.${k}`)}</li>
+              ))}
+            </ul>
+          </section>
+        )}
         <PhotoManager photos={views} paused={page.status === "paused"} />
         {views.some((v) => v.status === "pending") && <p className="text-small text-ink-3">{t("reviewNote")}</p>}
       </main>
