@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hostStateKeysFor, isPageCode, last4, openItems, pagePath, pageUrl, photoUrl, slugify, type Checklist } from "./rules";
+import { hostStateKeysFor, revealsPrivate, isPageCode, last4, openItems, pagePath, pageUrl, photoUrl, slugify, type Checklist } from "./rules";
 
 describe("slugify", () => {
   it("makes a readable ASCII part", () => {
@@ -61,5 +61,20 @@ describe("checklist helpers", () => {
   it("last 4 digits only", () => {
     expect(last4("919999900011")).toBe("0011");
     expect(last4(null)).toBeNull();
+  });
+});
+
+describe("revealsPrivate", () => {
+  it("catches flat numbers and phone numbers", () => {
+    expect(revealsPrivate("Come to B2-102 at 5")).toBe("flat");
+    expect(revealsPrivate("flat a3/1204")).toBe("flat");
+    expect(revealsPrivate("In B2 since 2019")).toBeNull();
+    expect(revealsPrivate("Call 98111 22333")).toBe("phone");
+    expect(revealsPrivate("+91-98111-22333")).toBe("phone");
+  });
+  it("lets normal text through", () => {
+    expect(revealsPrivate("Mon, Wed, Fri · 4:30–5:30 PM")).toBeNull();
+    expect(revealsPrivate("I have taught for 12 years, ages 5-7, in Tower B2.")).toBeNull();
+    expect(revealsPrivate("Weekdays · orders by 8 PM for the next day")).toBeNull();
   });
 });

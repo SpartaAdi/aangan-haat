@@ -149,7 +149,8 @@ export default async function HostPage() {
 
         <ListingCard
           title={page.name}
-          hostName={account.fullName ?? ""}
+          // First name only, exactly as neighbours see it on the public page.
+          hostName={(account.fullName ?? "").trim().split(/\s+/)[0] ?? ""}
           category={TYPE_TO_CARD_CATEGORY[page.type]}
           place={page.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: page.tower?.code ?? "" }}
         />

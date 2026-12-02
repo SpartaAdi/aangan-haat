@@ -5,7 +5,7 @@ import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { loadMyPage } from "@/lib/host/load";
 import { runPhotoWork } from "@/lib/host/photo-files";
-import { BIO_MAX, BIO_MIN, HOST_STATE_KEYS, WHEN_MAX, type HostStateKey } from "@/lib/host/rules";
+import { BIO_MAX, BIO_MIN, HOST_STATE_KEYS, revealsPrivate, WHEN_MAX, type HostStateKey } from "@/lib/host/rules";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -98,12 +98,14 @@ export async function photoReorder(ids: string[]): Promise<{ ok: boolean }> {
   }
 }
 
-type SaveResult = { ok: true } | { ok: false; problem: "short" | "long" | "empty" | "failed" };
+type SaveResult = { ok: true } | { ok: false; problem: "short" | "long" | "empty" | "flat" | "phone" | "failed" };
 
 export async function saveBio(text: string): Promise<SaveResult> {
   const bio = String(text ?? "").replace(/\s+\n/g, "\n").trim();
   if (bio.length < BIO_MIN) return { ok: false, problem: "short" };
   if (bio.length > BIO_MAX) return { ok: false, problem: "long" };
+  const leak = revealsPrivate(bio);
+  if (leak) return { ok: false, problem: leak };
   return updatePage({ bio });
 }
 
@@ -111,6 +113,8 @@ export async function saveWhen(text: string): Promise<SaveResult> {
   const when = String(text ?? "").replace(/\s+/g, " ").trim();
   if (!when) return { ok: false, problem: "empty" };
   if (when.length > WHEN_MAX) return { ok: false, problem: "long" };
+  const leak = revealsPrivate(when);
+  if (leak) return { ok: false, problem: leak };
   return updatePage({ timings_note: when });
 }
 

@@ -784,7 +784,9 @@
     "saving": "Saving…",
     "saved": "Saved.",
     "failed": "We couldn't save that. Check your internet and try again.",
-    "back": "Back to your page"
+    "back": "Back to your page",
+    "noFlat": "Please take out the flat number. Neighbours see your tower only; the flat is shared after a booking.",
+    "noPhone": "Please take out the phone number. Signed-in neighbours reach you with the WhatsApp button."
   },
   "photos": {
     "title": "Photos of the space",

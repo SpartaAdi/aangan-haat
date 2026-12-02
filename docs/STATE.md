@@ -1,12 +1,13 @@
 # STATE
 
-**Current segment:** S3c · **Sign-in shortcuts** — **PASS 1–5** (Aditya, 1 Dec 2026) + /host prefetch fix (Aditya's OK), merged to `main`. **Next: S4** — plan first, on Aditya's go ("then S4 after this").
-**Previous:** S3b · Concierge tools — **PASS 1–7** (Aditya, 1 Dec 2026), merged to `main` (merge c026db6; CI green; Production serves the claim pages).
-**Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied. Step 5 (reject) deferred by Aditya; step 7 (passkey name) runs on Production right after the merge.
-**Last PASS:** S3a — Aditya, 30 Nov 2026 (S3a + Edit name follow-up). Before that S2b — iPhone, production, 30 Nov 2026.
+**Current segment:** S4 · **Host page, photos, share** — built on branch `seg/S4-host-page` (2 Dec 2026), waiting for Aditya's phone test (SEGMENTS.md → S4, steps 1–12). QR + poster split into **S4b** (next, on Aditya's go); UPI ID moved to S7.
+**Previous:** S3c · Sign-in shortcuts — **PASS 1–5** (Aditya, 1 Dec 2026) + /host prefetch fix, merged to `main`.
+**Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
+**Last PASS:** S3c — Aditya, 1 Dec 2026. Before that S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically
-**Production:** https://aangan-haat.vercel.app — S1 + PostHog lock-down + S2 (functions in bom1, Mumbai)
+**Live preview:** each branch gets a Vercel preview automatically — S4: https://aangan-haat-git-seg-s4-host-page-spartaadis-projects.vercel.app
+**Production:** https://aangan-haat.vercel.app — S1 … S3c (functions in bom1, Mumbai)
+**Note:** the S4 migration is already applied to the shared database (db-push runs on `seg/*`). It only adds things; Production's screens don't use it until the merge.
 
 ## Deferred tests
 Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile. **Clear by S7b, before M2.**
@@ -17,6 +18,31 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
+
+## S4 · Host page, photos, share — built (2 Dec 2026, branch `seg/S4-host-page`)
+Aditya's answers before the build: the 5 decisions (SEGMENTS.md → S4) + "go, your recommendations on 1–3" (QR/poster → S4b; UPI → S7; host states by type).
+
+**Done**
+- **Database** (`20261202100000_s4_host_page.sql`, pgTAP `s4_host_page.test.sql` 77): permanent 6-character page code on every business; `business_photo` (uploading → pending → live / rejected / removed); host states as one `text[]` column; publish decided in SQL (`business_checklist`, `business_publish`, backstop check `live_has_basics`); `public_page(code)` for logged-out visitors (no flat, phone, surname, reasons); `page_contact(code)` signed-in only, 40 a day, counted; admin photo review + pause / resume / unpublish, all audit-logged; dashboard counts.
+- **Host screens** (EN + HI): checklist on Your page (photos, About you, When, Host states, flat, mobile, Publish); Photos (two sizes made in the phone, EXIF gone, reorder with up/down, remove, "Under review" / reason); About you (tap-to-add sentences per type); When (tap an example); Host states (tick or "None of these"); add mobile (existing screen, as a host); Publish (what's left, or preview + ••••last-4 + one button → "You're live!" + Share); live page: share, edit rows, Hide my page; paused / taken-down reason + note on top.
+- **Public page** `/p/<code>/<name>`: no login, noindex, no full-screen language screen first (slim हिंदी / English bar instead), gallery with "1 / N", tower + first name only, When, For, About, Host states, Share; sticky "WhatsApp <name>" (number fetched on tap) or "Sign in to message <name>"; old / missing name part → redirect; paused → "This page is paused"; drafts / unknown codes → "This page isn't here".
+- **WhatsApp preview card**: og:title = page name, description "Dance · Tower B2 · Tulip Violet", picture `/og/p/<code>` (cover photo + tower line; name drawn only if Latin script, see ARCHITECTURE §9).
+- **Admin**: `/admin/photos` (switch "before / after going live", waiting queue oldest first, New photos list in after-mode, approve / looks fine / reject with reason → files deleted), `/admin/pages` (pause / resume / unpublish with reason + note), dashboard "Host pages" tiles + red banner when a photo waited > 24 h.
+- **Nightly job** also finishes photo moves / deletions left half-done and deletes orphan review files.
+- **Guard** (found in the worst-case pass): About you / When refuse a flat number ("B2-102") or a phone number with a friendly line — public pages show the tower only.
+
+**Decisions I made (tell me if any is wrong)**
+- The photo-review switch lives in the database and is flipped on /admin/photos (audit-logged), not a Vercel env var `PHOTO_REVIEW`: an env var is only seen by the app, and a host could call the upload function directly and skip review. Same names: pre = before going live, post = after.
+- Public page shows the host's first name only; no "flat confirmed" chip anywhere public.
+- Only an admin can resume a paused page; an unpublished page goes back to draft and the host can publish again. The host can hide her own live page.
+- A live page must keep ≥ 2 photos (removing below 2 is refused, not an auto-unpublish).
+- Share links on the preview point at the preview (same database); Production uses https://aangan-haat.vercel.app/p/<code>.
+- The batch item is gone from the S4 checklist (returns in S5 as a nudge).
+
+**Checks (local, 2 Dec):** lint ✓ · typecheck ✓ · unit 274 ✓ · pgTAP 313 ✓ (new 77) · Playwright 160 passed / 2 skipped (live-Firebase), Chromium, iPhone 13 + Pixel 5 sizes (new `host-page.spec.ts`, 9 per phone; `signin.spec.ts` checklist counts updated and re-run: 18 ✓). JS until idle (gzip, Pixel 5): `/p/<code>` 154.8 (guest) · `/host` 163.7 · `/host/photos` 154.6 · `/host/bio` 155.4 · `/host/when` 155.4 · `/host/states` 154.8 · `/host/publish` 158.7 (signed in) — all under 170.
+- aangan-ui §7 self-audit: see the report in chat (no §0 breach found).
+
+**Setup items for Aditya (one at a time):** (1) Firebase → Authentication → Settings → Authorized domains → add `aangan-haat-git-seg-s4-host-page-spartaadis-projects.vercel.app` (real-number sign-in on this preview).
 
 ## S3c · Sign-in shortcuts — built (1 Dec 2026, branch `seg/S3c-signin-shortcuts`)
 Why: Aditya had to tap Skip → Profile → Sign in to sign in, and type /admin by hand. The original rule (look around before any sign-in, DESIGN §5.0) stays for newcomers; returning people get a direct way in.

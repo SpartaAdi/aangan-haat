@@ -9,7 +9,7 @@ One segment per Claude Code session (or a few sessions). Aditya tests on his pho
 - **M4 · Launch hardening** (S12): privacy, Hindi, speed, security, legal → open to all residents.
 - V1.1 after (see bottom).
 
-**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S3c → S4 … S7 → S7b (polish) → M2 … Never skip ahead.
+**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S3c → S4 → S4b → S5 … S7 → S7b (polish) → M2 … Never skip ahead.
 **Devices:** every segment is tested on Aditya's iPhone. Android checks are batched for one day at the end (borrowed phone) — Android-only test steps are deferred to that day, not blocking.
 
 Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
@@ -93,13 +93,31 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 4. iPhone, test number (not admin) → Profile has no Admin console row; typing /admin still shows "page not found".
 5. Switch to हिं on Welcome and Home: the new link/button read in Hindi and nothing is cut off.
 
-## S4 · Host page, photos, share + QR
+## S4 · Host page, photos, share
 **Goal:** every host has a page worth sharing.
-**In:** finish checklist items: photos (2–6, resized, EXIF stripped, space only — upload screen reminds "no children in photos"), bio (template sentences), host statements ("Host states: …"), UPI ID field with test-pay button; public page S-09 (no login to view, `noindex`); publish rules (`canPublish`); share card with Open Graph image; QR code download + printable poster (A5, Hindi/English); **admin listing controls** (pause / unpublish with a reason code, host sees the reason, audit-logged) — moved from S3 (nothing is published before S4).
-**Test:** publish your own test page → share in WhatsApp → preview card shows name, category, tower (no flat) → open on a logged-out phone → page loads in < 2 s → download QR poster → in admin, pause it with a reason → host sees the reason; audit log shows it.
+**Aditya's decisions (2 Dec 2026):** (1) Publish needs ≥ 2 approved photos, a bio, a confirmed flat, a "When" line, a confirmed mobile and Host states answered (at least one item or "None of these"). The batch / menu / service item returns in S5 as a nudge only, never an auto-unpublish. Food stays draft until FSSAI (S11). (2) "WhatsApp <name>" needs any signed-in account (no flat check); viewing needs no login. (3) Host states: First-aid kit at hand · Pets at home · Smoke-free home · Separate area for the class · Parents may stay and watch (classes and events get all five; food, service, made-at-home get Pets + Smoke-free). No CCTV, never verification-sounding or location-revealing items; shown only if ticked, as "Host states: …". (4) Photos: pre-approval in the pilot — hidden until an admin approves (/admin/photos, approve / reject with reason, audit-logged); switch "before / after going live" (pre / post, default pre; post = live at once + "New photos" list); a rejected photo is deleted from storage; the host sees "Under review" / the reason. (5) Every share link (and the S4b QR) uses `https://aangan-haat.vercel.app/p/<code>`, a short permanent code; a readable name part may follow and change, old names redirect. QR + poster split into **S4b**; the UPI ID field moves to **S7** (Aditya: recommendations 1–3).
+**In:** checklist items photos (2–6, resized in the browser to two sizes, EXIF stripped, private review bucket, reorder / remove, "no children in photos" reminder), About you (tap-to-add sentences, 20–500 characters), "When" line (examples to tap), Host states, add mobile; publish screen (what's left, or preview + "Signed-in neighbours can WhatsApp you on ••••1234" + one button → "You're live!" + Share); hide my page; public page `/p/<code>/<name>` (S-09: no login, `noindex`, opens straight from a shared link with a slim language bar instead of the language screen, tower + first name only, sticky "WhatsApp <name>" / "Sign in to message <name>"); WhatsApp preview card (name, category, tower; photo); Copy link + Share on WhatsApp; admin Photos (queue, switch, New photos) and Pages (pause / resume / unpublish with a reason code + note, host sees both, audit-logged); dashboard tiles (photos waiting, red after 24 h; pages live / paused).
+**Out:** QR + poster (S4b) · UPI ID (S7) · batches (S5) · food publishing (S11).
+**Test (iPhone = host on the test number, laptop = admin, a logged-out phone or private tab):**
+1. iPhone → Your page: the checklist shows Photos, About you, When, Host states, flat ✓, mobile ✓, Publish.
+2. Photos → add 2 photos of a room → both say "Under review"; the "No children in photos" reminder is on top.
+3. About you → tap two sentences, change the "…" → Save. When → tap an example → Save. Host states → tick one or two → Save. Each item is ticked on Your page.
+4. Publish → it lists "photos" as still to do.
+5. Laptop → /admin/photos → Approve both. (The dashboard shows "Photos waiting" until then.)
+6. iPhone → Publish → shows ••••0011 and "tower, never your flat" → Publish my page → "You're live!" → Share on WhatsApp → send it to yourself.
+7. WhatsApp shows a preview card: page name, photo, "Dance · Tower B2 · Tulip Violet" (your category) — no flat number.
+8. Logged-out phone or private tab → tap the link → the page opens straight away (no language screen; a slim हिंदी / English bar on top), photos, tower, "Sign in to message <name>"; feels under 2 s on 4G.
+9. Signed in as someone else → "WhatsApp <name>" → WhatsApp opens to the host with a hello ready.
+10. Laptop → /admin/pages → Pause with a reason + a note → the link now says "This page is paused"; iPhone Your page shows the reason and the note. Resume → the page is back. Audit log shows photo.approved, page.published, page.paused, page.resumed.
+11. Switch to हिं on the public page and on Your page screens → reads in Hindi, nothing cut off.
+12. (Optional) /admin/photos → "Switch to: after going live" → iPhone adds a photo → it's live at once → laptop Remove it with "A child is in the photo" → iPhone shows "Not accepted" + the reason. Switch back to "before going live".
+
+## S4b · QR code + printable poster
+**In:** QR code download (PNG / SVG) of `https://aangan-haat.vercel.app/p/<code>`; printable A5 poster page (Print → Save as PDF), English or Hindi, with the page name, category, tower, QR and "Scan to see the page"; previews mark posters "Preview — don't print" (a preview link would break once printed).
+**Test:** Your page → Poster → pick हिंदी → Print → Save as PDF (iPhone: Share → Print → pinch out → Save to Files) → the PDF is one A5 page; scan the QR with another phone → the live page opens.
 
 ## S5 · Batches + roster (classes)
-**In:** create batch with smart defaults (days chips, time, age band, capacity, fee, cycle); add students by paste-a-list, contacts picker (where supported) or one-by-one (parent name, phone, child first name optional); **per-student discount**: chips 5 / 10 / 15 / 20 % or a custom amount, with an optional reason ("sibling"); parent invite link via WhatsApp; seats-left computed; Excel export (`.xlsx`) of roster.
+**In:** the "Add your first batch / menu / service" checklist item comes back as a nudge only — never blocks a live page or unpublishes it (Aditya, 2 Dec); create batch with smart defaults (days chips, time, age band, capacity, fee, cycle); add students by paste-a-list, contacts picker (where supported) or one-by-one (parent name, phone, child first name optional); **per-student discount**: chips 5 / 10 / 15 / 20 % or a custom amount, with an optional reason ("sibling"); parent invite link via WhatsApp; seats-left computed; Excel export (`.xlsx`) of roster.
 **Test:** create "Kathak · Mon Wed · 4:30" for 10 → paste 6 numbers → listing shows "4 seats left" → export opens in Excel/Sheets.
 
 ## S6 · Attendance + parent notices
@@ -107,7 +125,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Test:** mark 8/9 present in ≤ 3 taps → parent phone gets "Aarav marked present, 4:32 PM" → parent taps "Absent today" → host sees it on Today.
 
 ## S7 · Fees + UPI + ledger
-**In:** dues auto-generated per cycle; per-student discount applied and shown only on that parent's dues ("₹1,500 → ₹1,350 · 10% sibling discount"); parent "Pay ₹1,500 to Priya by UPI" (UPI deep link to host VPA) → "I've paid" → host confirms; host "Mark paid" (cash / UPI / other); WhatsApp reminder text; monthly summary StatTiles (collected, pending — computed); export.
+**In:** host UPI ID field with a ₹1 test-pay button to her own UPI ID (moved from S4, Aditya 2 Dec); dues auto-generated per cycle; per-student discount applied and shown only on that parent's dues ("₹1,500 → ₹1,350 · 10% sibling discount"); parent "Pay ₹1,500 to Priya by UPI" (UPI deep link to host VPA) → "I've paid" → host confirms; host "Mark paid" (cash / UPI / other); WhatsApp reminder text; monthly summary StatTiles (collected, pending — computed); export.
 **Test:** on Android, Pay opens GPay/PhonePe with amount and note pre-filled → pay ₹1 to yourself → mark "I've paid" → host confirms → ledger shows paid. Mark another as cash.
 ## S7b · UI/UX polish pass (before the first real hosts)
 **Goal:** every built screen feels smooth, obvious and 2026-grade before real hosts touch it (Aditya, 30 Nov).

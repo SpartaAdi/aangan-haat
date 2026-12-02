@@ -87,6 +87,18 @@ export function openItems(c: Checklist): Array<"photos" | "bio" | "when" | "host
   return (["photos", "bio", "when", "host_states", "flat", "mobile"] as const).filter((k) => !c[k]);
 }
 
+/**
+ * Public text (About you, When) must not carry a flat number or a phone number: public pages show the
+ * tower only (CLAUDE.md rule 10) and the number is shared only through "WhatsApp <name>".
+ * Flat: "B2-102", "b2 - 102", "B-2/102" (a dash or slash between tower and flat; "B2 since 2019" passes). Phone: 10 digits (spaces / dashes allowed), optional +91.
+ */
+export function revealsPrivate(text: string): "flat" | "phone" | null {
+  if (/\b[AB]\s*-?\s*\d{1,2}\s*[-/]\s*\d{2,4}\b/i.test(text)) return "flat";
+  const digits = text.replace(/[\s\-().]/g, "");
+  if (/(?:\+?91)?[6-9]\d{9}/.test(digits)) return "phone";
+  return null;
+}
+
 /** Last 4 digits of a mobile for "Signed-in neighbours can WhatsApp you on ••••1234". */
 export function last4(phone: string | null | undefined): string | null {
   const d = (phone ?? "").replace(/\D/g, "");
