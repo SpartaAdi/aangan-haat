@@ -1,0 +1,43 @@
+import "server-only";
+import { cache } from "react";
+import type { AudienceBand, BusinessType } from "@/lib/onboarding/catalog";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { isPageCode, type HostStateKey } from "./rules";
+
+export type PublicPage =
+  | { state: "gone" }
+  | { state: "paused"; name: string; code: string }
+  | {
+      state: "live";
+      id: string;
+      code: string;
+      name: string;
+      type: BusinessType;
+      category: string;
+      category_other: string | null;
+      location_kind: "tower" | "clubhouse";
+      tower: string | null;
+      bio: string | null;
+      when: string | null;
+      audience: AudienceBand[];
+      host_states: HostStateKey[];
+      host_first_name: string | null;
+      photos: Array<{ id: string; w: number | null; h: number | null }>;
+      updated_at: string;
+    };
+
+/**
+ * The public page, through public_page(code): no flat number, phone or surname can come back.
+ * Works logged out (publishable key). Once per request (metadata + page share it).
+ */
+export const loadPublicPage = cache(async (code: string): Promise<PublicPage> => {
+  if (!isPageCode(code)) return { state: "gone" };
+  try {
+    const supabase = await createSupabaseServer();
+    const { data, error } = await supabase.rpc("public_page", { p_code: code });
+    if (error || !data) return { state: "gone" };
+    return data as PublicPage;
+  } catch {
+    return { state: "gone" };
+  }
+});

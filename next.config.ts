@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Never print server-action arguments (they include phone numbers and sign-in codes), even in dev.
   logging: { serverFunctions: false },
+  // The WhatsApp preview picture reads its two fonts from disk at run time.
+  outputFileTracingIncludes: { "/og/p/[code]": ["./src/app/og/fonts/*.woff"] },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

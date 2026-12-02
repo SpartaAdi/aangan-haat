@@ -945,11 +945,6 @@
     "prefill": "नमस्ते {name}, मैंने Aangan Haat पर आपका पेज \"{page}\" देखा। ",
     "busy": "आज इस account से बहुत messages हो गए। कल फिर कोशिश करें।",
     "unavailable": "अभी इस host को message नहीं किया जा सकता।",
-    "langPrompt": "हिंदी में पढ़ें?",
-    "langPromptEn": "Read in English?",
-    "langYes": "हिंदी",
-    "langYesEn": "English",
-    "langKeep": "रहने दें",
-    "preview": "Preview: पड़ोसी आपका पेज ऐसे देखते हैं"
+    "society": "Tulip Violet"
   }
 }

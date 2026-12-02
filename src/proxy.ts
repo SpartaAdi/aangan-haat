@@ -13,7 +13,9 @@ import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
  */
 // Legal pages open directly for anyone (Google's consent screen links to them).
 // /admin is English only (S3a), so it never needs the language choice.
-const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy", "/admin"];
+// Public host pages (/p/, S4) open straight away from a shared link: WhatsApp's preview reader must get
+// the page (not a redirect), and a parent on 4G saves a round trip. They show a slim language bar instead.
+const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy", "/admin", "/p/", "/og/"];
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

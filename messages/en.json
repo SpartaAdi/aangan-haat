@@ -945,11 +945,6 @@
     "prefill": "Hi {name}, I saw your page \"{page}\" on Aangan Haat. ",
     "busy": "Too many messages from this account today. Try again tomorrow.",
     "unavailable": "This host can't be messaged right now.",
-    "langPrompt": "हिंदी में पढ़ें?",
-    "langPromptEn": "Read in English?",
-    "langYes": "हिंदी",
-    "langYesEn": "English",
-    "langKeep": "Keep",
-    "preview": "Preview: this is how neighbours see your page"
+    "society": "Tulip Violet"
   }
 }

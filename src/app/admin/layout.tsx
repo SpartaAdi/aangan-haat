@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <p className="font-display text-h2 text-ink">{t("title")}</p>
           {nav && (
             <nav aria-label={t("title")} className="flex flex-wrap gap-x-4 gap-y-1 text-body font-semibold">
-              {(["home", "flats", "import", "drafts", "requests", "grievances", "audit"] as const).map((k) => (
+              {(["home", "flats", "photos", "pages", "import", "drafts", "requests", "grievances", "audit"] as const).map((k) => (
                 <Link key={k} href={k === "home" ? "/admin" : `/admin/${k}`} className="inline-flex min-h-11 items-center text-brand underline-offset-4 hover:underline">
                   {t(`nav.${k}`)}
                 </Link>

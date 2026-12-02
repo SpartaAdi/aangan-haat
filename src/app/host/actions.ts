@@ -151,7 +151,8 @@ export async function publishPage(): Promise<{ ok: true } | { ok: false; problem
     if (!page) return { ok: false, problem: "failed" };
     const { error } = await supabase.rpc("business_publish", { p_business: page.id });
     if (error) return { ok: false, problem: error.code === "23514" ? "not_ready" : error.code === "55000" ? "paused" : "failed" };
-    refresh(page.page_code);
+    // No revalidate here: it would re-render this screen as "live" and swap out "You're live!" + Share.
+    // /host and /p/* are rendered fresh on every visit anyway.
     return { ok: true };
   } catch {
     return { ok: false, problem: "failed" };
