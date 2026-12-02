@@ -1,91 +1,167 @@
-import { ArrowRight, LifeBuoy } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
 import { HelpButton } from "@/components/aangan/HelpButton";
-import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { ListingCard } from "@/components/aangan/ListingCard";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
-import { ProgressSteps } from "@/components/aangan/ProgressSteps";
+import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
+import { ShareButtons } from "@/components/aangan/ShareButtons";
+import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { TYPE_TO_CARD_CATEGORY, type BusinessType } from "@/lib/onboarding/catalog";
+import { loadChecklist, loadMyPage } from "@/lib/host/load";
+import { pagePath, pageUrl } from "@/lib/host/rules";
+import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFlatView } from "@/lib/verification/load";
+import { HidePage } from "./HidePage";
 
 export const metadata = { title: "Your page" };
 // Links below are not prefetched: on a ₹12k phone the page must stay under the 170 KB JS budget
 // (prefetching /profile/flat + the resident layout pushed it to 171.5 KB). They load on tap instead.
 
-type Draft = {
-  id: string;
-  type: BusinessType;
-  category: string;
-  category_other: string | null;
-  name: string;
-  location_kind: "tower" | "clubhouse";
-  status: string;
-  tower: { code: string } | null;
-};
+const card = "rounded-card bg-surface p-4 shadow-card";
 
 /**
- * "Your page is a draft" (S-06), DESIGN.md §5.4. Two items start done (✓ Page created · ✓ Signed in).
- * Every item in §5.4 is listed, so a class shows 2 of 6 and a food page 2 of 7 (FSSAI step).
+ * Your page (S-06 → live). Draft: the checklist, every item a focused screen (DESIGN.md §5.4).
+ * The database decides what's done (business_checklist). Live: share + edit + hide.
+ * Paused / taken down by Aangan: the reason, first.
  */
-export default async function HostDraftPage() {
+export default async function HostPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host");
   const supabase = await createSupabaseServer();
-  const { data } = await supabase
-    .from("business")
-    .select("id, type, category, category_other, name, location_kind, status, tower:tower_id(code)")
-    // A claimed concierge draft counts as her newest page.
-    .order("claimed_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (!data) redirect("/onboarding/host");
-  const d = data as unknown as Draft;
-  const [t, tf, th, flat] = await Promise.all([getTranslations("draft"), getTranslations("flat"), getTranslations("help"), loadFlatView(account)]);
+  const page = await loadMyPage(supabase);
+  if (!page) redirect("/onboarding/host");
+  const [t, tp, tf, th, flat, check, origin] = await Promise.all([
+    getTranslations("draft"),
+    getTranslations("page"),
+    getTranslations("flat"),
+    getTranslations("help"),
+    loadFlatView(account),
+    loadChecklist(supabase, page.id),
+    appOrigin(),
+  ]);
   const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
+  const url = pageUrl(origin, page.page_code, page.name);
+  const reason = page.status_reason ? tp(`reason.${page.status_reason}`) : null;
 
-  // Steps 3+ arrive in later segments: greyed out, not tappable, labelled — never a dead end.
-  const soon = t("nextUpdate");
-  const steps = [
+  const photosNote = check
+    ? [check.photos_live || check.photos_pending ? tp("photosNote", { live: check.photos_live, pending: check.photos_pending }) : null, check.photos_rejected ? tp("photosRejected", { count: check.photos_rejected }) : null]
+        .filter(Boolean)
+        .join(" · ") || undefined
+    : undefined;
+
+  const steps: Step[] = [
     { label: t("created"), done: true },
     { label: t("signedIn"), done: true },
-    { label: d.type === "food" ? t("firstMenu") : d.type === "service" || d.type === "made" ? t("firstItem") : t("firstBatch"), done: false, comingSoon: soon },
-    { label: t("photos"), done: false, comingSoon: soon },
+    { label: tp("photos"), done: !!check?.photos, href: "/host/photos", note: photosNote },
+    { label: tp("bio"), done: !!check?.bio, href: "/host/bio" },
+    { label: tp("when"), done: !!check?.when, href: "/host/when" },
+    { label: tp("states"), done: !!check?.host_states, href: "/host/states" },
     // Live since S3a: opens Profile → Confirm your flat and shows its status.
     { label: t("flat"), done: flat.state === "confirmed", href: "/profile/flat", note: flatNote },
-    ...(d.type === "food" ? [{ label: t("fssai"), done: false, comingSoon: soon }] : []),
-    { label: t("publish"), done: false, comingSoon: soon },
+    { label: tp("mobile"), done: !!check?.mobile, href: "/host/mobile" },
+    ...(page.type === "food" ? [{ label: t("fssai"), done: false, comingSoon: t("nextUpdate") }] : []),
+    page.type === "food" ? { label: t("publish"), done: false, comingSoon: tp("food") } : { label: t("publish"), done: false, href: "/host/publish" },
+  ];
+
+  const editRows = [
+    { href: "/host/photos", label: tp("editPhotos") },
+    { href: "/host/bio", label: tp("editBio") },
+    { href: "/host/when", label: tp("editWhen") },
+    { href: "/host/states", label: tp("editStates") },
   ];
 
   return (
     <>
       <TopBar title={t("bar")} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
-        <p className="text-body text-ink-2">{t("body")}</p>
-        <ProgressSteps steps={steps} />
-        <p className="text-small text-ink-3">{t("saved")}</p>
+        {page.status === "paused" && (
+          <section className={card} data-testid="page-paused" aria-live="polite">
+            <p className="flex items-center gap-2 text-body font-semibold text-warn">
+              <PauseCircle className="size-5 shrink-0" aria-hidden />
+              {tp("pausedTitle")}
+            </p>
+            <p className="mt-1 text-body text-ink-2">{tp("pausedBody", { reason: reason ?? "" })}</p>
+            {page.status_note && <p className="mt-1 break-words text-body text-ink">{tp("note", { note: page.status_note })}</p>}
+          </section>
+        )}
+
+        {page.status === "draft" && reason && (
+          <section className={card} data-testid="page-unpublished" aria-live="polite">
+            <p className="text-body font-semibold text-danger">{tp("unpublishedTitle")}</p>
+            <p className="mt-1 text-body text-ink-2">{tp("unpublishedBody", { reason })}</p>
+            {page.status_note && <p className="mt-1 break-words text-body text-ink">{tp("note", { note: page.status_note })}</p>}
+          </section>
+        )}
+
+        {page.status === "live" ? (
+          <>
+            <section className={card} data-testid="page-live">
+              <p className="flex items-center gap-2 font-display text-h2 text-success">
+                <CheckCircle2 className="size-6 shrink-0" aria-hidden />
+                {tp("liveTitle")}
+              </p>
+              <p className="mt-1 text-body text-ink-2">{tp("liveBody")}</p>
+              <Link
+                href={pagePath(page.page_code, page.name)}
+                prefetch={false}
+                className="pressable mt-3 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4"
+              >
+                {tp("view")}
+                <ExternalLink className="size-4" aria-hidden />
+              </Link>
+            </section>
+            <section className="space-y-2">
+              <h2 className="font-display text-h2 text-ink">{tp("share")}</h2>
+              <ShareButtons url={url} name={page.name} />
+            </section>
+          </>
+        ) : (
+          <>
+            <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
+            <p className="text-body text-ink-2">{t("body")}</p>
+            <ProgressSteps steps={steps} />
+            <p className="text-small text-ink-3">{t("saved")}</p>
+          </>
+        )}
+
+        {page.status !== "draft" && (
+          <section className={card}>
+            <h2 className="font-display text-h2 text-ink">{tp("edit")}</h2>
+            <ul className="mt-2 divide-y divide-line">
+              {editRows.map((r) => (
+                <li key={r.href}>
+                  <Link href={r.href} prefetch={false} className="pressable flex min-h-12 items-center justify-between gap-2 py-2 text-body font-semibold text-brand">
+                    <span className="break-words">{r.label}</span>
+                    <ChevronRight className="size-5 shrink-0" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <ListingCard
-          title={d.name}
+          title={page.name}
           hostName={account.fullName ?? ""}
-          category={TYPE_TO_CARD_CATEGORY[d.type]}
-          place={d.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: d.tower?.code ?? "" }}
+          category={TYPE_TO_CARD_CATEGORY[page.type]}
+          place={page.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: page.tower?.code ?? "" }}
         />
         <Button asChild variant="secondary">
           <Link href="/profile/help#ask" prefetch={false} data-testid="ask-aangan">
             <LifeBuoy aria-hidden />
-            {th("askAangan")}
+            {reason ? tp("askAbout") : th("askAangan")}
           </Link>
         </Button>
         <HelpButton className="w-full" />
         <SupportEmail />
+        {page.status === "live" && <HidePage />}
         <form action={switchMode.bind(null, "resident")}>
           <button type="submit" className="pressable inline-flex min-h-11 w-full items-center justify-center gap-2 text-body font-semibold text-brand">
             {t("toResident")}

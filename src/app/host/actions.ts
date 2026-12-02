@@ -1,0 +1,173 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
+import { loadAccountFresh } from "@/lib/auth/account";
+import { loadMyPage } from "@/lib/host/load";
+import { runPhotoWork } from "@/lib/host/photo-files";
+import { BIO_MAX, BIO_MIN, HOST_STATE_KEYS, WHEN_MAX, type HostStateKey } from "@/lib/host/rules";
+import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+function refresh(code?: string) {
+  revalidatePath("/host", "layout");
+  if (code) revalidatePath(`/p/${code}`, "layout");
+}
+
+/** Moves / deletes the photo's files now (secret key, after the database allowed it). Leftovers: nightly job. */
+async function photoFilesNow(photoId: string) {
+  try {
+    const db = createSupabaseAdmin();
+    await runPhotoWork(db, new SupabaseStorageAdapter(db), photoId);
+  } catch {
+    // The nightly job finishes it.
+  }
+}
+
+export type PhotoStart =
+  | { ok: true; photoId: string; largeUrl: string; smallUrl: string }
+  | { ok: false; problem: "signed_out" | "no_page" | "six" | "busy" | "paused" | "failed" };
+
+/** Step 1 of 2: reserve two paths (large + small) in the private review bucket, return one-time upload links. */
+export async function photoStart(): Promise<PhotoStart> {
+  try {
+    const account = await loadAccountFresh();
+    if (!account) return { ok: false, problem: "signed_out" };
+    const supabase = await createSupabaseServer();
+    const page = await loadMyPage(supabase);
+    if (!page) return { ok: false, problem: "no_page" };
+    const { data, error } = await supabase.rpc("photo_start", { p_business: page.id });
+    if (error) return { ok: false, problem: error.code === "23514" ? "six" : error.code === "54000" ? "busy" : error.code === "55000" ? "paused" : "failed" };
+    const row = (Array.isArray(data) ? data[0] : data) as { photo_id: string; large_path: string; small_path: string } | undefined;
+    if (!row) return { ok: false, problem: "failed" };
+    const storage = new SupabaseStorageAdapter(supabase);
+    const [large, small] = await Promise.all([storage.signedUploadUrl("photo-review", row.large_path), storage.signedUploadUrl("photo-review", row.small_path)]);
+    if (!large.ok || !small.ok) return { ok: false, problem: "failed" };
+    return { ok: true, photoId: row.photo_id, largeUrl: large.url, smallUrl: small.url };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
+}
+
+/** Step 2 of 2: both files arrived. Pre review → "Under review"; post review → live (files moved now). */
+export async function photoSubmit(photoId: string, width: number, height: number): Promise<{ ok: boolean; status?: "pending" | "live" }> {
+  try {
+    if (!UUID.test(photoId)) return { ok: false };
+    const supabase = await createSupabaseServer();
+    const { data, error } = await supabase.rpc("photo_submit", { p_photo: photoId, p_width: Math.round(width), p_height: Math.round(height) });
+    if (error) return { ok: false };
+    const status = data === "live" ? "live" : "pending";
+    if (status === "live") await photoFilesNow(photoId);
+    refresh();
+    return { ok: true, status };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function photoRemove(photoId: string): Promise<{ ok: boolean; problem?: "keep_two" }> {
+  try {
+    if (!UUID.test(photoId)) return { ok: false };
+    const supabase = await createSupabaseServer();
+    const { error } = await supabase.rpc("photo_remove", { p_photo: photoId });
+    if (error) return { ok: false, problem: error.code === "23514" ? "keep_two" : undefined };
+    await photoFilesNow(photoId);
+    const page = await loadMyPage(supabase);
+    refresh(page?.page_code);
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** Saves the new order (ids top to bottom). The first photo is the cover. */
+export async function photoReorder(ids: string[]): Promise<{ ok: boolean }> {
+  try {
+    if (!Array.isArray(ids) || ids.length > 12 || !ids.every((i) => UUID.test(i))) return { ok: false };
+    const supabase = await createSupabaseServer();
+    const page = await loadMyPage(supabase);
+    if (!page) return { ok: false };
+    const { error } = await supabase.rpc("photo_reorder", { p_business: page.id, p_ids: ids });
+    if (error) return { ok: false };
+    refresh(page.page_code);
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+type SaveResult = { ok: true } | { ok: false; problem: "short" | "long" | "empty" | "failed" };
+
+export async function saveBio(text: string): Promise<SaveResult> {
+  const bio = String(text ?? "").replace(/\s+\n/g, "\n").trim();
+  if (bio.length < BIO_MIN) return { ok: false, problem: "short" };
+  if (bio.length > BIO_MAX) return { ok: false, problem: "long" };
+  return updatePage({ bio });
+}
+
+export async function saveWhen(text: string): Promise<SaveResult> {
+  const when = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!when) return { ok: false, problem: "empty" };
+  if (when.length > WHEN_MAX) return { ok: false, problem: "long" };
+  return updatePage({ timings_note: when });
+}
+
+async function updatePage(fields: { bio?: string; timings_note?: string }): Promise<SaveResult> {
+  try {
+    const supabase = await createSupabaseServer();
+    const page = await loadMyPage(supabase);
+    if (!page) return { ok: false, problem: "failed" };
+    const { error } = await supabase.from("business").update(fields).eq("id", page.id);
+    if (error) return { ok: false, problem: "failed" };
+    refresh(page.page_code);
+    return { ok: true };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
+}
+
+/** Ticked items; an empty list = "None of these". */
+export async function saveHostStates(keys: string[]): Promise<{ ok: boolean }> {
+  try {
+    const clean = [...new Set((keys ?? []).filter((k): k is HostStateKey => (HOST_STATE_KEYS as readonly string[]).includes(k)))];
+    const supabase = await createSupabaseServer();
+    const page = await loadMyPage(supabase);
+    if (!page) return { ok: false };
+    const { error } = await supabase.rpc("host_states_save", { p_business: page.id, p_keys: clean });
+    if (error) return { ok: false };
+    refresh(page.page_code);
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function publishPage(): Promise<{ ok: true } | { ok: false; problem: "not_ready" | "paused" | "failed" }> {
+  try {
+    const supabase = await createSupabaseServer();
+    const page = await loadMyPage(supabase);
+    if (!page) return { ok: false, problem: "failed" };
+    const { error } = await supabase.rpc("business_publish", { p_business: page.id });
+    if (error) return { ok: false, problem: error.code === "23514" ? "not_ready" : error.code === "55000" ? "paused" : "failed" };
+    refresh(page.page_code);
+    return { ok: true };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
+}
+
+export async function hidePage(): Promise<{ ok: boolean }> {
+  try {
+    const supabase = await createSupabaseServer();
+    const page = await loadMyPage(supabase);
+    if (!page) return { ok: false };
+    const { error } = await supabase.rpc("business_hide", { p_business: page.id });
+    if (error) return { ok: false };
+    refresh(page.page_code);
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}

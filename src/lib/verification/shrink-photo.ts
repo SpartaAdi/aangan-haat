@@ -5,7 +5,7 @@
  */
 import { fitWithin, MAX_IMAGE_EDGE } from "./rules";
 
-async function decode(file: Blob): Promise<{ draw: CanvasImageSource; width: number; height: number; close: () => void }> {
+export async function decode(file: Blob): Promise<{ draw: CanvasImageSource; width: number; height: number; close: () => void }> {
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
     return { draw: bmp, width: bmp.width, height: bmp.height, close: () => bmp.close() };

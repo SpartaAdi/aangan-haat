@@ -7,8 +7,14 @@ export class FakeStorageAdapter implements StorageAdapter {
   async signedUploadUrl(bucket: Bucket, path: string) {
     return { ok: true as const, url: `/fake-storage/upload/${bucket}/${encodeURI(path)}` };
   }
-  async signedReadUrl(bucket: "verification", path: string) {
+  async signedReadUrl(bucket: "verification" | "photo-review", path: string) {
     return this.files.has(`${bucket}/${path}`) ? { ok: true as const, url: `/fake-storage/${bucket}/${encodeURI(path)}` } : { ok: false as const, detail: "not_found" };
+  }
+  async copyAcross(from: Bucket, to: Bucket, path: string) {
+    const f = this.files.get(`${from}/${path}`);
+    if (!f) return { ok: false as const, detail: "not_found" };
+    this.files.set(`${to}/${path}`, f);
+    return { ok: true as const };
   }
   async remove(bucket: Bucket, path: string) {
     if (this.failNextRemove) {

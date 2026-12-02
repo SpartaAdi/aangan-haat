@@ -494,7 +494,7 @@
     "firstBatch": "पहला batch जोड़ें",
     "firstMenu": "अपना menu जोड़ें",
     "firstItem": "पहली service या item जोड़ें",
-    "photos": "जगह की 2–4 photos जोड़ें (बच्चों की कभी नहीं)",
+    "photos": "जगह की 2–6 photos जोड़ें (बच्चों की कभी नहीं)",
     "flat": "अपना flat कन्फ़र्म करें (एक बार upload, जाँच के बाद delete)",
     "fssai": "अपना FSSAI reg. no. जोड़ें",
     "publish": "Publish करें",
@@ -740,5 +740,216 @@
     "reply": "Aangan का जवाब",
     "signInTitle": "शिकायत दर्ज करने के लिए sign in करें",
     "signIn": "Sign in करें"
+  },
+  "page": {
+    "photos": "जगह की 2–6 photos जोड़ें (बच्चों की कभी नहीं)",
+    "bio": "अपने बारे में कुछ लाइनें लिखें",
+    "when": "कब चलाती/चलाते हैं, ये जोड़ें",
+    "states": "\"Host states\" के जवाब दें",
+    "mobile": "अपना mobile नंबर जोड़ें",
+    "publish": "Publish करें",
+    "photosNote": "{live} live · {pending} चेक हो रही हैं",
+    "photosRejected": "{count, plural, one {# photo मंज़ूर नहीं हुई, वजह देखें} other {# photos मंज़ूर नहीं हुईं, वजह देखें}}",
+    "food": "Food पेज FSSAI के साथ खुलेंगे (अगले update में)",
+    "liveTitle": "आपका पेज live है",
+    "liveBody": "पड़ोसी आपके link या QR code से इसे खोल सकते हैं।",
+    "pausedTitle": "Aangan ने आपका पेज रोका है",
+    "pausedBody": "अभी ये छिपा है। वजह: {reason}",
+    "unpublishedTitle": "Aangan ने आपका पेज हटाया है",
+    "unpublishedBody": "वजह: {reason}। ठीक करके फिर से publish करें।",
+    "note": "Aangan का नोट: {note}",
+    "askAbout": "इसके बारे में Aangan से पूछें",
+    "reason": {
+      "photos": "एक photo बदलनी है",
+      "wrong_details": "कुछ जानकारी गलत लग रही है",
+      "food_rules": "food के नियम",
+      "child_safety": "बच्चों की सुरक्षा से जुड़ी बात",
+      "complaint": "एक शिकायत देखी जा रही है",
+      "host_asked": "आपने कहा था",
+      "other": "अन्य"
+    },
+    "view": "अपना पेज देखें",
+    "share": "अपना पेज शेयर करें",
+    "edit": "पेज बदलें",
+    "editPhotos": "Photos",
+    "editBio": "आपके बारे में",
+    "editWhen": "कब",
+    "editStates": "Host states",
+    "hide": "मेरा पेज छिपाएं",
+    "hideSure": "पेज छिपाएं? जब तक आप फिर से publish नहीं करतीं/करते, पड़ोसी इसे नहीं देखेंगे।",
+    "hideYes": "हाँ, छिपाएं",
+    "hideNo": "Live रहने दें",
+    "hidden": "आपका पेज छिपा है। कभी भी फिर से publish करें।",
+    "save": "सेव करें",
+    "saving": "सेव हो रहा है…",
+    "saved": "सेव हो गया।",
+    "failed": "सेव नहीं हो पाया। इंटरनेट चेक करके फिर से कोशिश करें।",
+    "back": "अपने पेज पर वापस"
+  },
+  "photos": {
+    "title": "जगह की photos",
+    "intro": "दिखाएं कि काम कहाँ होता है: कमरा, टेबल, आपका काम। 2 से 6 photos।",
+    "noChildren": "Photos में बच्चे नहीं। पीछे से भी नहीं।",
+    "noPersonal": "दूसरों के चेहरे, flat नंबर या name plate नहीं।",
+    "add": "Photo जोड़ें",
+    "addAnother": "एक और photo जोड़ें",
+    "preparing": "Photo तैयार हो रही है…",
+    "sending": "भेज रहे हैं…",
+    "cover": "Cover",
+    "moveUp": "ऊपर करें",
+    "moveDown": "नीचे करें",
+    "remove": "हटाएं",
+    "removeSure": "ये photo हटाएं?",
+    "removeYes": "हटाएं",
+    "removeNo": "रहने दें",
+    "dismiss": "ठीक है, हटाएं",
+    "status": {
+      "pending": "चेक हो रही है",
+      "live": "Live",
+      "rejected": "मंज़ूर नहीं"
+    },
+    "reviewNote": "पड़ोसियों को दिखने से पहले Aangan हर नई photo चेक करता है, अक्सर एक दिन में।",
+    "postNote": "नई photos आपके पेज पर तुरंत दिखती हैं।",
+    "rejectedWhy": "वजह: {reason}",
+    "reason": {
+      "children": "photo में कोई बच्चा है",
+      "not_the_space": "इसमें जगह या आपका काम नहीं दिखता",
+      "unclear": "बहुत अंधेरी या धुंधली है",
+      "personal_info": "इसमें कोई चेहरा, flat नंबर या दूसरी निजी जानकारी दिखती है",
+      "other": "अन्य"
+    },
+    "count": "6 में से {count}",
+    "error": {
+      "type": "ये photo नहीं है। JPG, PNG या HEIC तस्वीर चुनें।",
+      "tooBig": "ये photo बहुत बड़ी है। 25 MB से छोटी चुनें।",
+      "image": "ये photo खुल नहीं पाई। दूसरी चुनें।",
+      "six": "आपकी 6 photos पहले से हैं। नई जोड़ने के लिए एक हटाएं।",
+      "busy": "आज बहुत photos हो गईं। कल फिर कोशिश करें।",
+      "paused": "आपका पेज रुका है, इसलिए अभी photos नहीं जुड़ सकतीं।",
+      "keepTwo": "Live पेज पर कम से कम 2 photos चाहिए। इसे हटाने से पहले एक और जोड़ें।",
+      "failed": "नहीं हो पाया। इंटरनेट चेक करके फिर से कोशिश करें।"
+    }
+  },
+  "bio": {
+    "title": "आपके बारे में",
+    "intro": "कुछ दोस्ताना लाइनें। किसी वाक्य पर टैप करके जोड़ें, फिर शब्द बदलें।",
+    "label": "आप और आपका काम",
+    "hint": "कम से कम {min} अक्षर · {count}/{max}",
+    "short": "थोड़ा और लिखें: कम से कम {min} अक्षर।",
+    "long": "बहुत लंबा है: ज़्यादा से ज़्यादा {max} अक्षर।",
+    "privacy": "यहाँ अपना flat नंबर या फ़ोन न लिखें। पड़ोसी सिर्फ़ आपका tower देखते हैं।",
+    "templates": {
+      "class": {
+        "s1": "मैं Tulip Violet में अपने घर पर {category} सिखाती/सिखाता हूँ।",
+        "s2": "मैं … साल से सिखा रही/रहा हूँ।",
+        "s3": "छोटे ग्रुप, ताकि हर बच्चे पर ध्यान रहे।",
+        "s4": "Parents WhatsApp पर मुझसे कुछ भी पूछ सकते हैं।"
+      },
+      "event": {
+        "s1": "मैं Tulip Violet में बच्चों के लिए {category} रखती/रखता हूँ।",
+        "s2": "हर बार छोटे ग्रुप के लिए प्लान होता है।",
+        "s3": "मैं … साल से ये कर रही/रहा हूँ।",
+        "s4": "Parents WhatsApp पर मुझसे कुछ भी पूछ सकते हैं।"
+      },
+      "food": {
+        "s1": "सब कुछ मेरी घर की रसोई में ताज़ा बनता है।",
+        "s2": "सिर्फ़ शाकाहारी।",
+        "s3": "मैं … साल से अपने परिवार के लिए खाना बना रही/रहा हूँ।",
+        "s4": "आज का menu पूछने के लिए WhatsApp करें।"
+      },
+      "service": {
+        "s1": "मैं Tulip Violet में घर से {category} की सर्विस देती/देता हूँ।",
+        "s2": "मैं … साल से ये कर रही/रहा हूँ।",
+        "s3": "समय तय करने के लिए WhatsApp करें।",
+        "s4": "दाम काम पर निर्भर है। मुझसे पूछें।"
+      },
+      "made": {
+        "s1": "मैं घर पर हाथ से {category} बनाती/बनाता हूँ।",
+        "s2": "हर पीस थोड़ा अलग होता है।",
+        "s3": "क्या तैयार है, देखने के लिए WhatsApp करें।",
+        "s4": "Custom order भी लेती/लेता हूँ।"
+      }
+    }
+  },
+  "when": {
+    "title": "आप कब चलाती/चलाते हैं?",
+    "intro": "एक लाइन, जो पड़ोसी एक नज़र में पढ़ लें।",
+    "label": "दिन और समय",
+    "examplesTitle": "किसी उदाहरण पर टैप करके शुरू करें",
+    "examples": {
+      "s1": "सोम, बुध, शुक्र · 4:30–5:30 PM",
+      "s2": "Weekend · 10 AM–1 PM",
+      "s3": "Weekdays · अगले दिन के लिए 8 PM तक order",
+      "s4": "Appointment से · मुझे message करें"
+    },
+    "hint": "{count}/{max}",
+    "empty": "लिखें कि कब चलाती/चलाते हैं, जैसे \"सोम, बुध · 4:30–5:30 PM\"।",
+    "long": "बहुत लंबा है: ज़्यादा से ज़्यादा {max} अक्षर।"
+  },
+  "states": {
+    "title": "Host states",
+    "intro": "जो आपके लिए सच है, उस पर टिक करें। पड़ोसी इसे \"Host states: …\" के रूप में, आपके शब्दों में देखेंगे। Aangan इन्हें चेक नहीं करता।",
+    "none": "इनमें से कोई नहीं",
+    "items": {
+      "first_aid": "First-aid kit पास में है",
+      "pets": "घर में पालतू जानवर हैं",
+      "smoke_free": "घर में कोई सिगरेट नहीं पीता",
+      "separate_area": "Class के लिए अलग जगह",
+      "parents_watch": "Parents रुककर देख सकते हैं"
+    },
+    "pick": "कम से कम एक पर टिक करें, या \"इनमें से कोई नहीं\"।"
+  },
+  "publish": {
+    "title": "अपना पेज publish करें",
+    "ready": "सब तैयार है। पड़ोसी यही देखेंगे।",
+    "notReady": "कुछ चीज़ें अभी बाकी हैं:",
+    "contact": "Sign in किए पड़ोसी आपको ••••{last4} पर WhatsApp कर सकते हैं।",
+    "contactNone": "Sign in किए पड़ोसी आपको आपके mobile नंबर पर WhatsApp कर सकते हैं।",
+    "towerOnly": "उन्हें आपका tower दिखता है, flat नंबर कभी नहीं।",
+    "free": "Publish करना मुफ़्त है। Aangan कभी कोई हिस्सा नहीं लेता।",
+    "go": "मेरा पेज publish करें",
+    "going": "Publish हो रहा है…",
+    "paused": "Aangan ने आपका पेज रोका है। Aangan से इसे फिर से देखने को कहें।",
+    "doneTitle": "आप live हैं!",
+    "doneBody": "अपना link society के WhatsApp ग्रुप में शेयर करें, ताकि पड़ोसी आपको ढूँढ सकें।"
+  },
+  "share": {
+    "copy": "Link कॉपी करें",
+    "copied": "Link कॉपी हो गया",
+    "whatsapp": "WhatsApp पर शेयर करें",
+    "message": "{name} अब Aangan Haat पर है: {url}",
+    "native": "शेयर करें"
+  },
+  "pub": {
+    "notFoundTitle": "ये पेज यहाँ नहीं है",
+    "notFoundBody": "Link पुराना हो सकता है, या host ने अभी publish नहीं किया।",
+    "pausedTitle": "ये पेज अभी रुका है",
+    "pausedBody": "{name} अभी Aangan से नई requests नहीं ले रहे।",
+    "home": "देखें Tulip Violet में क्या-क्या है",
+    "photoCount": "{n} / {total}",
+    "prev": "पिछली photo",
+    "next": "अगली photo",
+    "by": "{name} द्वारा",
+    "about": "परिचय",
+    "when": "कब",
+    "forWhom": "किसके लिए",
+    "everyone": "सभी",
+    "adults": "बड़े",
+    "ages": "उम्र {band}",
+    "hostStates": "Host states",
+    "whatsapp": "{name} को WhatsApp करें",
+    "whatsappNoName": "WhatsApp पर message करें",
+    "whatsappReassure": "आपका अपना WhatsApp खुलेगा। Host को सीधे UPI या cash से पैसे दें।",
+    "signInToMessage": "{name} को message करने के लिए sign in करें",
+    "signInReassure": "मुफ़्त। Host का नंबर सिर्फ़ sign in किए पड़ोसी देख सकते हैं।",
+    "prefill": "नमस्ते {name}, मैंने Aangan Haat पर आपका पेज \"{page}\" देखा। ",
+    "busy": "आज इस account से बहुत messages हो गए। कल फिर कोशिश करें।",
+    "unavailable": "अभी इस host को message नहीं किया जा सकता।",
+    "langPrompt": "हिंदी में पढ़ें?",
+    "langPromptEn": "Read in English?",
+    "langYes": "हिंदी",
+    "langYesEn": "English",
+    "langKeep": "रहने दें",
+    "preview": "Preview: पड़ोसी आपका पेज ऐसे देखते हैं"
   }
 }
