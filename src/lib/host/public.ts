@@ -20,7 +20,7 @@ export type PublicPage =
       bio: string | null;
       when: string | null;
       audience: AudienceBand[];
-      host_states: HostStateKey[];
+      host_answers: Array<{ key: HostStateKey; yes: boolean }>;
       host_first_name: string | null;
       photos: Array<{ id: string; w: number | null; h: number | null }>;
       updated_at: string;

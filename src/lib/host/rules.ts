@@ -16,12 +16,19 @@ export const BIO_MIN = 20;
 export const BIO_MAX = 500;
 export const WHEN_MAX = 200;
 
-export const HOST_STATE_KEYS = ["first_aid", "pets", "smoke_free", "separate_area", "parents_watch"] as const;
+export const HOST_STATE_KEYS = ["smoke_free", "pets", "air_purifier", "camera", "first_aid", "parents_watch"] as const;
 export type HostStateKey = (typeof HOST_STATE_KEYS)[number];
+/** Yes / No per item (Aditya, 2 Dec): neighbours see both answers. */
+export type HostAnswers = Partial<Record<HostStateKey, boolean>>;
 
 /** Which "Host states" items a page type is asked (same rule as private.host_state_keys in SQL). */
 export function hostStateKeysFor(type: BusinessType): HostStateKey[] {
-  return type === "class" || type === "event" ? [...HOST_STATE_KEYS] : ["pets", "smoke_free"];
+  return type === "class" || type === "event" ? [...HOST_STATE_KEYS] : ["smoke_free", "pets", "air_purifier", "camera"];
+}
+
+/** Every item for the type answered Yes or No. */
+export function answersComplete(type: BusinessType, a: HostAnswers | null | undefined): boolean {
+  return !!a && hostStateKeysFor(type).every((k) => typeof a[k] === "boolean");
 }
 
 export const PAGE_REASONS = ["photos", "wrong_details", "food_rules", "child_safety", "complaint", "host_asked", "other"] as const;

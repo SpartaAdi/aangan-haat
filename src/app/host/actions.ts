@@ -5,7 +5,7 @@ import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { loadMyPage } from "@/lib/host/load";
 import { runPhotoWork } from "@/lib/host/photo-files";
-import { BIO_MAX, BIO_MIN, HOST_STATE_KEYS, revealsPrivate, WHEN_MAX, type HostStateKey } from "@/lib/host/rules";
+import { BIO_MAX, BIO_MIN, hostStateKeysFor, revealsPrivate, WHEN_MAX, type HostAnswers } from "@/lib/host/rules";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -132,15 +132,20 @@ async function updatePage(fields: { bio?: string; timings_note?: string }): Prom
   }
 }
 
-/** Ticked items; an empty list = "None of these". */
-export async function saveHostStates(keys: string[]): Promise<{ ok: boolean }> {
+/** Yes / No for every item of the page's type (the database refuses anything incomplete). */
+export async function saveHostAnswers(answers: Record<string, unknown>): Promise<{ ok: boolean; problem?: "incomplete" }> {
   try {
-    const clean = [...new Set((keys ?? []).filter((k): k is HostStateKey => (HOST_STATE_KEYS as readonly string[]).includes(k)))];
     const supabase = await createSupabaseServer();
     const page = await loadMyPage(supabase);
     if (!page) return { ok: false };
-    const { error } = await supabase.rpc("host_states_save", { p_business: page.id, p_keys: clean });
-    if (error) return { ok: false };
+    const clean: HostAnswers = {};
+    for (const k of hostStateKeysFor(page.type)) {
+      const v = answers?.[k];
+      if (typeof v !== "boolean") return { ok: false, problem: "incomplete" };
+      clean[k] = v;
+    }
+    const { error } = await supabase.rpc("host_answers_save", { p_business: page.id, p_answers: clean });
+    if (error) return { ok: false, problem: error.code === "22023" ? "incomplete" : undefined };
     refresh(page.page_code);
     return { ok: true };
   } catch {

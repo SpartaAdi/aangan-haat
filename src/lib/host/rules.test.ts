@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hostStateKeysFor, revealsPrivate, isPageCode, last4, openItems, pagePath, pageUrl, photoUrl, slugify, type Checklist } from "./rules";
+import { answersComplete, hostStateKeysFor, revealsPrivate, isPageCode, last4, openItems, pagePath, pageUrl, photoUrl, slugify, type Checklist } from "./rules";
 
 describe("slugify", () => {
   it("makes a readable ASCII part", () => {
@@ -38,14 +38,18 @@ describe("page links", () => {
 });
 
 describe("host states", () => {
-  it("classes and events get all five, others pets + smoke-free", () => {
-    expect(hostStateKeysFor("class")).toHaveLength(5);
+  it("classes and events get six items, others four", () => {
+    expect(hostStateKeysFor("class")).toEqual(["smoke_free", "pets", "air_purifier", "camera", "first_aid", "parents_watch"]);
     expect(hostStateKeysFor("event")).toContain("parents_watch");
-    expect(hostStateKeysFor("food")).toEqual(["pets", "smoke_free"]);
-    expect(hostStateKeysFor("service")).toEqual(["pets", "smoke_free"]);
+    expect(hostStateKeysFor("food")).toEqual(["smoke_free", "pets", "air_purifier", "camera"]);
   });
   it("never offers a verification-sounding item", () => {
-    for (const k of hostStateKeysFor("class")) expect(k).not.toMatch(/verif|safe_|certif|cctv|approved/);
+    for (const k of hostStateKeysFor("class")) expect(k).not.toMatch(/verif|safe_|certif|approved/);
+  });
+  it("needs a Yes or No for every item of the type", () => {
+    expect(answersComplete("food", { smoke_free: true, pets: false, air_purifier: false, camera: false })).toBe(true);
+    expect(answersComplete("class", { smoke_free: true, pets: false, air_purifier: false, camera: false })).toBe(false);
+    expect(answersComplete("food", null)).toBe(false);
   });
 });
 

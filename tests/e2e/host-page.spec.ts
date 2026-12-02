@@ -126,15 +126,34 @@ test.describe("S4 · host page", () => {
     await p.getByRole("button", { name: "Save" }).click();
     await p.waitForURL("**/host");
 
-    // Host states: must tick something or "None of these".
+    // Host states: Yes / No for every item (six for a class); nothing missing allowed.
     await p.goto("/host/states");
-    await expect(p.getByRole("checkbox", { name: "Parents may stay and watch" })).toBeVisible();
+    await p.waitForLoadState("networkidle");
+    const answer = (item: string, v: "Yes" | "No") => p.getByRole("radiogroup", { name: item }).getByRole("radio", { name: v }).click();
+    await answer("Smoke-free home", "Yes");
     await p.getByRole("button", { name: "Save" }).click();
-    await expect(p.locator("main").getByRole("alert")).toContainText("Tick at least one");
-    await p.getByRole("checkbox", { name: "First-aid kit at hand" }).click();
-    await p.getByRole("checkbox", { name: "Parents may stay and watch" }).click();
+    await expect(p.locator("main").getByRole("alert")).toContainText("Answer every item with Yes or No");
+    await answer("Pets at home", "No");
+    await answer("Air purifier at home", "Yes");
+    await answer("Camera (CCTV) in the class area", "No");
+    await answer("First-aid kit at hand", "Yes");
+    await answer("Parents may stay and watch", "Yes");
     await p.getByRole("button", { name: "Save" }).click();
     await p.waitForURL("**/host");
+    // A done item stays tappable: change an answer later, the old answers are filled in.
+    await p.getByRole("link", { name: /Answer "Host states".*Change/ }).click();
+    await expect(p.getByRole("radiogroup", { name: "Pets at home" }).getByRole("radio", { name: "No" })).toHaveAttribute("aria-checked", "true");
+    await answer("Pets at home", "Yes");
+    await p.getByRole("button", { name: "Save" }).click();
+    await p.waitForURL("**/host");
+
+    // Leaving and coming back (Profile → Your page; Home → Your page) keeps every tick.
+    await p.goto("/profile");
+    await p.getByTestId("my-page-row").click();
+    await p.waitForURL("**/host");
+    await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "7 of 9 done");
+    await p.goto("/");
+    await expect(p.getByTestId("home-my-page")).toContainText("Draft");
 
     // Publish lists what's left: only the photos (still under review).
     await p.goto("/host/publish");
@@ -174,6 +193,11 @@ test.describe("S4 · host page", () => {
     expect(wa).toMatch(new RegExp(`^https://wa\\.me/\\?text=${pageName} is on Aangan Haat: http.+/p/${code}/${slug}$`));
     await p.goto("/host");
     await expect(p.getByTestId("page-live")).toBeVisible();
+    // After publishing the checklist is still there, all ticked, each item can be changed.
+    await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "9 of 9 done");
+    await expect(p.getByRole("link", { name: /Write a few lines about you.*Change/ })).toBeVisible();
+    await p.goto("/profile");
+    await expect(p.getByTestId("my-page-row")).toContainText("Live");
     expect(sql(`select count(*) from public.audit_log where action = 'page.published' and target = 'business:${businessId}'`)).toBe("1");
   });
 
@@ -189,7 +213,9 @@ test.describe("S4 · host page", () => {
     await expect(p.getByTestId("language-bar")).toBeVisible();
     await expect(p.getByText("Tower B2")).toBeVisible();
     await expect(p.getByText("by Priya")).toBeVisible();
-    await expect(p.getByText("Host states: First-aid kit at hand · Parents may stay and watch")).toBeVisible();
+    await expect(
+      p.getByText("Host states: Smoke-free home: Yes · Pets at home: Yes · Air purifier at home: Yes · Camera (CCTV) in the class area: No · First-aid kit at hand: Yes · Parents may stay and watch: Yes"),
+    ).toBeVisible();
     await expect(p.getByText("Mon, Wed, Fri · 4:30–5:30 PM")).toBeVisible();
     const html = await p.content();
     expect(html).not.toContain("B2-102");

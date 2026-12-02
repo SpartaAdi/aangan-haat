@@ -11,7 +11,7 @@ import { StickyCTA } from "@/components/aangan/StickyCTA";
 import { TopBar } from "@/components/aangan/TopBar";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { loadPublicPage } from "@/lib/host/public";
-import { pagePath, pageUrl, photoUrl, slugify } from "@/lib/host/rules";
+import { HOST_STATE_KEYS, pagePath, pageUrl, photoUrl, slugify } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -108,7 +108,12 @@ export default async function PublicPageView({ params }: Params) {
     : page.audience.map((a) => (a === "adults" ? t("adults") : t("ages", { band: a }))).join(" · ");
   const tStates = await getTranslations("states");
   const tFacts = await getTranslations("facts");
-  const states = page.host_states.map((k) => tStates(`items.${k}`));
+  const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
+  // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
+  // Old S4 test pages may hold a retired item ("separate_area"): skip anything not in today's list.
+  const states = page.host_answers.filter((a) => (HOST_STATE_KEYS as readonly string[]).includes(a.key)).map((a) =>
+    tStates("answer", { item: tStates(`items.${a.key === "camera" ? cameraKey : a.key}`), answer: a.yes ? tStates("yes") : tStates("no") }),
+  );
   const url = pageUrl(origin, page.code, page.name);
   const firstVisit = !store.get(LOCALE_COOKIE);
 

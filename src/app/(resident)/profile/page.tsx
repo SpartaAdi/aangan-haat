@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { showWelcomeAgain, switchMode } from "@/app/onboarding/actions";
+import { MyPageRow } from "@/components/aangan/MyPageRow";
 import { signOut } from "@/app/signin/actions";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { LangToggle } from "@/components/aangan/LangToggle";
@@ -65,6 +66,8 @@ export default async function ProfilePage() {
             </Button>
           </section>
         )}
+
+        {isHost && <MyPageRow />}
 
         {isHost && (
           <form action={switchMode.bind(null, account?.profile.last_mode === "host" ? "resident" : "host")}>

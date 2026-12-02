@@ -11,8 +11,8 @@ import { StatesForm } from "./StatesForm";
 export const metadata = { title: "Host states" };
 
 /**
- * Host states (S4, Aditya 2 Dec): tick what's true, or "None of these". Shown publicly only as
- * "Host states: …" (her words, not checked by Aangan). No verification-sounding or location items.
+ * Host states (S4, Aditya 2 Dec, revised after his test): Yes / No for each item, shown publicly either
+ * way as "Host states: …" (her words, not checked by Aangan). No verification-sounding or location items.
  */
 export default async function StatesPage() {
   const account = await accountOrGuest();
@@ -27,7 +27,11 @@ export default async function StatesPage() {
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         <p className="text-body text-ink-2">{t("intro")}</p>
-        <StatesForm keys={hostStateKeysFor(page.type)} initial={page.host_states} answered={!!page.host_states_at} />
+        <StatesForm
+          keys={hostStateKeysFor(page.type)}
+          initial={page.host_answers}
+          cameraLabel={page.type === "class" || page.type === "event" ? "camera" : "cameraWork"}
+        />
       </main>
     </>
   );

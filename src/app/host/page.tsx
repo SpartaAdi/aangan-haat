@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ExternalLink, LifeBuoy, PauseCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -56,25 +56,26 @@ export default async function HostPage() {
         .join(" · ") || undefined
     : undefined;
 
+  // Same checklist before and after publishing: progress never disappears, and every done item can
+  // still be opened and changed (Aditya, 2 Dec).
+  const change = tp("change");
+  const published = page.status !== "draft";
   const steps: Step[] = [
     { label: t("created"), done: true },
     { label: t("signedIn"), done: true },
-    { label: tp("photos"), done: !!check?.photos, href: "/host/photos", note: photosNote },
-    { label: tp("bio"), done: !!check?.bio, href: "/host/bio" },
-    { label: tp("when"), done: !!check?.when, href: "/host/when" },
-    { label: tp("states"), done: !!check?.host_states, href: "/host/states" },
+    { label: tp("photos"), done: !!check?.photos, href: "/host/photos", note: photosNote, editLabel: change },
+    { label: tp("bio"), done: !!check?.bio, href: "/host/bio", editLabel: change },
+    { label: tp("when"), done: !!check?.when, href: "/host/when", editLabel: change },
+    { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
     // Live since S3a: opens Profile → Confirm your flat and shows its status.
-    { label: t("flat"), done: flat.state === "confirmed", href: "/profile/flat", note: flatNote },
-    { label: tp("mobile"), done: !!check?.mobile, href: "/host/mobile" },
+    { label: t("flat"), done: flat.state === "confirmed", href: flat.state === "confirmed" ? undefined : "/profile/flat", note: flatNote },
+    { label: tp("mobile"), done: !!check?.mobile, href: check?.mobile ? undefined : "/host/mobile" },
     ...(page.type === "food" ? [{ label: t("fssai"), done: false, comingSoon: t("nextUpdate") }] : []),
-    page.type === "food" ? { label: t("publish"), done: false, comingSoon: tp("food") } : { label: t("publish"), done: false, href: "/host/publish" },
-  ];
-
-  const editRows = [
-    { href: "/host/photos", label: tp("editPhotos") },
-    { href: "/host/bio", label: tp("editBio") },
-    { href: "/host/when", label: tp("editWhen") },
-    { href: "/host/states", label: tp("editStates") },
+    page.type === "food"
+      ? { label: t("publish"), done: false, comingSoon: tp("food") }
+      : published
+        ? { label: tp("published"), done: true }
+        : { label: t("publish"), done: false, href: "/host/publish" },
   ];
 
   return (
@@ -111,6 +112,7 @@ export default async function HostPage() {
               <Link
                 href={pagePath(page.page_code, page.name)}
                 prefetch={false}
+                data-testid="view-page"
                 className="pressable mt-3 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4"
               >
                 {tp("view")}
@@ -123,29 +125,17 @@ export default async function HostPage() {
             </section>
           </>
         ) : (
-          <>
-            <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
-            <p className="text-body text-ink-2">{t("body")}</p>
-            <ProgressSteps steps={steps} />
-            <p className="text-small text-ink-3">{t("saved")}</p>
-          </>
+          page.status === "draft" && (
+            <>
+              <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
+              <p className="text-body text-ink-2">{t("body")}</p>
+            </>
+          )
         )}
 
-        {page.status !== "draft" && (
-          <section className={card}>
-            <h2 className="font-display text-h2 text-ink">{tp("edit")}</h2>
-            <ul className="mt-2 divide-y divide-line">
-              {editRows.map((r) => (
-                <li key={r.href}>
-                  <Link href={r.href} prefetch={false} className="pressable flex min-h-12 items-center justify-between gap-2 py-2 text-body font-semibold text-brand">
-                    <span className="break-words">{r.label}</span>
-                    <ChevronRight className="size-5 shrink-0" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {published && <h2 className="font-display text-h2 text-ink">{tp("edit")}</h2>}
+        <ProgressSteps steps={steps} />
+        <p className="text-small text-ink-3">{t("saved")}</p>
 
         <ListingCard
           title={page.name}

@@ -5,7 +5,7 @@
 -- admin pause / resume / unpublish carry reasons and write audit_log; page codes never change.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(77);
+select plan(81);
 
 -- H = host (confirmed mobile, flat confirmed later), O = other resident, F = food host, A = admin.
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
@@ -58,7 +58,7 @@ set local role authenticated;
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-00000000000b', 'aal1', null);
 select throws_ok($$select * from public.photo_start('11111111-0000-0000-0000-000000000001')$$, '42501', null, 'another account cannot upload to her page');
 select throws_ok($$select public.business_checklist('11111111-0000-0000-0000-000000000001')$$, '42501', null, '…or read her checklist');
-select throws_ok($$select public.host_states_save('11111111-0000-0000-0000-000000000001', '{pets}')$$, '42501', null, '…or answer her host states');
+select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"pets":true}')$$, '42501', null, '…or answer her host states');
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '42501', null, '…or publish it');
 select throws_ok($$select * from public.admin_page_list()$$, '42501', null, 'a resident cannot list pages');
 select throws_ok($$select public.admin_page_status('11111111-0000-0000-0000-000000000001', 'pause', 'other')$$, '42501', null, 'a resident cannot pause a page');
@@ -98,8 +98,10 @@ select is((public.business_checklist('11111111-0000-0000-0000-000000000001') ->>
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '23514', null, 'publish refused while the checklist is open');
 update public.business set bio = 'I teach Kathak to children aged 5 and up.', timings_note = 'Mon, Wed · 4:30–5:30 PM'
  where id = '11111111-0000-0000-0000-000000000001';
-select throws_ok($$select public.host_states_save('11111111-0000-0000-0000-000000000001', '{cctv}')$$, '22023', null, 'unknown host-state item refused');
-select lives_ok($$select public.host_states_save('11111111-0000-0000-0000-000000000001', '{first_aid,parents_watch}')$$, 'host states saved');
+select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false}')$$, '22023', null, 'every item must be answered');
+select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"parents_watch":"maybe"}')$$, '22023', null, 'answers are Yes / No only');
+select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"separate_area":true}')$$, '22023', null, 'a retired or unknown item is refused');
+select lives_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"first_aid":true,"parents_watch":true}')$$, 'host states saved (Yes / No each)');
 reset role;
 
 -- Other person cannot see her pending photos
@@ -158,6 +160,8 @@ set local role anon;
 select is(public.public_page((select v from t where k = 'code')) ->> 'state', 'live', 'live page is public');
 select is(public.public_page((select v from t where k = 'code')) ->> 'tower', 'B2', 'shows the tower');
 select is(public.public_page((select v from t where k = 'code')) ->> 'host_first_name', 'Priya', 'first name only');
+select is(jsonb_array_length(public.public_page((select v from t where k = 'code')) -> 'host_answers'), 6, 'all six answers are public, in order');
+select is(public.public_page((select v from t where k = 'code')) -> 'host_answers' -> 1, '{"key":"pets","yes":false}'::jsonb, 'a No answer is shown too');
 select is(jsonb_array_length(public.public_page((select v from t where k = 'code')) -> 'photos'), 2, 'shows the 2 live photos');
 select ok(public.public_page((select v from t where k = 'code'))::text !~ '(B2-102|9999900011|Sharma|flat_no|phone)', 'no flat number, phone or surname anywhere in the public data');
 reset role;
@@ -171,8 +175,8 @@ reset role;
 -- ---------- Food stays draft ----------
 set local role authenticated;
 select pg_temp.as_user('eeeeeeee-0000-0000-0000-00000000000e', 'aal1', null);
-select throws_ok($$select public.host_states_save('22222222-0000-0000-0000-000000000002', '{parents_watch}')$$, '22023', null, 'food pages get only the pets / smoke-free items');
-select lives_ok($$select public.host_states_save('22222222-0000-0000-0000-000000000002', '{}')$$, '"None of these" is an answer');
+select throws_ok($$select public.host_answers_save('22222222-0000-0000-0000-000000000002', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"parents_watch":true}')$$, '22023', null, 'food pages do not get the class-only items');
+select lives_ok($$select public.host_answers_save('22222222-0000-0000-0000-000000000002', '{"smoke_free":false,"pets":false,"air_purifier":false,"camera":false}')$$, 'food page: four answers, all No is fine');
 select is((public.business_checklist('22222222-0000-0000-0000-000000000002') ->> 'food')::boolean, true, 'checklist knows it is food');
 select throws_ok($$select public.business_publish('22222222-0000-0000-0000-000000000002')$$, '23514', null, 'a food page cannot be published in S4');
 reset role;

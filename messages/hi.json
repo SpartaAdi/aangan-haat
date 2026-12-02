@@ -501,7 +501,7 @@
     "nextUpdate": "अगले update में आएगा",
     "toResident": "Resident view पर जाएं",
     "profile": "Profile और settings",
-    "saved": "आपका draft सेव है।"
+    "saved": "सब कुछ अपने आप सेव होता है।"
   },
   "help": {
     "button": "मदद चाहिए? Aditya को WhatsApp करें",
@@ -770,11 +770,7 @@
     },
     "view": "अपना पेज देखें",
     "share": "अपना पेज शेयर करें",
-    "edit": "पेज बदलें",
-    "editPhotos": "Photos",
-    "editBio": "आपके बारे में",
-    "editWhen": "कब",
-    "editStates": "Host states",
+    "edit": "आपका पेज",
     "hide": "मेरा पेज छिपाएं",
     "hideSure": "पेज छिपाएं? जब तक आप फिर से publish नहीं करतीं/करते, पड़ोसी इसे नहीं देखेंगे।",
     "hideYes": "हाँ, छिपाएं",
@@ -786,7 +782,13 @@
     "failed": "सेव नहीं हो पाया। इंटरनेट चेक करके फिर से कोशिश करें।",
     "back": "अपने पेज पर वापस",
     "noFlat": "कृपया flat नंबर हटाएं। पड़ोसी सिर्फ़ आपका tower देखते हैं; flat booking के बाद बताया जाता है।",
-    "noPhone": "कृपया फ़ोन नंबर हटाएं। Sign in किए पड़ोसी WhatsApp बटन से आप तक पहुँचते हैं।"
+    "noPhone": "कृपया फ़ोन नंबर हटाएं। Sign in किए पड़ोसी WhatsApp बटन से आप तक पहुँचते हैं।",
+    "change": "बदलें",
+    "published": "Publish हो गया",
+    "rowTitle": "आपका पेज",
+    "rowDraft": "Draft · सिर्फ़ आप देख सकते हैं",
+    "rowLive": "Live · पड़ोसी देख सकते हैं",
+    "rowPaused": "Aangan ने रोका है"
   },
   "photos": {
     "title": "जगह की photos",
@@ -890,16 +892,20 @@
   },
   "states": {
     "title": "Host states",
-    "intro": "जो आपके लिए सच है, उस पर टिक करें। पड़ोसी इसे \"Host states: …\" के रूप में, आपके शब्दों में देखेंगे। Aangan इन्हें चेक नहीं करता।",
-    "none": "इनमें से कोई नहीं",
+    "intro": "हर एक का जवाब हाँ या नहीं में दें। पड़ोसी आपके जवाब \"Host states: …\" के रूप में, आपके शब्दों में देखेंगे। Aangan इन्हें चेक नहीं करता।",
     "items": {
-      "first_aid": "First-aid kit पास में है",
-      "pets": "घर में पालतू जानवर हैं",
-      "smoke_free": "घर में कोई सिगरेट नहीं पीता",
-      "separate_area": "Class के लिए अलग जगह",
+      "smoke_free": "Smoke-free घर (कोई धूम्रपान नहीं)",
+      "pets": "घर में पालतू जानवर",
+      "air_purifier": "घर में air purifier",
+      "camera": "Class की जगह में camera (CCTV)",
+      "cameraWork": "काम की जगह में camera (CCTV)",
+      "first_aid": "First-aid kit पास में",
       "parents_watch": "Parents रुककर देख सकते हैं"
     },
-    "pick": "कम से कम एक पर टिक करें, या \"इनमें से कोई नहीं\"।"
+    "pick": "हर item का जवाब हाँ या नहीं में दें।",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "answer": "{item}: {answer}"
   },
   "publish": {
     "title": "अपना पेज publish करें",

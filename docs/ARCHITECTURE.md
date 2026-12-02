@@ -77,14 +77,14 @@ business(id, owner_id null, type[class|food|service|made|event], category, categ
         upi_id, fssai_no, fssai_status, rwa_permission_on_file_date,
         created_by_admin bool, claimed_at, source[host|noticeboard|concierge], timings_note, flagged_not_mine_at)
         -- S3b: owner_id is null only for an unclaimed admin draft (check constraint)
-business += page_code (6 chars, permanent, no look-alikes), host_states text[] + host_states_at (empty = "None of these"),
+business += page_code (6 chars, permanent, no look-alikes), host_answers jsonb {item: true|false} + host_states_at (host_states text[] = retired S4 tick list),
         published_at, status_reason [photos|wrong_details|food_rules|child_safety|complaint|host_asked|other], status_note, status_at
                                                     -- S4. live_has_basics check; publish only via business_publish()
 business_photo(id, business_id, status[uploading|pending|live|rejected|removed], sort, width, height, review_mode[pre|post],
         reason[children|not_the_space|unclear|personal_info|other], reason_note, submitted_at, decided_at, decided_by,
         reviewed_at, moved_at, file_deleted_at)    -- S4. space only, never children. Files: <business>/<photo>.jpg + _s.jpg
 private.app_setting(key, value)                     -- S4. photo_review = pre | post (admin switch, audit-logged)
--- host_statement(...) from the PRD is NOT built: host states are one text[] column on business (S4).
+-- host_statement(...) from the PRD is NOT built: host states are one jsonb column on business (S4, Yes/No per item).
 batch(id, business_id, name, days int[], start_time, end_time, age_band, capacity,
       fee_amount, fee_cycle[monthly|per_session|one_time], active)
 student(id, business_id, parent_profile_id null, parent_name, parent_phone,
@@ -181,6 +181,7 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 2 Dec 2026 | S4 · Host page. Share links and QR codes use `/p/<6-char permanent code>/<readable name>`; the code finds the page, a changed or missing name part redirects (308). Previews link to the preview address (same database); Production to the canonical one. `/p/` skips the full-screen language screen (WhatsApp's preview reader would get a redirect, and it costs a 4G round trip): first-time visitors see a slim हिंदी / English bar. |
 | 2 Dec 2026 | S4 · Photos: browser makes two JPEGs (≤ 1600 px, ≤ 480 px; EXIF gone) → private `photo-review` via one-time links → pre review: admin approves → server (secret key) copies to public `space-photos`. The review mode lives in the database (`private.app_setting`, admin switch on /admin/photos, audit-logged), not an env var: a host could otherwise call the upload function herself and skip review. Public photos are plain `<img srcset>` from Supabase Storage (no Vercel image service). |
 | 2 Dec 2026 | S4 · WhatsApp preview picture `/og/p/<code>` (next/og, 1200×630): cover photo + "Tower B2 · Tulip Violet" + brand. The page name is drawn only when it is Latin script: the renderer can't shape Devanagari; WhatsApp shows the name from og:title in any script. |
+| 2 Dec 2026 | S4 · Host states are Yes / No answers shown either way (Aditya after his test): classes/events 6 items, others 4; every item required. A host's page = published first, else most recently edited (accounts can hold several businesses). |
 | 2 Dec 2026 | S4 · "WhatsApp <name>": the number is fetched by a server action on tap (`page_contact`), never in the page HTML; WhatsApp opens with `location.assign` (iPhone blocks pop-ups opened after an await). |
 | 26 Nov 2026 | Vercel functions run in **bom1 (Mumbai)** (`vercel.json` regions), next to Supabase ap-south-1 and the residents. Default iad1 put an ocean between every page and its database. |
 | 25 Nov 2026 | Accounts: aanganhaat.app@gmail.com owns everything new (Google Cloud/OAuth, Gmail SMTP, VerifyNow, PostHog/Sentry, support email, app stores). Supabase stays on s.aditya.pro@gmail.com; GitHub and Vercel unchanged. No other personal or work email is ever used for Aangan. See §8a. |

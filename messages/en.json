@@ -501,7 +501,7 @@
     "nextUpdate": "Coming in the next update",
     "toResident": "Switch to resident view",
     "profile": "Profile and settings",
-    "saved": "Your draft is saved."
+    "saved": "Everything is saved as you go."
   },
   "help": {
     "button": "Need help? WhatsApp Aditya",
@@ -770,11 +770,7 @@
     },
     "view": "See your page",
     "share": "Share your page",
-    "edit": "Edit your page",
-    "editPhotos": "Photos",
-    "editBio": "About you",
-    "editWhen": "When",
-    "editStates": "Host states",
+    "edit": "Your page",
     "hide": "Hide my page",
     "hideSure": "Hide your page? Neighbours won't see it until you publish again.",
     "hideYes": "Yes, hide it",
@@ -786,7 +782,13 @@
     "failed": "We couldn't save that. Check your internet and try again.",
     "back": "Back to your page",
     "noFlat": "Please take out the flat number. Neighbours see your tower only; the flat is shared after a booking.",
-    "noPhone": "Please take out the phone number. Signed-in neighbours reach you with the WhatsApp button."
+    "noPhone": "Please take out the phone number. Signed-in neighbours reach you with the WhatsApp button.",
+    "change": "Change",
+    "published": "Published",
+    "rowTitle": "Your page",
+    "rowDraft": "Draft · only you can see it",
+    "rowLive": "Live · neighbours can see it",
+    "rowPaused": "Paused by Aangan"
   },
   "photos": {
     "title": "Photos of the space",
@@ -890,16 +892,20 @@
   },
   "states": {
     "title": "Host states",
-    "intro": "Tick what's true for you. Neighbours see it as \"Host states: …\", in your words. Aangan doesn't check these.",
-    "none": "None of these",
+    "intro": "Answer Yes or No for each one. Neighbours see your answers as \"Host states: …\", in your words. Aangan doesn't check these.",
     "items": {
-      "first_aid": "First-aid kit at hand",
-      "pets": "Pets at home",
       "smoke_free": "Smoke-free home",
-      "separate_area": "Separate area for the class",
+      "pets": "Pets at home",
+      "air_purifier": "Air purifier at home",
+      "camera": "Camera (CCTV) in the class area",
+      "cameraWork": "Camera (CCTV) where you work",
+      "first_aid": "First-aid kit at hand",
       "parents_watch": "Parents may stay and watch"
     },
-    "pick": "Tick at least one, or \"None of these\"."
+    "pick": "Answer every item with Yes or No.",
+    "yes": "Yes",
+    "no": "No",
+    "answer": "{item}: {answer}"
   },
   "publish": {
     "title": "Publish your page",

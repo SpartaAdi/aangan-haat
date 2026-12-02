@@ -1,36 +1,36 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import type { HostStateKey } from "@/lib/host/rules";
+import type { HostAnswers, HostStateKey } from "@/lib/host/rules";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { saveHostStates } from "../actions";
+import { saveHostAnswers } from "../actions";
 
-/** Tick-boxes as big rows. "None of these" clears the others (and ticking one clears it). */
-export function StatesForm({ keys, initial, answered }: { keys: HostStateKey[]; initial: HostStateKey[] | null; answered: boolean }) {
+/**
+ * Host states (Aditya, 2 Dec): every item answered Yes or No; neighbours see both answers.
+ * Previous answers are filled in, so coming back to change one is a single tap + Save.
+ */
+export function StatesForm({ keys, initial, cameraLabel }: { keys: HostStateKey[]; initial: HostAnswers | null; cameraLabel: "camera" | "cameraWork" }) {
   const t = useTranslations("states");
   const tp = useTranslations("page");
   const router = useRouter();
-  const [picked, setPicked] = useState<HostStateKey[]>(initial ?? []);
-  const [none, setNone] = useState(answered && (initial ?? []).length === 0);
+  const [answers, setAnswers] = useState<HostAnswers>(initial ?? {});
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const toggle = (k: HostStateKey) => {
+  const set = (k: HostStateKey, v: boolean) => {
     setProblem(null);
-    setNone(false);
-    setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
+    setAnswers((a) => ({ ...a, [k]: v }));
   };
 
   const save = () => {
-    if (!none && picked.length === 0) return setProblem(t("pick"));
+    if (keys.some((k) => typeof answers[k] !== "boolean")) return setProblem(t("pick"));
     start(async () => {
-      const r = await saveHostStates(none ? [] : picked);
-      if (!r.ok) return setProblem(tp("failed"));
+      const r = await saveHostAnswers(answers);
+      if (!r.ok) return setProblem(r.problem === "incomplete" ? t("pick") : tp("failed"));
       void notify(tp("saved"));
       router.push("/host");
       router.refresh();
@@ -39,23 +39,38 @@ export function StatesForm({ keys, initial, answered }: { keys: HostStateKey[]; 
 
   return (
     <div className="space-y-4">
-      <ul className="space-y-2" role="group" aria-label={t("title")}>
-        {keys.map((k) => (
-          <li key={k}>
-            <Row checked={picked.includes(k) && !none} onClick={() => toggle(k)} label={t(`items.${k}`)} />
-          </li>
-        ))}
-        <li className="pt-2">
-          <Row
-            checked={none}
-            onClick={() => {
-              setProblem(null);
-              setNone((v) => !v);
-              setPicked([]);
-            }}
-            label={t("none")}
-          />
-        </li>
+      <ul className="space-y-2">
+        {keys.map((k) => {
+          const label = t(`items.${k === "camera" ? cameraLabel : k}`);
+          const missing = problem !== null && typeof answers[k] !== "boolean";
+          return (
+            <li key={k} className={cn("rounded-card border-[1.5px] bg-surface p-3", missing ? "border-danger" : "border-line")}>
+              <fieldset>
+                <legend className="mb-2 break-words text-body font-semibold text-ink">{label}</legend>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={label}>
+                  {([true, false] as const).map((v) => {
+                    const on = answers[k] === v;
+                    return (
+                      <button
+                        key={String(v)}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => set(k, v)}
+                        className={cn(
+                          "pressable min-h-12 rounded-chip border-[1.5px] px-3 text-body font-semibold",
+                          on ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink",
+                        )}
+                      >
+                        {v ? t("yes") : t("no")}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            </li>
+          );
+        })}
       </ul>
       {problem && (
         <p role="alert" className="rounded-card bg-surface p-4 text-body text-danger shadow-card">
@@ -66,25 +81,5 @@ export function StatesForm({ keys, initial, answered }: { keys: HostStateKey[]; 
         {pending ? tp("saving") : tp("save")}
       </Button>
     </div>
-  );
-}
-
-function Row({ checked, onClick, label }: { checked: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      onClick={onClick}
-      className={cn(
-        "pressable flex min-h-14 w-full items-center gap-3 rounded-card border-[1.5px] bg-surface px-4 py-3 text-left text-body text-ink",
-        checked ? "border-brand bg-brand-tint" : "border-line",
-      )}
-    >
-      <span className={cn("grid size-6 shrink-0 place-items-center rounded-chip border-[1.5px]", checked ? "border-brand bg-brand text-white" : "border-ink-3/50")}>
-        {checked && <Check className="size-4" strokeWidth={3} aria-hidden />}
-      </span>
-      <span className="break-words">{label}</span>
-    </button>
   );
 }
