@@ -40,7 +40,8 @@ Aditya's answers before the build: the 5 decisions (SEGMENTS.md → S4) + "go, y
 - The batch item is gone from the S4 checklist (returns in S5 as a nudge).
 
 **Checks (local, 2 Dec):** lint ✓ · typecheck ✓ · unit 274 ✓ · pgTAP 313 ✓ (new 77) · Playwright 160 passed / 2 skipped (live-Firebase), Chromium, iPhone 13 + Pixel 5 sizes (new `host-page.spec.ts`, 9 per phone; `signin.spec.ts` checklist counts updated and re-run: 18 ✓). JS until idle (gzip, Pixel 5): `/p/<code>` 154.8 (guest) · `/host` 163.7 · `/host/photos` 154.6 · `/host/bio` 155.4 · `/host/when` 155.4 · `/host/states` 154.8 · `/host/publish` 158.7 (signed in) — all under 170.
-- aangan-ui §7 self-audit: see the report in chat (no §0 breach found).
+- **CI green** on 580af12 (WebKit iPhone 13 + Pixel 5, run 46895550994).
+- aangan-ui §7 self-audit: no §0 breach; findings + fixes in the S4 report (flat/phone guard; first name on the Your page card).
 
 **Setup items for Aditya (one at a time):** (1) Firebase → Authentication → Settings → Authorized domains → add `aangan-haat-git-seg-s4-host-page-spartaadis-projects.vercel.app` (real-number sign-in on this preview).
 
