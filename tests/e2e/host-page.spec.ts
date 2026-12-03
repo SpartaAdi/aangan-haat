@@ -205,7 +205,7 @@ test.describe("S4 · host page", () => {
     await expect(p.getByTestId("publish-done")).toContainText("You're live!");
     await expect(p.getByTestId("share-url")).toHaveText(new RegExp(`/p/${code}/${slug}$`));
     const wa = decodeURIComponent((await p.getByTestId("share-whatsapp").getAttribute("href"))!);
-    expect(wa).toMatch(new RegExp(`^https://wa\\.me/\\?text=${pageName} is on Aangan Haat: http.+/p/${code}/${slug}$`));
+    expect(wa).toMatch(new RegExp(`^https://wa\\.me/\\?text=${pageName} is on Aangan Haat: http.+/p/${code}/${slug}\\?s=wa$`));
     await p.goto("/host");
     await expect(p.getByTestId("page-live")).toBeVisible();
     // After publishing the checklist is still there, all ticked, each item can be changed.

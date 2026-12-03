@@ -48,8 +48,8 @@ reset role;
 select is((select n from public.page_open_count where business_id = '11111111-0000-0000-0000-000000000001' and source = 'qr'), 2, 'two poster scans today');
 select is((select n from public.page_open_count where business_id = '11111111-0000-0000-0000-000000000001' and source = 'wa'), 1, 'one WhatsApp open today');
 select is((select count(*)::int from public.page_open_count where business_id = '22222222-0000-0000-0000-000000000002'), 0, 'nothing for the draft');
-select is((select count(*)::int from public.page_open_count), 2, 'no row for bad sources or codes');
-select is((select day from public.page_open_count where source = 'qr'), (now() at time zone 'Asia/Kolkata')::date, 'counted on today''s India date');
+select is((select count(*)::int from public.page_open_count where business_id in ('11111111-0000-0000-0000-000000000001', '22222222-0000-0000-0000-000000000002')), 2, 'no row for bad sources or codes');
+select is((select day from public.page_open_count where business_id = '11111111-0000-0000-0000-000000000001' and source = 'qr'), (now() at time zone 'Asia/Kolkata')::date, 'counted on today''s India date');
 
 -- ---------- Someone else ----------
 set local role authenticated;
@@ -68,11 +68,11 @@ reset role;
 insert into public.page_open_count (business_id, day, source, n) values
   ('11111111-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date - 6, 'wa', 4),
   ('11111111-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date - 7, 'wa', 50);
-update public.page_open_count set n = 500 where source = 'qr' and day = (now() at time zone 'Asia/Kolkata')::date;
+update public.page_open_count set n = 500 where business_id = '11111111-0000-0000-0000-000000000001' and source = 'qr' and day = (now() at time zone 'Asia/Kolkata')::date;
 set local role anon;
 select lives_ok(format($$select public.page_open(%L, 'qr')$$, (select v from t where k = 'code')), 'past the cap: accepted silently');
 reset role;
-select is((select n from public.page_open_count where source = 'qr' and day = (now() at time zone 'Asia/Kolkata')::date), 500, 'never more than 500 a day');
+select is((select n from public.page_open_count where business_id = '11111111-0000-0000-0000-000000000001' and source = 'qr' and day = (now() at time zone 'Asia/Kolkata')::date), 500, 'never more than 500 a day');
 set local role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a');
 select is(public.page_opens_week('11111111-0000-0000-0000-000000000001') ->> 'wa', '5', 'today + 6 days back count; 7 days back does not');
