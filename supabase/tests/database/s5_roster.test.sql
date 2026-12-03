@@ -6,7 +6,7 @@
 -- own rows; archive marks students left; 90-day purge keeps counts, writes audit_log; export writes audit_log.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(100);
+select plan(103);
 
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
   ('a0000000-0000-0000-0000-00000000000a', '919990000001', now(), 'authenticated', 'authenticated'),  -- H: class host
@@ -175,6 +175,11 @@ select is((select count(*)::int from public.enrollment), 1, 'parent sees only he
 select is((select count(*)::int from public.batch), 1, 'parent sees her child''s batch');
 select is((select count(*)::int from public.my_classes()), 1, 'My activities: one class');
 select is(public.roster_invite_accept((select v from t where k = 'tok')), 'used', 'the link is single use');
+select is((select state from public.roster_invite_peek((select v from t where k = 'tok'))), 'mine', 'the parent who used it sees "confirmed" on reload');
+select pg_temp.as_user('d0000000-0000-0000-0000-00000000000d');
+select is((select row(state, business_name)::text from public.roster_invite_peek((select v from t where k = 'tok'))), '(used,)', 'anyone else: used, no names');
+set local role anon;
+select is((select state from public.roster_invite_peek((select v from t where k = 'tok'))), 'used', 'logged out: used');
 reset role;
 select is((select n from public.audit_log where action = 'roster.parent_confirmed' order by id desc limit 1), 1, 'audit: parent confirmed, count only');
 

@@ -647,12 +647,14 @@ begin
   end if;
   select * into k from public.roster_invite t where t.token_hash = private.token_hash(p_token);
   st := private.invite_state(k);
-  if st <> 'ok' then
+  -- The parent who used it sees "You're confirmed", not "already used" (the page re-renders after she confirms).
+  if st = 'used' and k.used_by is not null and k.used_by = (select auth.uid()) then st := 'mine'; end if;
+  if st not in ('ok', 'mine') then
     return query select st, null::text, null::text;
     return;
   end if;
   return query
-    select 'ok'::text, b.name, (select nullif(split_part(btrim(p.full_name), ' ', 1), '') from public.profile p where p.id = b.owner_id)
+    select st, b.name, (select nullif(split_part(btrim(p.full_name), ' ', 1), '') from public.profile p where p.id = b.owner_id)
       from public.student s join public.business b on b.id = s.business_id
      where s.id = k.student_id;
 end;

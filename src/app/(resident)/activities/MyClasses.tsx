@@ -2,11 +2,14 @@
 
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ConfirmSheet } from "@/components/aangan/ConfirmSheet";
 import { notify } from "@/lib/toast";
 import { leaveClass } from "./actions";
+
+// Vaul loads on first tap, keeping My activities under the 170 KB budget.
+const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
 export type MyClass = { id: string; batch: string; when: string; by: string; child: string | null; left: string | null };
 
@@ -14,6 +17,8 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
   const t = useTranslations("myClasses");
   const router = useRouter();
   const [leaving, setLeaving] = useState<MyClass | null>(null);
+  // Mount the sheet once it is asked for (its code loads then); keep it for the close animation.
+  const [asked, setAsked] = useState(false);
   const [pending, start] = useTransition();
   return (
     <section className="space-y-3">
@@ -31,13 +36,17 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
             {c.left ? (
               <p className="mt-2 text-small font-semibold text-ink-3">{c.left}</p>
             ) : (
-              <button type="button" onClick={() => setLeaving(c)} className="pressable mt-2 inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4" data-testid="leave-class">
+              <button type="button" onClick={() => {
+                setAsked(true);
+                setLeaving(c);
+              }} className="pressable mt-2 inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4" data-testid="leave-class">
                 {t("leave")}
               </button>
             )}
           </li>
         ))}
       </ul>
+      {asked && (
       <ConfirmSheet
         open={!!leaving}
         onOpenChange={(o) => !o && setLeaving(null)}
@@ -58,6 +67,7 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
           })
         }
       />
+      )}
     </section>
   );
 }

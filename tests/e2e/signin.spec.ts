@@ -44,8 +44,9 @@ test.describe("S2 · sign-in + consent", () => {
     await page.getByRole("link", { name: /Confirm your flat/ }).click();
     await expect(page).toHaveURL(/\/profile\/flat$/);
     await page.goBack();
-    // No batch item in S4 (it returns in S5 as a nudge, Aditya 2 Dec).
-    await expect(page.getByRole("link", { name: /Add your first batch/ })).toHaveCount(0);
+    // S5: "Add your first batch" is back as an optional nudge — outside the checklist, never blocks publishing.
+    await expect(page.getByTestId("batches-card")).toContainText("Add your first batch");
+    await expect(page.getByTestId("batches-card")).toContainText("Optional");
     await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toBeVisible();
     // The host draft no longer lives on the phone.
     expect(await page.evaluate(() => localStorage.getItem("aangan.hostDraft.v1"))).toBeNull();

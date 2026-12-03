@@ -39,7 +39,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <TopBar title={batch.name} start={<BackToBatches />} />
+      <TopBar title={t("title")} start={<BackToBatches />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-40">
         <header className="rounded-card bg-surface p-4 shadow-card">
           <h1 className="break-words font-display text-h1 text-ink">{batch.name}</h1>

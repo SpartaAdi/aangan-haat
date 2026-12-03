@@ -14,7 +14,7 @@ import { JoinFlow } from "./JoinFlow";
 export const metadata = { title: "Class invite", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-type Peek = { state: "ok" | "used" | "expired" | "revoked" | "locked" | "invalid"; business_name: string | null; host_first_name: string | null };
+type Peek = { state: "ok" | "mine" | "used" | "expired" | "revoked" | "locked" | "invalid"; business_name: string | null; host_first_name: string | null };
 
 /**
  * /join/<key> (S5): a parent opens the host's WhatsApp invite. Before sign-in the page shows only the class name
@@ -48,8 +48,8 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
     </>
   );
 
-  if (paused || busy || peek.state !== "ok") {
-    const key = paused ? "paused" : busy ? "busy" : peek.state === "ok" ? "invalid" : peek.state;
+  if (paused || busy || (peek.state !== "ok" && peek.state !== "mine")) {
+    const key = paused ? "paused" : busy ? "busy" : peek.state === "ok" || peek.state === "mine" ? "invalid" : peek.state;
     return shell(
       <section className="rounded-card bg-surface p-5 shadow-card" data-testid="join-state">
         <h1 className="font-display text-h1 text-ink">{t(`state.${key}`)}</h1>
@@ -87,7 +87,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   return shell(
     <>
       {intro}
-      <JoinFlow token={token} host={host} />
+      <JoinFlow token={token} host={host} done={peek.state === "mine"} />
     </>,
   );
 }

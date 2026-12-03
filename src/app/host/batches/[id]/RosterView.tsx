@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ConfirmSheet } from "@/components/aangan/ConfirmSheet";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -22,6 +21,8 @@ import { archiveBatch } from "../actions";
 
 // Sheets load on first open: the roster screen itself stays small on a ₹12k phone.
 const AddStudents = dynamic(() => import("./AddStudents").then((m) => m.AddStudents), { ssr: false });
+// The sheet library (Vaul) loads on first use, so the roster stays under the 170 KB budget.
+const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 const StudentSheet = dynamic(() => import("./StudentSheet").then((m) => m.StudentSheet), { ssr: false });
 
 export type RosterBatch = { id: string; name: string; capacity: number; live: number; fee: number; age_band: AgeBand };
@@ -31,7 +32,8 @@ export function RosterView({ batch, rows, known, locale }: { batch: RosterBatch;
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [archiving, setArchiving] = useState(false);
+  // null = never opened, so the sheet code is not loaded yet.
+  const [archiving, setArchiving] = useState<boolean | null>(null);
   const [pending, start] = useTransition();
   const live = rows.filter((r) => r.status !== "left");
   const left = rows.filter((r) => r.status === "left");
@@ -110,6 +112,7 @@ export function RosterView({ batch, rows, known, locale }: { batch: RosterBatch;
           locale={locale}
         />
       )}
+      {archiving !== null && (
       <ConfirmSheet
         open={archiving}
         onOpenChange={setArchiving}
@@ -129,6 +132,7 @@ export function RosterView({ batch, rows, known, locale }: { batch: RosterBatch;
           })
         }
       />
+      )}
     </>
   );
 }

@@ -9,12 +9,12 @@ import type { InviteOutcome } from "@/lib/roster/invite";
 import { acceptInvite } from "../actions";
 
 /** One explicit tap links the account (a link preview or prefetch can never confirm on her behalf). */
-export function JoinFlow({ token, host }: { token: string; host: string | null }) {
+export function JoinFlow({ token, host, done = false }: { token: string; host: string | null; done?: boolean }) {
   const t = useTranslations("join");
   const [pending, start] = useTransition();
   const [out, setOut] = useState<InviteOutcome | null>(null);
 
-  if (out === "linked")
+  if (out === "linked" || done)
     return (
       <section className="rounded-card bg-surface p-5 shadow-card" data-testid="join-linked" aria-live="polite">
         <p className="flex items-center gap-2 font-display text-h2 text-success">
