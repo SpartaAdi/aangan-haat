@@ -191,9 +191,9 @@ test.describe("S5 · batches + roster", () => {
     await openStudent(p, parent.mobile.slice(-4));
     // Catch the WhatsApp hand-off instead of leaving the app.
     let wa = "";
-    await p.route(/wa\.me|whatsapp\.com/, async (route) => {
+    await host.context.route("https://wa.me/**", async (route) => {
       wa = route.request().url();
-      await route.abort();
+      await route.fulfill({ status: 200, body: "ok" });
     });
     await p.getByTestId("invite").click();
     await expect.poll(() => wa).not.toBe("");
