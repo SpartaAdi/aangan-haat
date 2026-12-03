@@ -4,7 +4,7 @@ import { ChevronRight, UserPlus, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -30,6 +30,17 @@ export type RosterBatch = { id: string; name: string; capacity: number; live: nu
 export function RosterView({ batch, rows, known, locale }: { batch: RosterBatch; rows: RosterRow[]; known: Existing[]; locale: Locale }) {
   const t = useTranslations("roster");
   const router = useRouter();
+  // Back from WhatsApp (invite sent): show the fresh link state.
+  useEffect(() => {
+    const back = () => document.visibilityState === "visible" && router.refresh();
+    const shown = (e: PageTransitionEvent) => e.persisted && router.refresh();
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("pageshow", shown);
+    return () => {
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("pageshow", shown);
+    };
+  }, [router]);
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   // null = never opened, so the sheet code is not loaded yet.

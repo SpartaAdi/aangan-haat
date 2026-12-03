@@ -89,8 +89,8 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
     start(async () => {
       const r = await makeInvite(batch.id, s.id, lang);
       if (!r.ok) return void notify(t(`inviteProblem.${r.problem === "paused" || r.problem === "busy" || r.problem === "confirmed" ? r.problem : "failed"}`));
-      router.refresh();
       // After an await iPhone blocks window.open: go there in this tab (WhatsApp opens; Back returns here).
+      // No router.refresh() first — on Safari it cancels this hand-off. The roster refreshes when she comes back.
       window.location.assign(r.whatsapp);
     });
 
