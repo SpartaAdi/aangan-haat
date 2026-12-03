@@ -1,12 +1,12 @@
 # STATE
 
-**Current segment:** S4b · **QR code + printable poster** — branch `seg/S4b-qr-poster`. Round 1 (3 Dec): steps 1–3 and 5–8 PASS; step 4 printing fixed (real A5 PDF, no print screen) → waiting for Aditya's round-2 test. **Previous:** S4 · Host page, photos, share — **PASS** (Aditya, 2 Dec 2026), merged to `main`. Next after S4b PASS: S5 (batches + roster), on Aditya's go.
-**Before S4b:** S4 PASS rounds 1–3 (2 Dec). UPI ID moved to S7.
+**Current segment:** S4b · **QR code + printable poster** — **PASS** (Aditya, 3 Dec 2026: round 1 steps 1–3, 5–8; round 2 steps 1–6 — poster as a real A5 PDF), merged to `main`. **Next: S5** (batches + roster), on Aditya's go.
+**Previous:** S4 · Host page, photos, share — PASS rounds 1–3 (2 Dec), merged. UPI ID moved to S7.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
-**Last PASS:** S4 — Aditya, 2 Dec 2026. Before that S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
+**Last PASS:** S4b — Aditya, 3 Dec 2026. Before that S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
 **Live preview:** each branch gets a Vercel preview automatically — S4b: https://aangan-haat-git-seg-s4b-qr-poster-spartaadis-projects.vercel.app
-**Production:** https://aangan-haat.vercel.app — S1 … S4 (functions in bom1, Mumbai)
+**Production:** https://aangan-haat.vercel.app — S1 … S4b (functions in bom1, Mumbai)
 **Note:** the S4b migration (`20261204100000_s4b_page_opens.sql`, one new table + 2 functions) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production doesn't use it until the merge.
 
 ## Deferred tests
@@ -19,6 +19,10 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S4b · Aditya's phone test, round 2 (3 Dec 2026, preview)
+- Steps 1–6 **PASS** (share sheet opens at once, no print block; PDF fills the page; QR in the PDF scans; Hindi PDF correct). S4b complete.
+- Housekeeping for Aditya after the merge: remove the S4b preview address (and the old S4 one) from Firebase Authorized domains and the reCAPTCHA key.
 
 ## S4b · Aditya's phone test, round 1 (3 Dec 2026, preview)
 - Steps 1, 2, 3, 5, 6, 7, 8 **PASS**. Step 4: the PDF is one page, but (a) iPhone printed on A4 with its own margins and an address / date line, so the poster sat small in the top half — paper wasted; (b) Safari asked "This website has been blocked from automatically printing — Ignore / Allow", which would stop most people. Neither can be switched off by a website.
