@@ -1,0 +1,120 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AgeBand, FeeCycle } from "./batch-name";
+import { seatsLeft } from "./seats";
+
+export type BatchRow = {
+  id: string;
+  name: string;
+  days: number[];
+  start_time: string;
+  end_time: string;
+  age_band: AgeBand;
+  capacity: number;
+  fee_amount: number;
+  fee_cycle: FeeCycle;
+  active: boolean;
+  live: number;
+  seats_left: number;
+};
+
+export type RosterRow = {
+  enrollment_id: string;
+  status: "trial" | "active" | "left";
+  joined_on: string;
+  left_on: string | null;
+  discount_pct: number | null;
+  discount_off: number | null;
+  discount_reason: string | null;
+  student: {
+    id: string;
+    parent_name: string | null;
+    parent_phone: string;
+    child_first_name: string | null;
+    age_band: AgeBand;
+    consent_state: "host_only" | "parent_confirmed";
+  };
+  invite: "ok" | "used" | "expired" | "revoked" | "locked" | null;
+};
+
+const BATCH_COLS = "id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle, active, enrollment(status)";
+
+type RawBatch = Omit<BatchRow, "live" | "seats_left"> & { enrollment: { status: string }[] };
+
+function withSeats(b: RawBatch): BatchRow {
+  const { enrollment, ...rest } = b;
+  const live = enrollment.filter((e) => e.status === "trial" || e.status === "active").length;
+  return { ...rest, live, seats_left: seatsLeft(b.capacity, live) };
+}
+
+/** The host's active batches (RLS: owner only), with live counts. */
+export async function loadBatches(supabase: SupabaseClient, businessId: string): Promise<BatchRow[]> {
+  const { data } = await supabase.from("batch").select(BATCH_COLS).eq("business_id", businessId).eq("active", true).order("start_time").order("name");
+  return ((data ?? []) as unknown as RawBatch[]).map(withSeats);
+}
+
+export async function loadBatch(supabase: SupabaseClient, businessId: string, batchId: string): Promise<BatchRow | null> {
+  const { data } = await supabase.from("batch").select(BATCH_COLS).eq("business_id", businessId).eq("id", batchId).maybeSingle();
+  return data ? withSeats(data as unknown as RawBatch) : null;
+}
+
+/** Live (not purged) students of this business: for counts and for the paste preview. */
+export async function loadStudentCount(supabase: SupabaseClient, businessId: string): Promise<number> {
+  const { count } = await supabase.from("student").select("id", { count: "exact", head: true }).eq("business_id", businessId).is("purged_at", null);
+  return count ?? 0;
+}
+
+/** One batch's roster + who has a live invite link. Purged stubs never come back. */
+export async function loadRoster(supabase: SupabaseClient, businessId: string, batchId: string): Promise<RosterRow[]> {
+  const [{ data }, { data: invites }] = await Promise.all([
+    supabase
+      .from("enrollment")
+      .select("id, status, joined_on, left_on, discount_pct, discount_off, discount_reason, created_at, student:student_id!inner(id, parent_name, parent_phone, child_first_name, age_band, consent_state, purged_at)")
+      .eq("batch_id", batchId)
+      .is("student.purged_at", null)
+      .order("created_at"),
+    supabase.rpc("roster_invite_status", { p_business: businessId }),
+  ]);
+  const inviteOf = new Map(((invites ?? []) as { student_id: string; state: RosterRow["invite"] }[]).map((i) => [i.student_id, i.state]));
+  type Raw = Omit<RosterRow, "enrollment_id" | "invite" | "student"> & { id: string; student: RosterRow["student"] };
+  return ((data ?? []) as unknown as Raw[]).map((r) => ({
+    enrollment_id: r.id,
+    status: r.status,
+    joined_on: r.joined_on,
+    left_on: r.left_on,
+    discount_pct: r.discount_pct,
+    discount_off: r.discount_off,
+    discount_reason: r.discount_reason,
+    student: r.student,
+    invite: inviteOf.get(r.student.id) ?? null,
+  }));
+}
+
+export type KnownStudent = { studentId: string; phone: string; parentName: string | null; childName: string | null; batchIds: string[] };
+
+/** Every live student of the business with the batches they're in now (paste preview: known / duplicates). */
+export async function loadKnownStudents(supabase: SupabaseClient, businessId: string): Promise<KnownStudent[]> {
+  const { data } = await supabase
+    .from("student")
+    .select("id, parent_phone, parent_name, child_first_name, enrollment(batch_id, status)")
+    .eq("business_id", businessId)
+    .is("purged_at", null)
+    .limit(400);
+  type Raw = { id: string; parent_phone: string; parent_name: string | null; child_first_name: string | null; enrollment: { batch_id: string; status: string }[] };
+  return ((data ?? []) as unknown as Raw[]).map((s) => ({
+    studentId: s.id,
+    phone: s.parent_phone,
+    parentName: s.parent_name,
+    childName: s.child_first_name,
+    batchIds: s.enrollment.filter((e) => e.status !== "left").map((e) => e.batch_id),
+  }));
+}
+
+/** Your page card: active batches + live students (two head-only counts). */
+export async function loadRosterCounts(supabase: SupabaseClient, businessId: string): Promise<{ batches: number; students: number }> {
+  const [b, s] = await Promise.all([
+    supabase.from("batch").select("id", { count: "exact", head: true }).eq("business_id", businessId).eq("active", true),
+    loadStudentCount(supabase, businessId),
+  ]);
+  return { batches: b.count ?? 0, students: s };
+}

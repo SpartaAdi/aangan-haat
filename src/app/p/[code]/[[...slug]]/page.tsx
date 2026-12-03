@@ -1,6 +1,6 @@
 import { Clock, MapPin, Users } from "lucide-react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -9,11 +9,13 @@ import { FactChip } from "@/components/aangan/FactChip";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StickyCTA } from "@/components/aangan/StickyCTA";
 import { TopBar } from "@/components/aangan/TopBar";
-import { LOCALE_COOKIE } from "@/i18n/config";
+import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { loadPublicPage } from "@/lib/host/public";
 import { labelsFrom, timingsLine, timingsValid } from "@/lib/host/timings";
 import { HOST_STATE_KEYS, isOpenSource, pagePath, pageUrl, photoUrl, slugify, withSource } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { batchWhen } from "@/lib/roster/format";
+import { formatINR } from "@/lib/rules/format";
 import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { getUser } from "@/lib/supabase/server";
@@ -115,7 +117,11 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const tStates = await getTranslations("states");
   const tWhen = await getTranslations("when");
   // Picked days / times read in the viewer's language; older pages fall back to the saved line.
-  const when = page.timings && timingsValid(page.timings) ? timingsLine(page.timings, labelsFrom((k, v) => tWhen(k as never, v as never))) : page.when;
+  const whenLabels = labelsFrom((k, v) => tWhen(k as never, v as never));
+  const when = page.timings && timingsValid(page.timings) ? timingsLine(page.timings, whenLabels) : page.when;
+  // S5: batches with seats left only — no student data comes back from public_page.
+  const batches = page.batches ?? [];
+  const [tb, tr, locale] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>]);
   const tFacts = await getTranslations("facts");
   const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
   // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
@@ -168,6 +174,30 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               <p className="text-body-strong text-ink">{audience}</p>
             </div>
           </section>
+
+          {batches.length > 0 && (
+            <section data-testid="public-batches">
+              <h2 className="font-display text-h2 text-ink">{tb("title")}</h2>
+              <ul className="mt-2 space-y-2">
+                {batches.map((b) => (
+                  <li key={`${b.name}-${b.start}`} className="rounded-card bg-surface p-4 shadow-card" data-testid="public-batch">
+                    <p className="break-words text-body-strong text-ink">{b.name}</p>
+                    <p className="mt-0.5 break-words text-small text-ink-2">
+                      {batchWhen(b.days, b.start, b.end, whenLabels)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: b.age_band.replace("-", "–") })}
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <span className="text-small text-ink-2">
+                        <span className="font-display text-body-strong text-ink">{formatINR(b.fee, locale)}</span> {tr(`perCycle.${b.cycle}`)}
+                      </span>
+                      <span className={b.full || b.seats_left === 0 ? "text-small font-semibold text-warn" : "text-small font-semibold text-success"} data-testid="public-seats">
+                        {b.full || b.seats_left === 0 ? tb("full") : tb("seatsLeft", { n: Math.max(b.seats_left, 0) })}
+                      </span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {page.bio && (
             <section>

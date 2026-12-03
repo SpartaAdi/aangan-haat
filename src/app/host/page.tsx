@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, ExternalLink, LifeBuoy, PauseCircle, QrCode } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -14,6 +14,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadChecklist, loadMyPage, loadOpensWeek } from "@/lib/host/load";
+import { loadRosterCounts } from "@/lib/roster/load";
 import { pagePath, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { appOrigin } from "@/lib/site";
@@ -38,7 +39,7 @@ export default async function HostPage() {
   const supabase = await createSupabaseServer();
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
-  const [t, tp, tf, th, flat, check, origin, opens] = await Promise.all([
+  const [t, tp, tf, th, flat, check, origin, opens, tr, roster] = await Promise.all([
     getTranslations("draft"),
     getTranslations("page"),
     getTranslations("flat"),
@@ -47,6 +48,8 @@ export default async function HostPage() {
     loadChecklist(supabase, page.id),
     appOrigin(),
     page.status === "live" ? loadOpensWeek(supabase, page.id) : Promise.resolve(null),
+    getTranslations("roster"),
+    page.type === "class" ? loadRosterCounts(supabase, page.id) : Promise.resolve(null),
   ]);
   const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
   const url = pageUrl(origin, page.page_code, page.name);
@@ -149,6 +152,22 @@ export default async function HostPage() {
               <p className="text-body text-ink-2">{t("body")}</p>
             </>
           )
+        )}
+
+        {roster && (
+          // S5: batches live here until the host bar's More arrives (S6). A nudge only — never blocks publishing.
+          <Link href="/host/batches" prefetch={false} className={`${card} pressable flex items-center gap-3`} data-testid="batches-card">
+            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
+              <Users className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-body-strong text-ink">{roster.batches === 0 ? tr("nudge") : tr("card")}</span>
+              <span className="block break-words text-small text-ink-2">
+                {roster.batches === 0 ? tr("nudgeNote") : tr("cardCount", { batches: roster.batches, students: roster.students })}
+              </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
         )}
 
         {published && <h2 className="font-display text-h2 text-ink">{tp("edit")}</h2>}

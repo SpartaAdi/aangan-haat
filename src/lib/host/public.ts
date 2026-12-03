@@ -5,6 +5,18 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { isPageCode, type HostStateKey } from "./rules";
 import type { Timings } from "./timings";
 
+export type PublicBatch = {
+  name: string;
+  days: number[];
+  start: string;
+  end: string;
+  age_band: string;
+  fee: number;
+  cycle: "monthly" | "per_session" | "one_time";
+  seats_left: number;
+  full: boolean;
+};
+
 export type PublicPage =
   | { state: "gone" }
   | { state: "paused"; name: string; code: string }
@@ -25,6 +37,8 @@ export type PublicPage =
       host_answers: Array<{ key: HostStateKey; yes: boolean }>;
       host_first_name: string | null;
       photos: Array<{ id: string; w: number | null; h: number | null }>;
+      /** S5: active batches. seats_left is the only roster-derived number (never below 0). */
+      batches?: PublicBatch[];
       updated_at: string;
     };
 
