@@ -135,8 +135,8 @@ export default async function HostPage() {
               <section className="space-y-2" data-testid="page-opens">
                 <h2 className="font-display text-h2 text-ink">{tp("opensTitle")}</h2>
                 <div className="grid grid-cols-2 gap-3">
-                  <StatTile value={String(opens.qr)} label={tp("opensQr")} />
-                  <StatTile value={String(opens.wa)} label={tp("opensWa")} />
+                  <StatTile value={opens.qr.toLocaleString("en-IN")} label={tp("opensQr")} />
+                  <StatTile value={opens.wa.toLocaleString("en-IN")} label={tp("opensWa")} />
                 </div>
                 <p className="text-small text-ink-3">{tp("opensNote")}</p>
               </section>

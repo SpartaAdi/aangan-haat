@@ -119,15 +119,19 @@ test.describe("S4b · poster + QR", () => {
     expect(await noHorizontalOverflow(p)).toBe(true);
   });
 
-  for (const [lang, name] of [
-    ["en", LONG_EN],
-    ["hi", LONG_HI],
-    ["en", SHORT],
+  // Worst case: "Other" category at its 40-character maximum + the longest Hindi name.
+  const OTHER_HI = "SAMPLE हाथ से बने मिट्टी के दीये, रंगोली";
+  for (const [lang, name, other] of [
+    ["en", LONG_EN, null],
+    ["hi", LONG_HI, null],
+    ["en", SHORT, null],
+    ["hi", LONG_HI, OTHER_HI],
   ] as const) {
-    test(`prints as exactly one A5 page — ${lang}, ${name.length} characters`, async ({ browserName }) => {
+    test(`prints as exactly one A5 page — ${lang}, ${name.length} characters${other ? " + long Other category" : ""}`, async ({ browserName }) => {
       test.skip(browserName !== "chromium", "PDF printing is Chromium-only in Playwright; the iPhone check is Aditya's");
       expect([...name].length).toBeLessThanOrEqual(60);
-      sql(`update public.business set name = '${name.replace(/'/g, "''")}' where id = '${businessId}'`);
+      sql(`update public.business set name = '${name.replace(/'/g, "''")}', category = '${other ? "other" : "dance"}',
+           category_other = ${other ? `'${other}'` : "null"} where id = '${businessId}'`);
       const p = host.page;
       await p.goto(`/host/poster?lang=${lang}`);
       await p.evaluate(() => document.fonts.ready);
