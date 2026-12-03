@@ -17,3 +17,11 @@ export async function qrSvg(text: string): Promise<string> {
 export async function qrPng(text: string): Promise<Buffer> {
   return QRCode.toBuffer(text, { ...OPTIONS, type: "png", width: 1200 });
 }
+
+/** The QR's modules as "0"/"1", row by row, for the phone to draw the PDF poster (no QR library on the phone). */
+export function qrBits(text: string): { bits: string; size: number } {
+  const m = QRCode.create(text, { errorCorrectionLevel: OPTIONS.errorCorrectionLevel }).modules;
+  let bits = "";
+  for (let i = 0; i < m.data.length; i++) bits += m.data[i] ? "1" : "0";
+  return { bits, size: m.size };
+}

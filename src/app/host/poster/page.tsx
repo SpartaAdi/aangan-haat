@@ -3,20 +3,18 @@ import { createTranslator } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CategoryIcon } from "@/components/aangan/CategoryIcon";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { resolveLocale, type Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadMyPage } from "@/lib/host/load";
-import { qrSvg } from "@/lib/host/qr";
+import { qrBits, qrSvg } from "@/lib/host/qr";
 import { posterNameSize, qrTarget, shortPageUrl } from "@/lib/host/rules";
-import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { BackToPage } from "../BackToPage";
-import { PrintButton } from "./PrintButton";
+import { SavePoster } from "./SavePoster";
 import "./poster.css";
 
 export const metadata = { title: "Poster" };
@@ -64,8 +62,27 @@ export default async function PosterPage({ searchParams }: Props) {
   const tc = createTranslator({ locale: lang, messages, namespace: "hostCategories" });
   const category = page.category === "other" ? (page.category_other ?? "") : tc(page.category as never);
   const place = page.location_kind === "clubhouse" ? tl("clubhouse") : tl("tower", { code: page.tower?.code ?? "" });
-  const qr = await qrSvg(qrTarget(origin, page.page_code));
+  const target = qrTarget(origin, page.page_code);
+  const qr = await qrSvg(target);
+  const bits = qrBits(target);
   const preview = process.env.VERCEL_ENV !== "production";
+  const shortUrl = shortPageUrl(origin, page.page_code).replace(/^https?:\/\//, "");
+  // Exactly what the screen shows, for the phone to draw the A5 PDF.
+  const spec = {
+    lang,
+    brand: tp("brand"),
+    society: tp("society"),
+    category,
+    name: page.name,
+    nameSize: posterNameSize(page.name),
+    place,
+    scan: tp("scan"),
+    contact: tp("contact"),
+    url: tp("orType", { url: shortUrl }),
+    preview: preview ? tp("preview") : null,
+    qrBits: bits.bits,
+    qrSize: bits.size,
+  };
   const langLink = (l: Locale) =>
     cn(
       "pressable inline-flex min-h-11 flex-1 items-center justify-center rounded-chip px-3 text-body font-semibold",
@@ -108,10 +125,7 @@ export default async function PosterPage({ searchParams }: Props) {
             <div className="poster-in">
               <p className="poster-brand">{tp("brand")}</p>
               <p className="poster-society">{tp("society")}</p>
-              <p className="poster-cat">
-                <CategoryIcon category={TYPE_TO_CARD_CATEGORY[page.type]} />
-                {category}
-              </p>
+              <p className="poster-cat">{category}</p>
               <h1 className="poster-name" style={{ fontSize: `${posterNameSize(page.name)}cqw` }} data-testid="poster-name">
                 {page.name}
               </h1>
@@ -120,13 +134,19 @@ export default async function PosterPage({ searchParams }: Props) {
               <div className="poster-qr" role="img" aria-label={tp("scan")} data-testid="poster-qr" dangerouslySetInnerHTML={{ __html: qr }} />
               <p className="poster-scan">{tp("scan")}</p>
               <p className="poster-contact">{tp("contact")}</p>
-              <p className="poster-url">{tp("orType", { url: shortPageUrl(origin, page.page_code).replace(/^https?:\/\//, "") })}</p>
+              <p className="poster-url">{spec.url}</p>
             </div>
           </article>
         </div>
 
         <div className="poster-screen space-y-3">
-          <PrintButton label={ts("print")} />
+          <SavePoster
+            key={lang}
+            spec={spec}
+            fileName={`aangan-poster-${page.page_code}-${lang}.pdf`}
+            title={`Aangan Haat poster ${page.page_code}`}
+            labels={{ save: ts("save"), preparing: ts("preparing"), failed: ts("failed"), retry: ts("retry") }}
+          />
           <p className="text-small text-ink-3">{ts("iphone")}</p>
           <p className="text-small text-ink-3">{ts("android")}</p>
           <p className="text-small text-ink-3">{ts("paper")}</p>

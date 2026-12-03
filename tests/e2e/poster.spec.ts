@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import QRCode from "qrcode";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
@@ -167,13 +168,53 @@ test.describe("S4b · poster + QR", () => {
       await p.emulateMedia({ media: "screen" });
       await p.setViewportSize({ width: 390, height: 844 });
     });
+
+    test(`Save poster → a real one-page A5 PDF whose QR scans — ${lang}, ${name.length} characters${other ? " + long Other category" : ""}`, async ({ baseURL }) => {
+      test.setTimeout(60_000);
+      sql(`update public.business set name = '${name.replace(/'/g, "''")}', category = '${other ? "other" : "dance"}',
+           category_other = ${other ? `'${other}'` : "null"} where id = '${businessId}'`);
+      const p = host.page;
+      await p.goto(`/host/poster?lang=${lang}`);
+      const save = p.getByTestId("poster-save");
+      await expect(save).toBeEnabled({ timeout: 20_000 });
+      await expect(save).toHaveAttribute("data-fits", "true"); // everything fits on the sheet
+      // Test machines have no share sheet: take the download path the same way every time.
+      await p.evaluate(() => Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true }));
+      const [download] = await Promise.all([p.waitForEvent("download"), save.click()]);
+      expect(download.suggestedFilename()).toBe(`aangan-poster-${code}-${lang}.pdf`);
+      const pdf = readFileSync((await download.path())!);
+      expect(pdfPages(pdf)).toBe(1);
+      const [w, h] = pdfSize(pdf);
+      expect([Math.round(w), Math.round(h)]).toEqual([420, 595]); // exactly A5: nothing wasted on A5 paper
+      const text = pdf.toString("latin1");
+      expect(text).toContain("/Width 1748 /Height 2480"); // 300 dpi
+      // The QR inside the PDF scans to exactly /p/<code>?s=qr.
+      const len = Number(text.match(/\/DCTDecode \/Length (\d+) >>\nstream\n/)![1]);
+      const start = text.indexOf(">>\nstream\n", text.indexOf("/DCTDecode")) + ">>\nstream\n".length;
+      const jpeg = pdf.subarray(start, start + len).toString("base64");
+      await p.addScriptTag({ path: require.resolve("jsqr/dist/jsQR.js") });
+      const decoded = await p.evaluate(async (b64) => {
+        const img = new Image();
+        img.src = `data:image/jpeg;base64,${b64}`;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = 874;
+        canvas.height = 1240;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(img, 0, 0, 874, 1240);
+        const data = ctx.getImageData(0, 0, 874, 1240);
+        const jsQR = (window as unknown as { jsQR: (d: Uint8ClampedArray, w: number, h: number) => { data: string } | null }).jsQR;
+        return jsQR(data.data, 874, 1240)?.data ?? null;
+      }, jpeg);
+      expect(decoded).toBe(`${baseURL!.replace(/\/+$/, "")}/p/${code}?s=qr`);
+    });
   }
 
   test("Hindi app: poster screen reads in Hindi and fits", async ({ baseURL }) => {
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
     const p = host.page;
     await p.goto("/host/poster?lang=hi");
-    await expect(p.getByTestId("poster-print")).toContainText("Poster print करें");
+    await expect(p.getByTestId("poster-save")).toContainText("Poster save या share करें (PDF)", { timeout: 20_000 });
     await expect(p.getByTestId("poster")).toContainText("Page देखने के लिए scan करें");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);

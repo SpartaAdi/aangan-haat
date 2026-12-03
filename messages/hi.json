@@ -1004,10 +1004,9 @@
     "body": "इसे print करके वहाँ लगाएँ जहाँ पड़ोसी देखें। QR scan करते ही आपका page खुलता है।",
     "privacy": "Poster पर आपका phone नंबर या flat कभी नहीं होता। पड़ोसी page से ही आपको message करते हैं।",
     "language": "Poster की भाषा",
-    "print": "Poster print करें",
-    "iphone": "iPhone: Poster print करें दबाएँ → preview पर दो उंगलियों से फैलाएँ → Share → Save to Files. कुछ न खुले तो यह page Safari में खोलें।",
-    "android": "Android: Poster print करें दबाएँ → “Save as PDF” चुनें।",
-    "paper": "A5 काग़ज़ (A4 का आधा) के लिए बना है। A4 पर बड़ा छपेगा, दिखेगा वैसा ही।",
+    "iphone": "iPhone: Poster save या share करें दबाएँ → Save to Files, Print, या WhatsApp पर भेजें।",
+    "android": "Android: Poster save या share करें दबाएँ → Drive, WhatsApp या Print चुनें — या यह PDF बनकर download हो जाएगा।",
+    "paper": "PDF A5 (A4 का आधा) है। A4 पर छापें तो पूरा पन्ना भरेगा।",
     "qrTitle": "सिर्फ़ QR code",
     "png": "QR code download करें (photo)",
     "svg": "QR code download करें (print वाली दुकान के लिए)",
@@ -1015,6 +1014,10 @@
     "notLive": "Page live होते ही आपका poster तैयार है।",
     "back": "अपने page पर वापस",
     "langEn": "English",
-    "langHi": "हिंदी"
+    "langHi": "हिंदी",
+    "save": "Poster save या share करें (PDF)",
+    "preparing": "आपका poster तैयार हो रहा है…",
+    "failed": "इस phone पर poster नहीं बन पाया।",
+    "retry": "फिर से कोशिश करें"
   }
 }

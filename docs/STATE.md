@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S4b · **QR code + printable poster** — built on branch `seg/S4b-qr-poster` (3 Dec 2026), waiting for Aditya's phone test. **Previous:** S4 · Host page, photos, share — **PASS** (Aditya, 2 Dec 2026), merged to `main`. Next after S4b PASS: S5 (batches + roster), on Aditya's go.
+**Current segment:** S4b · **QR code + printable poster** — branch `seg/S4b-qr-poster`. Round 1 (3 Dec): steps 1–3 and 5–8 PASS; step 4 printing fixed (real A5 PDF, no print screen) → waiting for Aditya's round-2 test. **Previous:** S4 · Host page, photos, share — **PASS** (Aditya, 2 Dec 2026), merged to `main`. Next after S4b PASS: S5 (batches + roster), on Aditya's go.
 **Before S4b:** S4 PASS rounds 1–3 (2 Dec). UPI ID moved to S7.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S4 — Aditya, 2 Dec 2026. Before that S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
@@ -19,6 +19,20 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S4b · Aditya's phone test, round 1 (3 Dec 2026, preview)
+- Steps 1, 2, 3, 5, 6, 7, 8 **PASS**. Step 4: the PDF is one page, but (a) iPhone printed on A4 with its own margins and an address / date line, so the poster sat small in the top half — paper wasted; (b) Safari asked "This website has been blocked from automatically printing — Ignore / Allow", which would stop most people. Neither can be switched off by a website.
+- Fix (same branch): **no print screen at all.** The phone draws the poster itself (canvas, the app's own fonts, so Hindi is shaped correctly; 1748 × 2480 px = A5 at 300 dpi) and makes a real one-page A5 PDF as soon as the poster screen opens (`src/lib/host/poster-draw.ts`, `src/lib/host/pdf.ts` — no PDF library). One button **"Save or share poster (PDF)"** → iPhone / Android share sheet (Save to Files · Print · WhatsApp · Drive), or a download where there is no share sheet. Printed on A4 it scales to fill the page. The Print button and `window.print()` are gone (laptop Ctrl+P still prints the on-screen poster). Category icon dropped from the poster so the screen and the PDF match exactly.
+- Tests: `poster.spec.ts` now also saves the PDF for the 4 worst cases (EN 60, HI 60, short, HI 60 + 40-char Other category): 1 page, exactly 420 × 595 pt, 1748 × 2480 image, and the QR **read back from the PDF picture** (jsQR) equals `/p/<code>?s=qr`. 28 poster tests ✓ · Playwright 188 passed / 2 skipped · unit 288 ✓ · pgTAP 345 ✓. JS: `/host/poster` 157.3 KB (was 154.2), `/host` 164.1.
+- Step 5: the address bar showing `/p/c78eck/tes2` with no `?s=qr` is the expected result (counted, then removed).
+
+**Round-2 test (iPhone; second phone to scan):**
+1. Your page → Poster and QR code → the button says "Getting your poster ready…" for a moment, then **"Save or share poster (PDF)"**. No Print button.
+2. Tap it → the iPhone share sheet opens straight away (no "blocked from printing" message).
+3. Save to Files → open the PDF → one page, the poster fills the whole page (no address / date lines, no empty half).
+4. Second phone: scan the QR in that PDF → your page opens.
+5. Tap हिंदी → wait for the button → save again → the Hindi PDF reads correctly (matras and joined letters right).
+6. (Optional) From the share sheet choose Print → the preview shows the poster filling the page.
 
 ## S4b · QR code + printable poster — built (3 Dec 2026, branch `seg/S4b-qr-poster`)
 Aditya's brief (3 Dec) + answers: last 7 days; Copy + phone Share count as WhatsApp; no host first name on the poster; iPhone may ignore A5 → the poster scales to the paper; counts can be faked → nothing depends on them, host-only.
