@@ -1,13 +1,13 @@
 # STATE
 
-**Current segment:** S4b · **QR code + printable poster** — **PASS** (Aditya, 3 Dec 2026: round 1 steps 1–3, 5–8; round 2 steps 1–6 — poster as a real A5 PDF), merged to `main`. **Next: S5** (batches + roster), on Aditya's go.
-**Previous:** S4 · Host page, photos, share — PASS rounds 1–3 (2 Dec), merged. UPI ID moved to S7.
+**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`, preview ready, **waiting for Aditya's phone test** (after 8 Dec). Not merged.
+**Previous:** S4b · QR code + printable poster — PASS (Aditya, 3 Dec 2026), merged to `main`.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S4b — Aditya, 3 Dec 2026. Before that S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically — S4b: https://aangan-haat-git-seg-s4b-qr-poster-spartaadis-projects.vercel.app
+**Live preview:** each branch gets a Vercel preview automatically — S5: https://aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app
 **Production:** https://aangan-haat.vercel.app — S1 … S4b (functions in bom1, Mumbai)
-**Note:** the S4b migration (`20261204100000_s4b_page_opens.sql`, one new table + 2 functions) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production doesn't use it until the merge.
+**Note:** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
 
 ## Deferred tests
 Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile. **Clear by S7b, before M2.**
@@ -19,6 +19,51 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S5 · Batches + roster (classes) — built (3 Dec 2026, branch `seg/S5-roster`)
+Aditya's brief (3 Dec) + "Go" with A1–A6 and changes 1–4, + 2 answers (paste name = parent name, blank OK; duplicate rules).
+
+**Done**
+- **Batches** (`/host/batches`, from a card on Your page — class pages only, not a 4th action, not in the checklist): create / edit / archive by tapping examples (style, days, start time, age group, seats, fee, how it's paid). The name fills itself in, e.g. "Kathak · Mon Wed · 4:30". "Add your first batch" is an optional nudge; it never blocks publishing. Up to 30 batches.
+- **Archive** = in the same step, everyone in trial / active is marked left today ("N students will be marked as left"); the batch leaves the page.
+- **Add students, 3 ways:** paste (Indian mobiles; preview Ready / Same parent — second child? / Already your students / Duplicates / Can't add, each with the reason), from contacts (only where the phone has the Contact Picker — Android Chrome; feature-detected, never on iPhone), one by one (parent name, mobile, optional child first name, age group required). Note on the screen: "Add only parents who've agreed to join. They'll get a link to confirm." New rows are `host_only`. Up to 60 per paste, 200 new a day, 300 kept per business (purged rows don't count). Over capacity asks first.
+- **Discounts:** 5 / 10 / 15 / 20 % or ₹ off + optional reason (Sibling, Early joiner, or typed). Host only. Stored as pct / ₹ off / reason; the fee after discount is worked out when read (`fee_after_discount` in SQL = `discount.ts`, same test cases).
+- **Invites:** WhatsApp message (English or Hindi) with a one-time link `/join/<key>` — random 32-character key, only its hash stored, 30 days, stoppable, a new link stops the old one, locks after 5 wrong-number tries. Before sign-in the page shows only the class name and the host's first name. It links only if the parent's confirmed mobile equals the number the host added → `parent_confirmed`; any other number links nothing. A confirmed parent sees the class in My activities and can tap "Remove us" (→ left, seat opens).
+- **Seats left** on the public page: capacity − (trial + active) → "N seats left" or "Full" (never negative). No names, numbers or counts of children reach the public page or its network calls (e2e checks the page source and every response).
+- **Excel export** (server only, POST only, `no-store`, same-site check, 30 a day): row 1 = "This file has parents' numbers — don't forward it." + Hindi; writes `audit_log` (`roster.exported`, with the row count). ExcelJS is in no browser file.
+- **Retention:** nightly step 4 of the 03:00 IST job: 90 days after the last leave date, with nothing trial / active left in that business, the phone, parent name and child name are deleted; an empty stub keeps the counts; one audit row with the count. Preview-only "Run the clean-up test" button (needs `ROSTER_TEST_TOOLS=on` **and** the server sees `VERCEL_ENV=preview`; acts only on the signed-in host's own rows).
+
+**Decisions I made (tell me if any is wrong)**
+- Reopening a used invite link: the parent who used it sees "You're confirmed"; anyone else sees "already used" (found by the e2e under load).
+- Same phone, same child name in another batch → treated as the same student joining this batch too ("Already your students").
+- The batch page's top bar says "Batches and students" (a long batch name wrapped to 4 lines); the name is the heading below.
+- The add-students / student / confirm sheets load when first opened, to keep each page under 170 KB. Opening one adds ~25 KB.
+- "Remove from list" (deletes the number) is separate from "Left" (keeps history for 90 days).
+
+**Checks (local, 3 Dec):** lint ✓ · typecheck ✓ · unit 340 ✓ · pgTAP 448 ✓ (S5: 103 — RLS: logged-out and other hosts see nothing; parents see only their own rows; archive → 90 days → purged; cap counts only not-purged; invites, rate limits, export, audit) · Playwright 214 passed / 2 skipped (live-Firebase), Chromium, iPhone 13 + Pixel 5 sizes; new `roster.spec.ts` (13 per phone, the 12-step list). **CI:** see below.
+- **JS until idle (gzip, Pixel 5):** `/host` 164.0 · `/host/batches` 154.2 · `/host/batches/new` 158.0 · batch page 159.9 (183–184 after a sheet is opened) · edit 158.0 · `/activities` 156.2 · `/join/<key>` 155.0 · `/p/<code>` 155.4 guest — all under 170 on load.
+- aangan-ui §7 self-audit: no §0 breach (seats computed; badges are facts — "Parent confirmed", "Waiting for parent"; children first name + age group only, never public; no money handling). Batch by taps, students in ≤ 3 taps from the batch. Empty states have tips + one action. break-ui: 60-character batch and parent names, 22-letter child name, ₹1,00,000, 200 seats, 0 and 1 seats left, Hindi at 320 px — nothing cut or sideways; fixed the top bar (above).
+- `review-animations` / `animation-performance` can only be started by Aditya (`/review-animations`). No new motion: existing Vaul sheets, Sonner toasts and press feedback.
+
+**Known gaps**
+- A tap on "Yes, confirm" before the join page finishes loading on a very slow phone does nothing; a second tap works.
+- Retention purge on the phone needs the preview test button (setup item 3); the 90-day rule itself is proven by pgTAP.
+
+**Setup items for Aditya (one at a time):** (1) Firebase Authorized domains + reCAPTCHA key: add `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` · (2) Firebase → Phone numbers for testing: add **+91 99999 00022**, code of your choice (same rules as 00011: never admin, never a host) · (3) Vercel → Settings → Environment Variables → **Preview only**: `ROSTER_TEST_TOOLS` = `on`, redeploy · optional: `ROSTER_INVITES` = `off` pauses invites (default on) · after the merge: remove the preview address from (1).
+
+**Aditya's phone test (iPhone):**
+1. Your page → "Batches and students" → Add a batch → tap Kathak, Mon, Wed, 4:30 PM, 5–7, 10, ₹1,500, Monthly → name reads "Kathak · Mon Wed · 4:30" → Save. Expected: batch page "0 of 10 seats taken". No typing.
+2. Add students → Paste a list → paste 8 lines: 6 different mobiles (one of them 9999900011), 1 line "Ravi 12345", 1 line repeating the first → preview shows Ready (6), Can't add (1) with a reason, Duplicates (1) → Add 6 students. Expected: "6 of 10".
+3. Second phone or private tab, logged out → your page → Batches: "4 seats left". No names or numbers of students anywhere.
+4. Add students → One by one → name + mobile, child name blank, no age group → "Pick an age group." → pick 5–7 → added. Expected: "7 of 10".
+5. On iPhone the "From contacts" tab is not there (Android Chrome shows it).
+6. Tap a student → 10% → Sibling → shows ₹1,350 → Save. Expected on the list: "₹1,500 → ₹1,350 · 10% Sibling".
+7. Tap the 9999900011 student → Invite on WhatsApp → send to yourself → copy the link. Sign out; sign in as +91 99999 00022 → open the link → Yes, confirm → "This invite is for a different number". Sign out; sign in as +91 99999 00011 → open the link → Yes, confirm → "You're confirmed". Before signing in the link page shows only your class name and your first name.
+8. Still as 00011 → My activities → the class → "Remove us from this class" → Remove us. Expected: the host's list shows them under Left; public page "4 seats left" again.
+9. As host, add 5 more students → "This batch is full" → Add anyway. Expected: public page shows "Full", never a minus number.
+10. Batches → Download all students (Excel) → open: row 1 is the warning in English and Hindi. Admin → Audit log shows "roster.exported" with the count.
+11. Mark one student Left → Batches → "Run the clean-up test" (preview only) → "1 moved back · N cleaned up"; that student's name and number are gone.
+12. Switch to हिंदी: every batch and roster screen reads in Hindi and nothing is cut.
 
 ## S4b · Aditya's phone test, round 2 (3 Dec 2026, preview)
 - Steps 1–6 **PASS** (share sheet opens at once, no print block; PDF fills the page; QR in the PDF scans; Hindi PDF correct). S4b complete.
@@ -297,7 +342,7 @@ Proved locally (Supabase CLI 3.2.0, auth server v2.198.0, supabase-js 2.118.0, P
 1. (replaced) Send SMS Hook URL — now item 4 above.
 2. Aditya re-tests on iPhone: paste the email code ("Paste code" / long-press), "Cancel" on the name screen; speed timings.
 3. (dropped 28 Nov) Message Central brand/top-up — not needed with Firebase. VerifyNow account stays for the rollback until S12.
-4. Before launch (S12): delete all test accounts and test numbers (Supabase 9999900001–03, Firebase fictional +91 99999 00011); delete VerifyNow code + env vars; Privacy Notice must name Google Firebase as the SMS processor.
+4. Before launch (S12): delete all test accounts and test numbers (Supabase 9999900001–03, Firebase fictional +91 99999 00011 and +91 99999 00022 — added in S5, never admin or host); delete VerifyNow code + env vars; Privacy Notice must name Google Firebase as the SMS processor.
 
 ## S2 status (25 Nov 2026)
 **Done**
