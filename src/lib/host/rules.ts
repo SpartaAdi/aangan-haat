@@ -69,6 +69,47 @@ export function pageUrl(origin: string, code: string, name: string): string {
   return `${origin.replace(/\/+$/, "")}${pagePath(code, name)}`;
 }
 
+/** Where an open came from (S4b): a poster QR scan or a shared link. Only a daily number per page is kept. */
+export const OPEN_SOURCES = ["qr", "wa"] as const;
+export type OpenSource = (typeof OPEN_SOURCES)[number];
+export function isOpenSource(v: unknown): v is OpenSource {
+  return typeof v === "string" && (OPEN_SOURCES as readonly string[]).includes(v);
+}
+
+/** Adds ?s=qr / ?s=wa to a page link (replacing any earlier s). The page counts it, then removes it. */
+export function withSource(url: string, source: OpenSource): string {
+  const [path, hash] = url.split("#", 2) as [string, string | undefined];
+  const [base, query = ""] = path.split("?", 2) as [string, string | undefined];
+  const params = new URLSearchParams(query);
+  params.set("s", source);
+  return `${base}?${params.toString()}${hash !== undefined ? `#${hash}` : ""}`;
+}
+
+/**
+ * What a poster QR holds: the permanent /p/<code> only, never the name part, so renaming the page
+ * never breaks a printed poster (Aditya, 3 Dec). https://aangan-haat.vercel.app/p/k7m2qx?s=qr
+ */
+export function qrTarget(origin: string, code: string): string {
+  return `${origin.replace(/\/+$/, "")}/p/${code}?s=qr`;
+}
+
+/** The same address without ?s=, printed under the QR for anyone who types it. */
+export function shortPageUrl(origin: string, code: string): string {
+  return `${origin.replace(/\/+$/, "")}/p/${code}`;
+}
+
+/**
+ * Poster name size, as a share of the poster width (cqw), stepped down by length so a 60-character
+ * name (the database maximum) still wraps onto at most 4 lines on A5 and is never cut.
+ */
+export function posterNameSize(name: string): number {
+  const n = [...name.trim()].length;
+  if (n <= 14) return 11;
+  if (n <= 24) return 9;
+  if (n <= 40) return 7.5;
+  return 6.2;
+}
+
 /** Public file addresses in the space-photos bucket (no Vercel image service involved). */
 export function photoUrl(supabaseUrl: string, businessId: string, photoId: string, size: "large" | "small"): string {
   return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/space-photos/${businessId}/${photoId}${size === "small" ? "_s" : ""}.jpg`;

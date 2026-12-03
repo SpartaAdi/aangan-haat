@@ -115,6 +115,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 
 ## S4b · QR code + printable poster
 **In:** QR code download (PNG / SVG) of `https://aangan-haat.vercel.app/p/<code>`; printable A5 poster page (Print → Save as PDF), English or Hindi, with the page name, category, tower, QR and "Scan to see the page"; previews mark posters "Preview — don't print" (a preview link would break once printed).
+**Aditya's additions (3 Dec 2026):** QR level M or higher (built: Q), proper quiet zone, ≥ 3 cm on A5 (built: ~6.8 cm), encodes `/p/<code>` only (no name part). Poster QR adds `?s=qr`, share links `?s=wa`; the page counts one number per page per day (no visitor data) and removes `?s=` from the address bar; Your page shows "Opens in the last 7 days" (poster / WhatsApp). Poster never shows a phone or flat. Print CSS A5, exactly one page in EN and HI, long names wrap. His answers to the plan: last 7 days (not Mon–Sun); Copy + phone Share count as WhatsApp; no host first name on the poster; iPhone A5 → poster scales to the paper; faked counts → nothing depends on them, host-only.
 **Test:** Your page → Poster → pick हिंदी → Print → Save as PDF (iPhone: Share → Print → pinch out → Save to Files) → the PDF is one A5 page; scan the QR with another phone → the live page opens.
 
 ## S5 · Batches + roster (classes)

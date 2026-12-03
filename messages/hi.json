@@ -788,7 +788,12 @@
     "rowTitle": "आपका पेज",
     "rowDraft": "Draft · सिर्फ़ आप देख सकते हैं",
     "rowLive": "Live · पड़ोसी देख सकते हैं",
-    "rowPaused": "Aangan ने रोका है"
+    "rowPaused": "Aangan ने रोका है",
+    "poster": "Poster और QR code",
+    "opensTitle": "पिछले 7 दिनों में कितनी बार खुला",
+    "opensQr": "आपके poster के QR से",
+    "opensWa": "आपके या पड़ोसियों के share किए link से",
+    "opensNote": "एक phone से दिन में एक बार गिना जाता है। आपका खुद खोलना नहीं गिना जाता। ये नंबर सिर्फ़ आपको दिखते हैं।"
   },
   "photos": {
     "title": "जगह की photos",
@@ -985,5 +990,34 @@
     "busy": "आज इस account से बहुत messages हो गए। कल फिर कोशिश करें।",
     "unavailable": "अभी इस host को message नहीं किया जा सकता।",
     "society": "Tulip Violet"
+  },
+  "poster": {
+    "brand": "Aangan Haat",
+    "society": "Tulip Violet · सेक्टर 69",
+    "scan": "Page देखने के लिए scan करें",
+    "contact": "Photos, समय और WhatsApp button page पर हैं।",
+    "orType": "या लिखें: {url}",
+    "preview": "Preview — print न करें"
+  },
+  "posterScreen": {
+    "title": "Poster",
+    "body": "इसे print करके वहाँ लगाएँ जहाँ पड़ोसी देखें। QR scan करते ही आपका page खुलता है।",
+    "privacy": "Poster पर आपका phone नंबर या flat कभी नहीं होता। पड़ोसी page से ही आपको message करते हैं।",
+    "language": "Poster की भाषा",
+    "iphone": "iPhone: Poster save या share करें दबाएँ → Save to Files, Print, या WhatsApp पर भेजें।",
+    "android": "Android: Poster save या share करें दबाएँ → Drive, WhatsApp या Print चुनें — या यह PDF बनकर download हो जाएगा।",
+    "paper": "PDF A5 (A4 का आधा) है। A4 पर छापें तो पूरा पन्ना भरेगा।",
+    "qrTitle": "सिर्फ़ QR code",
+    "png": "QR code download करें (photo)",
+    "svg": "QR code download करें (print वाली दुकान के लिए)",
+    "previewWarn": "यह test वाला address है। यहाँ से छपा poster बाद में काम नहीं करेगा। असली app से print करें।",
+    "notLive": "Page live होते ही आपका poster तैयार है।",
+    "back": "अपने page पर वापस",
+    "langEn": "English",
+    "langHi": "हिंदी",
+    "save": "Poster save या share करें (PDF)",
+    "preparing": "आपका poster तैयार हो रहा है…",
+    "failed": "इस phone पर poster नहीं बन पाया।",
+    "retry": "फिर से कोशिश करें"
   }
 }

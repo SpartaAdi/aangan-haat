@@ -1,13 +1,13 @@
 # STATE
 
-**Current segment:** S4 · **Host page, photos, share** — built on branch `seg/S4-host-page` (2 Dec 2026), **PASS** (Aditya, 2 Dec 2026: round 1 steps 1–9, round 2 steps 1–6, round 3 steps 1–6 — When picker + 7 host states). Merged to `main`. **Next: S4b** (QR + poster), on Aditya's go. QR + poster split into **S4b** (next, on Aditya's go); UPI ID moved to S7.
-**Previous:** S3c · Sign-in shortcuts — **PASS 1–5** (Aditya, 1 Dec 2026) + /host prefetch fix, merged to `main`.
+**Current segment:** S4b · **QR code + printable poster** — **PASS** (Aditya, 3 Dec 2026: round 1 steps 1–3, 5–8; round 2 steps 1–6 — poster as a real A5 PDF), merged to `main`. **Next: S5** (batches + roster), on Aditya's go.
+**Previous:** S4 · Host page, photos, share — PASS rounds 1–3 (2 Dec), merged. UPI ID moved to S7.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
-**Last PASS:** S4 — Aditya, 2 Dec 2026. Before that S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
+**Last PASS:** S4b — Aditya, 3 Dec 2026. Before that S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically — S4: https://aangan-haat-git-seg-s4-host-page-spartaadis-projects.vercel.app
-**Production:** https://aangan-haat.vercel.app — S1 … S4 (functions in bom1, Mumbai)
-**Note:** the S4 migration is already applied to the shared database (db-push runs on `seg/*`). It only adds things; Production's screens don't use it until the merge.
+**Live preview:** each branch gets a Vercel preview automatically — S4b: https://aangan-haat-git-seg-s4b-qr-poster-spartaadis-projects.vercel.app
+**Production:** https://aangan-haat.vercel.app — S1 … S4b (functions in bom1, Mumbai)
+**Note:** the S4b migration (`20261204100000_s4b_page_opens.sql`, one new table + 2 functions) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production doesn't use it until the merge.
 
 ## Deferred tests
 Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile. **Clear by S7b, before M2.**
@@ -19,6 +19,59 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S4b · Aditya's phone test, round 2 (3 Dec 2026, preview)
+- Steps 1–6 **PASS** (share sheet opens at once, no print block; PDF fills the page; QR in the PDF scans; Hindi PDF correct). S4b complete.
+- Housekeeping for Aditya after the merge: remove the S4b preview address (and the old S4 one) from Firebase Authorized domains and the reCAPTCHA key.
+
+## S4b · Aditya's phone test, round 1 (3 Dec 2026, preview)
+- Steps 1, 2, 3, 5, 6, 7, 8 **PASS**. Step 4: the PDF is one page, but (a) iPhone printed on A4 with its own margins and an address / date line, so the poster sat small in the top half — paper wasted; (b) Safari asked "This website has been blocked from automatically printing — Ignore / Allow", which would stop most people. Neither can be switched off by a website.
+- Fix (same branch): **no print screen at all.** The phone draws the poster itself (canvas, the app's own fonts, so Hindi is shaped correctly; 1748 × 2480 px = A5 at 300 dpi) and makes a real one-page A5 PDF as soon as the poster screen opens (`src/lib/host/poster-draw.ts`, `src/lib/host/pdf.ts` — no PDF library). One button **"Save or share poster (PDF)"** → iPhone / Android share sheet (Save to Files · Print · WhatsApp · Drive), or a download where there is no share sheet. Printed on A4 it scales to fill the page. The Print button and `window.print()` are gone (laptop Ctrl+P still prints the on-screen poster). Category icon dropped from the poster so the screen and the PDF match exactly.
+- Tests: `poster.spec.ts` now also saves the PDF for the 4 worst cases (EN 60, HI 60, short, HI 60 + 40-char Other category): 1 page, exactly 420 × 595 pt, 1748 × 2480 image, and the QR **read back from the PDF picture** (jsQR) equals `/p/<code>?s=qr`. 28 poster tests ✓ · Playwright 188 passed / 2 skipped · unit 288 ✓ · pgTAP 345 ✓. JS: `/host/poster` 157.3 KB (was 154.2), `/host` 164.1.
+- **CI green** on 4634267 (WebKit iPhone 13 + Pixel 5, run 47057656735). Preview redeployed.
+- Step 5: the address bar showing `/p/c78eck/tes2` with no `?s=qr` is the expected result (counted, then removed).
+
+**Round-2 test (iPhone; second phone to scan):**
+1. Your page → Poster and QR code → the button says "Getting your poster ready…" for a moment, then **"Save or share poster (PDF)"**. No Print button.
+2. Tap it → the iPhone share sheet opens straight away (no "blocked from printing" message).
+3. Save to Files → open the PDF → one page, the poster fills the whole page (no address / date lines, no empty half).
+4. Second phone: scan the QR in that PDF → your page opens.
+5. Tap हिंदी → wait for the button → save again → the Hindi PDF reads correctly (matras and joined letters right).
+6. (Optional) From the share sheet choose Print → the preview shows the poster filling the page.
+
+## S4b · QR code + printable poster — built (3 Dec 2026, branch `seg/S4b-qr-poster`)
+Aditya's brief (3 Dec) + answers: last 7 days; Copy + phone Share count as WhatsApp; no host first name on the poster; iPhone may ignore A5 → the poster scales to the paper; counts can be faked → nothing depends on them, host-only.
+
+**Done**
+- **QR** (server-made, `qrcode`, no phone JS): holds `https://aangan-haat.vercel.app/p/<code>?s=qr` only (previews: the preview address) — never the name part. Error correction Q (Aditya asked M or higher), 4-module quiet zone, dark on white. ~6.8 cm wide on A5 (≥ 3 cm asked). Downloads on the poster screen: PNG 1200 px / SVG (`/host/qr`, owner's live page only).
+- **Poster** `/host/poster` (Your page → "Poster and QR code"): English / हिंदी switch apart from the app language; Aangan Haat · Tulip Violet · Sector 69, category, page name, tower, QR, "Scan to see the page", one line on what's on the page, the short address to type. Never a phone number, flat or surname. Previews: "Preview — don't print" across the poster (not over the QR) + a red note above.
+- **Print**: `@page { size: A5; margin: 0 }`; everything sized as a share of the sheet's width, so A4 prints the same poster bigger. Long names step down in size and wrap (never cut, never squeeze the QR). Not-live page → "Your poster is ready once your page is live".
+- **Open counts** (`page_open_count`: page, India day, source, number — no visitor data; pgTAP `s4b_page_opens.test.sql` 24): the public page counts `?s=qr` / `?s=wa` in the browser after load, once per phone per page per day, never the host herself, ≤ 500 a day; then removes `?s=` from the address bar (also kept through the old-name redirect). Share on WhatsApp / Copy link / phone Share add `?s=wa` (Your page, You're live!, public page); the address shown stays clean.
+- **Your page** (live): "Opens in the last 7 days" — two tiles, from your poster QR / from links you or neighbours shared + "Counted once a day per phone. Your own visits don't count. Only you see these numbers."
+- Public page "Home" link no longer prefetched → `/p/<code>` JS 166.5 → 155.4 KB.
+
+**Decisions I made (tell me if any is wrong)**
+- Level Q instead of M: same easy scan for a short address, survives a scuffed / folded poster.
+- The counts include opens of the share link by anyone it was forwarded to (that's the point: "seen via WhatsApp"); the host's own visits never count.
+- The category on a Hindi poster reads as the app shows it today (e.g. "Dance" — category names stay English in the Hindi app, as on every other screen).
+- Printed address under the QR has no `?s=`: typed visits aren't counted.
+
+- **CI green** on 7a95f33 (WebKit iPhone 13 + Pixel 5, run 47048520213). Database migration applied to the shared database (db-push ✓). Preview live.
+**Checks (local, 3 Dec):** lint ✓ · typecheck ✓ · unit 285 ✓ · pgTAP 345 ✓ (S4b: 24) · Playwright 180 passed / 2 skipped (live-Firebase), Chromium, iPhone 13 + Pixel 5 sizes; new `poster.spec.ts` (10 per phone): QR pattern identical to `/p/<code>?s=qr` encoded at Q; PDF = exactly 1 page, 420 × 595 pt (A5) in EN 60-char, HI 60-char, short, HI 60-char + 40-char "Other" category (SAMPLE names); whole QR visible, ≥ 30 mm; no phone / flat / surname on the poster; counts once per phone per day, `?s=` gone from the address bar, host not counted, tiles show 2 / 1. `host-page.spec.ts` share link now ends `?s=wa`. JS until idle (gzip, Pixel 5; `main` measured the same way in brackets): `/p/<code>` 155.4 (166.5) guest · `/host` 164.1 (163.8) · `/host/poster` 154.2 signed in — all under 170.
+- aangan-ui §7 self-audit: no §0 breach (real counts only, owner-only, no badges, no child data); Your page → Poster → Print = 2 taps; Hindi fits at 320 px; not-live state has a way back. Found + fixed while testing: on the longest names the QR was squeezed and lost its bottom rows (now nothing in the poster may shrink; a test checks the whole QR); big counts now "3,500" style.
+- `review-animations` / `animation-performance` can only be started by Aditya (`/review-animations`). No new motion in S4b: the existing page fade-in is reused and switched off for printing.
+
+**Setup items for Aditya (one at a time):** (1) Firebase Authorized domains: add `aangan-haat-git-seg-s4b-qr-poster-spartaadis-projects.vercel.app` · (2) reCAPTCHA key: same address · after the merge: remove both, and the old S4 preview address.
+
+**Aditya's phone test (iPhone; a second phone to scan):**
+1. Your page (live) → "Poster and QR code" button under Share; below it "Opens in the last 7 days": 0 and 0.
+2. Poster → English poster with your page name, category, tower, a big QR, "Scan to see the page"; red "Preview — don't print" across it (preview only). No phone number, flat or surname anywhere.
+3. Tap हिंदी → the poster reads in Hindi; a long name wraps, nothing cut.
+4. Print poster → pinch out → Share → Save to Files → open the PDF: one page. (If the iPhone made it A4, it's the same poster, bigger — tell me which size it says.)
+5. Second phone, logged out: scan the QR on screen or on the PDF → your page opens; the address bar shows no `?s=qr`.
+6. Your page → "from your poster QR" shows 1. Scan again from the same phone → still 1.
+7. Share on WhatsApp → send to yourself → open the link on the second phone → "from links you or neighbours shared" goes up by 1.
+8. Download QR code (picture) → saved PNG scans to your page.
 
 ## S4 · Aditya's phone test, round 3 (2 Dec 2026, preview)
 - When picker + 7 host states: steps 1–6 **PASS**. S4 complete. Optional post-mode photo step (SEGMENTS S4 step 13) not run — covered by e2e `host-page.spec.ts`; added to the deferred list.

@@ -77,3 +77,11 @@ export async function loadMyPhotos(supabase: SupabaseClient, businessId: string)
     .order("created_at", { ascending: true });
   return (data ?? []) as MyPhoto[];
 }
+
+/** S4b · opens of the host's page in the last 7 days (today + 6 days back, India time). Owner only. */
+export async function loadOpensWeek(supabase: SupabaseClient, businessId: string): Promise<{ qr: number; wa: number } | null> {
+  const { data, error } = await supabase.rpc("page_opens_week", { p_business: businessId });
+  if (error || !data || typeof data !== "object") return null;
+  const d = data as { qr?: unknown; wa?: unknown };
+  return { qr: Number(d.qr) || 0, wa: Number(d.wa) || 0 };
+}

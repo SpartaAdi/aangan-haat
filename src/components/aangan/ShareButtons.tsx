@@ -4,6 +4,7 @@ import { Copy, MessageCircle, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
+import { type OpenSource, withSource } from "@/lib/host/rules";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +14,12 @@ import { cn } from "@/lib/utils";
  */
 const noop = () => () => {};
 
-export function ShareButtons({ url, name, className }: { url: string; name: string; className?: string }) {
+/**
+ * `source`: page links handed out get ?s=wa (WhatsApp button, Copy and the phone's Share sheet — on iPhone
+ * most WhatsApp sharing goes through the Share sheet; Aditya, 3 Dec). The page counts it, then removes
+ * it. The address shown on screen stays clean.
+ */
+export function ShareButtons({ url, name, className, source }: { url: string; name: string; className?: string; source?: OpenSource }) {
   const t = useTranslations("share");
   // false on the server, the real answer in the browser (no flash, no effect).
   const canNative = useSyncExternalStore(
@@ -21,15 +27,16 @@ export function ShareButtons({ url, name, className }: { url: string; name: stri
     () => typeof navigator.share === "function",
     () => false,
   );
-  const text = t("message", { name, url });
+  const shared = source ? withSource(url, source) : url;
+  const text = t("message", { name, url: shared });
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shared);
     } catch {
       // Older browsers: select-and-copy fallback.
       const el = document.createElement("textarea");
-      el.value = url;
+      el.value = shared;
       el.setAttribute("readonly", "");
       el.style.position = "fixed";
       el.style.opacity = "0";
@@ -69,7 +76,7 @@ export function ShareButtons({ url, name, className }: { url: string; name: stri
         {canNative && (
           <button
             type="button"
-            onClick={() => void navigator.share({ title: name, text: t("message", { name, url: "" }).trim(), url }).catch(() => undefined)}
+            onClick={() => void navigator.share({ title: name, text: t("message", { name, url: "" }).trim(), url: shared }).catch(() => undefined)}
             className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-3 py-2 text-body font-semibold text-brand"
           >
             <Share2 className="size-5 shrink-0" aria-hidden />

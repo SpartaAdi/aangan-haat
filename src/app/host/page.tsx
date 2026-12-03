@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, ExternalLink, LifeBuoy, PauseCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ExternalLink, LifeBuoy, PauseCircle, QrCode } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,11 +8,12 @@ import { ListingCard } from "@/components/aangan/ListingCard";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
+import { StatTile } from "@/components/aangan/StatTile";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadChecklist, loadMyPage } from "@/lib/host/load";
+import { loadChecklist, loadMyPage, loadOpensWeek } from "@/lib/host/load";
 import { pagePath, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { appOrigin } from "@/lib/site";
@@ -37,7 +38,7 @@ export default async function HostPage() {
   const supabase = await createSupabaseServer();
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
-  const [t, tp, tf, th, flat, check, origin] = await Promise.all([
+  const [t, tp, tf, th, flat, check, origin, opens] = await Promise.all([
     getTranslations("draft"),
     getTranslations("page"),
     getTranslations("flat"),
@@ -45,6 +46,7 @@ export default async function HostPage() {
     loadFlatView(account),
     loadChecklist(supabase, page.id),
     appOrigin(),
+    page.status === "live" ? loadOpensWeek(supabase, page.id) : Promise.resolve(null),
   ]);
   const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
   const url = pageUrl(origin, page.page_code, page.name);
@@ -121,8 +123,24 @@ export default async function HostPage() {
             </section>
             <section className="space-y-2">
               <h2 className="font-display text-h2 text-ink">{tp("share")}</h2>
-              <ShareButtons url={url} name={page.name} />
+              <ShareButtons url={url} name={page.name} source="wa" />
+              <Button asChild variant="secondary">
+                <Link href="/host/poster" prefetch={false} data-testid="poster-link">
+                  <QrCode aria-hidden />
+                  {tp("poster")}
+                </Link>
+              </Button>
             </section>
+            {opens && (
+              <section className="space-y-2" data-testid="page-opens">
+                <h2 className="font-display text-h2 text-ink">{tp("opensTitle")}</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  <StatTile value={opens.qr.toLocaleString("en-IN")} label={tp("opensQr")} />
+                  <StatTile value={opens.wa.toLocaleString("en-IN")} label={tp("opensWa")} />
+                </div>
+                <p className="text-small text-ink-3">{tp("opensNote")}</p>
+              </section>
+            )}
           </>
         ) : (
           page.status === "draft" && (

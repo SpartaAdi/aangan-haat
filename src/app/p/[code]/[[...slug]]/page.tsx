@@ -12,7 +12,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { loadPublicPage } from "@/lib/host/public";
 import { labelsFrom, timingsLine, timingsValid } from "@/lib/host/timings";
-import { HOST_STATE_KEYS, pagePath, pageUrl, photoUrl, slugify } from "@/lib/host/rules";
+import { HOST_STATE_KEYS, isOpenSource, pagePath, pageUrl, photoUrl, slugify, withSource } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -20,8 +20,9 @@ import { getUser } from "@/lib/supabase/server";
 import { ContactButton } from "./ContactButton";
 import { Gallery } from "./Gallery";
 import { LanguageBar } from "./LanguageBar";
+import { OpenCounter } from "./OpenCounter";
 
-type Params = { params: Promise<{ code: string; slug?: string[] }> };
+type Params = { params: Promise<{ code: string; slug?: string[] }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +68,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * reader and a parent on 4G both get the page itself). Tower only, first name only, never the flat.
  * "WhatsApp <name>" needs any signed-in account; the number is fetched only on tap.
  */
-export default async function PublicPageView({ params }: Params) {
+export default async function PublicPageView({ params, searchParams }: Params) {
   const { code, slug } = await params;
   const page = await loadPublicPage(code);
   if (page.state === "gone") notFound();
@@ -80,7 +81,7 @@ export default async function PublicPageView({ params }: Params) {
         <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-6 pb-12">
           <h1 className="font-display text-h1 text-ink">{t("pausedTitle")}</h1>
           <p className="text-body text-ink-2">{t("pausedBody", { name: page.name })}</p>
-          <Link href="/" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+          <Link href="/" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
             {t("home")}
           </Link>
         </main>
@@ -91,7 +92,11 @@ export default async function PublicPageView({ params }: Params) {
   // Old or missing name part → the current one (the code is what finds the page).
   const want = slugify(page.name);
   const have = slug?.[0] ?? "";
-  if ((slug?.length ?? 0) > 1 || have !== want) permanentRedirect(pagePath(page.code, page.name));
+  if ((slug?.length ?? 0) > 1 || have !== want) {
+    // A poster QR holds /p/<code>?s=qr: keep the source through the redirect so the open is counted.
+    const s = (await searchParams)?.s;
+    permanentRedirect(isOpenSource(s) ? withSource(pagePath(page.code, page.name), s) : pagePath(page.code, page.name));
+  }
 
   const [origin, user, store] = await Promise.all([appOrigin(), getUser(), cookies()]);
   const base = supabaseConfig()?.url ?? "";
@@ -123,6 +128,7 @@ export default async function PublicPageView({ params }: Params) {
 
   return (
     <>
+      <OpenCounter code={page.code} />
       {firstVisit && <LanguageBar />}
       <TopBar />
       <main className="mx-auto max-w-lg pb-44">
@@ -178,10 +184,10 @@ export default async function PublicPageView({ params }: Params) {
           )}
 
           <section className="space-y-2 border-t border-line pt-5">
-            <ShareButtons url={url} name={page.name} />
+            <ShareButtons url={url} name={page.name} source="wa" />
           </section>
 
-          <Link href="/" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+          <Link href="/" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
             {t("home")}
           </Link>
         </div>

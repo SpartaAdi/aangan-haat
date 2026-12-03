@@ -788,7 +788,12 @@
     "rowTitle": "Your page",
     "rowDraft": "Draft · only you can see it",
     "rowLive": "Live · neighbours can see it",
-    "rowPaused": "Paused by Aangan"
+    "rowPaused": "Paused by Aangan",
+    "poster": "Poster and QR code",
+    "opensTitle": "Opens in the last 7 days",
+    "opensQr": "from your poster QR",
+    "opensWa": "from links you or neighbours shared",
+    "opensNote": "Counted once a day per phone. Your own visits don’t count. Only you see these numbers."
   },
   "photos": {
     "title": "Photos of the space",
@@ -985,5 +990,34 @@
     "busy": "Too many messages from this account today. Try again tomorrow.",
     "unavailable": "This host can't be messaged right now.",
     "society": "Tulip Violet"
+  },
+  "poster": {
+    "brand": "Aangan Haat",
+    "society": "Tulip Violet · Sector 69",
+    "scan": "Scan to see the page",
+    "contact": "Photos, timings and a WhatsApp button are on the page.",
+    "orType": "Or type: {url}",
+    "preview": "Preview — don’t print"
+  },
+  "posterScreen": {
+    "title": "Poster",
+    "body": "Print it and put it up where neighbours will see it. Scanning the QR opens your page.",
+    "privacy": "The poster never shows your phone number or flat. Neighbours message you from the page.",
+    "language": "Poster language",
+    "iphone": "iPhone: tap Save or share poster → Save to Files, Print, or send it on WhatsApp.",
+    "android": "Android: tap Save or share poster → pick Drive, WhatsApp or Print — or it downloads as a PDF.",
+    "paper": "The PDF is A5 (half of A4). Printed on A4, it fills the page.",
+    "qrTitle": "Just the QR code",
+    "png": "Download QR code (picture)",
+    "svg": "Download QR code (for a print shop)",
+    "previewWarn": "This is a test address. A poster printed from here stops working later. Print from the real app.",
+    "notLive": "Your poster is ready once your page is live.",
+    "back": "Back to your page",
+    "langEn": "English",
+    "langHi": "हिंदी",
+    "save": "Save or share poster (PDF)",
+    "preparing": "Getting your poster ready…",
+    "failed": "We couldn’t make the poster on this phone.",
+    "retry": "Try again"
   }
 }

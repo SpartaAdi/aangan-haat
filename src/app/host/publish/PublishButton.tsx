@@ -24,7 +24,7 @@ export function PublishButton({ url, name }: { url: string; name: string }) {
           {t("doneTitle")}
         </p>
         <p className="text-body text-ink-2">{t("doneBody")}</p>
-        <ShareButtons url={url} name={name} />
+        <ShareButtons url={url} name={name} source="wa" />
         <Link href="/host" className="pressable inline-flex min-h-11 w-full items-center justify-center text-body font-semibold text-brand underline underline-offset-4">
           {tp("back")}
         </Link>

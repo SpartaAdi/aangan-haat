@@ -82,3 +82,30 @@ describe("revealsPrivate", () => {
     expect(revealsPrivate("Weekdays · orders by 8 PM for the next day")).toBeNull();
   });
 });
+
+describe("S4b links", () => {
+  it("adds the source, replacing an old one, keeping other params", async () => {
+    const { withSource } = await import("./rules");
+    expect(withSource("https://x.app/p/k7m2qx/priya", "wa")).toBe("https://x.app/p/k7m2qx/priya?s=wa");
+    expect(withSource("https://x.app/p/k7m2qx?s=qr&a=1#top", "wa")).toBe("https://x.app/p/k7m2qx?s=wa&a=1#top");
+  });
+  it("QR holds the permanent code only, never the name part", async () => {
+    const { qrTarget, shortPageUrl } = await import("./rules");
+    expect(qrTarget("https://aangan-haat.vercel.app/", "k7m2qx")).toBe("https://aangan-haat.vercel.app/p/k7m2qx?s=qr");
+    expect(shortPageUrl("https://aangan-haat.vercel.app", "k7m2qx")).toBe("https://aangan-haat.vercel.app/p/k7m2qx");
+  });
+  it("knows only qr and wa", async () => {
+    const { isOpenSource } = await import("./rules");
+    expect(isOpenSource("qr")).toBe(true);
+    expect(isOpenSource("wa")).toBe(true);
+    expect(isOpenSource("email")).toBe(false);
+    expect(isOpenSource(null)).toBe(false);
+  });
+  it("steps the poster name size down by length (graphemes, not bytes)", async () => {
+    const { posterNameSize } = await import("./rules");
+    expect(posterNameSize("Priya's Dance")).toBe(11);
+    expect(posterNameSize("x".repeat(60))).toBe(6.2);
+    expect(posterNameSize("गीता की रसोई")).toBe(11);
+    expect(posterNameSize("a".repeat(30))).toBeLessThan(posterNameSize("a".repeat(20)));
+  });
+});

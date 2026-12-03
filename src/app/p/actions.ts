@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { loadPublicPage } from "@/lib/host/public";
-import { isPageCode } from "@/lib/host/rules";
+import { isOpenSource, isPageCode } from "@/lib/host/rules";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export type ContactResult = { ok: true; href: string } | { ok: false; problem: "signed_out" | "busy" | "unavailable" };
@@ -27,5 +27,19 @@ export async function pageContactLink(code: string): Promise<ContactResult> {
     return { ok: true, href: whatsappMessaging.whatsappLink(t("prefill", { name, page: title }), data) };
   } catch {
     return { ok: false, problem: "unavailable" };
+  }
+}
+
+/**
+ * Poster scan / shared-link open (S4b). Fire-and-forget from the page: the database keeps one number
+ * per page per day per source — nothing about the visitor. Never fails loudly.
+ */
+export async function countPageOpen(code: string, source: string): Promise<void> {
+  if (!isPageCode(code) || !isOpenSource(source)) return;
+  try {
+    const supabase = await createSupabaseServer();
+    await supabase.rpc("page_open", { p_code: code, p_source: source });
+  } catch {
+    // Counting must never get in the way of seeing the page.
   }
 }
