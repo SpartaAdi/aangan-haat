@@ -22,6 +22,7 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 
 ## S4b · Aditya's phone test, round 2 (3 Dec 2026, preview)
 - Steps 1–6 **PASS** (share sheet opens at once, no print block; PDF fills the page; QR in the PDF scans; Hindi PDF correct). S4b complete.
+- Merged to `main` (7a6c059): CI ✓ (run 47064378692), db-push ✓, Production serves `/host/poster` ✓ (3 Dec 2026).
 - Housekeeping for Aditya after the merge: remove the S4b preview address (and the old S4 one) from Firebase Authorized domains and the reCAPTCHA key.
 
 ## S4b · Aditya's phone test, round 1 (3 Dec 2026, preview)
