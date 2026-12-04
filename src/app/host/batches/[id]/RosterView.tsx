@@ -2,6 +2,7 @@
 
 import { ChevronRight, UserPlus, Users } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -13,21 +14,19 @@ import { feeAfterDiscount } from "@/lib/roster/discount";
 import { discountText, shortDate } from "@/lib/roster/format";
 import { formatINR } from "@/lib/rules/format";
 import type { RosterRow } from "@/lib/roster/load";
-import type { Existing } from "@/lib/roster/paste";
 import { showPhone } from "@/lib/roster/phone";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { archiveBatch } from "../actions";
 
 // Sheets load on first open: the roster screen itself stays small on a ₹12k phone.
-const AddStudents = dynamic(() => import("./AddStudents").then((m) => m.AddStudents), { ssr: false });
 // The sheet library (Vaul) loads on first use, so the roster stays under the 170 KB budget.
 const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 const StudentSheet = dynamic(() => import("./StudentSheet").then((m) => m.StudentSheet), { ssr: false });
 
 export type RosterBatch = { id: string; name: string; capacity: number; live: number; fee: number; age_band: AgeBand };
 
-export function RosterView({ batch, rows, known, locale }: { batch: RosterBatch; rows: RosterRow[]; known: Existing[]; locale: Locale }) {
+export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: RosterRow[]; locale: Locale }) {
   const t = useTranslations("roster");
   const router = useRouter();
   // Back from WhatsApp (invite sent): show the fresh link state.
@@ -41,7 +40,6 @@ export function RosterView({ batch, rows, known, locale }: { batch: RosterBatch;
       window.removeEventListener("pageshow", shown);
     };
   }, [router]);
-  const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   // null = never opened, so the sheet code is not loaded yet.
   const [archiving, setArchiving] = useState<boolean | null>(null);
@@ -86,7 +84,7 @@ export function RosterView({ batch, rows, known, locale }: { batch: RosterBatch;
         {t("rosterSeats", { live: batch.live, capacity: batch.capacity })}
       </p>
       {live.length === 0 && left.length === 0 ? (
-        <EmptyState icon={<Users />} title={t("noStudentsTitle")} tips={[t("noStudentsTip1"), t("noStudentsTip2")]} cta={{ label: t("addStudents"), onClick: () => setAdding(true) }} />
+        <EmptyState icon={<Users />} title={t("noStudentsTitle")} tips={[t("noStudentsTip1"), t("noStudentsTip2")]} cta={{ label: t("addStudents"), href: `/host/batches/${batch.id}/add` }} />
       ) : (
         <ul className="space-y-2" data-testid="roster">
           {live.map(row)}
@@ -105,14 +103,15 @@ export function RosterView({ batch, rows, known, locale }: { batch: RosterBatch;
 
       <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
         <div className="mx-auto max-w-lg pb-3">
-          <Button type="button" onClick={() => setAdding(true)} data-testid="add-students">
-            <UserPlus aria-hidden />
-            {t("addStudents")}
+          <Button asChild>
+            <Link href={`/host/batches/${batch.id}/add`} prefetch={false} data-testid="add-students">
+              <UserPlus aria-hidden />
+              {t("addStudents")}
+            </Link>
           </Button>
         </div>
       </div>
 
-      {adding && <AddStudents open={adding} onOpenChange={setAdding} batch={batch} known={known} />}
       {open && (
         <StudentSheet
           key={open.enrollment_id}

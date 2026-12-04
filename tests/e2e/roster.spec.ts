@@ -120,7 +120,9 @@ test.describe("S5 · batches + roster", () => {
   test("2 · paste 6 valid + 1 invalid + 1 duplicate → 6 / 1 / 1 → 6 saved; consent note shown", async () => {
     const p = host.page;
     await p.getByTestId("add-students").click();
+    await p.waitForURL(/\/add$/); // its own screen, not a sheet (Aditya, 4 Dec)
     await expect(p.getByTestId("consent-note")).toHaveText("Add only parents who've agreed to join. They'll get a link to confirm.");
+    await expect(p.getByTestId("seats-counter")).toHaveText("10 seats left · 0 of 10 taken");
     const lines = [
       `Asha ${parent.mobile}`,
       ...others.map((m, i) => `+91 ${m.slice(0, 5)} ${m.slice(5)} Parent${i + 1}`),
@@ -132,6 +134,7 @@ test.describe("S5 · batches + roster", () => {
     await expect(p.getByTestId("preview-invalid")).toContainText("Can't add (1)");
     await expect(p.getByTestId("preview-duplicates")).toContainText("Duplicates — won't be added (1)");
     await expect(p.getByTestId("add-pasted")).toHaveText("Add 6 students");
+    await expect(p.getByTestId("seats-counter")).toHaveText("Adding 6 → 4 seats left");
     await p.getByTestId("add-pasted").click();
     await expect(p.getByTestId("roster-seats")).toContainText("6 of 10");
     expect(sql(`select count(*) from public.student where business_id = '${businessId}' and consent_state = 'host_only'`)).toBe("6");
@@ -168,7 +171,8 @@ test.describe("S5 · batches + roster", () => {
     await p.getByTestId("add-students").click();
     const has = await p.evaluate(() => "contacts" in navigator && "ContactsManager" in window);
     await expect(p.getByTestId("tab-contacts")).toHaveCount(has ? 1 : 0);
-    await p.keyboard.press("Escape");
+    await expect(p.getByTestId("tab-paste")).toBeVisible(); // every phone can paste numbers
+    await p.goto(batchUrl);
   });
 
   test("6 · 10% sibling: ₹1,500 → ₹1,350, host only", async () => {
@@ -250,6 +254,7 @@ test.describe("S5 · batches + roster", () => {
     await expect(p.getByTestId("roster-seats")).toContainText("6 of 10");
     await p.getByTestId("add-students").click();
     await p.getByTestId("paste-box").fill(Array.from({ length: 5 }, () => randomMobile()).join("\n"));
+    await expect(p.getByTestId("seats-counter")).toHaveText("Adding 5 → 1 over your 10 seats");
     await p.getByTestId("add-pasted").click();
     await expect(p.getByText("This batch is full")).toBeVisible();
     await p.getByTestId("confirm-yes").click();

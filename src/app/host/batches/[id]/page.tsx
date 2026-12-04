@@ -8,7 +8,7 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { labelsFrom } from "@/lib/host/timings";
 import { loadMyPage } from "@/lib/host/load";
 import { batchWhen } from "@/lib/roster/format";
-import { loadBatch, loadKnownStudents, loadRoster } from "@/lib/roster/load";
+import { loadBatch, loadRoster } from "@/lib/roster/load";
 import { formatINR } from "@/lib/rules/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToBatches } from "../BackToBatches";
@@ -28,12 +28,11 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
-  const [t, tw, locale, rows, known] = await Promise.all([
+  const [t, tw, locale, rows] = await Promise.all([
     getTranslations("roster"),
     getTranslations("when"),
     getLocale() as Promise<Locale>,
     loadRoster(supabase, page.id, batch.id),
-    loadKnownStudents(supabase, page.id),
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
 
@@ -57,7 +56,6 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
         <RosterView
           batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band }}
           rows={rows}
-          known={known.map((k) => ({ studentId: k.studentId, phone: k.phone, parentName: k.parentName, childName: k.childName, inThisBatch: k.batchIds.includes(batch.id) }))}
           locale={locale}
         />
       </main>

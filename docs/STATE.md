@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`; round 1 feedback (4 Dec) built; **waiting for Aditya's phone retest**. Not merged.
+**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`; rounds 1–2 feedback (4 Dec) built; steps 1–4, 6–10, 12 PASS; **waiting for the retest of 11, 13–17**. Not merged.
 **Previous:** S4b · QR code + printable poster — PASS (Aditya, 3 Dec 2026), merged to `main`.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S4b — Aditya, 3 Dec 2026. Before that S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
@@ -19,6 +19,16 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S5 · Aditya's phone test, round 2 (4 Dec 2026, preview) — steps 1–4, 6–10, 12 PASS; feedback built the same day
+- Step 5: understood — no contacts on iPhone; paste works everywhere (the Paste tab is always there). Step 11: box seen; steps re-explained.
+- **Set up your page, directly:** signed-in people without a page get a "Set up your page" card on Home and in Profile → straight to the host steps (no welcome screens). Signed in, the last step saves the draft and opens Your page.
+- **Add students is its own screen** (was a sheet): on iPhone typing, the sheet jumping with the keyboard and scrolling were laggy. The preview now catches up a moment after typing (typing stays instant). Over capacity is still a confirm sheet.
+- **Seats counter** at the bottom of Add students: "10 seats left · 0 of 10 taken" → "Adding 6 → 4 seats left" → "Adding 5 → 1 over your 10 seats".
+- **Same photo twice:** "You've already added this photo. Pick a different one." and nothing is uploaded; a photo the admin didn't accept: "This photo wasn't accepted before." The phone makes a fingerprint (SHA-256) of the picked file; only the fingerprint is stored. A copy re-saved or cropped elsewhere counts as a different photo. Migration `20261205110000_s5_photo_same.sql` (adds a column + a 2-argument `photo_start`; the old one stays for Production until the merge, drop in S12). pgTAP `s5_photo_same` (9).
+- **Flexible days, make-up classes, absence reasons, fee by days a week** → written into SEGMENTS S6 and S7 (Aditya's pick). Nothing built in S5.
+- Checks: lint ✓ · typecheck ✓ · unit 340 ✓ · pgTAP 457 ✓ · Playwright 216 passed / 2 skipped. JS on load: `/` 166.0 · `/profile` 166.0 · `/host` 164.8 · batch 160.5 · Add students 160.9 · `/host/photos` 154.9 KB gz.
+- Retest: **15.** Profile (signed in, no page) → "Set up your page" → the first host step, no welcome screens. **16.** Add students → paste → typing is smooth, the counter at the bottom changes as you paste. **17.** Your page → photos → pick the same photo twice → "You've already added this photo".
 
 ## S5 · Aditya's phone test, round 1 (4 Dec 2026, preview) — feedback, built the same day
 - **No "Batches and students" card:** Aditya signed in as the test number +91 99999 00011, which has a page. The card shows on **class** pages only. Test numbers are never hosts (his rule), so for the retest: his own number = the host with a class page; 00011 and 00022 = parents only. The page made with 00011 is to be deleted (admin), with the other test data in S12 at the latest.
@@ -351,7 +361,7 @@ Proved locally (Supabase CLI 3.2.0, auth server v2.198.0, supabase-js 2.118.0, P
 1. (replaced) Send SMS Hook URL — now item 4 above.
 2. Aditya re-tests on iPhone: paste the email code ("Paste code" / long-press), "Cancel" on the name screen; speed timings.
 3. (dropped 28 Nov) Message Central brand/top-up — not needed with Firebase. VerifyNow account stays for the rollback until S12.
-4. Before launch (S12): delete all test accounts and test numbers (Supabase 9999900001–03, Firebase fictional +91 99999 00011 and +91 99999 00022 — added in S5, never admin or host); delete VerifyNow code + env vars; Privacy Notice must name Google Firebase as the SMS processor.
+4. Before launch (S12): delete all test accounts and test numbers (Supabase 9999900001–03, Firebase fictional +91 99999 00011 and +91 99999 00022 — added in S5, never admin or host; and the page Aditya made with 00011 on 4 Dec); drop the 1-argument `photo_start(uuid)`; delete VerifyNow code + env vars; Privacy Notice must name Google Firebase as the SMS processor.
 
 ## S2 status (25 Nov 2026)
 **Done**

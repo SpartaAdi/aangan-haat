@@ -807,7 +807,9 @@
     "editStates": "Host states",
     "noPhotos": "No photos yet",
     "notAdded": "Not added",
-    "statesOn": "Answered on {date}"
+    "statesOn": "Answered on {date}",
+    "startTitle": "Set up your page",
+    "startBody": "Run a class, food, a service or something made at home? Make a page for neighbours."
   },
   "photos": {
     "title": "Photos of the space",
@@ -850,7 +852,9 @@
       "busy": "That's a lot of photos today. Try again tomorrow.",
       "paused": "Your page is paused, so photos can't be added right now.",
       "keepTwo": "A live page needs at least 2 photos. Add another before removing this one.",
-      "failed": "That didn't go through. Check your internet and try again."
+      "failed": "That didn't go through. Check your internet and try again.",
+      "same": "You've already added this photo. Pick a different one.",
+      "sameRejected": "This photo wasn't accepted before. Pick a different one."
     },
     "ideasTitle": "Ideas for good photos",
     "ideas": {
@@ -1312,7 +1316,11 @@
       "body": "{hello} I've added {who} to my batch “{batch}” ({page}) on Aangan Haat. Please tap to confirm: {url}\n— {host}"
     },
     "langEn": "English",
-    "langHi": "हिंदी"
+    "langHi": "हिंदी",
+    "seatsNow": "{left, plural, =0 {No seats left} one {# seat left} other {# seats left}} · {live} of {capacity} taken",
+    "seatsAfter": "Adding {n} → {after, plural, =0 {batch full} one {# seat left} other {# seats left}}",
+    "seatsOver": "Adding {n} → {over} over your {capacity} seats",
+    "backToBatch": "Back to the batch"
   },
   "join": {
     "bar": "Class invite",

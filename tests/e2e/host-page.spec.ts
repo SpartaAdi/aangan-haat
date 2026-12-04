@@ -42,11 +42,14 @@ async function newPerson(browser: Browser, baseURL: string, first: string, as: "
   return { context, page, mobile, id };
 }
 
-async function uploadPhoto(page: Page) {
+/** A different file each time (bytes after the PNG end are ignored by decoders): the same photo twice is refused (S5). */
+async function uploadPhoto(page: Page): Promise<Buffer> {
   await page.waitForLoadState("networkidle"); // hydrated: the picker's change handler is attached
   const before = await page.getByTestId("photo-item").count();
-  await page.getByTestId("photo-input").setInputFiles({ name: "room.png", mimeType: "image/png", buffer: PNG });
+  const buffer = Buffer.concat([PNG, Buffer.from(`#${Math.random()}`)]);
+  await page.getByTestId("photo-input").setInputFiles({ name: "room.png", mimeType: "image/png", buffer });
   await expect(page.getByTestId("photo-item")).toHaveCount(before + 1, { timeout: 20_000 });
+  return buffer;
 }
 
 let admin: Page;
@@ -103,7 +106,11 @@ test.describe("S4 · host page", () => {
     await expect(p.getByText("No children in photos. Not even from the back.")).toBeVisible();
     await uploadPhoto(p);
     await expect(p.getByTestId("photo-item")).toHaveCount(1);
-    await uploadPhoto(p);
+    const second = await uploadPhoto(p);
+    await expect(p.getByTestId("photo-item")).toHaveCount(2);
+    // The same photo again (Aditya, 4 Dec): told so, nothing uploaded.
+    await p.getByTestId("photo-input").setInputFiles({ name: "room-copy.png", mimeType: "image/png", buffer: second });
+    await expect(p.getByText("You've already added this photo. Pick a different one.")).toBeVisible();
     await expect(p.getByTestId("photo-item")).toHaveCount(2);
     await expect(p.getByText("Under review")).toHaveCount(2);
     // Hidden from everyone: the public bucket has nothing yet; the review bucket has 2 × 2 files.

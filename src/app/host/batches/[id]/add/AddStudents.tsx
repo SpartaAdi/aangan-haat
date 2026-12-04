@@ -3,17 +3,19 @@
 import { ClipboardPaste, Contact, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, useSyncExternalStore, useTransition } from "react";
-import { BottomSheet } from "@/components/aangan/BottomSheet";
-import { ConfirmSheet } from "@/components/aangan/ConfirmSheet";
+import dynamic from "next/dynamic";
+import { useDeferredValue, useId, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { AGE_BANDS, type AgeBand } from "@/lib/roster/batch-name";
 import { previewPaste, rowsToAdd, type AddRow, type Existing, type PreviewRow } from "@/lib/roster/paste";
 import { CHILD_NAME_MAX, mobileFrom, NAME_MAX, nameOk, showPhone } from "@/lib/roster/phone";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { addStudents } from "../actions";
-import type { RosterBatch } from "./RosterView";
+import { addStudents } from "../../actions";
+import type { RosterBatch } from "../RosterView";
+
+// Only the over-capacity question is a sheet (no typing in it); it loads when needed.
+const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
 type Tab = "paste" | "contacts" | "one";
 type ContactsApi = { select: (props: string[], opts: { multiple: boolean }) => Promise<Array<{ name?: string[]; tel?: string[] }>> };
@@ -29,7 +31,11 @@ const chip = (on: boolean) =>
   );
 const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
-export function AddStudents({ open, onOpenChange, batch, known }: { open: boolean; onOpenChange: (o: boolean) => void; batch: RosterBatch; known: Existing[] }) {
+/**
+ * Add students — its own screen (Aditya, 4 Dec: in a sheet the iPhone keyboard made typing, the sheet and
+ * scrolling jumpy). Paste / contacts (where the phone has it) / one by one, with a live seats counter.
+ */
+export function AddStudents({ batch, known }: { batch: RosterBatch; known: Existing[] }) {
   const t = useTranslations("roster");
   const router = useRouter();
   const ids = useId();
@@ -43,12 +49,22 @@ export function AddStudents({ open, onOpenChange, batch, known }: { open: boolea
   const [pending, start] = useTransition();
   const adults = batch.age_band === "adults";
 
-  const preview = useMemo(() => previewPaste(text, known), [text, known]);
+  // Typing stays instant; the preview catches up a moment later on a slow phone.
+  const pasted = useDeferredValue(text);
+  const preview = useMemo(() => previewPaste(pasted, known), [pasted, known]);
   const groups = useMemo(() => {
     const by = (k: PreviewRow["kind"]) => preview.rows.filter((r) => r.kind === k);
     return { ready: by("new"), second: by("second_child"), known: by("known"), dupes: by("duplicate"), invalid: by("invalid") };
   }, [preview]);
   const toAdd = rowsToAdd(preview.rows, skip);
+  const back = () => {
+    router.push(`/host/batches/${batch.id}`);
+    router.refresh();
+  };
+  // Seats counter (Aditya, 4 Dec): seats left now, and after the students on this screen are added.
+  const seatsNow = Math.max(batch.capacity - batch.live, 0);
+  const adding = tab === "one" ? (mobileFrom(one.phone).ok ? 1 : 0) : toAdd.length;
+  const after = batch.capacity - batch.live - adding;
 
   const send = (rows: AddRow[], allowOver: boolean, after: () => void) =>
     start(async () => {
@@ -66,11 +82,7 @@ export function AddStudents({ open, onOpenChange, batch, known }: { open: boolea
 
   const addPasted = () => {
     if (!toAdd.length || preview.tooMany) return;
-    send(toAdd, false, () => {
-      setText("");
-      setSkip(new Set());
-      onOpenChange(false);
-    });
+    send(toAdd, false, back);
   };
 
   const addOne = () => {
@@ -83,10 +95,7 @@ export function AddStudents({ open, onOpenChange, batch, known }: { open: boolea
     if (!one.age) return setProblem(t("needAge"));
     const row: AddRow = { phone: m.phone, parent_name: name, age_band: one.age };
     if (child && !adults) row.child_first_name = child;
-    send([row], false, () => {
-      setOne({ name: "", phone: "", child: "", age: "" });
-      onOpenChange(false);
-    });
+    send([row], false, back);
   };
 
   const pasteClipboard = async () => {
@@ -163,29 +172,7 @@ export function AddStudents({ open, onOpenChange, batch, known }: { open: boolea
 
   return (
     <>
-      <BottomSheet
-        open={open && !over}
-        onOpenChange={onOpenChange}
-        title={t("sheetTitle")}
-        footer={
-          <div className="pb-3">
-            {problem && (
-              <p role="alert" className="mb-2 text-body text-danger">
-                {problem}
-              </p>
-            )}
-            {tab === "one" ? (
-              <Button type="button" onClick={addOne} disabled={pending} aria-busy={pending} data-testid="add-one">
-                {t("addOne")}
-              </Button>
-            ) : (
-              <Button type="button" onClick={addPasted} disabled={pending || !toAdd.length || preview.tooMany} aria-busy={pending} data-testid="add-pasted">
-                {t("addN", { n: toAdd.length })}
-              </Button>
-            )}
-          </div>
-        }
-      >
+      <div className="space-y-4 pb-44">
         <p className="mb-4 flex gap-2 rounded-card bg-brand-tint p-3 text-small font-medium text-brand" data-testid="consent-note">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("consentNote")}
@@ -216,7 +203,7 @@ export function AddStudents({ open, onOpenChange, batch, known }: { open: boolea
               <textarea
                 id={`${ids}-paste`}
                 data-testid="paste-box"
-                rows={6}
+                rows={8}
                 value={text}
                 autoComplete="off"
                 onChange={(e) => {
@@ -293,7 +280,33 @@ export function AddStudents({ open, onOpenChange, batch, known }: { open: boolea
             </div>
           </div>
         )}
-      </BottomSheet>
+      </div>
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+        <div className="mx-auto max-w-lg pb-3">
+          <p className="mb-2 text-small font-semibold text-ink-2" aria-live="polite" data-testid="seats-counter">
+            {adding === 0
+              ? t("seatsNow", { left: seatsNow, live: batch.live, capacity: batch.capacity })
+              : after >= 0
+                ? t("seatsAfter", { n: adding, after })
+                : t("seatsOver", { n: adding, over: -after, capacity: batch.capacity })}
+          </p>
+          {problem && (
+            <p role="alert" className="mb-2 text-body text-danger">
+              {problem}
+            </p>
+          )}
+          {tab === "one" ? (
+            <Button type="button" onClick={addOne} disabled={pending} aria-busy={pending} data-testid="add-one">
+              {t("addOne")}
+            </Button>
+          ) : (
+            <Button type="button" onClick={addPasted} disabled={pending || !toAdd.length || preview.tooMany} aria-busy={pending} data-testid="add-pasted">
+              {t("addN", { n: toAdd.length })}
+            </Button>
+          )}
+        </div>
+      </div>
+      {over && (
       <ConfirmSheet
         open={!!over}
         onOpenChange={(o) => !o && setOver(null)}
@@ -302,8 +315,9 @@ export function AddStudents({ open, onOpenChange, batch, known }: { open: boolea
         confirm={t("overYes")}
         cancel={t("cancel")}
         pending={pending}
-        onConfirm={() => over && send(over.rows, true, () => onOpenChange(false))}
+        onConfirm={() => over && send(over.rows, true, back)}
       />
+      )}
     </>
   );
 }

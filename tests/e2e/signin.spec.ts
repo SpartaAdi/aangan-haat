@@ -60,6 +60,32 @@ test.describe("S2 · sign-in + consent", () => {
     expect(await page.evaluate(() => localStorage.getItem("aangan.hostDraft.v1"))).toBeNull();
   });
 
+  test("signed-in resident: Home and Profile → Set up your page → straight to the host steps (no welcome screens) → draft", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    await page.goto("/signin/phone");
+    await signInWithMobile(page, randomMobile());
+    await nameAndConsent(page, "Meera", "Rao");
+    await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
+    await page.goto("/profile");
+    await expect(page.getByTestId("start-page")).toContainText("Set up your page");
+    await page.goto("/");
+    await page.getByTestId("start-page").click();
+    await expect(page).toHaveURL(/\/onboarding\/host\?s=1$/);
+    await page.getByText("Class or coaching").click();
+    await next(page);
+    await page.getByRole("button", { name: "Dance" }).click();
+    await next(page);
+    await page.getByRole("radio", { name: "Block B", exact: true }).click();
+    await page.getByRole("radio", { name: "B2", exact: true }).click();
+    await next(page);
+    await next(page);
+    await page.waitForURL("**/host", { timeout: 20_000 }); // already signed in: the draft is saved straight away
+    await expect(page.getByText("Meera's Dance class")).toBeVisible();
+    await page.goto("/profile");
+    await expect(page.getByTestId("start-page")).toHaveCount(0);
+    await expect(page.getByTestId("my-page-row")).toContainText("Draft");
+  });
+
   test("4 · declining 'I am 18 or older' blocks the account", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/signin/phone");

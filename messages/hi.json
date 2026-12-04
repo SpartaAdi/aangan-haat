@@ -807,7 +807,9 @@
     "editStates": "Host states",
     "noPhotos": "अभी कोई photo नहीं",
     "notAdded": "नहीं जोड़ा",
-    "statesOn": "{date} को जवाब दिए"
+    "statesOn": "{date} को जवाब दिए",
+    "startTitle": "अपना पेज बनाएं",
+    "startBody": "Class, खाना, कोई service या घर पर बनी चीज़ें? पड़ोसियों के लिए पेज बनाएं।"
   },
   "photos": {
     "title": "जगह की photos",
@@ -850,7 +852,9 @@
       "busy": "आज बहुत photos हो गईं। कल फिर कोशिश करें।",
       "paused": "आपका पेज रुका है, इसलिए अभी photos नहीं जुड़ सकतीं।",
       "keepTwo": "Live पेज पर कम से कम 2 photos चाहिए। इसे हटाने से पहले एक और जोड़ें।",
-      "failed": "नहीं हो पाया। इंटरनेट चेक करके फिर से कोशिश करें।"
+      "failed": "नहीं हो पाया। इंटरनेट चेक करके फिर से कोशिश करें।",
+      "same": "यह photo आप पहले ही जोड़ चुकी हैं। कोई दूसरी चुनें।",
+      "sameRejected": "यह photo पहले accept नहीं हुई थी। कोई दूसरी चुनें।"
     },
     "ideasTitle": "अच्छी photos के लिए आइडिया",
     "ideas": {
@@ -1312,7 +1316,11 @@
       "body": "{hello} मैंने Aangan Haat पर {who} को अपने बैच “{batch}” ({page}) में जोड़ा है। confirm करने के लिए tap करें: {url}\n— {host}"
     },
     "langEn": "English",
-    "langHi": "हिंदी"
+    "langHi": "हिंदी",
+    "seatsNow": "{left, plural, =0 {कोई सीट नहीं बची} one {# सीट बाकी} other {# सीटें बाकी}} · {capacity} में से {live} भरीं",
+    "seatsAfter": "{n} जोड़ने पर → {after, plural, =0 {बैच भर जाएगा} one {# सीट बाकी} other {# सीटें बाकी}}",
+    "seatsOver": "{n} जोड़ने पर → {capacity} सीटों से {over} ज़्यादा",
+    "backToBatch": "बैच पर वापस"
   },
   "join": {
     "bar": "क्लास का invite",
