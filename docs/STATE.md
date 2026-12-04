@@ -1,12 +1,12 @@
 # STATE
 
-**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`; rounds 1–2 feedback (4 Dec) built; steps 1–4, 6–10, 12 PASS; **PASS 1–18 (Aditya, 4 Dec 2026)**; merging to `main`.
-**Previous:** S4b · QR code + printable poster — PASS (Aditya, 3 Dec 2026), merged to `main`.
+**Current segment:** none — S5 merged. Next is S6 · Attendance + parent notices; start only when Aditya asks.
+**Previous:** S5 · Batches + roster (classes) — PASS 1–18 (Aditya, 4 Dec 2026), merged to `main` (f5d877c); CI ✓, Database migrations ✓, Production serves S5 (4 Dec).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
-**Last PASS:** S4b — Aditya, 3 Dec 2026. Before that S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
+**Last PASS:** S5 — Aditya, 4 Dec 2026. Before that S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically — S5: https://aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app
-**Production:** https://aangan-haat.vercel.app — S1 … S4b (functions in bom1, Mumbai)
+**Live preview:** each branch gets a Vercel preview automatically. To do (Aditya): remove `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
+**Production:** https://aangan-haat.vercel.app — S1 … S5 (functions in bom1, Mumbai)
 **Note:** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
 
 ## Deferred tests
