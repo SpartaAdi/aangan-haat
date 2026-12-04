@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`; rounds 1–2 feedback (4 Dec) built; steps 1–4, 6–10, 12 PASS; language-switch flicker fixed (4 Dec); **waiting for the retest of 11, 13–18**. Not merged.
+**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`; rounds 1–2 feedback (4 Dec) built; steps 1–4, 6–10, 12 PASS; **PASS 1–18 (Aditya, 4 Dec 2026)**; merging to `main`.
 **Previous:** S4b · QR code + printable poster — PASS (Aditya, 3 Dec 2026), merged to `main`.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S4b — Aditya, 3 Dec 2026. Before that S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
@@ -19,6 +19,9 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S5 · Aditya's retest (4 Dec 2026, preview) — 11, 13–18 PASS → **S5 PASS 1–18**
+- Step 11 needed directions (Left is a Status choice inside the student sheet); then PASS.
 
 ## S5 · Aditya's phone test, round 2 (4 Dec 2026, preview) — steps 1–4, 6–10, 12 PASS; feedback built the same day
 - Step 5: understood — no contacts on iPhone; paste works everywhere (the Paste tab is always there). Step 11: box seen; steps re-explained.
