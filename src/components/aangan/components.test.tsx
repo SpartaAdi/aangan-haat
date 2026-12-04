@@ -202,5 +202,8 @@ describe("LangToggle", () => {
     });
     expect(setLocale).toHaveBeenCalledWith("hi");
     expect(refresh).toHaveBeenCalled();
+    // Until the page re-renders in Hindi the pill stays on हिं — it never flicks back to EN (Aditya, 4 Dec).
+    expect(hi).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Show the app in English" })).toHaveAttribute("aria-pressed", "false");
   });
 });

@@ -45,6 +45,33 @@ test.describe("S1 · foundation", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your society's own haat");
   });
 
+  // Aditya, 4 Dec: the switch flicked EN → हिं → EN → हिं. The tapped language must stay selected throughout.
+  test("switching language never flicks back to the old one", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    // Slow the save down so a flick back would be visible.
+    await page.route("**/*", async (route) => {
+      if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 900));
+      await route.continue();
+    });
+    await page.evaluate(() => {
+      const w = window as unknown as { seen: string[] };
+      w.seen = [];
+      const hi = () => document.querySelector('[role=group] button[lang="hi"]')?.getAttribute("aria-pressed") ?? "gone";
+      new MutationObserver(() => {
+        const v = hi();
+        if (w.seen.at(-1) !== v) w.seen.push(v);
+      }).observe(document.body, { subtree: true, attributes: true, childList: true });
+    });
+    await page.getByRole("button", { name: "ऐप हिंदी में दिखाएं" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("आपकी सोसाइटी का अपना हाट");
+    const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+    // Once हिं is pressed, it is never un-pressed again.
+    const first = seen.indexOf("true");
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(seen.slice(first)).not.toContain("false");
+  });
+
   test("installable: manifest + icons", async ({ page, request }) => {
     await page.goto("/");
     const href = await page.locator('link[rel="manifest"]').getAttribute("href");
