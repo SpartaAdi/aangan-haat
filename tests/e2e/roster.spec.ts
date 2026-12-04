@@ -305,6 +305,13 @@ test.describe("S5 · batches + roster", () => {
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.goto("/host/batches");
     expect(await noHorizontalOverflow(p)).toBe(true);
+    // Your page (live) in Hindi: "Edit your page" + the one help sheet fit at 320 px.
+    await p.goto("/host");
+    await expect(p.getByTestId("edit-list")).toContainText("अपना पेज बदलें");
+    await p.waitForLoadState("networkidle");
+    await p.getByTestId("need-help").click();
+    await expect(p.getByTestId("help-whatsapp")).toContainText("Aditya को WhatsApp करें");
+    expect(await noHorizontalOverflow(p)).toBe(true);
     await context.close();
   });
 });

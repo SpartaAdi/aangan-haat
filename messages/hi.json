@@ -507,7 +507,13 @@
     "button": "मदद चाहिए? Aditya को WhatsApp करें",
     "askAangan": "Aangan से मदद लें",
     "prefill": "नमस्ते Aditya, मुझे इसमें मदद चाहिए: ",
-    "email": "या हमें email करें: {email}"
+    "email": "या हमें email करें: {email}",
+    "needHelp": "मदद चाहिए?",
+    "sheetTitle": "हम कैसे मदद करें?",
+    "sheetBody": "जो आपके लिए आसान हो, वो चुनें।",
+    "whatsapp": "Aditya को WhatsApp करें",
+    "write": "App में Aangan को लिखें",
+    "emailTo": "{email} पर email करें"
   },
   "legal": {
     "placeholder": "यह draft placeholder है। Aangan Haat सबके लिए खुलने से पहले हमारे Legal Pack का पूरा text यहाँ आ जाएगा। सवाल? Aditya को WhatsApp करें।",
@@ -793,7 +799,15 @@
     "opensTitle": "पिछले 7 दिनों में कितनी बार खुला",
     "opensQr": "आपके poster के QR से",
     "opensWa": "आपके या पड़ोसियों के share किए link से",
-    "opensNote": "एक phone से दिन में एक बार गिना जाता है। आपका खुद खोलना नहीं गिना जाता। ये नंबर सिर्फ़ आपको दिखते हैं।"
+    "opensNote": "एक phone से दिन में एक बार गिना जाता है। आपका खुद खोलना नहीं गिना जाता। ये नंबर सिर्फ़ आपको दिखते हैं।",
+    "editTitle": "अपना पेज बदलें",
+    "editPhotos": "जगह की photos",
+    "editBio": "आपके बारे में",
+    "editWhen": "कब",
+    "editStates": "Host states",
+    "noPhotos": "अभी कोई photo नहीं",
+    "notAdded": "नहीं जोड़ा",
+    "statesOn": "{date} को जवाब दिए"
   },
   "photos": {
     "title": "जगह की photos",

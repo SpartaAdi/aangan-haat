@@ -1,22 +1,26 @@
 import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, Users } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
-import { HelpButton } from "@/components/aangan/HelpButton";
+import { EditList, type EditRow } from "@/components/aangan/EditList";
+import { HelpSheetButton } from "@/components/aangan/HelpSheetButton";
 import { ListingCard } from "@/components/aangan/ListingCard";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StatTile } from "@/components/aangan/StatTile";
-import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
+import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadChecklist, loadMyPage, loadOpensWeek } from "@/lib/host/load";
+import { labelsFrom, timingsLine } from "@/lib/host/timings";
 import { loadRosterCounts } from "@/lib/roster/load";
 import { pagePath, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { normalizeIndianMobile } from "@/lib/rules/links";
+import { SUPPORT_EMAIL } from "@/lib/society";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFlatView } from "@/lib/verification/load";
@@ -39,11 +43,14 @@ export default async function HostPage() {
   const supabase = await createSupabaseServer();
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
-  const [t, tp, tf, th, flat, check, origin, opens, tr, roster] = await Promise.all([
+  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster] = await Promise.all([
+
     getTranslations("draft"),
     getTranslations("page"),
     getTranslations("flat"),
     getTranslations("help"),
+    getTranslations("when"),
+    getLocale(),
     loadFlatView(account),
     loadChecklist(supabase, page.id),
     appOrigin(),
@@ -61,8 +68,8 @@ export default async function HostPage() {
         .join(" · ") || undefined
     : undefined;
 
-  // Same checklist before and after publishing: progress never disappears, and every done item can
-  // still be opened and changed (Aditya, 2 Dec).
+  // The draft checklist. Every done item can still be opened and changed (Aditya, 2 Dec). Once the page is
+  // live it gives way to "Edit your page" below (Aditya, 4 Dec).
   const change = tp("change");
   const published = page.status !== "draft";
   const steps: Step[] = [
@@ -83,6 +90,24 @@ export default async function HostPage() {
         : { label: t("publish"), done: false, href: "/host/publish" },
   ];
 
+  // Live or paused (Aditya, 4 Dec): the checklist gives way to "Edit your page" — what's saved now + Change.
+  const dateFmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  const whenText = page.timings ? timingsLine(page.timings, labelsFrom((k, v) => tw(k as never, v as never))) : (page.timings_note ?? "");
+  const notAdded = tp("notAdded");
+  const editRows: EditRow[] = [
+    { label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },
+    { label: tp("editBio"), value: page.bio?.trim() || notAdded, empty: !page.bio?.trim(), href: "/host/bio", testId: "edit-bio" },
+    { label: tp("editWhen"), value: whenText || notAdded, empty: !whenText, href: "/host/when", testId: "edit-when" },
+    {
+      label: tp("editStates"),
+      value: page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : notAdded,
+      empty: !page.host_states_at,
+      href: "/host/states",
+      testId: "edit-states",
+    },
+  ];
+  const helpWhatsapp = whatsappMessaging.whatsappLink(th("prefill"), normalizeIndianMobile(process.env.NEXT_PUBLIC_HELP_WHATSAPP ?? ""));
+
   return (
     <>
       <TopBar title={t("bar")} />
@@ -95,6 +120,10 @@ export default async function HostPage() {
             </p>
             <p className="mt-1 text-body text-ink-2">{tp("pausedBody", { reason: reason ?? "" })}</p>
             {page.status_note && <p className="mt-1 break-words text-body text-ink">{tp("note", { note: page.status_note })}</p>}
+            <Link href="/profile/help#ask" prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="ask-about">
+              <LifeBuoy className="size-4 shrink-0" aria-hidden />
+              {tp("askAbout")}
+            </Link>
           </section>
         )}
 
@@ -103,6 +132,10 @@ export default async function HostPage() {
             <p className="text-body font-semibold text-danger">{tp("unpublishedTitle")}</p>
             <p className="mt-1 text-body text-ink-2">{tp("unpublishedBody", { reason })}</p>
             {page.status_note && <p className="mt-1 break-words text-body text-ink">{tp("note", { note: page.status_note })}</p>}
+            <Link href="/profile/help#ask" prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="ask-about">
+              <LifeBuoy className="size-4 shrink-0" aria-hidden />
+              {tp("askAbout")}
+            </Link>
           </section>
         )}
 
@@ -170,9 +203,14 @@ export default async function HostPage() {
           </Link>
         )}
 
-        {published && <h2 className="font-display text-h2 text-ink">{tp("edit")}</h2>}
-        <ProgressSteps steps={steps} />
-        <p className="text-small text-ink-3">{t("saved")}</p>
+        {published ? (
+          <EditList title={tp("editTitle")} rows={editRows} />
+        ) : (
+          <>
+            <ProgressSteps steps={steps} />
+            <p className="text-small text-ink-3">{t("saved")}</p>
+          </>
+        )}
 
         <ListingCard
           title={page.name}
@@ -181,14 +219,7 @@ export default async function HostPage() {
           category={TYPE_TO_CARD_CATEGORY[page.type]}
           place={page.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: page.tower?.code ?? "" }}
         />
-        <Button asChild variant="secondary">
-          <Link href="/profile/help#ask" prefetch={false} data-testid="ask-aangan">
-            <LifeBuoy aria-hidden />
-            {reason ? tp("askAbout") : th("askAangan")}
-          </Link>
-        </Button>
-        <HelpButton className="w-full" />
-        <SupportEmail />
+        <HelpSheetButton className="w-full" whatsappHref={helpWhatsapp} email={SUPPORT_EMAIL} />
         {page.status === "live" && <HidePage />}
         <form action={switchMode.bind(null, "resident")}>
           <button type="submit" className="pressable inline-flex min-h-11 w-full items-center justify-center gap-2 text-body font-semibold text-brand">

@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`, preview ready, **waiting for Aditya's phone test** (after 8 Dec). Not merged.
+**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`; round 1 feedback (4 Dec) built; **waiting for Aditya's phone retest**. Not merged.
 **Previous:** S4b · QR code + printable poster — PASS (Aditya, 3 Dec 2026), merged to `main`.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S4b — Aditya, 3 Dec 2026. Before that S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
@@ -19,6 +19,13 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S5 · Aditya's phone test, round 1 (4 Dec 2026, preview) — feedback, built the same day
+- **No "Batches and students" card:** Aditya signed in as the test number +91 99999 00011, which has a page. The card shows on **class** pages only. Test numbers are never hosts (his rule), so for the retest: his own number = the host with a class page; 00011 and 00022 = parents only. The page made with 00011 is to be deleted (admin), with the other test data in S12 at the latest.
+- **Checklist once live → "Edit your page"** (his pick; replaces his 2 Dec "same checklist after publishing"): draft keeps the checklist; live or paused shows Photos of the space / About you / When / Host states, each with what's saved now (photo counts, first lines, the When line, "Answered on 2 Dec") or "Not added", one tap to change. No ticks, no progress bar. Flat and mobile live in Profile.
+- **Help, one way in** (his pick): one "Need help?" button → sheet: WhatsApp Aditya (first) · Write to Aangan in the app · Email. A paused or taken-down page keeps "Ask Aangan about this" inside its message. Removed from Your page: the separate Ask Aangan / WhatsApp / email buttons. (Other screens keep their single WhatsApp help button.)
+- Checks: lint ✓ · typecheck ✓ · unit 340 ✓ · Playwright 214 passed / 2 skipped. `/host` 164.8 KB gz on load (186.0 after the help sheet is opened; the sheet loads on tap).
+- Added to the phone test: **13.** Your page (live) → no checklist; "Edit your page" shows what's saved; tap About you → its screen. **14.** Scroll down → only one "Need help?" → sheet with WhatsApp Aditya, Write to Aangan in the app, Email.
 
 ## S5 · Batches + roster (classes) — built (3 Dec 2026, branch `seg/S5-roster`)
 Aditya's brief (3 Dec) + "Go" with A1–A6 and changes 1–4, + 2 answers (paste name = parent name, blank OK; duplicate rules).

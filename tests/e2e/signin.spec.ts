@@ -47,7 +47,15 @@ test.describe("S2 · sign-in + consent", () => {
     // S5: "Add your first batch" is back as an optional nudge — outside the checklist, never blocks publishing.
     await expect(page.getByTestId("batches-card")).toContainText("Add your first batch");
     await expect(page.getByTestId("batches-card")).toContainText("Optional");
-    await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toBeVisible();
+    // One way into help (Aditya, 4 Dec): "Need help?" → WhatsApp Aditya · Write to Aangan · Email.
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("need-help").click();
+    await expect(page.getByTestId("help-whatsapp")).toHaveAttribute("href", /wa\.me\/.*text=Hi%20Aditya/);
+    await expect(page.getByTestId("ask-aangan")).toHaveAttribute("href", "/profile/help#ask");
+    await expect(page.getByTestId("help-email")).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");
+    await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Or email us/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
     // The host draft no longer lives on the phone.
     expect(await page.evaluate(() => localStorage.getItem("aangan.hostDraft.v1"))).toBeNull();
   });

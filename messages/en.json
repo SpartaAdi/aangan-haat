@@ -507,7 +507,13 @@
     "button": "Need help? WhatsApp Aditya",
     "askAangan": "Ask Aangan for help",
     "prefill": "Hi Aditya, I need help with: ",
-    "email": "Or email us: {email}"
+    "email": "Or email us: {email}",
+    "needHelp": "Need help?",
+    "sheetTitle": "How can we help?",
+    "sheetBody": "Pick whichever is easiest for you.",
+    "whatsapp": "WhatsApp Aditya",
+    "write": "Write to Aangan in the app",
+    "emailTo": "Email {email}"
   },
   "legal": {
     "placeholder": "Draft placeholder. The full text from our Legal Pack replaces this page before Aangan Haat opens to everyone. Questions? WhatsApp Aditya.",
@@ -793,7 +799,15 @@
     "opensTitle": "Opens in the last 7 days",
     "opensQr": "from your poster QR",
     "opensWa": "from links you or neighbours shared",
-    "opensNote": "Counted once a day per phone. Your own visits don’t count. Only you see these numbers."
+    "opensNote": "Counted once a day per phone. Your own visits don’t count. Only you see these numbers.",
+    "editTitle": "Edit your page",
+    "editPhotos": "Photos of the space",
+    "editBio": "About you",
+    "editWhen": "When",
+    "editStates": "Host states",
+    "noPhotos": "No photos yet",
+    "notAdded": "Not added",
+    "statesOn": "Answered on {date}"
   },
   "photos": {
     "title": "Photos of the space",
