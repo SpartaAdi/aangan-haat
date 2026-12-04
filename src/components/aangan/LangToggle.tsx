@@ -16,8 +16,10 @@ export function LangToggle({ className }: { className?: string }) {
   const current = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [optimistic, setOptimistic] = useState<Locale | null>(null);
-  const active = optimistic ?? current;
+  // The tapped language shows until the page has really re-rendered (its locale is no longer the one we
+  // left). Clearing it as soon as the save returned flashed the old language (Aditya, 4 Dec: EN → हिं → EN → हिं).
+  const [optimistic, setOptimistic] = useState<{ to: Locale; from: string } | null>(null);
+  const active = optimistic && current === optimistic.from ? optimistic.to : current;
 
   // Keep <html lang> in step so screen readers and fonts switch with the words.
   useEffect(() => {
@@ -26,11 +28,14 @@ export function LangToggle({ className }: { className?: string }) {
 
   const choose = (next: Locale) => {
     if (next === active) return;
-    setOptimistic(next);
+    setOptimistic({ to: next, from: current });
     startTransition(async () => {
-      await setLocale(next);
-      router.refresh();
-      setOptimistic(null);
+      try {
+        await setLocale(next);
+        router.refresh();
+      } catch {
+        setOptimistic(null); // not saved (offline): show the language the page is really in
+      }
     });
   };
 

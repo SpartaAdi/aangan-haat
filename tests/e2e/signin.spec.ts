@@ -44,11 +44,46 @@ test.describe("S2 · sign-in + consent", () => {
     await page.getByRole("link", { name: /Confirm your flat/ }).click();
     await expect(page).toHaveURL(/\/profile\/flat$/);
     await page.goBack();
-    // No batch item in S4 (it returns in S5 as a nudge, Aditya 2 Dec).
-    await expect(page.getByRole("link", { name: /Add your first batch/ })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toBeVisible();
+    // S5: "Add your first batch" is back as an optional nudge — outside the checklist, never blocks publishing.
+    await expect(page.getByTestId("batches-card")).toContainText("Add your first batch");
+    await expect(page.getByTestId("batches-card")).toContainText("Optional");
+    // One way into help (Aditya, 4 Dec): "Need help?" → WhatsApp Aditya · Write to Aangan · Email.
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("need-help").click();
+    await expect(page.getByTestId("help-whatsapp")).toHaveAttribute("href", /wa\.me\/.*text=Hi%20Aditya/);
+    await expect(page.getByTestId("ask-aangan")).toHaveAttribute("href", "/profile/help#ask");
+    await expect(page.getByTestId("help-email")).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");
+    await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Or email us/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
     // The host draft no longer lives on the phone.
     expect(await page.evaluate(() => localStorage.getItem("aangan.hostDraft.v1"))).toBeNull();
+  });
+
+  test("signed-in resident: Home and Profile → Set up your page → straight to the host steps (no welcome screens) → draft", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    await page.goto("/signin/phone");
+    await signInWithMobile(page, randomMobile());
+    await nameAndConsent(page, "Meera", "Rao");
+    await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
+    await page.goto("/profile");
+    await expect(page.getByTestId("start-page")).toContainText("Set up your page");
+    await page.goto("/");
+    await page.getByTestId("start-page").click();
+    await expect(page).toHaveURL(/\/onboarding\/host\?s=1$/);
+    await page.getByText("Class or coaching").click();
+    await next(page);
+    await page.getByRole("button", { name: "Dance" }).click();
+    await next(page);
+    await page.getByRole("radio", { name: "Block B", exact: true }).click();
+    await page.getByRole("radio", { name: "B2", exact: true }).click();
+    await next(page);
+    await next(page);
+    await page.waitForURL("**/host", { timeout: 20_000 }); // already signed in: the draft is saved straight away
+    await expect(page.getByText("Meera's Dance class")).toBeVisible();
+    await page.goto("/profile");
+    await expect(page.getByTestId("start-page")).toHaveCount(0);
+    await expect(page.getByTestId("my-page-row")).toContainText("Draft");
   });
 
   test("4 · declining 'I am 18 or older' blocks the account", async ({ page, context, baseURL }) => {

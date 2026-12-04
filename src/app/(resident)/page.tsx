@@ -62,7 +62,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <p className="mt-2 text-body text-ink-2">{t("subtitle")}</p>
         </section>
 
-        {account?.profile.roles.includes("host") && <MyPageRow className="mt-4" testId="home-my-page" />}
+        {account && <MyPageRow className="mt-4" testId="home-my-page" startIfNone />}
 
         <PrefsSummary server={serverPrefs} justOnboarded={from === "onboarding"} icon={<SlidersHorizontal className="size-5 shrink-0 text-brand" aria-hidden />} />
 

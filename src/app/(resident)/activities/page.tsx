@@ -1,19 +1,61 @@
 import { CalendarCheck } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
+import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { labelsFrom } from "@/lib/host/timings";
+import { batchWhen, shortDate } from "@/lib/roster/format";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { MyClasses, type MyClass } from "./MyClasses";
 
 export const metadata = { title: "My activities" };
 
+type Raw = {
+  enrollment_id: string;
+  status: "trial" | "active" | "left";
+  left_on: string | null;
+  child_first_name: string | null;
+  batch_name: string;
+  days: number[];
+  start_time: string;
+  end_time: string;
+  batch_active: boolean;
+  business_name: string;
+  host_first_name: string | null;
+};
+
+/** My activities. S5: the classes a host added her child to, once she confirmed the invite (linked rows only). */
 export default async function ActivitiesPage() {
-  await accountOrGuest();
+  const account = await accountOrGuest();
   const t = await getTranslations("activities");
+  let classes: MyClass[] = [];
+  if (account) {
+    const [{ data }, tw, tm, locale] = await Promise.all([
+      (await createSupabaseServer()).rpc("my_classes"),
+      getTranslations("when"),
+      getTranslations("myClasses"),
+      getLocale() as Promise<Locale>,
+    ]);
+    const L = labelsFrom((k, v) => tw(k as never, v as never));
+    classes = ((data ?? []) as Raw[]).map((c) => ({
+      id: c.enrollment_id,
+      batch: c.batch_name,
+      when: batchWhen(c.days, c.start_time, c.end_time, L),
+      by: c.host_first_name ? tm("with", { page: c.business_name, host: c.host_first_name }) : tm("withNoHost", { page: c.business_name }),
+      child: c.child_first_name ? tm("child", { name: c.child_first_name }) : null,
+      left: c.status === "left" ? tm("leftOn", { date: shortDate(c.left_on ?? "", locale) }) : null,
+    }));
+  }
   return (
     <>
       <TopBar title={t("title")} />
-      <main className="mx-auto max-w-lg px-4 pt-2 pb-32">
-        <EmptyState icon={<CalendarCheck />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
+      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+        {classes.length > 0 ? (
+          <MyClasses classes={classes} />
+        ) : (
+          <EmptyState icon={<CalendarCheck />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
+        )}
       </main>
     </>
   );

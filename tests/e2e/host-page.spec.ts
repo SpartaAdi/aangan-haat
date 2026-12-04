@@ -42,11 +42,14 @@ async function newPerson(browser: Browser, baseURL: string, first: string, as: "
   return { context, page, mobile, id };
 }
 
-async function uploadPhoto(page: Page) {
+/** A different file each time (bytes after the PNG end are ignored by decoders): the same photo twice is refused (S5). */
+async function uploadPhoto(page: Page): Promise<Buffer> {
   await page.waitForLoadState("networkidle"); // hydrated: the picker's change handler is attached
   const before = await page.getByTestId("photo-item").count();
-  await page.getByTestId("photo-input").setInputFiles({ name: "room.png", mimeType: "image/png", buffer: PNG });
+  const buffer = Buffer.concat([PNG, Buffer.from(`#${Math.random()}`)]);
+  await page.getByTestId("photo-input").setInputFiles({ name: "room.png", mimeType: "image/png", buffer });
   await expect(page.getByTestId("photo-item")).toHaveCount(before + 1, { timeout: 20_000 });
+  return buffer;
 }
 
 let admin: Page;
@@ -103,7 +106,11 @@ test.describe("S4 · host page", () => {
     await expect(p.getByText("No children in photos. Not even from the back.")).toBeVisible();
     await uploadPhoto(p);
     await expect(p.getByTestId("photo-item")).toHaveCount(1);
-    await uploadPhoto(p);
+    const second = await uploadPhoto(p);
+    await expect(p.getByTestId("photo-item")).toHaveCount(2);
+    // The same photo again (Aditya, 4 Dec): told so, nothing uploaded.
+    await p.getByTestId("photo-input").setInputFiles({ name: "room-copy.png", mimeType: "image/png", buffer: second });
+    await expect(p.getByText("You've already added this photo. Pick a different one.")).toBeVisible();
     await expect(p.getByTestId("photo-item")).toHaveCount(2);
     await expect(p.getByText("Under review")).toHaveCount(2);
     // Hidden from everyone: the public bucket has nothing yet; the review bucket has 2 × 2 files.
@@ -208,9 +215,16 @@ test.describe("S4 · host page", () => {
     expect(wa).toMatch(new RegExp(`^https://wa\\.me/\\?text=${pageName} is on Aangan Haat: http.+/p/${code}/${slug}\\?s=wa$`));
     await p.goto("/host");
     await expect(p.getByTestId("page-live")).toBeVisible();
-    // After publishing the checklist is still there, all ticked, each item can be changed.
-    await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "9 of 9 done");
-    await expect(p.getByRole("link", { name: /Write a few lines about you.*Change/ })).toBeVisible();
+    // Live (Aditya, 4 Dec): the checklist is gone; "Edit your page" shows what's saved, each part one tap away.
+    await expect(p.getByRole("progressbar")).toHaveCount(0);
+    await expect(p.getByTestId("edit-list")).toContainText("Edit your page");
+    await expect(p.getByTestId("edit-photos")).toContainText("2 live · 0 under review");
+    await expect(p.getByTestId("edit-bio")).toContainText("I teach dance at home in Tulip Violet");
+    await expect(p.getByTestId("edit-when")).toContainText("PM");
+    await expect(p.getByTestId("edit-states")).toContainText("Answered on");
+    await p.getByTestId("edit-bio").click();
+    await p.waitForURL("**/host/bio");
+    await p.goBack();
     await p.goto("/profile");
     await expect(p.getByTestId("my-page-row")).toContainText("Live");
     expect(sql(`select count(*) from public.audit_log where action = 'page.published' and target = 'business:${businessId}'`)).toBe("1");
@@ -297,6 +311,10 @@ test.describe("S4 · host page", () => {
     await expect(paused).toContainText("Aangan paused your page");
     await expect(paused).toContainText("Reason: some details look wrong");
     await expect(paused).toContainText("Note from Aangan: Please check the timings");
+    // Help about the pause sits inside the message; the page has one other way into help.
+    await expect(paused.getByTestId("ask-about")).toHaveAttribute("href", "/profile/help#ask");
+    await expect(host.page.getByTestId("need-help")).toHaveCount(1);
+    await expect(host.page.getByTestId("edit-list")).toBeVisible(); // paused still edits, no checklist
 
     await row.getByRole("button", { name: "Resume" }).click();
     await expect(row).toContainText("Live");

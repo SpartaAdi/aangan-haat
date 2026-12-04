@@ -20,7 +20,9 @@ function authorized(req: NextRequest): boolean {
  * Daily (vercel.json crons, 03:00 IST), counts only in the reply:
  *  1. delete flat-check files pending > 30 days (S3a);
  *  2. delete unclaimed concierge drafts older than 60 days, phone included (S3b; audit row + count each);
- *  3. finish any photo file work left half-done: moves to the public bucket, deletions, orphans (S4).
+ *  3. finish any photo file work left half-done: moves to the public bucket, deletions, orphans (S4);
+ *  4. roster retention (S5): 90 days after a student's last left_on (no trial/active enrollment left in that
+ *     business) delete phone, parent name and child first name; the stub keeps counts (one audit row + count).
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return new NextResponse(null, { status: 404 });
@@ -30,8 +32,10 @@ export async function GET(req: NextRequest) {
     const drafts = await db.rpc("system_expire_drafts");
     const draftsExpired = drafts.error ? null : Number(drafts.data ?? 0);
     const photos = await runPhotoWork(db, new SupabaseStorageAdapter(db));
-    const failed = report.failed || draftsExpired === null || photos.failed > 0;
-    return NextResponse.json({ ...report, draftsExpired, photos }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    const purge = await db.rpc("system_purge_left_students");
+    const studentsPurged = purge.error ? null : Number(purge.data ?? 0);
+    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

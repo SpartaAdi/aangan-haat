@@ -1,0 +1,56 @@
+"use client";
+
+import { LifeBuoy, Mail, MessageCircle, PenLine } from "lucide-react";
+import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+// Vaul loads on the first tap, keeping Your page under the 170 KB budget.
+const BottomSheet = dynamic(() => import("./BottomSheet").then((m) => m.BottomSheet), { ssr: false });
+
+const row = "pressable flex min-h-[52px] w-full items-center gap-3 rounded-card px-4 py-3 text-left text-body font-semibold";
+
+/**
+ * One way into help (Aditya, 4 Dec): "Need help?" opens a sheet with the three ways to reach Aangan,
+ * WhatsApp first. Replaces the separate Ask Aangan / WhatsApp / email buttons on Your page.
+ */
+export function HelpSheetButton({ whatsappHref, email, className }: { whatsappHref: string; email: string; className?: string }) {
+  const t = useTranslations("help");
+  const [open, setOpen] = useState<boolean | null>(null); // null = never opened: sheet code not loaded yet
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        data-testid="need-help"
+        className={cn(
+          "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-ink-3/30 bg-surface px-4 py-2 text-body font-semibold text-ink",
+          className,
+        )}
+      >
+        <LifeBuoy className="size-5 shrink-0" aria-hidden />
+        <span className="break-words">{t("needHelp")}</span>
+      </button>
+      {open !== null && (
+        <BottomSheet open={open} onOpenChange={setOpen} title={t("sheetTitle")} description={t("sheetBody")}>
+          <div className="pb-safe space-y-2" data-testid="help-sheet">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={cn(row, "bg-whatsapp text-white")} data-testid="help-whatsapp">
+              <MessageCircle className="size-5 shrink-0" aria-hidden />
+              <span className="break-words">{t("whatsapp")}</span>
+            </a>
+            <Link href="/profile/help#ask" prefetch={false} className={cn(row, "border-[1.5px] border-brand/30 bg-brand-tint text-brand")} data-testid="ask-aangan">
+              <PenLine className="size-5 shrink-0" aria-hidden />
+              <span className="break-words">{t("write")}</span>
+            </Link>
+            <a href={`mailto:${email}`} className={cn(row, "text-brand")} data-testid="help-email">
+              <Mail className="size-5 shrink-0" aria-hidden />
+              <span className="min-w-0 break-all">{t("emailTo", { email })}</span>
+            </a>
+          </div>
+        </BottomSheet>
+      )}
+    </>
+  );
+}

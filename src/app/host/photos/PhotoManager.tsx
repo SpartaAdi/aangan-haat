@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { photoRemove, photoReorder, photoStart, photoSubmit } from "../actions";
 
 export type PhotoView = { id: string; status: "pending" | "live" | "rejected"; src: string | null; reason: PhotoReason | null; note: string | null };
-type Problem = "type" | "tooBig" | "image" | "six" | "busy" | "paused" | "keepTwo" | "failed";
+type Problem = "type" | "tooBig" | "image" | "six" | "same" | "sameRejected" | "busy" | "paused" | "keepTwo" | "failed";
 type Phase = "idle" | "preparing" | "sending";
 
 const chip = {
@@ -44,6 +44,16 @@ export function PhotoManager({ photos, paused }: { photos: PhotoView[]; paused: 
     if (!file) return;
     if (!(file.type.startsWith("image/") || /\.(jpe?g|png|heic|heif|webp)$/i.test(file.name))) return setProblem("type");
     if (file.size > PHOTO_PICK_MAX_BYTES) return setProblem("tooBig");
+    // Fingerprint of the picked file (Aditya, 4 Dec): the same photo can't be added twice.
+    let hash: string;
+    setPhase("preparing");
+    try {
+      const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+      hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+    } catch {
+      setPhase("idle");
+      return setProblem("image");
+    }
     let prepared: Awaited<ReturnType<typeof import("@/lib/host/prepare-photo").preparePhoto>>;
     try {
       setPhase("preparing");
@@ -55,10 +65,11 @@ export function PhotoManager({ photos, paused }: { photos: PhotoView[]; paused: 
     }
     try {
       setPhase("sending");
-      const s = await photoStart();
+      const s = await photoStart(hash);
       if (!s.ok) {
         setPhase("idle");
-        return setProblem(s.problem === "six" ? "six" : s.problem === "busy" ? "busy" : s.problem === "paused" ? "paused" : "failed");
+        const map = { six: "six", same: "same", same_rejected: "sameRejected", busy: "busy", paused: "paused" } as const;
+        return setProblem(s.problem in map ? map[s.problem as keyof typeof map] : "failed");
       }
       const headers = { "content-type": "image/jpeg", "x-upsert": "false" };
       const [a, b] = await Promise.all([

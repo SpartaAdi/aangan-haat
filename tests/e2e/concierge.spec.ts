@@ -213,6 +213,8 @@ test.describe("S3b · concierge tools", () => {
 
   test("host: Ask Aangan for help → inbox → mark done → host sees Done", async () => {
     await hostPage.goto("/host");
+    await hostPage.waitForLoadState("networkidle"); // hydrated: the help button opens its sheet
+    await hostPage.getByTestId("need-help").click();
     await hostPage.getByTestId("ask-aangan").click();
     await hostPage.waitForURL("**/profile/help#ask");
     await hostPage.getByRole("button", { name: "Fix my details" }).click();
