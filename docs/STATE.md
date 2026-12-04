@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`; rounds 1–2 feedback (4 Dec) built; steps 1–4, 6–10, 12 PASS; **waiting for the retest of 11, 13–17**. Not merged.
+**Current segment:** S5 · **Batches + roster (classes)** — built on `seg/S5-roster`; rounds 1–2 feedback (4 Dec) built; steps 1–4, 6–10, 12 PASS; language-switch flicker fixed (4 Dec); **waiting for the retest of 11, 13–18**. Not merged.
 **Previous:** S4b · QR code + printable poster — PASS (Aditya, 3 Dec 2026), merged to `main`.
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S4b — Aditya, 3 Dec 2026. Before that S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
@@ -28,7 +28,8 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 - **Same photo twice:** "You've already added this photo. Pick a different one." and nothing is uploaded; a photo the admin didn't accept: "This photo wasn't accepted before." The phone makes a fingerprint (SHA-256) of the picked file; only the fingerprint is stored. A copy re-saved or cropped elsewhere counts as a different photo. Migration `20261205110000_s5_photo_same.sql` (adds a column + a 2-argument `photo_start`; the old one stays for Production until the merge, drop in S12). pgTAP `s5_photo_same` (9).
 - **Flexible days, make-up classes, absence reasons, fee by days a week** → written into SEGMENTS S6 and S7 (Aditya's pick). Nothing built in S5.
 - Checks: lint ✓ · typecheck ✓ · unit 340 ✓ · pgTAP 457 ✓ · Playwright 216 passed / 2 skipped. JS on load: `/` 166.0 · `/profile` 166.0 · `/host` 164.8 · batch 160.5 · Add students 160.9 · `/host/photos` 154.9 KB gz.
-- Retest: **15.** Profile (signed in, no page) → "Set up your page" → the first host step, no welcome screens. **16.** Add students → paste → typing is smooth, the counter at the bottom changes as you paste. **17.** Your page → photos → pick the same photo twice → "You've already added this photo".
+- **Language switch flicker (Aditya, 4 Dec):** tapping हिं showed हिं → EN → हिं before settling. Cause: the button let go of the tapped language as soon as the save came back, a moment before the page had redrawn in it. Now the tapped language stays selected until the page has really changed. e2e `foundation.spec` checks it under a slowed save.
+- Retest: **15.** Profile (signed in, no page) → "Set up your page" → the first host step, no welcome screens. **16.** Add students → paste → typing is smooth, the counter at the bottom changes as you paste. **17.** Your page → photos → pick the same photo twice → "You've already added this photo". **18.** Tap हिं, then EN, a few times → the highlighted button never jumps back; the page changes once.
 
 ## S5 · Aditya's phone test, round 1 (4 Dec 2026, preview) — feedback, built the same day
 - **No "Batches and students" card:** Aditya signed in as the test number +91 99999 00011, which has a page. The card shows on **class** pages only. Test numbers are never hosts (his rule), so for the retest: his own number = the host with a class page; 00011 and 00022 = parents only. The page made with 00011 is to be deleted (admin), with the other test data in S12 at the latest.
