@@ -4,14 +4,24 @@
  * Also strips flat numbers, phones, emails, names and free text.
  */
 
-const BLOCKED_KEY = /child|kid|student|age_?band|flat|phone|mobile|email|name|address|note|text|message|upi|vpa/i;
+// S6a: attendance fields too (status, reason, session date, days, enrolment / batch ids, marks).
+const BLOCKED_KEY =
+  /child|kid|student|age_?band|flat|phone|mobile|email|name|address|note|text|message|upi|vpa|attend|status|reason|absent|present|session|date|days?$|days_|enrol|batch|mark|sick|travel/i;
 const PHONE = /(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/g;
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
 const FLAT = /\b[AB]\d{1,2}-\d{2,4}\b/gi;
+// A calendar date next to anything about a student = a schedule; dates never leave the phone (S6a).
+const DATE = /\b\d{4}-\d{2}-\d{2}\b/g;
+const UUID_ANY = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 
 /** Removes contact details and flat numbers from a free string (e.g. an error message). */
 export function scrubString(value: string): string {
-  return value.replace(EMAIL, "[EMAIL]").replace(PHONE, "[PHONE]").replace(FLAT, "[FLAT]");
+  return value
+    .replace(EMAIL, "[EMAIL]")
+    .replace(UUID_ANY, "[ID]")
+    .replace(DATE, "[DATE]")
+    .replace(PHONE, "[PHONE]")
+    .replace(FLAT, "[FLAT]");
 }
 
 type Primitive = string | number | boolean | null;

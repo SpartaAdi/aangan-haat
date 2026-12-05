@@ -28,8 +28,10 @@ export function sentryOptions(dsn: string) {
       return crumb.category === "ui.click" || crumb.category === "ui.input" || crumb.category === "console" ? null : crumb;
     },
     // Scrub contact details / flat numbers from messages before anything leaves.
-    beforeSend<E extends { message?: string; exception?: { values?: Array<{ value?: string }> }; request?: unknown; user?: unknown }>(event: E): E {
+    beforeSend<E extends { message?: string; exception?: { values?: Array<{ value?: string }> }; request?: unknown; user?: unknown; extra?: Record<string, unknown> }>(event: E): E {
       if (event.message) event.message = scrubString(event.message);
+      // S6a: extra data can carry a child name, a mark, a reason or a date — same scrubber as analytics.
+      if (event.extra) event.extra = sanitizeProps(event.extra);
       event.exception?.values?.forEach((v) => {
         if (v.value) v.value = scrubString(v.value);
       });

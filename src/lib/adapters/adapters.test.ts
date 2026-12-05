@@ -11,6 +11,7 @@ import {
   sanitizePath,
   sanitizeProps,
   scrubString,
+  sentryOptions,
 } from "./index";
 
 describe("privacy scrubber — no child data, contacts or flats leave the phone", () => {
@@ -82,6 +83,55 @@ describe("fakes", () => {
     const p = new FakePushAdapter();
     await p.subscribe();
     expect(p.subscribed).toBe(true);
+  });
+});
+
+describe("privacy scrubber — attendance (S6a)", () => {
+  it("drops child name, attendance status, reason, session date, days and ids", () => {
+    expect(
+      sanitizeProps({
+        child_first_name: "Aarav",
+        attendance_status: "absent",
+        status: "absent",
+        absent_reason: "sick",
+        reason: "sick",
+        session_date: "2026-12-05",
+        date: "2026-12-05",
+        days: "1,3",
+        enrollment_id: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f",
+        batch_id: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f",
+        marked: 1,
+        screen: "attendance_sheet",
+        count: 2,
+      }),
+    ).toEqual({ screen: "attendance_sheet", count: 2 });
+  });
+  it("scrubs dates and ids inside error text", () => {
+    expect(scrubString("attendance_set failed for 8f14e45f-ceea-467a-9575-0a1b2c3d4e5f on 2026-12-05")).toBe("attendance_set failed for [ID] on [DATE]");
+  });
+  it("attendance pages never reach analytics with an id or a date", () => {
+    expect(sanitizePath("/host/attendance/8f14e45f-ceea-467a-9575-0a1b2c3d4e5f/2026-12-05/tell")).toBe("/host/attendance/:id/:id/tell");
+  });
+  it("attendance_marked is let through with no ids, counts or page address", () => {
+    const cfg = posthogConfig("https://eu.i.posthog.com");
+    const e = cfg.before_send({
+      event: "attendance_marked",
+      properties: { token: "k", distinct_id: "d", $lib: "web", $current_url: "https://x.app/host/attendance/8f14e45f-ceea-467a-9575-0a1b2c3d4e5f/2026-12-05", present: 8, child: "Aarav" },
+    });
+    expect(e?.properties).toEqual({ token: "k", distinct_id: "d", $lib: "web" });
+  });
+  it("PostHog's own page address is scrubbed on every event", () => {
+    const e = posthogConfig("https://eu.i.posthog.com").before_send({
+      event: "$pageview",
+      properties: { $current_url: "https://x.app/host/attendance/8f14e45f-ceea-467a-9575-0a1b2c3d4e5f/2026-12-05?b=1" },
+    });
+    expect(e?.properties.$current_url).toBe("https://x.app/host/attendance/:id/:id");
+  });
+  it("error reports: extra data goes through the same scrubber", () => {
+    const opts = sentryOptions("https://dsn.example/1");
+    const ev = opts.beforeSend({ message: "x on 2026-12-05", extra: { child: "Aarav", absent_reason: "sick", where: "sheet" } });
+    expect(ev.message).toBe("x on [DATE]");
+    expect(ev.extra).toEqual({ where: "sheet" });
   });
 });
 
