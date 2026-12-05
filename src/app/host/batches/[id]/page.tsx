@@ -32,7 +32,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
     getTranslations("roster"),
     getTranslations("when"),
     getLocale() as Promise<Locale>,
-    loadRoster(supabase, page.id, batch.id),
+    loadRoster(supabase, page.id, batch.id, batch.days),
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
 
@@ -54,7 +54,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
           </Link>
         </header>
         <RosterView
-          batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band }}
+          batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}
           rows={rows}
           locale={locale}
         />

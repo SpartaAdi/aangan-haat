@@ -1,4 +1,4 @@
-/** Seats left = capacity − (trial + active), never below 0 (ARCHITECTURE §6 `seatsLeft`). Mirrors public_page. */
+/** Seats left = capacity − seats taken, never below 0 (ARCHITECTURE §6 `seatsLeft`). Since S6a "taken" is the busiest day (lib/attendance/rules `seatsLeftPerDay`); mirrors SQL seats_left / public_page. */
 export function seatsLeft(capacity: number, live: number): number {
   return Math.max(capacity - live, 0);
 }

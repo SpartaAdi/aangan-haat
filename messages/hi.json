@@ -1068,7 +1068,7 @@
     "editTitle": "बैच बदलें",
     "intro": "Examples पर tap करें। बाद में कुछ भी बदल सकते हैं।",
     "styleTitle": "क्या सिखाते हैं?",
-    "daysTitle": "दिन",
+    "daysTitle": "किन दिनों?",
     "timeTitle": "कितने बजे शुरू होता है?",
     "fromLabel": "शुरू",
     "toLabel": "ख़त्म",
@@ -1328,7 +1328,8 @@
     "daysOnly": "सिर्फ़ {days}",
     "daysReset": "{n, plural, one {# बच्चे का कोई दिन नहीं बचा, इसलिए अब वो सभी नए दिन आएगा।} other {# बच्चों का कोई दिन नहीं बचा, इसलिए अब वो सभी नए दिन आएंगे।}}",
     "dayOverTitle": "यह दिन भर गया",
-    "dayOverBody": "इससे एक दिन {capacity} सीटों पर {live} हो जाएंगे। आपके पेज पर “Full” दिखेगा।"
+    "dayOverBody": "इससे एक दिन {capacity} सीटों पर {live} हो जाएंगे। आपके पेज पर “Full” दिखेगा।",
+    "studentDaysTitle": "दिन"
   },
   "join": {
     "bar": "क्लास का invite",

@@ -9,7 +9,8 @@ import { useEffect, useState, useTransition } from "react";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
-import type { AgeBand } from "@/lib/roster/batch-name";
+import { differsFromBatch } from "@/lib/attendance/rules";
+import { daysShort, type AgeBand } from "@/lib/roster/batch-name";
 import { feeAfterDiscount } from "@/lib/roster/discount";
 import { discountText, shortDate } from "@/lib/roster/format";
 import { formatINR } from "@/lib/rules/format";
@@ -24,10 +25,12 @@ import { archiveBatch } from "../actions";
 const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 const StudentSheet = dynamic(() => import("./StudentSheet").then((m) => m.StudentSheet), { ssr: false });
 
-export type RosterBatch = { id: string; name: string; capacity: number; live: number; fee: number; age_band: AgeBand };
+export type RosterBatch = { id: string; name: string; capacity: number; live: number; fee: number; age_band: AgeBand; days: number[] };
 
 export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: RosterRow[]; locale: Locale }) {
   const t = useTranslations("roster");
+  const tw = useTranslations("when");
+  const words = { days: [1, 2, 3, 4, 5, 6, 7].map((n) => tw(`d${n}` as "d1")), weekdays: tw("weekdays"), weekends: tw("weekends"), everyDay: tw("everyDay") };
   const router = useRouter();
   // Back from WhatsApp (invite sent): show the fresh link state.
   useEffect(() => {
@@ -65,6 +68,11 @@ export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: 
               <span className={cn("rounded-chip px-2 py-0.5 font-semibold", s.consent_state === "parent_confirmed" ? "bg-success/10 text-success" : "bg-chip-neutral text-ink-3")} data-testid="consent-chip">
                 {t(`consent.${s.consent_state}`)}
               </span>
+              {r.status !== "left" && differsFromBatch(r.days, batch.days) && (
+                <span className="rounded-chip bg-brand-tint px-2 py-0.5 font-semibold text-brand" data-testid="days-chip">
+                  {t("daysOnly", { days: daysShort(r.days, words) })}
+                </span>
+              )}
             </p>
             {disc && (
               <p className="mt-1 text-small font-semibold text-ink" data-testid="fee-line">

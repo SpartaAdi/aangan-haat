@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
 import { EditList, type EditRow } from "@/components/aangan/EditList";
 import { HelpSheetButton } from "@/components/aangan/HelpSheetButton";
+import { HostNav } from "@/components/aangan/HostNav";
 import { ListingCard } from "@/components/aangan/ListingCard";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
@@ -23,6 +24,7 @@ import { normalizeIndianMobile } from "@/lib/rules/links";
 import { SUPPORT_EMAIL } from "@/lib/society";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 import { loadFlatView } from "@/lib/verification/load";
 import { HidePage } from "./HidePage";
 
@@ -111,7 +113,7 @@ export default async function HostPage() {
   return (
     <>
       <TopBar title={t("bar")} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+      <main className={cn("step-enter mx-auto max-w-lg space-y-4 px-4 pt-2", page.type === "class" ? "pb-32" : "pb-12")}>
         {page.status === "paused" && (
           <section className={card} data-testid="page-paused" aria-live="polite">
             <p className="flex items-center gap-2 text-body font-semibold text-warn">
@@ -234,6 +236,8 @@ export default async function HostPage() {
         </p>
         <PasskeyOfferSlot userId={account.session.userId} />
       </main>
+      {/* S6a: class hosts get the host bar (Today · Your page · More). Other page types keep what they had. */}
+      {page.type === "class" && <HostNav />}
     </>
   );
 }

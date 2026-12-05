@@ -29,7 +29,7 @@ export default async function AddStudentsPage({ params }: { params: Promise<{ id
       <main className="step-enter mx-auto max-w-lg px-4 pt-2">
         <p className="mb-3 break-words text-body font-semibold text-ink-2">{batch.name}</p>
         <AddStudents
-          batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band }}
+          batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}
           known={known.map((k) => ({ studentId: k.studentId, phone: k.phone, parentName: k.parentName, childName: k.childName, inThisBatch: k.batchIds.includes(batch.id) }))}
         />
       </main>

@@ -1068,7 +1068,7 @@
     "editTitle": "Edit batch",
     "intro": "Tap the examples. You can change anything later.",
     "styleTitle": "What is it?",
-    "daysTitle": "Days",
+    "daysTitle": "Which days?",
     "timeTitle": "What time does it start?",
     "fromLabel": "Starts",
     "toLabel": "Ends",
@@ -1328,7 +1328,8 @@
     "daysOnly": "{days} only",
     "daysReset": "{n, plural, one {# student had none of the new days, so they now come on all of them.} other {# students had none of the new days, so they now come on all of them.}}",
     "dayOverTitle": "This day is full",
-    "dayOverBody": "This makes {live} on one day for {capacity} seats. Your page will show “Full”."
+    "dayOverBody": "This makes {live} on one day for {capacity} seats. Your page will show “Full”.",
+    "studentDaysTitle": "Days"
   },
   "join": {
     "bar": "Class invite",

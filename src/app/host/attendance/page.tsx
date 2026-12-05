@@ -1,0 +1,81 @@
+import { CalendarCheck, ChevronRight } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { EmptyState } from "@/components/aangan/EmptyState";
+import { TopBar } from "@/components/aangan/TopBar";
+import type { Locale } from "@/i18n/config";
+import { dayDate, lastClassDay } from "@/lib/attendance/format";
+import { loadDayBatches } from "@/lib/attendance/load";
+import { indiaMinutes, indiaToday, pickBatch } from "@/lib/attendance/rules";
+import { accountOrGuest } from "@/lib/auth/guard";
+import { labelsFrom } from "@/lib/host/timings";
+import { loadMyPage } from "@/lib/host/load";
+import { batchWhen } from "@/lib/roster/format";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { BackToToday } from "./BackToToday";
+
+export const metadata = { title: "Mark attendance" };
+export const dynamic = "force-dynamic";
+
+/**
+ * Mark attendance, entry (S-10). Opens the batch running now (30 min before start → 60 min after end, India time),
+ * else the next one today, else the last one today. No batch today (or ?pick=1, "Mark another day") → a picker;
+ * each batch opens on its most recent class day.
+ */
+export default async function AttendanceEntry({ searchParams }: { searchParams: Promise<{ pick?: string }> }) {
+  const { pick } = await searchParams;
+  const account = await accountOrGuest();
+  if (!account) redirect("/signin?as=host&next=/host/attendance");
+  const supabase = await createSupabaseServer();
+  const page = await loadMyPage(supabase);
+  if (!page) redirect("/onboarding/host");
+  if (page.type !== "class") redirect("/host");
+  const today = indiaToday();
+  const batches = await loadDayBatches(supabase, page.id, today);
+  const now = pick === "1" ? null : pickBatch(batches, indiaMinutes());
+  if (now) redirect(`/host/attendance/${now.id}/${today}`);
+
+  const [t, tt, tw, locale] = await Promise.all([
+    getTranslations("attendance"),
+    getTranslations("today"),
+    getTranslations("when"),
+    getLocale() as Promise<Locale>,
+  ]);
+  const L = labelsFrom((k, v) => tw(k as never, v as never));
+
+  return (
+    <>
+      <TopBar title={t("title")} start={<BackToToday />} />
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+        {batches.length === 0 ? (
+          <EmptyState icon={<CalendarCheck />} title={tt("noBatchesTitle")} tips={[tt("noBatchesTip1"), tt("noBatchesTip2")]} cta={{ label: tt("addBatch"), href: "/host/batches/new" }} />
+        ) : (
+          <>
+            <header>
+              <h1 className="font-display text-h1 text-ink">{pick === "1" ? t("pickBatch") : t("noBatchTitle")}</h1>
+              <p className="mt-1 text-body text-ink-2">{pick === "1" ? t("pickBatchHint") : t("noBatchBody")}</p>
+            </header>
+            <ul className="space-y-2" data-testid="batch-picker">
+              {batches.map((b) => {
+                const day = b.on_day ? today : lastClassDay(b.days, today);
+                return (
+                  <li key={b.id}>
+                    <Link href={`/host/attendance/${b.id}/${day}`} prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="pick-batch">
+                      <span className="min-w-0 flex-1">
+                        <span className="block break-words text-body-strong text-ink">{b.name}</span>
+                        <span className="block break-words text-small text-ink-2">{batchWhen(b.days, b.start, b.end, L)}</span>
+                        <span className="mt-0.5 block text-small font-semibold text-brand">{day === today ? t("today") : dayDate(day, locale)}</span>
+                      </span>
+                      <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </main>
+    </>
+  );
+}

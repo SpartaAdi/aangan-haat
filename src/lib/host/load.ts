@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { createSupabaseServer } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BusinessType } from "@/lib/onboarding/catalog";
 import type { Checklist, HostAnswers, PageReason, PhotoReason } from "./rules";
@@ -84,4 +86,18 @@ export async function loadOpensWeek(supabase: SupabaseClient, businessId: string
   if (error || !data || typeof data !== "object") return null;
   const d = data as { qr?: unknown; wa?: unknown };
   return { qr: Number(d.qr) || 0, wa: Number(d.wa) || 0 };
+}
+
+/**
+ * The signed-in person's page, once per request (layout + page share it). S6a: the host bar and the "open the app →
+ * Today" landing need the page type.
+ */
+export const loadMyPageOnce = cache(async (): Promise<MyPage | null> => {
+  return loadMyPage(await createSupabaseServer()).catch(() => null);
+});
+
+/** Host view + a class page = the host bar and Today (S6a). Other page types keep what they had. */
+export async function isClassHostView(lastMode: string | null | undefined): Promise<boolean> {
+  if (lastMode !== "host") return false;
+  return (await loadMyPageOnce())?.type === "class";
 }
