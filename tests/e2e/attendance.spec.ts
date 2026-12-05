@@ -306,13 +306,13 @@ test.describe("S6a · Today + attendance", () => {
   test("14 · a failed save shows “Not saved · Retry” and Retry saves it", async () => {
     const p = host.page;
     await p.goto(sheetUrl());
-    await p.route("**/host/attendance/**", (r) => (r.request().method() === "POST" ? r.abort("internetdisconnected") : r.continue()));
+    await host.context.setOffline(true); // airplane mode (step 14)
     await p.getByRole("button", { name: /^Harsh:/ }).click();
     const harsh = p.getByTestId("att-row").filter({ hasText: "Harsh" });
     await expect(harsh.getByTestId("att-retry")).toHaveText("Not saved · Retry");
     await expect(harsh).toHaveAttribute("data-status", "absent"); // the tap is still shown, not lost
     expect(statusOf("Harsh")).toBe("present");
-    await p.unroute("**/host/attendance/**");
+    await host.context.setOffline(false);
     await harsh.getByTestId("att-retry").click();
     await expect.poll(() => statusOf("Harsh")).toBe("absent");
     await expect(harsh.getByTestId("att-retry")).toHaveCount(0);

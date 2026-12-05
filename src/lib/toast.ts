@@ -23,6 +23,10 @@ function ensureHost(): Promise<void> {
 }
 
 export async function notify(message: string, options: ToastOptions = {}): Promise<void> {
-  const [{ toast }] = await Promise.all([import("sonner"), ensureHost()]);
-  toast(message, options);
+  try {
+    const [{ toast }] = await Promise.all([import("sonner"), ensureHost()]);
+    toast(message, options);
+  } catch {
+    // Offline before the toast code ever loaded: the screen itself still shows what happened (e.g. "Not saved · Retry").
+  }
 }
