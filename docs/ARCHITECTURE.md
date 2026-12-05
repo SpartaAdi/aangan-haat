@@ -92,14 +92,29 @@ student(id, business_id, parent_profile_id null, parent_name, parent_phone,
 enrollment(id, batch_id, student_id, status[trial|active|left], joined_on, left_on null,
            discount_pct null [5|10|15|20], discount_off null (₹), discount_reason null)
                                                     -- S5. fee_override not built: the fee after discount is computed when read
-                                                    --     (fee_after_discount() in SQL = lib/roster/discount.ts). S6 adds days int[].
+                                                    --     (fee_after_discount() in SQL = lib/roster/discount.ts).
+enrollment_days(id, enrollment_id, days smallint[] [1=Mon … 7=Sun, non-empty, ⊆ batch.days — trigger], effective_from date)
+                                                    -- S6a. unique (enrollment_id, effective_from). History, never edited for the past:
+                                                    --   a change writes a row effective today (IST). Backfill = batch days from joined_on.
+                                                    --   "enrollment.days" = view enrollment_days_current (latest row ≤ today IST);
+                                                    --   private.days_on(enrollment, date) for any date. Not stored twice.
 roster_invite(id, student_id, token_hash, created_by, expires_at [30 days], used_at, used_by, revoked_at, misses [locks at 5])
                                                     -- S5. /join/<key>: 32-char random key, only its SHA-256 stored; one live link per student; a new link stops the old.
 -- S5 retention: 90 days after the last left_on with nothing trial/active left in that business → parent_phone,
 --   parent_name, child_first_name nulled (stub keeps counts); nightly 03:00 IST job step 4; one audit_log row (count).
 -- S5 photos: business_photo.content_hash (SHA-256 of the picked file); photo_start(business, hash) refuses a repeat.
-attendance(id, batch_id, student_id, session_date, status[present|absent|late|leave],
-           marked_by, marked_at)
+attendance(id, batch_id, enrollment_id, student_id, session_date date, status[present|absent],
+           absent_reason[sick|travel|other] null, marked_by, marked_at)
+                                                    -- S6a. unique (enrollment_id, session_date); reason only when absent (check).
+                                                    --   S6b may add late|leave and is_makeup. Written only by attendance_set().
+-- S6a functions (all IST): expected_students(batch, date) = active/trial, joined_on ≤ date, not left before date,
+--   weekday ∈ that student's days on that date · seats_left(batch) = capacity − busiest day (max over batch days of
+--   trial+active whose current days include it), ≥ 0, number only (anon: live page's active batch) · attendance_batches,
+--   attendance_sheet, attendance_set (30-day window, no future), attendance_absent (owner only) · enrollment_days_set
+--   (asks first when a newly added day goes over capacity) · batch_save_v2 (same ask; removed batch days are dropped
+--   from students effective today, emptied → all new days + host notice; students who had all old days get added days).
+--   batch_save stays as a wrapper for Production until the merge (drop in S12).
+-- S6a retention: the S5 nightly purge also deletes that enrolment's attendance + enrollment_days (audit 'attendance.purged', count).
 parent_notice(id, student_id, kind[late|absent|leave], from_date, to_date, note)
 due(id, enrollment_id, period, amount, status[due|paid|waived],
     paid_method[upi|cash|other], marked_paid_by, marked_paid_at)
@@ -134,6 +149,7 @@ push_subscription(profile_id, endpoint, keys)
 9. Flat numbers: `profile.flat_no` is set only by an approved check; readable by the owner (RLS) and admins (`admin_verification_list`). No public view or host-facing query includes it.
 10. Concierge drafts (S3b): an admin draft has `owner_id = null`, so every owner policy hides it from everyone; the admin reads it only through `admin_draft_list()`. `draft_contact`, `claim_token`, `import_batch` have no grants for any API role. A claim (`claim_accept`) succeeds only when the caller's **confirmed** mobile (`auth.users.phone` with `phone_confirmed_at`) equals `draft_contact.contact_phone`; anyone else can only `claim_ask_confirm` (requests inbox; admin approves with `admin_request_close`). Link states: invalid · revoked · used · expired · claimed · ok. Opening any contact phone is `admin_contact_phone(kind, id, reason)` → `audit_log` `contact.phone_opened` + reason (`claim_link`, `reply_request`, `reply_grievance`, `confirm_claim`, `other`). Lists show only the last 4 digits.
 12. Host page (S4): `public_page(code)` (anon + authenticated) returns only name, type, category, tower code, bio, When, audience, ticked host states, the host's **first name** and live photo ids — never flat, phone, surname or reason codes. `page_contact(code)` (authenticated only, live pages, 40 a day per account, counted `page_whatsapp`) returns the host's confirmed mobile for "WhatsApp <name>"; the page never contains it. `business_checklist` / `business_publish` decide publishing in SQL. S5: `public_page` gains `batches` (name, days, time, age band, fee, seats_left = capacity − (trial + active), floored at 0 → "Full") — no names, phones or child counts. Admin: `admin_photo_queue`, `admin_photo_decide`, `admin_set_photo_review`, `admin_page_list`, `admin_page_status` (all is_admin + audit_log).
+14. Attendance (S6a): `attendance`, `enrollment_days` — owner host reads; a linked parent reads only own child's rows (policy now, UI in S6b); everyone else nothing. No direct writes for any API role: owner writes go through `attendance_set` / `enrollment_days_set` / `batch_save_v2`. Public gets `seats_left` (a number) and `public_page` seats only — never names, days or marks. PostHog: `attendance_marked` with no ids, no URL path; scrubber drops status/reason/date/batch/enrolment keys and masks UUIDs and dates in strings.
 13. Roster (S5): `batch`, `student`, `enrollment`, `roster_invite` — owner of the business reads/writes; a linked parent (`student.parent_profile_id`) reads only own rows and can only leave (`parent_leave`). `roster_invite` has no grants for any API role: `roster_invite_peek` (anon: class name + host first name only; states ok · mine · used · expired · revoked · invalid) and `roster_invite_accept` (authenticated, server-only) — links only when the caller's **confirmed** mobile equals `student.parent_phone` (§1 match-only), else nothing. Limits: 60 per paste, 200 new a day, 300 kept per business, 30 exports a day; export writes `audit_log` `roster.exported` with `n`.
 11. Inboxes (S3b): `help_request` and `grievance` rows are written only by `help_request_open` / `grievance_open` / `claim_ask_confirm` (rate-limited: 5 open requests, 5 complaints a day); the person reads their own rows; admin reads and decides through admin functions that write `audit_log`. Host actions on a claim are logged as `actor_kind = 'user'`.
 
@@ -169,6 +185,7 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 ## 9. Decision log
 | Date | Decision |
 |---|---|
+| 5 Dec 2026 | S6a · Attendance (host side). Each student's days are a dated history (`enrollment_days`), so past days keep the pattern in force then; seats left = capacity − busiest day. First tap on an unmarked row = Absent, "All present" fills the rest (Aditya). A newly added day (student or batch) that goes over capacity asks first, like S5 (Aditya). Class hosts get a host bar Today · Your page · More (More = Profile) and opening the app in host view lands on Today (full page loads only). Tell absent parents = one plain wa.me link per parent, "Opened ✓" kept on the phone only. |
 | 4 Dec 2026 | S5 · Batches + roster merged (Aditya PASS 1–18). Discounts stored as pct / ₹ off / reason and computed when read; invites are one-time hashed keys; leavers purged 90 days after `left_on` by the existing nightly job; Add students is a full screen (Vaul sheet + iPhone keyboard was janky); duplicate photos refused by file fingerprint. Per-student days, make-ups, absence reasons → S6; fee by days a week → S7. |
 | 24 Nov 2026 | Hosting: Vercel Hobby (free) replaces Cloudflare Workers. Founder accepts the non-commercial-terms risk; code stays portable. |
 | 24 Nov 2026 | Auth: all in Supabase Auth — SMS code (Message Central VerifyNow, ~₹0.30), email code (Gmail SMTP), Google, passkeys; 12-month sign-in. Firebase and Twilio dropped. No passwords. |

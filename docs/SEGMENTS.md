@@ -124,10 +124,16 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Test:** create "Kathak · Mon Wed · 4:30" for 10 → paste 6 numbers → listing shows "4 seats left" → export opens in Excel/Sheets.
 **Decisions (3–4 Dec 2026):** batches live on a "Batches and students" card on Your page (class pages only — not a 4th host action, not a checklist blocker); archive marks everyone left the same day; paste name = parent name (blank OK), same phone + same child name = same student; discounts 5/10/15/20 % or ₹ off + reason (Sibling, Early joiner, typed), host only until S7; invite = one-time `/join/<key>` (30 days, hashed, 5 wrong tries lock), links only on a matching confirmed mobile, the parent who used it sees "You're confirmed" on reopen; "Remove from list" (deletes the number) ≠ "Left" (kept 90 days, then purged by the nightly job); over capacity asks first, public shows "Full"; export server-only with a warning row + audit. Round 1–2 phone feedback: Your page shows "Edit your page" once live (checklist only for drafts); one "Need help?" sheet; "Set up your page" on Home/Profile for signed-in people with no page; Add students is a full screen with a seats counter; the same photo twice is refused; the EN/हिं switch no longer flicks back.
 
-## S6 · Attendance + parent notices
-**In:** Host Today (S-07) with 3 tiles; Mark attendance (S-10) — default batch = now, one tap per child, undo; parent gets push (if installed) and a "Share on WhatsApp" fallback for the host; parent side: "Running late · Absent today · On leave from–to" one-tap notices → host inbox.
-**Test:** mark 8/9 present in ≤ 3 taps → parent phone gets "Aarav marked present, 4:32 PM" → parent taps "Absent today" → host sees it on Today.
-**Added by Aditya (4 Dec, S5 test):** each student's own days — a student may come on only some of the batch's days (2, 3 or all 5 a week); attendance expects them only on their days. A one-off swap (booked Tue, came Mon instead — a make-up) can be marked on the day they came. Absent with a reason: Sick · Travel · Other (host marks it, or the parent sends it). Seats left then counts per day (the busiest day decides "N seats left" / "Full"). Data: `enrollment.days` (a subset of `batch.days`, default = all).
+## S6a · Today + attendance (host side)
+**Status:** 🔨 built (5 Dec 2026, branch `seg/s6a`) — waiting for Aditya's phone test (17 steps).
+**In:** Host Today (S-07) for class pages: 3 tiles Mark attendance · Fees · Message (the last two "Coming next", not tappable) + today's batches with "Not marked" / "Marked · 8 of 9"; Mark attendance (S-10) full screen — batch running now (30 min before → 60 min after, IST), else next, else last, else a picker; date back 30 days, never future; expected students only; All present + one tap per child; Undo 5 s; absent reasons Sick · Travel · Other; optimistic saves with "Not saved · Retry"; each student's own days (dated, from today); seats left per day (busiest day); "Tell absent parents" — one WhatsApp chat per parent.
+**Test:** mark 8/9 present in ≤ 3 taps; "Mon only" student not listed on a Wednesday; public page "1 seat left" when Mon = 9 of 10.
+**Decisions (5 Dec 2026, Aditya):** host bar Today · Your page · More (More = Profile), the app opens on Today in host view; the first tap on an unmarked row = Absent, All present fills the rest; when batch days change, students who had all old days get the new day, custom days keep theirs; a newly added day that goes over capacity asks first (like S5).
+
+## S6b · Parent side of attendance
+**In:** parent "Running late · Absent today · On leave from–to" one-tap notices → host inbox on Today; parent's attendance view; make-ups (a one-off swap marked on the day they came); parent sends an absence reason. Push to parents moves to **S8** (with messages).
+**Test:** parent taps "Absent today" → host sees it on Today.
+**Added by Aditya (4 Dec, S5 test) — still to build here:** a one-off swap (booked Tue, came Mon instead — a make-up) can be marked on the day they came. Absent with a reason: the parent can send it. (Each student's own days and seats per day were built in S6a.)
 
 ## S7 · Fees + UPI + ledger
 **In:** host UPI ID field with a ₹1 test-pay button to her own UPI ID (moved from S4, Aditya 2 Dec); dues auto-generated per cycle; per-student discount applied and shown only on that parent's dues ("₹1,500 → ₹1,350 · 10% sibling discount"); parent "Pay ₹1,500 to Priya by UPI" (UPI deep link to host VPA) → "I've paid" → host confirms; host "Mark paid" (cash / UPI / other); WhatsApp reminder text; monthly summary StatTiles (collected, pending — computed); export.
@@ -142,7 +148,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **→ MILESTONE M2: put 1–3 real hosts on it for two weeks before S8.**
 
 ## S8 · Messages + WhatsApp bridge
-**In:** Message tile: templates (cancel, reschedule, holiday, fee reminder, custom), recipients (batch / selected / one), in-app delivery + **Share to WhatsApp** + Copy; parents not on the app get a pre-filled chat from the host's WhatsApp, one by one; session cancel/reschedule notifies everyone.
+**In:** push notifications (moved from S6, 5 Dec: e.g. "Aarav marked present, 4:32 PM" to an installed parent app); Message tile: templates (cancel, reschedule, holiday, fee reminder, custom), recipients (batch / selected / one), in-app delivery + **Share to WhatsApp** + Copy; parents not on the app get a pre-filled chat from the host's WhatsApp, one by one; session cancel/reschedule notifies everyone.
 **Test:** cancel Wednesday's batch → app parents get push → for 2 non-app parents, two taps each opens WhatsApp with the message ready.
 
 ## S9 · Resident discovery
