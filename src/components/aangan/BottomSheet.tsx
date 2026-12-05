@@ -32,7 +32,7 @@ export function BottomSheet({ open, onOpenChange, title, description, children, 
         >
           <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-pill bg-ink/15" />
           <div className="px-4 pt-3">
-            <Drawer.Title className="font-display text-h2 text-ink">{title}</Drawer.Title>
+            <Drawer.Title className="break-words font-display text-h2 text-ink">{title}</Drawer.Title>
             {description ? (
               <Drawer.Description className="mt-1 text-body text-ink-2">{description}</Drawer.Description>
             ) : (
