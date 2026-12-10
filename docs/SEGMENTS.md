@@ -131,6 +131,8 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Decisions (5 Dec 2026, Aditya):** host bar Today · Your page · More (More = Profile), the app opens on Today in host view; the first tap on an unmarked row = Absent, All present fills the rest; when batch days change, students who had all old days get the new day, custom days keep theirs; a newly added day that goes over capacity asks first (like S5).
 
 ## S6b · Parent side of attendance
+**Status:** 🔨 built (10 Dec 2026, branch `seg/s6b`) — waiting for Aditya's phone test (20 steps, PROMPTS.md → S6b §7).
+**Decisions (10 Dec 2026, Aditya — Q1–Q4 all a):** All present marks children with an Absent / On leave notice Absent with the parent's reason (Running late = present) · make-ups from the same class only, any date in the 30-day window, Present + "Make-up" label, ask first when over the day's seats, public seats never change · no "late" attendance status · the Undo message sits at the bottom on Mark attendance only. With the go: "Seen" is set from the phone only once the list is on screen (never on server render or prefetch); "This month" counts marked days only, with "N not marked yet" shown apart.
 **In:** parent "Running late · Absent today · On leave from–to" one-tap notices → host inbox on Today; parent's attendance view; make-ups (a one-off swap marked on the day they came); parent sends an absence reason. Push to parents moves to **S8** (with messages).
 **Test:** parent taps "Absent today" → host sees it on Today.
 **Carry-over from S6a test (Aditya, 10 Dec, pick 1a):** on Mark attendance the Undo message sits at the bottom, just above the two buttons; other screens keep top-centre.
