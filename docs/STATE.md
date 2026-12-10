@@ -53,7 +53,9 @@ Aditya (10 Dec): "Go ahead with S7b". Audit first, then fix; no new features.
 - **Confirm your flat:** titled "Your flat" once confirmed. **Profile:** the avatar lines up with the top of a long name. **Welcome:** cards no longer touch the left edge. **Offline page:** follows Bigger text; Hindi full stops are "।".
 - **Admin on a phone:** tables (Pages, Complaints, Audit, Flat checks, Requests, Drafts, Import preview) become one card per row under 768 px with the column name above each value, so status and Pause / Resolve buttons are reachable; the links are one row that scrolls sideways with the current page marked; 16 px margins; Home tiles show a › and line up; the Import file button is a real button showing the chosen file (the browser's "Choose File" widened the page); New draft: full-width Save, "Coming later" as plain text; Photos: the queue first, the setting under it.
 
-**Checks:** CHECKS_TBD
+**Checks:** lint ✓ · typecheck ✓ · unit 414 ✓ · pgTAP 751 ✓ (fresh DB) · build ✓ · Playwright full suite: 323 passed, 3 skipped (live Firebase) — the first run had 3 failures, all from the tests, not the app: one test still expected the old Hindi button wording (test updated), and one parent test whose setup ran at 23:59 IST and checked after midnight (re-run: host-page + parent-attendance 50/50).
+**JS (gzip, Pixel 5, signed in):** `/host/today` 153.2 · `/host` 161.5 · Edit batch 161.0 · Fees 158.1 (same after tap) · batch 162.5 · `/activities` 157.3 · class screen 164.6 — all ≤ 170, within ±0.5 KB of S7.
+**Motion (animation-performance, from code):** every animation touched is transform or opacity in CSS (Switch fade + thumb slide, fees chevron, press scale); none on layout or shadows. `/review-animations` can only be started by Aditya.
 
 **Accepted, not changed (say if you disagree)**
 - Mark attendance rows: a screen reader says "Isha: Present" (the age line isn't read in the name). The automated checker flags it; the name starts with what you see, which is what voice control needs.
