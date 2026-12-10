@@ -69,7 +69,8 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       title: r.child ?? r.parent ?? t("noName", { tail: (r.phone ?? "").slice(-4) }),
       sub: [r.child && r.parent ? t("parentOf", { name: r.parent }) : null, r.batch].filter(Boolean).join(" · "),
       // Only when it adds something (a discount or per-class sum): not the same amount twice (S7b audit).
-      line: line === amount ? "" : line,
+      // A waived row shows ₹0, so there the line is the only place the usual fee still appears: keep it.
+      line: r.status !== "waived" && line === amount ? "" : line,
       // "No fee this month" shows ₹0, not the month's fee next to a "No fee" chip; the line keeps the usual fee.
       amount: r.status === "waived" ? formatINR(0, locale) : amount,
       status: r.status,

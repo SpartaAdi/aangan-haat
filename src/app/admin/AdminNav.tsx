@@ -12,7 +12,7 @@ export function AdminNav({ label, links }: { label: string; links: Array<{ href:
   const path = usePathname();
   const current = (href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(`${href}/`));
   return (
-    <nav aria-label={label} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav aria-label={label} className="-mx-4 -my-1.5 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:overflow-visible sm:px-0">
       <ul className="flex w-max gap-1 text-body font-semibold sm:w-auto sm:flex-wrap">
         {links.map((l) => {
           const on = current(l.href);

@@ -84,8 +84,6 @@ export function ImportFlow() {
             translated and widened the page at 320 px (S7b audit). Still a native input, so the keyboard works. */}
         <label className="block space-y-2">
           <span className="block text-body font-semibold text-ink">{at("import.file")}</span>
-          <span className={`${btn} w-full border-[1.5px] border-brand bg-surface text-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-brand sm:w-auto`}>{at("import.pick")}</span>
-          <span className="block break-words text-small text-ink-2" data-testid="picked-file">{file ? file.name : at("import.noFile")}</span>
           <input
             ref={input}
             type="file"
@@ -96,8 +94,11 @@ export function ImportFlow() {
               setStage({ kind: "pick" });
               setProblem(null);
             }}
-            className="sr-only"
+            className="peer sr-only"
           />
+          {/* The ring sits on the visible button: the input is its earlier sibling, so peer-focus-visible reaches it. */}
+          <span className={`${btn} w-full border-[1.5px] border-brand bg-surface text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand sm:w-auto`}>{at("import.pick")}</span>
+          <span className="block break-words text-small text-ink-2" data-testid="picked-file">{file ? file.name : at("import.noFile")}</span>
         </label>
         <button type="button" onClick={check} disabled={!file || busy} className={`${btn} bg-brand text-white`}>
           {busy && stage.kind === "pick" ? at("import.checking") : at("import.check")}

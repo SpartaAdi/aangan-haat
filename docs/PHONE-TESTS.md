@@ -1,0 +1,116 @@
+# Phone tests waiting for Aditya — S6c, S6d, S7, S7b (+ deferred S2–S4)
+
+Written 10 Dec 2026. Do everything on **one preview**:
+**https://aangan-haat-git-seg-s7b-spartaadis-projects.vercel.app** — it contains S6c + S6d + S7 + S7b.
+If every step passes, say "PASS" and I merge all four to `main` in order. If one fails, tell me its number (e.g. "F7 fails") and what you saw.
+
+## Before you start (once)
+1. **Firebase:** add `aangan-haat-git-seg-s7b-spartaadis-projects.vercel.app` to Firebase → Authentication → Settings → Authorized domains, **and** to the reCAPTCHA key's domains. Without this, SMS sign-in fails on the preview.
+2. **Logins you need:**
+   - **H**: the login that owns your class page (your batches and students).
+   - **P**: a parent login whose mobile number is on H's roster, with a child in a **monthly** batch that has a fee. This is the login you used for the S6b parent test, where the class showed under My activities.
+   - **A**: your admin login (your mobile number + authenticator code).
+   - **Guest**: not signed in. Use a private / incognito tab.
+3. **Data H needs:** one monthly batch with a fee and 3 or more students. One student should have a discount (e.g. 10% Sibling). H's batches should include a class day of today, if possible.
+4. **Phones:** iPhone for everything unless a step says **Android**. Android is needed for the UPI app steps (F4, F5).
+5. **Bigger text** is under Profile → Display. **हिं** is the language switch at the top.
+
+---
+
+## S6c · Several pages per login (13 steps)
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| C1 | H | Open Profile → tap **Your pages**. | Your page is listed, with "Open now" (or "You're on this page") on it. |
+| C2 | H | On Your pages tap **Make another page** → Class → Art & craft → your tower → Continue → Continue. | You land on Your page of the **new** page. The top card says "Working on this page · you have 2". |
+| C3 | H | On that card tap **Switch** → on Your pages tap **Open** on your first page. | Your page shows your first page again (its name, batches). |
+| C4 | H | Switch to the new page → Batches and students → **Add batch** that runs today → Save. Then go to **Today**. | Today lists batches from **both** pages; each batch shows its page's name. Tapping the new page's batch opens Mark attendance. |
+| C5 | H | Your pages → Make another page again (any type) → finish the steps. | You now have 3 pages. "Make another page" is gone; a line says 3 is the most. |
+| C6 | H | Open the third page (empty draft) → tap **Delete this draft**. | It asks first. Tap Delete → "Draft deleted." → back on Your pages, and "Make another page" is back. |
+| C7 | H | Open a page that has students, or a live page. | There is **no** Delete button. |
+| C8 | H | Your page → **See your page**. | The public page shows only that page; nothing from your other page. |
+| C9 | H | Look at Your page from top to bottom. | Order: page card · status · Edit your page · Batches and students · Share · Opens in the last 7 days · Need help. |
+| C10 | H | A batch → Add students → One by one → set **Joined on** to a date last week → Add. Then Mark attendance → **Mark another day** → pick that date. | The new child is on that day's list. |
+| C11 | H | Mark that child **Present** on that date → Save. Open the child in the batch → Joined on → pick a date **after** that day → Save. | Red line: "Attendance is already marked on … The joining date can't be after that." Nothing saved. |
+| C12 | H | Same sheet → pick an **earlier** date → Save. | "Joining date saved." |
+| C13 | H | Tap **हिं** on Your pages, Your page and Add students. | Nothing is cut off, overlapping, or broken mid-word. |
+
+Clean-up after S6c: delete the extra test page(s) only if they are empty drafts. A page with a batch can't be deleted (by design). Tell me if you want it gone.
+
+## S6d · Class time changes (12 steps)
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| T1 | H | A batch → **Edit** → tap **Different time on some days?** → one row per class day appears → set Thursday's start to 6:30 PM → Save. | It ends 7:30 by itself. The batch shows e.g. "Mon, Tue … 5–6 PM · Thu 6:30–7:30 PM" (your own days and times). |
+| T2 | H | Your page, then **See your page**. | Both show the two times grouped the same way. |
+| T3 | H | Edit again → set Thursday back to the usual time → Save. | The batch shows a single time again. |
+| T4 | H | The batch → **Change time for one day** → tap a date chip → pick a new start → **Save new time**. | "Usually …" shows the normal time before saving. After saving: "Tell parents" shows a message with the date, the new time and the usual time. |
+| T5 | H | Tap **Send on WhatsApp**. Come back. Tap **Copy message**. | WhatsApp opens asking whom to send to (no number filled), with the message ready. Back in the app, "Copied" shows. |
+| T6 | H | Look at **Coming up** on the same screen. | That date is listed with the new time and a Remove button. |
+| T7 | H | Change time for one day → pick **today** → new time → Save. Go to Today. Tap that batch. | Today shows the new time and a "Time changed today" chip. Mark attendance's header shows the new time and "time changed". |
+| T8 | P | My activities → the class → look under **Days**. | "Time change · {date}: {new time} (usually {old time})" for each change in the next 14 days. |
+| T9 | P | Only if today's class was moved **later** in T7: check after the usual end time. | "Running late" / "Absent today" are still open until the **new** end time. |
+| T10 | H | Change time for one day → **Remove** on a change. Then P reopens the class screen. | The message changes to "back at the usual time". P's screen no longer lists that change. |
+| T11 | H | Change time for one day → **Other date** → a date more than 60 days away. | "Pick a date from today up to 60 days ahead." |
+| T12 | H + P | Tap **हिं** on Edit batch, Change time for one day, and P's class screen. | Nothing cut off or overlapping. |
+
+## S7 · Fees + UPI (15 steps)
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| F1 | H | Today → **Fees**. | This month opens. Collected ₹0. "Not paid yet" = the sum of your students' fees (trial students not counted). |
+| F2 | H | Find the student with a discount. | The row shows e.g. "₹1,500 → ₹1,350 · 10% Sibling" (your numbers). |
+| F3 | H | UPI ID → type `priya` → Save. Then type your real UPI ID → Save. | First: "That doesn't look like a UPI ID…". Then your ID shows under "Parents pay to". |
+| F4 | H (**Android**) | Tap **Test: pay ₹1 to yourself**. | Your UPI app opens, paying your own ID ₹1. Pay or cancel; either is fine. |
+| F5 | P (**Android**) | My activities → the class → Fees → **Pay ₹… to {your name} by UPI**. | GPay / PhonePe opens with your UPI ID, the amount, and a note (batch, month, child). Pay ₹1 or go back. |
+| F6 | P | Tap **I've paid**. | "You told {you} you've paid. Waiting for {you} to confirm." |
+| F7 | H | Fees. Tap that child (first, under "Parents say paid — please check") → **Yes, got ₹… by UPI**. | "Marked paid". Collected goes up and Not paid yet goes down by that amount. |
+| F8 | P | Reopen the class screen → Fees. | "Paid · UPI". |
+| F9 | H | Another student → **Send reminder on WhatsApp**. Come back → tap the student → **Paid in cash**. | WhatsApp opens that parent's chat with the amount and your UPI ID. Back in the app the row moves to Paid · cash. |
+| F10 | H | Tap that paid student → **Mark as not paid**. | It moves back under Not paid yet. |
+| F11 | H | A student → **No fee this month**. | Moves to "No fee this month". The row shows **₹0**, with the usual fee in the small line under it. Not paid yet drops by that amount. |
+| F12 | H | A monthly batch → Edit → **Fee by days a week?** → set a fee for the number of days your students come → Save. Then open Fees. | The batch shows "N days ₹…". Fees shows the new amount for **unpaid** students; paid ones keep the old amount. |
+| F13 | H | Fees → **Download this month (Excel)**. | A file opens with batch, child, parent, phone, fee, amount, status. |
+| F14 | H | Tap **‹**, then **›**. | ‹ opens last month; › returns to this month. On this month › is greyed out. |
+| F15 | H + P | Tap **हिं** on Fees and on P's class screen. | Nothing cut off or overlapping. |
+
+## S7b · Polish pass (13 steps)
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| U1 | H | Switch to **हिं** and turn on **Bigger text**. Walk: Today → Mark attendance → Fees → Your page → Batches → a batch → Edit. | Nothing is cut off or overlapping, no word is split in the middle, and every amount stays on one line. Switch back to EN / normal text afterwards. |
+| U2 | H | Profile → Your pages (you have 2+ after S6c). | Each card shows the full page name, with "You're on this page" or "Open ›" **under** the name. |
+| U3 | H | Fees → look at the rows. | Child's name on its own line; amount and its chip below. No amount is shown twice. |
+| U4 | H | A batch → Edit → scroll to the bottom. | **Save batch** stays pinned at the bottom of the screen the whole way. |
+| U5 | H | Still on Edit (scrolled to the **top**): clear the batch name → tap **Save batch**. | A red line explaining the problem appears **right above** the Save button. You don't have to scroll to find it. Put the name back. |
+| U6 | H | Edit → "Different time on some days?" | The From / To pickers show full times ("11:00 AM"), one day per row. Nothing is cut to "11 AN". |
+| U7 | P | My activities. | Each card starts with your child's name (purple, bold). |
+| U8 | P | The class screen. | "This month: Came to … of … marked classes". In Fees, the discount line sits under the amount at full width. |
+| U9 | P | Profile → Help → under "What went wrong?" tap **+ The host didn't turn up…**. | The box fills with that sentence; you can edit it. Don't send. |
+| U10 | Guest | Open one of H's page links in a private tab. | "Host states" is a heading with one fact per line. Share on WhatsApp is a green **outline** button; the main filled button is "Sign in to message…". |
+| U11 | Any | Profile → Name, then Confirm your flat, then Help. | Each has a ← back arrow at the top that returns to Profile. |
+| U12 | A (iPhone) | /admin → Pages, then Complaints. | One card per page / complaint, with its buttons (Pause, Resolve) visible without sideways scrolling. The link row at the top scrolls sideways and highlights where you are. |
+| U13 | All | Throughout the walk. | Tell me anything that feels slow, unclear or clumsy on either phone. That list gets closed before M2. |
+
+---
+
+## Deferred tests from earlier segments (clear before M2)
+Each is already covered by an automated test; these are the real-phone checks you postponed.
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| D1 | Any (sign-in) | Sign in by email code: copy the code from the email, then use **Paste code** (or long-press → Paste) in the code box. | All 6 digits fill and it signs you in. |
+| D2 | New account | On the name screen after a first sign-in, tap **Cancel**. | You're back at sign-in, not stuck. |
+| D3 | Any | Sign in by SMS and time it from tapping the last digit to landing in the app. | Under ~3 s. Tell me the time (it was 4–5 s on 30 Nov). |
+| D4 | Any | SMS sign-in → type a **wrong** code 5 times. | After the tries run out: "send a new code". (Don't repeat many times; Firebase locks the number for a while.) |
+| D5 | Any | Turn on Airplane mode → try to send an SMS code. | "Couldn't send the code. Sign in with Google or email instead." with both buttons. |
+| D6 | Any (second phone, other network) | Switch to हिं → sign in by SMS. | The SMS arrives (Hindi if Firebase supports it) and sign-in works. |
+| D7 | Any (**Android**) | Repeat the sign-in steps (SMS, email, Google) on the Android. | All work as on the iPhone. |
+| D8 | Any (Production, **Android** or a phone without a passkey) | On https://aangan-haat.vercel.app sign in, accept "Sign in with Face ID or fingerprint next time?" → sign out → sign in with it. | Turning it on works; the next sign-in needs only the fingerprint / face. |
+| D9 | Any (Production, Home Screen app on a device with **no** passkey) | Open the Home Screen app → Sign in. | No confusing "scan QR code" sheet; the code options work. |
+| D10 | A (laptop) + new account (iPhone) | New account asks to confirm its flat → in /admin → Flat checks, **Reject** with a reason. Then reopen the iPhone app. | iPhone shows the reason and a "Try again" button. |
+| D11 | A (laptop) + H (iPhone) | /admin/photos → "Switch to: after going live" → H adds a photo → it is live at once → A removes it with "A child is in the photo". Then switch back to "before going live". | H's photo shows "Not accepted" with that reason. |
+
+## After the walk
+- Remove these old previews from Firebase Authorized domains and the reCAPTCHA key: `aangan-haat-git-seg-s6b-…`, `…-s6a-…`, `…-s5-roster-…` (full names in STATE.md).
+- Reply with **PASS** (or the failing step numbers), plus answers to the 6 "Your call" items in STATE.md → S7b.

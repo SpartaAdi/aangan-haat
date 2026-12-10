@@ -57,6 +57,9 @@ Aditya (10 Dec): "Go ahead with S7b". Audit first, then fix; no new features.
 **JS (gzip, Pixel 5, signed in):** `/host/today` 153.2 · `/host` 161.5 · Edit batch 161.0 · Fees 158.1 (same after tap) · batch 162.5 · `/activities` 157.3 · class screen 164.6 — all ≤ 170, within ±0.5 KB of S7.
 **Motion (animation-performance, from code):** every animation touched is transform or opacity in CSS (Switch fade + thumb slide, fees chevron, press scale); none on layout or shadows. `/review-animations` can only be started by Aditya.
 
+**Independent review after the pass (5 fixes, 10 Dec):** "No fee this month" rows kept the usual fee in the small line (the ₹0 change had hidden it) · Edit batch: a problem found on Save now shows in the pinned Save bar, not off-screen at the end of the form · Admin link row: the keyboard focus ring was clipped · Admin Import: the file button had no focus ring · Help: tap-to-start lines can't push the complaint past 1,000 characters (the server cut it silently). Checks: lint ✓ · typecheck ✓ · unit 414 ✓ · Playwright roster + class-times + fees + admin + concierge + onboarding 110/110. One finding rejected: the new back arrows always go to Profile — same as every other back link in the app.
+**Full phone test list for S6c → S7b + deferred steps:** `docs/PHONE-TESTS.md` (login, what to do, expected result for each step).
+
 **Accepted, not changed (say if you disagree)**
 - Mark attendance rows: a screen reader says "Isha: Present" (the age line isn't read in the name). The automated checker flags it; the name starts with what you see, which is what voice control needs.
 - Bottom bar labels stay 12 px (DESIGN.md "Micro" style, like iPhone tab bars); everything else is ≥ 14 px.

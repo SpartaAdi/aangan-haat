@@ -364,13 +364,14 @@ export function BatchForm({
         <p className="mt-1 text-small text-ink-3" data-testid="name-hint">{shortened ? t("nameShortened") : t("nameHint")}</p>
       </section>
 
-      {problem && (
-        <p role="alert" className="rounded-card bg-surface p-4 text-body text-danger shadow-card">
-          {problem}
-        </p>
-      )}
-      {/* Save stays in reach on this long form (2–3 screens at Bigger text), like "Add students" (S7b audit). */}
+      {/* Save stays in reach on this long form (2–3 screens at Bigger text), like "Add students" (S7b audit).
+          The problem line sits in the same bar, so tapping Save mid-form shows why it didn't save. */}
       <div className="pb-safe sticky bottom-0 z-20 -mx-4 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+        {problem && (
+          <p role="alert" className="mb-3 text-body font-semibold text-danger">
+            {problem}
+          </p>
+        )}
         <Button type="button" onClick={() => save()} disabled={pending} aria-busy={pending} data-testid="save-batch" className="w-full">
           {pending ? t("saving") : t("save")}
         </Button>

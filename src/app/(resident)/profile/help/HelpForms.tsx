@@ -69,6 +69,7 @@ export function AskForm() {
 
 /** "Raise a complaint": text + optional category → reference number + "We reply within 24 hours". */
 const EXAMPLES = ["noShow", "notAsListed", "fee", "app"] as const;
+const MAX_COMPLAINT = 1000;
 
 export function ComplaintForm() {
   const t = useTranslations("support");
@@ -76,6 +77,8 @@ export function ComplaintForm() {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number] | null>(null);
   // Uncontrolled (see AskForm).
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  // Length of the box, so a tap-to-add sentence can't push it past maxLength (script edits skip that limit).
+  const [len, setLen] = useState(0);
   const [busy, setBusy] = useState(false);
   const [ref, setRef] = useState<string | null>(null);
   const [problem, setProblem] = useState<"too_many" | "short" | "failed" | null>(null);
@@ -112,8 +115,11 @@ export function ComplaintForm() {
           ref={bodyRef}
           name="complaint"
           defaultValue=""
-          onChange={() => setProblem(null)}
-          maxLength={1000}
+          onChange={(e) => {
+            setLen(e.target.value.length);
+            setProblem(null);
+          }}
+          maxLength={MAX_COMPLAINT}
           placeholder={t("complaintPlaceholder")}
           aria-invalid={problem === "short" || undefined}
           className={field}
@@ -130,11 +136,15 @@ export function ComplaintForm() {
                 const el = bodyRef.current;
                 if (!el) return;
                 const line = t(`example.${k}`);
-                el.value = el.value.trim() ? `${el.value.trim()} ${line}` : line;
+                const next = el.value.trim() ? `${el.value.trim()} ${line}` : line;
+                if (next.length > MAX_COMPLAINT) return;
+                el.value = next;
+                setLen(next.length);
                 setProblem(null);
                 el.focus();
               }}
-              className="pressable min-h-11 rounded-chip border-[1.5px] border-line bg-surface px-3 py-2 text-left text-small text-ink-2"
+              disabled={len + t(`example.${k}`).length + 1 > MAX_COMPLAINT}
+              className="pressable min-h-11 rounded-chip border-[1.5px] border-line bg-surface px-3 py-2 text-left text-small text-ink-2 disabled:opacity-50"
               data-testid={`complaint-example-${k}`}
             >
               <Plus className="me-1 inline size-4 align-[-2px]" aria-hidden />
