@@ -137,7 +137,7 @@ export function TimeChange({
         <section>
           <h2 className="mb-1 text-body font-semibold text-ink">{t("newTime")}</h2>
           <p className="mb-2 text-small text-ink-3" data-testid="time-usual">{t("usually", { time: timeRange(...usual(date)) })}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="time-pair">
             <div>
               <label htmlFor={`${ids}-from`} className="mb-1 block text-small font-semibold text-ink-2">{tr("fromLabel")}</label>
               <select id={`${ids}-from`} value={from} onChange={(e) => e.target.value && pickFrom(e.target.value)} className={input} data-testid="time-from">

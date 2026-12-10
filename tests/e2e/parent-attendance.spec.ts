@@ -231,7 +231,7 @@ test.describe("S6b · Parent side of attendance", () => {
     // No reload: the parent switches to WhatsApp and back → the screen fetches itself again.
     await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect(p.getByTestId("class-days")).not.toHaveText(oldTime); // the new class time
-    await expect(p.getByTestId("class-over")).toHaveText("Today's class is over. Running late and Absent today come back on the next class day.");
+    await expect(p.getByTestId("class-over")).toHaveText("Today's class is over. You can send “Running late” or “Absent today” again on the next class day.");
     await expect(p.getByTestId("btn-leave")).toBeVisible();
     await expect(p.getByTestId("btn-late")).toHaveCount(0);
     await expect(p.getByTestId("btn-absent")).toHaveCount(0);
@@ -255,7 +255,7 @@ test.describe("S6b · Parent side of attendance", () => {
     expect(ms).toBeLessThan(1000);
     await expect(rows.first()).toHaveAttribute("data-date", TODAY);
     await expect(rows.nth(1)).toHaveAttribute("data-date", addDays(TODAY, -1));
-    await expect(p.getByTestId("month-summary")).toHaveText(/^(\d+ of \d+ classes|No classes marked yet)/);
+    await expect(p.getByTestId("month-summary")).toHaveText(/^(Came to \d+ of \d+ marked classes|No classes marked yet)/);
     const hostReason = p.locator(`[data-testid="history-row"][data-date="${addDays(TODAY, -3)}"]`);
     await expect(hostReason.getByTestId("history-word")).toHaveText("Absent · Travel");
     await expect(hostReason.getByTestId("reason-by-host")).toHaveText("Set by Priya");

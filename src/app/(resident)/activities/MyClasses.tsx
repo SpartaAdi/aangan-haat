@@ -17,13 +17,14 @@ export type MyClass = { id: string; batch: string; when: string; by: string; chi
 function ClassLines({ c }: { c: MyClass }) {
   return (
     <>
+      {/* The child leads: two children in one class gave two cards with the same title (S7b audit). */}
+      {c.child && <span className="mb-0.5 block break-words text-small font-semibold text-brand">{c.child}</span>}
       <span className="block break-words text-body-strong text-ink">{c.batch}</span>
       <span className="mt-0.5 block break-words text-small text-ink-2">{c.by}</span>
       <span className="mt-1 flex items-start gap-1.5 break-words text-small text-ink-2">
         <Clock className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
         {c.when}
       </span>
-      {c.child && <span className="mt-1 block text-small text-ink-2">{c.child}</span>}
     </>
   );
 }
@@ -41,11 +42,12 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
       <ul className="space-y-3" data-testid="my-classes">
         {classes.map((c) => (
           <li key={c.id} className="rounded-card bg-surface p-4 shadow-card" data-testid="my-class">
-            {/* S6b: a current class opens its class screen (notices to the host, own child's attendance). */}
+            {/* S6b: a current class opens its class screen (notices to the host, own child's attendance). Its name is the
+                visible text (child, class, host, time): S7b, label-in-name. */}
             {c.left ? (
               <ClassLines c={c} />
             ) : (
-              <Link href={`/activities/${c.id}`} prefetch={false} className="pressable -m-1 flex items-center gap-2 rounded-chip p-1" aria-label={t("open", { batch: c.batch })} data-testid="open-class">
+              <Link href={`/activities/${c.id}`} prefetch={false} className="pressable -m-1 flex items-center gap-2 rounded-chip p-1" data-testid="open-class">
                 <span className="min-w-0 flex-1">
                   <ClassLines c={c} />
                 </span>
@@ -58,7 +60,7 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
               <button type="button" onClick={() => {
                 setAsked(true);
                 setLeaving(c);
-              }} className="pressable mt-2 inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4" data-testid="leave-class">
+              }} className="pressable mt-1 inline-flex min-h-11 items-center text-small font-semibold text-ink-2 underline underline-offset-4" data-testid="leave-class">
                 {t("leave")}
               </button>
             )}

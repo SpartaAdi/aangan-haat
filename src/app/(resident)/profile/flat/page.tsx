@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock, FileX2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { BackLink } from "@/components/aangan/BackLink";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFlatView } from "@/lib/verification/load";
@@ -18,15 +19,18 @@ export default async function FlatPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/flat");
   const [t, locale, view] = await Promise.all([getTranslations("flat"), getLocale(), loadFlatView(account)]);
+  const tc = await getTranslations("common");
   const date = (iso: string) =>
     new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(iso));
   const showForm = view.state === "none" || view.state === "rejected" || view.state === "expired";
+  // Once confirmed, "Confirm your flat" over a "Flat confirmed" card reads as a to-do (S7b audit).
+  const title = view.state === "confirmed" ? t("titleDone") : t("title");
 
   return (
     <>
-      <TopBar title={t("title")} />
+      <TopBar title={title} start={<BackLink href="/profile" label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
+        <h1 className="font-display text-h1 text-ink">{title}</h1>
 
         {view.state === "review" && (
           <section className={card} aria-live="polite">

@@ -115,7 +115,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
       {v.mode !== "message" && (
         <section>
           <h2 className="mb-2 text-body font-semibold text-ink">{t("timeTitle")}</h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="time-pair">
             <div>
               <label htmlFor={`${ids}-from`} className="mb-1 block text-small font-semibold text-ink-2">{t("fromLabel")}</label>
               <select

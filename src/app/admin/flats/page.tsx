@@ -78,8 +78,8 @@ export default async function AdminFlatsPage() {
         {waiting.length === 0 ? (
           <p className="rounded-card bg-surface p-6 text-body text-ink-2 shadow-card">{t("flats.empty")}</p>
         ) : (
-          <div className="overflow-x-auto rounded-card bg-surface shadow-card">
-            <table className="w-full min-w-[860px] border-collapse">
+          <div tabIndex={0} role="region" aria-label={t("common.table")} className="overflow-x-auto rounded-card bg-surface shadow-card">
+            <table className="stack-table w-full min-w-[860px] border-collapse">
               <thead className="border-b border-line">
                 <tr>
                   <th className={th}>{t("flats.col.person")}</th>
@@ -96,12 +96,12 @@ export default async function AdminFlatsPage() {
                       <span className="block break-words font-semibold">{r.full_name ?? "—"}</span>
                       <span className="block text-small text-ink-3">{phoneText(r.phone) ?? t("flats.noPhone")}</span>
                     </td>
-                    <td className={`${td} font-display text-h2`}>{r.flat_no}</td>
-                    <td className={td}>
+                    <td data-label={t("flats.col.flat")} className={`${td} font-display text-h2`}>{r.flat_no}</td>
+                    <td data-label={t("flats.col.method")} className={td}>
                       {t(`flats.method.${r.method}`)}
                       <span className="block text-small text-ink-3">{t(`flats.kind.${r.file_kind}`)}</span>
                     </td>
-                    <td className={`${td} whitespace-nowrap text-small`}>{r.submitted_at ? adminDate(r.submitted_at) : "—"}</td>
+                    <td data-label={t("flats.col.sent")} className={`${td} whitespace-nowrap text-small`}>{r.submitted_at ? adminDate(r.submitted_at) : "—"}</td>
                     <td className={`${td} w-[380px]`}>
                       <QueueRow id={r.request_id} hasPhone={!!r.phone} strings={strings} />
                     </td>
@@ -118,8 +118,8 @@ export default async function AdminFlatsPage() {
         {recent.length === 0 ? (
           <p className="text-body text-ink-2">{t("flats.recentEmpty")}</p>
         ) : (
-          <div className="overflow-x-auto rounded-card bg-surface shadow-card">
-            <table className="w-full min-w-[860px] border-collapse">
+          <div tabIndex={0} role="region" aria-label={t("common.table")} className="overflow-x-auto rounded-card bg-surface shadow-card">
+            <table className="stack-table w-full min-w-[860px] border-collapse">
               <thead className="border-b border-line">
                 <tr>
                   <th className={th}>{t("flats.col.person")}</th>
@@ -134,15 +134,15 @@ export default async function AdminFlatsPage() {
                 {recent.map((r) => (
                   <tr key={r.request_id} className="border-b border-line last:border-0" data-testid="flat-decided">
                     <td className={`${td} break-words`}>{r.full_name ?? "—"}</td>
-                    <td className={td}>{r.flat_no}</td>
-                    <td className={td}>
+                    <td data-label={t("flats.col.flat")} className={td}>{r.flat_no}</td>
+                    <td data-label={t("flats.col.status")} className={td}>
                       {r.status === "approved" ? t("flats.approved") : r.status === "rejected" ? t("flats.rejected") : t("flats.expired")}
                       {r.reason && <span className="block text-small text-ink-3">{t(`flats.reasonShort.${r.reason}`)}</span>}
                       {r.reason_note && <span className="block break-words text-small text-ink-3">{r.reason_note}</span>}
                     </td>
-                    <td className={`${td} whitespace-nowrap text-small`}>{adminDate(r.decided_at ?? r.file_deleted_at ?? "")}</td>
-                    <td className={`${td} break-words text-small`}>{r.decided_by_name ?? t("audit.system")}</td>
-                    <td className={`${td} text-small text-success`}>{r.file_deleted_at ? t("flats.fileDeleted") : "—"}</td>
+                    <td data-label={t("flats.col.decided")} className={`${td} whitespace-nowrap text-small`}>{adminDate(r.decided_at ?? r.file_deleted_at ?? "")}</td>
+                    <td data-label={t("flats.col.by")} className={`${td} break-words text-small`}>{r.decided_by_name ?? t("audit.system")}</td>
+                    <td data-label={t("flats.col.file")} className={`${td} text-small text-success`}>{r.file_deleted_at ? t("flats.fileDeleted") : "—"}</td>
                   </tr>
                 ))}
               </tbody>

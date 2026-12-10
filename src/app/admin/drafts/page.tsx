@@ -22,8 +22,8 @@ export default async function DraftsPage() {
       {drafts.length === 0 ? (
         <p className={`${card} p-6 text-body text-ink-2`}>{t("drafts.empty")}</p>
       ) : (
-        <div className={`${card} overflow-x-auto`}>
-          <table className="w-full min-w-[900px] border-collapse">
+        <div tabIndex={0} role="region" aria-label={t("common.table")} className={`${card} overflow-x-auto`}>
+          <table className="stack-table w-full min-w-[900px] border-collapse">
             <thead className="border-b border-line">
               <tr>
                 {(["business", "tower", "source", "seen", "expires", "link"] as const).map((c) => (
@@ -42,11 +42,11 @@ export default async function DraftsPage() {
                     {d.flagged_not_mine_at && <span className="block text-small font-semibold text-danger">{t("drafts.flagged")}</span>}
                     {d.claim_asked && <span className="block text-small font-semibold text-warn">{t("drafts.asked")}</span>}
                   </td>
-                  <td className={td}>{d.tower ?? t("common.dash")}</td>
-                  <td className={`${td} text-small`}>{t(`drafts.source.${d.source}`)}</td>
-                  <td className={`${td} whitespace-nowrap text-small`}>{adminDay(d.seen_on)}</td>
-                  <td className={`${td} whitespace-nowrap text-small`}>{d.expires_at ? adminDay(d.expires_at) : t("common.dash")}</td>
-                  <td className={`${td} text-small`} data-testid="link-state">
+                  <td data-label={t("drafts.col.tower")} className={td}>{d.tower ?? t("common.dash")}</td>
+                  <td data-label={t("drafts.col.source")} className={`${td} text-small`}>{t(`drafts.source.${d.source}`)}</td>
+                  <td data-label={t("drafts.col.seen")} className={`${td} whitespace-nowrap text-small`}>{adminDay(d.seen_on)}</td>
+                  <td data-label={t("drafts.col.expires")} className={`${td} whitespace-nowrap text-small`}>{d.expires_at ? adminDay(d.expires_at) : t("common.dash")}</td>
+                  <td data-label={t("drafts.col.link")} className={`${td} text-small`} data-testid="link-state">
                     {d.link_state === "claimed"
                       ? t("drafts.claimedBy", { name: d.owner_name ?? t("common.dash") })
                       : d.link_state === "live" && d.link_expires_at

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CheckCircle2, ChevronRight, Plus, Store } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -69,21 +70,23 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
           {pages.map((p) => (
             <li key={p.id} className={cn(card, "space-y-2 p-0")} data-testid="pages-item" data-current={p.id === current ? "1" : undefined}>
               {p.id === current ? (
-                <Link href="/host" prefetch={false} className="pressable flex min-h-16 items-center gap-3 p-4">
-                  <PageLine page={p} status={status(p)} type={th(`${p.type}.title`)} />
-                  <span className="inline-flex shrink-0 items-center gap-1 text-small font-semibold text-success">
-                    <CheckCircle2 className="size-4" aria-hidden />
-                    {t("current")}
-                  </span>
+                <Link href="/host" prefetch={false} className="pressable flex min-h-16 items-start gap-3 p-4">
+                  <PageLine page={p} status={status(p)} type={th(`${p.type}.title`)}>
+                    <span className="mt-1 inline-flex items-center gap-1 text-small font-semibold text-success">
+                      <CheckCircle2 className="size-4 shrink-0" aria-hidden />
+                      {t("current")}
+                    </span>
+                  </PageLine>
                 </Link>
               ) : (
                 <form action={choosePage.bind(null, p.id, "/host")}>
-                  <button type="submit" className="pressable flex min-h-16 w-full items-center gap-3 p-4 text-left" data-testid="pages-open">
-                    <PageLine page={p} status={status(p)} type={th(`${p.type}.title`)} />
-                    <span className="inline-flex shrink-0 items-center gap-1 text-body font-semibold text-brand">
-                      {t("open")}
-                      <ChevronRight className="size-5" aria-hidden />
-                    </span>
+                  <button type="submit" className="pressable flex min-h-16 w-full items-start gap-3 p-4 text-left" data-testid="pages-open">
+                    <PageLine page={p} status={status(p)} type={th(`${p.type}.title`)}>
+                      <span className="mt-1 inline-flex items-center gap-1 text-body font-semibold text-brand">
+                        {t("open")}
+                        <ChevronRight className="size-5 shrink-0" aria-hidden />
+                      </span>
+                    </PageLine>
                   </button>
                 </form>
               )}
@@ -137,7 +140,9 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
   );
 }
 
-function PageLine({ page, status, type }: { page: HostPageItem; status: string; type: string }) {
+/** The action ("Current" / "Open") sits under the text, not beside it: beside it, a Hindi label at Bigger
+ *  text left the name a 2-character column (S7b audit). */
+function PageLine({ page, status, type, children }: { page: HostPageItem; status: string; type: string; children: ReactNode }) {
   return (
     <>
       <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
@@ -147,6 +152,7 @@ function PageLine({ page, status, type }: { page: HostPageItem; status: string; 
         <span className="block break-words text-body-strong text-ink">{page.name}</span>
         <span className="block break-words text-small text-ink-2">{type}</span>
         <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success" : page.status === "paused" ? "text-warn" : "text-ink-3")}>{status}</span>
+        {children}
       </span>
     </>
   );

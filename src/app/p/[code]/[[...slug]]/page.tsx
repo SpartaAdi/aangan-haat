@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CategoryIcon } from "@/components/aangan/CategoryIcon";
-import { FactChip } from "@/components/aangan/FactChip";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StickyCTA } from "@/components/aangan/StickyCTA";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -124,7 +123,6 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   // only contradict them, so it isn't shown.
   const when = page.type === "class" && batches.length > 0 ? null : page.timings && timingsValid(page.timings) ? timingsLine(page.timings, whenLabels) : page.when;
   const [tb, tr, locale] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>]);
-  const tFacts = await getTranslations("facts");
   const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
   // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
   // Old S4 test pages may hold a retired item ("separate_area"): skip anything not in today's list.
@@ -189,7 +187,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                     </p>
                     <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                       <span className="text-small text-ink-2">
-                        <span className="font-display text-body-strong text-ink">{formatINR(b.fee, locale)}</span> {tr(`perCycle.${b.cycle}`)}
+                        {b.fee === 0 ? <span className="font-display text-body-strong text-ink">{tr("free")}</span> : <><span className="font-display text-body-strong text-ink">{formatINR(b.fee, locale)}</span> {tr(`perCycle.${b.cycle}`)}</>}
                       </span>
                       <span className={b.full || b.seats_left === 0 ? "text-small font-semibold text-warn" : "text-small font-semibold text-success"} data-testid="public-seats">
                         {b.full || b.seats_left === 0 ? tb("full") : tb("seatsLeft", { n: Math.max(b.seats_left, 0) })}
@@ -210,13 +208,21 @@ export default async function PublicPageView({ params, searchParams }: Params) {
 
           {states.length > 0 && (
             <section>
-              <h2 className="sr-only">{t("hostStates")}</h2>
-              <FactChip text={tFacts("hostStates", { statement: states.join(" · ") })} />
+              {/* One fact per line, under a visible "Host states" heading (her words, attributed): the single
+                  run-on line was hard to scan in sunlight (S7b audit). */}
+              <div className="rounded-card bg-chip-neutral p-4">
+                <h2 className="text-small font-semibold text-ink-2">{t("hostStates")}</h2>
+                <ul className="mt-1 space-y-1 text-small text-ink" data-testid="host-states">
+                  {states.map((st) => (
+                    <li key={st}>{st}</li>
+                  ))}
+                </ul>
+              </div>
             </section>
           )}
 
           <section className="space-y-2 border-t border-line pt-5">
-            <ShareButtons url={url} name={page.name} source="wa" />
+            <ShareButtons url={url} name={page.name} source="wa" quiet />
           </section>
 
           <Link href="/" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">

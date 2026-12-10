@@ -109,7 +109,7 @@ export default async function TodayPage() {
                       data-testid="parent-notice"
                       data-kind={n.kind}
                     >
-                      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", n.kind === "late" ? "bg-warn/10 text-warn" : "bg-danger/10 text-danger")}>
+                      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", n.kind === "late" ? "bg-warn/10 text-warn-ink" : "bg-danger/10 text-danger")}>
                         <I className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export default async function TodayPage() {
                           data-testid="today-batch-status"
                           className={cn(
                             "mt-1 inline-block rounded-chip px-2 py-0.5 text-small font-semibold",
-                            b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success/10 text-success" : "bg-warn/10 text-warn",
+                            b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success/10 text-success-ink" : "bg-warn/10 text-warn-ink",
                           )}
                         >
                           {label}

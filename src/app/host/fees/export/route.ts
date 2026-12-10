@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   const d = data as FeesMonth;
   const [t, tr, locale] = await Promise.all([getTranslations("fees"), getTranslations("roster"), getLocale() as Promise<Locale>]);
   const words = {
-    off: tr("off"),
+    off: tr("offWord"),
     reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
     sessions: (n: number, fee: string) => t("sessions", { n, fee }),
   };

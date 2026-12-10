@@ -42,15 +42,17 @@ export function ParentFees({ host, items }: { host: string | null; items: Item[]
       <ul className="space-y-2">
         {items.map((i) => (
           <li key={i.id} className="space-y-3 rounded-card bg-surface p-4 shadow-card" data-testid="parent-due" data-status={i.status}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-body font-semibold text-ink">{i.month}</p>
-                <p className="break-words text-small text-ink-2" data-testid="parent-due-line">{i.line}</p>
+            {/* Month + amount on one row; the discount line gets the full width under them (beside the
+                amount it ran to five lines in Hindi at Bigger text, S7b audit). */}
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="min-w-0 text-body font-semibold text-ink">{i.month}</p>
+                <p className="shrink-0 whitespace-nowrap font-display text-h2 tabular-nums text-ink">{i.amount}</p>
               </div>
-              <p className="shrink-0 font-display text-h2 tabular-nums text-ink">{i.amount}</p>
+              {i.line !== i.amount && <p className="break-words text-small text-ink-2" data-testid="parent-due-line">{i.line}</p>}
             </div>
             {i.status === "paid" ? (
-              <p className="inline-flex items-center gap-1.5 rounded-chip bg-success/10 px-2 py-1 text-small font-semibold text-success" data-testid="parent-due-paid">
+              <p className="inline-flex items-center gap-1.5 rounded-chip bg-success/10 px-2 py-1 text-small font-semibold text-success-ink" data-testid="parent-due-paid">
                 <Check className="size-4" aria-hidden />
                 {i.method ? t(`paidBy.${i.method}`) : t("chip.paid")}
               </p>

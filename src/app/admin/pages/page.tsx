@@ -47,8 +47,8 @@ export default async function AdminPagesPage() {
       {rows.length === 0 ? (
         <p className={`${card} p-6 text-body text-ink-2`}>{t("pages.empty")}</p>
       ) : (
-        <div className={`${card} overflow-x-auto`}>
-          <table className="w-full min-w-[900px] border-collapse">
+        <div tabIndex={0} role="region" aria-label={t("common.table")} className={`${card} overflow-x-auto`}>
+          <table className="stack-table w-full min-w-[900px] border-collapse">
             <thead className="border-b border-line">
               <tr>
                 <th className={th}>{t("pages.col.page")}</th>
@@ -63,23 +63,21 @@ export default async function AdminPagesPage() {
                 <tr key={r.business_id} className="border-b border-line last:border-0" data-testid="admin-page-row">
                   <td className={td}>
                     <span className="block break-words font-semibold">{r.name}</span>
-                    <span className="block text-small text-ink-3">
-                      {r.tower ?? "—"} · {r.page_code}
-                    </span>
+                    <span className="block text-small text-ink-3">{[r.tower, r.page_code].filter(Boolean).join(" · ")}</span>
                     {r.status !== "draft" && (
-                      <a href={pagePath(r.page_code, r.name)} target="_blank" rel="noopener noreferrer" className="text-small text-brand underline underline-offset-4">
+                      <a href={pagePath(r.page_code, r.name)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-small text-brand underline underline-offset-4">
                         {t("pages.open")}
                       </a>
                     )}
                   </td>
-                  <td className={`${td} break-words`}>{r.owner_name ?? "—"}</td>
-                  <td className={td}>
+                  <td data-label={t("pages.col.host")} className={`${td} break-words`}>{r.owner_name ?? "—"}</td>
+                  <td data-label={t("pages.col.status")} className={td}>
                     <span className={r.status === "live" ? "font-semibold text-success" : r.status === "paused" ? "font-semibold text-warn" : "text-ink-2"}>{t(`pages.status.${r.status}`)}</span>
                     {r.status === "live" && r.published_at && <span className="block text-small text-ink-3">{t("pages.since", { date: adminDay(r.published_at) })}</span>}
                     {r.status_reason && <span className="block text-small text-ink-3">{t(`pages.reason.${r.status_reason as (typeof PAGE_REASONS)[number]}`)}</span>}
                     {r.status_note && <span className="block break-words text-small text-ink-3">{r.status_note}</span>}
                   </td>
-                  <td className={`${td} text-small`}>{t("pages.photosCount", { live: r.photos_live, pending: r.photos_pending })}</td>
+                  <td data-label={t("pages.col.photos")} className={`${td} text-small`}>{t("pages.photosCount", { live: r.photos_live, pending: r.photos_pending })}</td>
                   <td className={`${td} w-[340px]`}>
                     <PageControls id={r.business_id} status={r.status} strings={strings} />
                   </td>

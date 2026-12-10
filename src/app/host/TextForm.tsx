@@ -71,7 +71,9 @@ export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"
               key={s}
               type="button"
               onClick={() => use(s)}
-              className="pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 py-2 text-left text-small font-medium text-brand"
+              // A sentence that no longer fits would be cut off mid-word: not offered then (S7b audit).
+              disabled={kind === "bio" && count + s.length + 1 > max}
+              className="pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 py-2 text-left text-small font-medium text-brand disabled:opacity-40"
             >
               <Plus className="size-4 shrink-0" aria-hidden />
               <span className="break-words">{s}</span>
@@ -90,10 +92,11 @@ export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"
             name="text"
             rows={6}
             maxLength={max}
+            // Grows with the text where the browser can (Chrome/Android); a fixed box cut its last line in half.
             defaultValue={initial}
             onChange={(e) => setCount(e.target.value.length)}
             aria-describedby={`${ids}-hint`}
-            className={boxClass}
+            className={`${boxClass} field-sizing-content min-h-40`}
           />
         ) : (
           <input

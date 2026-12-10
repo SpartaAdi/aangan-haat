@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
     discount: t("exportHead.discount"),
   };
   const rows: ExportRow[] = ((data ?? []) as Raw[]).map((r) => {
-    const d = discountText(r, locale, t("off"), reasonText);
+    const d = discountText(r, locale, t("offWord"), reasonText);
     return {
       batch: r.batch_name,
       parent: r.parent_name ?? "",

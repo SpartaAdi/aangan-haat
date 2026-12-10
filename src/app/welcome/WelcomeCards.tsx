@@ -44,7 +44,8 @@ export function WelcomeCards({ cards, cta, skip, signIn, dotsLabel, cardLabel }:
 
   return (
     <div className="flex flex-1 flex-col">
-      <div ref={row} className="snap-row flex flex-1 gap-3 overflow-x-auto px-4 pt-4" aria-roledescription="carousel">
+      {/* scroll-px-4: cards snap 16 px from the edge, not flush against it (S7b audit). tabIndex: the row scrolls by keyboard too. */}
+      <div ref={row} tabIndex={0} aria-label={dotsLabel} className="snap-row flex flex-1 scroll-px-4 gap-3 overflow-x-auto px-4 pt-4" aria-roledescription="carousel">
         {cards.map((c, i) => {
           const Icon = ICON[c.tone];
           return (

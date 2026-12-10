@@ -54,28 +54,30 @@ export function FeesList({ rows }: { rows: FeeItem[] }) {
                     type="button"
                     aria-expanded={open === r.id}
                     onClick={() => setOpen((o) => (o === r.id ? null : r.id))}
-                    className="pressable flex min-h-16 w-full items-center gap-3 p-4 text-left"
+                    className="pressable flex min-h-16 w-full items-start gap-3 p-4 text-left"
                     data-testid="fee-row"
                     data-status={groupOf(r)}
                   >
+                    {/* Text gets the full width; amount + chip sit under it. Beside it, Hindi at Bigger text
+                        left an ~85 px column that broke words mid-way (S7b audit). */}
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-body-strong text-ink">{r.title}</span>
-                      <span className="block break-words text-small text-ink-2">{r.sub}</span>
-                      <span className="block break-words text-small text-ink-3">{r.line}</span>
-                    </span>
-                    <span className="shrink-0 text-right">
-                      <span className="block font-display text-h3 tabular-nums text-ink">{r.amount}</span>
-                      <span
-                        className={cn(
-                          "mt-1 inline-block rounded-chip px-2 py-0.5 text-small font-semibold",
-                          g === "paid" ? "bg-success/10 text-success" : g === "said" ? "bg-brand-tint text-brand" : g === "waived" ? "bg-chip-neutral text-ink-3" : "bg-warn/10 text-warn",
-                        )}
-                        data-testid="fee-status"
-                      >
-                        {g === "paid" && r.method ? t(`paidBy.${r.method}`) : t(`chip.${g}`)}
+                      <span className="block truncate text-small text-ink-2" title={r.sub}>{r.sub}</span>
+                      {r.line && <span className="block break-words text-small text-ink-3">{r.line}</span>}
+                      <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="whitespace-nowrap font-display text-h3 tabular-nums text-ink">{r.amount}</span>
+                        <span
+                          className={cn(
+                            "inline-block whitespace-nowrap rounded-chip px-2 py-0.5 text-small font-semibold",
+                            g === "paid" ? "bg-success/10 text-success-ink" : g === "said" ? "bg-brand-tint text-brand" : g === "waived" ? "bg-chip-neutral text-ink-3" : "bg-warn/10 text-warn-ink",
+                          )}
+                          data-testid="fee-status"
+                        >
+                          {g === "paid" && r.method ? t(`paidBy.${r.method}`) : t(`chip.${g}`)}
+                        </span>
                       </span>
                     </span>
-                    <ChevronRight className={cn("size-5 shrink-0 text-ink-3 transition-transform duration-200 ease-out", open === r.id && "rotate-90")} aria-hidden />
+                    <ChevronRight className={cn("mt-0.5 size-5 shrink-0 text-ink-3 transition-transform duration-200 ease-out", open === r.id && "rotate-90")} aria-hidden />
                   </button>
                   {open === r.id && <FeeActions row={r} onDone={() => setOpen(null)} />}
                 </li>

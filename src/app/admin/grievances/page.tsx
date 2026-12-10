@@ -49,8 +49,8 @@ export default async function GrievancesPage() {
       {rows.length === 0 ? (
         <p className={`${card} p-6 text-body text-ink-2`}>{t("grievances.empty")}</p>
       ) : (
-        <div className={`${card} overflow-x-auto`}>
-          <table className="w-full min-w-[1000px] border-collapse">
+        <div tabIndex={0} role="region" aria-label={t("common.table")} className={`${card} overflow-x-auto`}>
+          <table className="stack-table w-full min-w-[1000px] border-collapse">
             <thead className="border-b border-line">
               <tr>{(["ref", "who", "complaint", "timer", "actions"] as const).map((c) => <th key={c} className={th}>{t(`grievances.col.${c}`)}</th>)}</tr>
             </thead>
@@ -61,13 +61,13 @@ export default async function GrievancesPage() {
                     <span className="block font-display text-h2">{ref(g.ref)}</span>
                     <span className="block text-small text-ink-3">{adminDate(g.created_at)}</span>
                   </td>
-                  <td className={`${td} break-words`}>{g.person_name ?? t("common.dash")}</td>
-                  <td className={td}>
+                  <td data-label={t("grievances.col.who")} className={`${td} break-words`}>{g.person_name ?? t("common.dash")}</td>
+                  <td data-label={t("grievances.col.complaint")} className={td}>
                     <span className="block text-small font-semibold text-ink-2">{t(`grievances.category.${g.category ?? "none"}`)} · {t(`grievances.status.${g.status}`)}</span>
                     <span className="block whitespace-pre-wrap break-words">{g.body}</span>
                     {g.status === "resolved" && g.reply_note && <span className="mt-1 block whitespace-pre-wrap break-words text-small text-ink-2">{g.reply_note}</span>}
                   </td>
-                  <td className={`${td} w-[220px] text-small`}>{timer(g)}</td>
+                  <td data-label={t("grievances.col.timer")} className={`${td} w-[220px] text-small`}>{timer(g)}</td>
                   <td className={`${td} w-[360px] space-y-3`}>
                     {g.status !== "resolved" && <GrievanceActions id={g.id} status={g.status} reply={g.reply_note ?? ""} />}
                     {g.has_phone ? <MessageButton target={{ kind: "grievance", id: g.id }} label={t("common.whatsapp")} strings={strings} variant="secondary" /> : <p className="text-small text-ink-3">{t("common.noPhone")}</p>}

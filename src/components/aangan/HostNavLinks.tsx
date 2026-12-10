@@ -28,7 +28,7 @@ export function HostNavLinks({ label, tabs }: { label: string; tabs: HostTab[] }
               aria-current={active === tab.key ? "page" : undefined}
               data-testid={`host-tab-${tab.key}`}
               className={cn(
-                "nav-tab pressable flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 pt-2 text-micro",
+                "nav-tab pressable flex min-h-14 flex-col items-center justify-start gap-0.5 px-1 pt-2 text-micro",
                 active === tab.key ? "font-bold text-brand" : "font-medium text-ink-3",
               )}
             >

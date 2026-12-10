@@ -269,7 +269,7 @@ export function MarkSheet({
                     <span
                       className={cn(
                         "shrink-0 rounded-chip px-2 py-1 text-small font-semibold",
-                        r.status === "present" ? "bg-success/10 text-success" : r.status === "absent" ? "bg-danger/10 text-danger" : "bg-chip-neutral text-ink-3",
+                        r.status === "present" ? "bg-success/10 text-success-ink" : r.status === "absent" ? "bg-danger/10 text-danger" : "bg-chip-neutral text-ink-3",
                       )}
                       data-testid="att-word"
                     >

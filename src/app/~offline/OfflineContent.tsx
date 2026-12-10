@@ -21,6 +21,9 @@ export function OfflineContent() {
   const locale = useSyncExternalStore(noopSubscribe, readCookieLocale, () => "en" as Locale);
   useEffect(() => {
     document.documentElement.lang = locale;
+    // Bigger text too (S7b audit): the cached page can't get it from the server. Cookie = TEXT_SIZE_COOKIE in
+    // lib/auth/flow (not imported: that module isn't meant for the browser).
+    if (/(?:^|; )aangan_text=large(?:;|$)/.test(document.cookie)) document.documentElement.dataset.text = "large";
   }, [locale]);
   const t = (locale === "hi" ? hi : en).offline;
 

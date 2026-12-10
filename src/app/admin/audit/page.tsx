@@ -61,8 +61,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       {rows.length === 0 ? (
         <p className="rounded-card bg-surface p-6 text-body text-ink-2 shadow-card">{t("audit.empty")}</p>
       ) : (
-        <div className="overflow-x-auto rounded-card bg-surface shadow-card">
-          <table className="w-full min-w-[860px] border-collapse" data-testid="audit-table">
+        <div tabIndex={0} role="region" aria-label={t("common.table")} className="overflow-x-auto rounded-card bg-surface shadow-card">
+          <table className="stack-table w-full min-w-[860px] border-collapse" data-testid="audit-table">
             <thead className="border-b border-line">
               <tr>
                 <th className={th}>{t("audit.col.at")}</th>
@@ -76,10 +76,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               {rows.map((r) => (
                 <tr key={r.id} className="border-b border-line last:border-0">
                   <td className={`${td} whitespace-nowrap`}>{adminDate(r.at)}</td>
-                  <td className={`${td} break-words`}>{r.actor_id ? (names.get(r.actor_id) ?? r.actor_id.slice(0, 8)) : t("audit.system")}{r.actor_kind === "user" && <span className="block text-micro text-ink-3">{t("audit.host")}</span>}</td>
-                  <td className={`${td} font-semibold`}>{r.action}</td>
-                  <td className={`${td} break-all font-mono text-micro`}>{r.target ?? "—"}</td>
-                  <td className={td}>{[r.reason, r.n !== null ? `n = ${r.n}` : null].filter(Boolean).join(" · ") || "—"}</td>
+                  <td data-label={t("audit.col.who")} className={`${td} break-words`}>{r.actor_id ? (names.get(r.actor_id) ?? r.actor_id.slice(0, 8)) : t("audit.system")}{r.actor_kind === "user" && <span className="block text-micro text-ink-3">{t("audit.host")}</span>}</td>
+                  <td data-label={t("audit.col.action")} className={`${td} font-semibold`}>{r.action}</td>
+                  <td data-label={t("audit.col.target")} className={`${td} break-all font-mono text-micro`}>{r.target ?? "—"}</td>
+                  <td data-label={t("audit.col.reason")} className={td}>{[r.reason, r.n !== null ? `n = ${r.n}` : null].filter(Boolean).join(" · ") || "—"}</td>
                 </tr>
               ))}
             </tbody>

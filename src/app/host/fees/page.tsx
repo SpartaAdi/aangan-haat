@@ -44,12 +44,13 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const data = (res.data ?? { month, upi: null, collected: 0, pending: 0, waived: 0, rows: [] }) as FeesMonth;
   const hostFirst = firstName(account.profile.full_name);
   const words = {
-    off: tr("off"),
+    off: tr("offWord"),
     reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
     sessions: (n: number, fee: string) => t("sessions", { n, fee }),
   };
   const rows = data.rows.map((r) => {
     const amount = formatINR(r.amount, locale);
+    const line = dueLine(r, locale, words);
     const v = {
       parent: r.parent ?? "",
       child: r.child ?? "",
@@ -67,8 +68,10 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       id: r.id,
       title: r.child ?? r.parent ?? t("noName", { tail: (r.phone ?? "").slice(-4) }),
       sub: [r.child && r.parent ? t("parentOf", { name: r.parent }) : null, r.batch].filter(Boolean).join(" · "),
-      line: dueLine(r, locale, words),
-      amount,
+      // Only when it adds something (a discount or per-class sum): not the same amount twice (S7b audit).
+      line: line === amount ? "" : line,
+      // "No fee this month" shows ₹0, not the month's fee next to a "No fee" chip; the line keeps the usual fee.
+      amount: r.status === "waived" ? formatINR(0, locale) : amount,
       status: r.status,
       method: r.method,
       said: r.parent_said_at !== null,
@@ -109,7 +112,8 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         </header>
         {page.name && <p className="-mt-3 text-center text-small text-ink-3">{page.name}</p>}
 
-        <section className="grid grid-cols-2 gap-3" aria-label={t("summary")}>
+        {/* Two tiles side by side only when a lakh-sized total still fits on one line. */}
+        <section className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2" aria-label={t("summary")}>
           <StatTile value={formatINR(data.collected, locale)} label={t("collected")} tone="success" className="[&>p:first-child]:text-h2" />
           <StatTile value={formatINR(data.pending, locale)} label={t("pending")} tone={data.pending > 0 ? "warn" : "default"} className="[&>p:first-child]:text-h2" />
         </section>

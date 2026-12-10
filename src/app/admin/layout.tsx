@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminT as t } from "@/lib/admin/t";
+import { AdminNav } from "./AdminNav";
 import { CodeForm, EmailForm, SetupForm } from "./GateForms";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false, nocache: true } };
@@ -21,23 +22,25 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const shell = (body: ReactNode, nav = false) => (
     <div lang="en" className="min-h-dvh bg-bg text-ink">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
-          <p className="font-display text-h2 text-ink">{t("title")}</p>
+        <div className="mx-auto max-w-6xl space-y-1 px-4 py-2 sm:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-display text-h2 text-ink">{t("title")}</p>
+            <Link href="/" className="inline-flex min-h-11 items-center text-small text-ink-3 underline-offset-4 hover:underline">
+              {t("nav.back")}
+            </Link>
+          </div>
           {nav && (
-            <nav aria-label={t("title")} className="flex flex-wrap gap-x-4 gap-y-1 text-body font-semibold">
-              {(["home", "flats", "photos", "pages", "import", "drafts", "requests", "grievances", "audit"] as const).map((k) => (
-                <Link key={k} href={k === "home" ? "/admin" : `/admin/${k}`} className="inline-flex min-h-11 items-center text-brand underline-offset-4 hover:underline">
-                  {t(`nav.${k}`)}
-                </Link>
-              ))}
-            </nav>
+            <AdminNav
+              label={t("title")}
+              links={(["home", "flats", "photos", "pages", "import", "drafts", "requests", "grievances", "audit"] as const).map((k) => ({
+                href: k === "home" ? "/admin" : `/admin/${k}`,
+                text: t(`nav.${k}`),
+              }))}
+            />
           )}
-          <Link href="/" className="ms-auto text-small text-ink-3 underline-offset-4 hover:underline">
-            {t("nav.back")}
-          </Link>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-6 py-8">{body}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{body}</main>
     </div>
   );
 

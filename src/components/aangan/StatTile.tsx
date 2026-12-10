@@ -10,7 +10,8 @@ const toneClass: Record<Tone, string> = { default: "text-ink", success: "text-su
 export function StatTile({ value, label, tone = "default", className }: { value: string; label: string; tone?: Tone; className?: string }) {
   return (
     <div className={cn("min-w-0 rounded-card bg-surface p-4 shadow-card", className)}>
-      <p className={cn("font-display text-h1 leading-none tabular-nums break-words", toneClass[tone])}>{value}</p>
+      {/* Never wrap a number ("₹15,72, / 500" misreads, S7b audit): callers give the tile room instead. */}
+      <p className={cn("font-display text-h1 leading-none tabular-nums whitespace-nowrap", toneClass[tone])}>{value}</p>
       <p className="mt-1.5 text-small text-ink-3">{label}</p>
     </div>
   );

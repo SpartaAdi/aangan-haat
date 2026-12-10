@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { Chip } from "@/components/aangan/Chip";
@@ -68,6 +68,8 @@ export function AskForm() {
 }
 
 /** "Raise a complaint": text + optional category → reference number + "We reply within 24 hours". */
+const EXAMPLES = ["noShow", "notAsListed", "fee", "app"] as const;
+
 export function ComplaintForm() {
   const t = useTranslations("support");
   const id = useId();
@@ -116,6 +118,30 @@ export function ComplaintForm() {
           aria-invalid={problem === "short" || undefined}
           className={field}
         />
+        {/* Tap-to-start sentences: a blank box is a dead end (DESIGN §8, S7b audit). Tapping adds the line; the
+            person still edits it before sending. */}
+        <p className="mt-2 text-small text-ink-3">{t("examplesLabel")}</p>
+        <div className="mt-1 flex flex-wrap gap-2">
+          {EXAMPLES.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => {
+                const el = bodyRef.current;
+                if (!el) return;
+                const line = t(`example.${k}`);
+                el.value = el.value.trim() ? `${el.value.trim()} ${line}` : line;
+                setProblem(null);
+                el.focus();
+              }}
+              className="pressable min-h-11 rounded-chip border-[1.5px] border-line bg-surface px-3 py-2 text-left text-small text-ink-2"
+              data-testid={`complaint-example-${k}`}
+            >
+              <Plus className="me-1 inline size-4 align-[-2px]" aria-hidden />
+              {t(`example.${k}`)}
+            </button>
+          ))}
+        </div>
       </div>
       <fieldset>
         <legend className="text-body font-semibold text-ink">{t("categoryLabel")}</legend>
@@ -130,7 +156,6 @@ export function ComplaintForm() {
       <Button onClick={send} disabled={busy} data-testid="complaint-send">
         {busy ? t("sending") : t("complaintSend")}
       </Button>
-      <p className="text-center text-small text-ink-3">{t("promise")}</p>
       {problem && (
         <p role="alert" className="text-body text-danger">
           {problem === "short" ? t("complaintShort") : problem === "too_many" ? t("tooManyComplaints") : t("failed")}

@@ -80,8 +80,12 @@ export function ImportFlow() {
   return (
     <section className="space-y-4">
       <div className="space-y-3 rounded-card bg-surface p-4 shadow-card">
-        <label className="block space-y-1">
+        {/* Browser file picker hidden behind a real button: the default "Choose File" is small, can't be
+            translated and widened the page at 320 px (S7b audit). Still a native input, so the keyboard works. */}
+        <label className="block space-y-2">
           <span className="block text-body font-semibold text-ink">{at("import.file")}</span>
+          <span className={`${btn} w-full border-[1.5px] border-brand bg-surface text-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-brand sm:w-auto`}>{at("import.pick")}</span>
+          <span className="block break-words text-small text-ink-2" data-testid="picked-file">{file ? file.name : at("import.noFile")}</span>
           <input
             ref={input}
             type="file"
@@ -92,7 +96,7 @@ export function ImportFlow() {
               setStage({ kind: "pick" });
               setProblem(null);
             }}
-            className="block min-h-11 text-body"
+            className="sr-only"
           />
         </label>
         <button type="button" onClick={check} disabled={!file || busy} className={`${btn} bg-brand text-white`}>
@@ -111,8 +115,8 @@ export function ImportFlow() {
           </p>
 
           {stage.p.rows.length > 0 && (
-            <div className="overflow-x-auto rounded-card bg-surface shadow-card">
-              <table className="w-full min-w-[760px] border-collapse">
+            <div tabIndex={0} role="region" aria-label={at("common.table")} className="overflow-x-auto rounded-card bg-surface shadow-card">
+              <table className="stack-table w-full min-w-[760px] border-collapse">
                 <thead className="border-b border-line">
                   <tr>
                     {(["row", "name", "type", "category", "tower", "phone"] as const).map((c) => <th key={c} className={th}>{at(`import.col.${c}`)}</th>)}
@@ -122,11 +126,11 @@ export function ImportFlow() {
                   {stage.p.rows.map((r) => (
                     <tr key={r.row} className="border-b border-line last:border-0" data-testid="ok-row">
                       <td className={td}>{r.row}</td>
-                      <td className={`${td} break-words font-semibold`}>{r.name}</td>
-                      <td className={td}>{r.type}</td>
-                      <td className={`${td} break-words`}>{r.category}</td>
-                      <td className={td}>{r.tower}</td>
-                      <td className={`${td} tabular-nums`}>{r.phone}</td>
+                      <td data-label={at("import.col.name")} className={`${td} break-words font-semibold`}>{r.name}</td>
+                      <td data-label={at("import.col.type")} className={td}>{r.type}</td>
+                      <td data-label={at("import.col.category")} className={`${td} break-words`}>{r.category}</td>
+                      <td data-label={at("import.col.tower")} className={td}>{r.tower}</td>
+                      <td data-label={at("import.col.phone")} className={`${td} tabular-nums`}>{r.phone}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -136,8 +140,8 @@ export function ImportFlow() {
 
           {stage.p.failed.length + stage.p.skipped.length > 0 && (
             <div className="space-y-2">
-              <div className="overflow-x-auto rounded-card border-[1.5px] border-danger/40 bg-surface shadow-card">
-                <table className="w-full min-w-[600px] border-collapse">
+              <div tabIndex={0} role="region" aria-label={at("common.table")} className="overflow-x-auto rounded-card border-[1.5px] border-danger/40 bg-surface shadow-card">
+                <table className="stack-table w-full min-w-[600px] border-collapse">
                   <thead className="border-b border-line">
                     <tr>
                       {(["row", "field", "reason"] as const).map((c) => <th key={c} className={th}>{at(`import.col.${c}`)}</th>)}
@@ -147,8 +151,8 @@ export function ImportFlow() {
                     {[...stage.p.failed, ...stage.p.skipped].sort((a, b) => a.row - b.row).map((r, i) => (
                       <tr key={`${r.row}-${r.field}-${i}`} className="border-b border-line last:border-0" data-testid="problem-row">
                         <td className={td}>{r.row}</td>
-                        <td className={`${td} font-mono`}>{r.field}</td>
-                        <td className={`${td} break-words ${r.field === "row" ? "text-ink-2" : "text-danger"}`}>{r.reason}</td>
+                        <td data-label={at("import.col.field")} className={`${td} font-mono`}>{r.field}</td>
+                        <td data-label={at("import.col.reason")} className={`${td} break-words ${r.field === "row" ? "text-ink-2" : "text-danger"}`}>{r.reason}</td>
                       </tr>
                     ))}
                   </tbody>

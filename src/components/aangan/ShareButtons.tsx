@@ -19,7 +19,8 @@ const noop = () => () => {};
  * most WhatsApp sharing goes through the Share sheet; Aditya, 3 Dec). The page counts it, then removes
  * it. The address shown on screen stays clean.
  */
-export function ShareButtons({ url, name, className, source }: { url: string; name: string; className?: string; source?: OpenSource }) {
+/** `quiet`: green outline instead of filled, for screens whose main button is something else (public page, S7b audit). */
+export function ShareButtons({ url, name, className, source, quiet = false }: { url: string; name: string; className?: string; source?: OpenSource; quiet?: boolean }) {
   const t = useTranslations("share");
   // false on the server, the real answer in the browser (no flash, no effect).
   const canNative = useSyncExternalStore(
@@ -55,7 +56,7 @@ export function ShareButtons({ url, name, className, source }: { url: string; na
         target="_blank"
         rel="noopener noreferrer"
         data-testid="share-whatsapp"
-        className="pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-body font-semibold text-white shadow-card"
+        className={cn("pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-5 py-3 text-body font-semibold", quiet ? "border-[1.5px] border-whatsapp bg-surface text-whatsapp" : "bg-whatsapp text-white shadow-card")}
       >
         <MessageCircle className="size-5 shrink-0" aria-hidden />
         {t("whatsapp")}

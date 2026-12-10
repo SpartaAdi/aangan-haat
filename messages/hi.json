@@ -66,7 +66,7 @@
   },
   "offline": {
     "title": "आप offline हैं",
-    "body": "Internet चेक करें, फिर दोबारा कोशिश करें. हाल में खोले गए pages अभी भी चलेंगे.",
+    "body": "Internet चेक करें, फिर दोबारा कोशिश करें। हाल में खोले गए pages अभी भी चलेंगे।",
     "retry": "दोबारा कोशिश करें"
   },
   "listing": {
@@ -360,7 +360,7 @@
     "phoneTitle": "आपका मोबाइल नंबर",
     "emailTitle": "आपका email",
     "phoneLabel": "मोबाइल नंबर",
-    "emailLabel": "Email address",
+    "emailLabel": "ईमेल पता",
     "phonePlaceholder": "98765 43210",
     "emailPlaceholder": "name@gmail.com",
     "sendSms": "SMS से कोड भेजें",
@@ -636,7 +636,8 @@
       "approved": "नमस्ते {name}, Aangan Haat पर आपका फ़्लैट {flat} कन्फ़र्म हो गया है। आपका अपलोड किया डॉक्यूमेंट डिलीट कर दिया गया है।",
       "rejected": "नमस्ते {name}, Aangan Haat पर आपका फ़्लैट कन्फ़र्म नहीं हो पाया: {reason}। आपका अपलोड किया डॉक्यूमेंट डिलीट कर दिया गया है। फिर से कोशिश के लिए: Profile → फ़्लैट कन्फ़र्म करें।",
       "rejectedNote": "नमस्ते {name}, Aangan Haat पर आपका फ़्लैट कन्फ़र्म नहीं हो पाया: {note}। आपका अपलोड किया डॉक्यूमेंट डिलीट कर दिया गया है। फिर से कोशिश के लिए: Profile → फ़्लैट कन्फ़र्म करें।"
-    }
+    },
+    "titleDone": "आपका फ़्लैट"
   },
   "concierge": {
     "wa": {
@@ -745,7 +746,14 @@
     "dueBy": "जवाब {time} तक",
     "reply": "Aangan का जवाब",
     "signInTitle": "शिकायत दर्ज करने के लिए sign in करें",
-    "signIn": "Sign in करें"
+    "signIn": "Sign in करें",
+    "examplesLabel": "शुरू करने के लिए एक पर टैप करें:",
+    "example": {
+      "noShow": "Host क्लास के लिए नहीं आए।",
+      "notAsListed": "जैसा listing में लिखा था, वैसा नहीं था।",
+      "fee": "मुझसे अलग fee माँगी गई।",
+      "app": "App में कुछ काम नहीं कर रहा।"
+    }
   },
   "page": {
     "photos": "जगह की 2–6 photos जोड़ें (बच्चों की कभी नहीं)",
@@ -1005,7 +1013,7 @@
     "whatsapp": "{name} को WhatsApp करें",
     "whatsappNoName": "WhatsApp पर message करें",
     "whatsappReassure": "आपका अपना WhatsApp खुलेगा। Host को सीधे UPI या cash से पैसे दें।",
-    "signInToMessage": "{name} को message करने के लिए sign in करें",
+    "signInToMessage": "Sign in करके {name} को message करें",
     "signInReassure": "मुफ़्त। Host का नंबर सिर्फ़ sign in किए पड़ोसी देख सकते हैं।",
     "prefill": "नमस्ते {name}, मैंने Aangan Haat पर आपका पेज \"{page}\" देखा। ",
     "busy": "आज इस account से बहुत messages हो गए। कल फिर कोशिश करें।",
@@ -1053,7 +1061,7 @@
     "tip2": "फिर स्टूडेंट्स जोड़ें: नंबर paste करें, contacts से चुनें या एक-एक करके।",
     "tip3": "आपके पेज पर सिर्फ़ बची सीटें दिखती हैं। नाम या नंबर कभी नहीं।",
     "addBatch": "बैच जोड़ें",
-    "seats": "{capacity} में से {live} · {left} सीट बाकी",
+    "seats": "{capacity} में से {live} सीटें भरीं · {left} सीट बाकी",
     "full": "{capacity} में से {live} · भर गया",
     "perCycle": {
       "monthly": "हर महीने",
@@ -1208,7 +1216,7 @@
     "tabPaste": "लिस्ट paste करें",
     "tabContacts": "Contacts से",
     "tabOne": "एक-एक करके",
-    "pasteLabel": "नंबर, हर लाइन में एक",
+    "pasteLabel": "माता-पिता के WhatsApp नंबर, हर लाइन में एक",
     "pasteHint": "नंबर के आगे या पीछे नाम चलेगा। +91, 0 और स्पेस भी चलेंगे।",
     "pasteFromClipboard": "जो copy किया वो paste करें",
     "pasteClear": "मिटाएं",
@@ -1350,7 +1358,9 @@
     "feePlans": "हफ़्ते के दिनों के हिसाब से फ़ीस?",
     "feePlansHint": "खाली छोड़ेंगे तो आम फ़ीस {fee} लगेगी। स्टूडेंट के दिनों से फ़ीस तय होगी; उनकी छूट फिर भी लगेगी।",
     "daysAWeek": "हफ़्ते में {n} दिन",
-    "planLine": "{n} दिन {fee}"
+    "planLine": "{n} दिन {fee}",
+    "offWord": "कम",
+    "free": "मुफ़्त"
   },
   "join": {
     "bar": "क्लास का invite",
@@ -1420,7 +1430,7 @@
     "notMarked": "अभी नहीं लगी",
     "marked": "लग गई · {expected} में से {present} आए",
     "partial": "{expected} में से {marked} की लगी",
-    "nobody": "आज कोई नहीं आता",
+    "nobody": "आज कोई student नहीं",
     "noClassesTitle": "आज कोई क्लास नहीं",
     "noClassesTip1": "आपके बैच दूसरे दिन चलते हैं।",
     "noClassesTip2": "किसी दिन की attendance रह गई? 30 दिन पीछे तक लगा सकते हैं।",
@@ -1513,7 +1523,9 @@
     "toastMakeup": "{name} · make-up जुड़ गया",
     "toastMakeupRemoved": "Make-up हटा दिया",
     "makeupFailed": "नहीं जुड़ा। फिर कोशिश करें।",
-    "timeChanged": "समय बदला"
+    "timeChanged": "समय बदला",
+    "tellEmptyBody": "यहाँ सिर्फ़ absent लगे बच्चे दिखते हैं, ताकि आप एक टैप में उनके माता-पिता को बता सकें।",
+    "tellEmptyBack": "Attendance पर वापस"
   },
   "parentClass": {
     "title": "क्लास",
@@ -1588,7 +1600,7 @@
   "myPages": {
     "title": "आपके पेज",
     "intro": "एक लॉगिन से {max} पेज तक चला सकते हैं — जैसे एक क्लास और एक खाने का पेज। जिस पेज पर काम करना है, उसे टैप करें।",
-    "current": "अभी खुला है",
+    "current": "अभी यही पेज",
     "open": "खोलें",
     "make": "एक और पेज बनाएँ",
     "makeNote": "हर पेज का अपना लिंक, फ़ोटो, बैच और स्टूडेंट होते हैं।",
@@ -1600,7 +1612,7 @@
     "deleteNo": "रहने दें",
     "deleted": "ड्राफ़्ट डिलीट हो गया।",
     "deleteFailed": "यह पेज डिलीट नहीं हो सका। सिर्फ़ वही ड्राफ़्ट डिलीट होता है जिसमें कोई स्टूडेंट या फ़ोटो न हो।",
-    "working": "इस पेज पर काम चल रहा है · आपके {n} पेज",
+    "working": "अभी यह पेज · आपके {n} पेज",
     "switch": "बदलें",
     "link": "आपके पेज · एक और बनाएँ",
     "profileRow": "आपके पेज",

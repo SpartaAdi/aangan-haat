@@ -242,9 +242,17 @@ test.describe("S4 · host page", () => {
     await expect(p.getByTestId("language-bar")).toBeVisible();
     await expect(p.getByText("Tower B2")).toBeVisible();
     await expect(p.getByText("by Priya")).toBeVisible();
-    await expect(
-      p.getByText("Host states: Smoke-free home: Yes · Pets at home: Yes · Air purifier at home: Yes · Camera (CCTV) in the class area: No · First-aid kit at hand: Yes · Separate area for the class: Yes · Parents may stay and watch: Yes"),
-    ).toBeVisible();
+    // S7b: one fact per line under a visible "Host states" heading.
+    await expect(p.getByRole("heading", { name: "Host states" })).toBeVisible();
+    await expect(p.getByTestId("host-states").getByRole("listitem")).toHaveText([
+      "Smoke-free home: Yes",
+      "Pets at home: Yes",
+      "Air purifier at home: Yes",
+      "Camera (CCTV) in the class area: No",
+      "First-aid kit at hand: Yes",
+      "Separate area for the class: Yes",
+      "Parents may stay and watch: Yes",
+    ]);
     await expect(p.getByText("Mon, Wed, Fri · 4:30–5:30 PM · Closed on festival days")).toBeVisible();
     const html = await p.content();
     expect(html).not.toContain("B2-102");

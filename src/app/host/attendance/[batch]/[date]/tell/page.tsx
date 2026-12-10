@@ -57,7 +57,7 @@ export default async function TellPage({ params }: { params: Promise<{ batch: st
           <p className="text-body text-ink-2">{date === today ? `${t("today")} · ${dayDate(date, locale)}` : dayDate(date, locale)}</p>
           <p className="mt-2 text-small text-ink-3">{t("tellNote")}</p>
         </header>
-        <TellList storeKey={`aangan.told.${batch}.${date}`} rows={rows} />
+        <TellList storeKey={`aangan.told.${batch}.${date}`} rows={rows} backHref={`/host/attendance/${batch}/${date}`} />
       </main>
     </>
   );

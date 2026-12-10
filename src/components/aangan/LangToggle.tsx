@@ -56,7 +56,8 @@ export function LangToggle({ className }: { className?: string }) {
           key={o.value}
           type="button"
           lang={o.lang}
-          aria-label={o.aria}
+          // Spoken name starts with the visible text (WCAG 2.5.3 label-in-name), then says what it does.
+          aria-label={`${o.label} · ${o.aria}`}
           aria-pressed={active === o.value}
           onClick={() => choose(o.value)}
           className={cn(

@@ -26,7 +26,7 @@ export type ClaimPreview = {
 type Screen = "preview" | "sure" | Exclude<ClaimOutcome, "failed">;
 
 function Outcome({ icon, title, body, tone = "brand", children }: { icon: ReactNode; title: string; body: string; tone?: "brand" | "success" | "warn"; children?: ReactNode }) {
-  const tint = tone === "success" ? "bg-success/10 text-success" : tone === "warn" ? "bg-warn/10 text-warn" : "bg-brand-tint text-brand";
+  const tint = tone === "success" ? "bg-success/10 text-success-ink" : tone === "warn" ? "bg-warn/10 text-warn-ink" : "bg-brand-tint text-brand";
   return (
     <section className="step-enter space-y-3" role="status">
       <div aria-hidden className={`grid size-16 place-items-center rounded-pill [&_svg]:size-8 ${tint}`}>{icon}</div>

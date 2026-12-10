@@ -1,0 +1,309 @@
+// S7b · UI audit (dev only, LOCAL Supabase). Seeds a realistic worst case, then visits every screen as a guest, a parent,
+// a host and an admin, at 320 px in English and in Hindi with Bigger text, and records:
+//   overflow (page wider than the screen) · tap targets under 44×44 · text under 14 px · transitions on properties other
+//   than transform/opacity · axe-core WCAG 2 A/AA problems · a full-page screenshot.
+// Usage (repo root, app built and running): node scripts/ui-audit.mjs http://localhost:3100 <out-dir> [--only=slug,slug]
+// The worst-case data is the regression fixture for the next polish pass: long but real names (DB limits), Hindi, 0/1/many.
+import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { createHmac } from "node:crypto";
+const require = createRequire(process.cwd() + "/package.json");
+const { chromium } = require("@playwright/test");
+const { AxeBuilder } = require("@axe-core/playwright");
+
+const base = process.argv[2];
+const out = process.argv[3];
+const only = (process.argv.find((a) => a.startsWith("--only=")) ?? "").slice(7).split(",").filter(Boolean);
+if (!base || !out) throw new Error("usage: node scripts/ui-audit.mjs <base-url> <out-dir>");
+const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const sql = (q) => execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", q], { encoding: "utf8" }).trim();
+const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+const mob = () => `9${String(7 + Math.floor(Math.random() * 3))}${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+const TODAY = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+const addDays = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const browser = await chromium.launch();
+
+function totp(base32, at = Date.now()) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const ch of base32.replace(/=+$/, "").toUpperCase()) bits += alphabet.indexOf(ch).toString(2).padStart(5, "0");
+  const key = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 1000 / 30)));
+  const h = createHmac("sha1", key).update(counter).digest();
+  const o = h[h.length - 1] & 0xf;
+  const n = ((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1_000_000).padStart(6, "0");
+}
+
+async function signIn(mobile, first, last) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+  await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }, { name: "aangan_onboarded", value: "1", url: base }]);
+  const p = await ctx.newPage();
+  await p.goto(base + "/signin/phone");
+  await p.getByLabel("Mobile number").fill(mobile);
+  await p.getByRole("button", { name: "Send code by SMS" }).click();
+  await p.getByText("We sent a code to").waitFor();
+  await p.getByLabel("Enter the 6-digit code").fill("123456");
+  await p.waitForURL("**/signin/name");
+  await p.getByLabel("First name").fill(first);
+  await p.getByLabel("Last name").fill(last);
+  await p.getByRole("button", { name: "Continue" }).click();
+  await p.waitForURL("**/signin/consent");
+  await p.getByLabel("I am 18 or older").check({ force: true });
+  await p.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
+  await p.getByRole("button", { name: "Agree and continue" }).click();
+  await p.waitForURL((u) => !u.pathname.startsWith("/signin"));
+  await p.waitForLoadState("networkidle");
+  await p.close();
+  const id = sql(`select id from public.profile where phone = '91${mobile}'`);
+  return { ctx, id, mobile };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Worst-case seed (realistic, at the database limits)
+// ---------------------------------------------------------------------------------------------------------------------
+const hostM = mob(), parentM = mob(), adminM = mob();
+const host = await signIn(hostM, "Venkatalakshmi", "Subrahmanyam-Raghunathan");
+const parent = await signIn(parentM, "Thirumalai", "Ramachandran Iyengar");
+sql(`update public.profile set full_name = 'Venkatalakshmi Subrahmanyam-Raghunathan', roles = '{resident,host}', last_mode = 'host', tower_id = (select id from public.tower where code = 'B24'), flat_no = 'B24-1204', flat_status = 'verified' where id = '${host.id}'`);
+sql(`update public.profile set tower_id = (select id from public.tower where code = 'A6'), flat_no = 'A6-302', flat_status = 'verified' where id = '${parent.id}'`);
+const BIO = "Bharatanatyam and Carnatic vocal classes for children and adults, taught at home in B24 by a teacher with twenty-two years of stage and teaching experience. Small groups of six to ten, separate beginner and intermediate batches, annual recital in the clubhouse. Parents may sit in the first two classes. Please bring a water bottle, wear comfortable cotton clothes and practise ten minutes a day at home. Fees are monthly; sibling discount available. Ask me anything on WhatsApp before joining.";
+const PAGE = "Venkatalakshmi's Bharatanatyam & Carnatic Vocal Academy B24";
+const biz = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, upi_id)
+  values ('${host.id}', 'class', 'dance', ${q(PAGE)}, 'tower', (select id from public.tower where code = 'B24'), '{5-7,8-10,11-13,adults}', ${q(BIO)},
+          'Weekdays after school, weekends mornings; no classes on festival days and during school exams', 'venkatalakshmi.subrahmanyam.raghunathan@okhdfcbank') returning id`);
+sql(`update public.business set host_states_at = now(), host_states = '{first_aid,smoke_free,separate_area,parents_watch}', host_answers = '{"smoke_free":true,"pets":false,"air_purifier":false,"camera":true,"first_aid":true,"separate_area":true,"parents_watch":true}', status = 'live', published_at = now() where id = '${biz}'`);
+const code = sql(`select page_code from public.business where id = '${biz}'`);
+// A second class page (draft) so the page switcher shows.
+sql(`insert into public.business (owner_id, type, category, category_other, name, location_kind, tower_id, audience, bio)
+  values ('${host.id}', 'class', 'other', 'Sanskrit shlokas and Vedic chanting', 'Sanskrit Shlokas', 'clubhouse', null, '{everyone}', 'Shlokas.')`);
+const B1 = "Bharatanatyam Beginners — Saturday & Sunday Morning Batch";
+const batch = sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle, day_times, fee_by_days)
+  values ('${biz}', ${q(B1)}, '{1,2,3,4,5,6,7}', '06:30', '07:30', '8-10', 60, 100000, 'monthly', '{"6": ["09:30", "11:00"], "7": ["09:30", "11:00"]}', '{"1": 25000, "2": 45000, "3": 60000}') returning id`);
+// Second batch: 1 seat, free, per class (the "Free" and "1 seat" cases).
+sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+  values ('${biz}', 'Vocal', '{2,4}', '17:00', '18:00', 'adults', 1, 0, 'per_session') returning id`);
+const kids = [
+  ["Venkata Sai Lakshmi Narasimha", "Thirumalai Ramachandran Iyengar", parentM, parent.id],
+  ["Om", "Thirumalai Ramachandran Iyengar", parentM, parent.id],
+  ["Aadhya", "Priyadarshini Chandrasekharan-Venkataraman", mob(), null],
+  [null, "Gurpreet Kaur", mob(), null],
+  ["Zoya", null, mob(), null],
+];
+for (let i = 0; i < 25; i++) kids.push([["Aarav", "Diya", "Ishaan", "Kiara", "Vihaan"][i % 5] + (i > 4 ? ` ${String.fromCharCode(65 + i)}` : ""), `Parent ${i}`, mob(), null]);
+for (const [child, par, ph, pid] of kids) {
+  sql(`with s as (insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
+         values ('${biz}', '${ph}', ${par ? q(par) : "null"}, ${child ? q(child) : "null"}, '8-10', ${pid ? `'${pid}'` : "null"}, ${pid ? "'parent_confirmed'" : "'host_only'"}) returning id)
+       insert into public.enrollment (batch_id, student_id, joined_on) select '${batch}', s.id, '${addDays(TODAY, -75)}' from s`);
+}
+const enr = sql(`select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name = 'Venkata Sai Lakshmi Narasimha'`);
+sql(`update public.enrollment set discount_pct = 15, discount_reason = 'Second child · joined in the first week' where id = '${enr}'`);
+sql(`update public.enrollment set discount_off = 12500, discount_reason = 'sibling' where id = (select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name = 'Om')`);
+sql(`update public.enrollment set status = 'trial' where id in (select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name like 'Kiara%' )`);
+// Attendance: last 60 days, mixed.
+sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, absent_reason, reason_by, marked_by)
+     select '${batch}', e.id, e.student_id, d::date, case when random() < 0.2 then 'absent' else 'present' end, null, null, '${host.id}'
+       from public.enrollment e, generate_series('${addDays(TODAY, -60)}'::date, '${addDays(TODAY, -1)}'::date, interval '1 day') d
+      where e.batch_id = '${batch}' and e.status = 'active' and random() < 0.9 on conflict do nothing`);
+// Today: half marked.
+sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, marked_by)
+     select '${batch}', e.id, e.student_id, '${TODAY}', 'present', '${host.id}' from public.enrollment e where e.batch_id = '${batch}' and e.status = 'active' and random() < 0.5 on conflict do nothing`);
+// Notices: late today, absent (sick), leave for 3 weeks.
+const ns = sql(`select e.id || ',' || e.student_id from public.enrollment e where e.batch_id = '${batch}' and e.status = 'active' limit 3`).split("\n");
+const kinds = [["late", TODAY, TODAY, null], ["absent", TODAY, TODAY, "sick"], ["leave", addDays(TODAY, 1), addDays(TODAY, 21), "travel"]];
+ns.forEach((r, i) => { const [e, s] = r.split(","); const [k, f, t, why] = kinds[i]; sql(`insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to, reason) values ('${biz}', '${batch}', '${e}', '${s}', '${k}', '${f}', '${t}', ${why ? q(why) : "null"})`); });
+sql(`insert into public.batch_time_change (batch_id, session_date, start_time, end_time) values ('${batch}', '${addDays(TODAY, 2)}', '19:30', '21:00'), ('${batch}', '${TODAY}', '07:00', '08:30')`);
+// Other live listings for Home (food, services, made, event; no photos).
+const others = [
+  ["class", "tuition", "Maths & Science Tuition for Classes 6–10 (CBSE & ICSE)"],
+  ["service", "tailoring", "Blouse stitching, alterations and fall-pico"],
+  ["made", "candles", "Diyas"],
+  ["event", "other", "Diwali Rangoli & Lantern-making Workshop for Families"],
+];
+for (const [type, cat, name] of others) {
+  const oid = sql(`insert into auth.users (id, phone, phone_confirmed_at, aud, role) values (gen_random_uuid(), '91${mob()}', now(), 'authenticated', 'authenticated') returning id`);
+  sql(`update public.profile set full_name = 'Meenakshisundaram Natarajan' where id = '${oid}'`);
+  sql(`insert into public.business (owner_id, type, category, category_other, name, location_kind, tower_id, audience, bio, timings_note, host_states_at, status, published_at)
+       values ('${oid}', '${type}', '${cat}', ${cat === "other" ? q("Festival workshops for families") : "null"}, ${q(name)}, 'tower', (select id from public.tower where code = 'A1'), '{everyone}', ${q(BIO.slice(0, 200))}, 'Every day', now(), 'live', now())`);
+}
+// Fees: the parent says paid on one; another paid; one waived.
+const feesOf = (uid) => `set local role authenticated; select set_config('request.jwt.claims', json_build_object('sub', '${uid}', 'role', 'authenticated')::text, true);`;
+execFileSync("psql", [DB, "-X", "-q", "-v", "ON_ERROR_STOP=1", "-c", `begin; ${feesOf(host.id)} select public.fees_month('${biz}', date_trunc('month', '${TODAY}'::date)::date); commit;`]);
+sql(`update public.due set parent_said_at = now() where enrollment_id = '${enr}'`);
+sql(`update public.due set status = 'paid', paid_method = 'cash', marked_at = now(), marked_by = '${host.id}' where id in (select id from public.due where business_id = '${biz}' and status = 'due' and parent_said_at is null limit 8)`);
+sql(`update public.due set status = 'waived', marked_at = now() where id in (select id from public.due where business_id = '${biz}' and status = 'due' and parent_said_at is null limit 1)`);
+// Parent: a grievance with a long reply.
+sql(`insert into public.grievance (profile_id, body, status, reply_note, acknowledged_at) values ('${parent.id}', 'The listing for the tiffin service says no onion and garlic but my order had both. Please check with the host.', 'acknowledged', 'Thank you. We have spoken to the host and asked them to mark every dish clearly. We will close this in two days.', now())`);
+
+// Admin (email + TOTP like admin.spec).
+const admin = await signIn(adminM, "Aditya", "Admin");
+sql(`update public.profile set roles = '{resident,admin}' where id = '${admin.id}'`);
+let adminOk = false;
+try {
+  const p = await admin.ctx.newPage();
+  await p.goto(base + "/admin");
+  const address = `audit-${adminM}@example.com`;
+  await p.getByLabel("Email").fill(address);
+  await p.getByRole("button", { name: "Send a code to this email" }).click();
+  await p.getByText(`We sent a 6-digit code to ${address}.`).waitFor();
+  const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+  let codeText = "";
+  for (let i = 0; i < 20 && !codeText; i++) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`).then((r) => r.json());
+    const id = res.messages?.[0]?.ID;
+    if (id) codeText = ((await fetch(`${MAILPIT}/api/v1/message/${id}`).then((r) => r.json())).Text.match(/\b(\d{6})\b/) ?? [])[1] ?? "";
+    if (!codeText) await new Promise((r) => setTimeout(r, 500));
+  }
+  await p.getByLabel("Code from the email").fill(codeText);
+  await p.getByRole("button", { name: "Add this email" }).click();
+  await p.getByRole("button", { name: "Show the QR code" }).click();
+  const secret = (await p.locator("code").innerText()).trim();
+  await p.getByLabel("6-digit code").fill(totp(secret));
+  await p.getByRole("button", { name: "Confirm and open the console" }).click();
+  await p.getByRole("heading", { name: "Home", level: 1 }).waitFor();
+  await p.close();
+  adminOk = true;
+} catch (e) {
+  console.error("admin sign-in failed (admin screens skipped):", String(e).slice(0, 200));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Screens
+// ---------------------------------------------------------------------------------------------------------------------
+const guest = null;
+const SCREENS = [
+  ["welcome", guest, "/welcome", { fresh: true }],
+  ["onboarding", guest, "/onboarding", { fresh: true }],
+  ["onboarding-resident", guest, "/onboarding/resident", { fresh: true }],
+  ["onboarding-host", guest, "/onboarding/host", { fresh: true }],
+  ["language", guest, "/language", { fresh: true }],
+  ["signin", guest, "/signin"],
+  ["signin-phone", guest, "/signin/phone"],
+  ["signin-email", guest, "/signin/email"],
+  ["home-guest", guest, "/"],
+  ["public-page", guest, `/p/${code}`],
+  ["privacy", guest, "/privacy"],
+  ["terms", guest, "/terms"],
+  ["offline", guest, "/~offline"],
+  ["home", parent, "/"],
+  ["saved", parent, "/saved"],
+  ["activities", parent, "/activities"],
+  ["class", parent, `/activities/${enr}`],
+  ["profile", parent, "/profile"],
+  ["profile-flat", parent, "/profile/flat"],
+  ["profile-help", parent, "/profile/help"],
+  ["profile-name", parent, "/profile/name"],
+  ["today", host, "/host/today"],
+  ["your-page", host, "/host"],
+  ["pages", host, "/host/pages"],
+  ["batches", host, "/host/batches"],
+  ["batch", host, `/host/batches/${batch}`],
+  ["batch-add", host, `/host/batches/${batch}/add`],
+  ["batch-edit", host, `/host/batches/${batch}/edit`],
+  ["batch-new", host, "/host/batches/new"],
+  ["batch-time", host, `/host/batches/${batch}/time`],
+  ["attendance", host, `/host/attendance/${batch}/${TODAY}`],
+  ["attendance-tell", host, `/host/attendance/${batch}/${TODAY}/tell`],
+  ["fees", host, "/host/fees"],
+  ["host-bio", host, "/host/bio"],
+  ["host-photos", host, "/host/photos"],
+  ["host-poster", host, "/host/poster"],
+  ["host-publish", host, "/host/publish"],
+  ["host-states", host, "/host/states"],
+  ["host-when", host, "/host/when"],
+  ["host-profile", host, "/profile"],
+  ...(adminOk
+    ? [
+        ["admin", admin, "/admin"],
+        ["admin-flats", admin, "/admin/flats"],
+        ["admin-pages", admin, "/admin/pages"],
+        ["admin-photos", admin, "/admin/photos"],
+        ["admin-drafts", admin, "/admin/drafts"],
+        ["admin-drafts-new", admin, "/admin/drafts/new"],
+        ["admin-grievances", admin, "/admin/grievances"],
+        ["admin-requests", admin, "/admin/requests"],
+        ["admin-audit", admin, "/admin/audit"],
+        ["admin-import", admin, "/admin/import"],
+      ]
+    : []),
+].filter(([slug]) => !only.length || only.includes(slug));
+
+const ENVS = [
+  { name: "en-320", locale: "en", text: null },
+  { name: "hi-big-320", locale: "hi", text: "large" },
+];
+
+async function checks(page) {
+  return page.evaluate(() => {
+    const vw = window.innerWidth;
+    const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0; };
+    const label = (el) => (el.getAttribute("data-testid") || el.getAttribute("aria-label") || el.textContent || el.getAttribute("name") || el.tagName).trim().replace(/\s+/g, " ").slice(0, 50);
+    const res = { overflow: null, wide: [], small: [], tiny: [], text: [], transitions: [] };
+    if (document.documentElement.scrollWidth > vw + 1) res.overflow = document.documentElement.scrollWidth;
+    for (const el of document.querySelectorAll("body *")) {
+      if (!vis(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.right > vw + 1 && !el.closest("[data-sonner-toaster]")) {
+        let p = el.parentElement, clipped = false;
+        while (p) { const o = getComputedStyle(p).overflowX; if (o === "hidden" || o === "auto" || o === "scroll" || o === "clip") { clipped = true; break; } p = p.parentElement; }
+        if (!clipped) res.wide.push(`${el.tagName.toLowerCase()} "${label(el)}" right=${Math.round(r.right)}`);
+      }
+      const s = getComputedStyle(el);
+      if (s.transitionDuration.split(",").some((d) => parseFloat(d) > 0)) {
+        const props = s.transitionProperty.split(",").map((x) => x.trim()).filter((x) => !["transform", "opacity", "translate", "scale", "rotate", "none"].includes(x));
+        if (props.length) res.transitions.push(`${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 3).join(".")} → ${props.join(",")}`);
+      }
+      const direct = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (direct && parseFloat(s.fontSize) < 14) res.text.push(`${parseFloat(s.fontSize)}px "${label(el)}"`);
+    }
+    for (const el of document.querySelectorAll('a[href], button, select, input:not([type=hidden]), textarea, [role=button], [role=radio], [role=tab], [role=switch], [role=checkbox], summary')) {
+      if (!vis(el) || el.closest("[aria-hidden=true]")) continue;
+      let r = el.getBoundingClientRect();
+      // A visually hidden input inside a label: measure the label.
+      if ((el.tagName === "INPUT" && (r.width < 2 || r.height < 2)) && el.closest("label")) r = el.closest("label").getBoundingClientRect();
+      if (r.width < 2 && r.height < 2) continue;
+      const inline = el.tagName === "A" && getComputedStyle(el).display === "inline" && el.parentElement && ["P", "LI", "SPAN"].includes(el.parentElement.tagName);
+      if (r.width < 44 || r.height < 44) (inline ? res.tiny : res.small).push(`${el.tagName.toLowerCase()} "${label(el)}" ${Math.round(r.width)}×${Math.round(r.height)}`);
+    }
+    for (const k of ["wide", "small", "tiny", "text", "transitions"]) res[k] = [...new Set(res[k])].slice(0, 25);
+    return res;
+  });
+}
+
+mkdirSync(out, { recursive: true });
+const report = {};
+for (const env of ENVS) {
+  mkdirSync(`${out}/${env.name}`, { recursive: true });
+  for (const [slug, who, path, opts] of SCREENS) {
+    const ctx = who ? who.ctx : await browser.newContext({ hasTouch: true, isMobile: true });
+    const cookies = [{ name: "NEXT_LOCALE", value: env.locale, url: base }];
+    if (!opts?.fresh) cookies.push({ name: "aangan_onboarded", value: "1", url: base });
+    await ctx.addCookies(cookies);
+    if (env.text) await ctx.addCookies([{ name: "aangan_text", value: env.text, url: base }]);
+    else await ctx.clearCookies({ name: "aangan_text" }).catch(() => {});
+    const page = await ctx.newPage();
+    await page.setViewportSize({ width: 320, height: 640 });
+    const r = { path };
+    try {
+      const resp = await page.goto(base + path, { waitUntil: "networkidle", timeout: 30_000 });
+      r.status = resp?.status();
+      r.landed = new URL(page.url()).pathname;
+      await page.waitForTimeout(400);
+      r.checks = await checks(page);
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).exclude("[data-sonner-toaster]").analyze();
+      r.axe = axe.violations.map((v) => `${v.id} (${v.impact}) ×${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+      await page.screenshot({ path: `${out}/${env.name}/${slug}.png`, fullPage: true });
+    } catch (e) {
+      r.error = String(e).slice(0, 300);
+    }
+    report[`${env.name}/${slug}`] = r;
+    await page.close();
+    if (!who) await ctx.close();
+    process.stdout.write(".");
+  }
+}
+writeFileSync(`${out}/report.json`, JSON.stringify({ code, batch, enr, biz, report }, null, 2));
+console.log(`\nscreens: ${SCREENS.length} × ${ENVS.length}; report: ${out}/report.json`);
+await browser.close();

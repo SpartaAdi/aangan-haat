@@ -43,7 +43,7 @@ export default async function ProfilePage() {
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         {account ? (
           <section className={`${card} py-4`}>
-            <div className="flex items-center gap-3">
+            <div className="flex items-start gap-3">
               <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
                 <UserRound className="size-6" />
               </span>

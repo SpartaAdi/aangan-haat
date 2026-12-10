@@ -42,8 +42,8 @@ export default async function RequestsPage() {
         {waiting.length === 0 ? (
           <p className={`${card} p-6 text-body text-ink-2`}>{t("requests.empty")}</p>
         ) : (
-          <div className={`${card} overflow-x-auto`}>
-            <table className="w-full min-w-[900px] border-collapse">
+          <div tabIndex={0} role="region" aria-label={t("common.table")} className={`${card} overflow-x-auto`}>
+            <table className="stack-table w-full min-w-[900px] border-collapse">
               <thead className="border-b border-line">
                 <tr>{(["when", "who", "what", "page", "actions"] as const).map((c) => <th key={c} className={th}>{t(`requests.col.${c}`)}</th>)}</tr>
               </thead>
@@ -51,15 +51,15 @@ export default async function RequestsPage() {
                 {waiting.map((r) => (
                   <tr key={r.id} className="border-b border-line last:border-0" data-testid="request-row">
                     <td className={`${td} whitespace-nowrap text-small`}>{adminDate(r.created_at)}</td>
-                    <td className={`${td} break-words font-semibold`}>{r.person_name ?? t("common.dash")}</td>
-                    <td className={td}>
+                    <td data-label={t("requests.col.who")} className={`${td} break-words font-semibold`}>{r.person_name ?? t("common.dash")}</td>
+                    <td data-label={t("requests.col.what")} className={td}>
                       <span className="block font-semibold">{t(`requests.kind.${r.kind}`)}</span>
                       {r.note && <span className="block whitespace-pre-wrap break-words text-small text-ink-2">{r.note}</span>}
                       {r.kind === "claim_confirm" && (
                         <span className={`block text-small ${r.phone_matches ? "text-success" : "text-warn"}`}>{t("requests.claimHint", { match: r.phone_matches ? "yes" : "no" })}</span>
                       )}
                     </td>
-                    <td className={td}>{page(r)}</td>
+                    <td data-label={t("requests.col.page")} className={td}>{page(r)}</td>
                     <td className={`${td} w-[360px] space-y-3`}>
                       {r.has_phone ? <MessageButton target={{ kind: "help_request", id: r.id }} label={t("common.whatsapp")} strings={strings} /> : <p className="text-small text-ink-3">{t("common.noPhone")}</p>}
                       <RequestActions id={r.id} claim={r.kind === "claim_confirm"} />
@@ -77,8 +77,8 @@ export default async function RequestsPage() {
         {recent.length === 0 ? (
           <p className="text-body text-ink-2">{t("requests.recentEmpty")}</p>
         ) : (
-          <div className={`${card} overflow-x-auto`}>
-            <table className="w-full min-w-[800px] border-collapse">
+          <div tabIndex={0} role="region" aria-label={t("common.table")} className={`${card} overflow-x-auto`}>
+            <table className="stack-table w-full min-w-[800px] border-collapse">
               <thead className="border-b border-line">
                 <tr>{(["when", "who", "what", "result", "by"] as const).map((c) => <th key={c} className={th}>{t(`requests.col.${c}`)}</th>)}</tr>
               </thead>
@@ -86,10 +86,10 @@ export default async function RequestsPage() {
                 {recent.map((r) => (
                   <tr key={r.id} className="border-b border-line last:border-0" data-testid="request-done">
                     <td className={`${td} whitespace-nowrap text-small`}>{adminDate(r.closed_at ?? r.created_at)}</td>
-                    <td className={`${td} break-words`}>{r.person_name ?? t("common.dash")}</td>
-                    <td className={td}>{t(`requests.kind.${r.kind}`)}</td>
-                    <td className={td}>{r.status === "open" ? t("common.dash") : t(`requests.status.${r.status}`)}</td>
-                    <td className={`${td} break-words text-small`}>{r.closed_by_name ?? t("common.dash")}</td>
+                    <td data-label={t("requests.col.who")} className={`${td} break-words`}>{r.person_name ?? t("common.dash")}</td>
+                    <td data-label={t("requests.col.what")} className={td}>{t(`requests.kind.${r.kind}`)}</td>
+                    <td data-label={t("requests.col.result")} className={td}>{r.status === "open" ? t("common.dash") : t(`requests.status.${r.status}`)}</td>
+                    <td data-label={t("requests.col.by")} className={`${td} break-words text-small`}>{r.closed_by_name ?? t("common.dash")}</td>
                   </tr>
                 ))}
               </tbody>

@@ -636,7 +636,8 @@
       "approved": "Hi {name}, your flat {flat} is now confirmed on Aangan Haat. The document you uploaded has been deleted.",
       "rejected": "Hi {name}, we couldn't confirm your flat on Aangan Haat: {reason}. The document you uploaded has been deleted. To try again: Profile → Confirm your flat.",
       "rejectedNote": "Hi {name}, we couldn't confirm your flat on Aangan Haat: {note}. The document you uploaded has been deleted. To try again: Profile → Confirm your flat."
-    }
+    },
+    "titleDone": "Your flat"
   },
   "concierge": {
     "wa": {
@@ -745,7 +746,14 @@
     "dueBy": "Reply due by {time}",
     "reply": "Aangan's reply",
     "signInTitle": "Sign in to raise a complaint",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "examplesLabel": "Tap one to start:",
+    "example": {
+      "noShow": "The host didn't turn up for the class.",
+      "notAsListed": "It wasn't what the listing said.",
+      "fee": "I was asked for a different fee.",
+      "app": "Something in the app isn't working."
+    }
   },
   "page": {
     "photos": "Add 2–6 photos of the space (never children)",
@@ -1053,7 +1061,7 @@
     "tip2": "Then add students: paste numbers, pick from contacts or add one by one.",
     "tip3": "Your page shows only how many seats are left. Never names or numbers.",
     "addBatch": "Add a batch",
-    "seats": "{live} of {capacity} · {left, plural, one {# seat left} other {# seats left}}",
+    "seats": "{live} of {capacity} seats taken · {left, plural, one {# seat left} other {# seats left}}",
     "full": "{live} of {capacity} · Full",
     "perCycle": {
       "monthly": "per month",
@@ -1208,7 +1216,7 @@
     "tabPaste": "Paste a list",
     "tabContacts": "From contacts",
     "tabOne": "One by one",
-    "pasteLabel": "Numbers, one per line",
+    "pasteLabel": "Parents' WhatsApp numbers, one per line",
     "pasteHint": "A name before or after the number is fine. +91, 0 and spaces are fine too.",
     "pasteFromClipboard": "Paste what I copied",
     "pasteClear": "Clear",
@@ -1350,7 +1358,9 @@
     "feePlans": "Fee by days a week?",
     "feePlansHint": "Leave a box empty to charge the usual {fee}. The student's days pick the fee; their discount still applies.",
     "daysAWeek": "{n, plural, one {# day a week} other {# days a week}}",
-    "planLine": "{n, plural, one {# day} other {# days}} {fee}"
+    "planLine": "{n, plural, one {# day} other {# days}} {fee}",
+    "offWord": "off",
+    "free": "Free"
   },
   "join": {
     "bar": "Class invite",
@@ -1420,7 +1430,7 @@
     "notMarked": "Not marked",
     "marked": "Marked · {present} of {expected}",
     "partial": "{marked} of {expected} marked",
-    "nobody": "Nobody comes today",
+    "nobody": "No students today",
     "noClassesTitle": "No classes today",
     "noClassesTip1": "Your batches run on other days.",
     "noClassesTip2": "Missed marking a day? You can go back up to 30 days.",
@@ -1513,7 +1523,9 @@
     "toastMakeup": "{name} · make-up added",
     "toastMakeupRemoved": "Make-up removed",
     "makeupFailed": "Couldn't add. Try again.",
-    "timeChanged": "time changed"
+    "timeChanged": "time changed",
+    "tellEmptyBody": "Only children marked absent show up here, so you can tell their parents in one tap.",
+    "tellEmptyBack": "Back to attendance"
   },
   "parentClass": {
     "title": "Class",
@@ -1554,7 +1566,7 @@
     "leaveSendNoName": "Send to the host",
     "leaveBad": "Pick a To date on or after From, up to 60 days.",
     "monthTitle": "This month",
-    "month": "{present} of {marked} classes",
+    "month": "Came to {present} of {marked} marked classes",
     "monthNone": "No classes marked yet",
     "monthMakeups": "{n, plural, one {# make-up} other {# make-ups}}",
     "monthUnmarked": "{n} not marked yet",
@@ -1582,13 +1594,13 @@
       "yourChild": "my child",
       "sign": " — {parent}"
     },
-    "classOver": "Today's class is over. Running late and Absent today come back on the next class day.",
+    "classOver": "Today's class is over. You can send “Running late” or “Absent today” again on the next class day.",
     "timeChange": "Time change · {date}: {time} (usually {usual})"
   },
   "myPages": {
     "title": "Your pages",
     "intro": "One login can run up to {max} pages — for example a class and a food page. Tap a page to work on it.",
-    "current": "Open now",
+    "current": "You're on this page",
     "open": "Open",
     "make": "Make another page",
     "makeNote": "Each page has its own link, photos, batches and students.",
@@ -1600,7 +1612,7 @@
     "deleteNo": "Keep it",
     "deleted": "Draft deleted.",
     "deleteFailed": "We couldn't delete that page. Only a draft with no students and no photos can be deleted.",
-    "working": "Working on this page · you have {n}",
+    "working": "You're on this page · you have {n}",
     "switch": "Switch",
     "link": "Your pages · make another",
     "profileRow": "Your pages",

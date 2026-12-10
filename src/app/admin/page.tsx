@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { StatTile } from "@/components/aangan/StatTile";
 import { loadAdminGate } from "@/lib/admin/session";
@@ -83,49 +84,49 @@ export default async function AdminHome() {
       <section className="space-y-3">
         <h2 className="font-display text-h2 text-ink">{t("home.inboxes")}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="dash-inboxes">
-          <Link href="/admin/flats"><StatTile value={n(d.flat_checks_pending)} label={t("home.tile.flatChecks")} /></Link>
-          <Link href="/admin/requests"><StatTile value={n(d.requests_open)} label={t("home.tile.requestsOpen")} /></Link>
-          <Link href="/admin/grievances"><StatTile value={n(d.grievances_open)} label={t("home.tile.grievancesOpen")} /></Link>
-          <Link href="/admin/grievances"><StatTile value={n(d.grievances_overdue)} label={t("home.tile.grievancesOverdue")} tone={d.grievances_overdue ? "warn" : "default"} /></Link>
+          <Link href="/admin/flats" className="pressable relative block h-full rounded-card"><StatTile value={n(d.flat_checks_pending)} label={t("home.tile.flatChecks")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          <Link href="/admin/requests" className="pressable relative block h-full rounded-card"><StatTile value={n(d.requests_open)} label={t("home.tile.requestsOpen")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          <Link href="/admin/grievances" className="pressable relative block h-full rounded-card"><StatTile value={n(d.grievances_open)} label={t("home.tile.grievancesOpen")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          <Link href="/admin/grievances" className="pressable relative block h-full rounded-card"><StatTile value={n(d.grievances_overdue)} label={t("home.tile.grievancesOverdue")} tone={d.grievances_overdue ? "warn" : "default"} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
         </div>
       </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-h2 text-ink">{t("home.pages")}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="dash-pages">
-          <Link href="/admin/photos"><StatTile value={n(d.photos_waiting)} label={t("home.tile.photosWaiting")} tone={d.photos_waiting_overdue ? "warn" : "default"} /></Link>
-          <Link href="/admin/photos"><StatTile value={n(d.photos_new_post)} label={t("home.tile.photosNew")} /></Link>
-          <Link href="/admin/pages"><StatTile value={n(d.pages_live)} label={t("home.tile.pagesLive")} tone="success" /></Link>
-          <Link href="/admin/pages"><StatTile value={n(d.pages_paused)} label={t("home.tile.pagesPaused")} tone={d.pages_paused ? "warn" : "default"} /></Link>
+          <Link href="/admin/photos" className="pressable relative block h-full rounded-card"><StatTile value={n(d.photos_waiting)} label={t("home.tile.photosWaiting")} tone={d.photos_waiting_overdue ? "warn" : "default"} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          <Link href="/admin/photos" className="pressable relative block h-full rounded-card"><StatTile value={n(d.photos_new_post)} label={t("home.tile.photosNew")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          <Link href="/admin/pages" className="pressable relative block h-full rounded-card"><StatTile value={n(d.pages_live)} label={t("home.tile.pagesLive")} tone="success" className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          <Link href="/admin/pages" className="pressable relative block h-full rounded-card"><StatTile value={n(d.pages_paused)} label={t("home.tile.pagesPaused")} tone={d.pages_paused ? "warn" : "default"} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
         </div>
       </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-h2 text-ink">{t("home.drafts")}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5" data-testid="dash-drafts">
-          <StatTile value={n(d.drafts_imported)} label={t("home.tile.draftsImported")} />
-          <StatTile value={n(d.drafts_created)} label={t("home.tile.draftsCreated")} />
-          <StatTile value={n(d.drafts_claimed)} label={t("home.tile.draftsClaimed")} tone="success" />
-          <StatTile value={n(d.drafts_expired)} label={t("home.tile.draftsExpired")} />
-          <StatTile value={n(d.drafts_flagged)} label={t("home.tile.draftsFlagged")} tone={d.drafts_flagged ? "warn" : "default"} />
+          <StatTile value={n(d.drafts_imported)} label={t("home.tile.draftsImported")} className="h-full" />
+          <StatTile value={n(d.drafts_created)} label={t("home.tile.draftsCreated")} className="h-full" />
+          <StatTile value={n(d.drafts_claimed)} label={t("home.tile.draftsClaimed")} tone="success" className="h-full" />
+          <StatTile value={n(d.drafts_expired)} label={t("home.tile.draftsExpired")} className="h-full" />
+          <StatTile value={n(d.drafts_flagged)} label={t("home.tile.draftsFlagged")} tone={d.drafts_flagged ? "warn" : "default"} className="h-full" />
         </div>
       </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-h2 text-ink">{t("home.people")}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="dash-people">
-          <StatTile value={n(d.accounts)} label={t("home.tile.accounts")} />
-          <StatTile value={n(d.hosts)} label={t("home.tile.hosts")} />
+          <StatTile value={n(d.accounts)} label={t("home.tile.accounts")} className="h-full" />
+          <StatTile value={n(d.hosts)} label={t("home.tile.hosts")} className="h-full" />
         </div>
       </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-h2 text-ink">{t("home.signins")}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="dash-signins">
-          <StatTile value={n(s.signin_phone)} label={t("home.tile.signinPhone")} />
-          <StatTile value={n(s.signin_email)} label={t("home.tile.signinEmail")} />
-          <StatTile value={n(s.signin_google)} label={t("home.tile.signinGoogle")} />
-          <StatTile value={n(s.pk_signin_ok)} label={t("home.tile.signinPasskey")} />
+          <StatTile value={n(s.signin_phone)} label={t("home.tile.signinPhone")} className="h-full" />
+          <StatTile value={n(s.signin_email)} label={t("home.tile.signinEmail")} className="h-full" />
+          <StatTile value={n(s.signin_google)} label={t("home.tile.signinGoogle")} className="h-full" />
+          <StatTile value={n(s.pk_signin_ok)} label={t("home.tile.signinPasskey")} className="h-full" />
         </div>
       </section>
     </div>

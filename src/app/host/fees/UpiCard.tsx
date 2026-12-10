@@ -46,7 +46,7 @@ export function UpiCard({ upi }: { upi: string | null }) {
             <IndianRupee className="size-4" aria-hidden />
             {t("upiTest")}
           </a>
-          <button type="button" onClick={() => setEditing(true)} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="upi-change">
+          <button type="button" onClick={() => setEditing(true)} className="pressable inline-flex min-h-11 min-w-11 items-center justify-center text-body font-semibold text-brand underline underline-offset-4" data-testid="upi-change">
             {t("upiChange")}
           </button>
         </div>

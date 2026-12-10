@@ -61,7 +61,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const fees = (feesRes.data ?? null) as ParentFeesData | null;
   const hostName = fees?.host_first_name ?? null;
   const feeWords = {
-    off: tr("off"),
+    off: tr("offWord"),
     reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
     sessions: (n: number, fee: string) => tf("sessions", { n, fee }),
   };

@@ -26,6 +26,7 @@ Visual reference: Aangan Haat Design canvas — https://claude.ai/artifact/1g7EL
 | `marigold` | `#FFB020` | Festive accent, highlights, goal-gradient fill |
 | `success` | `#16834A` | Paid, present, done |
 | `warn` | `#B45309` | Due, late |
+| `success-ink` · `warn-ink` | `#0F6E3C` · `#8F4307` | Text on the pale `success`/`warn` chips (AA ≥ 4.5 on the tint; S7b) |
 | `danger` | `#C0262D` | Overdue, report, destructive |
 
 **Category colours** (tile tint / ink on tint — all ink ≥ 4.5:1 on tint):

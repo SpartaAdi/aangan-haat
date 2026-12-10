@@ -56,7 +56,7 @@ export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: 
     const s = r.student;
     const title = s.child_first_name ?? s.parent_name ?? t("nameMissing");
     const sub = [s.child_first_name ? (s.parent_name ?? t("nameMissing")) : null, showPhone(s.parent_phone)].filter(Boolean).join(" · ");
-    const disc = discountText(r, locale, t("off"), reasonText);
+    const disc = discountText(r, locale, t("offWord"), reasonText);
     return (
       <li key={r.enrollment_id}>
         <button type="button" onClick={() => setOpenId(r.enrollment_id)} className="pressable flex w-full items-center gap-3 rounded-card bg-surface p-4 text-left shadow-card" data-testid="student-row">
@@ -65,7 +65,7 @@ export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: 
             <p className="mt-0.5 break-words text-small text-ink-2">{sub}</p>
             <p className="mt-1 flex flex-wrap gap-1.5 text-small">
               <span className="rounded-chip bg-chip-neutral px-2 py-0.5 font-semibold text-ink-2">{r.status === "left" && r.left_on ? t("leftOn", { date: shortDate(r.left_on, locale) }) : t(`status.${r.status}`)}</span>
-              <span className={cn("rounded-chip px-2 py-0.5 font-semibold", s.consent_state === "parent_confirmed" ? "bg-success/10 text-success" : "bg-chip-neutral text-ink-3")} data-testid="consent-chip">
+              <span className={cn("rounded-chip px-2 py-0.5 font-semibold", s.consent_state === "parent_confirmed" ? "bg-success/10 text-success-ink" : "bg-chip-neutral text-ink-3")} data-testid="consent-chip">
                 {t(`consent.${s.consent_state}`)}
               </span>
               {r.status !== "left" && differsFromBatch(r.days, batch.days) && (

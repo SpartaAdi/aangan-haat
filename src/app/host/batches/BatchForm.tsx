@@ -211,7 +211,7 @@ export function BatchForm({
             </button>
           ))}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="time-pair mt-3">
           <div>
             <label htmlFor={`${ids}-from`} className="mb-1 block text-small font-semibold text-ink-2">{t("fromLabel")}</label>
             <select id={`${ids}-from`} value={v.start} onChange={(e) => e.target.value && pickStart(e.target.value)} className={input}>
@@ -237,7 +237,7 @@ export function BatchForm({
               type="button"
               aria-expanded={split}
               onClick={() => setSplit((o) => !o)}
-              className={cn(chip(split), "text-small")}
+              className={cn(chip(false), "text-small")}
               data-testid="split-times"
             >
               {split ? <Check className="size-4 shrink-0" aria-hidden /> : <Plus className="size-4 shrink-0" aria-hidden />}
@@ -249,7 +249,7 @@ export function BatchForm({
                 {v.days.map((d) => {
                   const [s, e] = timeFor(d);
                   return (
-                    <div key={d} className="grid grid-cols-[3rem_1fr_1fr] items-center gap-2" data-testid="day-time-row">
+                    <div key={d} className="time-pair-row" data-testid="day-time-row">
                       <span className="text-body font-semibold text-ink">{tw(`d${d}` as "d1")}</span>
                       <select aria-label={`${tw(`d${d}` as "d1")} · ${t("fromLabel")}`} value={s} onChange={(ev) => setDayTime(d, ev.target.value, e)} className={input} data-testid={`day-from-${d}`}>
                         {TIME_OPTIONS.map((o) => (
@@ -305,7 +305,7 @@ export function BatchForm({
         {numberField(v.fee, (n) => update({ fee: n }), t("feeOther"), FEE_MAX, "fee")}
         {v.cycle === "monthly" && v.days.length > 1 && v.fee !== null && v.fee > 0 && (
           <div className="mt-3">
-            <button type="button" aria-expanded={feePlans} onClick={() => setFeePlans((o) => !o)} className={cn(chip(feePlans), "text-small")} data-testid="fee-plans">
+            <button type="button" aria-expanded={feePlans} onClick={() => setFeePlans((o) => !o)} className={cn(chip(false), "text-small")} data-testid="fee-plans">
               {feePlans ? <Check className="size-4 shrink-0" aria-hidden /> : <Plus className="size-4 shrink-0" aria-hidden />}
               {t("feePlans")}
             </button>
@@ -369,9 +369,12 @@ export function BatchForm({
           {problem}
         </p>
       )}
-      <Button type="button" onClick={() => save()} disabled={pending} aria-busy={pending} data-testid="save-batch">
-        {pending ? t("saving") : t("save")}
-      </Button>
+      {/* Save stays in reach on this long form (2–3 screens at Bigger text), like "Add students" (S7b audit). */}
+      <div className="pb-safe sticky bottom-0 z-20 -mx-4 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+        <Button type="button" onClick={() => save()} disabled={pending} aria-busy={pending} data-testid="save-batch" className="w-full">
+          {pending ? t("saving") : t("save")}
+        </Button>
+      </div>
       {over !== null && (
         <ConfirmSheet
           open={over.open}

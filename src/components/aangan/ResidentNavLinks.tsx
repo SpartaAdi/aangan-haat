@@ -18,7 +18,7 @@ export function ResidentNavLinks({ label, tabs }: { label: string; tabs: Array<{
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "nav-tab pressable flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 pt-2 text-micro",
+                  "nav-tab pressable flex min-h-14 flex-col items-center justify-start gap-0.5 px-1 pt-2 text-micro",
                   active ? "font-bold text-brand" : "font-medium text-ink-3",
                 )}
               >

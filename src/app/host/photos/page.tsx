@@ -53,6 +53,8 @@ export default async function PhotosPage() {
             <p className="mt-0.5 text-small text-ink-2">{t("noPersonal")}</p>
           </div>
         </div>
+        <PhotoManager photos={views} paused={page.status === "paused"} />
+        {/* Ideas after Add photo: the one action comes first; the no-children rule stays above it (S7b audit). */}
         {views.length < 2 && (
           <section className="rounded-card bg-surface p-4 shadow-card">
             <h2 className="text-small font-semibold text-ink-3">{t("ideasTitle")}</h2>
@@ -63,7 +65,6 @@ export default async function PhotosPage() {
             </ul>
           </section>
         )}
-        <PhotoManager photos={views} paused={page.status === "paused"} />
         {views.some((v) => v.status === "pending") && <p className="text-small text-ink-3">{t("reviewNote")}</p>}
       </main>
     </>

@@ -195,7 +195,7 @@ describe("LangToggle", () => {
   it("switches language through the cookie action and refreshes", async () => {
     const { LangToggle } = await import("./LangToggle");
     renderWithIntl(<LangToggle />);
-    const hi = screen.getByRole("button", { name: "ऐप हिंदी में दिखाएं" });
+    const hi = screen.getByRole("button", { name: /ऐप हिंदी में दिखाएं/ });
     expect(hi).toHaveAttribute("aria-pressed", "false");
     await act(async () => {
       await userEvent.click(hi);
@@ -204,6 +204,6 @@ describe("LangToggle", () => {
     expect(refresh).toHaveBeenCalled();
     // Until the page re-renders in Hindi the pill stays on हिं — it never flicks back to EN (Aditya, 4 Dec).
     expect(hi).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Show the app in English" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: /Show the app in English/ })).toHaveAttribute("aria-pressed", "false");
   });
 });

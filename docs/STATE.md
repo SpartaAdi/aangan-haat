@@ -1,10 +1,10 @@
-**Current segment:** S7 · Fees + UPI + ledger — built on `seg/s7` (on top of `seg/s6d` → `seg/s6c`, 10 Dec 2026). S6c, S6d and S7 all built, waiting for Aditya's phone tests (in that order; each merges only after his PASS). Next segment (S7b) not started. Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later; each merges only after his PASS.
+**Current segment:** S7b · UI/UX polish pass — built on `seg/s7b` (on top of `seg/s7` → `seg/s6d` → `seg/s6c`, 10 Dec 2026), waiting for Aditya's phone walk. S6c, S6d, S7 and S7b all built, waiting for phone tests (in that order; each merges only after his PASS). Next: M2 (1–3 real hosts) before S8; S8 not started.
 
 **Previous:** S6b · Parent side of attendance — PASS 1–20 (Aditya, 10 Dec 2026), merged to `main` (8d4efc8); Database migrations ✓, Production serves S6b (the parent class screen is in the live service worker, 10 Dec). Before that S6a (b6292a9).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S6b — Aditya, 10 Dec 2026. Before that S6a (10 Dec), S5 (4 Dec), S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically. S6c: `aangan-haat-git-seg-s6c-spartaadis-projects.vercel.app`, S6d: `aangan-haat-git-seg-s6d-spartaadis-projects.vercel.app` (includes S6c), S7: `aangan-haat-git-seg-s7-spartaadis-projects.vercel.app` (includes S6c + S6d) — add to Firebase Authorized domains + the reCAPTCHA key before testing. To do (Aditya): remove `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app`, `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
+**Live preview:** each branch gets a Vercel preview automatically. S6c: `aangan-haat-git-seg-s6c-spartaadis-projects.vercel.app`, S6d: `aangan-haat-git-seg-s6d-spartaadis-projects.vercel.app` (includes S6c), S7: `aangan-haat-git-seg-s7-spartaadis-projects.vercel.app` (includes S6c + S6d), S7b: `aangan-haat-git-seg-s7b-spartaadis-projects.vercel.app` (includes all three) — add to Firebase Authorized domains + the reCAPTCHA key before testing. To do (Aditya): remove `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app`, `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
 **Production:** https://aangan-haat.vercel.app — S1 … S6b (functions in bom1, Mumbai)
 **Note (S6a):** `20261206100000_s6a_attendance.sql` is applied to the shared database by the db-push workflow on `seg/s6a`. It adds `attendance`, `enrollment_days` (backfilled), new functions, and replaces `public_page`, `roster_add`, `batch_save` (now a wrapper over `batch_save_v2`) and the nightly purge. With no custom days yet, busiest day = everyone, so Production shows the same seats as before.
 **Note (S5):** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
@@ -19,6 +19,72 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S7b · UI/UX polish pass — built (10 Dec 2026, branch `seg/s7b`, on top of `seg/s7`), waiting for Aditya's phone walk
+Aditya (10 Dec): "Go ahead with S7b". Audit first, then fix; no new features.
+
+**How the audit was done**
+- `scripts/ui-audit.mjs` (dev only, local database) fills the app with the worst realistic data the database accepts: a 60-character page name, an 80-character host name, a 60-character batch name, 30 students (long, short and missing names), ₹1,00,000 fee, fee by days, a weekday time split, one-day changes, a 39-character discount reason, a free 1-seat class, dues in every state, a long UPI ID, a complaint, and an admin. It then opens **50 screens** (guest, parent, host, admin) at **320 px** (narrower than any real phone) in English and in **Hindi + Bigger text**, and records page overflow, tap targets under 44 px, text under 14 px, animations on anything but transform/opacity, WCAG A/AA problems (axe) and a full screenshot of each. Three reviewers then read all 200 screenshots against `aangan-ui`, DESIGN.md and `break-ui`.
+- Before → after (same 100 screen checks): page overflow 0 → 0 · tap targets < 44 px 53 → 1 (a 34 px-wide link, then fixed) · non-transform animations 4 → 0 · WCAG problems 17 kinds → 2 (both accepted, below) · contrast failures 100+ → 0.
+
+**Fixed — shared pieces (every screen inherits them)**
+- Status chips (Present, Paid, Not paid yet, Confirmed, Opened…): darker green/orange text on the tinted chips, so they pass AA in the sun (was ~4.0:1, now ≥ 5.2:1). New tokens `success-ink`, `warn-ink`.
+- EN/हिं switch: its spoken name now starts with the letters you see ("EN · Show the app in English"), so voice control works.
+- On/off switches: the colour fades (opacity) instead of a colour animation; a stray accessibility attribute removed.
+- Money never wraps: big totals stay on one line ("₹15,72,500", not "₹15,72, / 500").
+- Short helper lines no longer leave one word alone on the last line.
+- The support email no longer breaks after "@".
+- Bottom bars: icons stay level when a Hindi label takes two lines.
+- From / To time pickers stack one above the other on narrow phones, in Hindi and at Bigger text (they cut "11 AM" to "11 AN").
+- A back arrow on Profile → Name, Confirm your flat, Help.
+
+**Fixed — screens**
+- **Your pages:** the page name had a 2-letter-wide column in Hindi + Bigger text; "Open" / "You're on this page" now sit under the name. Wording: "You're on this page" (Hindi "अभी यही पेज", was "अभी खुला है", which read like shop hours).
+- **Fees:** each row gives the name the full width, then amount + chip below; the amount isn't repeated when there's no discount; "No fee this month" shows ₹0 (it showed the full fee next to a "No fee" chip); the batch name is one line; "₹12,500 ₹ off" → "₹12,500 off"; the two totals stack when a lakh-sized total wouldn't fit beside the other; UPI "Change" link is a full tap target.
+- **Edit batch:** Save stays at the bottom of the screen while you scroll (like "Add students"); "Different time on some days?" and "Fee by days a week?" no longer look like the main button.
+- **Batches / batch / public page:** a ₹0 batch says **Free**; seats read "30 of 60 seats taken · 30 seats left".
+- **Public page:** "Host states" is a heading with one fact per line (was one long grey line); Share on WhatsApp is an outline button so the one main button is "Sign in to message…"; Hindi sign-in button shorter.
+- **My activities:** the child's name comes first on each card (two children in one class looked like the same card twice); "Remove us from this class" is quieter (the confirm step is unchanged).
+- **Class screen (parent):** "This month: Came to 5 of 6 marked classes" (was "5 of 6 classes"); the Fees card's discount line uses the full width; "Today's class is over. You can send "Running late" or "Absent today" again on the next class day."
+- **Help:** "What went wrong?" offers 4 tap-to-start lines (host didn't come, not as listed, different fee, app problem); "We reply within 24 hours" said once.
+- **Bio:** the "don't write your flat number or phone" line is above the box; sentence chips that would be cut off are greyed; the box grows with the text on Android.
+- **Photos:** Add photo comes before the ideas (the no-children rule stays above it).
+- **Tell parents (attendance):** a proper empty state with "Back to attendance".
+- **Confirm your flat:** titled "Your flat" once confirmed. **Profile:** the avatar lines up with the top of a long name. **Welcome:** cards no longer touch the left edge. **Offline page:** follows Bigger text; Hindi full stops are "।".
+- **Admin on a phone:** tables (Pages, Complaints, Audit, Flat checks, Requests, Drafts, Import preview) become one card per row under 768 px with the column name above each value, so status and Pause / Resolve buttons are reachable; the links are one row that scrolls sideways with the current page marked; 16 px margins; Home tiles show a › and line up; the Import file button is a real button showing the chosen file (the browser's "Choose File" widened the page); New draft: full-width Save, "Coming later" as plain text; Photos: the queue first, the setting under it.
+
+**Checks:** CHECKS_TBD
+
+**Accepted, not changed (say if you disagree)**
+- Mark attendance rows: a screen reader says "Isha: Present" (the age line isn't read in the name). The automated checker flags it; the name starts with what you see, which is what voice control needs.
+- Bottom bar labels stay 12 px (DESIGN.md "Micro" style, like iPhone tab bars); everything else is ≥ 14 px.
+- Top-bar titles still wrap rather than cut off (cutting off clips Hindi vowel marks — S2 decision). At 320 px + Hindi + Bigger text a long word can break; real phones are ≥ 360 px.
+- Admin stays English-only (S3a decision).
+- The `snake_case` column list on Import stays: it is exactly the header row of the template sheet.
+
+**Your call — I did not change these (they change flows you've already passed)**
+1. Mark attendance: put children with a parent's note (late / absent / leave) at the top of the list and pre-mark them? Today they're in name order with the note on the row.
+2. Mark attendance: the bottom button says "All present" even after some are marked; "Mark other 18 present" would be clearer.
+3. Fees: "Mark paid" and "Send reminder" open when you tap a row (built that way to keep the page fast). Want a one-tap "Paid" on each row instead?
+4. "Make-up" (Hindi "Make-up जोड़ें") — a reviewer read it as cosmetics. Keep, or "Extra class for a child"?
+5. Today cards: lead with the time ("7–8:30 AM · Bharatanatyam…") instead of the batch name?
+6. The class screen lists up to 90 days of attendance in one list; group by month and fold older months?
+
+**Belongs to later segments (not S7b):** Home search, "What are you looking for?" box and the feed (S9); Terms and Privacy still show the placeholder text — the Legal Pack must replace them before real residents sign up (S12, launch hardening).
+
+**Phone walk (Aditya, preview `aangan-haat-git-seg-s7b-spartaadis-projects.vercel.app` — includes S6c + S6d + S7; H = your host login, P = a parent login; Bigger text = Profile → Display)**
+1. H: switch to **हिं** and turn on **Bigger text**. Walk Today → Mark attendance → Fees → Your page → Batches → a batch → Edit. Nothing is cut off, overlapping, or a word broken in the middle; every amount is on one line.
+2. H: Today → More → **Your pages** (if you have 2+): each card shows the name in full, with "अभी यही पेज" / "खोलें ›" under it.
+3. H: Fees → the rows show the child's name, then the amount with its chip below; a "No fee this month" student shows ₹0.
+4. H: a batch → Edit → scroll down: **Save batch** stays at the bottom of the screen the whole way.
+5. H: Edit → "Different time on some days?" → the day pickers show full times ("11:00 AM"), one day per row.
+6. P: My activities → each card starts with your child's name in purple.
+7. P: the class screen → "This month: Came to … of … marked classes"; Fees line under the amount, full width.
+8. P: Profile → Help → under "What went wrong?" tap **+ The host didn't turn up…** → the box fills; edit it; you don't need to send.
+9. Anyone: open a page link from a host (logged out) → Host states is a list, one fact per line; Share on WhatsApp is a green outline button.
+10. Profile → Name / Confirm your flat / Help each have a ← back arrow that returns to Profile.
+11. Admin (on the iPhone): Pages and Complaints show one card per page / complaint with the buttons visible; the link row at the top scrolls sideways and shows where you are.
+12. Look out for anything that feels slow, unclear or clumsy on either phone, and tell me — that list is closed before M2.
 
 ## S7 · Fees + UPI + ledger — built (10 Dec 2026, branch `seg/s7`, on top of `seg/s6d`), waiting for Aditya's phone test
 Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later.

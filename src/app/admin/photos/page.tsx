@@ -88,13 +88,6 @@ export default async function AdminPhotosPage() {
 
   return (
     <div className="space-y-10">
-      <section className={`${card} space-y-3 p-4`} data-testid="photo-mode">
-        <h2 className="font-display text-h2 text-ink">{t("photos.modeTitle")}</h2>
-        <p className="text-body font-semibold text-ink">{current === "pre" ? t("photos.modeNowPre") : t("photos.modeNowPost")}</p>
-        <p className="text-small text-ink-2">{current === "pre" ? t("photos.modePre") : t("photos.modePost")}</p>
-        <ModeSwitch current={current} labels={{ toPre: t("photos.switchToPre"), toPost: t("photos.switchToPost"), working: t("photos.working"), failed: t("photos.failed") }} />
-      </section>
-
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline gap-x-4">
           <h1 className="font-display text-h1 text-ink">{t("photos.title")}</h1>
@@ -111,6 +104,14 @@ export default async function AdminPhotosPage() {
           {fresh.length === 0 ? <p className={`${card} p-6 text-body text-ink-2`}>{t("photos.empty")}</p> : grid(fresh, "live")}
         </section>
       )}
+
+      {/* The setting sits under the queue: the page opens on the photos waiting, not on a switch (S7b audit). */}
+      <section className={`${card} space-y-3 p-4`} data-testid="photo-mode">
+        <h2 className="font-display text-h2 text-ink">{t("photos.modeTitle")}</h2>
+        <p className="text-body font-semibold text-ink">{current === "pre" ? t("photos.modeNowPre") : t("photos.modeNowPost")}</p>
+        <p className="text-small text-ink-2">{current === "pre" ? t("photos.modePre") : t("photos.modePost")}</p>
+        <ModeSwitch current={current} labels={{ toPre: t("photos.switchToPre"), toPost: t("photos.switchToPost"), working: t("photos.working"), failed: t("photos.failed") }} />
+      </section>
     </div>
   );
 }

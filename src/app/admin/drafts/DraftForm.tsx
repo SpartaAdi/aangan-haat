@@ -114,18 +114,15 @@ export function DraftForm({ id, initial, phoneLast4, categoryLabels }: DraftForm
 
       <div className="rounded-card bg-surface p-4 shadow-card" aria-disabled="true">
         <p className="text-micro font-semibold uppercase tracking-micro text-ink-3">{at("drafts.comingLater")}</p>
-        <ul className="mt-2 flex flex-wrap gap-2">
-          {(["batches", "menu", "photos"] as const).map((k) => (
-            <li key={k} className="rounded-chip bg-chip-neutral px-3 py-2 text-small text-ink-3">{at(`drafts.later.${k}`)}</li>
-          ))}
-        </ul>
+        {/* Plain text, not grey pills: pills read as buttons that don't work (S7b audit). */}
+        <p className="mt-1 text-small text-ink-3">{(["batches", "menu", "photos"] as const).map((k) => at(`drafts.later.${k}`)).join(" · ")}</p>
       </div>
 
       {problem && <p role="alert" className="text-body text-danger">{problem}</p>}
       {saved && id && <p role="status" className="text-body font-semibold text-success">{at("drafts.saved")}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy} className={`${btn} bg-brand text-white`} data-testid="save-draft">
+        <button type="submit" disabled={busy} className={`${btn} min-h-13 w-full bg-brand text-white sm:w-auto`} data-testid="save-draft">
           {busy ? at("drafts.saving") : at("drafts.save")}
         </button>
         {id && !confirmDelete && (

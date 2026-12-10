@@ -158,7 +158,8 @@
       "popupBlocked": "Your browser blocked the new tab:",
       "openHere": "open WhatsApp here",
       "phoneLogged": "Opening a phone number is written to the audit log.",
-      "dash": "—"
+      "dash": "—",
+      "table": "Table. On a wide screen it scrolls sideways."
     },
     "home": {
       "title": "Home",
@@ -264,7 +265,9 @@
       },
       "changed": "The file changed since the preview. Check it again.",
       "duplicateSince": "A row became a duplicate since the preview. Check the file again.",
-      "failedSave": "Nothing was saved: a row was refused by the database. Check the file again."
+      "failedSave": "Nothing was saved: a row was refused by the database. Check the file again.",
+      "pick": "Choose a sheet",
+      "noFile": "No sheet chosen yet."
     },
     "drafts": {
       "title": "Drafts",
