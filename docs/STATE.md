@@ -36,7 +36,7 @@ Aditya's brief (10 Dec, PROMPTS.md → S6b) + "go" with (a) Seen set from the ph
 - Left classes on My activities stay plain cards (not tappable).
 - A reason All present takes from the parent's notice counts as the parent's; re-marking Absent with the same reason keeps it the parent's.
 
-**Checks (local, 10 Dec):** lint ✓ · typecheck ✓ · unit 399 ✓ · pgTAP PGTAP_TOTAL ✓ (S6b: 96) on a fresh database · Playwright E2E_TOTAL — new `parent-attendance.spec.ts` (14 per phone). Chromium for both phone sizes locally; CI runs iPhone on WebKit.
+**Checks (local, 10 Dec):** lint ✓ · typecheck ✓ · unit 399 ✓ · pgTAP 655 ✓ (S6b: 96) on a fresh database · Playwright 274 passed / 2 skipped (live-Firebase) — new `parent-attendance.spec.ts` (14 per phone). Chromium for both phone sizes locally; CI runs iPhone on WebKit.
 **JS (gzip, Pixel 5, signed in; `main` → S6b, same build machine):** `/host/today` 152.6 → 153.2 · Mark attendance 160.3 → 158.5 until idle, 170.0 → 168.2 after the first tap · `/host` 165.6 → 165.9 · host Home 164.8 → 165.5 · Profile 166.5 → 166.8 · `/activities` 156.8 → 157.3 · new class screen 163.0 · parent Home 166.8 → 167.1. (Builds differ by about ±0.5 KB by folder: `main` built beside the branch measured Home 167.4 vs 167.1, Profile 167.1 vs 166.8 — no change.)
 **UI self-audit (aangan-ui §7) + worst case at 320 px, Hindi and English:** very long child, host and class names wrap on the class screen, leave sheet, Today and Mark attendance; no sideways scroll. No badges, only computed numbers, no other children, host screens keep 3 tiles. Motion: only the shared press scale + Sonner/Vaul.
 
