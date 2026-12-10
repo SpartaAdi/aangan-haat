@@ -90,7 +90,7 @@ test.describe("S5 · batches + roster", () => {
     stranger = await newPerson(browser, baseURL!, "Ravi");
   });
 
-  test("1 · batch by taps only: Kathak · Mon Wed · 4:30, 10 seats, ₹1,500 monthly; host home keeps 3 actions", async () => {
+  test("1 · batch by taps only: Kathak (name = the style; days + time shown beside it), 10 seats, ₹1,500 monthly; host home keeps 3 actions", async () => {
     const p = host.page;
     await p.goto("/host");
     await expect(p.getByTestId("batches-card")).toContainText("Add your first batch");
@@ -109,7 +109,7 @@ test.describe("S5 · batches + roster", () => {
     await p.getByRole("radiogroup", { name: "How many seats?" }).getByRole("radio", { name: "10", exact: true }).click();
     await p.getByRole("radiogroup", { name: "Fee" }).getByRole("radio", { name: "₹1,500" }).click();
     await p.getByRole("radiogroup", { name: "How is it paid?" }).getByRole("radio", { name: "Monthly" }).click();
-    await expect(p.getByTestId("batch-name")).toHaveValue("Kathak · Mon Wed · 4:30");
+    await expect(p.getByTestId("batch-name")).toHaveValue("Kathak");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.getByTestId("save-batch").click();
     await p.waitForURL(/\/host\/batches\/[0-9a-f-]{36}$/);
@@ -240,7 +240,7 @@ test.describe("S5 · batches + roster", () => {
     const p = parent.page;
     await p.goto("/activities");
     await expect(p.getByTestId("my-class")).toHaveCount(1);
-    await expect(p.getByTestId("my-class")).toContainText("Kathak · Mon Wed · 4:30");
+    await expect(p.getByTestId("my-class")).toContainText("Kathak");
     await p.getByRole("button", { name: "Remove us from this class" }).click();
     await p.getByTestId("confirm-yes").click();
     await expect(p.getByText(/You left on/)).toBeVisible();

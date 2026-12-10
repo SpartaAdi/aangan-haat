@@ -1,8 +1,9 @@
 "use client";
 
-import { Clock } from "lucide-react";
+import { ChevronRight, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { notify } from "@/lib/toast";
@@ -12,6 +13,20 @@ import { leaveClass } from "./actions";
 const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
 export type MyClass = { id: string; batch: string; when: string; by: string; child: string | null; left: string | null };
+
+function ClassLines({ c }: { c: MyClass }) {
+  return (
+    <>
+      <span className="block break-words text-body-strong text-ink">{c.batch}</span>
+      <span className="mt-0.5 block break-words text-small text-ink-2">{c.by}</span>
+      <span className="mt-1 flex items-start gap-1.5 break-words text-small text-ink-2">
+        <Clock className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
+        {c.when}
+      </span>
+      {c.child && <span className="mt-1 block text-small text-ink-2">{c.child}</span>}
+    </>
+  );
+}
 
 export function MyClasses({ classes }: { classes: MyClass[] }) {
   const t = useTranslations("myClasses");
@@ -26,13 +41,17 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
       <ul className="space-y-3" data-testid="my-classes">
         {classes.map((c) => (
           <li key={c.id} className="rounded-card bg-surface p-4 shadow-card" data-testid="my-class">
-            <p className="break-words text-body-strong text-ink">{c.batch}</p>
-            <p className="mt-0.5 break-words text-small text-ink-2">{c.by}</p>
-            <p className="mt-1 flex items-start gap-1.5 break-words text-small text-ink-2">
-              <Clock className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
-              {c.when}
-            </p>
-            {c.child && <p className="mt-1 text-small text-ink-2">{c.child}</p>}
+            {/* S6b: a current class opens its class screen (notices to the host, own child's attendance). */}
+            {c.left ? (
+              <ClassLines c={c} />
+            ) : (
+              <Link href={`/activities/${c.id}`} prefetch={false} className="pressable -m-1 flex items-center gap-2 rounded-chip p-1" aria-label={t("open", { batch: c.batch })} data-testid="open-class">
+                <span className="min-w-0 flex-1">
+                  <ClassLines c={c} />
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+              </Link>
+            )}
             {c.left ? (
               <p className="mt-2 text-small font-semibold text-ink-3">{c.left}</p>
             ) : (

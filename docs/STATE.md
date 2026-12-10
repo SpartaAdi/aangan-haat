@@ -1,11 +1,11 @@
-# STATE
+**Current segment:** S6b · Parent side of attendance — built on `seg/s6b` (10 Dec 2026); phone test 1–6 and 8–20 PASS, step 7 to retest during a class. Next: S6c · Several pages per login (only when Aditya asks).
 
 **Current segment:** none — S6a merged. Next is S6b · Parent side of attendance, then S6c · Several pages per login (Aditya, 10 Dec); start only when Aditya asks.
 **Previous:** S6a · Today + attendance (host side) — PASS 1–17 (Aditya, 10 Dec 2026), merged to `main` (b6292a9); CI ✓, Database migrations ✓, Production serves S6a (10 Dec).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S6a — Aditya, 10 Dec 2026. Before that S5 (4 Dec), S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically. To do (Aditya): remove `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
+**Live preview:** each branch gets a Vercel preview automatically. S6b: `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app` — add to Firebase Authorized domains + the reCAPTCHA key now, remove after the merge. To do (Aditya): remove `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
 **Production:** https://aangan-haat.vercel.app — S1 … S6a (functions in bom1, Mumbai)
 **Note (S6a):** `20261206100000_s6a_attendance.sql` is applied to the shared database by the db-push workflow on `seg/s6a`. It adds `attendance`, `enrollment_days` (backfilled), new functions, and replaces `public_page`, `roster_add`, `batch_save` (now a wrapper over `batch_save_v2`) and the nightly purge. With no custom days yet, busiest day = everyone, so Production shows the same seats as before.
 **Note (S5):** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
@@ -20,6 +20,49 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S6b · Aditya's phone test, round 2 (10 Dec 2026, preview) — 1, 8, 9, 10–20 PASS (with 2–6 from round 1); 7 not yet seen
+- Step 7 ("I'm coming after all") was again run after the class: screenshot at 9:22 PM, class Weekdays 6:30–7 PM. The screen showed "Today's class is over…", so the link is hidden by design, and there was no notice card at all (no Absent today for today, and the step 8 leave card was gone too — cancelled, or the child was re-added after step 19). Local check during the class window: the link shows under the reason chips (`scratchpad/step7-where.png` sent to Aditya; e2e `parent-attendance` test 4 covers it). Retest: on a class day before the class ends.
+- New idea (Aditya): when adding a student, set the joining date (joined last week) so earlier attendance can be marked → S6c list (S6b frozen).
+
+## S6b · Aditya's phone test, round 1 (10 Dec 2026, preview) — 2, 3, 4, 6 PASS; 5 PASS (All present covered by e2e)
+- Steps 1 and 7 were run at 5:40 PM, after the class (3:30–4 PM) had ended. By the brief's rules Running late, Absent today and "I'm coming after all" are hidden once the class ends, so only On leave showed. To redo: move the class to start within the next hour, then repeat 1 and 7.
+- Step 5: everyone was already marked from earlier taps, so All present (shown only while someone is unmarked) wasn't on screen.
+- The step 1 screenshot shows no notice card, though step 7 saw "Seen ✓" — asked Aditya whether it was the same child.
+- Aditya then sent a leave for today (Sick, Seen ✓, Cancel leave showing) and reported the class time he changed didn't show for 00011. Locally the screen always shows the new time on reopening, Back or reload; likely the class name (it contains "3:30") or a screen left open.
+- Aditya changed "When" on Your page to Weekdays 6:30–7:30 PM, but Today and Mark attendance still showed the batch's 3:30–4 PM. Cause: a class page had two unconnected time settings — "When" (S4, page-level, shown only on the public page) and each batch's time (S5, used everywhere else). The public page showed both. He also found Your page hard to follow ("where do I change the timing?").
+- **Built (Aditya: "build it now and add the clean-up to S6c"):** for class pages the batch is the only place class times live. Your page's When row becomes "Class times (from your batches)" showing the batches' days and times, and opens Batches and students; the draft checklist's When step counts an active batch (note: "Each batch has its own days and time"); the public page no longer shows the old When line for a class page with batches; the batch screen's link now says "Change time, days, seats or fee" (was "Edit batch"). Food, services, events and classes with no batch keep When as before. Migration `20261211130000_s6b_class_times.sql` (checklist + live-page backstop); pgTAP `s6b_class_times` (7). Host navigation clean-up → S6c.
+- Class-times retest steps 1–6 PASS (Aditya, 10 Dec). He then saw the batch still called "Dance · Mon Tue Wed · 3:30" after its days/time changed: S5 filled the name in from style + days + time and never updated it. **Built (Aditya: "build it now"):** the suggested name is the style only ("Dance"); editing a batch whose name the app made earlier shortens it to the style with the note "Days and time are no longer part of the name — they show beside it. Save to keep this."; names the host typed are never changed. Unit tests for both; e2e (roster test 1 now expects "Kathak"; parent-attendance checks the shortening). No database change.
+- Asked (10 Dec): a host wants to change the time of one particular day. Aditya: both (a) one date only and (b) a different time per weekday → on the S6c list (SEGMENTS).
+- **S6b is frozen (Aditya, 10 Dec):** from now on only fixes for failing test steps go in; new ideas go on the S6c list. Aditya runs the remaining steps (1, 7, 8–20) and sends all results at once; one fix round.
+- **Built after round 1 (Aditya: "add all three"):** (1) once today's class is over the class screen says "Today's class is over. Running late and Absent today come back on the next class day." (EN/HI); (2) Cancel leave keeps a day whose class has passed — a leave only for today can't be cancelled after the class, a longer one is cut to today (new migration `20261211120000_s6b_leave_cancel.sql`, replaces `notice_cancel`; pgTAP `s6b_leave_cancel` 8); (3) the class screen fetches itself again when the app comes back to the front (switching from WhatsApp, unlocking, Back), so a new class time, a host's mark or "Seen ✓" shows without a reload. Checks: lint ✓ · typecheck ✓ · unit 401 ✓ · pgTAP 663 ✓ · `parent-attendance.spec.ts` 28/28 (step 7 now checks all three). Class screen JS 163.0 → 163.2 KB; other screens unchanged.
+
+## S6b · Parent side of attendance — built (10 Dec 2026, branch `seg/s6b`)
+Aditya's brief (10 Dec, PROMPTS.md → S6b) + "go" with (a) Seen set from the phone only, once the list is visible; (b) "This month" counts marked days only, "N not marked yet" apart. Q1–Q4 all (a).
+
+**Done**
+- **Parent class screen** (`/activities/<enrolment>`, from a My activities card): class, host first name, the child's days, then up to 3 buttons — Running late (on a class day, 2 h before start → class end), Absent today (class day, until the end), On leave (sheet: From ≥ today, To ≤ From + 60, "Covers N classes" on the child's own days, optional reason). After sending: "Sent to {host}", reason chips, "Also tell {host} on WhatsApp" (host number fetched with the send, never in the page; EN/HI text, never the reason), Cancel ("I'm coming after all" / "Cancel leave") until the class ends, Undo 5 s, "Seen ✓". Offline → "Not sent · Retry", never a false "Sent".
+- **Attendance for the parent:** last 90 days newest first, "This month: X of Y classes · N not marked yet", make-ups count; add/clear a reason on an absence within 30 days, never over the host's ("Set by {host}").
+- **Host:** Today has "From parents" (today + 7 days, by class time, hidden when empty) between the tiles and the classes; tap → Mark attendance. Rows say "Parent: running late / absent · Sick / on leave". All present marks Absent / leave children Absent with the parent's reason ("Reason from parent"). "+ Add a make-up" (same class, any date in the 30-day window, asks first when over the day's seats); "Make-up" label; "Remove make-up"; student sheet "Make-ups this month: N". Public seats never change.
+- **Undo message** on Mark attendance sits at the bottom, just above the bar (safe area respected); every other screen keeps top-centre.
+- **Privacy:** `attendance_notice` reachable only through functions; parent sees only their own linked child; a stranger opening the address gets Not found. PostHog `notice_sent` {kind} and `makeup_added` {}; scrubber blocks notice/make-up/leave/date keys. Nightly: notices deleted 30 days after their last day; the leaver purge and the preview clean-up button also delete notices.
+
+**Decisions I made (tell me if any is wrong)**
+- Host number for WhatsApp comes with the send; a paused page has no WhatsApp line (the app has no number to give).
+- Left classes on My activities stay plain cards (not tappable).
+- A reason All present takes from the parent's notice counts as the parent's; re-marking Absent with the same reason keeps it the parent's.
+
+**Checks (local, 10 Dec):** lint ✓ · typecheck ✓ · unit 399 ✓ · pgTAP 655 ✓ (S6b: 96) on a fresh database · Playwright 274 passed / 2 skipped (live-Firebase) — new `parent-attendance.spec.ts` (14 per phone). Chromium for both phone sizes locally; CI runs iPhone on WebKit.
+**JS (gzip, Pixel 5, signed in; `main` → S6b, same build machine):** `/host/today` 152.6 → 153.2 · Mark attendance 160.3 → 158.5 until idle, 170.0 → 168.2 after the first tap · `/host` 165.6 → 165.9 · host Home 164.8 → 165.5 · Profile 166.5 → 166.8 · `/activities` 156.8 → 157.3 · new class screen 163.0 · parent Home 166.8 → 167.1. (Builds differ by about ±0.5 KB by folder: `main` built beside the branch measured Home 167.4 vs 167.1, Profile 167.1 vs 166.8 — no change.)
+**UI self-audit (aangan-ui §7) + worst case at 320 px, Hindi and English:** very long child, host and class names wrap on the class screen, leave sheet, Today and Mark attendance; no sideways scroll. No badges, only computed numbers, no other children, host screens keep 3 tiles. Motion: only the shared press scale + Sonner/Vaul.
+
+**Lessons**
+- Next copies a small module into both the layout and a page chunk; screens now send analytics through a window event the layout forwards (saved ~1 KB on Mark attendance).
+- Radix Slot + cva on two bar buttons cost ~2 KB; plain links/buttons with the same classes do the same job.
+- A `notFound()` inside a streamed page still answers HTTP 200 — test the screen, not the status code.
+- A trigger creates the first `enrollment_days` row; seed by updating it, not inserting another.
+
+**Phone test (Aditya, preview):** the 20 steps in PROMPTS.md → S6b §7. Step 19 needs `ROSTER_TEST_TOOLS=on` on Preview (set in S5).
 
 ## S6a · Aditya's phone test (10 Dec 2026, preview) — **PASS 1–17**, merged
 - Step 5: the Undo message shows at the **top**; Aditya wants it at the **bottom** ("better for visibility"). My test steps wrongly said "bottom" — it has been top-centre since S1, on purpose, so it never covers the bottom bar or action buttons. **Aditya picked (a), 10 Dec:** bottom on Mark attendance only, just above its two buttons; every other screen stays top-centre. Small; not built yet — goes with S6b unless he asks sooner.

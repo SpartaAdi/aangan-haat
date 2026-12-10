@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "@messages/en.json";
 import hi from "@messages/hi.json";
+import baseline from "@messages/en.baseline.json";
 
 type Tree = { [k: string]: string | Tree };
 
@@ -26,6 +27,14 @@ describe("messages/en.json and messages/hi.json", () => {
     for (const key of Object.keys(EN)) {
       expect(placeholders(HI[key] ?? ""), key).toEqual(placeholders(EN[key] ?? ""));
     }
+  });
+
+  // S6b: scripted edits must never overwrite an existing key (S5 lesson). Every English text is recorded in
+  // messages/en.baseline.json by scripts/i18n-add.mjs; a changed text fails here. Deliberate rewording: re-run
+  // `node scripts/i18n-add.mjs --baseline` and say so in the commit.
+  it("never change an existing English text unexpectedly", () => {
+    const base = baseline as Record<string, string>;
+    for (const [key, text] of Object.entries(base)) expect(EN[key], key).toBe(text);
   });
 
   it("have no empty strings", () => {

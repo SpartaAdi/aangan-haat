@@ -118,9 +118,11 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const tWhen = await getTranslations("when");
   // Picked days / times read in the viewer's language; older pages fall back to the saved line.
   const whenLabels = labelsFrom((k, v) => tWhen(k as never, v as never));
-  const when = page.timings && timingsValid(page.timings) ? timingsLine(page.timings, whenLabels) : page.when;
   // S5: batches with seats left only — no student data comes back from public_page.
   const batches = page.batches ?? [];
+  // S6b round 1: a class page with batches shows each batch's days and time below; its old When line would
+  // only contradict them, so it isn't shown.
+  const when = page.type === "class" && batches.length > 0 ? null : page.timings && timingsValid(page.timings) ? timingsLine(page.timings, whenLabels) : page.when;
   const [tb, tr, locale] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>]);
   const tFacts = await getTranslations("facts");
   const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
@@ -158,7 +160,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
           </header>
 
           {when && (
-            <section className="flex gap-3">
+            <section className="flex gap-3" data-testid="public-when">
               <Clock className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
               <div className="min-w-0">
                 <h2 className="text-micro uppercase tracking-micro text-ink-3">{t("when")}</h2>

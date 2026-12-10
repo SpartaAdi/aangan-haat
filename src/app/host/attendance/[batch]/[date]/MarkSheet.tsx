@@ -1,25 +1,40 @@
 "use client";
 
-import { CalendarDays, Check, ChevronDown, Circle, MessageCircle, RotateCw, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Circle, MessageCircle, Plus, RotateCw, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
-import { EmptyState } from "@/components/aangan/EmptyState";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
-import { getAnalytics } from "@/lib/adapters/analytics";
-import type { SheetRow } from "@/lib/attendance/load";
+import { track } from "@/lib/adapters/analytics/track";
+import type { OtherRow, SheetRow } from "@/lib/attendance/load";
+import { allPresentChanges } from "@/lib/attendance/host-notices";
 import { counts, nextMark, REASONS, type IsoDate, type Reason } from "@/lib/attendance/rules";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { saveMarks, type MarkChange } from "../../actions";
+import type { MakeupCtx } from "./MakeupSheet";
 
 // The batch / date pickers load on first open (Vaul + the lists), so the screen itself stays small.
 const Pickers = dynamic(() => import("./Pickers").then((m) => m.Pickers), { ssr: false });
+// S6b: the make-up picker (and its "full that day" question) loads on first open.
+const MakeupSheet = dynamic(() => import("./MakeupSheet").then((m) => m.MakeupSheet), { ssr: false });
+// Only needed when a parent's notice is on the list / nobody comes that day: loaded then, not before.
+const SeenMarker = dynamic(() => import("../../SeenMarker").then((m) => m.SeenMarker), { ssr: false });
+const EmptyState = dynamic(() => import("@/components/aangan/EmptyState").then((m) => m.EmptyState));
+// S6b: Undo messages on this screen sit at the bottom, just above the button bar (Aditya, 10 Dec, pick 1a).
+const BOTTOM = { position: "bottom-center" } as const;
 
-type Row = SheetRow & { failed?: boolean };
+export type Row = SheetRow & { failed?: boolean };
 export type PickerBatch = { id: string; name: string; when: string; days: number[] };
+
+// The button bar's two buttons: the shared Button's exact classes (components/ui/button.tsx, size lg), written out
+// so this screen doesn't load Radix Slot + cva for two buttons (S6b, 170 KB budget after the first tap).
+const BAR_BTN =
+  "pressable inline-flex min-h-[52px] w-full select-none items-center justify-center gap-2 rounded-card px-5 py-3 text-center text-body font-semibold leading-tight [&_svg]:size-5 [&_svg]:shrink-0";
+const BAR_PRIMARY = "bg-brand text-white shadow-card hover:bg-brand-press active:bg-brand-press";
+const BAR_SECONDARY = "border-[1.5px] border-brand bg-surface text-brand hover:bg-brand-tint active:bg-brand-tint";
+const BAR_WHATSAPP = "bg-whatsapp text-white shadow-card active:brightness-95";
 
 const chip = (on: boolean) =>
   cn(
@@ -32,18 +47,25 @@ export function MarkSheet({
   date,
   today,
   dateText,
+  dayShort,
   dayName,
   onBatchDay,
   rows: initial,
+  others: initialOthers,
+  capacity,
   batches,
 }: {
   batch: PickerBatch;
   date: IsoDate;
   today: IsoDate;
   dateText: string;
+  /** "Mon, 14 Dec" (for "Kathak is full on Mon, 14 Dec"). */
+  dayShort: string;
   dayName: string;
   onBatchDay: boolean;
   rows: SheetRow[];
+  others: OtherRow[];
+  capacity: number;
   batches: PickerBatch[];
   locale: Locale;
 }) {
@@ -54,16 +76,46 @@ export function MarkSheet({
   const tracked = useRef(false);
   // null = never opened (picker code not loaded yet).
   const [picker, setPicker] = useState<{ kind: "date" | "batch"; open: boolean } | null>(null);
+  const [others, setOthers] = useState<OtherRow[]>(initialOthers);
+  // null = never opened (make-up code not loaded yet).
+  const [makeup, setMakeup] = useState<boolean | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const c = counts(rows);
+  const showBar = rows.length > 0 && (c.unmarked > 0 || c.absent > 0);
 
-  const nameOf = (r: SheetRow) => r.child ?? r.parent ?? t("noName", { tail: r.tail ?? "" });
+  // The bottom Undo message sits above the button bar: tell the toast host the bar's height (safe area included).
+  useEffect(() => {
+    const root = document.documentElement.style;
+    const el = bar.current;
+    if (!el) {
+      root.removeProperty("--toast-above");
+      return;
+    }
+    const set = () => root.setProperty("--toast-above", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.removeProperty("--toast-above");
+    };
+  }, [showBar]);
+
+  const nameOf = (r: Pick<SheetRow, "child" | "parent" | "tail">) => r.child ?? r.parent ?? t("noName", { tail: r.tail ?? "" });
   const band = (b: string) => (b === "adults" ? t("adults") : t("ages", { band: b.replace("-", "–") }));
+
+  const noticeLine = (r: Row) =>
+    !r.notice
+      ? null
+      : [t(r.notice.kind === "late" ? "parentLate" : r.notice.kind === "absent" ? "parentAbsent" : "parentLeave"), r.notice.reason ? t(`reasons.${r.notice.reason}`) : null]
+          .filter(Boolean)
+          .join(" · ");
 
   const apply = (changes: MarkChange[]) =>
     setRows((cur) =>
       cur.map((r) => {
         const ch = changes.find((x) => x.e === r.e);
-        return ch ? { ...r, status: ch.s, reason: ch.r } : r;
+        return ch ? { ...r, status: ch.s, reason: ch.r, reason_by: ch.r ? (ch.b ?? (r.reason_by === "parent" && r.reason === ch.r ? "parent" : "host")) : null } : r;
       }),
     );
 
@@ -80,7 +132,7 @@ export function MarkSheet({
       setRows((cur) => cur.map((r) => (ids.has(r.e) ? { ...r, failed: !ok } : r)));
       if (ok && !tracked.current) {
         tracked.current = true;
-        getAnalytics().track("attendance_marked");
+        track("attendance_marked");
       }
     });
   };
@@ -90,13 +142,14 @@ export function MarkSheet({
     apply(changes);
     send(changes);
     void notify(message, {
+      ...BOTTOM,
       duration: 5000,
       action: {
         label: t("undo"),
         onClick: () => {
           apply(before);
           send(before);
-          void notify(t("undone"), { duration: 2000 });
+          void notify(t("undone"), { ...BOTTOM, duration: 2000 });
         },
       },
     });
@@ -104,25 +157,34 @@ export function MarkSheet({
 
   const toggle = (r: Row) => {
     const s = nextMark(r.status);
-    commit([{ e: r.e, s, r: null }], [{ e: r.e, s: r.status, r: r.reason }], t(s === "present" ? "toastPresent" : "toastAbsent", { name: nameOf(r) }));
+    commit([{ e: r.e, s, r: null }], [undoOf(r)], t(s === "present" ? "toastPresent" : "toastAbsent", { name: nameOf(r) }));
   };
 
+  // The earlier state of a row, for Undo (a parent's reason goes back as the parent's).
+  const undoOf = (r: Row): MarkChange => ({ e: r.e, s: r.status, r: r.reason, ...(r.reason && r.reason_by === "parent" ? { b: "parent" as const } : {}) });
+
+  // All present (Aditya, 10 Dec, Q1 a): a child whose parent said Absent today / On leave is marked Absent with the
+  // parent's reason; Running late → present.
   const allPresent = () => {
-    const targets = rows.filter((r) => r.status === null);
-    if (!targets.length) return;
+    const changes = allPresentChanges(rows);
+    if (!changes.length) return;
     commit(
-      targets.map((r) => ({ e: r.e, s: "present", r: null })),
-      targets.map((r) => ({ e: r.e, s: null, r: null })),
-      t("toastAll", { n: targets.length }),
+      changes,
+      changes.map((x) => ({ e: x.e, s: null, r: null })),
+      t("toastAll", { n: changes.filter((x) => x.s === "present").length }),
     );
   };
 
+  // S6b: make-up add / remove / undo live in the make-up chunk (loaded on first use, not before the first tap).
+  const mk: MakeupCtx = { batchId: batch.id, date, t, nameOf, setRows, setOthers };
+  const dropMakeup = (r: Row) => void import("./MakeupSheet").then((m) => m.dropMakeup(mk, r, true));
+
   const setReason = (r: Row, k: Reason) => {
     const next = r.reason === k ? null : k;
-    commit([{ e: r.e, s: "absent", r: next }], [{ e: r.e, s: "absent", r: r.reason }], t(next ? "toastReason" : "toastReasonCleared"));
+    commit([{ e: r.e, s: "absent", r: next }], [undoOf(r)], t(next ? "toastReason" : "toastReasonCleared"));
   };
 
-  const retry = (r: Row) => send([{ e: r.e, s: r.status, r: r.reason }]);
+  const retry = (r: Row) => send([undoOf(r)]);
 
   return (
     <>
@@ -191,7 +253,18 @@ export function MarkSheet({
                       <span className="block text-small text-ink-2">
                         {band(r.age_band)}
                         {r.trial && <span className="ml-2 rounded-chip bg-chip-neutral px-1.5 py-0.5 font-semibold text-ink-2">{t("trial")}</span>}
+                        {r.makeup && (
+                          <span className="ml-2 rounded-chip bg-brand-tint px-1.5 py-0.5 font-semibold text-brand" data-testid="att-makeup">
+                            {t("makeupLabel")}
+                          </span>
+                        )}
                       </span>
+                      {r.notice && (
+                        <span className="mt-0.5 flex items-start gap-1 break-words text-small font-semibold text-ink" data-testid="att-notice" data-kind={r.notice.kind}>
+                          <MessageCircle className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+                          {noticeLine(r)}
+                        </span>
+                      )}
                     </span>
                     <span
                       className={cn(
@@ -216,7 +289,10 @@ export function MarkSheet({
                   )}
                   {r.status === "absent" && (
                     <div className="flex flex-wrap items-center gap-2 px-3 pb-3" role="group" aria-label={`${nameOf(r)}: ${t("reasonLabel")}`}>
-                      <span className="w-full text-small font-semibold text-ink-3">{t("reasonLabel")}</span>
+                      <span className="w-full text-small font-semibold text-ink-3">
+                        {t("reasonLabel")}
+                        {r.reason && r.reason_by === "parent" && <span data-testid="reason-from-parent"> · {t("reasonFromParent")}</span>}
+                      </span>
                       {REASONS.map((k) => (
                         <button key={k} type="button" aria-pressed={r.reason === k} onClick={() => setReason(r, k)} className={chip(r.reason === k)} data-testid={`reason-${k}`}>
                           {t(`reasons.${k}`)}
@@ -224,33 +300,74 @@ export function MarkSheet({
                       ))}
                     </div>
                   )}
+                  {r.makeup && (
+                    <button
+                      type="button"
+                      onClick={() => dropMakeup(r)}
+                      className="pressable mx-3 mb-3 inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4"
+                      data-testid="remove-makeup"
+                    >
+                      {t("removeMakeup")}
+                    </button>
+                  )}
                 </li>
               );
             })}
           </ul>
         )}
+        {rows.some((r) => r.notice) && <SeenMarker ids={rows.flatMap((r) => (r.notice ? [r.notice.id] : []))} />}
+        <button
+          type="button"
+          onClick={() => setMakeup(true)}
+          className="pressable inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand underline underline-offset-4"
+          data-testid="add-makeup"
+        >
+          <Plus className="size-5" aria-hidden />
+          {t("addMakeup")}
+        </button>
       </main>
 
-      {rows.length > 0 && (c.unmarked > 0 || c.absent > 0) && (
-        <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+      {showBar && (
+        <div ref={bar} className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm" data-testid="att-bar">
           <div className="mx-auto max-w-lg space-y-2 pb-3">
             {c.absent > 0 && (
               // A plain link: the list loads only when opened.
-              <Button asChild variant={c.unmarked > 0 ? "secondary" : "whatsapp"}>
-                <Link href={`/host/attendance/${batch.id}/${date}/tell`} prefetch={false} data-testid="tell-parents">
-                  <MessageCircle aria-hidden />
-                  {t("tell", { n: c.absent })}
-                </Link>
-              </Button>
+              <Link
+                href={`/host/attendance/${batch.id}/${date}/tell`}
+                prefetch={false}
+                className={cn(BAR_BTN, c.unmarked > 0 ? BAR_SECONDARY : BAR_WHATSAPP)}
+                data-slot="button"
+                data-testid="tell-parents"
+              >
+                <MessageCircle aria-hidden />
+                {t("tell", { n: c.absent })}
+              </Link>
             )}
             {c.unmarked > 0 && (
-              <Button type="button" onClick={allPresent} data-testid="all-present">
+              <button type="button" onClick={allPresent} className={cn(BAR_BTN, BAR_PRIMARY)} data-slot="button" data-testid="all-present">
                 <Check aria-hidden />
                 {t("allPresent")}
-              </Button>
+              </button>
             )}
           </div>
         </div>
+      )}
+
+      {makeup !== null && (
+        <MakeupSheet
+          open={makeup}
+          onOpenChange={setMakeup}
+          others={others}
+          batchId={batch.id}
+          batchName={batch.name}
+          date={date}
+          dateText={dayShort}
+          listed={rows.length}
+          capacity={capacity}
+          nameOf={nameOf}
+          band={band}
+          ctx={mk}
+        />
       )}
 
       {picker !== null && (

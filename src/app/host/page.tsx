@@ -16,8 +16,8 @@ import { Button } from "@/components/ui/button";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadChecklist, loadMyPage, loadOpensWeek } from "@/lib/host/load";
-import { labelsFrom, timingsLine } from "@/lib/host/timings";
-import { loadRosterCounts } from "@/lib/roster/load";
+import { dayText, labelsFrom, timeRange, timingsLine } from "@/lib/host/timings";
+import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
 import { pagePath, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { normalizeIndianMobile } from "@/lib/rules/links";
@@ -45,7 +45,7 @@ export default async function HostPage() {
   const supabase = await createSupabaseServer();
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
-  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster] = await Promise.all([
+  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes] = await Promise.all([
 
     getTranslations("draft"),
     getTranslations("page"),
@@ -59,7 +59,14 @@ export default async function HostPage() {
     page.status === "live" ? loadOpensWeek(supabase, page.id) : Promise.resolve(null),
     getTranslations("roster"),
     page.type === "class" ? loadRosterCounts(supabase, page.id) : Promise.resolve(null),
+    page.type === "class" ? loadBatchTimes(supabase, page.id) : Promise.resolve([]),
   ]);
+  // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
+  // times and opens Batches and students; the page's own When text is no longer used.
+  const whenLabels = labelsFrom((k, v) => tw(k as never, v as never));
+  const batchLine = (b: { name: string; days: number[]; start_time: string; end_time: string }) => [b.name, dayText(b.days, whenLabels), timeRange(b.start_time, b.end_time)].filter(Boolean).join(" · ");
+  const fromBatches = batchTimes.length > 0;
+  const whenHref = fromBatches ? "/host/batches" : "/host/when";
   const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
   const url = pageUrl(origin, page.page_code, page.name);
   const reason = page.status_reason ? tp(`reason.${page.status_reason}`) : null;
@@ -79,7 +86,7 @@ export default async function HostPage() {
     { label: t("signedIn"), done: true },
     { label: tp("photos"), done: !!check?.photos, href: "/host/photos", note: photosNote, editLabel: change },
     { label: tp("bio"), done: !!check?.bio, href: "/host/bio", editLabel: change },
-    { label: tp("when"), done: !!check?.when, href: "/host/when", editLabel: change },
+    { label: tp("when"), done: !!check?.when, href: whenHref, note: fromBatches ? tp("whenFromBatches") : undefined, editLabel: change },
     { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
     // Live since S3a: opens Profile → Confirm your flat and shows its status.
     { label: t("flat"), done: flat.state === "confirmed", href: flat.state === "confirmed" ? undefined : "/profile/flat", note: flatNote },
@@ -94,12 +101,18 @@ export default async function HostPage() {
 
   // Live or paused (Aditya, 4 Dec): the checklist gives way to "Edit your page" — what's saved now + Change.
   const dateFmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-  const whenText = page.timings ? timingsLine(page.timings, labelsFrom((k, v) => tw(k as never, v as never))) : (page.timings_note ?? "");
+  const whenText = fromBatches
+    ? batchTimes.length === 1
+      ? batchLine(batchTimes[0]!)
+      : tp("whenBatchesMore", { first: batchLine(batchTimes[0]!), n: batchTimes.length - 1 })
+    : page.timings
+      ? timingsLine(page.timings, whenLabels)
+      : (page.timings_note ?? "");
   const notAdded = tp("notAdded");
   const editRows: EditRow[] = [
     { label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },
     { label: tp("editBio"), value: page.bio?.trim() || notAdded, empty: !page.bio?.trim(), href: "/host/bio", testId: "edit-bio" },
-    { label: tp("editWhen"), value: whenText || notAdded, empty: !whenText, href: "/host/when", testId: "edit-when" },
+    { label: fromBatches ? tp("editWhenBatches") : tp("editWhen"), value: whenText || notAdded, empty: !whenText, href: whenHref, testId: "edit-when" },
     {
       label: tp("editStates"),
       value: page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : notAdded,

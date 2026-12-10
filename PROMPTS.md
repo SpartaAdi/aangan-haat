@@ -248,3 +248,132 @@ Parent notices (late / absent / leave) · parent's attendance view · make-ups �
 * A preview link for my phone test. Don't merge until I report PASS on all 17 steps.
 * Remind me which preview address to add to Firebase Authorized domains / reCAPTCHA, and to remove it after merge.
 ```
+
+## S6b · Parent side of attendance — the brief as run (10 Dec 2026)
+
+Aditya's answer to the plan (10 Dec): "go, with changes: (a) mark notices Seen from the client only, once the list is visible, never during server render or prefetch; (b) \"This month\" counts marked days only, with \"N not marked yet\" shown separately. Also tell me the preview address to add to Firebase."
+(Q1–Q4 all (a): All present marks notice children Absent with the parent's reason, late = present · make-ups from the same class only · no "late" status · Undo at the bottom on Mark attendance only.)
+
+```
+You are continuing Aangan Haat (repo `SpartaAdi/aangan-haat`, live at aangan-haat.vercel.app). S6a (host attendance) is merged to `main` (b6292a9); the docs on `main` are at 8a23f99 or later.
+0. Before you write code
+
+1. Read `docs/STATE.md`, `docs/SEGMENTS.md` (S6b and S6c entries), `docs/ARCHITECTURE.md` (§3 data model, RLS rules 13–14, decision log), `docs/DESIGN.md` and the S6a entry in `PROMPTS.md`. Follow their conventions (adapters with fakes, `notify()` toasts, lazy sheets, writes only through security-definer functions, migrations only through the "Database migrations" Action, never edit a pushed migration).
+2. Branch `seg/s6b` from `main`.
+3. Measure first: JS until idle and after the first tap on Mark attendance, `/host/today`, `/activities`, Home, Profile on `main`. Put the numbers in your plan.
+4. Reply with a short plan (tables, functions, routes, files you'll touch, how you'll keep Mark attendance within budget, test list) and wait for my OK before building.
+
+1. Goal
+A linked parent can tell the host "Running late", "Absent today" or "On leave from–to" in one tap, and the host sees it on Today and on that child's row in Mark attendance. The parent can see their own child's attendance and add a reason to an absence. The host can mark a make-up (a child who came on a day that isn't one of their days). The Undo message on Mark attendance moves to the bottom.
+Who counts as a linked parent: a parent whose invite is confirmed (`student.parent_profile_id` = them, `consent_state = 'parent_confirmed'`), for an enrolment that is `trial` or `active`. Parents added by the host but not confirmed get nothing new; the host still reaches them by WhatsApp.
+Push notifications are out (S8). Several pages per login is out (S6c). Without push, the host sees notices only when she opens the app; §2.2 handles that.
+2. In scope
+2.1 Parent: class screen with notices (new)
+
+* In My activities, tapping a class (S5 card) opens a class screen: `/activities/<enrolment>`. Shows class name, host first name, the child's days ("Mon Wed"), and below it the attendance list (2.4).
+* Up to 3 big buttons at the top, shown only when they apply (all times IST):
+   * Running late — only on a day the child is expected, from 2 h before start until the class ends. One tap sends it. No minutes to pick, no text.
+   * Absent today — only on a day the child is expected, until the class ends. One tap sends it. Then optional chips Sick · Travel · Other (same as the host's; tap again to clear). No free text.
+   * On leave — always shown. Opens a lazy sheet with a From and To date (From = today or later; To ≤ From + 60 days). Shows "Covers N classes" (only the child's own class days count). Optional Sick · Travel · Other.
+* After sending: a "Sent to {host first name}" line on the screen with Cancel ("I'm coming after all"). Cancel works until the class ends (late/absent) or, for leave, removes the days not yet passed. Undo toast 5 s too.
+* Decided (Aditya, 10 Dec, Q4 a): after sending, also show "Also tell {host first name} on WhatsApp". It opens a chat with the host's number (fetched on tap with the existing `page_contact` rules, never in the page) and a ready message: EN "Namaste {host first name}, {child} will be late for {batch name} today. — {parent first name}" / "…won't come to {batch} today…" / "…is on leave from {d MMM} to {d MMM}…". Never the reason. Hindi versions in the i18n files. Plain link, no app refresh or navigation before it opens (S5 lesson).
+* Sending the same kind twice for the same day replaces the first (no duplicates). A parent of two children in the same class sends per child.
+* If the host has already marked the child for that day, the notice is still saved and shown to the host; it never changes the mark.
+
+2.2 Host: notices on Today and in Mark attendance
+
+* Today: a "From parents" list between the 3 tiles and today's classes. Not a 4th tile. Shows notices for today and the next 7 days, sorted by class time: "Aarav · Running late · Kathak 5:00 PM", "Riya · Absent today · Sick", "Kabir · On leave 12–15 Dec". Child first name (or parent name / "Number ending 1114", as S6a does). Tapping one opens Mark attendance for that class and date. Nothing → the list isn't shown. Cancelled notices disappear.
+* Mark attendance row: a small line under the child's name: "Parent: running late" / "Parent: absent · Sick" / "Parent: on leave". Words + icon, not colour alone.
+* Decided (Aditya, 10 Dec, Q1 a): "All present" marks every unmarked row present except children with an Absent today or On leave notice for that date: those are marked Absent with the parent's reason. Running late is marked present. The counter and "Marked · 8 of 9" work as in S6a. The host can still tap any row to change it.
+* Decided (Aditya, 10 Dec, Q3 a): no "late" status. Running late is information only; the child is marked present as usual. Don't add `late`/`leave` to `attendance.status`.
+* Seen: when the host's Today or Mark attendance shows a notice, set `seen_at`. The parent sees "Seen ✓" next to "Sent". Not a read receipt for anything else.
+
+2.3 Make-ups (host)
+
+* In Mark attendance, below the list: "+ Add a make-up". It opens a lazy picker of children in this class (`active`/`trial`, not already listed for that date). Decided (Aditya, 10 Dec, Q2 a): same class only. Other classes of the host come later.
+* Picking a child adds them to that date's list, marked Present, with a "Make-up" label. Tapping cycles Absent/Present like any row; a Remove make-up action deletes it (only that make-up row).
+* Seats that day: if expected children + make-ups that date would go over the class's seats, ask first: "Kathak is full on Mon (10 of 10). Add anyway?" No monthly cap.
+* Make-ups never change public seats left (that stays capacity − busiest day of the regular pattern) and never change the child's days.
+* Show the count: the student sheet and the parent's class screen show "Make-ups this month: 2". The host's Undo / Not saved · Retry rules from S6a apply.
+* Make-ups are allowed on any date in the 30-day window (not future), on any weekday, including days the class doesn't run.
+
+2.4 Parent: attendance view (own child only)
+
+* On the class screen (2.1): "This month: 9 of 11 classes · 1 make-up" and a list for the last 90 days, newest first: date, Present / Absent (+ reason) / Not marked / On leave (from a notice) / Make-up. Only the child's own expected days and make-ups appear.
+* Parent sends an absence reason: an Absent row with no reason shows Sick · Travel · Other chips. The parent can add or clear their reason within 30 days of the date. If the host set a reason, the parent sees it and can't change it. Store who set the reason (`reason_by` host|parent); the host's row shows "Reason from parent".
+* Never show anything about other children: no class totals, no names, no "8 of 9 came".
+
+2.5 Undo message position (Aditya's pick 1a, 10 Dec)
+
+* On Mark attendance only, the Undo message sits at the bottom, just above its two buttons (All present / Tell absent parents), never covering them or the host bar, with the iPhone safe area respected. Every other screen keeps top-centre.
+* Use the existing toast library's own options (e.g. a per-toast position, or a second toaster scoped to this screen). Add no new library.
+
+3. Data (one new migration)
+
+* `attendance_notice(id, business_id, batch_id, enrollment_id, student_id, kind[late|absent|leave], date_from date, date_to date, reason[sick|travel|other] null, created_by, created_at, cancelled_at null, seen_at null)`. late/absent: `date_from = date_to`. Leave: ≤ 61 days. Unique on (enrollment_id, kind, date_from) for not-cancelled rows. Reason allowed only for absent/leave.
+* `attendance`: add `is_makeup boolean not null default false` and `reason_by text null check (reason_by in ('host','parent'))` (backfill `host` where a reason exists). Keep the existing reason check. Keep unique (enrollment_id, session_date).
+* Functions (security definer, `search_path=''`, IST everywhere):
+   * Parent: `notice_send(enrollment, kind, from, to, reason)`, `notice_cancel(id)`, `my_attendance(enrollment)` (own child, 90 days, incl. notices and make-up count), `attendance_parent_reason(attendance_id, reason)`. Each checks the caller is the linked parent of that enrolment and the time windows in 2.1/2.4.
+   * Host: `notices_for_host(from, to)`, `notice_seen(ids)`, `makeup_add(batch, enrollment, date, confirm_over boolean)`, `makeup_remove(attendance_id)`, and the "All present" rule (extend the S6a save path, don't fork it).
+   * Update `expected_students` callers so make-ups appear on their date; `seats_left` (public) unchanged.
+* Rate limit: a parent can send at most 20 notices a day.
+* Retention: notices are deleted 30 days after `date_to` (nightly 03:00 IST job). The S5/S6a leaver purge also deletes that enrolment's notices. Extend the preview-only test button.
+
+4. Privacy and security (child data — non-negotiable)
+
+* RLS on `attendance_notice`: no direct reads or writes for any API role; only the functions above. A parent reaches only their own linked child's rows; the host only her own business's.
+* pgTAP tests: owner host reads notices + adds make-ups · another host gets nothing and can't add a make-up · a parent of a different child in the same class can't send, cancel, read notices, read attendance or set a reason for that child · an unconfirmed (host-only) parent can't send · a parent of a left child can't send · logged-out gets nothing · windows enforced (no late after class end, no leave > 60 days, no reason change after 30 days, can't overwrite a host reason) · make-up over seats is refused without `confirm_over` · public `seats_left` and `public_page` unchanged by make-ups and notices · retention deletes notices.
+* Nothing from notices or make-ups on the public page, Open Graph images, exports, or in any WhatsApp message beyond §2.1's text (no reasons). Never flat + name + schedule together anywhere.
+* PostHog: `notice_sent` with `kind` only, `makeup_added` with nothing; no ids, no dates, no path. Extend the scrubber (notice kind, reason, dates, `is_makeup`) and its unit test.
+* `audit_log`: who changed what (notice sent/cancelled count, make-up added/removed), no reasons.
+
+5. Performance (Mark attendance has no room left)
+
+* Budget stays ≤ 170 KB gzip per route, measured as S6a did: JS until idle and after the first tap (when the toast code loads). Mark attendance is at 160.3 / 170.0 today. Do not raise the budget.
+* On Mark attendance: the notice line is plain text in the data you already render; the make-up picker and the over-seats question load only when first opened; the bottom Undo position uses existing code. If the after-tap number still goes over 170.0, free room on that screen first (e.g. move code that isn't needed before the first tap into a lazy chunk) and say what you moved. If you can't fit it, stop and tell me before cutting anything from scope.
+* `/host/today` (152.6) and `/activities` stay ≤ 170. Home and Profile: add nothing (≈ 167).
+* The parent class screen with 90 days of rows renders in < 1 s on the CI phone profile.
+
+6. Automated tests (CI must be green)
+
+* Unit: notice time windows (2 h before start, class end, IST midnight edge), "Covers N classes" for a leave (own days only), All present with absent/leave/late notices, make-up seat check (expected + make-ups vs seats), month summary counts, WhatsApp texts EN/HI with no reason, scrubber.
+* pgTAP: everything in §4. Run on a fresh database (`supabase db reset` first).
+* Playwright (both phone sizes, iPhone on WebKit): parent sends Absent today + Sick → host Today shows it → Mark attendance row shows it → All present marks that child Absent · Sick · parent cancels → it disappears from Today · leave 3 days → "Covers N classes" → shown on those dates only · Running late hidden after class end · parent adds a reason to a host absence; can't change a host reason · parent sees only own child, no totals · make-up add → present + label → over-seats question → remove · public page seats unchanged · Undo message at the bottom on Mark attendance (above both buttons, not covering them) and top on Today · "Also tell on WhatsApp" link has the host's number and text, no reload before it · "Seen ✓" after the host opens Today.
+* Offline tests use real offline mode (browser offline = airplane mode), not request interception: WebKit ignores interception (S6a lesson).
+* With a sheet open, find buttons by test id (Vaul hides the page behind from `getByRole`).
+* Scripted edits to `messages/*.json` must never overwrite an existing key; add a check that fails if a key's English text changed unexpectedly.
+* Run the full suite once at the end. While fixing, re-run only what failed.
+
+7. My phone test (iPhone) — PASS/FAIL each
+Setup: preview link. Host = the S6a test host with the "Kathak" batch (make it run today, starting within the next hour; 10 seats). Parent = +91 99999 00011, confirmed on one Kathak child (re-invite and confirm if needed, as in S5 step 7). Second parent = +91 99999 00022 (not linked to that child). Switch accounts by signing out and in. Tell me the preview address to add to Firebase Authorized domains + the reCAPTCHA key.
+
+1. As 00011 → My activities → tap Kathak → class screen shows the child's days, "Running late", "Absent today", "On leave".
+2. Tap Absent today → "Sent to {host}" → tap Sick. Tap Also tell on WhatsApp → WhatsApp opens to the host's number, message ready, no reason in it. Don't send. Come back.
+3. Sign in as the host → Today shows "From parents: {child} · Absent today · Sick" between the tiles and the classes. No 4th tile.
+4. Tap it → Mark attendance opens on Kathak today; the child's row says "Parent: absent · Sick".
+5. Tap All present → everyone present except that child, who is Absent · Sick. Counter matches.
+6. Tap any child → the Undo message appears at the bottom, just above the two buttons, not covering them. Undo works. Go to Today and do something with an Undo message there (or any top message) → it's still at the top.
+7. Sign in as 00011 → the class screen shows "Seen ✓" next to the notice. Tap Cancel → it's gone. As the host, Today no longer lists it.
+8. As 00011 → On leave → From tomorrow, To +7 days → "Covers N classes" matches the child's class days → send. As the host, Today lists "On leave {dates}". Mark attendance on one of those dates (when it comes, or check the row label if the date is within the window you can open) shows "Parent: on leave".
+9. As 00011, when the class is over: Running late and Absent today are gone; On leave is still there.
+10. As the host, mark another day's class with the child Absent with no reason. As 00011 → that date shows Absent → tap Travel → saved. As the host → row shows "Travel · Reason from parent".
+11. As the host, set a reason on a different absence. As 00011 → that reason shows and can't be changed.
+12. As 00011 → the list shows only this child: no other names, no "8 of 9". "This month: X of Y classes".
+13. As 00022 (not linked) → My activities doesn't show this child; opening 00011's class screen address shows nothing of it.
+14. As the host → Mark attendance on a day the child doesn't come → + Add a make-up → pick the child → listed as Present · "Make-up". Student sheet shows "Make-ups this month: 1". As 00011 → shows Make-up and the count.
+15. Fill the class to its seats for a day, then add a make-up → "Kathak is full on {day} (10 of 10). Add anyway?" → Yes → added. Remove make-up → gone.
+16. Logged out, public page: seats left unchanged by the make-up; no names, notices or reasons in the page or share preview.
+17. Airplane mode on (real one) → as the host tap a child → "Not saved · Retry"; airplane off → Retry → saved. As 00011, airplane on → send Absent today → a clear "Not sent · Retry", never a false "Sent".
+18. Switch to हिं → the class screen, notices on Today, make-up and the WhatsApp message (step 2) are all Hindi.
+19. Preview-only clean-up button → it lists notices for deletion along with the leaver's attendance.
+20. Home and Profile look and load as before.
+
+8. Out of scope (don't build)
+Push / phone notifications (S8) · several pages per login (S6c) · "late" as an attendance status · free-text notes or reasons · make-ups from another class · linking a make-up to the missed day · monthly make-up cap · attendance export · parent seeing other children or class totals · group/batch WhatsApp shares · fees and messages tiles (still "Coming next").
+9. Done means
+
+* All §6 tests green in CI. Bundle report (until idle and after first tap, before vs after) pasted in the PR.
+* `docs/STATE.md` (S6b done, test counts, bundle sizes, lessons), `docs/SEGMENTS.md` (S6b marked built; Aditya's 10 Dec answers Q1–Q4, all a), `docs/ARCHITECTURE.md` (§3 `attendance_notice`, `is_makeup`, `reason_by`, functions; RLS rule 15; decision-log line), and this prompt saved in `PROMPTS.md` under S6b.
+* A preview link for my phone test. Don't merge until I report PASS on all 20 steps.
+* Remind me which preview address to add to Firebase Authorized domains / reCAPTCHA, and to remove it after merge.
+```
