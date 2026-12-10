@@ -24,6 +24,7 @@ import {
 } from "@/lib/roster/batch-name";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import type { DayTimes } from "@/lib/roster/format";
 import { saveBatch } from "./actions";
 
 // Loads only when a new day would go over capacity (S6a), so the form stays small.
@@ -47,7 +48,20 @@ const SHORTCUTS = [
  * and cycle are all chips; the name fills itself in with the style ("Kathak") until the host types their own.
  * Editing a batch whose name the app made before S6b ("Kathak · Mon Wed · 4:30") shortens it to the style; saving keeps that.
  */
-export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string | null; initial: BatchDraft | null; styles: string[]; fallbackStyle: string }) {
+export function BatchForm({
+  id,
+  initial,
+  initialDayTimes = null,
+  styles,
+  fallbackStyle,
+}: {
+  id: string | null;
+  initial: BatchDraft | null;
+  /** S6d: the batch's different times on some weekdays. */
+  initialDayTimes?: DayTimes | null;
+  styles: string[];
+  fallbackStyle: string;
+}) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
   const router = useRouter();
@@ -66,6 +80,23 @@ export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string |
   const [pending, start] = useTransition();
   // null = never opened (sheet code not loaded yet).
   const [over, setOver] = useState<{ live: number; capacity: number; open: boolean } | null>(null);
+  // S6d: a different time on some weekdays. Days left on the usual time are dropped when saving.
+  const [dayTimes, setDayTimes] = useState<DayTimes>(() => ({ ...(initialDayTimes ?? {}) }));
+  const [split, setSplit] = useState(() => Object.keys(initialDayTimes ?? {}).length > 0);
+  const timeFor = (d: number): [string, string] => dayTimes[String(d)] ?? [v.start, v.end];
+  const setDayTime = (d: number, s: string, e: string) => {
+    setProblem(null);
+    setDayTimes((cur) => ({ ...cur, [String(d)]: [s, !e || e <= s ? plusHour(s) : e] }));
+  };
+  /** Only the batch's own days, only times that differ from the usual one. */
+  const cleanDayTimes = (): DayTimes =>
+    split
+      ? Object.fromEntries(
+          v.days
+            .map((d) => [String(d), dayTimes[String(d)]] as const)
+            .filter((x): x is readonly [string, [string, string]] => !!x[1] && (x[1][0] !== v.start || x[1][1] !== v.end)),
+        )
+      : {};
 
   const update = (patch: Partial<BatchDraft>, nextStyle: string | null = style) => {
     setProblem(null);
@@ -82,8 +113,12 @@ export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string |
   const save = (allowOver = false) => {
     const p = batchProblem(v);
     if (p) return setProblem(t(`problem.${p}`));
+    const dt = cleanDayTimes();
+    if (Object.values(dt).some(([s, e]) => !s || !e || e <= s)) return setProblem(t("problem.dayTimes"));
+    // Sent only when there is something to save or clear.
+    const sendTimes = Object.keys(dt).length > 0 || Object.keys(initialDayTimes ?? {}).length > 0 ? dt : null;
     start(async () => {
-      const r = await saveBatch(id, { ...v, name: v.name.trim() }, allowOver);
+      const r = await saveBatch(id, { ...v, name: v.name.trim() }, allowOver, sendTimes);
       if (!r.ok && r.problem === "over") return setOver({ live: r.live, capacity: r.capacity, open: true });
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.name" : r.problem === "too_many" ? "problem.too_many" : "problem.failed"));
       setOver(null);
@@ -182,6 +217,43 @@ export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string |
             </select>
           </div>
         </div>
+        {v.days.length > 1 && v.start && v.end && (
+          <div className="mt-3">
+            <button
+              type="button"
+              aria-expanded={split}
+              onClick={() => setSplit((o) => !o)}
+              className={cn(chip(split), "text-small")}
+              data-testid="split-times"
+            >
+              {split ? <Check className="size-4 shrink-0" aria-hidden /> : <Plus className="size-4 shrink-0" aria-hidden />}
+              {t("splitTimes")}
+            </button>
+            {split && (
+              <div className="mt-3 space-y-2 rounded-card bg-surface p-3 shadow-card" data-testid="day-times">
+                <p className="text-small text-ink-2">{t("splitHint")}</p>
+                {v.days.map((d) => {
+                  const [s, e] = timeFor(d);
+                  return (
+                    <div key={d} className="grid grid-cols-[3rem_1fr_1fr] items-center gap-2" data-testid="day-time-row">
+                      <span className="text-body font-semibold text-ink">{tw(`d${d}` as "d1")}</span>
+                      <select aria-label={`${tw(`d${d}` as "d1")} · ${t("fromLabel")}`} value={s} onChange={(ev) => setDayTime(d, ev.target.value, e)} className={input} data-testid={`day-from-${d}`}>
+                        {TIME_OPTIONS.map((o) => (
+                          <option key={o} value={o}>{timeRange(o)}</option>
+                        ))}
+                      </select>
+                      <select aria-label={`${tw(`d${d}` as "d1")} · ${t("toLabel")}`} value={e} onChange={(ev) => setDayTime(d, s, ev.target.value)} className={input} data-testid={`day-to-${d}`}>
+                        {TIME_OPTIONS.filter((o) => o > s).map((o) => (
+                          <option key={o} value={o}>{timeRange(o)}</option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       <section>

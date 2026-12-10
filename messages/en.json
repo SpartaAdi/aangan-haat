@@ -1094,7 +1094,8 @@
       "capacity": "Pick how many seats (1 to 200).",
       "fee": "Pick or type the fee (₹0 to ₹1,00,000).",
       "too_many": "You can have up to 30 batches.",
-      "failed": "Couldn't save. Check your internet and try again."
+      "failed": "Couldn't save. Check your internet and try again.",
+      "dayTimes": "Check the times: each day has to end after it starts."
     },
     "styles": {
       "dance": {
@@ -1342,7 +1343,10 @@
     "joinedEditHint": "Change it if they started earlier, so you can mark those classes.",
     "joinedSave": "Save joining date",
     "joinedSaved": "Joining date saved.",
-    "joinedBlocked": "Attendance is already marked on {date}. The joining date can't be after that."
+    "joinedBlocked": "Attendance is already marked on {date}. The joining date can't be after that.",
+    "splitTimes": "Different time on some days?",
+    "splitHint": "Change the time for any day. Days you leave alone keep the usual time.",
+    "changeTimeOnce": "Change time for one day"
   },
   "join": {
     "bar": "Class invite",
@@ -1425,7 +1429,8 @@
     "noticeLate": "Running late",
     "noticeAbsent": "Absent today",
     "noticeLeave": "On leave {from}–{to}",
-    "noticeLeaveOne": "On leave {date}"
+    "noticeLeaveOne": "On leave {date}",
+    "timeChanged": "Time changed today"
   },
   "attendance": {
     "title": "Mark attendance",
@@ -1503,7 +1508,8 @@
     "removeMakeup": "Remove make-up",
     "toastMakeup": "{name} · make-up added",
     "toastMakeupRemoved": "Make-up removed",
-    "makeupFailed": "Couldn't add. Try again."
+    "makeupFailed": "Couldn't add. Try again.",
+    "timeChanged": "time changed"
   },
   "parentClass": {
     "title": "Class",
@@ -1572,7 +1578,8 @@
       "yourChild": "my child",
       "sign": " — {parent}"
     },
-    "classOver": "Today's class is over. Running late and Absent today come back on the next class day."
+    "classOver": "Today's class is over. Running late and Absent today come back on the next class day.",
+    "timeChange": "Time change · {date}: {time} (usually {usual})"
   },
   "myPages": {
     "title": "Your pages",
@@ -1594,5 +1601,35 @@
     "link": "Your pages · make another",
     "profileRow": "Your pages",
     "profileRowBody": "Switch between pages or make another (up to 3)"
+  },
+  "classTime": {
+    "title": "Change time for one day",
+    "intro": "Only that date changes. Every other class stays at its usual time.",
+    "whichDay": "Which class?",
+    "otherDate": "Another date (up to 60 days ahead)",
+    "newTime": "New time",
+    "usually": "Usually {time}",
+    "save": "Save new time",
+    "saved": "New time saved. Parents see it in the app.",
+    "backToUsual": "Back to the usual time",
+    "removed": "Time change removed",
+    "tellTitle": "Tell parents",
+    "tellWa": "Send on WhatsApp",
+    "copy": "Copy message",
+    "tellNote": "Pick your class group in WhatsApp. The message has no names or numbers.",
+    "wa": "Hello! {batch} on {date} will be at {time} (usually {usual}). See you then! — {page}",
+    "waBack": "Hello! {batch} on {date} is back at the usual time, {time}. See you then! — {page}",
+    "upcoming": "Coming up",
+    "none": "No time changes coming up.",
+    "remove": "Remove",
+    "removeLabel": "Remove the time change on {date}",
+    "problem": {
+      "pickDate": "Pick a date first.",
+      "times": "The class has to end after it starts.",
+      "range": "Pick a date from today up to 60 days ahead.",
+      "notClassDay": "This batch has no class that day. Pick one of its class days.",
+      "failed": "Couldn't save. Check your internet and try again.",
+      "copy": "Couldn't copy. Press and hold the message to copy it."
+    }
   }
 }

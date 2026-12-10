@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AgeBand } from "@/lib/roster/batch-name";
 import type { RowNotice } from "./notices";
+import type { DayTimes } from "@/lib/roster/format";
 import type { IsoDate, Mark, Reason } from "./rules";
 
 /** One active batch on a date: does it run that weekday, and that day's counts (SQL attendance_batches). */
@@ -9,8 +10,15 @@ export type DayBatch = {
   id: string;
   name: string;
   days: number[];
+  /** That date's time: a one-date change (S6d), else that weekday's time, else the batch's. */
   start: string;
   end: string;
+  /** S6d: true when this date has a one-date time change. */
+  changed?: boolean;
+  day_times?: DayTimes | null;
+  /** S6d: the batch's own time (before weekday / one-date changes). */
+  base_start?: string;
+  base_end?: string;
   on_day: boolean;
   expected: number;
   present: number;
@@ -39,7 +47,7 @@ export type SheetRow = {
 export type OtherRow = { e: string; child: string | null; parent: string | null; tail: string | null; age_band: AgeBand };
 
 export type Sheet = {
-  batch: { id: string; name: string; days: number[]; start: string; end: string; capacity: number };
+  batch: { id: string; name: string; days: number[]; start: string; end: string; capacity: number; changed?: boolean };
   date: IsoDate;
   rows: SheetRow[];
   others: OtherRow[];

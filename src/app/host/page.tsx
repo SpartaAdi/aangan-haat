@@ -16,7 +16,8 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { PAGE_COOKIE, loadChecklist, loadMyPages, loadOpensWeek, pickPage } from "@/lib/host/load";
-import { dayText, labelsFrom, timeRange, timingsLine } from "@/lib/host/timings";
+import { labelsFrom, timingsLine } from "@/lib/host/timings";
+import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
 import { pagePath, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
@@ -68,7 +69,7 @@ export default async function HostPage() {
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
   // times and opens Batches and students; the page's own When text is no longer used.
   const whenLabels = labelsFrom((k, v) => tw(k as never, v as never));
-  const batchLine = (b: { name: string; days: number[]; start_time: string; end_time: string }) => [b.name, dayText(b.days, whenLabels), timeRange(b.start_time, b.end_time)].filter(Boolean).join(" · ");
+  const batchLine = (b: { name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null }) => [b.name, batchWhen(b.days, b.start_time, b.end_time, whenLabels, b.day_times)].filter(Boolean).join(" · ");
   const fromBatches = batchTimes.length > 0;
   const whenHref = fromBatches ? "/host/batches" : "/host/when";
   const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);

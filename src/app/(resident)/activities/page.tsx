@@ -5,7 +5,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { labelsFrom } from "@/lib/host/timings";
-import { batchWhen, shortDate } from "@/lib/roster/format";
+import { batchWhen, shortDate, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { MyClasses, type MyClass } from "./MyClasses";
 
@@ -20,6 +20,7 @@ type Raw = {
   days: number[];
   start_time: string;
   end_time: string;
+  day_times: DayTimes | null;
   batch_active: boolean;
   business_name: string;
   host_first_name: string | null;
@@ -41,7 +42,7 @@ export default async function ActivitiesPage() {
     classes = ((data ?? []) as Raw[]).map((c) => ({
       id: c.enrollment_id,
       batch: c.batch_name,
-      when: batchWhen(c.days, c.start_time, c.end_time, L),
+      when: batchWhen(c.days, c.start_time, c.end_time, L, c.day_times),
       by: c.host_first_name ? tm("with", { page: c.business_name, host: c.host_first_name }) : tm("withNoHost", { page: c.business_name }),
       child: c.child_first_name ? tm("child", { name: c.child_first_name }) : null,
       left: c.status === "left" ? tm("leftOn", { date: shortDate(c.left_on ?? "", locale) }) : null,

@@ -58,7 +58,7 @@ export default async function BatchesPage() {
                       <div className="min-w-0 flex-1">
                         <p className="break-words text-body-strong text-ink">{b.name}</p>
                         <p className="mt-0.5 break-words text-small text-ink-2">
-                          {batchWhen(b.days, b.start_time, b.end_time, L)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: b.age_band })}
+                          {batchWhen(b.days, b.start_time, b.end_time, L, b.day_times)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: b.age_band })}
                         </p>
                         <p className="mt-1 text-small text-ink-2">
                           <span className="font-display text-body-strong text-ink">{formatINR(b.fee_amount, locale)}</span> {t(`perCycle.${b.fee_cycle}`)}

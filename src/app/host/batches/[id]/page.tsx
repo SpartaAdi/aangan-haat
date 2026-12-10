@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Clock, Pencil } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -43,15 +43,21 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
         <header className="rounded-card bg-surface p-4 shadow-card">
           <h1 className="break-words font-display text-h1 text-ink">{batch.name}</h1>
           <p className="mt-1 break-words text-body text-ink-2">
-            {batchWhen(batch.days, batch.start_time, batch.end_time, L)} · {batch.age_band === "adults" ? t("adults") : t("ages", { band: batch.age_band })}
+            {batchWhen(batch.days, batch.start_time, batch.end_time, L, batch.day_times)} · {batch.age_band === "adults" ? t("adults") : t("ages", { band: batch.age_band })}
           </p>
           <p className="mt-1 text-body text-ink-2">
             <span className="font-display text-h2 text-ink">{formatINR(batch.fee_amount, locale)}</span> {t(`perCycle.${batch.fee_cycle}`)}
           </p>
-          <Link href={`/host/batches/${batch.id}/edit`} prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4">
-            <Pencil className="size-4" aria-hidden />
-            {t("edit")}
-          </Link>
+          <div className="mt-2 flex flex-wrap gap-x-5">
+            <Link href={`/host/batches/${batch.id}/edit`} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4">
+              <Pencil className="size-4" aria-hidden />
+              {t("edit")}
+            </Link>
+            <Link href={`/host/batches/${batch.id}/time`} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="change-time-link">
+              <Clock className="size-4" aria-hidden />
+              {t("changeTimeOnce")}
+            </Link>
+          </div>
         </header>
         <RosterView
           batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}

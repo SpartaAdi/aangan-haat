@@ -1,3 +1,4 @@
+import type { DayTimes } from "@/lib/roster/format";
 import "server-only";
 import { cache } from "react";
 import type { AudienceBand, BusinessType } from "@/lib/onboarding/catalog";
@@ -10,6 +11,8 @@ export type PublicBatch = {
   days: number[];
   start: string;
   end: string;
+  /** S6d: a different time on some weekdays. */
+  day_times?: DayTimes | null;
   age_band: string;
   fee: number;
   cycle: "monthly" | "per_session" | "one_time";

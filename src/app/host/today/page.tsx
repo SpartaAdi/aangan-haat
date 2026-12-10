@@ -159,6 +159,11 @@ export default async function TodayPage() {
                         <span className="block break-words text-small text-ink-2" data-testid="today-batch-when">
                           {several ? `${b.page} · ${timeRange(b.start, b.end)}` : timeRange(b.start, b.end)}
                         </span>
+                        {b.changed && (
+                          <span className="mt-1 mr-1 inline-block rounded-chip bg-cat-food-tint px-2 py-0.5 text-small font-semibold text-cat-food-ink" data-testid="today-time-changed">
+                            {t("timeChanged")}
+                          </span>
+                        )}
                         <span
                           data-testid="today-batch-status"
                           className={cn(

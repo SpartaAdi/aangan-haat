@@ -47,6 +47,8 @@ export function ParentClass(p: {
   start: string;
   end: string;
   daysText: string;
+  /** S6d: one-date time changes, already worded. */
+  changes?: string[];
   days: number[];
   joinedOn: string;
   host: string | null;
@@ -218,8 +220,11 @@ export function ParentClass(p: {
         <p className="mt-0.5 break-words text-small text-ink-2">{p.host ? `${p.business} · ${p.host}` : p.business}</p>
         {p.child && <p className="mt-1 text-body text-ink" data-testid="class-child">{t("child", { name: p.child })}</p>}
         <p className="mt-1 text-body text-ink-2" data-testid="class-days">
-          {t("days", { days: p.daysText })} · {p.when}
+          {t("days", { days: p.daysText })}{p.when ? ` · ${p.when}` : ""}
         </p>
+        {(p.changes ?? []).map((c) => (
+          <p key={c} className="mt-1 rounded-chip bg-cat-food-tint px-2 py-1 text-small text-cat-food-ink" data-testid="class-time-change">{c}</p>
+        ))}
       </header>
 
       <section className="space-y-2" aria-labelledby="tell-host">

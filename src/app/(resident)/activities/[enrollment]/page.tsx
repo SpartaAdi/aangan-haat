@@ -7,7 +7,9 @@ import type { Locale } from "@/i18n/config";
 import type { Notice, ParentRow } from "@/lib/attendance/notices";
 import { indiaMinutes } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { dayDate } from "@/lib/attendance/format";
 import { dayText, labelsFrom, timeRange } from "@/lib/host/timings";
+import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ParentClass } from "./ParentClass";
 
@@ -15,7 +17,9 @@ export const metadata = { title: "Class" };
 export const dynamic = "force-dynamic";
 
 type Raw = {
-  batch: { name: string; days: number[]; start: string; end: string };
+  batch: { name: string; days: number[]; start: string; end: string; base_start?: string; base_end?: string; day_times?: DayTimes | null };
+  /** S6d: one-date time changes, today … +14 days. */
+  changes?: { date: string; start: string; end: string; usual_start: string; usual_end: string }[];
   business: string;
   page_code: string | null;
   host_first_name: string | null;
@@ -48,6 +52,13 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   if (error || !data) notFound();
   const d = data as Raw;
   const L = labelsFrom((k, v) => tw(k as never, v as never));
+  // S6d: the usual times (weekday times grouped) on the Days line; one-date changes listed under it.
+  const baseStart = d.batch.base_start ?? d.batch.start;
+  const baseEnd = d.batch.base_end ?? d.batch.end;
+  const split = !!d.batch.day_times && d.days.some((n) => !!d.batch.day_times?.[String(n)]);
+  const changeLines = (d.changes ?? []).map((c) =>
+    t("timeChange", { date: dayDate(c.date, locale), time: timeRange(c.start, c.end), usual: timeRange(c.usual_start, c.usual_end) }),
+  );
 
   return (
     <>
@@ -63,10 +74,11 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
         enrollment={enrollment}
         batch={d.batch.name}
         business={d.business}
-        when={timeRange(d.batch.start, d.batch.end)}
+        when={split ? "" : timeRange(baseStart, baseEnd)}
         start={d.batch.start}
         end={d.batch.end}
-        daysText={dayText(d.days, L)}
+        daysText={split ? batchWhen(d.days, baseStart, baseEnd, L, d.batch.day_times) : dayText(d.days, L)}
+        changes={changeLines}
         days={d.days}
         joinedOn={d.joined_on}
         host={d.host_first_name}

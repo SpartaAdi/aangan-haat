@@ -185,7 +185,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                   <li key={`${b.name}-${b.start}`} className="rounded-card bg-surface p-4 shadow-card" data-testid="public-batch">
                     <p className="break-words text-body-strong text-ink">{b.name}</p>
                     <p className="mt-0.5 break-words text-small text-ink-2">
-                      {batchWhen(b.days, b.start, b.end, whenLabels)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: b.age_band.replace("-", "–") })}
+                      {batchWhen(b.days, b.start, b.end, whenLabels, b.day_times)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: b.age_band.replace("-", "–") })}
                     </p>
                     <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                       <span className="text-small text-ink-2">

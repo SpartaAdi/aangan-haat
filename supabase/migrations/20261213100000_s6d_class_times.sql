@@ -329,7 +329,7 @@ begin
   return coalesce((
     select jsonb_agg(jsonb_build_object(
              'id', x.id, 'name', x.name, 'days', to_jsonb(x.days), 'start', private.batch_start_on(x.id, p_date), 'end', private.batch_end_on(x.id, p_date),
-             'changed', exists (select 1 from public.batch_time_change t where t.batch_id = x.id and t.session_date = p_date), 'day_times', x.day_times,
+             'changed', exists (select 1 from public.batch_time_change t where t.batch_id = x.id and t.session_date = p_date), 'day_times', x.day_times, 'base_start', x.start_time, 'base_end', x.end_time,
              'on_day', extract(isodow from p_date)::int = any(x.days),
              'expected', c.expected, 'present', c.present, 'absent', c.absent)
            order by private.batch_start_on(x.id, p_date), x.name)

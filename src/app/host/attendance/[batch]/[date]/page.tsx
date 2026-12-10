@@ -7,6 +7,7 @@ import { loadSheet } from "@/lib/attendance/load";
 import { dateInWindow, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
+import { timeOnDay, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "../../BackToToday";
 import { MarkSheet } from "./MarkSheet";
@@ -33,15 +34,16 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   if (!businessId) redirect("/host/attendance");
   const [sheet, batchesRes, t, locale] = await Promise.all([
     loadSheet(supabase, batch, date),
-    supabase.from("batch").select("id, name, days, start_time, end_time").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
+    supabase.from("batch").select("id, name, days, start_time, end_time, day_times").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
   ]);
   if (!sheet) notFound();
-  const batches = ((batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string }[]).map((b) => ({
+  const batches = ((batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null }[]).map((b) => ({
     id: b.id,
     name: b.name,
-    when: timeRange(b.start_time, b.end_time),
+    // S6d: that weekday's time (a one-date change shows once the batch is opened).
+    when: timeRange(...timeOnDay(weekday(date), b.start_time, b.end_time, b.day_times)),
     days: b.days,
   }));
 
@@ -50,7 +52,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
       <TopBar title={t("title")} start={<BackToToday />} />
       <MarkSheet
         key={`${batch}/${date}`}
-        batch={{ id: sheet.batch.id, name: sheet.batch.name, days: sheet.batch.days, when: timeRange(sheet.batch.start, sheet.batch.end) }}
+        batch={{ id: sheet.batch.id, name: sheet.batch.name, days: sheet.batch.days, when: sheet.batch.changed ? `${timeRange(sheet.batch.start, sheet.batch.end)} · ${t("timeChanged")}` : timeRange(sheet.batch.start, sheet.batch.end) }}
         date={date}
         today={today}
         dateText={date === today ? `${t("today")} · ${dayDate(date, locale)}` : dayDate(date, locale)}

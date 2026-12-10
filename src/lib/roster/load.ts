@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AgeBand, FeeCycle } from "./batch-name";
+import type { DayTimes } from "./format";
 import { daysOn, indiaToday, seatsLeftPerDay, busiestDay, type DaysPattern } from "@/lib/attendance/rules";
 
 export type BatchRow = {
@@ -9,6 +10,8 @@ export type BatchRow = {
   days: number[];
   start_time: string;
   end_time: string;
+  /** S6d: a different time on some weekdays ({"4": ["18:30","19:30"]}), else null. */
+  day_times: DayTimes | null;
   age_band: AgeBand;
   capacity: number;
   fee_amount: number;
@@ -42,7 +45,7 @@ export type RosterRow = {
   makeups_month: number;
 };
 
-const BATCH_COLS = "id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle, active, enrollment(status, enrollment_days(days, effective_from))";
+const BATCH_COLS = "id, name, days, start_time, end_time, day_times, age_band, capacity, fee_amount, fee_cycle, active, enrollment(status, enrollment_days(days, effective_from))";
 
 type RawDays = { days: number[]; effective_from: string }[];
 type RawBatch = Omit<BatchRow, "live" | "seats_left"> & { enrollment: { status: string; enrollment_days: RawDays }[] };
@@ -134,11 +137,11 @@ export async function loadKnownStudents(supabase: SupabaseClient, businessId: st
 }
 
 /** Your page card: active batches + live students (two head-only counts). */
-export type BatchTime = { name: string; days: number[]; start_time: string; end_time: string };
+export type BatchTime = { name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null };
 
 /** A class page's active batches' times — the only place a class's times live (S6b round 1). */
 export async function loadBatchTimes(supabase: SupabaseClient, businessId: string): Promise<BatchTime[]> {
-  const { data } = await supabase.from("batch").select("name, days, start_time, end_time").eq("business_id", businessId).eq("active", true).order("start_time").order("name");
+  const { data } = await supabase.from("batch").select("name, days, start_time, end_time, day_times").eq("business_id", businessId).eq("active", true).order("start_time").order("name");
   return (data ?? []) as BatchTime[];
 }
 
