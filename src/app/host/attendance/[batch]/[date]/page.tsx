@@ -7,7 +7,6 @@ import { loadSheet } from "@/lib/attendance/load";
 import { dateInWindow, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
-import { loadMyPage } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "../../BackToToday";
 import { MarkSheet } from "./MarkSheet";
@@ -27,11 +26,14 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   const today = indiaToday();
   if (!dateInWindow(date, today)) redirect(`/host/attendance/${batch}/${today}`);
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") redirect("/host");
+  // S6c: the batch may belong to any of this login's class pages (Today covers them all), so the batch list for
+  // switching comes from the batch's own page. RLS shows only her own batches.
+  const own = await supabase.from("batch").select("business_id").eq("id", batch).maybeSingle();
+  const businessId = (own.data as { business_id: string } | null)?.business_id;
+  if (!businessId) redirect("/host/attendance");
   const [sheet, batchesRes, t, locale] = await Promise.all([
     loadSheet(supabase, batch, date),
-    supabase.from("batch").select("id, name, days, start_time, end_time").eq("business_id", page.id).eq("active", true).order("start_time").order("name"),
+    supabase.from("batch").select("id, name, days, start_time, end_time").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
   ]);

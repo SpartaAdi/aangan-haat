@@ -20,6 +20,34 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
 
+## S6c · Several pages per login — built (10 Dec 2026, branch `seg/s6c`), waiting for Aditya's phone test
+Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later. Decisions: 3 pages per login · joining date later than a saved mark = blocked · Your page order agreed · class-time changes split to S6d.
+
+**Done**
+- **Your pages** (`/host/pages`, from the switcher on Your page, the "Your pages · make another" link at its foot, and Profile → Your pages): every page of the login with type and status; tap to work on it (remembered on the phone, checked against her own pages every time); "Make another page" runs the usual host steps with a fresh draft and opens the new page; at 3 pages the button goes and a line says why; a never-published draft with no students and no photos can be deleted (asks first; audit_log `page.draft_deleted`).
+- **Your page**: a "Working on this page · you have N" card with Switch when there are 2+ pages; new order status → Edit your page → Batches and students → small Share row (WhatsApp · Copy · Poster and QR code as a link) → Opens (small heading) → preview → help. JS 165.9 → 161.1 KB.
+- **Today + Mark attendance** cover every class page; with 2+ class pages each batch shows its page's name. A batch from another page opens Mark attendance and Tell parents directly. The host bar shows if any page is a class.
+- **Joining date**: Add students has "Joined on" (today by default, back to 60 days); the student's sheet can change it. Earlier → those days list the child on Mark attendance (and the parent's history follows). Later than a saved mark → "Attendance is already marked on {date}. The joining date can't be after that."
+- Migration `20261212100000_s6c_pages.sql`: page-limit trigger (3, only for pages a person makes; seeds, tests and concierge claims aren't blocked), `host_pages()`, `business_delete_draft()`, `roster_add_joined()` (wraps `roster_add`; Production keeps calling `roster_add`), `enrollment_set_joined()`. No new tables.
+
+**Checks:** lint ✓ · typecheck ✓ · unit 402 ✓ · pgTAP 695 ✓ (s6c_pages 25, fresh DB) · build ✓ · Playwright `pages.spec.ts` 16/16 (both phones) · host-page + poster + roster + attendance + parent-attendance 132/132 · signin + onboarding 40/40.
+**JS (gzip, Pixel 5, signed in):** `/host` 161.1 · `/host/pages` 152.9 · batch 162.4 · Add students 162.2 · `/host/today` 153.2 · Mark attendance 158.5 / 168.2 after first tap · Profile 161.0 · all ≤ 170.
+
+**Phone test (Aditya, preview `aangan-haat-git-seg-s6c-spartaadis-projects.vercel.app`; H = your host login)**
+1. H: Profile → **Your pages** → your page is listed with "Open now".
+2. H: Your pages → **Make another page** → Class → Art & craft → your tower → Continue → Continue → you land on Your page of the new page; the top card says "Working on this page · you have 2".
+3. H: tap **Switch** → Your pages → tap **Open** on your first page → Your page shows the first page again.
+4. H: on the new page add a batch (Batches and students → Add batch, running today) → **Today** lists batches from both pages, each with its page's name; tap the other page's batch → Mark attendance opens.
+5. H: Your pages → make a **third** page (any type) → "Make another page" is gone; a line says 3 is the most.
+6. H: on the third (empty) draft tap **Delete this draft** → it asks first → Delete → "Draft deleted." → "Make another page" is back.
+7. H: a page with students, or a live page, has no Delete.
+8. H: Your page → See your page → the public page shows only that page (nothing from the other one).
+9. H: Your page order, top to bottom: page card · status · Edit your page · Batches and students · Share · Opens in the last 7 days · Need help.
+10. H: a batch → Add students → One by one → **Joined on**: a date last week → Add → Mark attendance → Mark another day → that date → the child is on the list.
+11. H: mark that child Present on that date → open the child in the batch → Joined on → a later date → Save → "Attendance is already marked on … The joining date can't be after that."
+12. H: same sheet → an earlier date → Save → "Joining date saved."
+13. Tap हिं on Your pages, Your page and Add students → nothing cut off or overlapping.
+
 ## S6b · Aditya's phone test, round 2 (10 Dec 2026, preview) — 1, 8, 9, 10–20 PASS (with 2–6 from round 1); 7 not yet seen
 - Step 7 ("I'm coming after all") was again run after the class: screenshot at 9:22 PM, class Weekdays 6:30–7 PM. The screen showed "Today's class is over…", so the link is hidden by design, and there was no notice card at all (no Absent today for today, and the step 8 leave card was gone too — cancelled, or the child was re-added after step 19). Local check during the class window: the link shows under the reason chips (`scratchpad/step7-where.png` sent to Aditya; e2e `parent-attendance` test 4 covers it). Retest: on a class day before the class ends.
 - New idea (Aditya): when adding a student, set the joining date (joined last week) so earlier attendance can be marked → S6c list (S6b frozen).

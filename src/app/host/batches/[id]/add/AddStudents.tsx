@@ -4,6 +4,7 @@ import { ClipboardPaste, Contact, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import { addDays } from "@/lib/attendance/rules";
 import { useDeferredValue, useId, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { AGE_BANDS, type AgeBand } from "@/lib/roster/batch-name";
@@ -35,7 +36,7 @@ const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 b
  * Add students — its own screen (Aditya, 4 Dec: in a sheet the iPhone keyboard made typing, the sheet and
  * scrolling jumpy). Paste / contacts (where the phone has it) / one by one, with a live seats counter.
  */
-export function AddStudents({ batch, known }: { batch: RosterBatch; known: Existing[] }) {
+export function AddStudents({ batch, known, today }: { batch: RosterBatch; known: Existing[]; /** India date */ today: string }) {
   const t = useTranslations("roster");
   const router = useRouter();
   const ids = useId();
@@ -47,6 +48,10 @@ export function AddStudents({ batch, known }: { batch: RosterBatch; known: Exist
   const [problem, setProblem] = useState<string | null>(null);
   const [over, setOver] = useState<{ rows: AddRow[]; live: number; capacity: number } | null>(null);
   const [pending, start] = useTransition();
+  // S6c (Aditya, 10 Dec): joined last week, added this week → the classes already held can be marked.
+  const [joined, setJoined] = useState(today);
+  const earliest = addDays(today, -60);
+  const joinedOk = joined >= earliest && joined <= today;
   const adults = batch.age_band === "adults";
 
   // Typing stays instant; the preview catches up a moment later on a slow phone.
@@ -69,7 +74,8 @@ export function AddStudents({ batch, known }: { batch: RosterBatch; known: Exist
   const send = (rows: AddRow[], allowOver: boolean, after: () => void) =>
     start(async () => {
       setProblem(null);
-      const r = await addStudents(batch.id, rows, allowOver);
+      if (!joinedOk) return setProblem(t("joinedRange"));
+      const r = await addStudents(batch.id, rows, allowOver, joined === today ? null : joined);
       if (!r.ok) {
         if (r.problem === "over") return setOver({ rows, live: r.live, capacity: r.capacity });
         return setProblem(t(`addProblem.${r.problem === "cap" || r.problem === "daily" || r.problem === "invalid" ? r.problem : "failed"}`));
@@ -280,6 +286,27 @@ export function AddStudents({ batch, known }: { batch: RosterBatch; known: Exist
             </div>
           </div>
         )}
+        <section className="mt-2 space-y-1.5" data-testid="joined-field">
+          <label htmlFor={`${ids}-joined`} className="block text-body font-semibold text-ink">
+            {t("joinedLabel")}
+          </label>
+          <input
+            id={`${ids}-joined`}
+            type="date"
+            data-testid="joined-date"
+            value={joined}
+            min={earliest}
+            max={today}
+            onChange={(e) => setJoined(e.target.value || today)}
+            className={input}
+          />
+          <p className="text-small text-ink-3">{t("joinedHint")}</p>
+          {!joinedOk && (
+            <p role="alert" className="text-small font-semibold text-warn">
+              {t("joinedRange")}
+            </p>
+          )}
+        </section>
       </div>
       <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
         <div className="mx-auto max-w-lg pb-3">

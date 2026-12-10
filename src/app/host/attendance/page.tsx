@@ -10,7 +10,7 @@ import { loadDayBatches } from "@/lib/attendance/load";
 import { indiaMinutes, indiaToday, pickBatch } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { labelsFrom } from "@/lib/host/timings";
-import { loadMyPage } from "@/lib/host/load";
+import { loadMyPages } from "@/lib/host/load";
 import { batchWhen } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "./BackToToday";
@@ -28,11 +28,16 @@ export default async function AttendanceEntry({ searchParams }: { searchParams: 
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/attendance");
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page) redirect("/onboarding/host");
-  if (page.type !== "class") redirect("/host");
+  // S6c: every class page of this login.
+  const pages = await loadMyPages(supabase);
+  if (!pages.length) redirect("/onboarding/host");
+  const classPages = pages.filter((p) => p.type === "class");
+  if (!classPages.length) redirect("/host");
+  const several = classPages.length > 1;
   const today = indiaToday();
-  const batches = await loadDayBatches(supabase, page.id, today);
+  const batches = (await Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, today).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))))
+    .flat()
+    .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
   const now = pick === "1" ? null : pickBatch(batches, indiaMinutes());
   if (now) redirect(`/host/attendance/${now.id}/${today}`);
 
@@ -64,7 +69,7 @@ export default async function AttendanceEntry({ searchParams }: { searchParams: 
                     <Link href={`/host/attendance/${b.id}/${day}`} prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="pick-batch">
                       <span className="min-w-0 flex-1">
                         <span className="block break-words text-body-strong text-ink">{b.name}</span>
-                        <span className="block break-words text-small text-ink-2">{batchWhen(b.days, b.start, b.end, L)}</span>
+                        <span className="block break-words text-small text-ink-2">{several ? `${b.page} · ${batchWhen(b.days, b.start, b.end, L)}` : batchWhen(b.days, b.start, b.end, L)}</span>
                         <span className="mt-0.5 block text-small font-semibold text-brand">{day === today ? t("today") : dayDate(day, locale)}</span>
                       </span>
                       <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />

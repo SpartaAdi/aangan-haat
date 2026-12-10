@@ -3,7 +3,7 @@
 import { Building2, CakeSlice, GraduationCap, PartyPopper, Scissors, ShieldCheck, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { CategoryIcon } from "@/components/aangan/CategoryIcon";
 import { Chip } from "@/components/aangan/Chip";
 import { ChoiceCard } from "@/components/aangan/ChoiceCard";
@@ -35,7 +35,7 @@ const TYPE_TINT: Record<BusinessType, string> = {
   event: "bg-cat-events-tint text-cat-events-ink",
 };
 
-export function HostJourney({ step, both }: { step: number; both: boolean }) {
+export function HostJourney({ step, both, fresh = false }: { step: number; both: boolean; /** S6c "Make another page": start a new draft */ fresh?: boolean }) {
   const t = useTranslations("host");
   const tCat = useTranslations("hostCategories");
   const tInt = useTranslations("categories");
@@ -47,9 +47,14 @@ export function HostJourney({ step, both }: { step: number; both: boolean }) {
   const interests: string[] = resident?.interests ?? [];
 
   // First visit: start a draft on the phone (writes to storage; the store re-renders us).
+  // S6c "Make another page" (?new=1): always a new draft, once — never the page already saved.
+  const freshDone = useRef(false);
   useEffect(() => {
-    if (stored === null) saveHostDraft(newHostDraft());
-  }, [stored]);
+    if (fresh && !freshDone.current) {
+      freshDone.current = true;
+      saveHostDraft(newHostDraft());
+    } else if (stored === null) saveHostDraft(newHostDraft());
+  }, [stored, fresh]);
 
   const d = stored;
   if (!d) return <main className="mx-auto min-h-dvh max-w-lg" aria-busy />;

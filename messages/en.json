@@ -1335,7 +1335,14 @@
     "studentDaysTitle": "Days",
     "makeupsMonth": "Make-ups this month: {n}",
     "testNotices": "{n, plural, one {# parent notice deleted} other {# parent notices deleted}}",
-    "nameShortened": "Days and time are no longer part of the name — they show beside it. Save to keep this."
+    "nameShortened": "Days and time are no longer part of the name — they show beside it. Save to keep this.",
+    "joinedLabel": "Joined on",
+    "joinedHint": "Joined earlier? Pick the day they started (up to 60 days back) — you can then mark the classes they already came to.",
+    "joinedRange": "Pick a day between 60 days ago and today.",
+    "joinedEditHint": "Change it if they started earlier, so you can mark those classes.",
+    "joinedSave": "Save joining date",
+    "joinedSaved": "Joining date saved.",
+    "joinedBlocked": "Attendance is already marked on {date}. The joining date can't be after that."
   },
   "join": {
     "bar": "Class invite",
@@ -1566,5 +1573,26 @@
       "sign": " — {parent}"
     },
     "classOver": "Today's class is over. Running late and Absent today come back on the next class day."
+  },
+  "myPages": {
+    "title": "Your pages",
+    "intro": "One login can run up to {max} pages — for example a class and a food page. Tap a page to work on it.",
+    "current": "Open now",
+    "open": "Open",
+    "make": "Make another page",
+    "makeNote": "Each page has its own link, photos, batches and students.",
+    "max": "You have {max} pages, the most one login can run. Delete a draft you don't need to make another.",
+    "full": "You already have {max} pages, so the new one wasn't saved. Delete a draft you don't need, then make it again.",
+    "delete": "Delete this draft",
+    "deleteSure": "Delete “{name}”? It has never been published and has no students. This can't be undone.",
+    "deleteYes": "Delete",
+    "deleteNo": "Keep it",
+    "deleted": "Draft deleted.",
+    "deleteFailed": "We couldn't delete that page. Only a draft with no students and no photos can be deleted.",
+    "working": "Working on this page · you have {n}",
+    "switch": "Switch",
+    "link": "Your pages · make another",
+    "profileRow": "Your pages",
+    "profileRowBody": "Switch between pages or make another (up to 3)"
   }
 }

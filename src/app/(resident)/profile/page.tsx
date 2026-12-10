@@ -67,7 +67,7 @@ export default async function ProfilePage() {
           </section>
         )}
 
-        {account && <MyPageRow startIfNone />}
+        {account && <MyPageRow startIfNone withPages />}
 
         {isHost && (
           <form action={switchMode.bind(null, account?.profile.last_mode === "host" ? "resident" : "host")}>

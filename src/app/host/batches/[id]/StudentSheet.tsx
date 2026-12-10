@@ -13,9 +13,11 @@ import { DISCOUNT_PCTS, discountValid, feeAfterDiscount, REASON_KEYS, REASON_MAX
 import type { RosterRow } from "@/lib/roster/load";
 import { CHILD_NAME_MAX, NAME_MAX, nameOk, showPhone } from "@/lib/roster/phone";
 import { formatINR } from "@/lib/rules/format";
+import { addDays, indiaToday, type IsoDate } from "@/lib/attendance/rules";
+import { dayMonth } from "@/lib/attendance/format";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { deleteStudent, makeInvite, revokeInvite, setDays, setDiscount, setStatus, updateStudent } from "../actions";
+import { deleteStudent, makeInvite, revokeInvite, setDays, setDiscount, setJoined, setStatus, updateStudent } from "../actions";
 import type { RosterBatch } from "./RosterView";
 
 const chip = (on: boolean) =>
@@ -67,6 +69,10 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
   const [removing, setRemoving] = useState(false);
   const [days, setDaysPicked] = useState<number[]>(row.days);
   const [dayOver, setDayOver] = useState<{ live: number; capacity: number } | null>(null);
+  // S6c: joining date (Aditya, 10 Dec). Earlier → earlier classes can be marked; later than a saved mark → refused.
+  const today = indiaToday();
+  const [joined, setJoinedPicked] = useState(row.joined_on);
+  const joinedMin = row.joined_on < addDays(today, -60) ? row.joined_on : addDays(today, -60);
   const daysChanged = days.length !== row.days.length || days.some((d) => !row.days.includes(d));
   const adults = batch.age_band === "adults";
   const title = s.child_first_name ?? s.parent_name ?? t("nameMissing");
@@ -100,6 +106,14 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
       done(t("daysSaved"));
     });
   };
+
+  const saveJoined = () =>
+    start(async () => {
+      const r = await setJoined(batch.id, row.enrollment_id, joined);
+      if (!r.ok && r.problem === "marks") return void notify(t("joinedBlocked", { date: dayMonth(r.first as IsoDate, locale) }));
+      if (!r.ok) return void notify(t("failed"));
+      done(t("joinedSaved"));
+    });
 
   const invite = () =>
     start(async () => {
@@ -161,6 +175,26 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
               {t("makeupsMonth", { n: row.makeups_month })}
             </p>
           )}
+
+          <section data-testid="joined-section">
+            <label htmlFor={`${ids}-joined`} className="block text-body font-semibold text-ink">
+              {t("joinedLabel")}
+            </label>
+            <p className="mb-2 text-small text-ink-3">{t("joinedEditHint")}</p>
+            <input
+              id={`${ids}-joined`}
+              type="date"
+              data-testid="edit-joined"
+              value={joined}
+              min={joinedMin}
+              max={today}
+              onChange={(e) => setJoinedPicked(e.target.value || row.joined_on)}
+              className={input}
+            />
+            <Button type="button" variant="secondary" size="md" className="mt-2" onClick={saveJoined} disabled={pending || joined === row.joined_on || joined > today || joined < joinedMin} data-testid="save-joined">
+              {t("joinedSave")}
+            </Button>
+          </section>
 
           {row.status !== "left" && batch.days.length > 1 && (
             <section>

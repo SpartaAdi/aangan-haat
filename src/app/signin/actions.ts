@@ -19,6 +19,7 @@ import { passkeySignInOffered, type PasskeyFailure } from "@/lib/auth/passkey";
 import { isCredentialJSON, isChallengeId, setPasskeyHint } from "@/lib/auth/passkey-server";
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { PAGE_COOKIE } from "@/lib/host/load";
 
 /** detail = short support code, shown in small print (never personal data). */
 export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure; detail?: string };
@@ -318,8 +319,14 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
     const { id: _id, ...fields } = row;
     // Host view needs the host role, which the database grants when the draft is saved: so this one waits.
     draftSave = insertOrUpdate(supabase, "business", row, fields, "id", draft.id).then(async (error) => {
-      if (error) return;
+      // S6c: a 4th page is refused by the database (3 per person) → the page list says why.
+      if (error) {
+        if (error.code === "P0005") to = "/host/pages?full=1";
+        return;
+      }
       await supabase.from("profile").update({ last_mode: "host" }).eq("id", uid);
+      // S6c: the page just made becomes the one every host screen works on.
+      (await cookies()).set(PAGE_COOKIE, draft.id, { ...(await cookieBase()), maxAge: YEAR });
       to = "/host";
     });
   } else if (intent.as === "host" && intent.next === "/") {

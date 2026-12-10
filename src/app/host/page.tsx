@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
@@ -12,10 +13,9 @@ import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StatTile } from "@/components/aangan/StatTile";
 import { TopBar } from "@/components/aangan/TopBar";
-import { Button } from "@/components/ui/button";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadChecklist, loadMyPage, loadOpensWeek } from "@/lib/host/load";
+import { PAGE_COOKIE, loadChecklist, loadMyPages, loadOpensWeek, pickPage } from "@/lib/host/load";
 import { dayText, labelsFrom, timeRange, timingsLine } from "@/lib/host/timings";
 import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
 import { pagePath, pageUrl } from "@/lib/host/rules";
@@ -43,9 +43,12 @@ export default async function HostPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host");
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
+  // S6c: every page of this login; the one being worked on is the chosen one (switcher), else the first.
+  const pages = await loadMyPages(supabase);
+  const page = pickPage(pages, (await cookies()).get(PAGE_COOKIE)?.value);
   if (!page) redirect("/onboarding/host");
-  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes] = await Promise.all([
+  const hasClass = pages.some((p) => p.type === "class");
+  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm] = await Promise.all([
 
     getTranslations("draft"),
     getTranslations("page"),
@@ -60,6 +63,7 @@ export default async function HostPage() {
     getTranslations("roster"),
     page.type === "class" ? loadRosterCounts(supabase, page.id) : Promise.resolve(null),
     page.type === "class" ? loadBatchTimes(supabase, page.id) : Promise.resolve([]),
+    getTranslations("myPages"),
   ]);
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
   // times and opens Batches and students; the page's own When text is no longer used.
@@ -126,7 +130,23 @@ export default async function HostPage() {
   return (
     <>
       <TopBar title={t("bar")} />
-      <main className={cn("step-enter mx-auto max-w-lg space-y-4 px-4 pt-2", page.type === "class" ? "pb-32" : "pb-12")}>
+      <main className={cn("step-enter mx-auto max-w-lg space-y-4 px-4 pt-2", hasClass ? "pb-32" : "pb-12")}>
+        {pages.length > 1 && (
+          // S6c: which page these settings belong to, and one tap to the others.
+          <Link href="/host/pages" prefetch={false} className={`${card} pressable flex min-h-14 items-center gap-3 py-3`} data-testid="page-switch">
+            <span className="min-w-0 flex-1">
+              <span className="block text-small text-ink-2">{tm("working", { n: pages.length })}</span>
+              <span className="block break-words text-body-strong text-ink" data-testid="page-switch-name">
+                {page.name}
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-body font-semibold text-brand">
+              {tm("switch")}
+              <ChevronRight className="size-5" aria-hidden />
+            </span>
+          </Link>
+        )}
+
         {page.status === "paused" && (
           <section className={card} data-testid="page-paused" aria-live="polite">
             <p className="flex items-center gap-2 text-body font-semibold text-warn">
@@ -154,45 +174,24 @@ export default async function HostPage() {
           </section>
         )}
 
+        {/* S6c (Aditya, 10 Dec): status → Edit your page + Batches → one small Share row → opens (small) → help. */}
         {page.status === "live" ? (
-          <>
-            <section className={card} data-testid="page-live">
-              <p className="flex items-center gap-2 font-display text-h2 text-success">
-                <CheckCircle2 className="size-6 shrink-0" aria-hidden />
-                {tp("liveTitle")}
-              </p>
-              <p className="mt-1 text-body text-ink-2">{tp("liveBody")}</p>
-              <Link
-                href={pagePath(page.page_code, page.name)}
-                prefetch={false}
-                data-testid="view-page"
-                className="pressable mt-3 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4"
-              >
-                {tp("view")}
-                <ExternalLink className="size-4" aria-hidden />
-              </Link>
-            </section>
-            <section className="space-y-2">
-              <h2 className="font-display text-h2 text-ink">{tp("share")}</h2>
-              <ShareButtons url={url} name={page.name} source="wa" />
-              <Button asChild variant="secondary">
-                <Link href="/host/poster" prefetch={false} data-testid="poster-link">
-                  <QrCode aria-hidden />
-                  {tp("poster")}
-                </Link>
-              </Button>
-            </section>
-            {opens && (
-              <section className="space-y-2" data-testid="page-opens">
-                <h2 className="font-display text-h2 text-ink">{tp("opensTitle")}</h2>
-                <div className="grid grid-cols-2 gap-3">
-                  <StatTile value={opens.qr.toLocaleString("en-IN")} label={tp("opensQr")} />
-                  <StatTile value={opens.wa.toLocaleString("en-IN")} label={tp("opensWa")} />
-                </div>
-                <p className="text-small text-ink-3">{tp("opensNote")}</p>
-              </section>
-            )}
-          </>
+          <section className={card} data-testid="page-live">
+            <p className="flex items-center gap-2 font-display text-h2 text-success">
+              <CheckCircle2 className="size-6 shrink-0" aria-hidden />
+              {tp("liveTitle")}
+            </p>
+            <p className="mt-1 text-body text-ink-2">{tp("liveBody")}</p>
+            <Link
+              href={pagePath(page.page_code, page.name)}
+              prefetch={false}
+              data-testid="view-page"
+              className="pressable mt-3 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4"
+            >
+              {tp("view")}
+              <ExternalLink className="size-4" aria-hidden />
+            </Link>
+          </section>
         ) : (
           page.status === "draft" && (
             <>
@@ -202,8 +201,16 @@ export default async function HostPage() {
           )
         )}
 
+        {published ? (
+          <EditList title={tp("editTitle")} rows={editRows} />
+        ) : (
+          <>
+            <ProgressSteps steps={steps} />
+            <p className="text-small text-ink-3">{t("saved")}</p>
+          </>
+        )}
+
         {roster && (
-          // S5: batches live here until the host bar's More arrives (S6). A nudge only — never blocks publishing.
           <Link href="/host/batches" prefetch={false} className={`${card} pressable flex items-center gap-3`} data-testid="batches-card">
             <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
               <Users className="size-5" />
@@ -218,13 +225,25 @@ export default async function HostPage() {
           </Link>
         )}
 
-        {published ? (
-          <EditList title={tp("editTitle")} rows={editRows} />
-        ) : (
-          <>
-            <ProgressSteps steps={steps} />
-            <p className="text-small text-ink-3">{t("saved")}</p>
-          </>
+        {page.status === "live" && (
+          <section className="space-y-2" data-testid="share-row">
+            <h2 className="text-body-strong text-ink">{tp("share")}</h2>
+            <ShareButtons url={url} name={page.name} source="wa" />
+            <Link href="/host/poster" prefetch={false} data-testid="poster-link" className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4">
+              <QrCode className="size-5" aria-hidden />
+              {tp("poster")}
+            </Link>
+          </section>
+        )}
+        {opens && (
+          <section className="space-y-2" data-testid="page-opens">
+            <h2 className="text-body-strong text-ink-2">{tp("opensTitle")}</h2>
+            <div className="grid grid-cols-2 gap-3">
+              <StatTile value={opens.qr.toLocaleString("en-IN")} label={tp("opensQr")} />
+              <StatTile value={opens.wa.toLocaleString("en-IN")} label={tp("opensWa")} />
+            </div>
+            <p className="text-small text-ink-3">{tp("opensNote")}</p>
+          </section>
         )}
 
         <ListingCard
@@ -242,15 +261,18 @@ export default async function HostPage() {
             <ArrowRight className="size-5" aria-hidden />
           </button>
         </form>
-        <p className="text-center">
+        <p className="flex flex-wrap justify-center gap-x-6">
+          <Link href="/host/pages" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="my-pages-link">
+            {tm("link")}
+          </Link>
           <Link href="/profile" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
             {t("profile")}
           </Link>
         </p>
         <PasskeyOfferSlot userId={account.session.userId} />
       </main>
-      {/* S6a: class hosts get the host bar (Today · Your page · More). Other page types keep what they had. */}
-      {page.type === "class" && <HostNav />}
+      {/* S6a: class hosts get the host bar (Today · Your page · More). S6c: any class page among her pages. */}
+      {hasClass && <HostNav />}
     </>
   );
 }

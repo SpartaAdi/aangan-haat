@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { indiaToday } from "@/lib/attendance/rules";
 import { loadMyPage } from "@/lib/host/load";
 import { loadBatch, loadKnownStudents } from "@/lib/roster/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -30,6 +31,7 @@ export default async function AddStudentsPage({ params }: { params: Promise<{ id
         <p className="mb-3 break-words text-body font-semibold text-ink-2">{batch.name}</p>
         <AddStudents
           batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}
+          today={indiaToday()}
           known={known.map((k) => ({ studentId: k.studentId, phone: k.phone, parentName: k.parentName, childName: k.childName, inThisBatch: k.batchIds.includes(batch.id) }))}
         />
       </main>

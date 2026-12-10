@@ -1,4 +1,4 @@
-import { ChevronRight, Plus, Store } from "lucide-react";
+import { ChevronRight, Layers, Plus, Store } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { loadMyPage } from "@/lib/host/load";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * No page yet + `startIfNone` (signed in): "Set up your page" goes straight to the host steps — no welcome
  * screens again (Aditya, 4 Dec).
  */
-export async function MyPageRow({ className, testId, startIfNone = false }: { className?: string; testId?: string; startIfNone?: boolean }) {
+export async function MyPageRow({ className, testId, startIfNone = false, withPages = false }: { className?: string; testId?: string; startIfNone?: boolean; /** S6c: Profile also shows "Your pages" (switch / make another) */ withPages?: boolean }) {
   const page = await loadMyPage(await createSupabaseServer()).catch(() => null);
   const t = await getTranslations("page");
   if (!page) {
@@ -35,7 +35,7 @@ export async function MyPageRow({ className, testId, startIfNone = false }: { cl
     );
   }
   const status = page.status === "live" ? t("rowLive") : page.status === "paused" ? t("rowPaused") : t("rowDraft");
-  return (
+  const row = (
     <Link
       href="/host"
       prefetch={false}
@@ -52,5 +52,22 @@ export async function MyPageRow({ className, testId, startIfNone = false }: { cl
       </span>
       <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
     </Link>
+  );
+  if (!withPages) return row;
+  const tm = await getTranslations("myPages");
+  return (
+    <>
+      {row}
+      <Link href="/host/pages" prefetch={false} data-testid="profile-my-pages" className="pressable flex min-h-14 items-center gap-3 rounded-card bg-surface p-4 shadow-card">
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-marigold/20 text-ink">
+          <Layers className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-body font-semibold text-ink">{tm("profileRow")}</span>
+          <span className="block break-words text-small text-ink-2">{tm("profileRowBody")}</span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+      </Link>
+    </>
   );
 }

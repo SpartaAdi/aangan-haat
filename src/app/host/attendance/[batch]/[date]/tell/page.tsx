@@ -7,7 +7,6 @@ import { dayDate, dayMonth } from "@/lib/attendance/format";
 import { loadAbsent } from "@/lib/attendance/load";
 import { absentText, dateInWindow, indiaToday, type AbsentTemplates } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadMyPage } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "../../../BackToToday";
 import { TellList } from "./TellList";
@@ -26,8 +25,7 @@ export default async function TellPage({ params }: { params: Promise<{ batch: st
   const today = indiaToday();
   if (!dateInWindow(date, today)) notFound();
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") redirect("/host");
+  // S6c: any of this login's class pages; attendance_absent refuses a batch that isn't hers.
   const [list, t, locale] = await Promise.all([loadAbsent(supabase, batch, date), getTranslations("attendance"), getLocale() as Promise<Locale>]);
   if (!list) notFound();
   const tpl: AbsentTemplates = {

@@ -16,6 +16,8 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 const UUID = /^[0-9a-f-]{36}$/i;
 type Fail<P extends string> = { ok: false; problem: P | "failed" | "signed_out" };
 
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
 async function myClass() {
   if (!(await accountOrGuest())) return null;
   const supabase = await createSupabaseServer();
@@ -79,12 +81,16 @@ export async function archiveBatch(id: string): Promise<{ ok: true; left: number
 
 export type AddResult = { ok: true; added: number; live: number; capacity: number } | { ok: false; problem: "over"; live: number; capacity: number } | Fail<"cap" | "daily" | "invalid">;
 
-export async function addStudents(batchId: string, rows: AddRow[], allowOver: boolean): Promise<AddResult> {
+export async function addStudents(batchId: string, rows: AddRow[], allowOver: boolean, joinedOn: string | null = null): Promise<AddResult> {
   try {
     if (!UUID.test(batchId) || !Array.isArray(rows) || rows.length < 1 || rows.length > 60) return { ok: false, problem: "invalid" };
     const me = await myClass();
     if (!me) return { ok: false, problem: "signed_out" };
-    const { data, error } = await me.supabase.rpc("roster_add", { p_batch: batchId, p_rows: rows, p_allow_over: allowOver === true });
+    // S6c: a joining date before today (back to 60 days) → roster_add_joined; the database checks the range.
+    const joined = typeof joinedOn === "string" && ISO_DAY.test(joinedOn) ? joinedOn : null;
+    const { data, error } = joined
+      ? await me.supabase.rpc("roster_add_joined", { p_batch: batchId, p_rows: rows, p_allow_over: allowOver === true, p_joined_on: joined })
+      : await me.supabase.rpc("roster_add", { p_batch: batchId, p_rows: rows, p_allow_over: allowOver === true });
     if (error) return { ok: false, problem: error.code === "22023" || error.code === "23514" ? "invalid" : "failed" };
     const r = data as { ok: boolean; problem?: "over" | "cap" | "daily"; added?: number; live?: number; capacity?: number };
     if (!r.ok) return r.problem === "over" ? { ok: false, problem: "over", live: r.live ?? 0, capacity: r.capacity ?? 0 } : { ok: false, problem: r.problem ?? "failed" };
@@ -105,6 +111,24 @@ async function call(fn: string, args: Record<string, unknown>, batchId?: string)
     return { ok: true };
   } catch {
     return { ok: false };
+  }
+}
+
+/** S6c: change a child's joining date. Later than a saved mark is refused (Aditya: block) → the first marked day. */
+export async function setJoined(batchId: string, enrollmentId: string, date: string): Promise<{ ok: true } | { ok: false; problem: "marks"; first: string } | { ok: false; problem: "failed" }> {
+  try {
+    if (!UUID.test(batchId) || !UUID.test(enrollmentId) || !ISO_DAY.test(date)) return { ok: false, problem: "failed" };
+    const me = await myClass();
+    if (!me) return { ok: false, problem: "failed" };
+    const { data, error } = await me.supabase.rpc("enrollment_set_joined", { p_enrollment: enrollmentId, p_date: date });
+    if (error) return { ok: false, problem: "failed" };
+    const r = data as { ok: boolean; problem?: string; first?: string };
+    if (!r.ok) return r.problem === "marks" && r.first ? { ok: false, problem: "marks", first: r.first } : { ok: false, problem: "failed" };
+    refresh(me.page.page_code, batchId);
+    revalidatePath("/host/attendance");
+    return { ok: true };
+  } catch {
+    return { ok: false, problem: "failed" };
   }
 }
 

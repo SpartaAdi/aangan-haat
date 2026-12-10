@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { cache } from "react";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -41,16 +42,18 @@ export type MyPhoto = {
 const PAGE_COLUMNS =
   "id, type, category, category_other, name, bio, timings_note, timings, host_answers, host_states_at, location_kind, status, status_reason, status_note, page_code, published_at, tower:tower_id(code)";
 
+/** S6c: the page the host chose to work on (several pages per login). Checked against her own pages every read. */
+export const PAGE_COOKIE = "aangan_page";
+
+type PageRow = MyPage & { updated_at: string; claimed_at: string | null; created_at: string };
+
 /**
- * The host's page (RLS: owner only). One account can hold more than one business (an old draft from
- * onboarding plus a claimed concierge page, test runs…), so pick the same one every time:
- * a published (live / paused) page first, then the one she worked on most recently, then the claimed
- * one, then the newest. (S4 fix, Aditya 2 Dec: the checklist must never jump to another draft.)
+ * All of the host's pages (RLS: owner only), most relevant first: published (live / paused), then the one she
+ * worked on most recently, then the claimed one, then the newest. (S4 fix, Aditya 2 Dec: never jump to another draft.)
  */
-export async function loadMyPage(supabase: SupabaseClient): Promise<MyPage | null> {
+export async function loadMyPages(supabase: SupabaseClient): Promise<MyPage[]> {
   const { data } = await supabase.from("business").select(`${PAGE_COLUMNS}, updated_at, claimed_at, created_at`).limit(20);
-  const rows = (data ?? []) as unknown as Array<MyPage & { updated_at: string; claimed_at: string | null; created_at: string }>;
-  if (!rows.length) return null;
+  const rows = (data ?? []) as unknown as PageRow[];
   const published = (r: MyPage) => (r.status === "live" || r.status === "paused" ? 1 : 0);
   rows.sort(
     (a, b) =>
@@ -59,7 +62,24 @@ export async function loadMyPage(supabase: SupabaseClient): Promise<MyPage | nul
       (b.claimed_at ?? "").localeCompare(a.claimed_at ?? "") ||
       b.created_at.localeCompare(a.created_at),
   );
-  return rows[0] ?? null;
+  return rows;
+}
+
+/** The page every host screen works on: the one she chose (S6c), else the first of loadMyPages. */
+export async function loadMyPage(supabase: SupabaseClient): Promise<MyPage | null> {
+  return pickPage(await loadMyPages(supabase), (await cookies()).get(PAGE_COOKIE)?.value);
+}
+
+export function pickPage<T extends { id: string }>(pages: T[], chosen: string | undefined): T | null {
+  return pages.find((p) => p.id === chosen) ?? pages[0] ?? null;
+}
+
+/** S6c: the switcher list (host_pages): her pages, whether each can be deleted (an empty, never-published draft). */
+export type HostPageItem = { id: string; name: string; type: BusinessType; status: "draft" | "live" | "paused"; page_code: string; published: boolean; can_delete: boolean };
+export async function loadHostPages(supabase: SupabaseClient): Promise<HostPageItem[]> {
+  const { data, error } = await supabase.rpc("host_pages");
+  if (error) throw new Error("host_pages failed");
+  return (data ?? []) as HostPageItem[];
 }
 
 export async function loadChecklist(supabase: SupabaseClient, businessId: string): Promise<Checklist | null> {
@@ -96,8 +116,13 @@ export const loadMyPageOnce = cache(async (): Promise<MyPage | null> => {
   return loadMyPage(await createSupabaseServer()).catch(() => null);
 });
 
-/** Host view + a class page = the host bar and Today (S6a). Other page types keep what they had. */
+/** Every page of the signed-in person, once per request. */
+export const loadMyPagesOnce = cache(async (): Promise<MyPage[]> => {
+  return loadMyPages(await createSupabaseServer()).catch(() => []);
+});
+
+/** Host view + any class page = the host bar and Today (S6a; S6c: Today covers every class page). */
 export async function isClassHostView(lastMode: string | null | undefined): Promise<boolean> {
   if (lastMode !== "host") return false;
-  return (await loadMyPageOnce())?.type === "class";
+  return (await loadMyPagesOnce()).some((p) => p.type === "class");
 }

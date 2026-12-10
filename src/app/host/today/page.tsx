@@ -12,7 +12,7 @@ import { loadDayBatches, loadHostNotices, type HostNotice } from "@/lib/attendan
 import { addDays, dayState, firstName, indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
-import { loadMyPage } from "@/lib/host/load";
+import { loadMyPages } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { SeenMarker } from "../attendance/SeenMarker";
@@ -30,16 +30,21 @@ export default async function TodayPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/today");
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page) redirect("/onboarding/host");
-  if (page.type !== "class") redirect("/host");
+  // S6c: Today covers every class page of this login (Aditya, 10 Dec).
+  const pages = await loadMyPages(supabase);
+  if (!pages.length) redirect("/onboarding/host");
+  const classPages = pages.filter((p) => p.type === "class");
+  if (!classPages.length) redirect("/host");
+  const several = classPages.length > 1;
   const today = indiaToday();
   // S6b: parents' notices for today and the next 7 days (cancelled ones never come back).
   const [t, ta, locale, batches, notices] = await Promise.all([
     getTranslations("today"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
-    loadDayBatches(supabase, page.id, today),
+    Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, today).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))).then((all) =>
+      all.flat().sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name)),
+    ),
     loadHostNotices(supabase, today, addDays(today, 7)),
   ]);
   const todays = batches.filter((b) => b.on_day);
@@ -151,7 +156,9 @@ export default async function TodayPage() {
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block break-words text-body-strong text-ink">{b.name}</span>
-                        <span className="block text-small text-ink-2">{timeRange(b.start, b.end)}</span>
+                        <span className="block break-words text-small text-ink-2" data-testid="today-batch-when">
+                          {several ? `${b.page} · ${timeRange(b.start, b.end)}` : timeRange(b.start, b.end)}
+                        </span>
                         <span
                           data-testid="today-batch-status"
                           className={cn(
