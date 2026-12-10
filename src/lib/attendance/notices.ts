@@ -32,9 +32,16 @@ export function noticeButtons(t: ClassTimes, expectedToday: boolean, nowMin: num
   return { late: nowMin >= toMinutes(t.start) - LATE_OPENS_MIN && nowMin < end, absent: nowMin < end };
 }
 
-/** Cancel ("I'm coming after all"): late / absent until today's class ends; leave while any day is left. */
-export function canCancel(n: Pick<Notice, "kind" | "from" | "to">, t: ClassTimes, today: IsoDate, nowMin: number): boolean {
-  if (n.kind === "leave") return n.to >= today;
+/** Today's class is over (on a day the child is expected): Running late / Absent today are gone until the next one. */
+export const classOverToday = (t: ClassTimes, expectedToday: boolean, nowMin: number): boolean => expectedToday && nowMin >= toMinutes(t.end);
+
+/**
+ * Cancel ("I'm coming after all"): late / absent until today's class ends. Leave: while a day whose class hasn't
+ * passed is left — today counts as passed once today's class (on the child's day) has ended. Mirrors notice_cancel
+ * (20261211120000_s6b_leave_cancel.sql).
+ */
+export function canCancel(n: Pick<Notice, "kind" | "from" | "to">, t: ClassTimes, today: IsoDate, nowMin: number, expectedToday: boolean): boolean {
+  if (n.kind === "leave") return n.to >= (classOverToday(t, expectedToday, nowMin) ? addDays(today, 1) : today);
   return n.from === today && nowMin < toMinutes(t.end);
 }
 

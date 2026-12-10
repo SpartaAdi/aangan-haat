@@ -219,17 +219,29 @@ test.describe("S6b · Parent side of attendance", () => {
     expect(sql(`select count(*) from public.attendance_notice where enrollment_id = '${enrol("Aarav")}' and kind = 'late' and cancelled_at is null`)).toBe("1");
   });
 
-  test("7 · after the class ends: Running late and Absent today are gone; On leave stays", async () => {
+  test("7 · after the class ends (seen on coming back to the app): buttons gone with a line saying why; leave keeps today", async () => {
     test.skip(nowMin() < 3, "just after midnight India time — no earlier class time to move to");
     const before = sql(`select start_time || '|' || end_time from public.batch where id = '${batchId}'`);
+    const p = parent.page;
+    await expect(p.getByTestId("btn-late")).toHaveCount(0); // late already sent (step 6)
+    await expect(p.getByTestId("class-over")).toHaveCount(0);
+    const oldTime = (await p.getByTestId("class-days").textContent())!;
     const n = nowMin();
     sql(`update public.batch set start_time = '${hm(Math.max(n - 2, 0))}', end_time = '${hm(n - 1)}' where id = '${batchId}'`);
-    const p = parent.page;
-    await p.reload();
+    // No reload: the parent switches to WhatsApp and back → the screen fetches itself again.
+    await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(p.getByTestId("class-days")).not.toHaveText(oldTime); // the new class time
+    await expect(p.getByTestId("class-over")).toHaveText("Today's class is over. Running late and Absent today come back on the next class day.");
     await expect(p.getByTestId("btn-leave")).toBeVisible();
     await expect(p.getByTestId("btn-late")).toHaveCount(0);
     await expect(p.getByTestId("btn-absent")).toHaveCount(0);
     await expect(p.locator('[data-testid="my-notice"][data-kind="late"]').getByTestId("notice-cancel")).toHaveCount(0); // too late to cancel
+    // Diya's leave (today → +2): Cancel leave keeps today, whose class has passed.
+    await p.goto(parentUrl("Diya"));
+    await p.locator('[data-testid="my-notice"][data-kind="leave"]').getByTestId("notice-cancel").click();
+    await expect.poll(() => sql(`select date_to || ':' || (cancelled_at is null) from public.attendance_notice where enrollment_id = '${enrol("Diya")}' and kind = 'leave'`)).toBe(`${TODAY}:true`);
+    await p.reload();
+    await expect(p.locator('[data-testid="my-notice"][data-kind="leave"]').getByTestId("notice-cancel")).toHaveCount(0); // only today left
     const [s, e] = before.split("|");
     sql(`update public.batch set start_time = '${s}', end_time = '${e}' where id = '${batchId}'`);
   });

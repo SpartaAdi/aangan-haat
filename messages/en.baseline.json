@@ -1299,5 +1299,6 @@
   "parentClass.wa.absent": "{greet} {child} won't come to {batch} today.{sign}",
   "parentClass.wa.leave": "{greet} {child} is on leave from {from} to {to} ({batch}).{sign}",
   "parentClass.wa.yourChild": "my child",
-  "parentClass.wa.sign": " — {parent}"
+  "parentClass.wa.sign": " — {parent}",
+  "parentClass.classOver": "Today's class is over. Running late and Absent today come back on the next class day."
 }

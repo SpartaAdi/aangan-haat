@@ -4,6 +4,7 @@ import hiMessages from "@messages/hi.json";
 import {
   allPresentChanges,
   canCancel,
+  classOverToday,
   expectedOn,
   leaveCovers,
   leaveMaxTo,
@@ -54,11 +55,25 @@ describe("notice time windows (India time)", () => {
   });
   it("cancel: late/absent until class end today; leave while a day is left", () => {
     const today = "2026-12-10";
-    expect(canCancel({ kind: "absent", from: today, to: today }, KATHAK, today, m("17:29"))).toBe(true);
-    expect(canCancel({ kind: "absent", from: today, to: today }, KATHAK, today, m("17:30"))).toBe(false);
-    expect(canCancel({ kind: "late", from: "2026-12-09", to: "2026-12-09" }, KATHAK, today, m("10:00"))).toBe(false);
-    expect(canCancel({ kind: "leave", from: "2026-12-01", to: today }, KATHAK, today, m("23:00"))).toBe(true);
-    expect(canCancel({ kind: "leave", from: "2026-12-01", to: "2026-12-09" }, KATHAK, today, m("09:00"))).toBe(false);
+    expect(canCancel({ kind: "absent", from: today, to: today }, KATHAK, today, m("17:29"), true)).toBe(true);
+    expect(canCancel({ kind: "absent", from: today, to: today }, KATHAK, today, m("17:30"), true)).toBe(false);
+    expect(canCancel({ kind: "late", from: "2026-12-09", to: "2026-12-09" }, KATHAK, today, m("10:00"), true)).toBe(false);
+    expect(canCancel({ kind: "leave", from: "2026-12-01", to: today }, KATHAK, today, m("17:00"), true)).toBe(true);
+    expect(canCancel({ kind: "leave", from: "2026-12-01", to: today }, KATHAK, today, m("23:00"), true)).toBe(false); // today's class passed
+    expect(canCancel({ kind: "leave", from: "2026-12-01", to: "2026-12-09" }, KATHAK, today, m("09:00"), true)).toBe(false);
+  });
+  it("leave: today's class passed → only later days can be cancelled (not their day → today still counts)", () => {
+    const today = "2026-12-10";
+    const one = { kind: "leave" as const, from: today, to: today };
+    expect(canCancel(one, KATHAK, today, m("17:29"), true)).toBe(true);
+    expect(canCancel(one, KATHAK, today, m("17:30"), true)).toBe(false);
+    expect(canCancel(one, KATHAK, today, m("17:30"), false)).toBe(true);
+    expect(canCancel({ ...one, to: "2026-12-12" }, KATHAK, today, m("17:30"), true)).toBe(true);
+  });
+  it("class over today: only on the child's day, from the end time", () => {
+    expect(classOverToday(KATHAK, true, m("17:29"))).toBe(false);
+    expect(classOverToday(KATHAK, true, m("17:30"))).toBe(true);
+    expect(classOverToday(KATHAK, false, m("23:00"))).toBe(false);
   });
 });
 

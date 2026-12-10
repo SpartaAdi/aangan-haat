@@ -123,7 +123,7 @@ attendance_notice(id, business_id, batch_id, enrollment_id, student_id, kind[lat
                                                     --   2 h before start); leave: from ≥ today, to ≤ from + 60; no reason on late.
                                                     --   One live notice per (enrolment, kind, date_from): a repeat replaces it.
 -- S6b functions (all IST, security definer): notice_send (linked parent only, 20 a day, audit notice.sent) ·
---   notice_cancel (until the class ends; a started leave is cut to yesterday) · my_attendance (own child: 90 days,
+--   notice_cancel (late/absent until the class ends; a leave keeps every day whose class has passed — today counts once today's class on the child's day has ended; replaced in 20261211120000) · my_attendance (own child: 90 days,
 --   live notices, make-ups this month; never other children or totals) · attendance_parent_reason (absent rows,
 --   30 days, never over a host reason) · notices_for_host(from, to ≤ 31 days) · notice_seen(ids) (owner, called from
 --   the phone once the list is visible) · makeup_add (30-day window, asks first when over the day's seats) ·

@@ -2,6 +2,7 @@
 
 import { CalendarRange, Clock, MessageCircle, RotateCw, UserX } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { track } from "@/lib/adapters/analytics/track";
 import { dayDate, dayMonth } from "@/lib/attendance/format";
 import {
   canCancel,
+  classOverToday,
   expectedOn,
   monthSummary,
   noticeButtons,
@@ -74,11 +76,37 @@ export function ParentClass(p: {
     return () => window.clearInterval(id);
   }, []);
 
+  // Back to the app (from WhatsApp, another tab, a phone kept in a pocket): fetch this screen again, so a changed
+  // class time, a host's mark or "Seen ✓" shows without a manual reload. Fresh data replaces what's on screen.
+  const router = useRouter();
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState !== "visible") return;
+      setNowMin(indiaMinutes());
+      router.refresh();
+    };
+    const shown = (e: PageTransitionEvent) => e.persisted && back(); // restored from the back/forward cache
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("pageshow", shown);
+    return () => {
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("pageshow", shown);
+    };
+  }, [router]);
+  // A refresh brings new props: take them (React's "adjust state while rendering" pattern, no extra effect pass).
+  const [seenProps, setSeenProps] = useState({ notices: p.notices, rows: p.rows });
+  if (seenProps.notices !== p.notices || seenProps.rows !== p.rows) {
+    setSeenProps({ notices: p.notices, rows: p.rows });
+    setNotices(p.notices);
+    setRows(p.rows);
+  }
+
   type HostKey = "sentTo" | "tellHost" | "alsoWa" | "reasonByHost";
   const hostWord = (k: HostKey, kNo: `${HostKey}NoName`) => (p.host ? t(k, { host: p.host }) : t(kNo));
   const times = { start: p.start, end: p.end };
   const expectedToday = expectedOn(p.days, p.joinedOn, p.today);
   const open = noticeButtons(times, expectedToday, nowMin);
+  const over = classOverToday(times, expectedToday, nowMin);
   const has = (k: NoticeKind) => notices.some((n) => n.kind === k && n.from === p.today);
   const kindText = (n: Notice) =>
     n.kind === "late"
@@ -208,6 +236,11 @@ export function ParentClass(p: {
             {t("btnAbsent")}
           </Button>
         )}
+        {over && (
+          <p className="text-small text-ink-2" data-testid="class-over">
+            {t("classOver")}
+          </p>
+        )}
         <Button type="button" variant="secondary" className={big} disabled={busy !== null} onClick={() => setLeave(true)} data-testid="btn-leave">
           <CalendarRange aria-hidden />
           {t("btnLeave")}
@@ -260,7 +293,7 @@ export function ParentClass(p: {
                       </a>
                     </Button>
                   )}
-                  {canCancel(n, times, p.today, nowMin) && (
+                  {canCancel(n, times, p.today, nowMin, expectedToday) && (
                     <button
                       type="button"
                       onClick={() => void cancel(n.id, true)}
