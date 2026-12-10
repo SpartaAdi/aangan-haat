@@ -196,7 +196,7 @@ select is(public.seats_left(pg_temp.v('batch')::uuid), 0, 'logged out: seats_lef
 select is(pg_get_function_result('public.seats_left(uuid)'::regprocedure), 'integer', 'public seats function returns a number only');
 select is((public.public_page(pg_temp.v('code')) -> 'batches' -> 0 ->> 'full'), 'true', 'public page: Full');
 select is((select array(select jsonb_object_keys(public.public_page(pg_temp.v('code')) -> 'batches' -> 0) order by 1)),
-  array['age_band', 'cycle', 'days', 'end', 'fee', 'full', 'name', 'seats_left', 'start'], 'public batch keys unchanged: no names, no day-by-day counts');
+  array['age_band', 'cycle', 'day_times', 'days', 'end', 'fee', 'full', 'name', 'seats_left', 'start'], 'public batch keys: no names, no day-by-day counts (S6d adds day_times: weekday class times)');
 select ok(public.public_page(pg_temp.v('code'))::text !~* '\m(aarav|riya|kabir|kavita|neha|sunita)\M|98765|present|absent|sick', 'public page JSON: no names, numbers or attendance');
 reset role;
 

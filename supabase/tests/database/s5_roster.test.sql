@@ -96,7 +96,7 @@ select is((select (public.public_page(v) -> 'batches' -> 0 ->> 'seats_left') fro
 select is((select (public.public_page(v) -> 'batches' -> 0 ->> 'full') from t where k = 'code'), 'false', 'public: not full');
 select ok((select public.public_page(v)::text !~ '98765|99999|Neha|Sunita|Kavita|Meera|Aarav|parent_|child_|student' from t where k = 'code'), 'public page JSON has no phone, name or student keys');
 select is((select array(select jsonb_object_keys(public.public_page(v) -> 'batches' -> 0) order by 1) from t where k = 'code'),
-  array['age_band', 'cycle', 'days', 'end', 'fee', 'full', 'name', 'seats_left', 'start'], 'public batch keys: exactly these');
+  array['age_band', 'cycle', 'day_times', 'days', 'end', 'fee', 'full', 'name', 'seats_left', 'start'], 'public batch keys: exactly these (S6d adds day_times: weekday class times)');
 select throws_ok('select * from public.batch', '42501', null, 'anon cannot read batch');
 select throws_ok('select * from public.student', '42501', null, 'anon cannot read student');
 select throws_ok('select * from public.enrollment', '42501', null, 'anon cannot read enrollment');
