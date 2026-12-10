@@ -1334,7 +1334,8 @@
     "dayOverBody": "This makes {live} on one day for {capacity} seats. Your page will show “Full”.",
     "studentDaysTitle": "Days",
     "makeupsMonth": "Make-ups this month: {n}",
-    "testNotices": "{n, plural, one {# parent notice deleted} other {# parent notices deleted}}"
+    "testNotices": "{n, plural, one {# parent notice deleted} other {# parent notices deleted}}",
+    "nameShortened": "Days and time are no longer part of the name — they show beside it. Save to keep this."
   },
   "join": {
     "bar": "Class invite",

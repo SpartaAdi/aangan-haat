@@ -377,6 +377,23 @@ test.describe("S6b · Parent side of attendance", () => {
     await ctx.close();
   });
 
+  test("a batch name the app made before (“Dance · Mon Tue Wed · 3:30”) is shortened to “Dance” on edit; a typed name is kept", async () => {
+    const old = uuid(
+      sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+           values ('${businessId}', 'Dance · Mon Tue Wed · 3:30', '{1,2,3,4,5}', '18:30', '19:00', '5-7', 10, 250, 'monthly') returning id`),
+    );
+    const p = host.page;
+    await p.goto(`/host/batches/${old}/edit`);
+    await expect(p.getByTestId("batch-name")).toHaveValue("Dance");
+    await expect(p.getByTestId("name-hint")).toHaveText("Days and time are no longer part of the name — they show beside it. Save to keep this.");
+    await p.getByTestId("save-batch").click();
+    await expect.poll(() => sql(`select name from public.batch where id = '${old}'`)).toBe("Dance");
+    await p.goto(`/host/batches/${batchId}/edit`);
+    await expect(p.getByTestId("batch-name")).toHaveValue(batchName); // typed by the host: never changed
+    await expect(p.getByTestId("name-hint")).toHaveText("Filled in for you — change it if you like.");
+    sql(`update public.batch set active = false, archived_at = now() where id = '${old}'`);
+  });
+
   test("11 · हिंदी: the class screen fits at this width", async ({ baseURL }) => {
     const p = parent.page;
     await parent.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);

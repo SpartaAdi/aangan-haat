@@ -1,17 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { batchProblem, plusHour, shortTime, suggestName, type BatchDraft } from "./batch-name";
+import { batchProblem, oldAutoName, plusHour, shortTime, suggestName, type BatchDraft } from "./batch-name";
 import { seatsLeft, isFull } from "./seats";
 
 const W = { days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], weekdays: "Weekdays", weekends: "Weekends", everyDay: "Every day" };
 
 describe("suggestName", () => {
-  it("Aditya's test 1", () => {
-    expect(suggestName("Kathak", [3, 1], "16:30", W)).toBe("Kathak · Mon Wed · 4:30");
+  it("the style only — days and time are shown beside the name, never in it (S6b)", () => {
+    expect(suggestName("Kathak")).toBe("Kathak");
+    expect(suggestName("  Chess ")).toBe("Chess");
   });
-  it("shortcuts and partial picks", () => {
-    expect(suggestName("Yoga", [1, 2, 3, 4, 5], "07:00", W)).toBe("Yoga · Weekdays · 7:00");
-    expect(suggestName("Chess", [], "", W)).toBe("Chess");
-    expect(suggestName("Tabla", [6, 7], "12:00", W)).toBe("Tabla · Weekends · 12:00");
+});
+
+describe("oldAutoName", () => {
+  it("names the app made before S6b → the style", () => {
+    expect(oldAutoName("Kathak · Mon Wed · 4:30", W)).toBe("Kathak");
+    expect(oldAutoName("Dance · Mon Tue Wed · 3:30", W)).toBe("Dance");
+    expect(oldAutoName("Yoga · Weekdays · 7:00", W)).toBe("Yoga");
+    expect(oldAutoName("Tabla · Weekends", W)).toBe("Tabla");
+    expect(oldAutoName("Chess · 12:00", W)).toBe("Chess");
+  });
+  it("names the host typed are never touched", () => {
+    expect(oldAutoName("Kathak", W)).toBeNull();
+    expect(oldAutoName("Kathak · Beginners", W)).toBeNull();
+    expect(oldAutoName("Kathak · Mon Wed · Seniors", W)).toBeNull();
+    expect(oldAutoName("Art · 4:30 PM", W)).toBeNull();
+    expect(oldAutoName("Kathak · Mon Wed Fun · 4:30", W)).toBeNull();
   });
 });
 

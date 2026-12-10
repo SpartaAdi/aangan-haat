@@ -1,5 +1,5 @@
 /**
- * Batches (S5): the form's pure rules. Name suggested from style/category + days + time, e.g. "Kathak · Mon Wed · 4:30".
+ * Batches (S5): the form's pure rules. Name suggested from the style / category only (S6b), e.g. "Kathak".
  * Mirrors the checks in public.batch_save.
  */
 export const AGE_BANDS = ["2-4", "5-7", "8-10", "11-13", "adults"] as const;
@@ -49,9 +49,29 @@ export function daysShort(days: number[], w: DayWords): string {
   return d.map((n) => w.days[n - 1] ?? "").join(" ");
 }
 
-/** "Kathak · Mon Wed · 4:30" — parts that aren't picked yet are left out. */
-export function suggestName(style: string, days: number[], start: string, w: DayWords): string {
-  return [style.trim(), days.length ? daysShort(days, w) : "", HM.test(start) ? shortTime(start) : ""].filter(Boolean).join(" · ").slice(0, NAME_MAX);
+/**
+ * The suggested name is the style only ("Kathak"). Days and time are shown beside the name everywhere, and a name
+ * that held them went stale when the batch changed (Aditya, 10 Dec, S6b test). The host can still type any name.
+ */
+export function suggestName(style: string): string {
+  return style.trim().slice(0, NAME_MAX);
+}
+
+const DAY_PART = (p: string, w: DayWords) =>
+  p === w.weekdays || p === w.weekends || p === w.everyDay || (p.split(" ").length > 0 && p.split(" ").every((x) => w.days.includes(x)));
+const TIME_PART = /^(1[0-2]|[1-9]):[0-5]\d$/;
+
+/**
+ * A name the app made before S6b ("Kathak · Mon Wed · 4:30", "Yoga · Weekdays", "Chess · 7:00") → its style
+ * ("Kathak"); a name the host typed (anything else) → null, never changed.
+ */
+export function oldAutoName(name: string, w: DayWords): string | null {
+  const parts = name.split(" · ");
+  if (parts.length < 2 || parts.length > 3 || !parts[0]!.trim()) return null;
+  const rest = parts.slice(1);
+  const ok =
+    rest.length === 2 ? DAY_PART(rest[0]!, w) && TIME_PART.test(rest[1]!) : DAY_PART(rest[0]!, w) || TIME_PART.test(rest[0]!);
+  return ok ? parts[0]!.trim() : null;
 }
 
 export type BatchProblem = "name" | "days" | "time" | "age" | "capacity" | "fee";

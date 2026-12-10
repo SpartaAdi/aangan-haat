@@ -1096,6 +1096,7 @@
   "roster.studentDaysTitle": "Days",
   "roster.makeupsMonth": "Make-ups this month: {n}",
   "roster.testNotices": "{n, plural, one {# parent notice deleted} other {# parent notices deleted}}",
+  "roster.nameShortened": "Days and time are no longer part of the name — they show beside it. Save to keep this.",
   "join.bar": "Class invite",
   "join.title": "{host} added you to a class",
   "join.titleNoHost": "You've been added to a class",

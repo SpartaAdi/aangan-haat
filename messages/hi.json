@@ -1334,7 +1334,8 @@
     "dayOverBody": "इससे एक दिन {capacity} सीटों पर {live} हो जाएंगे। आपके पेज पर “Full” दिखेगा।",
     "studentDaysTitle": "दिन",
     "makeupsMonth": "इस महीने make-up: {n}",
-    "testNotices": "{n, plural, one {माता-पिता का # नोटिस हटाया} other {माता-पिता के # नोटिस हटाए}}"
+    "testNotices": "{n, plural, one {माता-पिता का # नोटिस हटाया} other {माता-पिता के # नोटिस हटाए}}",
+    "nameShortened": "दिन और समय अब नाम में नहीं रहेंगे — वो नाम के साथ अलग से दिखते हैं। रखने के लिए सेव करें।"
   },
   "join": {
     "bar": "क्लास का invite",

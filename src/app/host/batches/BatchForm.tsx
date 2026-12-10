@@ -18,6 +18,7 @@ import {
   NAME_MAX,
   plusHour,
   START_CHIPS,
+  oldAutoName,
   suggestName,
   type BatchDraft,
 } from "@/lib/roster/batch-name";
@@ -43,30 +44,34 @@ const SHORTCUTS = [
 
 /**
  * New / edit batch (S5). Examples to tap everywhere (DESIGN §8): style, days, start time, age group, seats, fee
- * and cycle are all chips; the name fills itself in ("Kathak · Mon Wed · 4:30") until she types her own.
+ * and cycle are all chips; the name fills itself in with the style ("Kathak") until the host types their own.
+ * Editing a batch whose name the app made before S6b ("Kathak · Mon Wed · 4:30") shortens it to the style; saving keeps that.
  */
 export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string | null; initial: BatchDraft | null; styles: string[]; fallbackStyle: string }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
   const router = useRouter();
   const ids = useId();
-  const [v, setV] = useState<BatchDraft>(initial ?? { name: "", days: [], start: "", end: "", age_band: "", capacity: null, fee: null, cycle: "monthly" });
+  const words = useMemo(
+    () => ({ days: [1, 2, 3, 4, 5, 6, 7].map((n) => tw(`d${n}` as "d1")), weekdays: tw("weekdays"), weekends: tw("weekends"), everyDay: tw("everyDay") }),
+    [tw],
+  );
+  const [shortened] = useState(() => (initial ? oldAutoName(initial.name, words) : null));
+  const [v, setV] = useState<BatchDraft>(() =>
+    initial ? { ...initial, name: shortened ?? initial.name } : { name: "", days: [], start: "", end: "", age_band: "", capacity: null, fee: null, cycle: "monthly" },
+  );
   const [style, setStyle] = useState<string | null>(null);
   const [nameTouched, setNameTouched] = useState(initial !== null);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
   // null = never opened (sheet code not loaded yet).
   const [over, setOver] = useState<{ live: number; capacity: number; open: boolean } | null>(null);
-  const words = useMemo(
-    () => ({ days: [1, 2, 3, 4, 5, 6, 7].map((n) => tw(`d${n}` as "d1")), weekdays: tw("weekdays"), weekends: tw("weekends"), everyDay: tw("everyDay") }),
-    [tw],
-  );
 
   const update = (patch: Partial<BatchDraft>, nextStyle: string | null = style) => {
     setProblem(null);
     setV((cur) => {
       const next = { ...cur, ...patch };
-      if (!nameTouched) next.name = suggestName(nextStyle ?? fallbackStyle, next.days, next.start, words);
+      if (!nameTouched) next.name = suggestName(nextStyle ?? fallbackStyle);
       return next;
     });
   };
@@ -237,7 +242,7 @@ export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string |
           }}
           className={input}
         />
-        <p className="mt-1 text-small text-ink-3">{t("nameHint")}</p>
+        <p className="mt-1 text-small text-ink-3" data-testid="name-hint">{shortened ? t("nameShortened") : t("nameHint")}</p>
       </section>
 
       {problem && (
