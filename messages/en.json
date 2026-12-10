@@ -1346,7 +1346,11 @@
     "joinedBlocked": "Attendance is already marked on {date}. The joining date can't be after that.",
     "splitTimes": "Different time on some days?",
     "splitHint": "Change the time for any day. Days you leave alone keep the usual time.",
-    "changeTimeOnce": "Change time for one day"
+    "changeTimeOnce": "Change time for one day",
+    "feePlans": "Fee by days a week?",
+    "feePlansHint": "Leave a box empty to charge the usual {fee}. The student's days pick the fee; their discount still applies.",
+    "daysAWeek": "{n, plural, one {# day a week} other {# days a week}}",
+    "planLine": "{n, plural, one {# day} other {# days}} {fee}"
   },
   "join": {
     "bar": "Class invite",
@@ -1631,5 +1635,88 @@
       "failed": "Couldn't save. Check your internet and try again.",
       "copy": "Couldn't copy. Press and hold the message to copy it."
     }
+  },
+  "fees": {
+    "title": "Fees",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "summary": "This month's fees",
+    "collected": "Collected",
+    "pending": "Not paid yet",
+    "sessions": "{n, plural, one {# class} other {# classes}} × {fee}",
+    "noName": "Student ···{tail}",
+    "parentOf": "Parent: {name}",
+    "group": {
+      "said": "Parents say paid — please check",
+      "due": "Not paid yet",
+      "paid": "Paid",
+      "waived": "No fee this month"
+    },
+    "chip": {
+      "said": "Says paid",
+      "due": "Not paid",
+      "paid": "Paid",
+      "waived": "No fee"
+    },
+    "paidBy": {
+      "upi": "Paid · UPI",
+      "cash": "Paid · cash",
+      "other": "Paid · other"
+    },
+    "emptyTitle": "No fees this month",
+    "emptyTip": "Fees appear here for every student in a batch (not trial students). Add students in Batches and students.",
+    "export": "Download this month (Excel)",
+    "exportNote": "Has parents' phone numbers. Keep it private.",
+    "exportHead": {
+      "batch": "Batch",
+      "child": "Child",
+      "parent": "Parent",
+      "phone": "Phone",
+      "fee": "Fee",
+      "amount": "Amount (₹)",
+      "status": "Status"
+    },
+    "saidNote": "The parent says they've paid. Check your UPI app or cash, then confirm.",
+    "confirmUpi": "Yes, got {amount} by UPI",
+    "paidUpi": "Paid {amount} by UPI",
+    "paidCash": "Paid in cash",
+    "paidOther": "Paid another way",
+    "remind": "Send reminder on WhatsApp",
+    "waive": "No fee this month",
+    "undo": "Mark as not paid",
+    "markedPaid": "Marked paid · {amount}",
+    "markedWaived": "No fee this month",
+    "markedDue": "Marked not paid",
+    "failed": "Couldn't save. Check your internet and try again.",
+    "upiTitle": "Your UPI ID",
+    "upiHint": "Parents pay you straight from their UPI app. The money goes to you; Aangan never touches it.",
+    "upiSave": "Save UPI ID",
+    "upiSaved": "UPI ID saved",
+    "upiCleared": "UPI ID removed",
+    "upiBad": "That doesn't look like a UPI ID. It looks like name@bank, e.g. priya@okicici.",
+    "upiPaysTo": "Parents pay to",
+    "upiTest": "Test: pay ₹1 to yourself",
+    "upiTestName": "Test",
+    "upiTestNote": "Aangan test",
+    "upiChange": "Change",
+    "wa": {
+      "withChild": "Hello {parent}! A gentle reminder: {child}'s {batch} fee for {month} is {amount}.",
+      "noChild": "Hello {parent}! A gentle reminder: the {batch} fee for {month} is {amount}.",
+      "noParent": "Hello! A gentle reminder: {child}'s {batch} fee for {month} is {amount}.",
+      "nobody": "Hello! A gentle reminder: the {batch} fee for {month} is {amount}.",
+      "upi": "You can pay by UPI to {upi}.",
+      "sign": "Thank you! — {host}"
+    },
+    "parentTitle": "Fees",
+    "theHost": "the host",
+    "payUpi": "Pay {amount} to {name} by UPI",
+    "iPaid": "I've paid",
+    "direct": "Money goes directly to {name}. Paid in cash? Tap I've paid too.",
+    "noUpi": "Pay {name} by cash or UPI, then tap I've paid.",
+    "toldHost": "Told {name} you've paid",
+    "untold": "Okay, marked as not paid yet",
+    "waiting": "You told {name} you've paid. Waiting for {name} to confirm.",
+    "notYet": "I haven't paid yet",
+    "waivedParent": "No fee this month."
   }
 }

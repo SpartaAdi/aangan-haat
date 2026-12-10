@@ -74,22 +74,24 @@ export default async function TodayPage() {
             <CalendarCheck className="size-8" aria-hidden />
             <span className="font-display text-h2 leading-tight">{t("tileAttendance")}</span>
           </Link>
-          {(["fees", "message"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              disabled
-              aria-disabled="true"
-              data-testid={`tile-${k}`}
-              className={cn(tile, "cursor-not-allowed border-[1.5px] border-dashed border-ink-3/40 bg-chip-neutral text-ink-2")}
-            >
-              {k === "fees" ? <IndianRupee className="size-7" aria-hidden /> : <MessageCircle className="size-7" aria-hidden />}
-              <span>
-                <span className="block text-body-strong leading-tight text-ink">{t(k === "fees" ? "tileFees" : "tileMessage")}</span>
-                <span className="mt-0.5 block text-small text-ink-3">{t("comingNext")}</span>
-              </span>
-            </button>
-          ))}
+          {/* S7: Fees is live; Message comes in S8. */}
+          <Link href="/host/fees" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-fees">
+            <IndianRupee className="size-7" aria-hidden />
+            <span className="block text-body-strong leading-tight text-ink">{t("tileFees")}</span>
+          </Link>
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            data-testid="tile-message"
+            className={cn(tile, "cursor-not-allowed border-[1.5px] border-dashed border-ink-3/40 bg-chip-neutral text-ink-2")}
+          >
+            <MessageCircle className="size-7" aria-hidden />
+            <span>
+              <span className="block text-body-strong leading-tight text-ink">{t("tileMessage")}</span>
+              <span className="mt-0.5 block text-small text-ink-3">{t("comingNext")}</span>
+            </span>
+          </button>
         </section>
 
         {notices.length > 0 && (

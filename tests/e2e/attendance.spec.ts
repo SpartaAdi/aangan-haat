@@ -292,7 +292,7 @@ test.describe("S6a · Today + attendance", () => {
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
     await p.goto("/host/today");
     await expect(p.getByTestId("tile-attendance")).toHaveText(/Attendance लगाएं/);
-    await expect(p.getByTestId("tile-fees")).toContainText("जल्द आ रहा है");
+    await expect(p.getByTestId("tile-message")).toContainText("जल्द आ रहा है");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.goto(sheetUrl());
     await expect(p.getByTestId("att-counter")).toHaveText(/^\d+ आए · 1 नहीं आए · 0 बाकी$/); // Mon-only children aren't expected on other days

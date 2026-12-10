@@ -12,6 +12,10 @@ import { dayText, labelsFrom, timeRange } from "@/lib/host/timings";
 import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ParentClass } from "./ParentClass";
+import { ParentFees } from "./ParentFees";
+import { dueLine, monthName, upiNote, type ParentFees as ParentFeesData } from "@/lib/fees/format";
+import { formatINR } from "@/lib/rules/format";
+import { isValidVpa, upiLink } from "@/lib/rules/links";
 
 export const metadata = { title: "Class" };
 export const dynamic = "force-dynamic";
@@ -43,13 +47,24 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?next=/activities/${enrollment}`);
   const supabase = await createSupabaseServer();
-  const [{ data, error }, t, tw, locale] = await Promise.all([
+  const [{ data, error }, feesRes, t, tw, tf, tr, locale] = await Promise.all([
     supabase.rpc("my_attendance", { p_enrollment: enrollment }),
+    supabase.rpc("my_fees", { p_enrollment: enrollment }),
     getTranslations("parentClass"),
     getTranslations("when"),
+    getTranslations("fees"),
+    getTranslations("roster"),
     getLocale() as Promise<Locale>,
   ]);
   if (error || !data) notFound();
+  // S7: fees — this month's due and any unpaid one. Pay goes to the host's own UPI ID (never through Aangan).
+  const fees = (feesRes.data ?? null) as ParentFeesData | null;
+  const hostName = fees?.host_first_name ?? null;
+  const feeWords = {
+    off: tr("off"),
+    reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
+    sessions: (n: number, fee: string) => tf("sessions", { n, fee }),
+  };
   const d = data as Raw;
   const L = labelsFrom((k, v) => tw(k as never, v as never));
   // S6d: the usual times (weekday times grouped) on the Days line; one-date changes listed under it.
@@ -90,6 +105,26 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
         notices={d.notices}
         rows={d.rows}
         locale={locale}
+        fees={
+          fees && fees.rows.length > 0 ? (
+            <ParentFees
+              host={hostName}
+              items={fees.rows.map((r) => ({
+                id: r.id,
+                month: monthName(r.period, locale),
+                line: dueLine(r, locale, feeWords),
+                amount: formatINR(r.amount, locale),
+                status: r.status,
+                method: r.method,
+                said: r.parent_said_at !== null,
+                pay:
+                  fees.upi && r.status === "due" && r.amount > 0 && isValidVpa(fees.upi)
+                    ? upiLink({ vpa: fees.upi, name: hostName ?? d.business, amount: r.amount, note: upiNote(d.batch.name, r.period, d.child) })
+                    : null,
+              }))}
+            />
+          ) : null
+        }
       />
     </>
   );

@@ -45,7 +45,13 @@ export type SaveBatchResult =
  * the old days get the new ones; nobody is left with none → `reset` students get all the new days). A newly added
  * day that goes over capacity asks first (`over`), like adding students in S5.
  */
-export async function saveBatch(id: string | null, draft: BatchDraft, allowOver = false, dayTimes: DayTimes | null = null): Promise<SaveBatchResult> {
+export async function saveBatch(
+  id: string | null,
+  draft: BatchDraft,
+  allowOver = false,
+  dayTimes: DayTimes | null = null,
+  feeByDays: Record<string, number> | null = null,
+): Promise<SaveBatchResult> {
   try {
     if (id !== null && !UUID.test(id)) return { ok: false, problem: "invalid" };
     if (batchProblem(draft)) return { ok: false, problem: "invalid" };
@@ -63,6 +69,14 @@ export async function saveBatch(id: string | null, draft: BatchDraft, allowOver 
     if (dayTimes && typeof dayTimes === "object") {
       const dt = await me.supabase.rpc("batch_set_day_times", { p_batch: String(r.id), p: dayTimes });
       if (dt.error) {
+        refresh(me.page.page_code, String(r.id));
+        return { ok: false, problem: "invalid" };
+      }
+    }
+    // S7: fee by days a week ({} clears). The database checks the keys and amounts.
+    if (feeByDays && typeof feeByDays === "object") {
+      const fb = await me.supabase.rpc("batch_set_fee_by_days", { p_batch: String(r.id), p: feeByDays });
+      if (fb.error) {
         refresh(me.page.page_code, String(r.id));
         return { ok: false, problem: "invalid" };
       }

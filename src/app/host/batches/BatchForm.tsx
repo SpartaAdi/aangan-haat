@@ -52,6 +52,7 @@ export function BatchForm({
   id,
   initial,
   initialDayTimes = null,
+  initialFeeByDays = null,
   styles,
   fallbackStyle,
 }: {
@@ -59,6 +60,8 @@ export function BatchForm({
   initial: BatchDraft | null;
   /** S6d: the batch's different times on some weekdays. */
   initialDayTimes?: DayTimes | null;
+  /** S7: monthly fee by days a week. */
+  initialFeeByDays?: Record<string, number> | null;
   styles: string[];
   fallbackStyle: string;
 }) {
@@ -88,6 +91,15 @@ export function BatchForm({
     setProblem(null);
     setDayTimes((cur) => ({ ...cur, [String(d)]: [s, !e || e <= s ? plusHour(s) : e] }));
   };
+  // S7: fee by days a week (monthly only). Blank = the batch fee.
+  const [byDays, setByDays] = useState<Record<string, number | null>>(() => ({ ...(initialFeeByDays ?? {}) }));
+  const [feePlans, setFeePlans] = useState(() => Object.keys(initialFeeByDays ?? {}).length > 0);
+  const cleanFeeByDays = (): Record<string, number> =>
+    feePlans && v.cycle === "monthly"
+      ? Object.fromEntries(
+          Object.entries(byDays).filter((x): x is [string, number] => Number(x[0]) <= v.days.length && x[1] !== null && x[1] > 0 && x[1] !== v.fee),
+        )
+      : {};
   /** Only the batch's own days, only times that differ from the usual one. */
   const cleanDayTimes = (): DayTimes =>
     split
@@ -117,8 +129,10 @@ export function BatchForm({
     if (Object.values(dt).some(([s, e]) => !s || !e || e <= s)) return setProblem(t("problem.dayTimes"));
     // Sent only when there is something to save or clear.
     const sendTimes = Object.keys(dt).length > 0 || Object.keys(initialDayTimes ?? {}).length > 0 ? dt : null;
+    const fb = cleanFeeByDays();
+    const sendFees = Object.keys(fb).length > 0 || Object.keys(initialFeeByDays ?? {}).length > 0 ? fb : null;
     start(async () => {
-      const r = await saveBatch(id, { ...v, name: v.name.trim() }, allowOver, sendTimes);
+      const r = await saveBatch(id, { ...v, name: v.name.trim() }, allowOver, sendTimes, sendFees);
       if (!r.ok && r.problem === "over") return setOver({ live: r.live, capacity: r.capacity, open: true });
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.name" : r.problem === "too_many" ? "problem.too_many" : "problem.failed"));
       setOver(null);
@@ -289,6 +303,39 @@ export function BatchForm({
           ))}
         </div>
         {numberField(v.fee, (n) => update({ fee: n }), t("feeOther"), FEE_MAX, "fee")}
+        {v.cycle === "monthly" && v.days.length > 1 && v.fee !== null && v.fee > 0 && (
+          <div className="mt-3">
+            <button type="button" aria-expanded={feePlans} onClick={() => setFeePlans((o) => !o)} className={cn(chip(feePlans), "text-small")} data-testid="fee-plans">
+              {feePlans ? <Check className="size-4 shrink-0" aria-hidden /> : <Plus className="size-4 shrink-0" aria-hidden />}
+              {t("feePlans")}
+            </button>
+            {feePlans && (
+              <div className="mt-3 space-y-2 rounded-card bg-surface p-3 shadow-card" data-testid="fee-plan-rows">
+                <p className="text-small text-ink-2">{t("feePlansHint", { fee: `₹${v.fee.toLocaleString("en-IN")}` })}</p>
+                {Array.from({ length: v.days.length }, (_, i) => i + 1).map((n) => (
+                  <div key={n} className="grid grid-cols-[1fr_8rem] items-center gap-2">
+                    <label htmlFor={`${ids}-plan-${n}`} className="text-body text-ink">{t("daysAWeek", { n })}</label>
+                    <input
+                      id={`${ids}-plan-${n}`}
+                      data-testid={`fee-plan-${n}`}
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="off"
+                      placeholder={String(v.fee)}
+                      value={byDays[String(n)] ? String(byDays[String(n)]) : ""}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, "").slice(0, String(FEE_MAX).length);
+                        setProblem(null);
+                        setByDays((cur) => ({ ...cur, [String(n)]: digits ? Number(digits) : null }));
+                      }}
+                      className={input}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <h3 className="mt-4 mb-2 text-body font-semibold text-ink">{t("cycleTitle")}</h3>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("cycleTitle")}>
           {FEE_CYCLES.map((c) => (

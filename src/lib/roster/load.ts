@@ -12,6 +12,8 @@ export type BatchRow = {
   end_time: string;
   /** S6d: a different time on some weekdays ({"4": ["18:30","19:30"]}), else null. */
   day_times: DayTimes | null;
+  /** S7: monthly fee by days a week ({"2": 1000, "3": 1300}), else null. */
+  fee_by_days: Record<string, number> | null;
   age_band: AgeBand;
   capacity: number;
   fee_amount: number;
@@ -45,7 +47,7 @@ export type RosterRow = {
   makeups_month: number;
 };
 
-const BATCH_COLS = "id, name, days, start_time, end_time, day_times, age_band, capacity, fee_amount, fee_cycle, active, enrollment(status, enrollment_days(days, effective_from))";
+const BATCH_COLS = "id, name, days, start_time, end_time, day_times, fee_by_days, age_band, capacity, fee_amount, fee_cycle, active, enrollment(status, enrollment_days(days, effective_from))";
 
 type RawDays = { days: number[]; effective_from: string }[];
 type RawBatch = Omit<BatchRow, "live" | "seats_left"> & { enrollment: { status: string; enrollment_days: RawDays }[] };

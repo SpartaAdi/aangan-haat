@@ -4,7 +4,7 @@ import { CalendarRange, Clock, MessageCircle, RotateCw, UserX } from "lucide-rea
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { track } from "@/lib/adapters/analytics/track";
@@ -60,6 +60,8 @@ export function ParentClass(p: {
   notices: Notice[];
   rows: ParentRow[];
   locale: Locale;
+  /** S7: this month's fee (and any unpaid one), rendered on the server. */
+  fees?: ReactNode;
 }) {
   const t = useTranslations("parentClass");
   const ta = useTranslations("attendance");
@@ -314,6 +316,8 @@ export function ParentClass(p: {
           </ul>
         )}
       </section>
+
+      {p.fees}
 
       <section className="space-y-2" aria-labelledby="this-month">
         <h2 id="this-month" className="font-display text-h2 text-ink">{t("monthTitle")}</h2>

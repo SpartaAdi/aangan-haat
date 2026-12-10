@@ -87,3 +87,18 @@ export async function setAbsenceReason(attendanceId: string, reason: ReasonKey |
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// S7 · "I've paid" (or undo) — only an unpaid due of the parent's own linked child (checked in SQL).
+// ---------------------------------------------------------------------------
+export async function saidPaid(dueId: string, said: boolean): Promise<boolean> {
+  try {
+    if (!UUID.test(dueId) || typeof said !== "boolean") return false;
+    if (!(await accountOrGuest())) return false;
+    const { data, error } = await (await createSupabaseServer()).rpc("due_parent_paid", { p_due: dueId, p_said: said });
+    if (error) return false;
+    return (data as { ok: boolean }).ok === true;
+  } catch {
+    return false;
+  }
+}

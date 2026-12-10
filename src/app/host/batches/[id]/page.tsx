@@ -48,6 +48,14 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
           <p className="mt-1 text-body text-ink-2">
             <span className="font-display text-h2 text-ink">{formatINR(batch.fee_amount, locale)}</span> {t(`perCycle.${batch.fee_cycle}`)}
           </p>
+          {batch.fee_cycle === "monthly" && batch.fee_by_days && (
+            <p className="text-small text-ink-2" data-testid="fee-plans-line">
+              {Object.entries(batch.fee_by_days)
+                .sort((a, b) => Number(a[0]) - Number(b[0]))
+                .map(([n, f]) => t("planLine", { n: Number(n), fee: formatINR(f, locale) }))
+                .join(" · ")}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap gap-x-5">
             <Link href={`/host/batches/${batch.id}/edit`} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4">
               <Pencil className="size-4" aria-hidden />

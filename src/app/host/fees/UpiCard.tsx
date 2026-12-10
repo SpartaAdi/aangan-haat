@@ -1,0 +1,82 @@
+"use client";
+
+import { IndianRupee } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { isValidVpa, upiLink } from "@/lib/rules/links";
+import { notify } from "@/lib/toast";
+import { saveUpi } from "./actions";
+
+const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+
+/**
+ * The UPI ID parents pay to (the host's own — money never passes through Aangan). "Test: pay ₹1 to yourself"
+ * opens her UPI app with her own ID, so she can see it works before parents use it.
+ */
+export function UpiCard({ upi }: { upi: string | null }) {
+  const t = useTranslations("fees");
+  const router = useRouter();
+  const id = useId();
+  const [editing, setEditing] = useState(upi === null);
+  const [value, setValue] = useState(upi ?? "");
+  const [problem, setProblem] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const save = () => {
+    const v = value.trim();
+    if (v && !isValidVpa(v)) return setProblem(t("upiBad"));
+    start(async () => {
+      const r = await saveUpi(v);
+      if (!r.ok) return setProblem(t(r.problem === "invalid" ? "upiBad" : "failed"));
+      void notify(v ? t("upiSaved") : t("upiCleared"));
+      setEditing(false);
+      router.refresh();
+    });
+  };
+
+  if (!editing && upi) {
+    return (
+      <section className="rounded-card bg-surface p-4 shadow-card" data-testid="upi-card">
+        <p className="text-small text-ink-3">{t("upiPaysTo")}</p>
+        <p className="break-all text-body font-semibold text-ink" data-testid="upi-id">{upi}</p>
+        <div className="mt-2 flex flex-wrap gap-x-5">
+          <a href={upiLink({ vpa: upi, name: t("upiTestName"), amount: 1, note: t("upiTestNote") })} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="upi-test">
+            <IndianRupee className="size-4" aria-hidden />
+            {t("upiTest")}
+          </a>
+          <button type="button" onClick={() => setEditing(true)} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="upi-change">
+            {t("upiChange")}
+          </button>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="space-y-2 rounded-card bg-surface p-4 shadow-card" data-testid="upi-card">
+      <label htmlFor={id} className="block text-body font-semibold text-ink">{t("upiTitle")}</label>
+      <p className="text-small text-ink-2">{t("upiHint")}</p>
+      <input
+        id={id}
+        value={value}
+        onChange={(e) => {
+          setProblem(null);
+          setValue(e.target.value);
+        }}
+        inputMode="email"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        autoComplete="off"
+        placeholder="name@okicici"
+        className={input}
+        data-testid="upi-input"
+      />
+      {problem && <p role="alert" className="text-small text-danger" data-testid="upi-problem">{problem}</p>}
+      <Button type="button" onClick={save} disabled={pending} aria-busy={pending} data-testid="upi-save">
+        {t("upiSave")}
+      </Button>
+    </section>
+  );
+}
