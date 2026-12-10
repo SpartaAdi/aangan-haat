@@ -1,12 +1,11 @@
-**Current segment:** S6b · Parent side of attendance — built on `seg/s6b` (10 Dec 2026); phone test 1–6 and 8–20 PASS, step 7 to retest during a class. Next: S6c · Several pages per login (only when Aditya asks).
+**Current segment:** S6c · Several pages per login — building on `seg/s6c` (10 Dec 2026). Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later; each merges only after his PASS.
 
-**Current segment:** none — S6a merged. Next is S6b · Parent side of attendance, then S6c · Several pages per login (Aditya, 10 Dec); start only when Aditya asks.
-**Previous:** S6a · Today + attendance (host side) — PASS 1–17 (Aditya, 10 Dec 2026), merged to `main` (b6292a9); CI ✓, Database migrations ✓, Production serves S6a (10 Dec).
+**Previous:** S6b · Parent side of attendance — PASS 1–20 (Aditya, 10 Dec 2026), merged to `main` (8d4efc8); Database migrations ✓, Production serves S6b (the parent class screen is in the live service worker, 10 Dec). Before that S6a (b6292a9).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
-**Last PASS:** S6a — Aditya, 10 Dec 2026. Before that S5 (4 Dec), S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
+**Last PASS:** S6b — Aditya, 10 Dec 2026. Before that S6a (10 Dec), S5 (4 Dec), S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically. S6b: `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app` — add to Firebase Authorized domains + the reCAPTCHA key now, remove after the merge. To do (Aditya): remove `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
-**Production:** https://aangan-haat.vercel.app — S1 … S6a (functions in bom1, Mumbai)
+**Live preview:** each branch gets a Vercel preview automatically. S6c: `aangan-haat-git-seg-s6c-spartaadis-projects.vercel.app` — add to Firebase Authorized domains + the reCAPTCHA key before testing. To do (Aditya): remove `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app`, `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
+**Production:** https://aangan-haat.vercel.app — S1 … S6b (functions in bom1, Mumbai)
 **Note (S6a):** `20261206100000_s6a_attendance.sql` is applied to the shared database by the db-push workflow on `seg/s6a`. It adds `attendance`, `enrollment_days` (backfilled), new functions, and replaces `public_page`, `roster_add`, `batch_save` (now a wrapper over `batch_save_v2`) and the nightly purge. With no custom days yet, busiest day = everyone, so Production shows the same seats as before.
 **Note (S5):** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
 
