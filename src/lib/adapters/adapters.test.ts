@@ -135,6 +135,42 @@ describe("privacy scrubber — attendance (S6a)", () => {
   });
 });
 
+describe("privacy scrubber — parent notices and make-ups (S6b)", () => {
+  it("drops notice kind / reason / dates / seen / make-up fields and ids", () => {
+    expect(
+      sanitizeProps({
+        notice_kind: "absent",
+        notice_id: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f",
+        reason: "sick",
+        reason_by: "parent",
+        date_from: "2026-12-12",
+        date_to: "2026-12-15",
+        from: "2026-12-12",
+        to: "2026-12-15",
+        leave_days: 3,
+        late: true,
+        seen_at: "2026-12-10T10:00:00Z",
+        is_makeup: true,
+        makeups: 2,
+        count: 1,
+      }),
+    ).toEqual({ count: 1 });
+  });
+  it("notice_sent keeps the kind only; makeup_added keeps nothing", () => {
+    const cfg = posthogConfig("https://eu.i.posthog.com");
+    const sent = cfg.before_send({
+      event: "notice_sent",
+      properties: { token: "k", distinct_id: "d", kind: "absent", reason: "sick", date_from: "2026-12-12", $current_url: "https://x.app/activities/8f14e45f-ceea-467a-9575-0a1b2c3d4e5f" },
+    });
+    expect(sent?.properties).toEqual({ token: "k", distinct_id: "d", kind: "absent" });
+    const mk = cfg.before_send({ event: "makeup_added", properties: { token: "k", distinct_id: "d", is_makeup: true, batch_id: "x" } });
+    expect(mk?.properties).toEqual({ token: "k", distinct_id: "d" });
+  });
+  it("the class screen's address never reaches analytics with an id", () => {
+    expect(sanitizePath("/activities/8f14e45f-ceea-467a-9575-0a1b2c3d4e5f")).toBe("/activities/:id");
+  });
+});
+
 describe("PostHog settings are locked down in code", () => {
   const cfg = posthogConfig("https://eu.i.posthog.com");
   it("loads no remote scripts and auto-tracks nothing", () => {

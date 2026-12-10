@@ -26,7 +26,9 @@ export class FakeAnalyticsAdapter implements AnalyticsAdapter {
  * leaves the phone, whatever is switched on in the PostHog dashboard.
  */
 // S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
-export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked"]);
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added"]);
+/** S6b: the only property notice_sent may carry. */
+const NOTICE_KINDS = new Set(["late", "absent", "leave"]);
 
 const URL_KEY = /url|pathname|referr/i;
 
@@ -77,7 +79,12 @@ export function posthogConfig(host: string) {
     before_send: <E extends { event: string; properties: Record<string, unknown> }>(e: E | null): E | null => {
       if (!e || !ALLOWED_EVENTS.has(e.event)) return null;
       e.properties = scrubUrlProps(e.properties);
-      if (e.event === "attendance_marked") e.properties = withoutPlace(e.properties);
+      if (e.event === "attendance_marked" || e.event === "makeup_added") e.properties = withoutPlace(e.properties);
+      if (e.event === "notice_sent") {
+        const kind = e.properties.kind;
+        e.properties = withoutPlace(e.properties);
+        if (typeof kind === "string" && NOTICE_KINDS.has(kind)) e.properties.kind = kind;
+      }
       return e;
     },
   };
