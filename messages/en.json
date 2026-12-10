@@ -809,7 +809,10 @@
     "notAdded": "Not added",
     "statesOn": "Answered on {date}",
     "startTitle": "Set up your page",
-    "startBody": "Run a class, food, a service or something made at home? Make a page for neighbours."
+    "startBody": "Run a class, food, a service or something made at home? Make a page for neighbours.",
+    "whenFromBatches": "Each batch has its own days and time",
+    "whenBatchesMore": "{first} · +{n} more",
+    "editWhenBatches": "Class times (from your batches)"
   },
   "photos": {
     "title": "Photos of the space",
@@ -1177,7 +1180,7 @@
     "nameMissing": "Name not added",
     "leftOn": "Left on {date}",
     "leftTitle": "Left this batch",
-    "edit": "Edit batch",
+    "edit": "Change time, days, seats or fee",
     "archive": "Archive this batch",
     "archiveTitle": "Archive “{name}”?",
     "archiveBody": "{n, plural, =0 {Nobody is in it now.} one {# student will be marked as left.} other {# students will be marked as left.}} It goes off your page.",

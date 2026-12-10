@@ -134,6 +134,14 @@ export async function loadKnownStudents(supabase: SupabaseClient, businessId: st
 }
 
 /** Your page card: active batches + live students (two head-only counts). */
+export type BatchTime = { name: string; days: number[]; start_time: string; end_time: string };
+
+/** A class page's active batches' times — the only place a class's times live (S6b round 1). */
+export async function loadBatchTimes(supabase: SupabaseClient, businessId: string): Promise<BatchTime[]> {
+  const { data } = await supabase.from("batch").select("name, days, start_time, end_time").eq("business_id", businessId).eq("active", true).order("start_time").order("name");
+  return (data ?? []) as BatchTime[];
+}
+
 export async function loadRosterCounts(supabase: SupabaseClient, businessId: string): Promise<{ batches: number; students: number }> {
   const [b, s] = await Promise.all([
     supabase.from("batch").select("id", { count: "exact", head: true }).eq("business_id", businessId).eq("active", true),

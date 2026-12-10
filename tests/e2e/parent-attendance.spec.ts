@@ -355,6 +355,28 @@ test.describe("S6b · Parent side of attendance", () => {
     await other.context.close();
   });
 
+  test("class times live on the batch: Your page's When shows the batch and opens Batches; public page has no old When line", async ({ browser, baseURL }) => {
+    sql(`update public.business set timings_note = 'Weekdays · 6:30–7:30 PM', timings = null where id = '${businessId}'`);
+    const p = host.page;
+    await p.goto("/host");
+    const row = p.getByTestId("edit-when");
+    await expect(row).toContainText("Class times (from your batches)");
+    await expect(row).toContainText(batchName);
+    await expect(row).not.toContainText("6:30");
+    await row.click();
+    await p.waitForURL("**/host/batches");
+    await p.getByText(batchName).first().click();
+    await expect(p.getByRole("link", { name: "Change time, days, seats or fee" })).toBeVisible();
+    const ctx = await browser.newContext();
+    await returning(ctx, baseURL!);
+    const guest = await ctx.newPage();
+    await guest.goto(`/p/${code}`);
+    await expect(guest.getByTestId("public-seats").first()).toBeVisible();
+    await expect(guest.getByTestId("public-when")).toHaveCount(0);
+    expect(await guest.content()).not.toContain("6:30–7:30");
+    await ctx.close();
+  });
+
   test("11 · हिंदी: the class screen fits at this width", async ({ baseURL }) => {
     const p = parent.page;
     await parent.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);

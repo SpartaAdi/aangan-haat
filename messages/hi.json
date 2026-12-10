@@ -809,7 +809,10 @@
     "notAdded": "नहीं जोड़ा",
     "statesOn": "{date} को जवाब दिए",
     "startTitle": "अपना पेज बनाएं",
-    "startBody": "Class, खाना, कोई service या घर पर बनी चीज़ें? पड़ोसियों के लिए पेज बनाएं।"
+    "startBody": "Class, खाना, कोई service या घर पर बनी चीज़ें? पड़ोसियों के लिए पेज बनाएं।",
+    "whenFromBatches": "हर बैच के अपने दिन और समय हैं",
+    "whenBatchesMore": "{first} · +{n} और",
+    "editWhenBatches": "क्लास का समय (आपके बैच से)"
   },
   "photos": {
     "title": "जगह की photos",
@@ -1177,7 +1180,7 @@
     "nameMissing": "नाम नहीं जोड़ा",
     "leftOn": "{date} को छोड़ा",
     "leftTitle": "बैच छोड़ चुके",
-    "edit": "बैच बदलें",
+    "edit": "समय, दिन, सीटें या फ़ीस बदलें",
     "archive": "यह बैच बंद करें",
     "archiveTitle": "“{name}” बंद करें?",
     "archiveBody": "{n, plural, =0 {अभी इसमें कोई नहीं है।} other {# स्टूडेंट्स “छोड़ दिया” हो जाएंगे।}} यह आपके पेज से हट जाएगा।",
