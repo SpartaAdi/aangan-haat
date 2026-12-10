@@ -23,6 +23,7 @@ function authorized(req: NextRequest): boolean {
  *  3. finish any photo file work left half-done: moves to the public bucket, deletions, orphans (S4);
  *  4. roster retention (S5): 90 days after a student's last left_on (no trial/active enrollment left in that
  *     business) delete phone, parent name and child first name; the stub keeps counts (one audit row + count).
+ *     S6a: the same step deletes those enrolments' attendance and days history (audit 'attendance.purged' + count).
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return new NextResponse(null, { status: 404 });

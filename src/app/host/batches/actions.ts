@@ -26,25 +26,38 @@ async function myClass() {
 
 function refresh(code: string, batchId?: string) {
   revalidatePath("/host");
+  revalidatePath("/host/today");
   revalidatePath("/host/batches");
   if (batchId) revalidatePath(`/host/batches/${batchId}`);
   revalidatePath(`/p/${code}`, "layout");
 }
 
-export async function saveBatch(id: string | null, draft: BatchDraft): Promise<{ ok: true; id: string } | Fail<"invalid" | "too_many">> {
+export type SaveBatchResult =
+  | { ok: true; id: string; reset: number }
+  | { ok: false; problem: "over"; live: number; capacity: number }
+  | Fail<"invalid" | "too_many">;
+
+/**
+ * S6a: batch_save_v2 — when the days change, each student's days follow (removed days dropped; students who had all
+ * the old days get the new ones; nobody is left with none → `reset` students get all the new days). A newly added
+ * day that goes over capacity asks first (`over`), like adding students in S5.
+ */
+export async function saveBatch(id: string | null, draft: BatchDraft, allowOver = false): Promise<SaveBatchResult> {
   try {
     if (id !== null && !UUID.test(id)) return { ok: false, problem: "invalid" };
     if (batchProblem(draft)) return { ok: false, problem: "invalid" };
     const me = await myClass();
     if (!me) return { ok: false, problem: "signed_out" };
-    const { data, error } = await me.supabase.rpc("batch_save", {
+    const { data, error } = await me.supabase.rpc("batch_save_v2", {
       p_business: me.page.id,
       p_id: id,
-      p: { name: draft.name.trim(), days: draft.days, start: draft.start, end: draft.end, age_band: draft.age_band, capacity: draft.capacity, fee: draft.fee, cycle: draft.cycle },
+      p: { name: draft.name.trim(), days: draft.days, start: draft.start, end: draft.end, age_band: draft.age_band, capacity: draft.capacity, fee: draft.fee, cycle: draft.cycle, allow_over: allowOver === true },
     });
     if (error) return { ok: false, problem: error.code === "54000" ? "too_many" : error.code === "22023" || error.code === "23514" ? "invalid" : "failed" };
-    refresh(me.page.page_code, String(data));
-    return { ok: true, id: String(data) };
+    const r = data as { ok: boolean; id?: string; reset?: number; problem?: string; live?: number; capacity?: number };
+    if (!r.ok) return { ok: false, problem: "over", live: r.live ?? 0, capacity: r.capacity ?? 0 };
+    refresh(me.page.page_code, String(r.id));
+    return { ok: true, id: String(r.id), reset: r.reset ?? 0 };
   } catch {
     return { ok: false, problem: "failed" };
   }
@@ -98,6 +111,27 @@ async function call(fn: string, args: Record<string, unknown>, batchId?: string)
 export async function setStatus(batchId: string, enrollmentId: string, status: "trial" | "active" | "left") {
   if (!UUID.test(enrollmentId) || !UUID.test(batchId) || !["trial", "active", "left"].includes(status)) return { ok: false };
   return call("enrollment_set_status", { p_enrollment: enrollmentId, p_status: status }, batchId);
+}
+
+export type SetDaysResult = { ok: true } | { ok: false; problem: "over"; live: number; capacity: number } | { ok: false; problem: "failed" };
+
+/** A student's own days, from today (India). Past attendance keeps the days that were in force then. */
+export async function setDays(batchId: string, enrollmentId: string, days: number[], allowOver: boolean): Promise<SetDaysResult> {
+  try {
+    if (!UUID.test(enrollmentId) || !UUID.test(batchId) || !Array.isArray(days) || days.length < 1 || days.length > 7 || !days.every((d) => Number.isInteger(d) && d >= 1 && d <= 7)) {
+      return { ok: false, problem: "failed" };
+    }
+    const me = await myClass();
+    if (!me) return { ok: false, problem: "failed" };
+    const { data, error } = await me.supabase.rpc("enrollment_days_set", { p_enrollment: enrollmentId, p_days: days, p_allow_over: allowOver === true });
+    if (error) return { ok: false, problem: "failed" };
+    const r = data as { ok: boolean; live?: number; capacity?: number };
+    if (!r.ok) return { ok: false, problem: "over", live: r.live ?? 0, capacity: r.capacity ?? 0 };
+    refresh(me.page.page_code, batchId);
+    return { ok: true };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
 }
 
 export async function setDiscount(batchId: string, enrollmentId: string, fee: number, pct: number | null, off: number | null, reason: string | null) {
@@ -160,7 +194,7 @@ export async function makeInvite(batchId: string, studentId: string, lang: "en" 
  * here on the server. Moves the left_on of this host's own students who have left back 91 days, then runs the same
  * purge the nightly job runs. Both steps are audit-logged with counts.
  */
-export async function runRetentionTest(): Promise<{ ok: true; moved: number; purged: number } | { ok: false }> {
+export async function runRetentionTest(): Promise<{ ok: true; moved: number; purged: number; attendance: number } | { ok: false }> {
   try {
     if (!testToolsOn()) return { ok: false };
     const account = await accountOrGuest();
@@ -169,10 +203,13 @@ export async function runRetentionTest(): Promise<{ ok: true; moved: number; pur
     const db = createSupabaseAdmin();
     const moved = await db.rpc("system_test_backdate_left", { p_owner: account.profile.id });
     if (moved.error) return { ok: false };
+    // S6a: the attendance rows of these leavers that the clean-up is about to delete (listed for Aditya's test 16).
+    const att = await db.rpc("system_test_left_attendance", { p_owner: account.profile.id });
+    if (att.error) return { ok: false };
     const purged = await db.rpc("system_purge_left_students");
     if (purged.error) return { ok: false };
     refresh(me.page.page_code);
-    return { ok: true, moved: Number(moved.data ?? 0), purged: Number(purged.data ?? 0) };
+    return { ok: true, moved: Number(moved.data ?? 0), purged: Number(purged.data ?? 0), attendance: Number(att.data ?? 0) };
   } catch {
     return { ok: false };
   }

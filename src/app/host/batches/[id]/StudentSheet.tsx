@@ -15,7 +15,7 @@ import { CHILD_NAME_MAX, NAME_MAX, nameOk, showPhone } from "@/lib/roster/phone"
 import { formatINR } from "@/lib/rules/format";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { deleteStudent, makeInvite, revokeInvite, setDiscount, setStatus, updateStudent } from "../actions";
+import { deleteStudent, makeInvite, revokeInvite, setDays, setDiscount, setStatus, updateStudent } from "../actions";
 import type { RosterBatch } from "./RosterView";
 
 const chip = (on: boolean) =>
@@ -51,6 +51,7 @@ async function copyLater(make: () => Promise<string | null>): Promise<boolean> {
 
 export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open: boolean; onOpenChange: (o: boolean) => void; row: RosterRow; batch: RosterBatch; locale: Locale }) {
   const t = useTranslations("roster");
+  const tw = useTranslations("when");
   const appLocale = useLocale() as Locale;
   const router = useRouter();
   const ids = useId();
@@ -64,6 +65,9 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
   const [names, setNames] = useState({ parent: s.parent_name ?? "", child: s.child_first_name ?? "", age: s.age_band as AgeBand });
   const [lang, setLang] = useState<"en" | "hi">(appLocale);
   const [removing, setRemoving] = useState(false);
+  const [days, setDaysPicked] = useState<number[]>(row.days);
+  const [dayOver, setDayOver] = useState<{ live: number; capacity: number } | null>(null);
+  const daysChanged = days.length !== row.days.length || days.some((d) => !row.days.includes(d));
   const adults = batch.age_band === "adults";
   const title = s.child_first_name ?? s.parent_name ?? t("nameMissing");
   const finalFee = feeAfterDiscount(batch.fee, pct, offMode ? off : null);
@@ -82,6 +86,18 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
       const r = await setDiscount(batch.id, row.enrollment_id, batch.fee, d.pct, d.off, d.reason);
       if (!r.ok) return void notify(t("failed"));
       done(t("discountSaved"));
+    });
+  };
+
+  // A student's own days (S6a): chips limited to the batch's days, at least one; saved from today (India).
+  const saveDays = (allowOver: boolean) => {
+    if (!days.length) return void notify(t("daysNeedOne"));
+    start(async () => {
+      const r = await setDays(batch.id, row.enrollment_id, days, allowOver);
+      if (!r.ok && r.problem === "over") return setDayOver({ live: r.live, capacity: r.capacity });
+      if (!r.ok) return void notify(t("failed"));
+      setDayOver(null);
+      done(t("daysSaved"));
     });
   };
 
@@ -111,7 +127,7 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
 
   return (
     <>
-      <BottomSheet open={open && !removing} onOpenChange={onOpenChange} title={title} description={[s.child_first_name ? s.parent_name : null, showPhone(s.parent_phone)].filter(Boolean).join(" · ")}>
+      <BottomSheet open={open && !removing && dayOver === null} onOpenChange={onOpenChange} title={title} description={[s.child_first_name ? s.parent_name : null, showPhone(s.parent_phone)].filter(Boolean).join(" · ")}>
         <div className="space-y-6 pb-4">
           <section>
             <h3 className="mb-2 text-body font-semibold text-ink">{t("statusTitle")}</h3>
@@ -139,6 +155,31 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
               ))}
             </div>
           </section>
+
+          {row.status !== "left" && batch.days.length > 1 && (
+            <section>
+              <h3 className="text-body font-semibold text-ink">{t("studentDaysTitle")}</h3>
+              <p className="mb-2 text-small text-ink-3" data-testid="days-note">{t("daysNote")}</p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t("studentDaysTitle")}>
+                {batch.days.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={days.includes(d)}
+                    data-testid={`day-${d}`}
+                    onClick={() => setDaysPicked(days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort((a, b) => a - b))}
+                    className={cn(chip(days.includes(d)), "min-w-14")}
+                  >
+                    {tw(`d${d}` as "d1")}
+                  </button>
+                ))}
+              </div>
+              {!days.length && <p className="mt-2 text-small font-semibold text-warn" role="alert">{t("daysNeedOne")}</p>}
+              <Button type="button" variant="secondary" size="md" className="mt-2" onClick={() => saveDays(false)} disabled={pending || !daysChanged || !days.length} data-testid="save-days">
+                {t("daysSave")}
+              </Button>
+            </section>
+          )}
 
           <section>
             <h3 className="text-body font-semibold text-ink">{t("discountTitle")}</h3>
@@ -272,6 +313,16 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
           </button>
         </div>
       </BottomSheet>
+      <ConfirmSheet
+        open={dayOver !== null}
+        onOpenChange={(o) => !o && setDayOver(null)}
+        title={t("dayOverTitle")}
+        body={t("dayOverBody", { live: dayOver?.live ?? 0, capacity: dayOver?.capacity ?? 0 })}
+        confirm={t("overYes")}
+        cancel={t("cancel")}
+        pending={pending}
+        onConfirm={() => saveDays(true)}
+      />
       <ConfirmSheet
         open={removing}
         onOpenChange={setRemoving}

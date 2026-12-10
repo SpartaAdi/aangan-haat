@@ -56,7 +56,12 @@ export async function switchMode(mode: "resident" | "host"): Promise<void> {
   if (!account) redirect("/signin");
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("profile").update({ last_mode: mode }).eq("id", account.session.userId);
-  redirect(mode === "host" && !error ? "/host" : "/");
+  if (mode === "host" && !error) {
+    const { loadMyPage } = await import("@/lib/host/load");
+    const page = await loadMyPage(supabase).catch(() => null);
+    redirect(page?.type === "class" ? "/host/today" : "/host");
+  }
+  redirect("/");
 }
 
 export async function saveTower(code: string | null): Promise<{ ok: boolean }> {

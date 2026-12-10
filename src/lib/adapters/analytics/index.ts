@@ -25,7 +25,31 @@ export class FakeAnalyticsAdapter implements AnalyticsAdapter {
  * Events we send ourselves. Anything else (PostHog's own automatic events) is dropped before it
  * leaves the phone, whatever is switched on in the PostHog dashboard.
  */
-export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt"]);
+// S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked"]);
+
+const URL_KEY = /url|pathname|referr/i;
+
+/** PostHog adds page addresses to every event by itself: ids and dates in them become ":id" (S6a). */
+export function scrubUrlProps(props: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (typeof v === "string" && URL_KEY.test(k)) {
+      try {
+        const u = new URL(v);
+        out[k] = `${u.origin}${sanitizePath(u.pathname)}`;
+      } catch {
+        out[k] = sanitizePath(v);
+      }
+    } else out[k] = v;
+  }
+  return out;
+}
+
+/** attendance_marked: no ids, no counts, not even which page — only PostHog's own technical fields. */
+export function withoutPlace(props: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(props ?? {}).filter(([k]) => (k.startsWith("$") || k === "token" || k === "distinct_id") && !/url|path|referr|host|title|search|query/i.test(k)));
+}
 
 /** Locked-down PostHog settings. Code wins over the dashboard: no remote scripts, no auto-tracking. */
 export function posthogConfig(host: string) {
@@ -52,6 +76,8 @@ export function posthogConfig(host: string) {
     ip: false,
     before_send: <E extends { event: string; properties: Record<string, unknown> }>(e: E | null): E | null => {
       if (!e || !ALLOWED_EVENTS.has(e.event)) return null;
+      e.properties = scrubUrlProps(e.properties);
+      if (e.event === "attendance_marked") e.properties = withoutPlace(e.properties);
       return e;
     },
   };

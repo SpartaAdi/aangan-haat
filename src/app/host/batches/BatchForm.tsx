@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Plus } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, useTransition } from "react";
@@ -23,6 +24,9 @@ import {
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { saveBatch } from "./actions";
+
+// Loads only when a new day would go over capacity (S6a), so the form stays small.
+const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
 const chip = (on: boolean) =>
   cn(
@@ -51,6 +55,8 @@ export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string |
   const [nameTouched, setNameTouched] = useState(initial !== null);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // null = never opened (sheet code not loaded yet).
+  const [over, setOver] = useState<{ live: number; capacity: number; open: boolean } | null>(null);
   const words = useMemo(
     () => ({ days: [1, 2, 3, 4, 5, 6, 7].map((n) => tw(`d${n}` as "d1")), weekdays: tw("weekdays"), weekends: tw("weekends"), everyDay: tw("everyDay") }),
     [tw],
@@ -68,13 +74,15 @@ export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string |
   const sameDays = (a: readonly number[]) => a.length === v.days.length && a.every((d) => v.days.includes(d));
   const pickStart = (s: string) => update({ start: s, end: !v.end || v.end <= s ? plusHour(s) : v.end });
 
-  const save = () => {
+  const save = (allowOver = false) => {
     const p = batchProblem(v);
     if (p) return setProblem(t(`problem.${p}`));
     start(async () => {
-      const r = await saveBatch(id, { ...v, name: v.name.trim() });
+      const r = await saveBatch(id, { ...v, name: v.name.trim() }, allowOver);
+      if (!r.ok && r.problem === "over") return setOver({ live: r.live, capacity: r.capacity, open: true });
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.name" : r.problem === "too_many" ? "problem.too_many" : "problem.failed"));
-      void notify(t("saved"));
+      setOver(null);
+      void notify(r.reset > 0 ? `${t("saved")}. ${t("daysReset", { n: r.reset })}` : t("saved"), r.reset > 0 ? { duration: 8000 } : {});
       router.push(`/host/batches/${r.id}`);
       router.refresh();
     });
@@ -237,9 +245,21 @@ export function BatchForm({ id, initial, styles, fallbackStyle }: { id: string |
           {problem}
         </p>
       )}
-      <Button type="button" onClick={save} disabled={pending} aria-busy={pending} data-testid="save-batch">
+      <Button type="button" onClick={() => save()} disabled={pending} aria-busy={pending} data-testid="save-batch">
         {pending ? t("saving") : t("save")}
       </Button>
+      {over !== null && (
+        <ConfirmSheet
+          open={over.open}
+          onOpenChange={(o) => setOver({ ...over, open: o })}
+          title={t("dayOverTitle")}
+          body={t("dayOverBody", { live: over.live, capacity: over.capacity })}
+          confirm={t("overYes")}
+          cancel={t("cancel")}
+          pending={pending}
+          onConfirm={() => save(true)}
+        />
+      )}
     </div>
   );
 }

@@ -1,13 +1,14 @@
 # STATE
 
-**Current segment:** none — S5 merged. Next is S6 · Attendance + parent notices; start only when Aditya asks.
+**Current segment:** S6a · Today + attendance (host side) — built on `seg/s6a` (5 Dec 2026), waiting for Aditya's phone test (17 steps). Not merged.
 **Previous:** S5 · Batches + roster (classes) — PASS 1–18 (Aditya, 4 Dec 2026), merged to `main` (f5d877c); CI ✓, Database migrations ✓, Production serves S5 (4 Dec).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S5 — Aditya, 4 Dec 2026. Before that S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically. To do (Aditya): remove `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
+**Live preview:** each branch gets a Vercel preview automatically. S6a: `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` — Aditya adds it to Firebase Authorized domains + the reCAPTCHA key for the test, removes it after the merge. Still to do: remove `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from both.
 **Production:** https://aangan-haat.vercel.app — S1 … S5 (functions in bom1, Mumbai)
-**Note:** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
+**Note (S6a):** `20261206100000_s6a_attendance.sql` is applied to the shared database by the db-push workflow on `seg/s6a`. It adds `attendance`, `enrollment_days` (backfilled), new functions, and replaces `public_page`, `roster_add`, `batch_save` (now a wrapper over `batch_save_v2`) and the nightly purge. With no custom days yet, busiest day = everyone, so Production shows the same seats as before.
+**Note (S5):** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
 
 ## Deferred tests
 Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile. **Clear by S7b, before M2.**
@@ -19,6 +20,36 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S6a · Today + attendance (host side) — built (5 Dec 2026, branch `seg/s6a`)
+Aditya's brief (5 Dec) + "go" with answers 1 (a), 2 (recommended + ask first when a new day goes over capacity), 3 (go), and "first tap on an unmarked row = Absent; All present fills the rest".
+
+**Done**
+- **Host bar + Today** (`/host/today`, class pages only): Today · Your page · More (More = Profile). Opening the app in host view lands on Today (only on a full page load, so the Home tab still works). Tiles: Mark attendance · Fees · Message — the last two say "Coming next" and can't be tapped. Below: today's batches with "Not marked" / "N of M marked" / "Marked · 8 of 9"; none today → "No classes today" + "Mark another day".
+- **Mark attendance** (`/host/attendance/<batch>/<date>`, full screen): batch running now (30 min before → 60 min after, IST) else next today else last today else a picker; batch and date switchers (date: today and 30 days back, class days dotted, never future — a future date in the address goes back to today). Lists expected students only, sorted by name; child first name (or parent name, or "Number ending 1114") + age group. First tap = Absent, next = Present; All present fills every unmarked row. Each tap saves on its own (one at a time, in order); Undo toast 5 s after every change incl. All present; counter "8 present · 1 absent · 0 not marked". Absent rows get Sick · Travel · Other (tap again to clear). Network error → "Not saved · Retry" on that row; the tap stays on screen.
+- **Each student's days:** Days chips in the student sheet (only the batch's days, ≥ 1), "Applies from today. Past attendance doesn't change." Roster shows "Mon only" etc. Batch days changed → removed days dropped from students from today; students who had all old days also get an added day; a student left with none gets all the new days + a toast; a newly added day over capacity asks first.
+- **Seats per day:** capacity − busiest day ("N seats left" / "Full", never negative) on the public page, the batch list, the roster and the Add students counter.
+- **Tell absent parents (N):** full screen, one WhatsApp button per absent child (plain `wa.me` link to that parent, EN/HI message, never the reason, never a list), "Opened ✓" remembered on this phone only.
+- **Privacy:** RLS on both tables (owner reads; linked parent reads own child; others nothing; writes only through functions). PostHog `attendance_marked` with no ids or path; scrubber drops attendance fields and masks ids and dates. Nightly purge (and the preview test button) also deletes the leaver's attendance + days; the button's result line says how many attendance records were deleted.
+
+**Decisions I made (tell me if any is wrong)**
+- "Marked" on Today = every expected child has a mark; "Marked · 8 of 9" = present of expected. Partly marked shows "5 of 9 marked".
+- A date that isn't one of the batch's days opens with "Nobody comes on this day" + a way back to today.
+- A student who left keeps their past marks visible on dates before they left.
+- Children with no name show "Number ending 1114" (last 4 digits only).
+
+**Checks (local, 5 Dec):** lint ✓ · typecheck ✓ · unit 378 ✓ · pgTAP 559 ✓ (S6a: 102) on a fresh database · Playwright 246 passed / 2 skipped (live-Firebase) — Chromium for both phone sizes locally, CI runs iPhone on WebKit; new `attendance.spec.ts` (14 per phone): 8 of 9 in 3 taps, Undo (one child and All present), reasons save + clear, past date edit, no tomorrow, "Mon only" not on a later Wednesday but on an earlier one, public page "1 seat left" with no names/phones/marks in page or network, WhatsApp link number + text EN/HI with no reload, "Opened ✓", Fees/Message can't be tapped, "Not saved · Retry", 30 students render in < 1 s.
+**CI (5 Dec, `425bc90`):** ✓ lint, typecheck, unit 378, pgTAP, Playwright 232 passed / 16 skipped (same skips as `main`; iPhone on WebKit). Database migrations ✓ (S6a applied to the shared database). First run failed only the Retry test on WebKit: it cut the network with request interception, which WebKit didn't apply; it now uses offline mode (= airplane mode, step 14).
+**JS until idle (gzip, Pixel 5, signed in):** `/host/today` 152.6 · Mark attendance 160.3 (170.0 after the first tap — the toast library loads then) · Tell parents 153.3 · `/host` 165.6 · batch 161.9 · Add students 161.3 · Home 166.8 (`main` 166.6 measured the same way) · Profile 166.5 (`main` 166.6).
+**UI self-audit (aangan-ui §7) + worst case at 320 px, Hindi and English:** no sideways scroll on Today, Mark attendance, pickers, Tell, student sheet, Profile. Fixed: long names were cut off in sheet titles (now wrap); Hindi Tell title shortened to "माता-पिता को बताएं". Motion: only the shared press scale (transform, 120 ms, off with reduced motion) + Sonner/Vaul. `review-animations`, `animation-performance` and `break-ui` as separate skills weren't available to run in this session; the checks above cover their lists by hand.
+
+**Lessons**
+- With a Vaul sheet open, the page behind is `aria-hidden`, so Playwright `getByRole` can't see it — use test ids there.
+- pgTAP needs a fresh database (the e2e run leaves rows that break counts): `supabase db reset` first, as CI does.
+- The app's own JS contains words like "sick" (translations), so "nothing private in the network" checks look for data shapes (`"status":"absent"`, `session_date`) in pages and data responses, and for names/phones in everything.
+- Scripted edits to `messages/*.json` must never overwrite an existing key (S5's `roster.daysTitle` was clobbered once; the roster e2e caught it).
+
+**Phone test (Aditya, preview):** the 17 steps in PROMPTS.md → S6a §7. Step 16 needs `ROSTER_TEST_TOOLS=on` on Preview (set in S5).
 
 ## S5 · Aditya's retest (4 Dec 2026, preview) — 11, 13–18 PASS → **S5 PASS 1–18**
 - Step 11 needed directions (Left is a Status choice inside the student sheet); then PASS.
