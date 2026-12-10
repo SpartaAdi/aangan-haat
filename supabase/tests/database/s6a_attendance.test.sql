@@ -45,7 +45,7 @@ insert into t select 'code', page_code from public.business where id = '61111111
 -- ---------- Shape ----------
 select has_table('public', 'attendance', 'attendance exists');
 select has_table('public', 'enrollment_days', 'enrollment_days exists');
-select hasnt_column('public', 'attendance', 'is_makeup', 'no make-up column yet (S6b)');
+select has_column('public', 'attendance', 'is_makeup', 'make-up column (added in S6b)');
 select hasnt_column('public', 'enrollment', 'days', 'enrollment.days is not stored twice (view + functions)');
 select ok((select bool_and(relrowsecurity) from pg_class where oid in ('public.attendance'::regclass, 'public.enrollment_days'::regclass)), 'RLS on for both tables');
 select ok(not exists (select 1 from information_schema.role_table_grants where table_name in ('attendance', 'enrollment_days')
