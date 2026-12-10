@@ -1,12 +1,12 @@
 # STATE
 
-**Current segment:** S6a · Today + attendance (host side) — built on `seg/s6a` (5 Dec 2026), waiting for Aditya's phone test (17 steps). Not merged.
-**Previous:** S5 · Batches + roster (classes) — PASS 1–18 (Aditya, 4 Dec 2026), merged to `main` (f5d877c); CI ✓, Database migrations ✓, Production serves S5 (4 Dec).
+**Current segment:** none — S6a merged. Next is S6b · Parent side of attendance; start only when Aditya asks. Two pieces of feedback are waiting for his decision (below).
+**Previous:** S6a · Today + attendance (host side) — PASS 1–17 (Aditya, 10 Dec 2026), merged to `main` (b6292a9); CI ✓, Database migrations ✓, Production serves S6a (10 Dec).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
-**Last PASS:** S5 — Aditya, 4 Dec 2026. Before that S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
+**Last PASS:** S6a — Aditya, 10 Dec 2026. Before that S5 (4 Dec), S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically. S6a: `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` — Aditya adds it to Firebase Authorized domains + the reCAPTCHA key for the test, removes it after the merge. Still to do: remove `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from both.
-**Production:** https://aangan-haat.vercel.app — S1 … S5 (functions in bom1, Mumbai)
+**Live preview:** each branch gets a Vercel preview automatically. To do (Aditya): remove `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
+**Production:** https://aangan-haat.vercel.app — S1 … S6a (functions in bom1, Mumbai)
 **Note (S6a):** `20261206100000_s6a_attendance.sql` is applied to the shared database by the db-push workflow on `seg/s6a`. It adds `attendance`, `enrollment_days` (backfilled), new functions, and replaces `public_page`, `roster_add`, `batch_save` (now a wrapper over `batch_save_v2`) and the nightly purge. With no custom days yet, busiest day = everyone, so Production shows the same seats as before.
 **Note (S5):** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
 
@@ -20,6 +20,10 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S6a · Aditya's phone test (10 Dec 2026, preview) — **PASS 1–17**, merged
+- Step 5: the Undo message shows at the **top**; Aditya wants it at the **bottom** ("better for visibility"). My test steps wrongly said "bottom" — it has been top-centre since S1, on purpose, so it never covers the bottom bar or action buttons. Waiting for his pick: everywhere, or on Mark attendance only, sitting just above the buttons.
+- Feedback: **one login should be able to have several pages** (and several classes). Today: the database already allows several pages per account and one class page already holds many classes (batches, up to 30), but the app shows only one page (published first, else last edited) and has no "make another page" or switcher. Waiting for his pick of where it goes in the plan.
 
 ## S6a · Today + attendance (host side) — built (5 Dec 2026, branch `seg/s6a`)
 Aditya's brief (5 Dec) + "go" with answers 1 (a), 2 (recommended + ask first when a new day goes over capacity), 3 (go), and "first tap on an unmarked row = Absent; All present fills the rest".
