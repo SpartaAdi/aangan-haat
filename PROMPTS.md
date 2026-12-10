@@ -380,3 +380,6 @@ Push / phone notifications (S8) · several pages per login (S6c) · "late" as an
 
 ## S6c · Several pages per login — the brief as run (10 Dec 2026)
 No separate brief: SEGMENTS.md → S6c plus Aditya's answers in chat (10 Dec, late): "Pass Step 7 and lets move on with building" · build S6c → S6d → S7 back-to-back, phone tests later (one fix round per segment; merge only after his PASS) · split the class-time changes into S6d · 3 pages per login · joining date later than a saved mark = block · Your page order: status → Edit your page + Batches and students → one small Share row → opens (small) → help, with a page switcher at the top when there are 2+ pages.
+
+## S6d · Class time changes — the brief as run (10 Dec 2026)
+No separate brief: SEGMENTS.md → S6d (split from S6c by Aditya, 10 Dec) plus his S6b-test request: change a class's time for particular days, both kinds — (a) one date only, with Today, Mark attendance, the parent screen and the notice windows following that date and parents told (WhatsApp text + their class screen); (b) a different time on some weekdays, shown everywhere the batch's time shows, including the public page. Built straight after S6c on his "build S6c → S6d → S7 back-to-back, phone tests later".

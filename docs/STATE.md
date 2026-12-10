@@ -1,10 +1,10 @@
-**Current segment:** S6c · Several pages per login — building on `seg/s6c` (10 Dec 2026). Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later; each merges only after his PASS.
+**Current segment:** S6d · Class time changes — built on `seg/s6d` (on top of `seg/s6c`, 10 Dec 2026); next S7. S6c built on `seg/s6c`, waiting for its phone test. Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later; each merges only after his PASS.
 
 **Previous:** S6b · Parent side of attendance — PASS 1–20 (Aditya, 10 Dec 2026), merged to `main` (8d4efc8); Database migrations ✓, Production serves S6b (the parent class screen is in the live service worker, 10 Dec). Before that S6a (b6292a9).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S6b — Aditya, 10 Dec 2026. Before that S6a (10 Dec), S5 (4 Dec), S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically. S6c: `aangan-haat-git-seg-s6c-spartaadis-projects.vercel.app` — add to Firebase Authorized domains + the reCAPTCHA key before testing. To do (Aditya): remove `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app`, `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
+**Live preview:** each branch gets a Vercel preview automatically. S6c: `aangan-haat-git-seg-s6c-spartaadis-projects.vercel.app`, S6d: `aangan-haat-git-seg-s6d-spartaadis-projects.vercel.app` (includes S6c) — add to Firebase Authorized domains + the reCAPTCHA key before testing. To do (Aditya): remove `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app`, `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
 **Production:** https://aangan-haat.vercel.app — S1 … S6b (functions in bom1, Mumbai)
 **Note (S6a):** `20261206100000_s6a_attendance.sql` is applied to the shared database by the db-push workflow on `seg/s6a`. It adds `attendance`, `enrollment_days` (backfilled), new functions, and replaces `public_page`, `roster_add`, `batch_save` (now a wrapper over `batch_save_v2`) and the nightly purge. With no custom days yet, busiest day = everyone, so Production shows the same seats as before.
 **Note (S5):** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
@@ -19,6 +19,32 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S6d · Class time changes — built (10 Dec 2026, branch `seg/s6d`, on top of `seg/s6c`), waiting for Aditya's phone test
+Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later. S6d holds both kinds of class-time change he asked for in the S6b test.
+
+**Done**
+- **Different time on some weekdays** (Edit batch → "Different time on some days?"): each class day can have its own start and end; days left alone keep the usual time. Every place a batch's time shows groups the days by time — "Mon, Tue, Wed, Sat, Sun 5–6 PM · Thu, Fri 6:30–7:30 PM": the batch, Batches and students, Your page, the public page, Mark attendance's batch list, My activities and the parent's class screen.
+- **Change time for one day** (batch → "Change time for one day"): the next 6 class dates as chips plus any date up to 60 days ahead (a non-class day or a date past 60 days is refused); shows the usual time; Save → **Tell parents**: a ready message ("Hello! Kathak on Sat, 12 Dec will be at 7–8 PM (usually 5–6 PM). See you then! — Priya's Kathak") with **Send on WhatsApp** (no number — she picks her class group) and **Copy**. "Coming up" lists the changes with Remove (Remove gives a "back at the usual time" message). Saving the usual time removes the change.
+- **That date follows the change**: Today shows the new time and a "Time changed today" chip; Mark attendance's header says "8–9 PM · time changed"; the parent's Running late / Absent buttons open and close by the new time; the parent's class screen lists each change in the next 14 days ("Time change · Sat, 12 Dec: 7–8 PM (usually 5–6 PM)").
+- Migration `20261213100000_s6d_class_times.sql`: `batch.day_times` (jsonb), new table `batch_time_change` (RLS on; the owner host reads her own; writes only through `batch_time_change_set` / `_remove`; logged-out sees nothing), `batch_set_day_times()`, and the functions that read a class's time now follow both (notice send/cancel, `my_attendance`, `notices_for_host`, `attendance_batches`, `attendance_sheet`, `public_page`, `my_classes`). Only adds keys/columns — Production's S6b code keeps working on it.
+
+**Checks:** lint ✓ · typecheck ✓ · unit 408 ✓ · pgTAP 719 ✓ (s6d_class_times 24, fresh DB) · build ✓ · Playwright `class-times.spec.ts` 12/12 (both phones) · roster + attendance + parent-attendance + host-page + pages + poster + hindi 154/154.
+**JS (gzip, Pixel 5, signed in):** Edit batch 160.6 · Change time for one day 160.3 · batch 162.4 · `/host` 161.2 · `/host/today` 153.2 · Mark attendance 158.5 / 168.2 after first tap · `/activities` 157.3 · class screen 163.2 · all ≤ 170.
+
+**Phone test (Aditya, preview `aangan-haat-git-seg-s6d-spartaadis-projects.vercel.app`; H = your host login, P = a parent login linked to a child in that batch)**
+1. H: a batch → Edit → tap **Different time on some days?** → one row per class day → set Thu to 6:30 PM (it ends 7:30 by itself) → Save → the batch shows "… 5–6 PM · Thu 6:30–7:30 PM" (your own times).
+2. H: Your page and See your page (the public page) show both times the same way.
+3. H: Edit again → set Thu back to the usual time → Save → one time again.
+4. H: the batch → **Change time for one day** → tap a date chip → "Usually …" shows → pick a new start → **Save new time** → "Tell parents" shows the message with the date, new time and usual time.
+5. H: tap **Send on WhatsApp** → WhatsApp opens asking who to send to (no number filled), message ready. Back → **Copy message** → "Copied".
+6. H: "Coming up" lists that date with the new time.
+7. H: change **today's** class → Today shows the new time and "Time changed today" → tap it → Mark attendance's header shows the new time and "time changed".
+8. P: My activities → the class → under Days: "Time change · {date}: {new} (usually {old})" for each change.
+9. P (today's class moved later): Running late / Absent today stay open until the new end time.
+10. H: Change time for one day → **Remove** on a change → message changes to "back at the usual time" → the parent screen no longer lists it.
+11. H: Other date → a date more than 60 days away → "Pick a date from today up to 60 days ahead."
+12. Tap हिं on Edit batch, Change time for one day and the parent class screen → nothing cut off or overlapping.
 
 ## S6c · Several pages per login — built (10 Dec 2026, branch `seg/s6c`), waiting for Aditya's phone test
 Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later. Decisions: 3 pages per login · joining date later than a saved mark = blocked · Your page order agreed · class-time changes split to S6d.
