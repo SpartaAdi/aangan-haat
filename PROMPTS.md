@@ -383,3 +383,6 @@ No separate brief: SEGMENTS.md → S6c plus Aditya's answers in chat (10 Dec, la
 
 ## S6d · Class time changes — the brief as run (10 Dec 2026)
 No separate brief: SEGMENTS.md → S6d (split from S6c by Aditya, 10 Dec) plus his S6b-test request: change a class's time for particular days, both kinds — (a) one date only, with Today, Mark attendance, the parent screen and the notice windows following that date and parents told (WhatsApp text + their class screen); (b) a different time on some weekdays, shown everywhere the batch's time shows, including the public page. Built straight after S6c on his "build S6c → S6d → S7 back-to-back, phone tests later".
+
+## S7 · Fees + UPI + ledger — the brief as run (10 Dec 2026)
+No separate brief: SEGMENTS.md → S7 (incl. Aditya's 4 Dec addition: fee by days a week) plus his 10 Dec "build S6c → S6d → S7 back-to-back, phone tests later". Claude's calls are listed under S7 in SEGMENTS.md.

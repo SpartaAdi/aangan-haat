@@ -1,14 +1,12 @@
 "use client";
 
 import { ChevronRight, IndianRupee } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { DueStatus, PaidMethod } from "@/lib/fees/format";
 import { cn } from "@/lib/utils";
 
-// The sheet loads on the first tap only.
-const FeeSheet = dynamic(() => import("./FeeSheet").then((m) => m.FeeSheet), { ssr: false });
+import { FeeActions } from "./FeeActions";
 
 export type FeeItem = {
   id: string;
@@ -28,8 +26,7 @@ const groupOf = (r: FeeItem) => (r.status === "due" ? (r.said ? "said" : "due") 
 
 export function FeesList({ rows }: { rows: FeeItem[] }) {
   const t = useTranslations("fees");
-  const [open, setOpen] = useState<{ id: string; open: boolean } | null>(null);
-  const current = rows.find((r) => r.id === open?.id) ?? null;
+  const [open, setOpen] = useState<string | null>(null);
 
   if (rows.length === 0) {
     return (
@@ -52,11 +49,12 @@ export function FeesList({ rows }: { rows: FeeItem[] }) {
             </h2>
             <ul className="space-y-2" data-testid={`fees-${g}`}>
               {list.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} className="overflow-hidden rounded-card bg-surface shadow-card">
                   <button
                     type="button"
-                    onClick={() => setOpen({ id: r.id, open: true })}
-                    className="pressable flex min-h-16 w-full items-center gap-3 rounded-card bg-surface p-4 text-left shadow-card"
+                    aria-expanded={open === r.id}
+                    onClick={() => setOpen((o) => (o === r.id ? null : r.id))}
+                    className="pressable flex min-h-16 w-full items-center gap-3 p-4 text-left"
                     data-testid="fee-row"
                     data-status={groupOf(r)}
                   >
@@ -77,15 +75,15 @@ export function FeesList({ rows }: { rows: FeeItem[] }) {
                         {g === "paid" && r.method ? t(`paidBy.${r.method}`) : t(`chip.${g}`)}
                       </span>
                     </span>
-                    <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+                    <ChevronRight className={cn("size-5 shrink-0 text-ink-3 transition-transform duration-200 ease-out", open === r.id && "rotate-90")} aria-hidden />
                   </button>
+                  {open === r.id && <FeeActions row={r} onDone={() => setOpen(null)} />}
                 </li>
               ))}
             </ul>
           </section>
         );
       })}
-      {open !== null && current && <FeeSheet row={current} open={open.open} onOpenChange={(o) => setOpen({ ...open, open: o })} />}
     </>
   );
 }

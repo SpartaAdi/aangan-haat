@@ -106,12 +106,13 @@ test.describe("S6a · Today + attendance", () => {
     expect(sql(`select count(*) from public.enrollment_days d join public.enrollment e on e.id = d.enrollment_id where e.batch_id = '${batchId}'`)).toBe("9");
   });
 
-  test("1 · open the app → Today: 3 tiles; Fees and Message say “Coming next” and can't be tapped", async () => {
+  test("1 · open the app → Today: 3 tiles; Message says “Coming next” and can't be tapped (Fees is live since S7)", async () => {
     const p = host.page;
     await p.goto("/");
     await p.waitForURL("**/host/today");
     await expect(p.getByTestId("tile-attendance")).toHaveText(/Mark attendance/);
-    for (const k of ["fees", "message"]) {
+    await expect(p.getByTestId("tile-fees")).toHaveAttribute("href", "/host/fees");
+    for (const k of ["message"]) {
       const tile = p.getByTestId(`tile-${k}`);
       await expect(tile).toContainText("Coming next");
       await expect(tile).toBeDisabled();

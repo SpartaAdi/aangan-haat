@@ -4,7 +4,6 @@ import { Banknote, MessageCircle, RotateCcw, Smartphone, Wallet } from "lucide-r
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { BottomSheet } from "@/components/aangan/BottomSheet";
 import type { PaidMethod } from "@/lib/fees/format";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -14,8 +13,11 @@ import type { FeeItem } from "./FeesList";
 const big = "pressable inline-flex min-h-[52px] w-full items-center justify-start gap-3 rounded-card px-4 py-3 text-left text-body font-semibold";
 const outline = cn(big, "border-[1.5px] border-brand bg-surface text-brand");
 
-/** One due: Mark paid (UPI · Cash · Other), Send reminder on WhatsApp, Waive — or Mark as not paid. */
-export function FeeSheet({ row, open, onOpenChange }: { row: FeeItem; open: boolean; onOpenChange: (o: boolean) => void }) {
+/**
+ * One due's actions, opened under its row (no sheet library: keeps Fees under the JS budget): Mark paid (UPI · Cash ·
+ * Other), Send reminder on WhatsApp, No fee this month — or Mark as not paid.
+ */
+export function FeeActions({ row, onDone }: { row: FeeItem; onDone: () => void }) {
   const t = useTranslations("fees");
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -25,13 +27,12 @@ export function FeeSheet({ row, open, onOpenChange }: { row: FeeItem; open: bool
       const ok = await markDue(row.id, status, method);
       if (!ok) return void notify(t("failed"));
       void notify(status === "paid" ? t("markedPaid", { amount: row.amount }) : status === "waived" ? t("markedWaived") : t("markedDue"));
-      onOpenChange(false);
+      onDone();
       router.refresh();
     });
 
   return (
-    <BottomSheet open={open} onOpenChange={onOpenChange} title={row.title} description={`${row.sub} · ${row.line}`}>
-      <div className="space-y-2 pb-4" data-testid="fee-sheet">
+    <div className="space-y-2 px-4 pb-4" data-testid="fee-sheet">
         {row.status === "due" ? (
           <>
             {row.said && (
@@ -67,7 +68,6 @@ export function FeeSheet({ row, open, onOpenChange }: { row: FeeItem; open: bool
             {t("undo")}
           </button>
         )}
-      </div>
-    </BottomSheet>
+    </div>
   );
 }

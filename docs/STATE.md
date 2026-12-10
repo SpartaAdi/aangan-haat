@@ -1,10 +1,10 @@
-**Current segment:** S6d · Class time changes — built on `seg/s6d` (on top of `seg/s6c`, 10 Dec 2026); next S7. S6c built on `seg/s6c`, waiting for its phone test. Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later; each merges only after his PASS.
+**Current segment:** S7 · Fees + UPI + ledger — built on `seg/s7` (on top of `seg/s6d` → `seg/s6c`, 10 Dec 2026). S6c, S6d and S7 all built, waiting for Aditya's phone tests (in that order; each merges only after his PASS). Next segment (S7b) not started. Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later; each merges only after his PASS.
 
 **Previous:** S6b · Parent side of attendance — PASS 1–20 (Aditya, 10 Dec 2026), merged to `main` (8d4efc8); Database migrations ✓, Production serves S6b (the parent class screen is in the live service worker, 10 Dec). Before that S6a (b6292a9).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S6b — Aditya, 10 Dec 2026. Before that S6a (10 Dec), S5 (4 Dec), S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
 **Passkeys live for everyone:** Aditya set `PASSKEYS=on` in Production and redeployed (30 Nov 2026). Preview stays `off`. `PASSKEYS_ALLOWLIST` is ignored while `on` (kept for a quick roll-back: set `allowlist` or `off`, redeploy).
-**Live preview:** each branch gets a Vercel preview automatically. S6c: `aangan-haat-git-seg-s6c-spartaadis-projects.vercel.app`, S6d: `aangan-haat-git-seg-s6d-spartaadis-projects.vercel.app` (includes S6c) — add to Firebase Authorized domains + the reCAPTCHA key before testing. To do (Aditya): remove `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app`, `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
+**Live preview:** each branch gets a Vercel preview automatically. S6c: `aangan-haat-git-seg-s6c-spartaadis-projects.vercel.app`, S6d: `aangan-haat-git-seg-s6d-spartaadis-projects.vercel.app` (includes S6c), S7: `aangan-haat-git-seg-s7-spartaadis-projects.vercel.app` (includes S6c + S6d) — add to Firebase Authorized domains + the reCAPTCHA key before testing. To do (Aditya): remove `aangan-haat-git-seg-s6b-spartaadis-projects.vercel.app`, `aangan-haat-git-seg-s6a-spartaadis-projects.vercel.app` and `aangan-haat-git-seg-s5-roster-spartaadis-projects.vercel.app` from Firebase Authorized domains + the reCAPTCHA key.
 **Production:** https://aangan-haat.vercel.app — S1 … S6b (functions in bom1, Mumbai)
 **Note (S6a):** `20261206100000_s6a_attendance.sql` is applied to the shared database by the db-push workflow on `seg/s6a`. It adds `attendance`, `enrollment_days` (backfilled), new functions, and replaces `public_page`, `roster_add`, `batch_save` (now a wrapper over `batch_save_v2`) and the nightly purge. With no custom days yet, busiest day = everyone, so Production shows the same seats as before.
 **Note (S5):** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
@@ -19,6 +19,38 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S7 · Fees + UPI + ledger — built (10 Dec 2026, branch `seg/s7`, on top of `seg/s6d`), waiting for Aditya's phone test
+Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later.
+
+**Done**
+- **Fees screen** (Today → Fees, now live; Message stays "Coming next" until S8): one month at a time (‹ › back to 12 months), **Collected** and **Not paid yet** computed from the dues, the list grouped "Parents say paid — please check" (first) · Not paid yet · Paid · No fee this month. Tap a student → Paid by UPI / Paid in cash / Paid another way · Send reminder on WhatsApp (to that parent, with amount and UPI ID) · No fee this month; paid ones → Mark as not paid. Excel download of the month (audit_log keeps the count only).
+- **Dues are made automatically**: monthly batches → one due a month for each student (not trial students; joined by the month's end; not left before it); per-class batches → fee × classes marked present that month; one-time → once, in the month the student joined. A due not yet paid follows the fee, discount and attendance; a paid one never changes.
+- **Discounts show only on that parent's dues** and on the host's list: "₹1,500 → ₹1,350 · 10% Sibling".
+- **Fee by days a week** (Edit batch → "Fee by days a week?", monthly batches): e.g. 2 days ₹1,000 · 3 days ₹1,300; the student's days pick the fee, their discount on top. The batch shows "2 days ₹1,000 · 3 days ₹1,300".
+- **UPI ID** on the Fees screen, with "Test: pay ₹1 to yourself" (opens her UPI app paying her own ID).
+- **Parent** (class screen → Fees): "Pay ₹1,350 to Priya by UPI" opens GPay/PhonePe/Paytm with Priya's own UPI ID, amount and a note (batch, month, child) → "I've paid" → "Waiting for Priya to confirm" (with "I haven't paid yet"). Paid → "Paid · UPI". Without a UPI ID: "Pay Priya by cash or UPI, then tap I've paid." Money never passes through Aangan.
+- Migration `20261214100000_s7_fees.sql`: new table `due` (RLS on, no access for any role — only through the S7 functions), `batch.fee_by_days`, `business_set_upi`, `batch_set_fee_by_days`, `fees_month`, `due_mark`, `fees_export`, `my_fees`, `due_parent_paid`. Only adds things — Production's code ignores them.
+
+**Checks:** lint ✓ · typecheck ✓ · unit 414 ✓ · pgTAP 751 ✓ (s7_fees 32, fresh DB) · build ✓ · Playwright `fees.spec.ts` 18/18 (both phones) · roster + attendance + parent-attendance + class-times + pages + hindi + host-page 140/140.
+**JS (gzip, Pixel 5, signed in):** Fees 158.0 (no extra on tap — the actions open inside the row) · Edit batch 161.0 · batch 162.5 · `/host` 161.4 · `/host/today` 153.2 · class screen 164.6 · all ≤ 170.
+
+**Phone test (Aditya, preview `aangan-haat-git-seg-s7-spartaadis-projects.vercel.app`; H = your host login, P = a parent login linked to a child in a monthly batch; use the borrowed Android for 4–5)**
+1. H: Today → **Fees** opens this month: Collected ₹0, Not paid yet = the sum of your students' fees (trial students not counted).
+2. H: a student with a discount shows "₹1,500 → ₹1,350 · 10% Sibling" (your numbers).
+3. H: UPI ID → type "priya" → Save → "That doesn't look like a UPI ID…"; type your real UPI ID → Save → it shows under "Parents pay to".
+4. H (Android): **Test: pay ₹1 to yourself** → your UPI app opens paying your own ID ₹1 → pay or cancel.
+5. P (Android): My activities → the class → Fees → **Pay ₹… to {you} by UPI** → GPay/PhonePe opens with your UPI ID, the amount and a note → pay ₹1 if you like, or go back.
+6. P: tap **I've paid** → "You told {you} you've paid. Waiting for {you} to confirm."
+7. H: Fees → that child is first, under "Parents say paid — please check" → tap → **Yes, got ₹… by UPI** → "Marked paid" → Collected goes up, Not paid yet goes down.
+8. P: the class screen → Fees shows "Paid · UPI".
+9. H: another student → **Send reminder on WhatsApp** → WhatsApp opens that parent's chat with the amount and your UPI ID → go back → **Paid in cash** → it moves to Paid · cash.
+10. H: tap that paid student → **Mark as not paid** → back under Not paid yet.
+11. H: a student → **No fee this month** → moves to "No fee this month"; Not paid yet drops by that amount.
+12. H: a monthly batch → Edit → **Fee by days a week?** → set the fee for the number of days your students come → Save → the batch shows "N days ₹…" → Fees shows the new amount for unpaid students; paid ones keep the old amount.
+13. H: Fees → **Download this month (Excel)** → the file opens with batch, child, parent, phone, fee, amount, status.
+14. H: ‹ → last month opens; › → back to this month (› is greyed on this month).
+15. Tap हिं on Fees and the parent class screen → nothing cut off or overlapping.
 
 ## S6d · Class time changes — built (10 Dec 2026, branch `seg/s6d`, on top of `seg/s6c`), waiting for Aditya's phone test
 Aditya (10 Dec, late): build S6c → S6d → S7 back-to-back, phone tests later. S6d holds both kinds of class-time change he asked for in the S6b test.
