@@ -1,0 +1,127 @@
+name: Database backup
+
+# S7c · Encrypted, restore-tested backup of the hosted aangan-haat database (Mumbai). docs/PILOT.md "Backups".
+# Runs every night at 02:30 IST, on demand (Actions → "Database backup" → Run workflow), and before every
+# migration (db-push.yml calls it; a failed backup stops the migration).
+# Dumps roles + schema + data of every schema (app tables, auth users, storage metadata — not the photo files),
+# encrypts with gpg AES256 using BACKUP_PASSPHRASE, keeps it 30 days as an artifact, then proves it: decrypts it,
+# restores it into a throwaway database on this runner and compares row counts per table.
+# Needs repo secrets: BACKUP_PASSPHRASE + the three db-push secrets (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF,
+# SUPABASE_DB_PASSWORD). Without BACKUP_PASSPHRASE it warns and skips, so migrations keep working until it is added.
+# Note: GitHub runs the nightly schedule and shows the Run workflow button only from the default branch (main).
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # 21:00 UTC = 02:30 IST
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      BACKUP_PASSPHRASE:
+        required: false
+      SUPABASE_ACCESS_TOKEN:
+        required: false
+      SUPABASE_PROJECT_REF:
+        required: false
+      SUPABASE_DB_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Backup → encrypt → restore check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - name: Check the secrets are set
+        id: secrets
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::No backup made: repo secret BACKUP_PASSPHRASE is not set yet (docs/PILOT.md → Backups). Migrations still run."
+            echo "### No backup made" >> "$GITHUB_STEP_SUMMARY"
+            echo "Repo secret \`BACKUP_PASSPHRASE\` is not set yet. Add it (Settings → Secrets and variables → Actions) to switch backups on." >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          missing=""
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::No backup made: repo secret(s) not set:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "::add-mask::$BACKUP_PASSPHRASE"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+
+      - uses: supabase/setup-cli@v1
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          version: 3.2.0
+
+      # Same IPv4 pooler (session mode, port 5432) and secrets as db-push.yml: runners have no IPv6.
+      - name: Find the database pooler address
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          echo "::add-mask::$SUPABASE_DB_PASSWORD"
+          res=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/database/pooler") || {
+            echo "::error::Couldn't read the pooler settings. Check SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF."; exit 1; }
+          url=$(echo "$res" | jq -r '[.[] | select(.database_type == "PRIMARY")][0].connection_string // empty')
+          [ -n "$url" ] || { echo "::error::No pooler address in the API reply."; exit 1; }
+          pw=$(jq -rn --arg p "$SUPABASE_DB_PASSWORD" '$p | @uri')
+          echo "::add-mask::$pw"
+          url="${url/\[YOUR-PASSWORD\]/$pw}"
+          url=$(echo "$url" | sed -E 's#(pooler\.supabase\.com):6543#\1:5432#')
+          echo "::add-mask::$url"
+          echo "DB_URL=$url" >> "$GITHUB_ENV"
+
+      - name: Postgres client for the version check
+        if: steps.secrets.outputs.ready == 'true'
+        run: command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
+
+      - name: Name the backup (UTC time + commit)
+        if: steps.secrets.outputs.ready == 'true'
+        run: echo "NAME=db-backup-$(date -u +%Y%m%dT%H%MZ)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Dump (roles, schema, data)
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          major=$(scripts/db-backup.sh major "$DB_URL")
+          echo "Server: Postgres $major"
+          scripts/db-backup.sh prepare "$RUNNER_TEMP/restore" "$major"
+          scripts/db-backup.sh dump "$RUNNER_TEMP/restore" "$DB_URL" "$RUNNER_TEMP/plain"
+
+      - name: Encrypt (AES256)
+        if: steps.secrets.outputs.ready == 'true'
+        run: scripts/db-backup.sh encrypt "$RUNNER_TEMP/plain" "$RUNNER_TEMP/$NAME.tar.gz.gpg"
+
+      # Only the encrypted file leaves the runner.
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ runner.temp }}/${{ env.NAME }}.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Prove it restores (decrypt → throwaway database → compare row counts)
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          scripts/db-backup.sh decrypt "$RUNNER_TEMP/$NAME.tar.gz.gpg" "$RUNNER_TEMP/check"
+          scripts/db-backup.sh restore-check "$RUNNER_TEMP/restore" "$RUNNER_TEMP/check"
+
+      - name: Clean up
+        if: always() && steps.secrets.outputs.ready == 'true'
+        run: |
+          scripts/db-backup.sh stop "$RUNNER_TEMP/restore"
+          rm -rf "$RUNNER_TEMP/plain" "$RUNNER_TEMP/check"

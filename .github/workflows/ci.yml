@@ -78,3 +78,46 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  # S7c · The backup path the nightly "Database backup" runs on Production, here against a fresh local database
+  # with a throwaway passphrase: dump → encrypt → decrypt → restore into a second throwaway database → compare
+  # row counts per table. Production is backed up only once BACKUP_PASSPHRASE is set (docs/PILOT.md).
+  backup-path:
+    name: Backup path (local database)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0
+
+      - name: Start local Supabase (all migrations) and add fake rows
+        run: |
+          {
+            echo "SEND_SMS_HOOK_SECRET=\"v1,whsec_$(openssl rand -base64 32)\""
+            echo 'SEND_SMS_HOOK_URI="http://host.docker.internal:3100/api/auth/sms-hook"'
+            echo 'SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN="local-placeholder-unused"'
+          } > supabase/.env
+          supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor,mailpit
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -X -q -v ON_ERROR_STOP=1 -f scripts/db-backup-fixture.sql
+
+      - name: Dump → encrypt → decrypt → restore → compare
+        run: |
+          export BACKUP_PASSPHRASE="$(openssl rand -hex 32)"
+          echo "::add-mask::$BACKUP_PASSPHRASE"
+          DB="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          start=$(date +%s)
+          major=$(scripts/db-backup.sh major "$DB")
+          scripts/db-backup.sh prepare "$RUNNER_TEMP/restore" "$major"
+          scripts/db-backup.sh dump "$RUNNER_TEMP/restore" "$DB" "$RUNNER_TEMP/plain"
+          scripts/db-backup.sh encrypt "$RUNNER_TEMP/plain" "$RUNNER_TEMP/test.tar.gz.gpg"
+          test ! -e "$RUNNER_TEMP/plain"
+          scripts/db-backup.sh decrypt "$RUNNER_TEMP/test.tar.gz.gpg" "$RUNNER_TEMP/check"
+          scripts/db-backup.sh restore-check "$RUNNER_TEMP/restore" "$RUNNER_TEMP/check"
+          echo "Backup path took $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          # A wrong passphrase must not open it.
+          if BACKUP_PASSPHRASE=wrong scripts/db-backup.sh decrypt "$RUNNER_TEMP/test.tar.gz.gpg" "$RUNNER_TEMP/nope" 2>/dev/null; then
+            echo "::error::A wrong passphrase decrypted the backup"; exit 1
+          fi
