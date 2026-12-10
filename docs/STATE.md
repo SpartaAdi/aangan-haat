@@ -1,6 +1,6 @@
 # STATE
 
-**Current segment:** none — S6a merged. Next is S6b · Parent side of attendance; start only when Aditya asks. Two pieces of feedback are waiting for his decision (below).
+**Current segment:** none — S6a merged. Next is S6b · Parent side of attendance, then S6c · Several pages per login (Aditya, 10 Dec); start only when Aditya asks.
 **Previous:** S6a · Today + attendance (host side) — PASS 1–17 (Aditya, 10 Dec 2026), merged to `main` (b6292a9); CI ✓, Database migrations ✓, Production serves S6a (10 Dec).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
 **Last PASS:** S6a — Aditya, 10 Dec 2026. Before that S5 (4 Dec), S4b (3 Dec), S4 (2 Dec), S3c (1 Dec), S3b (1 Dec), S3a (30 Nov).
@@ -22,8 +22,8 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
 
 ## S6a · Aditya's phone test (10 Dec 2026, preview) — **PASS 1–17**, merged
-- Step 5: the Undo message shows at the **top**; Aditya wants it at the **bottom** ("better for visibility"). My test steps wrongly said "bottom" — it has been top-centre since S1, on purpose, so it never covers the bottom bar or action buttons. Waiting for his pick: everywhere, or on Mark attendance only, sitting just above the buttons.
-- Feedback: **one login should be able to have several pages** (and several classes). Today: the database already allows several pages per account and one class page already holds many classes (batches, up to 30), but the app shows only one page (published first, else last edited) and has no "make another page" or switcher. Waiting for his pick of where it goes in the plan.
+- Step 5: the Undo message shows at the **top**; Aditya wants it at the **bottom** ("better for visibility"). My test steps wrongly said "bottom" — it has been top-centre since S1, on purpose, so it never covers the bottom bar or action buttons. **Aditya picked (a), 10 Dec:** bottom on Mark attendance only, just above its two buttons; every other screen stays top-centre. Small; not built yet — goes with S6b unless he asks sooner.
+- Feedback: **one login should be able to have several pages** (and several classes). Today: the database already allows several pages per account and one class page already holds many classes (batches, up to 30), but the app shows only one page (published first, else last edited) and has no "make another page" or switcher. **Aditya picked (a), 10 Dec:** its own segment **S6c · Several pages per login**, before S7 (fees would otherwise be redone).
 
 ## S6a · Today + attendance (host side) — built (5 Dec 2026, branch `seg/s6a`)
 Aditya's brief (5 Dec) + "go" with answers 1 (a), 2 (recommended + ask first when a new day goes over capacity), 3 (go), and "first tap on an unmarked row = Absent; All present fills the rest".

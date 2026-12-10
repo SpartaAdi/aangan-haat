@@ -133,7 +133,13 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 ## S6b · Parent side of attendance
 **In:** parent "Running late · Absent today · On leave from–to" one-tap notices → host inbox on Today; parent's attendance view; make-ups (a one-off swap marked on the day they came); parent sends an absence reason. Push to parents moves to **S8** (with messages).
 **Test:** parent taps "Absent today" → host sees it on Today.
+**Carry-over from S6a test (Aditya, 10 Dec, pick 1a):** on Mark attendance the Undo message sits at the bottom, just above the two buttons; other screens keep top-centre.
 **Added by Aditya (4 Dec, S5 test) — still to build here:** a one-off swap (booked Tue, came Mon instead — a make-up) can be marked on the day they came. Absent with a reason: the parent can send it. (Each student's own days and seats per day were built in S6a.)
+
+## S6c · Several pages per login
+**Added by Aditya (10 Dec, S6a test, pick 2a):** one login can run several pages (e.g. a class page and a food page); one class page already holds many classes (batches, up to 30). Before S7 so fees are built for several pages once.
+**In:** "Make another page" (from Profile / More); a page switcher in host view; Today covers every class page the person runs; every host screen (Your page, batches, attendance, photos, poster, Tell parents) works on the chosen page; the DB already allows several pages per owner (no schema change expected beyond any limit Aditya sets).
+**Test:** one login makes a second page → switches between them → Today lists classes from both → each page's public link shows only its own details.
 
 ## S7 · Fees + UPI + ledger
 **In:** host UPI ID field with a ₹1 test-pay button to her own UPI ID (moved from S4, Aditya 2 Dec); dues auto-generated per cycle; per-student discount applied and shown only on that parent's dues ("₹1,500 → ₹1,350 · 10% sibling discount"); parent "Pay ₹1,500 to Priya by UPI" (UPI deep link to host VPA) → "I've paid" → host confirms; host "Mark paid" (cash / UPI / other); WhatsApp reminder text; monthly summary StatTiles (collected, pending — computed); export.
