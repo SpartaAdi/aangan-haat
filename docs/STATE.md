@@ -1,4 +1,4 @@
-**Current segment:** S6b · Parent side of attendance — built on `seg/s6b` (10 Dec 2026), waiting for Aditya's 20-step phone test. Next: S6c · Several pages per login (only when Aditya asks).
+**Current segment:** S6b · Parent side of attendance — built on `seg/s6b` (10 Dec 2026); phone test 1–6 and 8–20 PASS, step 7 to retest during a class. Next: S6c · Several pages per login (only when Aditya asks).
 
 **Current segment:** none — S6a merged. Next is S6b · Parent side of attendance, then S6c · Several pages per login (Aditya, 10 Dec); start only when Aditya asks.
 **Previous:** S6a · Today + attendance (host side) — PASS 1–17 (Aditya, 10 Dec 2026), merged to `main` (b6292a9); CI ✓, Database migrations ✓, Production serves S6a (10 Dec).
@@ -20,6 +20,10 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+
+## S6b · Aditya's phone test, round 2 (10 Dec 2026, preview) — 1, 8, 9, 10–20 PASS (with 2–6 from round 1); 7 not yet seen
+- Step 7 ("I'm coming after all") was again run after the class: screenshot at 9:22 PM, class Weekdays 6:30–7 PM. The screen showed "Today's class is over…", so the link is hidden by design, and there was no notice card at all (no Absent today for today, and the step 8 leave card was gone too — cancelled, or the child was re-added after step 19). Local check during the class window: the link shows under the reason chips (`scratchpad/step7-where.png` sent to Aditya; e2e `parent-attendance` test 4 covers it). Retest: on a class day before the class ends.
+- New idea (Aditya): when adding a student, set the joining date (joined last week) so earlier attendance can be marked → S6c list (S6b frozen).
 
 ## S6b · Aditya's phone test, round 1 (10 Dec 2026, preview) — 2, 3, 4, 6 PASS; 5 PASS (All present covered by e2e)
 - Steps 1 and 7 were run at 5:40 PM, after the class (3:30–4 PM) had ended. By the brief's rules Running late, Absent today and "I'm coming after all" are hidden once the class ends, so only On leave showed. To redo: move the class to start within the next hour, then repeat 1 and 7.
