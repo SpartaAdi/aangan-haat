@@ -21,6 +21,11 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 | S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
 | S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
 
+## S6b · Aditya's phone test, round 1 (10 Dec 2026, preview) — 2, 3, 4, 6 PASS; 5 PASS (All present covered by e2e)
+- Steps 1 and 7 were run at 5:40 PM, after the class (3:30–4 PM) had ended. By the brief's rules Running late, Absent today and "I'm coming after all" are hidden once the class ends, so only On leave showed. To redo: move the class to start within the next hour, then repeat 1 and 7.
+- Step 5: everyone was already marked from earlier taps, so All present (shown only while someone is unmarked) wasn't on screen.
+- The step 1 screenshot shows no notice card, though step 7 saw "Seen ✓" — asked Aditya whether it was the same child.
+
 ## S6b · Parent side of attendance — built (10 Dec 2026, branch `seg/s6b`)
 Aditya's brief (10 Dec, PROMPTS.md → S6b) + "go" with (a) Seen set from the phone only, once the list is visible; (b) "This month" counts marked days only, "N not marked yet" apart. Q1–Q4 all (a).
 
