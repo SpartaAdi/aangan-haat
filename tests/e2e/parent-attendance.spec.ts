@@ -366,6 +366,7 @@ test.describe("S6b · Parent side of attendance", () => {
     await row.click();
     await p.waitForURL("**/host/batches");
     await p.getByText(batchName).first().click();
+    await p.waitForURL(`**/host/batches/${batchId}`);
     await expect(p.getByRole("link", { name: "Change time, days, seats or fee" })).toBeVisible();
     const ctx = await browser.newContext();
     await returning(ctx, baseURL!);
@@ -387,6 +388,7 @@ test.describe("S6b · Parent side of attendance", () => {
     await expect(p.getByTestId("batch-name")).toHaveValue("Dance");
     await expect(p.getByTestId("name-hint")).toHaveText("Days and time are no longer part of the name — they show beside it. Save to keep this.");
     await p.getByTestId("save-batch").click();
+    await p.waitForURL(`**/host/batches/${old}`); // Save opens the batch; let it finish before going on
     await expect.poll(() => sql(`select name from public.batch where id = '${old}'`)).toBe("Dance");
     await p.goto(`/host/batches/${batchId}/edit`);
     await expect(p.getByTestId("batch-name")).toHaveValue(batchName); // typed by the host: never changed
