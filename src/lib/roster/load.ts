@@ -38,6 +38,8 @@ export type RosterRow = {
     consent_state: "host_only" | "parent_confirmed";
   };
   invite: "ok" | "used" | "expired" | "revoked" | "locked" | null;
+  /** S6b: make-ups this calendar month (India), up to today. */
+  makeups_month: number;
 };
 
 const BATCH_COLS = "id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle, active, enrollment(status, enrollment_days(days, effective_from))";
@@ -75,7 +77,7 @@ export async function loadStudentCount(supabase: SupabaseClient, businessId: str
 
 /** One batch's roster + who has a live invite link. Purged stubs never come back. */
 export async function loadRoster(supabase: SupabaseClient, businessId: string, batchId: string, batchDays: number[]): Promise<RosterRow[]> {
-  const [{ data }, { data: invites }] = await Promise.all([
+  const [{ data }, { data: invites }, { data: makeupRows }] = await Promise.all([
     supabase
       .from("enrollment")
       .select("id, status, joined_on, left_on, discount_pct, discount_off, discount_reason, created_at, enrollment_days(days, effective_from), student:student_id!inner(id, parent_name, parent_phone, child_first_name, age_band, consent_state, purged_at)")
@@ -83,7 +85,17 @@ export async function loadRoster(supabase: SupabaseClient, businessId: string, b
       .is("student.purged_at", null)
       .order("created_at"),
     supabase.rpc("roster_invite_status", { p_business: businessId }),
+    // S6b: make-ups this month (owner reads attendance through RLS).
+    supabase
+      .from("attendance")
+      .select("enrollment_id")
+      .eq("batch_id", batchId)
+      .eq("is_makeup", true)
+      .gte("session_date", `${indiaToday().slice(0, 7)}-01`)
+      .lte("session_date", indiaToday()),
   ]);
+  const makeups = new Map<string, number>();
+  for (const m of (makeupRows ?? []) as { enrollment_id: string }[]) makeups.set(m.enrollment_id, (makeups.get(m.enrollment_id) ?? 0) + 1);
   const inviteOf = new Map(((invites ?? []) as { student_id: string; state: RosterRow["invite"] }[]).map((i) => [i.student_id, i.state]));
   type Raw = Omit<RosterRow, "enrollment_id" | "invite" | "student" | "days"> & { id: string; student: RosterRow["student"]; enrollment_days: RawDays };
   return ((data ?? []) as unknown as Raw[]).map((r) => ({
@@ -97,6 +109,7 @@ export async function loadRoster(supabase: SupabaseClient, businessId: string, b
     days: currentDays(r.enrollment_days, batchDays),
     student: r.student,
     invite: inviteOf.get(r.student.id) ?? null,
+    makeups_month: makeups.get(r.id) ?? 0,
   }));
 }
 

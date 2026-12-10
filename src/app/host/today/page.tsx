@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarX2, ChevronRight, IndianRupee, MessageCircle } from "lucide-react";
+import { CalendarCheck, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,14 +7,15 @@ import { HelpButton } from "@/components/aangan/HelpButton";
 import { HostNav } from "@/components/aangan/HostNav";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
-import { dayDate } from "@/lib/attendance/format";
-import { loadDayBatches } from "@/lib/attendance/load";
-import { dayState, firstName, indiaToday } from "@/lib/attendance/rules";
+import { dateRange, dayDate } from "@/lib/attendance/format";
+import { loadDayBatches, loadHostNotices, type HostNotice } from "@/lib/attendance/load";
+import { addDays, dayState, firstName, indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
 import { loadMyPage } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { SeenMarker } from "../attendance/SeenMarker";
 
 export const metadata = { title: "Today" };
 export const dynamic = "force-dynamic";
@@ -33,9 +34,26 @@ export default async function TodayPage() {
   if (!page) redirect("/onboarding/host");
   if (page.type !== "class") redirect("/host");
   const today = indiaToday();
-  const [t, locale, batches] = await Promise.all([getTranslations("today"), getLocale() as Promise<Locale>, loadDayBatches(supabase, page.id, today)]);
+  // S6b: parents' notices for today and the next 7 days (cancelled ones never come back).
+  const [t, ta, locale, batches, notices] = await Promise.all([
+    getTranslations("today"),
+    getTranslations("attendance"),
+    getLocale() as Promise<Locale>,
+    loadDayBatches(supabase, page.id, today),
+    loadHostNotices(supabase, today, addDays(today, 7)),
+  ]);
   const todays = batches.filter((b) => b.on_day);
   const name = firstName(account.profile.full_name);
+  const who = (n: HostNotice) => n.child ?? n.parent ?? ta("noName", { tail: n.tail ?? "" });
+  const what = (n: HostNotice) =>
+    n.kind === "late"
+      ? t("noticeLate")
+      : n.kind === "absent"
+        ? t("noticeAbsent")
+        : n.from === n.to
+          ? t("noticeLeaveOne", { date: dateRange(n.from, n.to, locale) })
+          : t("noticeLeave", { from: dateRange(n.from, n.to, locale).split("–")[0] ?? "", to: dateRange(n.from, n.to, locale).split("–")[1] ?? "" });
+  const Icon = (n: HostNotice) => (n.kind === "late" ? Clock : n.kind === "absent" ? UserX : CalendarRange);
 
   return (
     <>
@@ -68,6 +86,42 @@ export default async function TodayPage() {
             </button>
           ))}
         </section>
+
+        {notices.length > 0 && (
+          <section className="space-y-2" aria-labelledby="from-parents">
+            <h2 id="from-parents" className="font-display text-h2 text-ink">{t("fromParents")}</h2>
+            <ul className="space-y-2" data-testid="from-parents">
+              {notices.map((n) => {
+                const I = Icon(n);
+                return (
+                  <li key={n.id}>
+                    <Link
+                      href={`/host/attendance/${n.batch}/${today}`}
+                      prefetch={false}
+                      className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card"
+                      data-testid="parent-notice"
+                      data-kind={n.kind}
+                    >
+                      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", n.kind === "late" ? "bg-warn/10 text-warn" : "bg-danger/10 text-danger")}>
+                        <I className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block break-words text-body-strong text-ink" data-testid="parent-notice-text">
+                          {[who(n), what(n), n.reason ? ta(`reasons.${n.reason}`) : null].filter(Boolean).join(" · ")}
+                        </span>
+                        <span className="block break-words text-small text-ink-2">
+                          {n.batch_name} · {timeRange(n.start)}
+                        </span>
+                      </span>
+                      <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <SeenMarker ids={notices.filter((n) => !n.seen).map((n) => n.id)} />
+          </section>
+        )}
 
         {batches.length === 0 ? (
           <EmptyState icon={<CalendarCheck />} title={t("noBatchesTitle")} tips={[t("noBatchesTip1"), t("noBatchesTip2")]} cta={{ label: t("addBatch"), href: "/host/batches/new" }} />

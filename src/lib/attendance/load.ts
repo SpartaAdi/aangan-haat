@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AgeBand } from "@/lib/roster/batch-name";
+import type { RowNotice } from "./notices";
 import type { IsoDate, Mark, Reason } from "./rules";
 
 /** One active batch on a date: does it run that weekday, and that day's counts (SQL attendance_batches). */
@@ -25,9 +26,40 @@ export type SheetRow = {
   trial: boolean;
   status: Mark;
   reason: Reason | null;
+  /** S6b: who set the reason. */
+  reason_by: "host" | "parent" | null;
+  /** S6b: a make-up (came on a day that isn't one of their days); `a` = its attendance id (for Remove). */
+  makeup: boolean;
+  a: string | null;
+  /** S6b: the parent's notice for this date (absent beats leave beats late), or null. */
+  notice: RowNotice | null;
 };
 
-export type Sheet = { batch: { id: string; name: string; days: number[]; start: string; end: string }; date: IsoDate; rows: SheetRow[] };
+/** S6b: a child of this batch who isn't on this date's list (the make-up picker). */
+export type OtherRow = { e: string; child: string | null; parent: string | null; tail: string | null; age_band: AgeBand };
+
+export type Sheet = {
+  batch: { id: string; name: string; days: number[]; start: string; end: string; capacity: number };
+  date: IsoDate;
+  rows: SheetRow[];
+  others: OtherRow[];
+};
+
+/** S6b: a parent's notice as the host's Today lists it. */
+export type HostNotice = {
+  id: string;
+  kind: "late" | "absent" | "leave";
+  from: IsoDate;
+  to: IsoDate;
+  reason: Reason | null;
+  seen: boolean;
+  batch: string;
+  batch_name: string;
+  start: string;
+  child: string | null;
+  parent: string | null;
+  tail: string | null;
+};
 
 export type AbsentRow = { e: string; child: string | null; parent: string | null; phone: string; age_band: AgeBand };
 export type AbsentList = { batch: { id: string; name: string }; host_first_name: string | null; rows: AbsentRow[] };
@@ -55,4 +87,11 @@ export async function loadAbsent(supabase: SupabaseClient, batchId: string, date
     throw new Error("attendance_absent failed");
   }
   return data as AbsentList;
+}
+
+/** S6b: parents' notices for every class page of this host, overlapping [from, to] (≤ 31 days). */
+export async function loadHostNotices(supabase: SupabaseClient, from: IsoDate, to: IsoDate): Promise<HostNotice[]> {
+  const { data, error } = await supabase.rpc("notices_for_host", { p_from: from, p_to: to });
+  if (error) throw new Error("notices_for_host failed");
+  return (data ?? []) as HostNotice[];
 }

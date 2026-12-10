@@ -29,3 +29,13 @@ export function lastClassDay(days: number[], today: IsoDate): IsoDate {
   }
   return today;
 }
+
+/** "12–15 Dec", "28 Dec–3 Jan", or "12 Dec" for one day (S6b leave notices). */
+export function dateRange(from: IsoDate, to: IsoDate, locale: Locale): string {
+  if (from === to) return dayMonth(from, locale);
+  if (from.slice(0, 7) === to.slice(0, 7)) {
+    const d = new Intl.DateTimeFormat(intl(locale), { day: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(`${from}T12:00:00+05:30`));
+    return `${d}–${dayMonth(to, locale)}`;
+  }
+  return `${dayMonth(from, locale)}–${dayMonth(to, locale)}`;
+}

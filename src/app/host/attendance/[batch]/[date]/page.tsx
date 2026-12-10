@@ -54,7 +54,10 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
         dateText={date === today ? `${t("today")} · ${dayDate(date, locale)}` : dayDate(date, locale)}
         dayName={weekdayName(date, locale)}
         onBatchDay={sheet.batch.days.includes(weekday(date))}
+        dayShort={dayDate(date, locale)}
         rows={sheet.rows}
+        others={sheet.others}
+        capacity={sheet.batch.capacity}
         batches={batches}
         locale={locale}
       />

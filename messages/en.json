@@ -1375,7 +1375,8 @@
     "left": "Removed",
     "leftOn": "You left on {date}",
     "failed": "Couldn't save. Try again.",
-    "cancel": "Keep us in"
+    "cancel": "Keep us in",
+    "open": "Open {batch}: notices and attendance"
   },
   "pubBatches": {
     "title": "Batches",

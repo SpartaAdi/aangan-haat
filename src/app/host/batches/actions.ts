@@ -194,7 +194,7 @@ export async function makeInvite(batchId: string, studentId: string, lang: "en" 
  * here on the server. Moves the left_on of this host's own students who have left back 91 days, then runs the same
  * purge the nightly job runs. Both steps are audit-logged with counts.
  */
-export async function runRetentionTest(): Promise<{ ok: true; moved: number; purged: number; attendance: number } | { ok: false }> {
+export async function runRetentionTest(): Promise<{ ok: true; moved: number; purged: number; attendance: number; notices: number } | { ok: false }> {
   try {
     if (!testToolsOn()) return { ok: false };
     const account = await accountOrGuest();
@@ -206,10 +206,13 @@ export async function runRetentionTest(): Promise<{ ok: true; moved: number; pur
     // S6a: the attendance rows of these leavers that the clean-up is about to delete (listed for Aditya's test 16).
     const att = await db.rpc("system_test_left_attendance", { p_owner: account.profile.id });
     if (att.error) return { ok: false };
+    // S6b: and their parents' notices.
+    const nts = await db.rpc("system_test_left_notices", { p_owner: account.profile.id });
+    if (nts.error) return { ok: false };
     const purged = await db.rpc("system_purge_left_students");
     if (purged.error) return { ok: false };
     refresh(me.page.page_code);
-    return { ok: true, moved: Number(moved.data ?? 0), purged: Number(purged.data ?? 0), attendance: Number(att.data ?? 0) };
+    return { ok: true, moved: Number(moved.data ?? 0), purged: Number(purged.data ?? 0), attendance: Number(att.data ?? 0), notices: Number(nts.data ?? 0) };
   } catch {
     return { ok: false };
   }

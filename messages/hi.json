@@ -1375,7 +1375,8 @@
     "left": "हटा दिया",
     "leftOn": "आपने {date} को छोड़ा",
     "failed": "सेव नहीं हुआ। फिर कोशिश करें।",
-    "cancel": "रहने दें"
+    "cancel": "रहने दें",
+    "open": "{batch} खोलें: सूचना और attendance"
   },
   "pubBatches": {
     "title": "बैच",

@@ -24,6 +24,8 @@ function authorized(req: NextRequest): boolean {
  *  4. roster retention (S5): 90 days after a student's last left_on (no trial/active enrollment left in that
  *     business) delete phone, parent name and child first name; the stub keeps counts (one audit row + count).
  *     S6a: the same step deletes those enrolments' attendance and days history (audit 'attendance.purged' + count).
+ *     S6b: and their parents' notices (audit 'notice.purged' + count).
+ *  5. parents' notices (S6b): deleted 30 days after their last day (audit 'notice.purged' + count).
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return new NextResponse(null, { status: 404 });
@@ -35,8 +37,11 @@ export async function GET(req: NextRequest) {
     const photos = await runPhotoWork(db, new SupabaseStorageAdapter(db));
     const purge = await db.rpc("system_purge_left_students");
     const studentsPurged = purge.error ? null : Number(purge.data ?? 0);
-    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S6b: parents' notices are deleted 30 days after their last day.
+    const notices = await db.rpc("system_purge_notices");
+    const noticesPurged = notices.error ? null : Number(notices.data ?? 0);
+    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || noticesPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, noticesPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

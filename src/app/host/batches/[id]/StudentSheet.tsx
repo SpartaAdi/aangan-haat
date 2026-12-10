@@ -156,6 +156,12 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
             </div>
           </section>
 
+          {row.makeups_month > 0 && (
+            <p className="-mt-3 text-body text-ink-2" data-testid="makeups-month">
+              {t("makeupsMonth", { n: row.makeups_month })}
+            </p>
+          )}
+
           {row.status !== "left" && batch.days.length > 1 && (
             <section>
               <h3 className="text-body font-semibold text-ink">{t("studentDaysTitle")}</h3>

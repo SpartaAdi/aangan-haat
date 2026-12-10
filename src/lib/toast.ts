@@ -5,6 +5,9 @@
 type ToastOptions = {
   duration?: number;
   action?: { label: string; onClick: () => void };
+  /** Default top-centre. "bottom-center" only on Mark attendance (Aditya, 10 Dec): it sits just above the screen's
+   *  button bar, whose height the screen puts in the CSS variable --toast-above (never covering the buttons). */
+  position?: "bottom-center";
 };
 
 export const TOAST_HOST_EVENT = "aangan-toast-host";
