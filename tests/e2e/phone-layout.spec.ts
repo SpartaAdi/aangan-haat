@@ -1,0 +1,234 @@
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { hasLocalSupabase } from "./helpers";
+import { addDays, expectFits, glance, istToday, layoutProblems, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+/**
+ * "Nothing cut off or overlapping" steps (docs/PHONE-TESTS-MAP.md): C13 T12 F15 U1 R7 L2 X7, plus U4 U5 U6 (Edit batch)
+ * and R8 (the Undo ✕ in Hindi). Each screen is checked in हिं + Bigger text at 320 px (narrower than any real phone)
+ * and at the phone's own width, for four things: no sideways scroll, no clipped text, no word split across lines,
+ * no amount split across lines. A full-page screenshot of each is attached to the report for a human glance.
+ * Long but real data (the database's limits) so a pass means something.
+ */
+test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
+test.describe.configure({ mode: "serial" });
+
+const RUN = tag();
+let TODAY = "";
+// Long but allowed: page names ≤ 60, batch names ≤ 40 characters.
+const PAGE = `Priya's Bharatanatyam and Kathak classes for kids ${RUN}`.slice(0, 60);
+const BATCH = `Bharatanatyam beginners ${RUN}`;
+let host: Person;
+let parent: Person;
+let pageId = "";
+let batchId = "";
+let enrolment = "";
+
+/** Visits each path, checks the four things, attaches a screenshot; reports every problem at once at the end. */
+async function sweep(p: Page, info: TestInfo, label: string, paths: (string | [string, (p: Page) => Promise<void>])[]) {
+  const found: Record<string, string[]> = {};
+  const allNotes: string[] = [];
+  for (const item of paths) {
+    const [path, then] = typeof item === "string" ? [item, null] : item;
+    await p.goto(path);
+    await expect(p.locator("main").first()).toBeVisible();
+    if (then) await then(p);
+    const { errors, notes } = await layoutProblems(p, { narrow: p.viewportSize()!.width <= 320 });
+    await info.attach(`${label} ${path.replace(/[^a-z0-9]+/gi, "_")}.png`, { body: await glance(p), contentType: "image/png" });
+    if (errors.length) found[path] = errors;
+    if (notes.length) allNotes.push(`${path}\n  ${notes.join("\n  ")}`);
+  }
+  if (allNotes.length) await info.attach(`${label} notes.txt`, { body: allNotes.join("\n"), contentType: "text/plain" });
+  expect(found, `${label}: screens with problems`).toEqual({});
+}
+
+test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => {
+  test.beforeAll(async () => {
+    await notNearIstMidnight();
+    TODAY = istToday();
+  });
+
+  test("setup: a long-named live class page with a lakh-sized fee, a weekday time split, a one-day change, 6 students with discounts; a second page; a parent", async ({ browser, baseURL }) => {
+    test.setTimeout(120_000);
+    host = await signedIn(browser, baseURL!, "Priya", "Raghunathan", true);
+    parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
+    pageId = uuid(
+      sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio)
+           values ('${host.id}', 'class', 'dance', ${q(PAGE)}, 'tower', (select id from public.tower where code = 'B12'), '{5-7,8-10}',
+                   'Small groups, every week, in the clubhouse. Classical dance with music and storytelling.') returning id`),
+    );
+    sql(`update public.business set host_states_at = now(), status = 'live', published_at = now(), upi_id = 'priya.raghunathan.dance@okhdfcbank' where id = '${pageId}'`);
+    sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio)
+         values ('${host.id}', 'class', 'art_craft', ${q(`Saturday art and craft corner ${RUN}`)}, 'tower', (select id from public.tower where code = 'B12'), '{5-7}', 'Drawing and craft.')`);
+    sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
+    batchId = uuid(
+      sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle, day_times)
+           values ('${pageId}', ${q(BATCH)}, '{1,2,3,4,5,6,7}', '16:30', '17:45', '5-7', 30, 100000, 'monthly', '{"4": ["18:30", "19:45"]}') returning id`),
+    );
+    sql(`insert into public.batch_time_change (batch_id, session_date, start_time, end_time) values ('${batchId}', '${addDays(TODAY, 2)}', '19:00', '20:15')`);
+    const kids: [string, string, string | null, number | null][] = [
+      ["Neha", parent.mobile, "Aaradhya", 10],
+      ["Venkataraghavan", "", "Anirudh", 15],
+      ["Ritu", "", "Bina", null],
+      ["Kavya", "", null, null],
+      ["Shreya", "", "Ishaan", 10],
+      ["Asha", "", "Meenakshisundaram", null],
+    ];
+    for (const [parentName, phone, child, pct] of kids) {
+      const linked = phone === parent.mobile;
+      const id = uuid(
+        sql(`with s as (insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
+               values ('${pageId}', '${phone || String(9800000000 + Math.floor(Math.random() * 1e8))}', ${q(parentName)}, ${child ? q(child) : "null"}, '5-7',
+                       ${linked ? `'${parent.id}'` : "null"}, '${linked ? "parent_confirmed" : "host_only"}') returning id)
+             insert into public.enrollment (batch_id, student_id, joined_on) select '${batchId}', s.id, '${addDays(TODAY, -40)}' from s returning id`),
+      );
+      if (pct) sql(`update public.enrollment set discount_pct = ${pct}, discount_reason = 'sibling' where id = '${id}'`);
+      if (linked) enrolment = id;
+    }
+  });
+
+  for (const width of [320, 0]) {
+    const at = (w: number) => (width ? 320 : w);
+
+    test(`C13 T12 F15 U1 · host screens, हिं + Bigger text at ${width || "phone"} px: nothing cut off, no split words, amounts on one line`, async ({ browser, baseURL, viewport }, info) => {
+      test.setTimeout(150_000);
+      const { context, page } = await sameUser(browser, baseURL!, host, { width: at(viewport!.width), locale: "hi", large: true });
+      await page.goto("/host");
+      await expect(page.locator("html")).toHaveAttribute("data-text", "large");
+      await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+      await sweep(page, info, `host ${width || "phone"}px`, [
+        "/host/today",
+        `/host/attendance/${batchId}/${TODAY}`,
+        "/host/fees",
+        "/host",
+        "/host/pages",
+        "/host/batches",
+        `/host/batches/${batchId}`,
+        [`/host/batches/${batchId}/edit`, async (p) => {
+          await p.waitForLoadState("networkidle");
+          // The batch already has a Thursday time, so the day rows open by themselves.
+          if (!(await p.getByTestId("day-time-row").count())) await p.getByTestId("split-times").click();
+          await expect(p.getByTestId("day-time-row").first()).toBeVisible();
+        }],
+        `/host/batches/${batchId}/time`,
+        `/host/batches/${batchId}/add`,
+      ]);
+      await context.close();
+    });
+
+    test(`F15 T12 R7 · parent screens, हिं + Bigger text at ${width || "phone"} px`, async ({ browser, baseURL, viewport }, info) => {
+      const { context, page } = await sameUser(browser, baseURL!, parent, { width: at(viewport!.width), locale: "hi", large: true });
+      await sweep(page, info, `parent ${width || "phone"}px`, ["/activities", `/activities/${enrolment}`]);
+      await context.close();
+    });
+
+    test(`L2 · guest /terms and /privacy, हिं + Bigger text at ${width || "phone"} px`, async ({ browser, baseURL, viewport }, info) => {
+      const context = await browser.newContext({ viewport: { width: at(viewport!.width), height: 740 } });
+      await context.addCookies([
+        { name: "NEXT_LOCALE", value: "hi", url: baseURL! },
+        { name: "aangan_text", value: "large", url: baseURL! },
+      ]);
+      const page = await context.newPage();
+      await sweep(page, info, `legal ${width || "phone"}px`, ["/terms", "/privacy"]);
+      await context.close();
+    });
+  }
+
+  test("X7 · Close this page in हिं + Bigger text at 320 px: Hindi note, “इसका 1 बैच”, no रही/रहा, nothing off the side", async ({ browser, baseURL }, info) => {
+    const { context, page } = await sameUser(browser, baseURL!, host, { width: 320, locale: "hi", large: true });
+    await page.goto(`/host/pages?close=${pageId}#close-confirm`);
+    const box = page.getByTestId("close-confirm");
+    await expect(box).toBeVisible();
+    await expect(page.getByTestId("close-counts")).toContainText("इसका 1 बैच");
+    const note = page.getByTestId("close-note-text");
+    await expect(note).toHaveText(`नमस्ते! आज से ${PAGE} Aangan पर बंद हो रहा है। फ़ीस या कुछ भी और हो तो यहीं मैसेज करें। — Priya`);
+    expect(await box.innerText()).not.toMatch(/रही\/रहा/);
+    await expectFits(page, info, "close box hi 320");
+    await context.close();
+  });
+
+  for (const [locale, large, width] of [["en", false, 0], ["hi", true, 320]] as const) {
+    test(`U4 U5 · Edit batch (${locale}${large ? " + Bigger text" : ""}): Save batch stays pinned while scrolling; an empty name → the red line right above Save`, async ({ browser, baseURL, viewport }) => {
+      const { context, page } = await sameUser(browser, baseURL!, host, { width: width || viewport!.width, height: 640, locale, large });
+      await page.goto(`/host/batches/${batchId}/edit`);
+      const save = page.getByTestId("save-batch");
+      await expect(save).toBeInViewport();
+      const vh = page.viewportSize()!.height;
+      const bottomGap = async () => vh - ((await save.boundingBox())!.y + (await save.boundingBox())!.height);
+      const atTop = await bottomGap();
+      expect(atTop).toBeLessThan(40);
+      // Half-way down it hasn't moved; at the very end it rests on the end of the form, still on screen.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight * 0.5));
+      await expect(save).toBeInViewport();
+      await expect.poll(async () => Math.abs((await bottomGap()) - atTop)).toBeLessThanOrEqual(4);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(save).toBeInViewport();
+      expect(await bottomGap()).toBeLessThan(80);
+      // U5: from the top, clear the name and tap Save.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.getByTestId("batch-name").fill("");
+      await save.click();
+      const problem = page.getByRole("alert").filter({ has: page.locator(".text-danger") }).or(page.locator('p[role="alert"].text-danger')).first();
+      await expect(problem).toBeVisible();
+      await expect(problem).toBeInViewport();
+      const [pb, sb] = [await problem.boundingBox(), await save.boundingBox()];
+      expect(sb!.y - (pb!.y + pb!.height)).toBeGreaterThanOrEqual(0);
+      expect(sb!.y - (pb!.y + pb!.height)).toBeLessThanOrEqual(24); // right above Save
+      expect(sql(`select name from public.batch where id = '${batchId}'`)).toBe(BATCH);
+      await context.close();
+    });
+  }
+
+  test("U6 · Different time on some days? (हिं + Bigger text, 320 px): one day per row; every From / To shows its full time", async ({ browser, baseURL }) => {
+    const { context, page } = await sameUser(browser, baseURL!, host, { width: 320, locale: "hi", large: true });
+    await page.goto(`/host/batches/${batchId}/edit`);
+    await page.waitForLoadState("networkidle");
+    if (!(await page.getByTestId("day-time-row").count())) await page.getByTestId("split-times").click();
+    const rows = page.getByTestId("day-time-row");
+    await expect(rows).toHaveCount(7);
+    const tops = await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+    expect(new Set(tops.map(Math.round)).size).toBe(7);
+    const cut = await rows.evaluateAll((els) =>
+      els.flatMap((row) =>
+        [...row.querySelectorAll("select")].flatMap((s) => {
+          const st = getComputedStyle(s);
+          const c = document.createElement("canvas").getContext("2d")!;
+          c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+          const text = s.options[s.selectedIndex]?.text ?? "";
+          const room = s.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+          return c.measureText(text).width > room + 1 ? [`${text}: ${Math.round(c.measureText(text).width)}px in ${Math.round(room)}px`] : [];
+        }),
+      ),
+    );
+    expect(cut).toEqual([]);
+    await context.close();
+  });
+
+  test("R8 · Mark attendance in हिं (320 px): the Undo message has a ✕ after “वापस लें”; ✕ closes it and the mark stays", async ({ browser, baseURL }) => {
+    const { context, page } = await sameUser(browser, baseURL!, host, { width: 320, locale: "hi", large: true });
+    const day = addDays(TODAY, -1);
+    await page.goto(`/host/attendance/${batchId}/${day}`);
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("att-row").filter({ hasText: "Bina" }).getByRole("button", { name: /^Bina/ }).click();
+    const toast = page.locator("[data-sonner-toast]").last();
+    const undo = toast.getByRole("button", { name: "वापस लें" });
+    const close = toast.getByRole("button", { name: "मैसेज बंद करें" });
+    await expect(undo).toBeVisible();
+    await expect(close).toBeVisible();
+    const [u, c, t] = [await undo.boundingBox(), await close.boundingBox(), await toast.boundingBox()];
+    expect(c!.x).toBeGreaterThanOrEqual(u!.x + u!.width - 1); // after Undo
+    expect(c!.x + c!.width).toBeLessThanOrEqual(t!.x + t!.width + 1); // inside the message
+    expect(c!.width).toBeGreaterThanOrEqual(44);
+    const status = () => sql(`select coalesce(max(a.status), '-') from public.attendance a join public.student s on s.id = a.student_id where a.batch_id = '${batchId}' and a.session_date = '${day}' and s.child_first_name = 'Bina'`);
+    await expect.poll(status).not.toBe("-");
+    const marked = status();
+    await close.click();
+    await expect(toast).toHaveCount(0);
+    expect(status()).toBe(marked);
+    await context.close();
+  });
+
+  test.afterAll(async () => {
+    await host?.context.close();
+    await parent?.context.close();
+  });
+});

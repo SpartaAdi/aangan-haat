@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import fs, { readFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import type { BrowserContext, Page } from "@playwright/test";
 
 /** Settings from .env.local (local Supabase). Sign-in tests are skipped when it isn't configured. */
@@ -68,4 +70,38 @@ export async function nameAndConsent(page: Page, first = "Asha", last = "K") {
 export async function noHorizontalOverflow(page: Page): Promise<boolean> {
   await page.waitForLoadState("networkidle");
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+}
+
+/**
+ * One holder at a time across Playwright workers on this machine (both phone projects share one local database).
+ * For a spec that flips app-wide state, e.g. host-page.spec.ts and private.app_setting photo_review: hold it for the
+ * whole file. A lock older than `staleMs` (a crashed worker) is taken over. Returns the release function.
+ */
+export async function holdLock(name: string, o: { waitMs?: number; staleMs?: number } = {}): Promise<() => void> {
+  const dir = path.join(os.tmpdir(), `aangan-e2e-${name}.lock`);
+  const until = Date.now() + (o.waitMs ?? 240_000);
+  for (;;) {
+    try {
+      fs.mkdirSync(dir);
+      return () => fs.rmSync(dir, { recursive: true, force: true });
+    } catch {
+      const age = Date.now() - (fs.statSync(dir, { throwIfNoEntry: false })?.mtimeMs ?? Date.now());
+      if (age > (o.staleMs ?? 300_000)) fs.rmSync(dir, { recursive: true, force: true });
+      else if (Date.now() > until) throw new Error(`waited too long for the ${name} lock`);
+      else await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+}
+
+/**
+ * Waits until React has hydrated this element (its event handlers are attached). On WebKit a tap that lands
+ * before that does nothing, and "networkidle" isn't proof of it. React marks hydrated DOM nodes with __reactProps$….
+ */
+export async function untilLive(el: import("@playwright/test").Locator) {
+  await el.waitFor();
+  for (let i = 0; i < 100; i++) {
+    if (await el.evaluate((n) => Object.keys(n).some((k) => k.startsWith("__reactProps$")))) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("the screen never finished starting up (no React handlers on the element after 10 s)");
 }

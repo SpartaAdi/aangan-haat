@@ -1,4 +1,18 @@
-**Current segment:** none — S6c, S6d, S7, S7b, S7c and S7d merged to `main` on 11 Dec 2026 (merge day, see below). Next: S8 · not started; start only when Aditya asks. M2 (real hosts) waits for the deferred retests below.
+**Current segment:** TEST · phone-test list automated (branch `claude/youthful-allen-axlvkr`, 11 Dec 2026) — done, waiting for Aditya's PASS on the manual walk. Test-only: no app code, strings or migrations changed. Before it: none — S6c, S6d, S7, S7b, S7c and S7d merged to `main` on 11 Dec 2026 (merge day, see below). Next: S8 · not started; start only when Aditya asks. M2 (real hosts) waits for the deferred retests below (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
+
+## TEST segment — phone steps automated (11 Dec 2026)
+- **What:** every step in `docs/PHONE-TESTS.md` mapped to the e2e test that checks it: `docs/PHONE-TESTS-MAP.md` (97 steps: **77 auto · 12 partial · 8 manual**). Aditya's walk is now only the manual list at the top of PHONE-TESTS.md (W1–W4 every segment, A1–A4 Android day, O1–O5 once).
+- **New tests (51, each on iPhone 13 + Pixel 5):** `phone-resident` 9 (privacy guard: no phone, flat or child name in any guest response) · `phone-fees` 7 · `phone-pages` 11 · `phone-layout` 12 (हिं + Bigger text at 320 px and phone width: sideways scroll, clipped text, split words, split amounts; screenshots attached) · `phone-class-times` 5 · `phone-signin` 4 · `phone-admin` 3. Shared pieces: `tests/e2e/phone-helpers.ts`. Titles start with step IDs.
+- **CI:** Playwright in 2 parallel parts (each its own Supabase), ~22 min each (limit 30). The run's Summary tab lists failed phone steps ("❌ F7 failed"), from `scripts/e2e-summary.mjs`. **Retries off** (Aditya, 11 Dec): a test that only passes on a second try is fixed, not retried.
+- **CI result (run 48853696401, commit 41c7669, retries off):** all green on iPhone 13 WebKit + Pixel 5: 476 passed, 16 skipped (tests that run on one phone only), 0 failed. Part 1 ~24 min, part 2 ~15 min (limit 30). One earlier run timed out on a slow Ubuntu package mirror before any test ran.
+- **Older tests that were passing only on a second try** (found once retries were off, all WebKit, test-only fixes): `signin-shortcuts` and `phone-signin › D2` (screen still navigating → second check in a fresh tab), `fees › 10` (tap before the screen was live → `untilLive()` in helpers.ts), `phone-pages › X9` (focus outside the sheet after Keep editing → refocus before Escape).
+- **Possible app change (not made, test-only segment):** on WebKit, the UPI box / Save can ignore input in the first moment after Fees opens (same class as the S3a flat box). Real people rarely type that fast. Aditya to decide whether a later segment fixes it.
+- **Fixed on the way:** known issue 5 (host-page flaky in parallel): the photo-review mode is one app-wide setting; the two phone projects now take turns on that file (`holdLock` in helpers.ts). `signin-shortcuts` second half moved to its own tab (WebKit navigation race, seen once retries were off).
+- **Thresholds/decisions:** sign-in time (D3/R11) is report-only, fails above 10 s (local: 0.2 s). "Today" is the server's India date, so T9 moves only the parent's browser clock within that date. Layout: a word split at 320 px and the Fees sub-line "…" are notes, not failures (S7b decisions). D5 runs with the service worker blocked (offline must download the sender).
+- **Found (not bugs):** Supabase sends one SMS code per number every 30 s (same on Production): a second sign-in sooner says "Too many tries" (why R11 says "after 30 s"). Cancel on the name screen goes to Home signed out (S2 design).
+- **Standing rule** (SEGMENTS.md): every new phone step gets an e2e test with its step ID in the title and a row in the map; the walk lists only manual steps.
+- **Lessons:** WebKit can't screenshot above 32,767 px (use `scale: "css"`) · the local Supabase allows 30 code checks per 5 min per IP (don't stress-run sign-in files back to back) · Docker in this container can stop while idle: restart dockerd before a local run.
+
 
 **Previous:** S6c → S6d → S7 → S7b → S7c → S7d — merged to `main` without the phone retests (Aditya's decision, 11 Dec 2026), prod commit `5e14161`; CI ✓, Database migrations ✓, Production serves S1–S7d (11 Dec). Before that S6b (8d4efc8), S6a (b6292a9).
 **Merging:** Claude merges to `main` itself after Aditya's PASS (Aditya, 30 Nov). `.claude/settings.json` (added by Aditya) allows `git push origin HEAD:main`; force pushes denied.
@@ -23,7 +37,7 @@
 2. Tapping Invite on the student sheet with unsaved edits loses those edits.
 3. The host bar appears only after a reload when a host makes her first class page or closes the last one.
 4. Unused old strings in `messages/*.json` (joinedSave, daysSave, …). Harmless.
-5. The host-page e2e test is flaky when run in parallel (passes with `--workers=1`); to be fixed in the Playwright segment.
+5. ~~The host-page e2e test is flaky when run in parallel~~ — fixed in the TEST segment (11 Dec 2026).
 
 ## Deferred tests
 Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile.
