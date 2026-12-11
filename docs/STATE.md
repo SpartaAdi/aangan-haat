@@ -15,8 +15,7 @@
 - Merged by fast-forward (the six branches were stacked, so `main` moved along them one at a time). After each one, locally: lint ✓ · typecheck ✓ · unit ✓ · DB tests (pgTAP, fresh database) ✓ · build ✓. Unit 402 → 408 → 414 → 414 → 441 → 443; pgTAP 695 → 719 → 751 → 751 → 790 → 854.
 - One fix before the push: the consent screen has a "Complaints & contact" line linking to `/contact` (EN: "Questions or a complaint? Complaints & contact"; HI: "कोई सवाल या शिकायत? शिकायत और संपर्क"), opens in a new tab like Terms and Privacy. e2e `legal.spec` checks it; legal + onboarding e2e 46/46. aangan-ui §7 at 320 px, EN and HI: link 44 px tall, not under the pinned button, no sideways scroll; no §0 issue.
 - Legal pages (Terms, Privacy, Contact, version pilot-1): effective date is 11 Dec 2026 (`LEGAL_EFFECTIVE_FROM = 2026-12-11`), already today's date, so no change was needed. Production shows "Version pilot-1 · in effect from 11 Dec 2026".
-- Pushed `main` = `5e14161`. GitHub: supabase db push ✓, Backup before migrating ✓, Backup path ✓, CI (lint · typecheck · unit · Playwright on both phones) still running when this was written — see the next line. Vercel Production deploy READY; `/terms` and `/contact` answer 200 on https://aangan-haat.vercel.app.
-- CI on `5e14161`: CI_PENDING
+- Pushed `main` = `5e14161`. GitHub: supabase db push ✓, Backup before migrating ✓, Backup path ✓, CI ✓ (lint · typecheck · unit · pgTAP · Playwright on iPhone 13 WebKit + Pixel 5). Vercel Production deploy READY; `/terms` and `/contact` answer 200 on https://aangan-haat.vercel.app.
 - `seg/*` branches kept. S8 not started.
 
 **Known issues accepted for V1 (Aditya, 11 Dec 2026)**
