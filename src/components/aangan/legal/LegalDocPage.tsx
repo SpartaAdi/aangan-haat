@@ -1,12 +1,21 @@
 import "server-only";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BackLink } from "../BackLink";
+import { ArrowLeft } from "lucide-react";
 import { HelpButton } from "../HelpButton";
 import { SupportEmail } from "../SupportEmail";
 import { TopBar } from "../TopBar";
 import { LEGAL_EFFECTIVE_FROM, LEGAL_PAGES, LEGAL_PATH, LEGAL_VERSION, type LegalPage } from "@/lib/legal/config";
 import { loadLegal } from "@/lib/legal/load";
 import { LegalMarkdown } from "./LegalMarkdown";
+
+/** Same look as BackLink, as a plain link: the legal pages ship no client JS of their own. */
+function PlainBack({ href, label }: { href: string; label: string }) {
+  return (
+    <a href={href} aria-label={label} className="pressable -ml-2 grid size-11 shrink-0 place-items-center rounded-pill text-ink" data-testid="back">
+      <ArrowLeft className="size-6" aria-hidden />
+    </a>
+  );
+}
 
 const SUMMARY_LINES = ["s1", "s2", "s3", "s4", "s5", "s6"] as const;
 /** Where the ← arrow goes when the page was opened from inside the app (?from=…). */
@@ -28,7 +37,7 @@ export async function LegalDocPage({ page, from }: { page: LegalPage; from?: str
 
   return (
     <>
-      <TopBar title={t(`${page}.title`)} start={back ? <BackLink href={back} label={tc("back")} /> : undefined} />
+      <TopBar title={t(`${page}.title`)} start={back ? <PlainBack href={back} label={tc("back")} /> : undefined} />
       <main className="mx-auto max-w-lg space-y-5 px-4 pt-2 pb-16" data-testid={`legal-${page}`}>
         <header className="space-y-1">
           <h1 className="font-display text-h1 text-ink">{t(`${page}.title`)}</h1>

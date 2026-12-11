@@ -1,0 +1,171 @@
+import { execFileSync } from "node:child_process";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+
+/**
+ * S7c · Terms of Use, Privacy Notice, Complaints & contact (version pilot-1), their links, and consent pilot-1.
+ * Both phone sizes (iPhone 13 on WebKit in CI).
+ */
+const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const sql = (q: string) => execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", q], { encoding: "utf8" }).trim();
+const PAGES = [
+  { path: "/terms", title: "Terms of Use", summary: "Aangan never touches money" },
+  { path: "/privacy", title: "Privacy Notice", summary: "We keep the minimum" },
+  { path: "/contact", title: "Complaints & contact", summary: "We acknowledge within 24 hours" },
+] as const;
+
+async function signedIn(context: BrowserContext, page: Page, baseURL: string, opts: { consent?: boolean } = {}) {
+  await returning(context, baseURL);
+  const mobile = randomMobile();
+  await page.goto("/signin/phone");
+  await signInWithMobile(page, mobile);
+  if (opts.consent === false) {
+    await page.waitForURL("**/signin/name");
+    await page.getByLabel("First name").fill("Lata");
+    await page.getByLabel("Last name").fill("K");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL("**/signin/consent");
+  } else {
+    await nameAndConsent(page, "Lata", "K");
+    await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
+  }
+  return mobile;
+}
+
+test.describe("S7c · legal pages (guest)", () => {
+  for (const p of PAGES) {
+    test(`${p.path} opens logged out with no language screen: version, summary, full text`, async ({ page }) => {
+      // No language cookie at all: the proxy must not send us to /language.
+      await page.goto(p.path);
+      await expect(page).toHaveURL(new RegExp(`${p.path}$`));
+      await expect(page.getByRole("heading", { level: 1, name: p.title })).toBeVisible();
+      await expect(page.getByTestId("legal-version")).toHaveText(/^Version pilot-1 · in effect from \d{1,2} \w{3} 20\d\d$/);
+      await expect(page.getByTestId("legal-summary")).toContainText(p.summary);
+      await expect(page.locator("article[lang=en] h2").first()).toBeVisible();
+      const text = await page.locator("main").innerText();
+      expect(text).not.toMatch(/Draft placeholder|LAWYER|\{\{/);
+      await expect(page.getByTestId("legal-english-applies")).toHaveCount(0);
+    });
+  }
+
+  test("Hindi + Bigger text at 320 px: Hindi summary, 'English applies' line, nothing wider than the screen", async ({ page, context, baseURL }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await context.addCookies([
+      { name: "NEXT_LOCALE", value: "hi", url: baseURL! },
+      { name: "aangan_text", value: "large", url: baseURL! },
+    ]);
+    for (const p of PAGES) {
+      await page.goto(p.path);
+      await expect(page.getByTestId("legal-version")).toContainText("pilot-1");
+      await expect(page.getByTestId("legal-version")).toContainText("से लागू");
+      await expect(page.getByTestId("legal-english-applies")).toContainText("English text लागू होता है");
+      expect(await noHorizontalOverflow(page), `${p.path} overflows at 320 px`).toBe(true);
+    }
+  });
+
+  test("tables become one card per row on a narrow phone", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 700 });
+    await page.goto("/privacy");
+    const thead = page.locator(".legal-table thead").first();
+    expect(await thead.evaluate((el) => getComputedStyle(el).position)).toBe("absolute");
+    expect(await page.locator(".legal-table td").first().evaluate((el) => getComputedStyle(el).display)).toBe("block");
+  });
+
+  test("/contact: the WhatsApp button uses the same number as Profile's 'WhatsApp Aditya' button; email and emergency numbers", async ({ page, context, baseURL }) => {
+    await page.goto("/contact");
+    const contactHref = await page.getByRole("link", { name: "Need help? WhatsApp Aditya" }).getAttribute("href");
+    expect(contactHref).toMatch(/^https:\/\/wa\.me\//);
+    const main = page.locator("main");
+    for (const s of ["Aditya Singh", "aanganhaat.app@gmail.com", "Tower B2, Tulip Violet", "8 am – 10 pm", "112", "1098", "6 hours", "72 hours"]) await expect(main).toContainText(s);
+    await returning(context, baseURL!);
+    await page.goto("/profile");
+    expect(await page.getByRole("link", { name: "Need help? WhatsApp Aditya" }).first().getAttribute("href")).toBe(contactHref);
+  });
+
+  test("the legal text and its reader never reach the browser's JavaScript", async ({ page }) => {
+    const bodies: string[] = [];
+    page.on("response", async (r) => {
+      if (r.request().resourceType() === "script") bodies.push(await r.text().catch(() => ""));
+    });
+    await page.goto("/terms", { waitUntil: "networkidle" });
+    expect(bodies.length).toBeGreaterThan(0);
+    for (const b of bodies) {
+      expect(b).not.toContain("Who runs Aangan");
+      expect(b).not.toContain("Unknown legal token");
+    }
+  });
+});
+
+test.describe("S7c · links and consent pilot-1", () => {
+  test.skip(!hasLocalSupabase, "needs the local Supabase");
+
+  test("consent screen links to the new pages; a new sign-up is stored as pilot-1", async ({ page, context, baseURL }) => {
+    const mobile = await signedIn(context, page, baseURL!, { consent: false });
+    await expect(page.getByRole("link", { name: "Terms of Use" })).toHaveAttribute("href", "/terms");
+    await expect(page.getByRole("link", { name: "Privacy Notice" })).toHaveAttribute("href", "/privacy");
+    await page.getByLabel("I am 18 or older").check({ force: true });
+    await page.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
+    await page.getByRole("button", { name: "Agree and continue" }).click();
+    await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
+    const versions = sql(`select string_agg(distinct c.text_version, ',') from public.consent c join public.profile p on p.id = c.profile_id where p.phone = '91${mobile}'`);
+    expect(versions).toBe("pilot-1");
+  });
+
+  test("an account that agreed to draft-1 is not asked again", async ({ page, context, baseURL }) => {
+    const mobile = await signedIn(context, page, baseURL!);
+    // Re-write this account's consent history as draft-1 (an account from before S7c).
+    sql(`insert into public.consent (profile_id, purpose, granted, text_version, locale)
+         select id, p, true, 'draft-1', 'en' from public.profile, unnest(array['adult_declaration','terms_privacy']) p where phone = '91${mobile}'`);
+    await page.goto("/profile");
+    await expect(page).toHaveURL(/\/profile$/);
+  });
+
+  test("Profile → Terms, privacy & complaints → each page → ← back; nothing else on Profile moved", async ({ page, context, baseURL }) => {
+    await signedIn(context, page, baseURL!);
+    await page.goto("/profile");
+    await expect(page.getByTestId("help-row")).toBeVisible();
+    await page.getByTestId("legal-row").click();
+    await expect(page).toHaveURL(/\/profile\/legal$/);
+    for (const p of PAGES) {
+      await page.getByTestId(`legal-row-${p.path.slice(1)}`).click();
+      await expect(page).toHaveURL(new RegExp(`${p.path}\\?from=legal$`));
+      await expect(page.getByRole("heading", { level: 1, name: p.title })).toBeVisible();
+      await page.getByTestId("back").click();
+      await expect(page).toHaveURL(/\/profile\/legal$/);
+    }
+    await page.getByTestId("back").click();
+    await expect(page).toHaveURL(/\/profile$/);
+    expect(await noHorizontalOverflow(page)).toBe(true);
+  });
+
+  test("Help → the line at the bottom opens Complaints & contact, ← returns to Help", async ({ page, context, baseURL }) => {
+    await signedIn(context, page, baseURL!);
+    await page.goto("/profile/help");
+    await expect(page.getByRole("heading", { name: "Raise a complaint" })).toBeVisible();
+    await page.getByTestId("help-legal-line").getByRole("link", { name: "Complaints & contact" }).click();
+    await expect(page).toHaveURL(/\/contact\?from=help$/);
+    await page.getByTestId("back").click();
+    await expect(page).toHaveURL(/\/profile\/help$/);
+  });
+
+  test("public page footer: Terms · Privacy · Complaints open the right pages", async ({ page, context, baseURL }) => {
+    const mobile = await signedIn(context, page, baseURL!);
+    const id = sql(`select id from public.profile where phone = '91${mobile}'`);
+    sql(`update public.profile set roles = '{resident,host}', tower_id = (select id from public.tower where code = 'B2') where id = '${id}'`);
+    const biz = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note)
+      values ('${id}', 'class', 'dance', 'Footer test Kathak', 'tower', (select id from public.tower where code = 'B2'), '{5-7}', 'Kathak classes for children at home.', 'Weekends') returning id`);
+    sql(`update public.business set host_states_at = now(), host_answers = '{"smoke_free":true}', status = 'live', published_at = now() where id = '${biz}'`);
+    const code = sql(`select page_code from public.business where id = '${biz}'`);
+    const guest = await context.browser()!.newPage();
+    await guest.goto(`${baseURL}/p/${code}`);
+    const footer = guest.getByTestId("legal-footer");
+    await expect(footer).toBeVisible();
+    for (const [name, title] of [["Terms", "Terms of Use"], ["Privacy", "Privacy Notice"], ["Complaints", "Complaints & contact"]] as const) {
+      await footer.getByRole("link", { name, exact: true }).click();
+      await expect(guest.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await guest.goBack();
+      await expect(guest.getByTestId("legal-footer")).toBeVisible();
+    }
+    await guest.close();
+  });
+});
