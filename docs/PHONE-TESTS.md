@@ -109,6 +109,23 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | R10 | Any | Profile → Terms, privacy & complaints → Terms → bottom: **Privacy Notice**. | Privacy opens and the **←** is still there; it returns to the list. |
 | R11 | Any | Sign out → sign in by SMS; time from the last digit to landing. Then once more after 30 s. | Tell me both times (was 7 s). The first may still be slow on a preview (it wakes Production's SMS server). |
 
+## S7d · Round 2 (iPhone, S7d preview; run after R1–R11)
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| X1 | H | Profile → Your pages, on a live class page that has a batch with students. | A red-outline **Close this page** under it. A never-published draft still shows **Delete this draft** instead. A page Aangan paused shows "Aangan has paused this page — write to us" (opens Help), no Close. |
+| X2 | H | Tap **Close this page** (try it on the lowest page in the list). | The phone jumps straight to the close box: "Close "<page>"?", real batch/student counts, the 90-day records line, "You can open it again until <today + 90 days>", **Download this month's fees (Excel)**, a ready parents' message, **Close page** / **Keep it**. |
+| X3 | H | In the box: Excel link, then **Share to WhatsApp**, then **Copy message**. | Excel downloads. WhatsApp opens with "Hi! I'm closing <page> on Aangan from today. For fees or anything else, message me here. — <your first name>" (nothing about keeping records). Copy shows "Copied". |
+| X4 | H | **Keep it**, then Close again → **Close page**. | Keep it changes nothing. Close page: "Page closed. It's off Aangan now." The page moves to a **Closed** group: "Closed on <today> · deleted for good on <today + 90>", with **Open again**. If you had 3 pages, **Make another page** is back. |
+| X5 | Any | Open the closed page's old public link (/p/…). P: My activities. | Public link: not found. The parent sees the class as ended, as for any ended batch. |
+| X6 | H | **Open again** on the closed page. | Your page: "Page open again. It's a draft: publish it when you're ready and make new batches." Old batches stay ended. |
+| X7 | H | हिं + Bigger text, repeat X2–X3. | All Hindi; the note says "नमस्ते! आज से <page> Aangan पर बंद हो रहा है। …" (no "रही/रहा"); 1 batch reads "इसका 1 बैच …"; nothing runs off the side. |
+| X8 | H | Batches → a batch → tap a student. Tap Trial, pick 10% + Sibling, set joining date a few days earlier → **Save changes**. | Save starts greyed out and turns on after the first change. One "Saved", sheet closes, row shows Trial and "₹… → ₹… · 10% Sibling". |
+| X9 | H | Open a student, change one thing, drag the sheet down → **Keep editing** → drag down → **Discard**. Then: on a student with attendance, set joining date after a marked day + change discount → Save. | "Discard changes?" — Keep editing keeps your change; Discard closes and nothing saved. The attendance case: a red line above Save ("Attendance is already marked on …") and the discount did not change either. Invite / Copy link / Stop link / Remove still act at once. |
+| X10 | H | Today → Fees → Your page → Batches → a batch → Photos / Bio / Poster / My pages. | The **Today · Your page · More** bar is on every one, with the right tab lit; **Add students** sits just above it; on iPhone the bar clears the home bar. |
+| X11 | H | Mark attendance, batch Edit, Change time, Add students. Then sign in as a food-or-service-only host. | No bar on those four (each keeps ← and its own pinned button). Food/service-only host: no bar, as before. हिं + Bigger text: tab labels fit, nothing overlaps. |
+| X12 | H | Android day: X10 on the borrowed Android. | Same bar, nothing hidden behind it. (Deferred to the Android day.) |
+
 ## S7c · Ready for real hosts (10 steps; run after C–D)
 
 | # | Login | What to do | Expected result |

@@ -176,6 +176,12 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Out:** S8; deletion/export/withdrawal screens, re-accept screen, Report button (S12); in-app Host Agreement (S11/S12); a separate preview database (Aditya's decision); restoring into Production; the optional complaint alert email (P4, not built).
 **Claude's calls (tell Aditya):** draft-1 accounts are not asked again; the page date is 11 Dec and moves to the merge day if later; the WhatsApp number on /contact is the help button's number, shown as text; no PostHog event for legal pages (the pages are server-only, so it wasn't trivial).
 
+## S7d · Round 2 of the 11 Dec walk
+**Status:** 🔨 built (11 Dec 2026, branch `seg/s7d`, on top of `seg/s7c`) — phone steps X1–X12 in PHONE-TESTS.md; merges last, after S7c, only after Aditya's PASS.
+**Picked by Aditya:** "Round 2 as S7d before M2" (11 Dec 2026), from his phone-walk suggestions.
+**In:** Close this page (off Aangan, batches end, invites stop, Open again within 90 days, nightly delete after); one Save on the student sheet (all-or-nothing, Discard changes?); host bar (Today · Your page · More) on every host screen except the five task screens with their own pinned buttons.
+**Out:** notifications corner for parents and the "Yes, that's us" card (S8); logo and Help order (kept as they are).
+
 **→ MILESTONE M2: put 1–3 real hosts on it for two weeks before S8.** Runbook: `docs/PILOT.md`.
 
 ## S8 · Messages + WhatsApp bridge
