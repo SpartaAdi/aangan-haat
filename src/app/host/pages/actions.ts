@@ -37,3 +37,31 @@ export async function deleteDraft(id: string): Promise<void> {
   if (!error && store.get(PAGE_COOKIE)?.value === id) store.delete(PAGE_COOKIE);
   redirect(error ? "/host/pages?failed=1" : "/host/pages?deleted=1");
 }
+
+/**
+ * S7d: close a page — off Aangan, every batch ends today (students marked left), invite links stop. The database
+ * checks owner / not paused / not already closed and writes audit_log (counts only). Parents are not messaged.
+ */
+export async function closePage(id: string): Promise<void> {
+  const account = await accountOrGuest();
+  if (!account) redirect("/signin?as=host");
+  if (!UUID.test(id)) redirect("/host/pages");
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("business_close", { p_business: id });
+  const store = await cookies();
+  // The closed page stops being the one host screens work on; the next open page takes over.
+  if (!error && store.get(PAGE_COOKIE)?.value === id) store.delete(PAGE_COOKIE);
+  redirect(error ? "/host/pages?closeFailed=1" : "/host/pages?closed=1");
+}
+
+/** S7d: open a closed page again (closed_at cleared; it stays a draft, batches stay ended). Refused at 3 open pages. */
+export async function reopenPage(id: string): Promise<void> {
+  const account = await accountOrGuest();
+  if (!account) redirect("/signin?as=host");
+  if (!UUID.test(id)) redirect("/host/pages");
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.rpc("business_reopen", { p_business: id });
+  if (error) redirect(error.code === "P0005" ? "/host/pages?reopenFull=1" : "/host/pages?reopenFailed=1");
+  (await cookies()).set(PAGE_COOKIE, id, { ...(await cookieBase()), maxAge: YEAR });
+  redirect("/host?reopened=1");
+}

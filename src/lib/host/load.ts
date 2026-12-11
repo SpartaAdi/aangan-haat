@@ -24,6 +24,8 @@ export type MyPage = {
   status_note: string | null;
   page_code: string;
   published_at: string | null;
+  /** S7d: set while the host has closed the page (off Aangan; deleted for good 90 days later). */
+  closed_at: string | null;
   tower: { code: string } | null;
 };
 
@@ -40,7 +42,7 @@ export type MyPhoto = {
 };
 
 const PAGE_COLUMNS =
-  "id, type, category, category_other, name, bio, timings_note, timings, host_answers, host_states_at, location_kind, status, status_reason, status_note, page_code, published_at, tower:tower_id(code)";
+  "id, type, category, category_other, name, bio, timings_note, timings, host_answers, host_states_at, location_kind, status, status_reason, status_note, page_code, published_at, closed_at, tower:tower_id(code)";
 
 /** S6c: the page the host chose to work on (several pages per login). Checked against her own pages every read. */
 export const PAGE_COOKIE = "aangan_page";
@@ -50,13 +52,16 @@ type PageRow = MyPage & { updated_at: string; claimed_at: string | null; created
 /**
  * All of the host's pages (RLS: owner only), most relevant first: published (live / paused), then the one she
  * worked on most recently, then the claimed one, then the newest. (S4 fix, Aditya 2 Dec: never jump to another draft.)
+ * S7d: closed pages always last, so a host with an open page never lands on a closed one by default.
  */
 export async function loadMyPages(supabase: SupabaseClient): Promise<MyPage[]> {
   const { data } = await supabase.from("business").select(`${PAGE_COLUMNS}, updated_at, claimed_at, created_at`).limit(20);
   const rows = (data ?? []) as unknown as PageRow[];
   const published = (r: MyPage) => (r.status === "live" || r.status === "paused" ? 1 : 0);
+  const closed = (r: MyPage) => (r.closed_at ? 1 : 0);
   rows.sort(
     (a, b) =>
+      closed(a) - closed(b) ||
       published(b) - published(a) ||
       b.updated_at.localeCompare(a.updated_at) ||
       (b.claimed_at ?? "").localeCompare(a.claimed_at ?? "") ||
@@ -75,7 +80,19 @@ export function pickPage<T extends { id: string }>(pages: T[], chosen: string | 
 }
 
 /** S6c: the switcher list (host_pages): her pages, whether each can be deleted (an empty, never-published draft). */
-export type HostPageItem = { id: string; name: string; type: BusinessType; status: "draft" | "live" | "paused"; page_code: string; published: boolean; can_delete: boolean };
+export type HostPageItem = {
+  id: string;
+  name: string;
+  type: BusinessType;
+  status: "draft" | "live" | "paused";
+  page_code: string;
+  published: boolean;
+  can_delete: boolean;
+  /** S7d: closed pages (listed last) and, for the Close screen, active batches + students still in one. */
+  closed_at: string | null;
+  open_batches: number;
+  open_students: number;
+};
 export async function loadHostPages(supabase: SupabaseClient): Promise<HostPageItem[]> {
   const { data, error } = await supabase.rpc("host_pages");
   if (error) throw new Error("host_pages failed");

@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, Trash2, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, RotateCcw, Trash2, Users, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -13,9 +13,10 @@ import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StatTile } from "@/components/aangan/StatTile";
 import { TopBar } from "@/components/aangan/TopBar";
+import { Button } from "@/components/ui/button";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { PAGE_COOKIE, loadChecklist, loadHostPages, type HostPageItem, loadMyPages, loadOpensWeek, pickPage } from "@/lib/host/load";
+import { PAGE_COOKIE, loadChecklist, loadHostPages, type HostPageItem, loadMyPages, loadOpensWeek, pickPage, type MyPage } from "@/lib/host/load";
 import { labelsFrom, timingsLine } from "@/lib/host/timings";
 import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
@@ -28,6 +29,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { loadFlatView } from "@/lib/verification/load";
 import { HidePage } from "./HidePage";
+import { reopenPage } from "./pages/actions";
 
 export const metadata = { title: "Your page" };
 // Links below are not prefetched: on a ₹12k phone the page must stay under the 170 KB JS budget
@@ -40,7 +42,8 @@ const card = "rounded-card bg-surface p-4 shadow-card";
  * The database decides what's done (business_checklist). Live: share + edit + hide.
  * Paused / taken down by Aangan: the reason, first.
  */
-export default async function HostPage() {
+export default async function HostPage({ searchParams }: { searchParams: Promise<{ reopened?: string }> }) {
+  const { reopened } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host");
   const supabase = await createSupabaseServer();
@@ -49,6 +52,8 @@ export default async function HostPage() {
   const page = pickPage(pages, (await cookies()).get(PAGE_COOKIE)?.value);
   if (!page) redirect("/onboarding/host");
   const hasClass = pages.some((p) => p.type === "class");
+  // S7d: a closed page shows only that it's closed, when it goes for good, and Open again.
+  if (page.closed_at) return <ClosedPage page={page} several={pages.length > 1} hasClass={hasClass} />;
   const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages] = await Promise.all([
 
     getTranslations("draft"),
@@ -150,6 +155,12 @@ export default async function HostPage() {
               <ChevronRight className="size-5" aria-hidden />
             </span>
           </Link>
+        )}
+
+        {reopened === "1" && page.status === "draft" && (
+          <p className="text-body font-semibold text-success" role="status" data-testid="page-reopened">
+            {tm("reopened")}
+          </p>
         )}
 
         {page.status === "paused" && (
@@ -288,6 +299,44 @@ export default async function HostPage() {
         <PasskeyOfferSlot userId={account.session.userId} />
       </main>
       {/* S6a: class hosts get the host bar (Today · Your page · More). S6c: any class page among her pages. */}
+      {hasClass && <HostNav />}
+    </>
+  );
+}
+
+/** S7d: Your page when the page being worked on is closed. Nothing else to do here but open it again or switch. */
+async function ClosedPage({ page, several, hasClass }: { page: MyPage; several: boolean; hasClass: boolean }) {
+  const [t, tm, locale] = await Promise.all([getTranslations("draft"), getTranslations("myPages"), getLocale()]);
+  const dateFmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  // India has no daylight saving: 90 × 24 h later is the IST date the nightly job deletes it.
+  const gone = dateFmt.format(new Date(new Date(page.closed_at!).getTime() + 90 * 24 * 60 * 60 * 1000));
+  return (
+    <>
+      <TopBar title={t("bar")} />
+      <main className={cn("step-enter mx-auto max-w-lg space-y-4 px-4 pt-2", hasClass ? "pb-32" : "pb-12")}>
+        <section className={card} data-testid="page-closed">
+          <p className="flex items-center gap-2 font-display text-h2 text-ink">
+            <XCircle className="size-6 shrink-0 text-ink-3" aria-hidden />
+            {tm("closedTitle")}
+          </p>
+          <p className="mt-1 break-words text-body-strong text-ink">{page.name}</p>
+          <p className="mt-1 text-body text-ink-2">{tm("closedBody", { gone })}</p>
+          <form action={reopenPage.bind(null, page.id)} className="mt-3">
+            <Button type="submit" variant="secondary" data-testid="page-reopen">
+              <RotateCcw aria-hidden />
+              {tm("reopen")}
+            </Button>
+          </form>
+        </section>
+        <p className="flex flex-wrap justify-center gap-x-6">
+          <Link href="/host/pages" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="my-pages-link">
+            {several ? tm("profileRow") : tm("link")}
+          </Link>
+          <Link href="/profile" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+            {t("profile")}
+          </Link>
+        </p>
+      </main>
       {hasClass && <HostNav />}
     </>
   );

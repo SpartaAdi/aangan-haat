@@ -26,6 +26,8 @@ function authorized(req: NextRequest): boolean {
  *     S6a: the same step deletes those enrolments' attendance and days history (audit 'attendance.purged' + count).
  *     S6b: and their parents' notices (audit 'notice.purged' + count).
  *  5. parents' notices (S6b): deleted 30 days after their last day (audit 'notice.purged' + count).
+ *  6. closed pages (S7d): deleted for good 90 days after closing once no student's details are kept (step 4);
+ *     audit 'page.closed_deleted' each. Runs before the photo work so their photo files go the same night.
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return new NextResponse(null, { status: 404 });
@@ -34,14 +36,18 @@ export async function GET(req: NextRequest) {
     const report = await runVerificationExpiry(db, new SupabaseStorageAdapter(db));
     const drafts = await db.rpc("system_expire_drafts");
     const draftsExpired = drafts.error ? null : Number(drafts.data ?? 0);
-    const photos = await runPhotoWork(db, new SupabaseStorageAdapter(db));
     const purge = await db.rpc("system_purge_left_students");
     const studentsPurged = purge.error ? null : Number(purge.data ?? 0);
+    // S7d: closed pages go for good 90 days after closing, once no child's details are kept. Before the photo
+    // work, so their photo files (queued by the delete) are removed in the same run.
+    const closed = await db.rpc("system_delete_closed_pages");
+    const closedPagesDeleted = closed.error ? null : Number(closed.data ?? 0);
+    const photos = await runPhotoWork(db, new SupabaseStorageAdapter(db));
     // S6b: parents' notices are deleted 30 days after their last day.
     const notices = await db.rpc("system_purge_notices");
     const noticesPurged = notices.error ? null : Number(notices.data ?? 0);
-    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || noticesPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, noticesPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

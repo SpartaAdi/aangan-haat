@@ -1,45 +1,64 @@
 import type { ReactNode } from "react";
-import { CheckCircle2, ChevronRight, Plus, Store, Trash2 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { CheckCircle2, ChevronRight, Download, LifeBuoy, Plus, RotateCcw, Store, Trash2, XCircle } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HostNav } from "@/components/aangan/HostNav";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
+import { addDays, indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadHostPages, loadMyPage, type HostPageItem } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { BackToPage } from "../BackToPage";
-import { choosePage, deleteDraft } from "./actions";
+import { choosePage, closePage, deleteDraft, reopenPage } from "./actions";
+import { CloseNote } from "./CloseNote";
 
 export const metadata = { title: "Your pages" };
 export const dynamic = "force-dynamic";
 
 const MAX_PAGES = 3;
+// India has no daylight saving: 90 × 24 h after closing is the same IST date the nightly job uses.
+const DAYS_90 = 90 * 24 * 60 * 60 * 1000;
+/** S7d: what may be closed — not a never-published deletable draft (that keeps Delete), not paused by Aangan. */
+const canClose = (p: HostPageItem) => !p.closed_at && !p.can_delete && p.status !== "paused";
 const card = "rounded-card bg-surface p-4 shadow-card";
 
 /**
  * S6c · Your pages: one login runs up to 3 pages (Aditya, 10 Dec). Tap a page to work on it; make another; delete an
- * draft that was never published and has no students (photos don't block it, S7c). No JavaScript: every button is a form or a link.
+ * draft that was never published and has no students (photos don't block it, S7c). No JavaScript: every button is a form or a link
+ * (S7d: except Copy on the parents' note).
+ * S7d · Close this page (Aditya, 11 Dec): any other page that isn't paused by Aangan can be closed — off Aangan, batches
+ * end today, invite links stop. Closed pages sit in a "Closed" group at the bottom with Open again; the nightly job deletes
+ * them for good 90 days later. A closed page doesn't count toward the 3.
  */
-export default async function MyPagesScreen({ searchParams }: { searchParams: Promise<{ full?: string; deleted?: string; failed?: string; del?: string }> }) {
-  const { full, deleted, failed, del } = await searchParams;
+type Params = { full?: string; deleted?: string; failed?: string; del?: string; close?: string; closed?: string; closeFailed?: string; reopenFull?: string; reopenFailed?: string };
+export default async function MyPagesScreen({ searchParams }: { searchParams: Promise<Params> }) {
+  const { full, deleted, failed, del, close, closed, closeFailed, reopenFull, reopenFailed } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/pages");
   const supabase = await createSupabaseServer();
-  const [pages, chosen, t, tp, th] = await Promise.all([
+  const [all, chosen, t, tp, th, locale] = await Promise.all([
     loadHostPages(supabase),
     loadMyPage(supabase),
     getTranslations("myPages"),
     getTranslations("page"),
     getTranslations("host.type"),
+    getLocale(),
   ]);
-  if (pages.length === 0) redirect("/onboarding/host?s=1");
+  if (all.length === 0) redirect("/onboarding/host?s=1");
+  const pages = all.filter((p) => !p.closed_at);
+  const closedPages = all.filter((p) => p.closed_at);
   // The page every host screen works on (loadMyPage): the chosen one, else the first.
   const current = chosen?.id;
   const status = (p: HostPageItem) => (p.status === "live" ? tp("rowLive") : p.status === "paused" ? tp("rowPaused") : tp("rowDraft"));
   const asking = pages.find((p) => p.id === del && p.can_delete);
+  const closing = pages.find((p) => p.id === close && canClose(p));
+  const dateFmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  // Closing today → open again until today + 90 (IST), the night the job may delete it.
+  const reopenUntil = dateFmt.format(new Date(`${addDays(indiaToday(), 90)}T12:00:00+05:30`));
+  const hostFirst = (account.fullName ?? "").trim().split(/\s+/)[0] ?? "";
 
   return (
     <>
@@ -63,6 +82,21 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
         {failed === "1" && (
           <p className="text-body font-semibold text-danger" role="status">
             {t("deleteFailed")}
+          </p>
+        )}
+        {closed === "1" && (
+          <p className="text-body font-semibold text-success" role="status" data-testid="pages-closed">
+            {t("closed")}
+          </p>
+        )}
+        {(closeFailed === "1" || reopenFailed === "1") && (
+          <p className="text-body font-semibold text-danger" role="status">
+            {t(closeFailed === "1" ? "closeFailed" : "reopenFailed")}
+          </p>
+        )}
+        {reopenFull === "1" && (
+          <p className={cn(card, "text-body text-warn")} role="status" data-testid="pages-reopen-full">
+            {t("reopenFull", { max: MAX_PAGES })}
           </p>
         )}
 
@@ -115,6 +149,53 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
                     </Button>
                   </div>
                 ))}
+              {p.status === "paused" && !p.can_delete && (
+                <Link href="/profile/help#ask" prefetch={false} className="pressable mx-4 mb-3 flex min-h-11 items-center gap-2 text-small font-semibold text-ink-2 underline underline-offset-4" data-testid="pages-paused-note">
+                  <LifeBuoy className="size-4 shrink-0" aria-hidden />
+                  {t("pausedNoClose")}
+                </Link>
+              )}
+              {canClose(p) &&
+                (closing?.id === p.id ? (
+                  <div className="space-y-3 border-t border-line p-4" role="group" aria-label={t("close")} data-testid="close-confirm">
+                    <h2 className="break-words text-body-strong text-ink">{t("closeTitle", { name: p.name })}</h2>
+                    <ul className="list-disc space-y-1 ps-5 text-body text-ink">
+                      <li>{t("closeOff")}</li>
+                      {p.type === "class" && p.open_batches > 0 && <li data-testid="close-counts">{t("closeBatches", { batches: p.open_batches, students: p.open_students })}</li>}
+                      {p.open_students > 0 && <li>{t("closeRecords")}</li>}
+                      <li>{t("closeWindow", { date: reopenUntil })}</li>
+                    </ul>
+                    {p.type === "class" && (
+                      // The existing fees export (every class page, this month), a form POST: no prefetch can fetch it.
+                      <form method="post" action="/host/fees/export">
+                        <button type="submit" className="pressable inline-flex min-h-11 items-center gap-2 text-left text-body font-semibold text-brand underline underline-offset-4" data-testid="close-export">
+                          <Download className="size-4 shrink-0" aria-hidden />
+                          {t("closeExport")}
+                        </button>
+                      </form>
+                    )}
+                    {p.open_students > 0 && <CloseNote text={t("closeNote", { page: p.name, host: hostFirst })} />}
+                    <div className="grid grid-cols-2 gap-2">
+                      <form action={closePage.bind(null, p.id)}>
+                        <button type="submit" className="pressable min-h-12 w-full rounded-card border-[1.5px] border-danger bg-surface px-3 text-body font-semibold text-danger" data-testid="close-yes">
+                          {t("closeYes")}
+                        </button>
+                      </form>
+                      <Link href="/host/pages" prefetch={false} className="pressable inline-flex min-h-12 items-center justify-center rounded-card bg-brand px-3 text-body font-semibold text-white" data-testid="close-no">
+                        {t("closeNo")}
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="px-4 pb-4">
+                    <Button asChild variant="dangerOutline" size="md">
+                      <Link href={`/host/pages?close=${p.id}`} prefetch={false} data-testid="pages-close">
+                        <XCircle aria-hidden />
+                        {t("close")}
+                      </Link>
+                    </Button>
+                  </div>
+                ))}
             </li>
           ))}
         </ul>
@@ -134,8 +215,31 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
             {t("max", { max: MAX_PAGES })}
           </p>
         )}
+
+        {closedPages.length > 0 && (
+          <section className="space-y-2" data-testid="pages-closed-group">
+            <h2 className="text-body-strong text-ink-2">{t("closedGroup")}</h2>
+            <ul className="space-y-2">
+              {closedPages.map((p) => {
+                const at = new Date(p.closed_at!);
+                return (
+                  <li key={p.id} className={cn(card, "space-y-2")} data-testid="pages-closed-item">
+                    <span className="block break-words text-body-strong text-ink-2">{p.name}</span>
+                    <span className="block break-words text-small text-ink-3">{t("closedLine", { closed: dateFmt.format(at), gone: dateFmt.format(new Date(at.getTime() + DAYS_90)) })}</span>
+                    <form action={reopenPage.bind(null, p.id)}>
+                      <Button type="submit" variant="secondary" size="md" data-testid="pages-reopen">
+                        <RotateCcw aria-hidden />
+                        {t("reopen")}
+                      </Button>
+                    </form>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
       </main>
-      {pages.some((p) => p.type === "class") && <HostNav />}
+      {all.some((p) => p.type === "class") && <HostNav />}
     </>
   );
 }
