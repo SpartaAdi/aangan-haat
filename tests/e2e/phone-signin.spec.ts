@@ -43,8 +43,10 @@ test.describe("Phone steps · sign-in", () => {
     await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
     await page.getByRole("link", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/signin/);
-    await page.goto("/signin/name");
-    await expect(page).not.toHaveURL(/\/signin\/name$/); // the half-made account is gone: no way back into it
+    // A fresh tab: on WebKit the sign-in screen can still be finishing its own navigation (seen in CI).
+    const again = await context.newPage();
+    await again.goto("/signin/name");
+    await expect(again).not.toHaveURL(/\/signin\/name$/); // the half-made account is gone: no way back into it
   });
 
   test("D4 · A wrong code 5 times → “That code has expired. Send a new one.”", async ({

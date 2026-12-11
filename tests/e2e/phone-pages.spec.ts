@@ -134,7 +134,11 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
     await expect(p.getByText("Discard changes?")).toBeVisible();
     await p.getByRole("button", { name: "Keep editing" }).click();
     await expect(p.getByTestId("status-trial")).toHaveAttribute("aria-checked", "true");
+    // After Keep editing, WebKit leaves the keyboard focus outside the sheet, so Escape (standing in for the drag down)
+    // must start from inside it.
+    await p.getByTestId("status-trial").focus();
     await p.keyboard.press("Escape");
+    await expect(p.getByText("Discard changes?")).toBeVisible();
     await p.getByRole("button", { name: "Discard", exact: true }).click();
     await expect(p.locator("[data-vaul-drawer]")).toHaveCount(0);
     expect(enrolment(e.Bina!, "status")).toBe("active");

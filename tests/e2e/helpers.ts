@@ -92,3 +92,16 @@ export async function holdLock(name: string, o: { waitMs?: number; staleMs?: num
     }
   }
 }
+
+/**
+ * Waits until React has hydrated this element (its event handlers are attached). On WebKit a tap that lands
+ * before that does nothing, and "networkidle" isn't proof of it. React marks hydrated DOM nodes with __reactProps$….
+ */
+export async function untilLive(el: import("@playwright/test").Locator) {
+  await el.waitFor();
+  for (let i = 0; i < 100; i++) {
+    if (await el.evaluate((n) => Object.keys(n).some((k) => k.startsWith("__reactProps$")))) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("the screen never finished starting up (no React handlers on the element after 10 s)");
+}
