@@ -5,10 +5,10 @@ CI runs every test here on each push, as iPhone 13 (real WebKit) and Pixel 5 (Ch
 A failed CI run's summary names the failed steps ("F7 failed"): new tests start their title with the step IDs.
 
 **Status:** **auto** = a test checks everything the step checks · **partial** = a test checks part; the rest is said in "Manual part" ·
-**manual** = only a person with a real phone can check it · **planned** = a gap, its test comes in a later file of this segment.
+**manual** = only a person with a real phone can check it.
 **Covered by** = `file › test title` (titles shortened). "Read the body" was done for each: a test that checks less than the step is partial.
 
-Running count (after phone-resident, phone-fees, phone-pages, phone-layout): **auto 72 · partial 9 · planned 8 · manual 8** (97 steps).
+**Count (11 Dec 2026): auto 77 · partial 12 · manual 8 (97 steps).** Every partial's missing part is in the manual walk (`docs/PHONE-TESTS.md` › Your walk).
 
 ## S6c · Several pages per login
 
@@ -34,14 +34,14 @@ Running count (after phone-resident, phone-fees, phone-pages, phone-layout): **a
 |---|---|---|---|---|
 | T1 | Different time on one day; ends +1 h by itself; batch shows both | class-times › 1 | auto | |
 | T2 | Your page and public page show both times | class-times › 1 | auto | |
-| T3 | Back to the usual time → one time again | — | planned (phone-class-times) | |
-| T4 | Change one day: "Usually …"; Tell parents has date, new and usual time | class-times › 2 (no date check) | planned (phone-class-times) | |
-| T5 | WhatsApp with no number; Copy → "Copied" | class-times › 2 (link only) | planned (phone-class-times) | WhatsApp app opening: Android day |
-| T6 | Coming up lists the date, new time, Remove | class-times › 2 (count only) | planned (phone-class-times) | |
+| T3 | Back to the usual time → one time again | NEW phone-class-times › T3 · Edit batch: a later time on one day, then that day back to the usual time | auto | |
+| T4 | Change one day: "Usually …"; Tell parents has date, new and usual time | NEW phone-class-times › T4 T5 T6 · Change time for one day (exact message text) | auto | |
+| T5 | WhatsApp with no number; Copy → "Copied" | NEW phone-class-times › T4 T5 T6 (wa.me with no number + the message; clipboard on Chromium, "Copied" on WebKit) | partial | The WhatsApp app opening: Android day |
+| T6 | Coming up lists the date, new time, Remove | NEW phone-class-times › T4 T5 T6 | auto | |
 | T7 | Today: "Time changed today"; attendance header new time | class-times › 3 | auto | |
 | T8 | Parent sees "Time change · date: new (usually old)" | class-times › 4 | auto | |
-| T9 | Moved later → Running late / Absent open until the new end | — | planned (phone-class-times) | |
-| T10 | Remove → back-to-usual message; parent no longer sees it | class-times › 5 (host side only) | planned (phone-class-times) | |
+| T9 | Moved later → Running late / Absent open until the new end | NEW phone-class-times › T9 (the parent's phone clock set to 6:30 PM, then 7:01 PM, on the server's today) | auto | The server's own window: pgTAP s6d_class_times |
+| T10 | Remove → back-to-usual message; parent no longer sees it | class-times › 5; NEW phone-class-times › T10 | auto | |
 | T11 | A date past 60 days refused | class-times › 5 | auto | |
 | T12 | हिं: Edit batch, Change time, parent class screen fit | NEW phone-layout › C13 T12 F15 U1; › F15 T12 R7 · parent screens | auto | iPhone visual sweep |
 
@@ -80,7 +80,7 @@ Running count (after phone-resident, phone-fees, phone-pages, phone-layout): **a
 | U9 | Help: tap "+ The host didn't turn up…" fills the box | NEW phone-resident › U9 | auto | |
 | U10 | Guest page: Host states heading list; Share outline; Sign in filled | host-page › logged-out phone; NEW phone-resident › U10 L7 R9 (+ privacy) | auto | |
 | U11 | ← on Name, Confirm your flat, Help → Profile | NEW phone-resident › U11 | auto | |
-| U12 | Admin on iPhone: Pages + Complaints cards, buttons, no sideways scroll | host-page › admin pauses; concierge › complaint (flows, not layout) | planned (phone-admin) | |
+| U12 | Admin on a phone: Pages + Complaints cards, buttons, no sideways scroll | NEW phone-admin › U12 · Pages on a phone; › U12 · Complaints on a phone | auto | |
 | U13 | Anything slow, unclear or clumsy | — | manual | A person's judgement |
 
 ## S7c round 1 · Retest
@@ -97,7 +97,7 @@ Running count (after phone-resident, phone-fees, phone-pages, phone-layout): **a
 | R8 | Undo message ✕ closes it, mark stays; same in हिं | attendance › Undo toast's ✕; NEW phone-layout › R8 (हिं, 320 px) | auto | |
 | R9 | See your page ← back; a shared link has none | host-page › See your page; NEW phone-resident › U10 L7 R9, › R9 (+ privacy) | auto | |
 | R10 | Terms → Privacy keeps ← | legal › Also read links | auto | |
-| R11 | SMS sign-in time, twice | — | planned (phone-signin, report-only timing) | Real SMS time: preview / Production walk |
+| R11 | SMS sign-in time, twice | NEW phone-signin › D3 R11 (timed twice, 30 s apart; report-only, fails above 10 s) | partial | Real SMS time: preview / Production walk |
 
 ## S7d · Round 2
 
@@ -136,10 +136,10 @@ Running count (after phone-resident, phone-fees, phone-pages, phone-layout): **a
 | Step | What it checks | Covered by | Status | Manual part / why |
 |---|---|---|---|---|
 | D1 | Paste code fills the 6 digits | paste › pasting a copied code; › Paste button (Chromium) | auto | Playwright WebKit can't grant clipboard; iPhone ✓ 11 Dec |
-| D2 | Cancel on the name screen → back at sign-in | paste › Cancel (on the consent screen) | planned (phone-signin) | |
-| D3 | SMS sign-in time | — | planned (phone-signin, report-only, fails above 10 s) | Real SMS time on the preview |
-| D4 | 5 wrong codes → "send a new code" | signin › wrong code (1 try) | planned (phone-signin) | |
-| D5 | Airplane mode → "Couldn't send the code…" + both buttons | firebase-sms › Firebase refuses to send | planned (phone-signin, offline emulation) | Real airplane mode |
+| D2 | Cancel on the name screen → not stuck | NEW phone-signin › D2 (lands on Home signed out, by design; Sign in works again) | auto | |
+| D3 | SMS sign-in time | NEW phone-signin › D3 R11 (local: 0.2 s; fails above 10 s) | partial | Real SMS time on the preview |
+| D4 | 5 wrong codes → "send a new code" | NEW phone-signin › D4 | auto | |
+| D5 | Airplane mode → "Couldn't send the code…" + both buttons | NEW phone-signin › D5 (offline emulation); firebase-sms › Firebase refuses to send | partial | Real airplane mode (Firebase's own offline error) |
 | D6 | Hindi SMS on another network | — | manual | Real SMS |
 | D7 | Sign-in on Android | — | manual | Android day |
 | D8 | Face ID / fingerprint passkey on Production | passkeys › offer → turn on → sign in (virtual authenticator, Chromium) | partial | Real Face ID / fingerprint |
@@ -152,5 +152,9 @@ The layout tests attach a screenshot of every screen and a notes file. At 320 px
 - Mark attendance: "Attendance" in "Attendance लगाएं" and a 17-letter name ("Meenakshisundaram") split across lines at 320 px. Real phones (≥ 360 px) don't.
 - Fees: the parent · batch line under a child's name is one line with "…" on purpose; the full text is kept for long-press.
 
+## Rules the tests found (not bugs)
+- **One SMS code per number every 30 s** (Supabase `max_frequency`, same on Production): a second sign-in on the same number within 30 s says "Too many tries". That is why R11 says "once more after 30 s"; phone-signin waits for it.
+- **Cancel on the name screen** signs out and goes to Home (S2 design), not to the sign-in screen; Sign in works again from there.
+
 ## App changes needed
-None so far. No test id was added to the app.
+None. No test id was added to the app; every test finds its button or text without one.
