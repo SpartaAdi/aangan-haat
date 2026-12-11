@@ -1679,7 +1679,8 @@
       "phone": "फ़ोन",
       "fee": "फ़ीस",
       "amount": "रकम (₹)",
-      "status": "स्थिति"
+      "status": "स्थिति",
+      "page": "पेज"
     },
     "saidNote": "पेरेंट कह रहे हैं कि पेमेंट कर दिया। अपना UPI ऐप या कैश देख लें, फिर कन्फ़र्म करें।",
     "confirmUpi": "हाँ, UPI से {amount} मिल गए",
@@ -1722,7 +1723,13 @@
     "untold": "ठीक है, अभी बाकी दिखेगा",
     "waiting": "आपने {name} को बताया कि पेमेंट कर दिया। {name} के कन्फ़र्म करने का इंतज़ार है।",
     "notYet": "मैंने अभी पेमेंट नहीं किया",
-    "waivedParent": "इस महीने फ़ीस नहीं।"
+    "waivedParent": "इस महीने फ़ीस नहीं।",
+    "upiFor": "{page} की UPI ID",
+    "upiCopy": "कॉपी करें",
+    "upiCopied": "कॉपी हो गया",
+    "payToId": "उनकी UPI ID",
+    "copyUpi": "UPI ID कॉपी करें",
+    "payFallback": "आपका UPI ऐप नहीं खुला? ID कॉपी करें, किसी भी UPI ऐप से {amount} भेजें, फिर 'मैंने पेमेंट कर दिया' दबाएं।"
   },
   "legalDoc": {
     "version": "Version {version} · {date} से लागू",

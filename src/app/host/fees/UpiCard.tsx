@@ -1,10 +1,11 @@
 "use client";
 
-import { IndianRupee } from "lucide-react";
+import { Copy, IndianRupee } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { copyText } from "@/lib/clipboard";
 import { isValidVpa, upiLink } from "@/lib/rules/links";
 import { notify } from "@/lib/toast";
 import { saveUpi } from "./actions";
@@ -13,9 +14,11 @@ const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 b
 
 /**
  * The UPI ID parents pay to (the host's own — money never passes through Aangan). "Test: pay ₹1 to yourself"
- * opens her UPI app with her own ID, so she can see it works before parents use it.
+ * opens her UPI app with her own ID, so she can see it works before parents use it. "Copy" puts the ID on the
+ * clipboard (S7c: iPhone opens whichever app claimed upi://, so she may want to paste it elsewhere).
+ * S7c: one card per class page; `label` (the page name) is set only when she has more than one.
  */
-export function UpiCard({ upi }: { upi: string | null }) {
+export function UpiCard({ pageId, upi, label }: { pageId: string; upi: string | null; label?: string }) {
   const t = useTranslations("fees");
   const router = useRouter();
   const id = useId();
@@ -28,7 +31,7 @@ export function UpiCard({ upi }: { upi: string | null }) {
     const v = value.trim();
     if (v && !isValidVpa(v)) return setProblem(t("upiBad"));
     start(async () => {
-      const r = await saveUpi(v);
+      const r = await saveUpi(pageId, v);
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "upiBad" : "failed"));
       void notify(v ? t("upiSaved") : t("upiCleared"));
       setEditing(false);
@@ -38,7 +41,7 @@ export function UpiCard({ upi }: { upi: string | null }) {
 
   if (!editing && upi) {
     return (
-      <section className="rounded-card bg-surface p-4 shadow-card" data-testid="upi-card">
+      <section className="rounded-card bg-surface p-4 shadow-card" aria-label={label ? t("upiFor", { page: label }) : undefined} data-testid="upi-card">
         <p className="text-small text-ink-3">{t("upiPaysTo")}</p>
         <p className="break-all text-body font-semibold text-ink" data-testid="upi-id">{upi}</p>
         <div className="mt-2 flex flex-wrap gap-x-5">
@@ -46,6 +49,17 @@ export function UpiCard({ upi }: { upi: string | null }) {
             <IndianRupee className="size-4" aria-hidden />
             {t("upiTest")}
           </a>
+          <button
+            type="button"
+            onClick={async () => {
+              if (await copyText(upi)) void notify(t("upiCopied"));
+            }}
+            className="pressable inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-body font-semibold text-brand underline underline-offset-4"
+            data-testid="upi-copy"
+          >
+            <Copy className="size-4" aria-hidden />
+            {t("upiCopy")}
+          </button>
           <button type="button" onClick={() => setEditing(true)} className="pressable inline-flex min-h-11 min-w-11 items-center justify-center text-body font-semibold text-brand underline underline-offset-4" data-testid="upi-change">
             {t("upiChange")}
           </button>
@@ -54,7 +68,7 @@ export function UpiCard({ upi }: { upi: string | null }) {
     );
   }
   return (
-    <section className="space-y-2 rounded-card bg-surface p-4 shadow-card" data-testid="upi-card">
+    <section className="space-y-2 rounded-card bg-surface p-4 shadow-card" aria-label={label ? t("upiFor", { page: label }) : undefined} data-testid="upi-card">
       <label htmlFor={id} className="block text-body font-semibold text-ink">{t("upiTitle")}</label>
       <p className="text-small text-ink-2">{t("upiHint")}</p>
       <input

@@ -1679,7 +1679,8 @@
       "phone": "Phone",
       "fee": "Fee",
       "amount": "Amount (₹)",
-      "status": "Status"
+      "status": "Status",
+      "page": "Page"
     },
     "saidNote": "The parent says they've paid. Check your UPI app or cash, then confirm.",
     "confirmUpi": "Yes, got {amount} by UPI",
@@ -1722,7 +1723,13 @@
     "untold": "Okay, marked as not paid yet",
     "waiting": "You told {name} you've paid. Waiting for {name} to confirm.",
     "notYet": "I haven't paid yet",
-    "waivedParent": "No fee this month."
+    "waivedParent": "No fee this month.",
+    "upiFor": "UPI ID for {page}",
+    "upiCopy": "Copy",
+    "upiCopied": "Copied",
+    "payToId": "Their UPI ID",
+    "copyUpi": "Copy UPI ID",
+    "payFallback": "Didn't open the app you use? Copy the ID, pay {amount} in any UPI app, then tap I've paid."
   },
   "legalDoc": {
     "version": "Version {version} · in effect from {date}",

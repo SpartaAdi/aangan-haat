@@ -2,23 +2,24 @@
 
 import { revalidatePath } from "next/cache";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadMyPage } from "@/lib/host/load";
 import { isValidVpa } from "@/lib/rules/links";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
-/** The host's own UPI ID on the chosen class page; "" clears it. The database checks the format again. */
-export async function saveUpi(upi: string): Promise<{ ok: boolean; problem?: "invalid" }> {
+/**
+ * The host's own UPI ID on one of her class pages (S7c: Fees shows every class page, so the page comes with the call);
+ * "" clears it. business_set_upi checks in SQL that the page is hers and a class page, and checks the format again.
+ */
+export async function saveUpi(pageId: string, upi: string): Promise<{ ok: boolean; problem?: "invalid" }> {
   try {
+    if (typeof pageId !== "string" || !UUID.test(pageId)) return { ok: false };
     const v = typeof upi === "string" ? upi.trim() : "";
     if (v && !isValidVpa(v)) return { ok: false, problem: "invalid" };
     if (!(await accountOrGuest())) return { ok: false };
     const supabase = await createSupabaseServer();
-    const page = await loadMyPage(supabase);
-    if (!page || page.type !== "class") return { ok: false };
-    const { error } = await supabase.rpc("business_set_upi", { p_business: page.id, p_upi: v || null });
-    if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : undefined };
+    const { error } = await supabase.rpc("business_set_upi", { p_business: pageId, p_upi: v || null });
+    if (error) return { ok: false, problem: error.code === "22023" && v ? "invalid" : undefined };
     revalidatePath("/host/fees");
     return { ok: true };
   } catch {

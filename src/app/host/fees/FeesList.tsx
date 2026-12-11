@@ -24,15 +24,18 @@ export type FeeItem = {
 const GROUPS = ["said", "due", "paid", "waived"] as const;
 const groupOf = (r: FeeItem) => (r.status === "due" ? (r.said ? "said" : "due") : r.status);
 
-export function FeesList({ rows }: { rows: FeeItem[] }) {
+/** `scope` keeps heading ids unique when Fees shows several class pages (S7c). */
+export function FeesList({ rows, scope = "" }: { rows: FeeItem[]; scope?: string }) {
   const t = useTranslations("fees");
   const [open, setOpen] = useState<string | null>(null);
+  // Under a page heading (several pages) the groups are one level down.
+  const H = scope ? "h3" : "h2";
 
   if (rows.length === 0) {
     return (
       <section className="rounded-card bg-surface p-5 text-center shadow-card" data-testid="fees-empty">
         <IndianRupee className="mx-auto size-8 text-ink-3" aria-hidden />
-        <h2 className="mt-2 font-display text-h2 text-ink">{t("emptyTitle")}</h2>
+        <H className="mt-2 font-display text-h2 text-ink">{t("emptyTitle")}</H>
         <p className="mt-1 text-body text-ink-2">{t("emptyTip")}</p>
       </section>
     );
@@ -43,10 +46,10 @@ export function FeesList({ rows }: { rows: FeeItem[] }) {
         const list = rows.filter((r) => groupOf(r) === g);
         if (!list.length) return null;
         return (
-          <section key={g} aria-labelledby={`fees-${g}`} className="space-y-2">
-            <h2 id={`fees-${g}`} className="text-body font-semibold text-ink-2">
+          <section key={g} aria-labelledby={`fees-${scope}${g}`} className="space-y-2">
+            <H id={`fees-${scope}${g}`} className="text-body font-semibold text-ink-2">
               {t(`group.${g}`)} · {list.length}
-            </h2>
+            </H>
             <ul className="space-y-2" data-testid={`fees-${g}`}>
               {list.map((r) => (
                 <li key={r.id} className="overflow-hidden rounded-card bg-surface shadow-card">

@@ -7,8 +7,8 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { firstName, indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { dueLine, fillTemplate, monthName, monthShort, monthStart, shiftMonth, type FeesMonth } from "@/lib/fees/format";
-import { loadMyPage } from "@/lib/host/load";
+import { dueLine, fillTemplate, monthName, monthShort, monthStart, owed, shiftMonth, type FeesMonth } from "@/lib/fees/format";
+import { loadMyPages } from "@/lib/host/load";
 import { formatINR } from "@/lib/rules/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
@@ -20,66 +20,77 @@ export const metadata = { title: "Fees" };
 export const dynamic = "force-dynamic";
 
 /**
- * Fees (S7, host): one month's dues for the chosen class page — Collected and Pending computed from the dues,
+ * Fees (S7, host): one month's dues — Collected and Pending computed from the dues,
  * the list (parents who say they've paid first), Mark paid / Waive / Send reminder, the UPI ID parents pay to,
  * and Excel. The app never touches money: parents pay the host's own UPI ID, or cash.
+ * S7c: every class page of this login, like Today (Aditya, 11 Dec). Totals are summed over them; with two or more,
+ * each page gets a heading, its own UPI card and its own list. With one page the screen is as before.
  */
 export default async function FeesPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { m } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/fees");
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") redirect("/host");
+  const pages = (await loadMyPages(supabase)).filter((p) => p.type === "class");
+  if (!pages.length) redirect("/host");
+  const several = pages.length > 1;
   const thisMonth = `${indiaToday().slice(0, 7)}-01`;
   const first = shiftMonth(thisMonth, -12);
   const asked = monthStart(m);
   const month = asked && asked <= thisMonth && asked >= first ? asked : thisMonth;
-  const [res, t, tr, locale] = await Promise.all([
-    supabase.rpc("fees_month", { p_business: page.id, p_month: month }),
+  // fees_month checks each page is hers (and brings its dues up to date); one call per page, in parallel.
+  const [months, t, tr, locale] = await Promise.all([
+    Promise.all(pages.map((p) => supabase.rpc("fees_month", { p_business: p.id, p_month: month }))),
     getTranslations("fees"),
     getTranslations("roster"),
     getLocale() as Promise<Locale>,
   ]);
-  const data = (res.data ?? { month, upi: null, collected: 0, pending: 0, waived: 0, rows: [] }) as FeesMonth;
   const hostFirst = firstName(account.profile.full_name);
   const words = {
     off: tr("offWord"),
     reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
     sessions: (n: number, fee: string) => t("sessions", { n, fee }),
   };
-  const rows = data.rows.map((r) => {
-    const amount = formatINR(r.amount, locale);
-    const line = dueLine(r, locale, words);
-    const v = {
-      parent: r.parent ?? "",
-      child: r.child ?? "",
-      batch: r.batch,
-      month: monthShort(month, locale),
-      amount,
-      upi: data.upi ?? "",
-      host: hostFirst || page.name,
-    };
-    const tpl = t.raw(r.parent ? (r.child ? "wa.withChild" : "wa.noChild") : r.child ? "wa.noParent" : "wa.nobody") as string;
-    const text = [fillTemplate(tpl, v), data.upi ? fillTemplate(t.raw("wa.upi") as string, v) : null, fillTemplate(t.raw("wa.sign") as string, v)]
-      .filter(Boolean)
-      .join("\n");
-    return {
-      id: r.id,
-      title: r.child ?? r.parent ?? t("noName", { tail: (r.phone ?? "").slice(-4) }),
-      sub: [r.child && r.parent ? t("parentOf", { name: r.parent }) : null, r.batch].filter(Boolean).join(" · "),
-      // Only when it adds something (a discount or per-class sum): not the same amount twice (S7b audit).
-      // A waived row shows ₹0, so there the line is the only place the usual fee still appears: keep it.
-      line: r.status !== "waived" && line === amount ? "" : line,
-      // "No fee this month" shows ₹0, not the month's fee next to a "No fee" chip; the line keeps the usual fee.
-      amount: r.status === "waived" ? formatINR(0, locale) : amount,
-      status: r.status,
-      method: r.method,
-      said: r.parent_said_at !== null,
-      left: r.left,
-      remind: r.phone ? whatsappMessaging.whatsappLink(text, r.phone) : null,
-    };
+  const groups = pages.map((page, i) => {
+    const data = (months[i]?.data ?? { month, upi: null, collected: 0, pending: 0, waived: 0, rows: [] }) as FeesMonth;
+    const rows = data.rows.map((r) => {
+      const amount = formatINR(r.amount, locale);
+      const line = dueLine(r, locale, words);
+      const v = {
+        parent: r.parent ?? "",
+        child: r.child ?? "",
+        batch: r.batch,
+        month: monthShort(month, locale),
+        amount,
+        // The reminder asks for this row's own page's UPI ID.
+        upi: data.upi ?? "",
+        host: hostFirst || page.name,
+      };
+      const tpl = t.raw(r.parent ? (r.child ? "wa.withChild" : "wa.noChild") : r.child ? "wa.noParent" : "wa.nobody") as string;
+      const text = [fillTemplate(tpl, v), data.upi ? fillTemplate(t.raw("wa.upi") as string, v) : null, fillTemplate(t.raw("wa.sign") as string, v)]
+        .filter(Boolean)
+        .join("\n");
+      return {
+        id: r.id,
+        title: r.child ?? r.parent ?? t("noName", { tail: (r.phone ?? "").slice(-4) }),
+        sub: [r.child && r.parent ? t("parentOf", { name: r.parent }) : null, r.batch].filter(Boolean).join(" · "),
+        // Only when it adds something (a discount or per-class sum): not the same amount twice (S7b audit).
+        // A waived row shows ₹0, so there the line is the only place the usual fee still appears: keep it.
+        line: r.status !== "waived" && line === amount ? "" : line,
+        // "No fee this month" shows ₹0, not the month's fee next to a "No fee" chip; the line keeps the usual fee.
+        amount: formatINR(owed(r), locale),
+        status: r.status,
+        method: r.method,
+        said: r.parent_said_at !== null,
+        left: r.left,
+        remind: r.phone ? whatsappMessaging.whatsappLink(text, r.phone) : null,
+      };
+    });
+    return { page, data, rows };
   });
+  const collected = groups.reduce((n, g) => n + g.data.collected, 0);
+  const pending = groups.reduce((n, g) => n + g.data.pending, 0);
+  const anyRows = groups.some((g) => g.rows.length > 0);
   const isThisMonth = month === thisMonth;
 
   return (
@@ -111,19 +122,32 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
             <ChevronRight className="size-5" aria-hidden />
           </Link>
         </header>
-        {page.name && <p className="-mt-3 text-center text-small text-ink-3">{page.name}</p>}
+        {!several && groups[0]?.page.name && <p className="-mt-3 text-center text-small text-ink-3">{groups[0].page.name}</p>}
 
         {/* Two tiles side by side only when a lakh-sized total still fits on one line. */}
         <section className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2" aria-label={t("summary")}>
-          <StatTile value={formatINR(data.collected, locale)} label={t("collected")} tone="success" className="[&>p:first-child]:text-h2" />
-          <StatTile value={formatINR(data.pending, locale)} label={t("pending")} tone={data.pending > 0 ? "warn" : "default"} className="[&>p:first-child]:text-h2" />
+          <StatTile value={formatINR(collected, locale)} label={t("collected")} tone="success" className="[&>p:first-child]:text-h2" />
+          <StatTile value={formatINR(pending, locale)} label={t("pending")} tone={pending > 0 ? "warn" : "default"} className="[&>p:first-child]:text-h2" />
         </section>
 
-        <UpiCard upi={data.upi} />
+        {several ? (
+          groups.map((g, i) => (
+            <section key={g.page.id} aria-labelledby={`fees-page-${i}`} className="space-y-3 pt-2" data-testid="fees-page">
+              <h2 id={`fees-page-${i}`} className="break-words font-display text-h2 text-ink" data-testid="fees-page-name">
+                {g.page.name}
+              </h2>
+              <UpiCard pageId={g.page.id} upi={g.data.upi} label={g.page.name} />
+              <FeesList rows={g.rows} scope={`p${i}-`} />
+            </section>
+          ))
+        ) : groups[0] ? (
+          <>
+            <UpiCard pageId={groups[0].page.id} upi={groups[0].data.upi} />
+            <FeesList rows={groups[0].rows} />
+          </>
+        ) : null}
 
-        <FeesList rows={rows} />
-
-        {rows.length > 0 && (
+        {anyRows && (
           <form method="post" action="/host/fees/export" className="space-y-1">
             <input type="hidden" name="m" value={month.slice(0, 7)} />
             <button type="submit" className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="fees-export">
