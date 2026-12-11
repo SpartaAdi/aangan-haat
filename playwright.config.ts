@@ -10,8 +10,11 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // No second tries, in CI too (Aditya, 11 Dec 2026): a test that only passes on a retry is fixed or removed, never
+  // retried into green. To debug a failure, run it again with --trace on.
+  retries: 0,
+  // CI: the JSON report feeds the job summary that names failed phone steps (scripts/e2e-summary.mjs).
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }], ["json", { outputFile: "e2e-results/results.json" }]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "off",

@@ -10,6 +10,7 @@ One segment per Claude Code session (or a few sessions). Aditya tests on his pho
 - V1.1 after (see bottom).
 
 **Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S3c → S4 → S4b → S5 … S7 → S7b (polish) → S7c (M2 gate) → M2 … Never skip ahead.
+**Phone steps are automated (standing rule, TEST segment, 11 Dec 2026):** every new phone step gets an e2e test in the same segment, with its step ID at the start of the test title (e.g. `"F7 F8 · …"`), and a row in `docs/PHONE-TESTS-MAP.md`. Aditya's walk lists only manual-only steps (`docs/PHONE-TESTS.md` › Your walk), each with why a machine can't check it. No test is retried into green (CI retries are off), skipped or marked `fixme` to pass.
 **Devices:** every segment is tested on Aditya's iPhone. Android checks are batched for one day at the end (borrowed phone) — Android-only test steps are deferred to that day, not blocking.
 
 Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.

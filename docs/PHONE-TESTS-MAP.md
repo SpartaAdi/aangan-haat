@@ -1,0 +1,160 @@
+# Phone tests → automated tests (map)
+
+Every step in `docs/PHONE-TESTS.md`, and the e2e test that checks it. Built in the TEST segment (11 Dec 2026).
+CI runs every test here on each push, as iPhone 13 (real WebKit) and Pixel 5 (Chromium), against the local Supabase.
+A failed CI run's summary names the failed steps ("F7 failed"): new tests start their title with the step IDs.
+
+**Status:** **auto** = a test checks everything the step checks · **partial** = a test checks part; the rest is said in "Manual part" ·
+**manual** = only a person with a real phone can check it.
+**Covered by** = `file › test title` (titles shortened). "Read the body" was done for each: a test that checks less than the step is partial.
+
+**Count (11 Dec 2026): auto 77 · partial 12 · manual 8 (97 steps).** Every partial's missing part is in the manual walk (`docs/PHONE-TESTS.md` › Your walk).
+
+## S6c · Several pages per login
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| C1 | Your pages lists the page with Open / You're on this page | pages › 1 · Your pages opens the other one; pages › 7 · Profile → Your pages | auto | |
+| C2 | Make another page → lands on the new page, "you have N" | pages › 4 · Make another page | auto | |
+| C3 | Switch → Open the first page → Your page shows it | pages › 1 | auto | |
+| C4 | Batches of both pages on Today; tapping opens Mark attendance | pages › 3 · Today and Mark attendance cover both pages | auto | (Add batch itself: roster › 1) |
+| C5 | 3 pages → Make another gone, "3 is the most" | pages › 4; close-page › 1 | auto | |
+| C6 | Delete this draft (asks first) → "Draft deleted." | pages › 5 | auto | |
+| C7 | No Delete on a page with students or a live page | pages › 1 | auto | |
+| C8 | See your page shows only that page | pages › 2 | auto | |
+| C9 | Your page order, top to bottom | NEW phone-pages › C9 · Your page, top to bottom | auto | |
+| C10 | Joined on last week → that day's list has the child | pages › 6 | auto | |
+| C11 | Joining date after a marked day → red line, nothing saved | pages › 6; phone-pages › X9 C11 | auto | |
+| C12 | An earlier joining date saves | NEW phone-pages › C12 · an earlier joining date → Save → "Saved" | auto | The message is now "Saved" (S7d one Save) |
+| C13 | हिं: Your pages, Your page, Add students fit | NEW phone-layout › C13 T12 F15 U1 · host screens (320 px + phone width) | auto | Looks-wrong check: iPhone visual sweep |
+
+## S6d · Class time changes
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| T1 | Different time on one day; ends +1 h by itself; batch shows both | class-times › 1 | auto | |
+| T2 | Your page and public page show both times | class-times › 1 | auto | |
+| T3 | Back to the usual time → one time again | NEW phone-class-times › T3 · Edit batch: a later time on one day, then that day back to the usual time | auto | |
+| T4 | Change one day: "Usually …"; Tell parents has date, new and usual time | NEW phone-class-times › T4 T5 T6 · Change time for one day (exact message text) | auto | |
+| T5 | WhatsApp with no number; Copy → "Copied" | NEW phone-class-times › T4 T5 T6 (wa.me with no number + the message; clipboard on Chromium, "Copied" on WebKit) | partial | The WhatsApp app opening: Android day |
+| T6 | Coming up lists the date, new time, Remove | NEW phone-class-times › T4 T5 T6 | auto | |
+| T7 | Today: "Time changed today"; attendance header new time | class-times › 3 | auto | |
+| T8 | Parent sees "Time change · date: new (usually old)" | class-times › 4 | auto | |
+| T9 | Moved later → Running late / Absent open until the new end | NEW phone-class-times › T9 (the parent's phone clock set to 6:30 PM, then 7:01 PM, on the server's today) | auto | The server's own window: pgTAP s6d_class_times |
+| T10 | Remove → back-to-usual message; parent no longer sees it | class-times › 5; NEW phone-class-times › T10 | auto | |
+| T11 | A date past 60 days refused | class-times › 5 | auto | |
+| T12 | हिं: Edit batch, Change time, parent class screen fit | NEW phone-layout › C13 T12 F15 U1; › F15 T12 R7 · parent screens | auto | iPhone visual sweep |
+
+## S7 · Fees + UPI
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| F1 | Collected ₹0; Not paid = sum, trial not counted | fees › 1; NEW phone-fees › F1 | auto | |
+| F2 | Discount row "₹1,500 → ₹1,350 · 10% Sibling" | fees › 1 | auto | |
+| F3 | Wrong UPI ID refused; right one saved | fees › 2 | auto | |
+| F4 | Test: pay ₹1 to yourself | NEW phone-fees › F4 R5 (link: pa, am, tn) | partial | The UPI app opening: Android day (iPhone ✓ 11 Dec) |
+| F5 | Parent Pay by UPI: link + UPI ID + Copy UPI ID | fees › 3 (pa, am, tn, ID, Copy) | partial | The UPI app opening: Android day |
+| F6 | I've paid → "Waiting for … to confirm" | fees › 3 | auto | |
+| F7 | Confirm UPI → Collected up and Not paid down | fees › 4; NEW phone-fees › F7 | auto | |
+| F8 | Parent sees Paid · UPI | fees › 6 | auto | |
+| F9 | Reminder: that parent, amount, UPI ID; cash → Paid · cash | fees › 5; NEW phone-fees › F9 | partial | WhatsApp app opening: Android day |
+| F10 | Mark as not paid → back under Not paid | fees › 5 | auto | |
+| F11 | No fee this month → ₹0, usual fee small, Not paid drops | fees › 8; NEW phone-fees › F11 | auto | |
+| F12 | Fee by days: unpaid follow, paid keep | fees › 7 | auto | |
+| F13 | Excel: columns | fees › 8; fees › 10 (Page column) | auto | |
+| F14 | ‹ › months; › greyed on this month | fees › 8 | auto | |
+| F15 | हिं: Fees and parent class screen fit | NEW phone-layout › host screens; › parent screens | auto | iPhone visual sweep |
+
+## S7b · Polish pass
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| U1 | हिं + Bigger text walk: nothing cut off, no split word, amounts on one line | NEW phone-layout › C13 T12 F15 U1 (Today, attendance, Fees, Your page, Batches, batch, Edit, Change time, Add students) | auto | iPhone visual sweep ("looks wrong") |
+| U2 | Your pages cards: full name; status under it | NEW phone-pages › U2 | auto | |
+| U3 | Fees rows: name own line; amount + chip below; no amount twice | NEW phone-fees › U3 | auto | |
+| U4 | Save batch pinned while scrolling | NEW phone-layout › U4 U5 (EN + हिं Bigger text) | auto | |
+| U5 | Empty name → red line right above Save | NEW phone-layout › U4 U5 | auto | |
+| U6 | Different time on some days: full times, one day per row | NEW phone-layout › U6 | auto | |
+| U7 | My activities: child's name first (purple, bold) / "For your child · Ages …" | NEW phone-resident › U7; roster › 8 | auto | |
+| U8 | Class screen month line; discount line full width under amount | parent-attendance › 8; NEW phone-resident › U8 | auto | |
+| U9 | Help: tap "+ The host didn't turn up…" fills the box | NEW phone-resident › U9 | auto | |
+| U10 | Guest page: Host states heading list; Share outline; Sign in filled | host-page › logged-out phone; NEW phone-resident › U10 L7 R9 (+ privacy) | auto | |
+| U11 | ← on Name, Confirm your flat, Help → Profile | NEW phone-resident › U11 | auto | |
+| U12 | Admin on a phone: Pages + Complaints cards, buttons, no sideways scroll | NEW phone-admin › U12 · Pages on a phone; › U12 · Complaints on a phone | auto | |
+| U13 | Anything slow, unclear or clumsy | — | manual | A person's judgement |
+
+## S7c round 1 · Retest
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| R1 | Delete this draft link on Your page → confirm → deleted | pages › 5 | auto | |
+| R2 | No Delete on a live page | pages › 1 | auto | |
+| R3 | Fees: 2 pages, headings, UPI cards, totals add up | fees › 10 | auto | |
+| R4 | Waived row Amount 0 in Excel; Page column with 2+ pages | fees › 8; fees › 10 | auto | |
+| R5 | UPI card Copy → "Copied"; paste shows the ID | NEW phone-fees › F4 R5 (clipboard read on Chromium; "Copied" on WebKit) | auto | |
+| R6 | Parent: UPI ID text + Copy UPI ID + line; waived month ₹0 | fees › 3; fees › 9 | auto | |
+| R7 | "For your child · Ages …"; हिं + Bigger text fits | roster › 8; NEW phone-layout › parent screens | auto | |
+| R8 | Undo message ✕ closes it, mark stays; same in हिं | attendance › Undo toast's ✕; NEW phone-layout › R8 (हिं, 320 px) | auto | |
+| R9 | See your page ← back; a shared link has none | host-page › See your page; NEW phone-resident › U10 L7 R9, › R9 (+ privacy) | auto | |
+| R10 | Terms → Privacy keeps ← | legal › Also read links | auto | |
+| R11 | SMS sign-in time, twice | NEW phone-signin › D3 R11 (timed twice, 30 s apart; report-only, fails above 10 s) | partial | Real SMS time: preview / Production walk |
+
+## S7d · Round 2
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| X1 | Close on live; draft keeps Delete; paused says write to us | close-page › 1 | auto | |
+| X2 | Close jumps to the box: counts, 90-day line, until date, Excel, note, buttons | close-page › 2; NEW phone-pages › X2 | auto | |
+| X3 | Excel downloads; WhatsApp note text; Copy → Copied | NEW phone-pages › X3 | partial | WhatsApp app opening: Android day |
+| X4 | Keep it changes nothing; Close → message, Closed group dates, Make another | close-page › 2; NEW phone-pages › X4 | auto | |
+| X5 | Old public link not found; parent sees the class ended | close-page › 3; NEW phone-pages › X5 | auto | |
+| X6 | Open again → message; batches stay ended | close-page › 4 | auto | |
+| X7 | हिं + Bigger text: Hindi note, "इसका 1 बैच", nothing off the side | NEW phone-layout › X7 | auto | |
+| X8 | One Save: greyed → on; Trial + 10% Sibling + date → one Saved | roster › 6; NEW phone-pages › X8 | auto | |
+| X9 | Discard changes? Keep editing / Discard; attendance refusal saves nothing | roster › 6, › 10b; NEW phone-pages › X9 (×2) | auto | (Invite acts at once: roster › 7) |
+| X10 | Host bar on every host screen, right tab, Add students above it | host-bar › the bar shows on every host screen; › 320 px pinned bars | partial | Clearing the iPhone home bar: iPhone visual sweep |
+| X11 | No bar on task screens; food/service host no bar; हिं labels fit | host-bar › hides on the 5 task screens; › non-class page; › 320 px हिं | auto | |
+| X12 | Host bar on Android | — | manual | Android day |
+
+## S7c · Ready for real hosts
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| L1 | /terms: no language screen, version, summary, no placeholder | legal › opens logged out | auto | |
+| L2 | हिं + Bigger text /terms, /privacy fit | legal › Hindi + Bigger text; NEW phone-layout › L2 | auto | |
+| L3 | /privacy says only what the app does | NEW phone-resident › L3 (facts present / absent) | partial | Whether it reads right: your reading (L9) |
+| L4 | /contact: name, email, Tower B2, hours, timings, 112, 1098, WhatsApp | legal › /contact; NEW phone-resident › L4 | partial | The WhatsApp number is a Production setting (not set in CI) |
+| L5 | Profile → Terms, privacy & complaints → ← | legal › Profile → Terms | auto | |
+| L6 | Help bottom line → Complaints & contact → ← | legal › Help → the line | auto | |
+| L7 | Guest footer works; page otherwise the same | legal › public page footer; NEW phone-resident › U10 L7 R9 | auto | |
+| L8 | BACKUP_PASSPHRASE + backup run | — | manual | A GitHub setting only you can add |
+| L9 | Read the three pages | — | manual | Reading, not a test |
+| L10 | Skipped (complaint email not built) | — | manual | Nothing to test |
+
+## Deferred (D)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| D1 | Paste code fills the 6 digits | paste › pasting a copied code; › Paste button (Chromium) | auto | Playwright WebKit can't grant clipboard; iPhone ✓ 11 Dec |
+| D2 | Cancel on the name screen → not stuck | NEW phone-signin › D2 (lands on Home signed out, by design; Sign in works again) | auto | |
+| D3 | SMS sign-in time | NEW phone-signin › D3 R11 (local: 0.2 s; fails above 10 s) | partial | Real SMS time on the preview |
+| D4 | 5 wrong codes → "send a new code" | NEW phone-signin › D4 | auto | |
+| D5 | Airplane mode → "Couldn't send the code…" + both buttons | NEW phone-signin › D5 (offline emulation); firebase-sms › Firebase refuses to send | partial | Real airplane mode (Firebase's own offline error) |
+| D6 | Hindi SMS on another network | — | manual | Real SMS |
+| D7 | Sign-in on Android | — | manual | Android day |
+| D8 | Face ID / fingerprint passkey on Production | passkeys › offer → turn on → sign in (virtual authenticator, Chromium) | partial | Real Face ID / fingerprint |
+| D9 | Home Screen app: no QR sheet | — | manual | Installed app |
+| D10 | Flat reject → reason + Try again | admin › reject with a note | auto | |
+| D11 | Photo removed after going live → "Not accepted" + reason | host-page › post mode | auto | |
+
+## Notes from the layout checks (not failures)
+The layout tests attach a screenshot of every screen and a notes file. At 320 px in हिं + Bigger text, these are recorded as notes because STATE.md (S7b) already accepted them:
+- Mark attendance: "Attendance" in "Attendance लगाएं" and a 17-letter name ("Meenakshisundaram") split across lines at 320 px. Real phones (≥ 360 px) don't.
+- Fees: the parent · batch line under a child's name is one line with "…" on purpose; the full text is kept for long-press.
+
+## Rules the tests found (not bugs)
+- **One SMS code per number every 30 s** (Supabase `max_frequency`, same on Production): a second sign-in on the same number within 30 s says "Too many tries". That is why R11 says "once more after 30 s"; phone-signin waits for it.
+- **Cancel on the name screen** signs out and goes to Home (S2 design), not to the sign-in screen; Sign in works again from there.
+
+## App changes needed
+None. No test id was added to the app; every test finds its button or text without one.

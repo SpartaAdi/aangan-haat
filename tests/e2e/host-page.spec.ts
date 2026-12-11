@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { emailCode, hasLocalSupabase, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { emailCode, hasLocalSupabase, holdLock, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
 import { totp } from "./totp";
 
 /**
@@ -60,6 +60,15 @@ const pageName = `Kathak with Priya ${RUN}`;
 const slug = `kathak-with-priya-${RUN}`;
 
 test.describe("S4 · host page", () => {
+  // The photo-review mode (before / after going live) is one app-wide setting that this file flips; the iPhone and
+  // Pixel runs share the local database, so they take turns on this file (it was flaky in parallel: STATE.md issue 5).
+  let release: (() => void) | undefined;
+  test.beforeAll(async () => {
+    test.setTimeout(300_000);
+    release = await holdLock("photo-review");
+  });
+  test.afterAll(() => release?.());
+
   test("admin sets up the authenticator (console needed for photo review)", async ({ browser, baseURL }) => {
     test.setTimeout(90_000);
     const a = await newPerson(browser, baseURL!, "Aditya");

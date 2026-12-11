@@ -1,4 +1,42 @@
-# Phone tests waiting for Aditya — S6c, S6d, S7, S7b, S7c (+ deferred S2–S4)
+# Phone tests — your walk first, then the full list
+
+## Your walk (manual only) — updated 11 Dec 2026
+Every other step in this file now runs by itself in CI on every push, on iPhone 13 (WebKit) and Pixel 5:
+`docs/PHONE-TESTS-MAP.md` says which test checks which step. If one fails, the CI run's **Summary** tab names the
+step (e.g. "❌ F7 failed"). **You only do the steps below.** They need a real phone, a real network or a person.
+
+**Where:** Production, https://aangan-haat.vercel.app (it has everything merged, S1–S7d). For a new segment: its preview.
+
+**A · Every segment (~15 min, iPhone).** The deferred retest before M2 is this list too.
+| # | Steps | Do this | Why a machine can't |
+|---|---|---|---|
+| W1 | D3, R11 | Sign out → sign in by SMS. Time it from the last digit to landing in the app. Wait 30 s, do it once more. Tell me both times. | CI uses a fake SMS and a local database. Only a real phone tests Firebase, the domain settings and the live SMS server. (CI fails above 10 s; locally it takes 0.2 s.) |
+| W2 | C13, T12, F15, U1, L2, R7, X7, X10 | Switch to **हिं** + **Bigger text** (Profile → Display). Walk Today → Mark attendance → Fees → Your page → Edit batch → /terms. Does anything **look** wrong? Does the bottom bar clear the iPhone's home bar? | The tests catch cut-off text, sideways scroll and split words at 320 px and at iPhone width. Whether it looks right is a person's call. |
+| W3 | U13 | Throughout: anything slow, unclear or clumsy. | A person's judgement. |
+| W4 | L3, L9 | Only when a segment changes the legal text: read it. | Reading, not a test. |
+
+**B · Android day (end of V1, one borrowed Android).** The link contents are checked by tests. Only the hand-off to the app needs a phone.
+| # | Steps | Do this |
+|---|---|---|
+| A1 | F4, F5 | The UPI buttons open a UPI app with your ID, the amount and the note. |
+| A2 | T5, F9, X3 | The WhatsApp buttons open WhatsApp: T5 and X3 ask whom to send to; F9 opens that parent's chat. |
+| A3 | X12, D7 | The host bar, and SMS / email / Google sign-in, on the Android. |
+| A4 | D8 | Face ID / fingerprint passkey on Production (tests cover the logic with a virtual authenticator). |
+
+**C · Once, when convenient.**
+| # | Steps | Do this | Why |
+|---|---|---|---|
+| O1 | D5 | Airplane mode on → try to send an SMS code → "Couldn't send the code…" with both buttons. | Tests can switch the network off in the browser, but not the phone's radio. |
+| O2 | D6 | Second phone, other network, in हिं: sign in by SMS. | Real SMS. |
+| O3 | D9 | Open the Home Screen app → Sign in: no "scan QR code" sheet. | An installed app can't be tested in CI. |
+| O4 | L4 | /contact → the WhatsApp button opens a chat with you. | Your number is a Production setting, not in CI. |
+| O5 | L8 | Add `BACKUP_PASSPHRASE` in GitHub and run the backup once (laptop). | A GitHub setting only you can add. |
+
+---
+
+## Full list (reference)
+
+### Phone tests waiting for Aditya — S6c, S6d, S7, S7b, S7c (+ deferred S2–S4)
 
 Updated 11 Dec 2026 (S7c). Do everything on **one preview**:
 **https://aangan-haat-git-seg-s7c-spartaadis-projects.vercel.app** — it contains S6c + S6d + S7 + S7b + S7c, so the whole list (C, T, F, U, D, then L) runs there.
