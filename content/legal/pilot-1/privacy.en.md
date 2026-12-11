@@ -1,7 +1,3 @@
-<!-- Aangan Haat · Privacy Notice · version pilot-1. Source: Legal Pack v0.2 (24 Nov 2026), adapted to what the app does
-     (docs/legal/CHANGES-pilot-1.md). Not reviewed by a lawyer yet (docs/legal/LAWYER-CHECKS.md). Every statement here was
-     checked against the code on 11 Dec 2026. Never put a [LAWYER CHECK] note in this file. -->
-
 This notice explains what personal data Aangan holds, why, who sees it, how long it is kept, and how to control it. It is written to meet the notice duties of the Digital Personal Data Protection Act 2023 (DPDP Act). It describes only what the app does today, in the pilot. You can ask us for this notice in Hindi or another language of the Eighth Schedule.
 
 ## 1. Who is responsible for your data

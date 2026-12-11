@@ -1,7 +1,3 @@
-<!-- Aangan Haat · Terms of Use · version pilot-1. Source: Legal Pack v0.2 (24 Nov 2026), adapted to what the app does
-     (docs/legal/CHANGES-pilot-1.md). Not reviewed by a lawyer yet (docs/legal/LAWYER-CHECKS.md). {{TOKENS}} come from
-     src/lib/legal/config.ts. Never put a [LAWYER CHECK] note in this file. -->
-
 ## 1. Who runs Aangan
 
 Aangan Haat ("Aangan", "we") is run by {{OPERATOR}}, an individual who lives in Tulip Violet, Sector 69, Gurugram. It is not a company, a society body or an RWA service. These terms are the agreement between you and {{OPERATOR}}. Contact details are on the [Complaints & contact](/contact) page.

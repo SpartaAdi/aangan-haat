@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { normalizeIndianMobile } from "@/lib/rules/links";
 import { LEGAL_VERSION, OPERATOR, type LegalPage } from "./config";
-import { fillTokens, parseMarkdown, type Block } from "./markdown";
+import { fillTokens, parseMarkdown, stripComments, type Block } from "./markdown";
 
 /** "+91 98765 43210" from the help number, or null when it isn't set. */
 export function helpWhatsappNumber(): string | null {
@@ -34,7 +34,7 @@ export function loadLegal(page: LegalPage, version: string = LEGAL_VERSION): Blo
   let blocks = cache.get(key);
   if (!blocks) {
     const file = path.join(process.cwd(), "content", "legal", version, `${page}.en.md`);
-    blocks = parseMarkdown(fillTokens(readFileSync(file, "utf8"), legalTokens()));
+    blocks = parseMarkdown(fillTokens(stripComments(readFileSync(file, "utf8")), legalTokens()));
     cache.set(key, blocks);
   }
   return blocks;

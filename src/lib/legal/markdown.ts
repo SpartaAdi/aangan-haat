@@ -106,3 +106,8 @@ export function fillTokens(src: string, values: Record<string, string>): string 
     return values[k]!;
   });
 }
+
+/** Drops <!-- comments --> (never shown, and never token-filled). */
+export function stripComments(src: string): string {
+  return src.replace(/<!--[\s\S]*?-->/g, "");
+}

@@ -1,7 +1,3 @@
-<!-- Aangan Haat · Complaints & contact · version pilot-1. Source: Legal Pack v0.2 "Grievance & Contact" (draft v0.1),
-     adapted to what the app does (docs/legal/CHANGES-pilot-1.md). Timelines confirmed by Aditya on 31 Oct 2026.
-     Never put a [LAWYER CHECK] note in this file. -->
-
 > **Emergency? Call 112.** For a child in danger you can also call Childline **1098**. Aangan is not an emergency service.
 
 ## Who to contact
