@@ -13,7 +13,7 @@ If every step passes, say "PASS" and I merge all five to `main` in order (S6c �
    - **A**: your admin login (your mobile number + authenticator code).
    - **Guest**: not signed in. Use a private / incognito tab.
 3. **Data H needs:** one monthly batch with a fee and 3 or more students. One student should have a discount (e.g. 10% Sibling). H's batches should include a class day of today, if possible.
-4. **Phones:** iPhone for everything unless a step says **Android**. Android is needed for the UPI app steps (F4, F5).
+4. **Phones:** iPhone for everything. Steps marked **Android** wait for the one Android day at the end of the V1 build (Aditya, 11 Dec); list in STATE.md → Deferred tests.
 5. **Bigger text** is under Profile → Display. **हिं** is the language switch at the top.
 
 ---

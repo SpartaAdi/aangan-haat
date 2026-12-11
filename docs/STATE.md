@@ -10,15 +10,25 @@
 **Note (S5):** the S5 migration (`20261205100000_s5_roster.sql`: 4 new tables, new functions, `public_page()` gains `batches`, `audit_log` gains `n`) is applied to the shared database by the db-push workflow on `seg/*`. It only adds things; Production ignores the new `batches` key until the merge.
 
 ## Deferred tests
-Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile. **Clear by S7b, before M2.**
+Phone checks Aditya chose to run later. Each one is covered by an automated test meanwhile.
+**Android rule (Aditya, 11 Dec 2026):** every Android step waits for **one Android day at the end of the V1 build**. Aditya borrows an Android phone for a day and runs all of them together. Every new segment's Android steps go into this table, not into the PASS for that segment.
 
 | Segment | Step | Why deferred | Clear by |
 |---|---|---|---|
-| S2 | Paste the SMS code; Cancel on the code screen; sign-in speed (code took 4–5 s to be accepted) | Aditya's call, 30 Nov — not blocking; e2e covers paste + cancel | S7b, before M2 |
-| S2 follow-up (Firebase SMS) | Any phone steps not yet run | Batched for the Android day | S7b, before M2 |
-| S2b | Home Screen app on a device with no passkey (QR sheet?); all Android steps | Needs a second device / the borrowed Android | S7b, before M2 |
-| S3a | Step 5: reject + reason → iPhone shows the reason and "Try again" | Aditya's call, 30 Nov — covered by e2e `admin.spec.ts` | S7b, before M2 |
-| S4 | Step 13 (optional): "after going live" photo mode → remove with a reason → host sees it; Android steps | Not run on the phone — covered by e2e `host-page.spec.ts` | S7b, before M2 |
+| S2 follow-up (Firebase SMS) | Android sign-in steps | Android day | Android day (end of V1) |
+| S2b | All Android steps (passkey on Android) | Android day | Android day (end of V1) |
+| S4 | Android steps | Android day | Android day (end of V1) |
+| S7 | F4 (host "Test: pay ₹1" on Android) · F5 (parent Pay opens GPay/PhonePe on Android) | Android day | Android day (end of V1) |
+| Deferred D7 | Sign-in (SMS, email, Google) on Android | Android day | Android day (end of V1) |
+
+Cleared on the iPhone 11 Dec 2026 (D1–D11 except D7): paste code, Cancel, wrong code ×5, Airplane mode, Hindi SMS, passkey on Production, Home Screen app, flat reject, photo removal. **D3 sign-in speed: 7 s** (was 4–5 s; target ~3 s): open, see S7c round 1 notes.
+
+## Phone walk 11 Dec 2026 (S6c → S7c on the S7c preview)
+- **PASS:** C1–C5, C7–C13 · T1–T12 · F1–F3, F6–F15 · U1–U6, U8–U11, U13 · L1–L7, L9 · D1, D2, D4–D6, D8–D11.
+- **Explained, not app faults:** C6 ("Delete this draft" is on Profile → Your pages under the draft's card, not on Your page; the step wording was wrong) · U12 (Pause is on /admin → Pages and only for a live page; the screenshot was Complaints).
+- **Open:** U7 (no child name typed → card has no child line; real gap) · D3 (7 s) · L8 (needs BACKUP_PASSPHRASE) · F4, F5, D7 (Android day).
+- **Found in the walk:** Excel export shows the usual amount for a "No fee this month" row (app shows ₹0) — bug.
+- Aditya's suggestions and Claude's recommendations: see the reply of 11 Dec; decisions pending.
 
 ## S7c · Ready for real hosts (M2 gate) — built (11 Dec 2026, branch `seg/s7c`, on top of `seg/s7b`), waiting for Aditya's phone walk
 Aditya (11 Dec, 00:31 IST): "M2-ready, auto-proceed". Brief in PROMPTS.md → S7c. Phone steps L1–L10 in `docs/PHONE-TESTS.md`.
