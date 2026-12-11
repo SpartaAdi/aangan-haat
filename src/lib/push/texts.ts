@@ -1,0 +1,72 @@
+/**
+ * S8 · What a phone alert says. Pure (unit-tested). Lock-screen text = a child's first name, a class name and a time,
+ * or the first 120 characters of a host's message. Never a flat, surname, phone, reason or fee amount (the inputs
+ * below simply don't carry them).
+ */
+import { timeRange } from "@/lib/host/timings";
+
+export type AlertKind = "present" | "absent" | "late" | "absentToday" | "leave" | "message";
+
+/** The payload the service worker shows. tag: repeats of the same thing replace each other instead of stacking. */
+export type PushPayload = { title: string; body: string; tag: string; url: string };
+
+export type AlertTexts = {
+  title: string;
+  /** "{child} marked present · {class} · {time}" */
+  present: string;
+  /** "Update: {child} marked absent · {class}" */
+  absent: string;
+  /** "{child} · {kind} · {class}" */
+  notice: string;
+  kinds: { late: string; absent: string; leave: string };
+  yourChild: string;
+  aChild: string;
+};
+
+const MAX_BODY = 120;
+
+function fill(tpl: string, v: Record<string, string>): string {
+  return tpl.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
+}
+
+/** One line, at most 120 characters, cut on a word with "…". */
+export function clip(text: string, max = MAX_BODY): string {
+  const one = text.replace(/\s+/g, " ").trim();
+  if (one.length <= max) return one;
+  const cut = one.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+/** "16:32" (India time) → "4:32 PM" */
+export function istClock(at: string | Date): string {
+  const d = typeof at === "string" ? new Date(at) : at;
+  const ist = new Date(d.getTime() + 330 * 60_000);
+  const hm = `${String(ist.getUTCHours()).padStart(2, "0")}:${String(ist.getUTCMinutes()).padStart(2, "0")}`;
+  return timeRange(hm);
+}
+
+export function attendanceAlert(
+  t: AlertTexts,
+  a: { kind: "present" | "absent"; enrollment: string; date: string; child: string | null; className: string; markedAt: string },
+): PushPayload {
+  const child = a.child?.trim() || t.yourChild;
+  const body =
+    a.kind === "present"
+      ? fill(t.present, { child, class: a.className, time: istClock(a.markedAt) })
+      : fill(t.absent, { child, class: a.className });
+  // Same tag for present and its update: "Update: … absent" replaces "… present" on the lock screen.
+  return { title: t.title, body: clip(body), tag: `att-${a.enrollment}-${a.date}`, url: `/activities/${a.enrollment}` };
+}
+
+export function noticeAlert(
+  t: AlertTexts,
+  n: { notice: string; kind: "late" | "absent" | "leave"; child: string | null; className: string },
+): PushPayload {
+  const body = fill(t.notice, { child: n.child?.trim() || t.aChild, kind: t.kinds[n.kind], class: n.className });
+  return { title: t.title, body: clip(body), tag: `notice-${n.notice}`, url: "/host/today" };
+}
+
+export function messageAlert(t: AlertTexts, m: { message: string; enrollment: string; body: string }): PushPayload {
+  return { title: t.title, body: clip(m.body), tag: `msg-${m.message}`, url: `/updates` };
+}

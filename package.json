@@ -41,7 +41,8 @@
     "server-only": "0.0.1",
     "serwist": "9.5.15",
     "sonner": "2.0.8",
-    "vaul": "1.1.2"
+    "vaul": "1.1.2",
+    "web-push": "4.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

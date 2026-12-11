@@ -493,7 +493,9 @@
     "nameSave": "Save name",
     "nameSaved": "Name saved.",
     "adminConsole": "Admin console",
-    "adminConsoleBody": "Only you can see this. Asks for your authenticator code."
+    "adminConsoleBody": "Only you can see this. Asks for your authenticator code.",
+    "alertsRow": "Phone alerts",
+    "alertsRowBody": "On or off for this phone"
   },
   "draft": {
     "bar": "Your page",
@@ -1362,7 +1364,8 @@
     "keepEditing": "Keep editing",
     "discard": "Discard",
     "joinedRangeEdit": "Pick a joining date between {from} and today.",
-    "badDiscount": "Check the ₹ off: from ₹1 up to the fee."
+    "badDiscount": "Check the ₹ off: from ₹1 up to the fee.",
+    "notThem": "Parent says this isn't them"
   },
   "join": {
     "bar": "Class invite",
@@ -1812,5 +1815,72 @@
       "s5": "Removal requests: acted on within 72 hours.",
       "s6": "A child's safety: first response within 6 hours during reply hours."
     }
+  },
+  "push": {
+    "title": "Aangan",
+    "present": "{child} marked present · {class} · {time}",
+    "absent": "Update: {child} marked absent · {class}",
+    "notice": "{child} · {kind} · {class}",
+    "kinds": {
+      "late": "Running late",
+      "absent": "Absent today",
+      "leave": "On leave"
+    },
+    "yourChild": "Your child",
+    "aChild": "A student"
+  },
+  "alerts": {
+    "askParent": "Get a phone alert when {host} marks {child} present?",
+    "askHost": "Get a phone alert when a parent sends a note?",
+    "hostFallback": "the host",
+    "childFallback": "your child",
+    "turnOn": "Turn on",
+    "notNow": "Not now",
+    "lockNote": "The lock screen shows only a first name, the class and a time.",
+    "iosFirst": "Add Aangan to your Home Screen first",
+    "iosWhy": "iPhone shows alerts only for apps on the Home Screen. Add Aangan, open it from the icon, then turn alerts on.",
+    "denied": "Alerts are blocked for Aangan on this phone.",
+    "deniedHow": "To allow them: on iPhone, Settings › Notifications › Aangan. On Android, tap the lock next to the address › Notifications › Allow.",
+    "ok": "OK",
+    "on": "Phone alerts are on for this phone",
+    "offDone": "Phone alerts are off for this phone",
+    "failed": "Couldn't change alerts. Check your internet and try again.",
+    "notSetUp": "Phone alerts aren't set up yet.",
+    "unsupported": "This browser can't show alerts. Open Aangan in Chrome or Safari.",
+    "switchTitle": "Phone alerts on this phone",
+    "switchBodyParent": "When your child is marked present, a class is cancelled or moved, or the host sends a note.",
+    "switchBodyHost": "When a parent sends Running late, Absent today or On leave.",
+    "pageTitle": "Phone alerts",
+    "whatTitle": "What you get an alert for",
+    "what1": "Your child marked present (once a day), and if that changes to absent.",
+    "what2": "A class cancelled or moved, and notes the host sends you.",
+    "what3": "For your classes: a parent sends Running late, Absent today or On leave."
+  },
+  "updates": {
+    "title": "Updates",
+    "back": "Back to My activities",
+    "bell": "Updates",
+    "bellNew": "Updates, {n} new",
+    "new": "New",
+    "yourChild": "Your child",
+    "present": "{child} marked present · {class} · {time}",
+    "time": "{class} on {date} is at {time} (usually {usual})",
+    "cancel": "{class} is cancelled on {date}",
+    "emptyTitle": "No updates yet",
+    "emptyTip1": "When your child is marked present, you'll see it here.",
+    "emptyTip2": "Cancelled or moved classes and notes from the host show here too.",
+    "emptyCta": "My activities"
+  },
+  "match": {
+    "question": "{host} added {child} to {class}. Is that you?",
+    "hostFallback": "A host",
+    "childFallback": "your child",
+    "why": "The host typed this account's mobile number. Only say yes if it's your child.",
+    "yes": "Yes, that's us",
+    "no": "Not us",
+    "linked": "Done. {class} is in My activities.",
+    "notUsDone": "Thanks. We told the host it isn't you.",
+    "failed": "Couldn't save. Check your internet and try again.",
+    "busy": "Too many tries. Try again in an hour."
   }
 }

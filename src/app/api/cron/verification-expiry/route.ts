@@ -46,8 +46,11 @@ export async function GET(req: NextRequest) {
     // S6b: parents' notices are deleted 30 days after their last day.
     const notices = await db.rpc("system_purge_notices");
     const noticesPurged = notices.error ? null : Number(notices.data ?? 0);
-    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S8: phones whose alerts haven't worked for 60 days are forgotten.
+    const push = await db.rpc("system_purge_push");
+    const pushPurged = push.error ? null : Number(push.data ?? 0);
+    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

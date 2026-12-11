@@ -7,6 +7,9 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { labelsFrom } from "@/lib/host/timings";
 import { batchWhen, shortDate, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { MatchCards } from "@/components/aangan/updates/MatchCards";
+import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
+import { loadMatchCards, loadUnread, type MatchCard } from "@/lib/updates/load";
 import { MyClasses, type MyClass } from "./MyClasses";
 
 export const metadata = { title: "My activities" };
@@ -32,13 +35,21 @@ export default async function ActivitiesPage() {
   const account = await accountOrGuest();
   const t = await getTranslations("activities");
   let classes: MyClass[] = [];
+  let cards: MatchCard[] = [];
+  let unread: number | null = null;
   if (account) {
-    const [{ data }, tw, tm, locale] = await Promise.all([
-      (await createSupabaseServer()).rpc("my_classes"),
+    const supabase = await createSupabaseServer();
+    // S8: "Yes, that's us" cards and the updates bell, in the same round trip.
+    const [{ data }, tw, tm, locale, c, u] = await Promise.all([
+      supabase.rpc("my_classes"),
       getTranslations("when"),
       getTranslations("myClasses"),
       getLocale() as Promise<Locale>,
+      loadMatchCards(supabase),
+      loadUnread(supabase),
     ]);
+    cards = c;
+    unread = u;
     const L = labelsFrom((k, v) => tw(k as never, v as never));
     classes = ((data ?? []) as Raw[]).map((c) => ({
       id: c.enrollment_id,
@@ -57,8 +68,9 @@ export default async function ActivitiesPage() {
   }
   return (
     <>
-      <TopBar title={t("title")} />
+      <TopBar title={t("title")} action={<UpdatesBell count={unread} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+        {cards.length > 0 && <MatchCards cards={cards} />}
         {classes.length > 0 ? (
           <MyClasses classes={classes} />
         ) : (

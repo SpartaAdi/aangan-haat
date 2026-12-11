@@ -493,7 +493,9 @@
     "nameSave": "नाम सेव करें",
     "nameSaved": "नाम सेव हो गया।",
     "adminConsole": "Admin console",
-    "adminConsoleBody": "यह सिर्फ़ आपको दिखता है। Authenticator code मांगेगा।"
+    "adminConsoleBody": "यह सिर्फ़ आपको दिखता है। Authenticator code मांगेगा।",
+    "alertsRow": "फ़ोन alerts",
+    "alertsRowBody": "इस फ़ोन के लिए चालू या बंद"
   },
   "draft": {
     "bar": "आपका पेज",
@@ -1362,7 +1364,8 @@
     "keepEditing": "एडिट करते रहें",
     "discard": "छोड़ दें",
     "joinedRangeEdit": "जॉइन करने की तारीख {from} से आज के बीच चुनें।",
-    "badDiscount": "₹ छूट देखें: ₹1 से फ़ीस तक।"
+    "badDiscount": "₹ छूट देखें: ₹1 से फ़ीस तक।",
+    "notThem": "पैरेंट कहते हैं यह वे नहीं हैं"
   },
   "join": {
     "bar": "क्लास का invite",
@@ -1812,5 +1815,72 @@
       "s5": "कुछ हटवाना हो: 72 घंटे में कार्रवाई।",
       "s6": "बच्चे की सुरक्षा: जवाब के समय में 6 घंटे के अंदर पहला जवाब।"
     }
+  },
+  "push": {
+    "title": "Aangan",
+    "present": "{child} present मार्क हुआ · {class} · {time}",
+    "absent": "अपडेट: {child} absent मार्क हुआ · {class}",
+    "notice": "{child} · {kind} · {class}",
+    "kinds": {
+      "late": "देर से आ रहे हैं",
+      "absent": "आज नहीं आएंगे",
+      "leave": "छुट्टी पर"
+    },
+    "yourChild": "आपका बच्चा",
+    "aChild": "एक स्टूडेंट"
+  },
+  "alerts": {
+    "askParent": "जब {host} {child} को present मार्क करें, तो फ़ोन पर alert चाहिए?",
+    "askHost": "जब कोई पैरेंट नोट भेजे, तो फ़ोन पर alert चाहिए?",
+    "hostFallback": "होस्ट",
+    "childFallback": "आपके बच्चे",
+    "turnOn": "चालू करें",
+    "notNow": "अभी नहीं",
+    "lockNote": "लॉक स्क्रीन पर सिर्फ़ पहला नाम, क्लास और समय दिखेगा।",
+    "iosFirst": "पहले Aangan को Home Screen पर जोड़ें",
+    "iosWhy": "iPhone सिर्फ़ Home Screen वाले ऐप के alerts दिखाता है। Aangan जोड़ें, आइकन से खोलें, फिर alerts चालू करें।",
+    "denied": "इस फ़ोन पर Aangan के alerts बंद हैं।",
+    "deniedHow": "चालू करने के लिए: iPhone पर Settings › Notifications › Aangan। Android पर पते के पास ताले पर टैप करें › Notifications › Allow।",
+    "ok": "ठीक है",
+    "on": "इस फ़ोन पर alerts चालू हैं",
+    "offDone": "इस फ़ोन पर alerts बंद हैं",
+    "failed": "Alerts नहीं बदल पाए। इंटरनेट देखें और फिर से कोशिश करें।",
+    "notSetUp": "फ़ोन alerts अभी सेट नहीं हुए हैं।",
+    "unsupported": "यह ब्राउज़र alerts नहीं दिखा सकता। Aangan को Chrome या Safari में खोलें।",
+    "switchTitle": "इस फ़ोन पर alerts",
+    "switchBodyParent": "जब बच्चा present मार्क हो, क्लास कैंसल हो या समय बदले, या होस्ट नोट भेजे।",
+    "switchBodyHost": "जब कोई पैरेंट देर से आने, आज न आने या छुट्टी का नोट भेजे।",
+    "pageTitle": "फ़ोन alerts",
+    "whatTitle": "किस बात का alert आएगा",
+    "what1": "बच्चा present मार्क हुआ (दिन में एक बार), और अगर वह absent में बदले।",
+    "what2": "क्लास कैंसल हुई या समय बदला, और होस्ट के भेजे नोट।",
+    "what3": "आपकी क्लास के लिए: कोई पैरेंट देर से आने, आज न आने या छुट्टी का नोट भेजे।"
+  },
+  "updates": {
+    "title": "अपडेट",
+    "back": "मेरी एक्टिविटीज़ पर वापस",
+    "bell": "अपडेट",
+    "bellNew": "अपडेट, {n} नए",
+    "new": "नया",
+    "yourChild": "आपका बच्चा",
+    "present": "{child} present मार्क हुआ · {class} · {time}",
+    "time": "{date} को {class} {time} बजे है (आम तौर पर {usual})",
+    "cancel": "{date} को {class} कैंसल है",
+    "emptyTitle": "अभी कोई अपडेट नहीं",
+    "emptyTip1": "जब बच्चा present मार्क होगा, यहाँ दिखेगा।",
+    "emptyTip2": "कैंसल या बदले समय वाली क्लास और होस्ट के नोट भी यहीं दिखेंगे।",
+    "emptyCta": "मेरी एक्टिविटीज़"
+  },
+  "match": {
+    "question": "{host} ने {child} को {class} में जोड़ा है। क्या यह आप हैं?",
+    "hostFallback": "एक होस्ट",
+    "childFallback": "आपके बच्चे",
+    "why": "होस्ट ने इस अकाउंट का मोबाइल नंबर लिखा है। हाँ तभी कहें जब यह आपका बच्चा हो।",
+    "yes": "हाँ, यह हम हैं",
+    "no": "यह हम नहीं",
+    "linked": "हो गया। {class} मेरी एक्टिविटीज़ में है।",
+    "notUsDone": "धन्यवाद। होस्ट को बता दिया कि यह आप नहीं हैं।",
+    "failed": "सेव नहीं हुआ। इंटरनेट देखें और फिर से कोशिश करें।",
+    "busy": "बहुत बार कोशिश हुई। एक घंटे बाद फिर करें।"
   }
 }

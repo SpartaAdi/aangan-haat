@@ -27,6 +27,8 @@ import { waLink } from "@/lib/rules/links";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { cancelNotice, sendNotice, setAbsenceReason } from "../actions";
+import { AlertsSlot } from "@/components/aangan/alerts/AlertsSlot";
+import type { AlertsMode } from "@/components/aangan/alerts/AlertsCard";
 
 // The leave sheet (Vaul + date fields) loads on first tap.
 const LeaveSheet = dynamic(() => import("./LeaveSheet").then((m) => m.LeaveSheet), { ssr: false });
@@ -62,10 +64,13 @@ export function ParentClass(p: {
   locale: Locale;
   /** S7: this month's fee (and any unpaid one), rendered on the server. */
   fees?: ReactNode;
+  /** S8: phone alerts on this deployment (the card loads only after the first notice is sent). */
+  alerts?: { mode: AlertsMode; publicKey: string | null };
 }) {
   const t = useTranslations("parentClass");
   const ta = useTranslations("attendance");
   const [notices, setNotices] = useState<Notice[]>(p.notices);
+  const [askAlerts, setAskAlerts] = useState(false);
   const [rows, setRows] = useState<ParentRow[]>(p.rows);
   const [nowMin, setNowMin] = useState(p.nowMin);
   const [busy, setBusy] = useState<NoticeKind | null>(null);
@@ -166,6 +171,7 @@ export function ParentClass(p: {
     if (r.phone) setPhones((cur) => ({ ...cur, [r.notice.id]: r.phone as string }));
     if (!opts.quiet) {
       track("notice_sent", { kind: f.kind });
+      setAskAlerts(true);
       const id = r.notice.id;
       void notify(hostWord("sentTo", "sentToNoName"), {
         duration: 5000,
@@ -252,6 +258,7 @@ export function ParentClass(p: {
           <CalendarRange aria-hidden />
           {t("btnLeave")}
         </Button>
+        {askAlerts && p.alerts && <AlertsSlot mode={p.alerts.mode} publicKey={p.alerts.publicKey} who="parent" host={p.host} child={p.child} />}
 
         {failed && (
           <button

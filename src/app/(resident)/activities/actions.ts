@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { pushNoticeLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /** "Remove us from this class": only her own linked row (parent_leave checks it in SQL). */
@@ -49,10 +50,13 @@ export async function sendNotice(
     if (!UUID.test(enrollmentId) || !KINDS.includes(kind) || !DATE.test(from) || (to !== null && !DATE.test(to))) return { ok: false };
     if (reason !== null && !REASON_KEYS.includes(reason)) return { ok: false };
     if (pageCode !== null && !/^[a-z0-9]{6}$/i.test(pageCode)) return { ok: false };
-    if (!(await accountOrGuest())) return { ok: false };
+    const account = await accountOrGuest();
+    if (!account) return { ok: false };
     const supabase = await createSupabaseServer();
     const { data, error } = await supabase.rpc("notice_send", { p_enrollment: enrollmentId, p_kind: kind, p_from: from, p_to: to, p_reason: reason });
     if (error) return { ok: false };
+    // S8: one phone alert to the host per notice (never the reason); a replaced notice keeps its id → no repeat.
+    pushNoticeLater(account.profile.id, (data as SentNotice).id);
     let phone: string | null = null;
     if (pageCode) {
       const c = await supabase.rpc("page_contact", { p_code: pageCode });

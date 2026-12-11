@@ -1,0 +1,85 @@
+/**
+ * PostHog's locked-down settings and the before_send filter. Loaded only together with posthog-js (after the phone
+ * is idle), so none of this ships with a screen's first load (S8 · keeps shared JS flat).
+ */
+import { sanitizePath } from "../privacy";
+
+/**
+ * Events we send ourselves. Anything else (PostHog's own automatic events) is dropped before it
+ * leaves the phone, whatever is switched on in the PostHog dashboard.
+ */
+// S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent"]);
+const oneOf = (...a: string[]) => (v: unknown) => a.includes(v as string);
+const count = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1000;
+/**
+ * Events that keep no place (no ids, counts, page) — only PostHog's own technical fields, plus the listed properties
+ * when their value passes the check. S6b notice_sent: kind. S8 message_sent: template kind + two counts.
+ */
+const KEEP: Record<string, Record<string, (v: unknown) => boolean>> = {
+  attendance_marked: {},
+  makeup_added: {},
+  push_enabled: {},
+  notice_sent: { kind: oneOf("late", "absent", "leave") },
+  message_sent: { kind: oneOf("cancel", "time", "holiday", "custom"), n_app: count, n_whatsapp: count },
+};
+
+const URL_KEY = /url|pathname|referr/i;
+
+/** PostHog adds page addresses to every event by itself: ids and dates in them become ":id" (S6a). */
+export function scrubUrlProps(props: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (typeof v === "string" && URL_KEY.test(k)) {
+      try {
+        const u = new URL(v);
+        out[k] = `${u.origin}${sanitizePath(u.pathname)}`;
+      } catch {
+        out[k] = sanitizePath(v);
+      }
+    } else out[k] = v;
+  }
+  return out;
+}
+
+/** attendance_marked: no ids, no counts, not even which page — only PostHog's own technical fields. */
+export function withoutPlace(props: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(props ?? {}).filter(([k]) => (k.startsWith("$") || k === "token" || k === "distinct_id") && !/url|path|referr|host|title|search|query/i.test(k)));
+}
+
+/** Locked-down PostHog settings. Code wins over the dashboard: no remote scripts, no auto-tracking. */
+export function posthogConfig(host: string) {
+  return {
+    api_host: host,
+    // Never download extra scripts (surveys, dead-click tracking, web vitals, toolbar…).
+    disable_external_dependency_loading: true,
+    autocapture: false,
+    capture_pageview: false,
+    capture_pageleave: false,
+    capture_dead_clicks: false,
+    capture_heatmaps: false,
+    capture_performance: false,
+    capture_exceptions: false,
+    rageclick: false,
+    disable_session_recording: true,
+    disable_surveys: true,
+    disable_conversations: true,
+    disable_product_tours: true,
+    disable_web_experiments: true,
+    advanced_disable_flags: true,
+    person_profiles: "identified_only" as const,
+    persistence: "localStorage" as const,
+    ip: false,
+    before_send: <E extends { event: string; properties: Record<string, unknown> }>(e: E | null): E | null => {
+      if (!e || !ALLOWED_EVENTS.has(e.event)) return null;
+      e.properties = scrubUrlProps(e.properties);
+      const keep = KEEP[e.event];
+      if (keep) {
+        const p = e.properties;
+        e.properties = withoutPlace(p);
+        for (const [k, ok] of Object.entries(keep)) if (ok(p[k])) e.properties[k] = p[k];
+      }
+      return e;
+    },
+  };
+}

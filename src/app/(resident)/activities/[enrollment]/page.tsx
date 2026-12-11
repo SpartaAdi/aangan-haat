@@ -12,6 +12,7 @@ import { dayText, labelsFrom, timeRange } from "@/lib/host/timings";
 import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ParentClass } from "./ParentClass";
+import { pushMode, vapidPublicKey } from "@/lib/push/config";
 import { ParentFees } from "./ParentFees";
 import { dueLine, monthName, owed, upiNote, type ParentFees as ParentFeesData } from "@/lib/fees/format";
 import { formatINR } from "@/lib/rules/format";
@@ -105,6 +106,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
         notices={d.notices}
         rows={d.rows}
         locale={locale}
+        alerts={{ mode: pushMode(), publicKey: vapidPublicKey() }}
         fees={
           fees && fees.rows.length > 0 ? (
             <ParentFees

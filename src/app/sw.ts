@@ -40,4 +40,45 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+// S8 · Phone alerts. The server sends { title, body, tag, url }; the same tag replaces an earlier alert (no stacks).
+// Only same-origin paths are opened.
+type AlertPayload = { title?: string; body?: string; tag?: string; url?: string };
+self.addEventListener("push", (event) => {
+  let p: AlertPayload = {};
+  try {
+    p = (event.data?.json() ?? {}) as AlertPayload;
+  } catch {
+    p = { body: event.data?.text() };
+  }
+  const url = typeof p.url === "string" && p.url.startsWith("/") && !p.url.startsWith("//") ? p.url : "/";
+  event.waitUntil(
+    self.registration.showNotification(p.title || "Aangan", {
+      body: (p.body ?? "").slice(0, 160),
+      tag: p.tag?.slice(0, 120),
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw = (event.notification.data as { url?: string } | null)?.url ?? "/";
+  const target = new URL(raw.startsWith("/") && !raw.startsWith("//") ? raw : "/", self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      // An open Aangan tab: bring it to the front and move it to the screen.
+      const tab = open.find((c) => new URL(c.url).origin === self.location.origin) as WindowClient | undefined;
+      if (tab) {
+        await tab.focus();
+        if (tab.url !== target) await tab.navigate(target).catch(() => undefined);
+        return;
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
+});
+
 serwist.addEventListeners();

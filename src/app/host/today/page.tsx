@@ -15,6 +15,8 @@ import { loadMyPages } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { SeenMarker } from "../attendance/SeenMarker";
+import { AlertsSlot } from "@/components/aangan/alerts/AlertsSlot";
+import { pushMode, vapidPublicKey } from "@/lib/push/config";
 
 export const metadata = { title: "Today" };
 export const dynamic = "force-dynamic";
@@ -126,6 +128,8 @@ export default async function TodayPage() {
               })}
             </ul>
             <SeenMarker ids={notices.filter((n) => !n.seen).map((n) => n.id)} />
+            {/* S8: the first time a parent's note shows here, offer a phone alert for the next one. */}
+            <AlertsSlot mode={pushMode()} publicKey={vapidPublicKey()} who="host" className="mt-3" />
           </section>
         )}
 
