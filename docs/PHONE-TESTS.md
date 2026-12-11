@@ -1,11 +1,12 @@
-# Phone tests waiting for Aditya — S6c, S6d, S7, S7b (+ deferred S2–S4)
+# Phone tests waiting for Aditya — S6c, S6d, S7, S7b, S7c (+ deferred S2–S4)
 
-Written 10 Dec 2026. Do everything on **one preview**:
-**https://aangan-haat-git-seg-s7b-spartaadis-projects.vercel.app** — it contains S6c + S6d + S7 + S7b.
-If every step passes, say "PASS" and I merge all four to `main` in order. If one fails, tell me its number (e.g. "F7 fails") and what you saw.
+Updated 11 Dec 2026 (S7c). Do everything on **one preview**:
+**https://aangan-haat-git-seg-s7c-spartaadis-projects.vercel.app** — it contains S6c + S6d + S7 + S7b + S7c, so the whole list (C, T, F, U, D, then L) runs there.
+If the S7c preview isn't green when you start, run C–D on the S7b preview (`aangan-haat-git-seg-s7b-spartaadis-projects.vercel.app`) and L later on S7c.
+If every step passes, say "PASS" and I merge all five to `main` in order (S6c → S6d → S7 → S7b → S7c). If one fails, tell me its number (e.g. "F7 fails") and what you saw.
 
 ## Before you start (once)
-1. **Firebase:** add `aangan-haat-git-seg-s7b-spartaadis-projects.vercel.app` to Firebase → Authentication → Settings → Authorized domains, **and** to the reCAPTCHA key's domains. Without this, SMS sign-in fails on the preview.
+1. **Firebase:** add `aangan-haat-git-seg-s7c-spartaadis-projects.vercel.app` to Firebase → Authentication → Settings → Authorized domains, **and** to the reCAPTCHA key's domains. Without this, SMS sign-in fails on the preview.
 2. **Logins you need:**
    - **H**: the login that owns your class page (your batches and students).
    - **P**: a parent login whose mobile number is on H's roster, with a child in a **monthly** batch that has a fee. This is the login you used for the S6b parent test, where the class showed under My activities.
@@ -92,6 +93,21 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | U12 | A (iPhone) | /admin → Pages, then Complaints. | One card per page / complaint, with its buttons (Pause, Resolve) visible without sideways scrolling. The link row at the top scrolls sideways and highlights where you are. |
 | U13 | All | Throughout the walk. | Tell me anything that feels slow, unclear or clumsy on either phone. That list gets closed before M2. |
 
+## S7c · Ready for real hosts (10 steps; run after C–D)
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| L1 | Guest | Open `/terms`. | The language screen doesn't show. "Version pilot-1 · in effect from …", a short summary, then the full text. No "Draft placeholder", no "LAWYER CHECK". |
+| L2 | Guest | Switch to **हिं**, turn on **Bigger text**, reopen `/terms` and `/privacy`. | Hindi summary plus a line saying the English text applies; nothing cut off or overlapping. |
+| L3 | Guest | Read `/privacy`. | It describes only what the app does today. No reviews, class photos or "Settings → Delete". Providers include Firebase, Supabase (Mumbai), Vercel, PostHog. Backups: encrypted, 30 days, and deleted data can stay in them for up to 30 days. "Who sees what" says signed-in residents who tap WhatsApp on a live page get the host's number. |
+| L4 | Guest | Open `/contact`. | Aditya Singh, the email, Tower B2 (no flat), reply hours, 24 h / 15 days / 6 h child safety, 112 and 1098. The WhatsApp button opens a chat with Aditya. |
+| L5 | H | Profile → **Terms, privacy & complaints**. | 3 rows open each page; ← returns to the list, and ← again to Profile. Nothing else on Profile changed. |
+| L6 | P | Profile → Help → the line at the bottom. | Opens Complaints & contact; ← returns to Help. The Help forms work as before. |
+| L7 | Guest | Open H's page link. | Footer "Terms · Privacy · Complaints" works; the rest of the page looks the same as before. |
+| L8 | Laptop | GitHub → Settings → Secrets and variables → Actions → add `BACKUP_PASSPHRASE` (save it in your password manager too). Then Actions → **Database migrations** → Run workflow → branch `seg/s7c` (or re-run the latest `seg/s7c` run). | Green. Open the **backup** job: its summary says "Restored and checked: N tables, counts match". (The separate "Database backup" Run button appears only after the merge, when the workflow is on `main`.) |
+| L9 | You | Read all three pages slowly (about 10 min). | Write down anything you disagree with, plus your answers to `docs/legal/LAWYER-CHECKS.md`. Not PASS/FAIL. |
+| L10 | — | Skipped: the optional complaint alert email (P4) was not built in S7c. | — |
+
 ---
 
 ## Deferred tests from earlier segments (clear before M2)
@@ -113,4 +129,5 @@ Each is already covered by an automated test; these are the real-phone checks yo
 
 ## After the walk
 - Remove these old previews from Firebase Authorized domains and the reCAPTCHA key: `aangan-haat-git-seg-s6b-…`, `…-s6a-…`, `…-s5-roster-…` (full names in STATE.md).
+- Remove `aangan-haat-git-seg-s7b-…` too once you've finished with it (keep only Production and S7c).
 - Reply with **PASS** (or the failing step numbers), plus answers to the 6 "Your call" items in STATE.md → S7b.

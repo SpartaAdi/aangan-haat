@@ -9,7 +9,7 @@ One segment per Claude Code session (or a few sessions). Aditya tests on his pho
 - **M4 · Launch hardening** (S12): privacy, Hindi, speed, security, legal → open to all residents.
 - V1.1 after (see bottom).
 
-**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S3c → S4 → S4b → S5 … S7 → S7b (polish) → M2 … Never skip ahead.
+**Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S3c → S4 → S4b → S5 … S7 → S7b (polish) → S7c (M2 gate) → M2 … Never skip ahead.
 **Devices:** every segment is tested on Aditya's iPhone. Android checks are batched for one day at the end (borrowed phone) — Android-only test steps are deferred to that day, not blocking.
 
 Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
@@ -169,7 +169,14 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Out:** new features. JS budget stays ≤ 170 KB per route.
 **Test:** Aditya walks every core flow on the iPhone (and the borrowed Android) and reports anything that feels slow, unclear or clumsy; the findings list is closed before M2.
 
-**→ MILESTONE M2: put 1–3 real hosts on it for two weeks before S8.**
+## S7c · Ready for real hosts (M2 gate)
+**Status:** 🔨 built (11 Dec 2026, branch `seg/s7c`, on top of `seg/s7b`) — phone steps L1–L10 in PHONE-TESTS.md; merges after S6c → S6d → S7 → S7b, only after Aditya's PASS.
+**Picked by Aditya:** "M2-ready, auto-proceed" (11 Dec 2026, 00:31 IST).
+**In:** pilot legal pages `/terms`, `/privacy`, `/contact` (version `pilot-1`: summary EN/HI + full English text from `content/legal/pilot-1/`), consent version `pilot-1`, links from consent, Profile ("Terms, privacy & complaints"), Help and the public page footer; encrypted, restore-tested database backups (`db-backup.yml`); `docs/PILOT.md` (M2 runbook); `docs/legal/CHANGES-pilot-1.md` and `LAWYER-CHECKS.md`.
+**Out:** S8; deletion/export/withdrawal screens, re-accept screen, Report button (S12); in-app Host Agreement (S11/S12); a separate preview database (Aditya's decision); restoring into Production; the optional complaint alert email (P4, not built).
+**Claude's calls (tell Aditya):** draft-1 accounts are not asked again; the page date is 11 Dec and moves to the merge day if later; the WhatsApp number on /contact is the help button's number, shown as text; no PostHog event for legal pages (the pages are server-only, so it wasn't trivial).
+
+**→ MILESTONE M2: put 1–3 real hosts on it for two weeks before S8.** Runbook: `docs/PILOT.md`.
 
 ## S8 · Messages + WhatsApp bridge
 **In:** push notifications (moved from S6, 5 Dec: e.g. "Aarav marked present, 4:32 PM" to an installed parent app); Message tile: templates (cancel, reschedule, holiday, fee reminder, custom), recipients (batch / selected / one), in-app delivery + **Share to WhatsApp** + Copy; parents not on the app get a pre-filled chat from the host's WhatsApp, one by one; session cancel/reschedule notifies everyone.
