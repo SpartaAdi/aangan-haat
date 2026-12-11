@@ -3,15 +3,15 @@ import type { AuthError, SupabaseClient, User } from "@supabase/supabase-js";
 import { getSmsAdapter } from "@/lib/adapters/phone-verify";
 import { clearChallenge, countWrongAttempt, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
 import { passkeyFailureFromSupabase, supportCode } from "@/lib/auth/passkey";
-import { countEvent } from "@/lib/auth/phone-guard";
+import { countEventLater } from "@/lib/auth/phone-guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { AuthAdapter, AuthFailure, AuthOutcome, MfaStatus, PasskeyCredentialJSON, PasskeyStep, Session } from "./types";
 
 const ok: AuthOutcome = { ok: true };
 
-/** Daily count of a completed sign-in (counts only; never blocks the sign-in). */
+/** Daily count of a completed sign-in (counts only; written after the response, never blocks the sign-in). */
 async function counted(outcome: AuthOutcome, event: "signin_phone" | "signin_email" | "signin_google"): Promise<AuthOutcome> {
-  if (outcome.ok) await countEvent(event).catch(() => undefined);
+  if (outcome.ok) await countEventLater(event);
   return outcome;
 }
 const fail = (reason: AuthFailure): AuthOutcome => ({ ok: false, reason });

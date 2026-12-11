@@ -10,6 +10,8 @@ export type TokenCheck =
 export interface TokenVerifier {
   readonly name: "firebase" | "fake";
   verifyToken(idToken: string): Promise<TokenCheck>;
+  /** Optional: start fetching public keys now (never throws, checks nothing). */
+  warm?(): void;
 }
 
 /** The token must come from a sign-in finished within this window (also the Supabase code's life). */

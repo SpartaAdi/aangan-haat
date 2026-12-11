@@ -12,7 +12,7 @@ import { CONSENT_VERSION, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/
 import { asksAudience } from "@/lib/onboarding/catalog";
 import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
 import { getTokenVerifier, phoneVerifyMode } from "@/lib/adapters/phone-verify";
-import { allow, claimToken, clientIp, countEvent } from "@/lib/auth/phone-guard";
+import { allow, claimToken, clientIp, countEvent, countEventLater } from "@/lib/auth/phone-guard";
 import { completeWithToken, type PhoneKind } from "@/lib/auth/phone-token";
 import { normalizeIndianMobile } from "@/lib/rules/links";
 import { passkeySignInOffered, type PasskeyFailure } from "@/lib/auth/passkey";
@@ -78,6 +78,9 @@ async function finishWithToken(input: { idToken: string; phone: string }, kind: 
   } catch {
     return { ok: false, reason: "not_configured" };
   }
+  // Fetch Google's public keys (cold server only) while the IP limit is checked. Only the keys:
+  // the token itself is still checked after the IP limit, exactly as before.
+  verifier.warm?.();
   const ip = clientIp(await headers());
   return completeWithToken(
     { idToken: input.idToken, typedPhone: input.phone, kind, ip },
@@ -85,7 +88,8 @@ async function finishWithToken(input: { idToken: string; phone: string }, kind: 
       verifier,
       allow,
       claimToken,
-      count: (e) => countEvent(e).catch(() => undefined),
+      // Counts only: written after the response so the sign-in doesn't wait on them.
+      count: countEventLater,
       bridge: (phone, k) => auth().bridgePhone(phone, k),
       limitScale: isLocalSupabase(supabaseConfig()?.url) ? 100 : 1,
     },

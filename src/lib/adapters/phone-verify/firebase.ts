@@ -32,6 +32,17 @@ export class FirebaseTokenVerifier implements TokenVerifier {
     if (!/^[a-z0-9-]{4,40}$/.test(projectId)) throw new Error("Firebase project id looks wrong");
   }
 
+  /**
+   * On a cold server, start downloading Google's keys so verifyToken doesn't wait for them later.
+   * jose shares one download between this and verifyToken; a failure here is ignored (verifyToken
+   * fetches again and decides). Checks nothing, accepts nothing.
+   */
+  warm(): void {
+    const k = this.keys as JWTVerifyGetKey & Partial<{ fresh: boolean; reloading: boolean; reload: () => Promise<void> }>;
+    if (typeof k.reload !== "function" || k.fresh || k.reloading) return;
+    k.reload().catch(() => undefined);
+  }
+
   async verifyToken(idToken: string): Promise<TokenCheck> {
     if (typeof idToken !== "string" || idToken.length > 4096) return { ok: false, reason: "invalid" };
     const nowS = Math.floor(this.now() / 1000);

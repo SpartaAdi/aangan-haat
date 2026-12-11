@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, createHmac, hkdfSync } from "node:crypto";
+import { after } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { AuthEvent } from "./phone-events";
 import { hookSecretBytes } from "./webhook";
@@ -41,6 +42,21 @@ export async function claimToken(idToken: string): Promise<boolean> {
 /** Daily count only (private.auth_event_count). */
 export async function countEvent(event: AuthEvent): Promise<void> {
   await createSupabaseAdmin().rpc("auth_event_bump", { p_event: event });
+}
+
+/**
+ * Same count, written AFTER the response has gone (next/server `after`), so a sign-in never waits
+ * on a counter. Counts never blocked anything and failures were already ignored; outside a request
+ * (no `after` scope) it simply fires without waiting.
+ */
+export function countEventLater(event: AuthEvent): Promise<void> {
+  const write = () => countEvent(event).catch(() => undefined);
+  try {
+    after(write);
+  } catch {
+    void write();
+  }
+  return Promise.resolve();
 }
 
 /** The caller's IP as Vercel reports it (first x-forwarded-for hop). Only ever hashed. */
