@@ -1156,6 +1156,8 @@
   "myClasses.failed": "Couldn't save. Try again.",
   "myClasses.cancel": "Keep us in",
   "myClasses.open": "Open {batch}: notices and attendance",
+  "myClasses.childBand": "For your child · Ages {band}",
+  "myClasses.forYou": "For you",
   "pubBatches.title": "Batches",
   "pubBatches.seatsLeft": "{n, plural, one {# seat left} other {# seats left}}",
   "pubBatches.full": "Full",

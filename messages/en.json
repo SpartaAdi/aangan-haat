@@ -1398,7 +1398,9 @@
     "leftOn": "You left on {date}",
     "failed": "Couldn't save. Try again.",
     "cancel": "Keep us in",
-    "open": "Open {batch}: notices and attendance"
+    "open": "Open {batch}: notices and attendance",
+    "childBand": "For your child · Ages {band}",
+    "forYou": "For you"
   },
   "pubBatches": {
     "title": "Batches",

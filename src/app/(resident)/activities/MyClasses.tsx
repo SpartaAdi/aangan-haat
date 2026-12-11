@@ -12,13 +12,13 @@ import { leaveClass } from "./actions";
 // Vaul loads on first tap, keeping My activities under the 170 KB budget.
 const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
-export type MyClass = { id: string; batch: string; when: string; by: string; child: string | null; left: string | null };
+export type MyClass = { id: string; batch: string; when: string; by: string; child: string; left: string | null };
 
 function ClassLines({ c }: { c: MyClass }) {
   return (
     <>
       {/* The child leads: two children in one class gave two cards with the same title (S7b audit). */}
-      {c.child && <span className="mb-0.5 block break-words text-small font-semibold text-brand">{c.child}</span>}
+      <span className="mb-0.5 block break-words text-small font-semibold text-brand">{c.child}</span>
       <span className="block break-words text-body-strong text-ink">{c.batch}</span>
       <span className="mt-0.5 block break-words text-small text-ink-2">{c.by}</span>
       <span className="mt-1 flex items-start gap-1.5 break-words text-small text-ink-2">

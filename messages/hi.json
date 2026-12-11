@@ -1398,7 +1398,9 @@
     "leftOn": "आपने {date} को छोड़ा",
     "failed": "सेव नहीं हुआ। फिर कोशिश करें।",
     "cancel": "रहने दें",
-    "open": "{batch} खोलें: सूचना और attendance"
+    "open": "{batch} खोलें: सूचना और attendance",
+    "childBand": "आपके बच्चे के लिए · उम्र {band}",
+    "forYou": "आपके लिए"
   },
   "pubBatches": {
     "title": "बैच",

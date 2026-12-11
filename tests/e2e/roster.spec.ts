@@ -241,6 +241,20 @@ test.describe("S5 · batches + roster", () => {
     await p.goto("/activities");
     await expect(p.getByTestId("my-class")).toHaveCount(1);
     await expect(p.getByTestId("my-class")).toContainText("Kathak");
+    // U7: pasted without a child name → the card still says who it is for (age band), never a phone tail.
+    expect(sql(`select count(*) from public.student where business_id = '${businessId}' and parent_phone = '${parent.mobile}' and child_first_name is null`)).toBe("1");
+    await expect(p.getByTestId("my-class")).toContainText("For your child · Ages 5–7");
+    await expect(p.getByTestId("my-class")).not.toContainText("···");
+    // Hindi + Bigger text at 320 px: the line fits.
+    const narrow = await browser.newContext({ viewport: { width: 320, height: 700 } });
+    await narrow.addCookies([...(await parent.context.cookies()), { name: "aangan_text", value: "large", url: baseURL! }]);
+    await returning(narrow, baseURL!, "hi");
+    const n = await narrow.newPage();
+    await n.goto("/activities");
+    await expect(n.locator("html")).toHaveAttribute("data-text", "large");
+    await expect(n.getByTestId("my-class")).toContainText("आपके बच्चे के लिए · उम्र 5–7");
+    expect(await noHorizontalOverflow(n)).toBe(true);
+    await narrow.close();
     await p.getByRole("button", { name: "Remove us from this class" }).click();
     await p.getByTestId("confirm-yes").click();
     await expect(p.getByText(/You left on/)).toBeVisible();

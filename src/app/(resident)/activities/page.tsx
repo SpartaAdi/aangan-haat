@@ -16,6 +16,7 @@ type Raw = {
   status: "trial" | "active" | "left";
   left_on: string | null;
   child_first_name: string | null;
+  age_band: string;
   batch_name: string;
   days: number[];
   start_time: string;
@@ -44,7 +45,13 @@ export default async function ActivitiesPage() {
       batch: c.batch_name,
       when: batchWhen(c.days, c.start_time, c.end_time, L, c.day_times),
       by: c.host_first_name ? tm("with", { page: c.business_name, host: c.host_first_name }) : tm("withNoHost", { page: c.business_name }),
-      child: c.child_first_name ? tm("child", { name: c.child_first_name }) : null,
+      // U7: the first name is optional (S5), so a nameless child still gets a line: the age band, or "For you" for adults.
+      // Never the roster's phone-tail fallback here. Two unnamed same-band children in one class look alike (accepted).
+      child: c.child_first_name
+        ? tm("child", { name: c.child_first_name })
+        : c.age_band === "adults"
+          ? tm("forYou")
+          : tm("childBand", { band: c.age_band.replace("-", "–") }),
       left: c.status === "left" ? tm("leftOn", { date: shortDate(c.left_on ?? "", locale) }) : null,
     }));
   }
