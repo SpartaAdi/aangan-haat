@@ -15,7 +15,7 @@ import { StatTile } from "@/components/aangan/StatTile";
 import { TopBar } from "@/components/aangan/TopBar";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { PAGE_COOKIE, loadChecklist, loadHostPages, loadMyPages, loadOpensWeek, pickPage } from "@/lib/host/load";
+import { PAGE_COOKIE, loadChecklist, loadHostPages, type HostPageItem, loadMyPages, loadOpensWeek, pickPage } from "@/lib/host/load";
 import { labelsFrom, timingsLine } from "@/lib/host/timings";
 import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
@@ -66,7 +66,8 @@ export default async function HostPage() {
     page.type === "class" ? loadBatchTimes(supabase, page.id) : Promise.resolve([]),
     getTranslations("myPages"),
     // S7c: a never-published draft with no students can be deleted from here too (the database decides).
-    page.status === "draft" ? loadHostPages(supabase) : Promise.resolve([]),
+    // Fail soft: this only decides whether the optional delete link shows, so it must never take the screen down.
+    page.status === "draft" ? loadHostPages(supabase).catch((): HostPageItem[] => []) : Promise.resolve([]),
   ]);
   const canDelete = hostPages.some((p) => p.id === page.id && p.can_delete);
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
