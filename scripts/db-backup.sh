@@ -49,6 +49,18 @@ case "$cmd" in
     echo "Throwaway project ready (Postgres $major)."
     ;;
 
+  pin)
+    # Start the throwaway project with Production's own Auth and Storage versions. Their tables are restored
+    # from the dump, so a newer Production (an added column) must not meet an older local schema.
+    dir="$1"; auth="${2:-}"; storage="${3:-}"
+    mkdir -p "$dir/supabase/.temp"
+    for pair in "gotrue-version:$auth" "storage-version:$storage"; do
+      f="${pair%%:*}"; v="${pair#*:}"
+      if [[ "$v" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then v="v${v#v}"; echo "$v" > "$dir/supabase/.temp/$f"; echo "Pinned $f $v."
+      else echo "::warning::Couldn't read Production's $f; the restore check uses the CLI default."; fi
+    done
+    ;;
+
   major)
     url="$1"
     v=$(psql "$url" -X -q -t -A -c "show server_version_num") || die "Couldn't read the server version."

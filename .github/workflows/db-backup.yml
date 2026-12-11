@@ -84,6 +84,23 @@ jobs:
           echo "::add-mask::$url"
           echo "DB_URL=$url" >> "$GITHUB_ENV"
 
+      # Auth and Storage tables are restored from the dump, so the throwaway database must run the same
+      # Auth / Storage versions as Production (a newer Production column broke the first restore, 11 Dec).
+      # Read-only: the public anon key and the two version endpoints the Supabase CLI itself uses.
+      - name: Read Production's Auth and Storage versions
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          anon=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys" \
+            | jq -r 'map(select(.name == "anon" or .type == "publishable")) | .[0].api_key // empty') || anon=""
+          [ -n "$anon" ] && echo "::add-mask::$anon"
+          host="https://$SUPABASE_PROJECT_REF.supabase.co"
+          auth=$(curl -fsS -H "apikey: $anon" "$host/auth/v1/health" | jq -r '.version // empty') || auth=""
+          storage=$(curl -fsS -H "apikey: $anon" "$host/storage/v1/version" | tr -d '[:space:]"') || storage=""
+          echo "Production: Auth ${auth:-unknown} · Storage ${storage:-unknown}"
+          echo "AUTH_VERSION=$auth" >> "$GITHUB_ENV"
+          echo "STORAGE_VERSION=$storage" >> "$GITHUB_ENV"
+
       - name: Postgres client for the version check
         if: steps.secrets.outputs.ready == 'true'
         run: command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
@@ -98,6 +115,7 @@ jobs:
           major=$(scripts/db-backup.sh major "$DB_URL")
           echo "Server: Postgres $major"
           scripts/db-backup.sh prepare "$RUNNER_TEMP/restore" "$major"
+          scripts/db-backup.sh pin "$RUNNER_TEMP/restore" "$AUTH_VERSION" "$STORAGE_VERSION"
           scripts/db-backup.sh dump "$RUNNER_TEMP/restore" "$DB_URL" "$RUNNER_TEMP/plain"
 
       - name: Encrypt (AES256)
