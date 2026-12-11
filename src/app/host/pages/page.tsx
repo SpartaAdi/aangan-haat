@@ -3,7 +3,6 @@ import { CheckCircle2, ChevronRight, Download, LifeBuoy, Plus, RotateCcw, Store,
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { HostNav } from "@/components/aangan/HostNav";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { addDays, indiaToday } from "@/lib/attendance/rules";
@@ -63,7 +62,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
   return (
     <>
       <TopBar title={t("title")} start={<BackToPage />} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <header>
           <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
           <p className="mt-1 text-body text-ink-2">{t("intro", { max: MAX_PAGES })}</p>
@@ -239,7 +238,6 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
           </section>
         )}
       </main>
-      {all.some((p) => p.type === "class") && <HostNav />}
     </>
   );
 }

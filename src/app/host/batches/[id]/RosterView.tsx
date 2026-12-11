@@ -109,7 +109,8 @@ export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: 
         {t("archive")}
       </button>
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+      {/* S7d: sits just above the host bar (Today · Your page · More), never under it. */}
+      <div className="above-host-nav fixed inset-x-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm" data-testid="roster-bar">
         <div className="mx-auto max-w-lg pb-3">
           <Button asChild>
             <Link href={`/host/batches/${batch.id}/add`} prefetch={false} data-testid="add-students">

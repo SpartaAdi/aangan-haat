@@ -169,6 +169,22 @@
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }
+  /*
+   * S7d · a screen's own pinned bar on a host screen that also shows the host bar (Today · Your page · More):
+   * it sits just above that bar. --host-nav-h = the bar's height incl. the safe area; the bar measures itself
+   * once loaded, this first guess covers the moment before. No host bar: the pinned bar sits on the bottom edge,
+   * clear of the iPhone home bar.
+   */
+  .above-host-nav {
+    bottom: var(--host-nav-h, 0px);
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  html:has([data-host-nav]) {
+    --host-nav-h: calc(3.5rem + 1px + max(16px, env(safe-area-inset-bottom)));
+  }
+  html:has([data-host-nav]) .above-host-nav {
+    padding-bottom: 0px;
+  }
   .tracking-micro {
     letter-spacing: 0.05em;
   }

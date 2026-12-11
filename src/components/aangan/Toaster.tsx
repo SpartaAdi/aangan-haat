@@ -5,8 +5,8 @@ import { Toaster as Sonner } from "sonner";
 
 const TOP = "max(12px, env(safe-area-inset-top))";
 // Bottom toasts (Mark attendance only): above the screen's button bar (--toast-above, its height incl. the safe
-// area), else above the iPhone home bar.
-const BOTTOM = "calc(var(--toast-above, env(safe-area-inset-bottom)) + 8px)";
+// area), else above the host bar (--host-nav-h, S7d), else above the iPhone home bar.
+const BOTTOM = "calc(var(--toast-above, var(--host-nav-h, env(safe-area-inset-bottom))) + 8px)";
 
 /**
  * Toast host — Sonner. Top-centre so toasts never cover the sticky action bar or bottom nav; a toast may ask for

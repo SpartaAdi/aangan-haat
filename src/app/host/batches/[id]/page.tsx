@@ -39,7 +39,8 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <TopBar title={t("title")} start={<BackToBatches />} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-40">
+      {/* S7d: pb-28 = room for the pinned "Add students" bar; the host layout adds room for the host bar below it. */}
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-28">
         <header className="rounded-card bg-surface p-4 shadow-card">
           <h1 className="break-words font-display text-h1 text-ink">{batch.name}</h1>
           <p className="mt-1 break-words text-body text-ink-2">

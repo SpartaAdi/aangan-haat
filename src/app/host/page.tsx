@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
 import { EditList, type EditRow } from "@/components/aangan/EditList";
 import { HelpSheetButton } from "@/components/aangan/HelpSheetButton";
-import { HostNav } from "@/components/aangan/HostNav";
 import { ListingCard } from "@/components/aangan/ListingCard";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
@@ -26,7 +25,6 @@ import { normalizeIndianMobile } from "@/lib/rules/links";
 import { SUPPORT_EMAIL } from "@/lib/society";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
 import { loadFlatView } from "@/lib/verification/load";
 import { HidePage } from "./HidePage";
 import { reopenPage } from "./pages/actions";
@@ -51,9 +49,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const pages = await loadMyPages(supabase);
   const page = pickPage(pages, (await cookies()).get(PAGE_COOKIE)?.value);
   if (!page) redirect("/onboarding/host");
-  const hasClass = pages.some((p) => p.type === "class");
   // S7d: a closed page shows only that it's closed, when it goes for good, and Open again.
-  if (page.closed_at) return <ClosedPage page={page} several={pages.length > 1} hasClass={hasClass} />;
+  if (page.closed_at) return <ClosedPage page={page} several={pages.length > 1} />;
   const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages] = await Promise.all([
 
     getTranslations("draft"),
@@ -140,7 +137,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <TopBar title={t("bar")} />
-      <main className={cn("step-enter mx-auto max-w-lg space-y-4 px-4 pt-2", hasClass ? "pb-32" : "pb-12")}>
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         {pages.length > 1 && (
           // S6c: which page these settings belong to, and one tap to the others.
           <Link href="/host/pages" prefetch={false} className={`${card} pressable flex min-h-14 items-center gap-3 py-3`} data-testid="page-switch">
@@ -298,14 +295,12 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         </p>
         <PasskeyOfferSlot userId={account.session.userId} />
       </main>
-      {/* S6a: class hosts get the host bar (Today · Your page · More). S6c: any class page among her pages. */}
-      {hasClass && <HostNav />}
     </>
   );
 }
 
 /** S7d: Your page when the page being worked on is closed. Nothing else to do here but open it again or switch. */
-async function ClosedPage({ page, several, hasClass }: { page: MyPage; several: boolean; hasClass: boolean }) {
+async function ClosedPage({ page, several }: { page: MyPage; several: boolean }) {
   const [t, tm, locale] = await Promise.all([getTranslations("draft"), getTranslations("myPages"), getLocale()]);
   const dateFmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   // India has no daylight saving: 90 × 24 h later is the IST date the nightly job deletes it.
@@ -313,7 +308,7 @@ async function ClosedPage({ page, several, hasClass }: { page: MyPage; several: 
   return (
     <>
       <TopBar title={t("bar")} />
-      <main className={cn("step-enter mx-auto max-w-lg space-y-4 px-4 pt-2", hasClass ? "pb-32" : "pb-12")}>
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <section className={card} data-testid="page-closed">
           <p className="flex items-center gap-2 font-display text-h2 text-ink">
             <XCircle className="size-6 shrink-0 text-ink-3" aria-hidden />
@@ -337,7 +332,6 @@ async function ClosedPage({ page, several, hasClass }: { page: MyPage; several: 
           </Link>
         </p>
       </main>
-      {hasClass && <HostNav />}
     </>
   );
 }

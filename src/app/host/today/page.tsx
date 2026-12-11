@@ -4,7 +4,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { HelpButton } from "@/components/aangan/HelpButton";
-import { HostNav } from "@/components/aangan/HostNav";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { dateRange, dayDate } from "@/lib/attendance/format";
@@ -63,7 +62,7 @@ export default async function TodayPage() {
   return (
     <>
       <TopBar title={t("title")} />
-      <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-32">
+      <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12">
         <header>
           <h1 className="break-words font-display text-h1 text-ink">{name ? t("greeting", { name }) : t("greetingNoName")}</h1>
           <p className="mt-0.5 text-body text-ink-2" data-testid="today-date">{dayDate(today, locale)}</p>
@@ -190,7 +189,6 @@ export default async function TodayPage() {
 
         <HelpButton className="w-full" />
       </main>
-      <HostNav />
     </>
   );
 }
