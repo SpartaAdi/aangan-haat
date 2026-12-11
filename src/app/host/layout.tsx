@@ -8,7 +8,7 @@ import { loadMyPagesOnce } from "@/lib/host/load";
  * her pages). The bar hides itself on the five task screens with their own pinned action bar (HostNavLinks).
  */
 export default async function HostLayout({ children }: { children: ReactNode }) {
-  const hasClass = (await loadMyPagesOnce()).some((p) => p.type === "class");
+  const hasClass = (await loadMyPagesOnce()).some((p) => p.type === "class" && !p.closed_at);
   return (
     <>
       {children}

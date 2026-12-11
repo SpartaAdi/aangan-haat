@@ -1358,7 +1358,7 @@
     "saveChanges": "बदलाव सेव करें",
     "discardTitle": "बदलाव छोड़ दें?",
     "discardBody": "इस स्टूडेंट में किए बदलाव अभी सेव नहीं हुए हैं।",
-    "keepEditing": "बदलाव जारी रखें",
+    "keepEditing": "एडिट करते रहें",
     "discard": "छोड़ दें",
     "joinedRangeEdit": "जॉइन करने की तारीख {from} से आज के बीच चुनें।",
     "badDiscount": "₹ छूट देखें: ₹1 से फ़ीस तक।"

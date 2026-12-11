@@ -211,7 +211,7 @@ begin
   for d in
     select b.id from public.business b
      where b.closed_at is not null
-       and (b.closed_at at time zone 'Asia/Kolkata')::date <= private.india_today() - 90
+       and (b.closed_at at time zone 'Asia/Kolkata')::date < private.india_today() - 90
        and not exists (select 1 from public.student s where s.business_id = b.id and s.purged_at is null)
      order by b.closed_at
      for update of b skip locked

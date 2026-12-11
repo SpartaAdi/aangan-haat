@@ -173,7 +173,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
                         </button>
                       </form>
                     )}
-                    {p.open_students > 0 && <CloseNote text={t("closeNote", { page: p.name, host: hostFirst })} />}
+                    {p.open_students > 0 && <CloseNote text={t("closeNote", { page: p.name, host: hostFirst }).replace(/\s+—\s*$/, "")} />}
                     <div className="grid grid-cols-2 gap-2">
                       <form action={closePage.bind(null, p.id)}>
                         <button type="submit" className="pressable min-h-12 w-full rounded-card border-[1.5px] border-danger bg-surface px-3 text-body font-semibold text-danger" data-testid="close-yes">

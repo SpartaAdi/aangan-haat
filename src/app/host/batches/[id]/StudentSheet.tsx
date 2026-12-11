@@ -184,7 +184,8 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
           </div>
         }
       >
-        <div className="space-y-6 pb-4">
+        {/* S7d: nothing in the sheet changes while a Save is on its way, so no pick is lost when it closes. */}
+        <fieldset disabled={pending} className="m-0 min-w-0 space-y-6 border-0 p-0 pb-4">
           <section>
             <h3 className="mb-2 text-body font-semibold text-ink">{t("statusTitle")}</h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("statusTitle")}>
@@ -357,7 +358,7 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
           <button type="button" onClick={() => setRemoving(true)} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4" data-testid="remove-student">
             {t("remove")}
           </button>
-        </div>
+        </fieldset>
       </BottomSheet>
       <ConfirmSheet
         open={dayOver !== null}

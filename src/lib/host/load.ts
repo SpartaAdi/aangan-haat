@@ -147,5 +147,5 @@ export const loadMyPagesOnce = cache(async (): Promise<MyPage[]> => {
 /** Host view + any class page = the host bar and Today (S6a; S6c: Today covers every class page). */
 export async function isClassHostView(lastMode: string | null | undefined): Promise<boolean> {
   if (lastMode !== "host") return false;
-  return (await loadMyPagesOnce()).some((p) => p.type === "class");
+  return (await loadMyPagesOnce()).some((p) => p.type === "class" && !p.closed_at);
 }
