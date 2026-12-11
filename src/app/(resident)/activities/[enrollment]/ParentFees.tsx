@@ -1,21 +1,24 @@
 "use client";
 
-import { Check, IndianRupee } from "lucide-react";
+import { Check, Copy, IndianRupee } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { copyText } from "@/lib/clipboard";
 import type { DueStatus, PaidMethod } from "@/lib/fees/format";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { saidPaid } from "../actions";
 
-type Item = { id: string; month: string; line: string; amount: string; status: DueStatus; method: PaidMethod | null; said: boolean; pay: string | null };
+type Item = { id: string; month: string; line: string; amount: string; status: DueStatus; method: PaidMethod | null; said: boolean; pay: string | null; upi: string | null };
 
 const btn = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-4 py-3 text-body font-semibold";
 
 /**
  * Fees on the parent's class screen (S7). "Pay ₹1,350 to Priya by UPI" opens the parent's UPI app with the host's
  * own UPI ID, amount and note filled in; then "I've paid" tells the host, who confirms. Cash works the same way.
+ * S7c: an iPhone opens whichever single app claimed upi:// (often not the one she uses), so under Pay the host's
+ * UPI ID is shown with "Copy UPI ID" on every phone — only where the Pay button already shows.
  */
 export function ParentFees({ host, items }: { host: string | null; items: Item[] }) {
   const t = useTranslations("fees");
@@ -68,10 +71,34 @@ export function ParentFees({ host, items }: { host: string | null; items: Item[]
             ) : (
               <div className="space-y-2">
                 {i.pay ? (
-                  <a href={i.pay} className={cn(btn, "bg-brand text-white shadow-card")} data-testid="parent-pay">
-                    <IndianRupee className="size-5" aria-hidden />
-                    {t("payUpi", { amount: i.amount, name })}
-                  </a>
+                  <>
+                    <a href={i.pay} className={cn(btn, "bg-brand text-white shadow-card")} data-testid="parent-pay">
+                      <IndianRupee className="size-5" aria-hidden />
+                      {t("payUpi", { amount: i.amount, name })}
+                    </a>
+                    {i.upi && (
+                      <div className="space-y-1 rounded-card bg-bg p-3" data-testid="parent-upi">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                          <p className="min-w-0">
+                            <span className="block text-small text-ink-3">{t("payToId")}</span>
+                            <span className="block select-all break-all text-body font-semibold text-ink" data-testid="parent-upi-id">{i.upi}</span>
+                          </p>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (i.upi && (await copyText(i.upi))) void notify(t("upiCopied"));
+                            }}
+                            className="pressable inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 text-body font-semibold text-brand underline underline-offset-4"
+                            data-testid="parent-copy-upi"
+                          >
+                            <Copy className="size-4" aria-hidden />
+                            {t("copyUpi")}
+                          </button>
+                        </div>
+                        <p className="text-small text-ink-2">{t("payFallback", { amount: i.amount })}</p>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <p className="text-small text-ink-2" data-testid="parent-no-upi">{t("noUpi", { name })}</p>
                 )}
