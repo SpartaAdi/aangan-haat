@@ -65,16 +65,21 @@ export async function sameUser(browser: Browser, baseURL: string, who: Person, o
 
 /**
  * The four "nothing cut off" checks from the phone steps (C13, T12, F15, U1, L2, R7, X7), on the page as shown:
- * 1. no sideways scroll · 2. no clipped text (overflow hidden/clip and wider content) · 3. no word broken across
- * lines · 4. no amount (₹…) broken across lines. Same approach as scripts/ui-audit.mjs, plus 2–4.
- * Links shown as text (they break on purpose: "break-all") are skipped.
+ * 1. no sideways scroll · 2. no clipped text · 3. no word split across lines · 4. no amount (₹…) split across lines.
+ * Same approach as scripts/ui-audit.mjs, plus 2–4. Graded by decisions already on record (docs/STATE.md, S7b):
+ *  - errors: sideways scroll, text clipped with no way to read it, an amount split, a word split at a real phone width;
+ *  - notes:  a word split at 320 px ("At 320 px + Hindi + Bigger text a long word can break; real phones are ≥ 360 px"),
+ *            and one-line text cut with "…" that keeps its full text in title (the Fees row's parent · batch line).
+ * A time or date range may wrap at its dash ("6:30–" / "7:45"): that is a normal line break, not a split word.
+ * Links shown as text ("break-all", on purpose) are skipped.
  */
-export async function layoutProblems(page: Page): Promise<string[]> {
+export async function layoutProblems(page: Page, o: { narrow: boolean } = { narrow: false }): Promise<{ errors: string[]; notes: string[] }> {
   await page.waitForLoadState("networkidle");
-  return page.evaluate(() => {
-    const out: string[] = [];
+  return page.evaluate((narrow) => {
+    const errors: string[] = [];
+    const notes: string[] = [];
     const vw = window.innerWidth;
-    if (document.documentElement.scrollWidth > vw + 1) out.push(`sideways scroll: page is ${document.documentElement.scrollWidth}px wide at ${vw}px`);
+    if (document.documentElement.scrollWidth > vw + 1) errors.push(`sideways scroll: page is ${document.documentElement.scrollWidth}px wide at ${vw}px`);
     const visible = (el: Element) => {
       const r = el.getBoundingClientRect();
       const s = getComputedStyle(el);
@@ -86,7 +91,10 @@ export async function layoutProblems(page: Page): Promise<string[]> {
       if (!(el.textContent ?? "").trim()) continue;
       const s = getComputedStyle(el);
       const clips = ["hidden", "clip"].includes(s.overflowX) || s.textOverflow === "ellipsis";
-      if (clips && el.scrollWidth > el.clientWidth + 1) out.push(`clipped: ${name(el)} needs ${el.scrollWidth}px, has ${el.clientWidth}px`);
+      if (!clips || el.scrollWidth <= el.clientWidth + 1) continue;
+      const msg = `clipped: ${name(el)} needs ${el.scrollWidth}px, has ${el.clientWidth}px`;
+      if (s.textOverflow === "ellipsis" && el.getAttribute("title") === (el.textContent ?? "").trim()) notes.push(`${msg} (one line on purpose, full text kept)`);
+      else errors.push(msg);
     }
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -95,27 +103,29 @@ export async function layoutProblems(page: Page): Promise<string[]> {
       if (parent.closest("[data-sonner-toaster]") || getComputedStyle(parent).wordBreak === "break-all") continue;
       const text = n.textContent ?? "";
       const lineHeight = parseFloat(getComputedStyle(parent).lineHeight) || parseFloat(getComputedStyle(parent).fontSize) * 1.4;
-      for (const m of text.matchAll(/\S+/g)) {
-        if (/:\/\/|^\/|^www\./.test(m[0])) continue;
+      // Pieces: words, split after a dash (en dash, hyphen) so a range may wrap there.
+      for (const m of text.matchAll(/[^\s–-]+[–-]?|[–-]/g)) {
+        if (/:\/\/|^\/|^www\./.test(m[0]) || m[0].length < 2) continue;
         const range = document.createRange();
         range.setStart(n, m.index!);
         range.setEnd(n, m.index! + m[0].length);
         const rects = [...range.getClientRects()].filter((r) => r.width > 0);
-        if (rects.length < 2) continue;
-        if (rects.some((r) => Math.abs(r.top - rects[0]!.top) > lineHeight / 2)) {
-          out.push(`${/₹/.test(m[0]) ? "amount" : "word"} broken across lines: "${m[0]}" in ${name(parent)}`);
-        }
+        if (rects.length < 2 || !rects.some((r) => Math.abs(r.top - rects[0]!.top) > lineHeight / 2)) continue;
+        if (/₹/.test(m[0])) errors.push(`amount split across lines: "${m[0]}" in ${name(parent)}`);
+        else (narrow ? notes : errors).push(`word split across lines: "${m[0]}" in ${name(parent)}`);
       }
     }
-    return [...new Set(out)].slice(0, 20);
-  });
+    return { errors: [...new Set(errors)].slice(0, 20), notes: [...new Set(notes)].slice(0, 20) };
+  }, o.narrow);
 }
 
-/** Runs the four checks and attaches a full-page screenshot to the report for a human glance. */
+/** Runs the four checks, attaches a full-page screenshot (and any notes) to the report; fails on errors only. */
 export async function expectFits(page: Page, info: TestInfo, label: string) {
-  const problems = await layoutProblems(page);
+  const narrow = page.viewportSize()!.width <= 320;
+  const { errors, notes } = await layoutProblems(page, { narrow });
   await info.attach(`${label}.png`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
-  expect(problems, `${label}: ${page.url()}`).toEqual([]);
+  if (notes.length) await info.attach(`${label} notes.txt`, { body: notes.join("\n"), contentType: "text/plain" });
+  expect(errors, `${label}: ${page.url()}`).toEqual([]);
 }
 
 /**
