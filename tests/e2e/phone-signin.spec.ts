@@ -109,16 +109,20 @@ test.describe("Phone steps · sign-in", () => {
     context,
     baseURL,
   }, info) => {
-    test.setTimeout(90_000);
+    test.setTimeout(180_000);
     await returning(context, baseURL!);
     const mobile = randomMobile();
     await toCodeBox(page, mobile);
     await page.getByLabel("Enter the 6-digit code").fill(FAKE_SMS_CODE);
     await nameAndConsent(page, "Ravi", "Mehta");
     await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
+    let lastCode = Date.now();
 
     const times: number[] = [];
     for (const round of [1, 2]) {
+      // Supabase sends at most one code per number every 30 s (supabase/config.toml max_frequency, same as
+      // Production), so a sign-in sooner says "Too many tries". R11 says "once more after 30 s" for this reason.
+      await page.waitForTimeout(Math.max(0, lastCode + 31_000 - Date.now()));
       await context.clearCookies(); // signed out
       await returning(context, baseURL!);
       await toCodeBox(page, mobile);
@@ -129,6 +133,7 @@ test.describe("Phone steps · sign-in", () => {
       });
       await page.waitForLoadState("load");
       times.push(Date.now() - t0);
+      lastCode = t0;
       info.annotations.push({
         type: "sign-in time",
         description: `round ${round}: ${(times.at(-1)! / 1000).toFixed(1)} s (local stack, fake SMS)`,
