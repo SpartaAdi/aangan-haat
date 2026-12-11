@@ -27,7 +27,7 @@ If every step passes, say "PASS" and I merge all five to `main` in order (S6c �
 | C3 | H | On that card tap **Switch** → on Your pages tap **Open** on your first page. | Your page shows your first page again (its name, batches). |
 | C4 | H | Switch to the new page → Batches and students → **Add batch** that runs today → Save. Then go to **Today**. | Today lists batches from **both** pages; each batch shows its page's name. Tapping the new page's batch opens Mark attendance. |
 | C5 | H | Your pages → Make another page again (any type) → finish the steps. | You now have 3 pages. "Make another page" is gone; a line says 3 is the most. |
-| C6 | H | Open the third page (empty draft) → tap **Delete this draft**. | It asks first. Tap Delete → "Draft deleted." → back on Your pages, and "Make another page" is back. |
+| C6 | H | Profile → **Your pages** → under a draft that was never published, tap **Delete this draft** (red outlined button). Or on Your page, when you're on that draft, the red link under the checklist. | It asks first. Tap Delete → "Draft deleted." Works even if the draft has photos. |
 | C7 | H | Open a page that has students, or a live page. | There is **no** Delete button. |
 | C8 | H | Your page → **See your page**. | The public page shows only that page; nothing from your other page. |
 | C9 | H | Look at Your page from top to bottom. | Order: page card · status · Edit your page · Batches and students · Share · Opens in the last 7 days · Need help. |
@@ -62,8 +62,8 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | F1 | H | Today → **Fees**. | This month opens. Collected ₹0. "Not paid yet" = the sum of your students' fees (trial students not counted). |
 | F2 | H | Find the student with a discount. | The row shows e.g. "₹1,500 → ₹1,350 · 10% Sibling" (your numbers). |
 | F3 | H | UPI ID → type `priya` → Save. Then type your real UPI ID → Save. | First: "That doesn't look like a UPI ID…". Then your ID shows under "Parents pay to". |
-| F4 | H (**Android**) | Tap **Test: pay ₹1 to yourself**. | Your UPI app opens, paying your own ID ₹1. Pay or cancel; either is fine. |
-| F5 | P (**Android**) | My activities → the class → Fees → **Pay ₹… to {your name} by UPI**. | GPay / PhonePe opens with your UPI ID, the amount, and a note (batch, month, child). Pay ₹1 or go back. |
+| F4 | H (iPhone ✓ 11 Dec; **Android** later) | Tap **Test: pay ₹1 to yourself**. | A UPI app opens paying your own ID ₹1 (on iPhone, whichever app iPhone picks — WhatsApp in Aditya's test). Pay or cancel. |
+| F5 | P (iPhone + **Android** later) | My activities → the class → Fees → **Pay ₹… to {your name} by UPI**. | A UPI app opens with your UPI ID, amount and note. Under the button: the UPI ID as text and **Copy UPI ID** for any other app. |
 | F6 | P | Tap **I've paid**. | "You told {you} you've paid. Waiting for {you} to confirm." |
 | F7 | H | Fees. Tap that child (first, under "Parents say paid — please check") → **Yes, got ₹… by UPI**. | "Marked paid". Collected goes up and Not paid yet goes down by that amount. |
 | F8 | P | Reopen the class screen → Fees. | "Paid · UPI". |
@@ -85,13 +85,29 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | U4 | H | A batch → Edit → scroll to the bottom. | **Save batch** stays pinned at the bottom of the screen the whole way. |
 | U5 | H | Still on Edit (scrolled to the **top**): clear the batch name → tap **Save batch**. | A red line explaining the problem appears **right above** the Save button. You don't have to scroll to find it. Put the name back. |
 | U6 | H | Edit → "Different time on some days?" | The From / To pickers show full times ("11:00 AM"), one day per row. Nothing is cut to "11 AN". |
-| U7 | P | My activities. | Each card starts with your child's name (purple, bold). |
+| U7 | P | My activities. | Each card starts with your child's name (purple, bold) — or, if no child name was typed, "For your child · Ages 5–7" ("For you" for adults). |
 | U8 | P | The class screen. | "This month: Came to … of … marked classes". In Fees, the discount line sits under the amount at full width. |
 | U9 | P | Profile → Help → under "What went wrong?" tap **+ The host didn't turn up…**. | The box fills with that sentence; you can edit it. Don't send. |
 | U10 | Guest | Open one of H's page links in a private tab. | "Host states" is a heading with one fact per line. Share on WhatsApp is a green **outline** button; the main filled button is "Sign in to message…". |
 | U11 | Any | Profile → Name, then Confirm your flat, then Help. | Each has a ← back arrow at the top that returns to Profile. |
-| U12 | A (iPhone) | /admin → Pages, then Complaints. | One card per page / complaint, with its buttons (Pause, Resolve) visible without sideways scrolling. The link row at the top scrolls sideways and highlights where you are. |
+| U12 | A (iPhone) | /admin → **Pages**: a live page. Then /admin → **Complaints**. | Pages: one card per page; a live page shows **Pause** and **Unpublish** (drafts have no buttons). Complaints: one card each with **Acknowledge** (then Save reply) and **Mark resolved**. No sideways scrolling. |
 | U13 | All | Throughout the walk. | Tell me anything that feels slow, unclear or clumsy on either phone. That list gets closed before M2. |
+
+## S7c round 1 · Retest (after the 11 Dec walk) — iPhone, S7c preview
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| R1 | H | Your pages → **Open** on a never-published draft (e.g. Home food) → Your page. | A red **Delete this draft** link under the checklist. Tap it → "Delete …? This can't be undone." → **Delete** → "Draft deleted." |
+| R2 | H | Open a live page (Your page and Your pages). | No Delete anywhere on it. |
+| R3 | H | Today → **Fees** (with 2 class pages that have students). | Both pages on one screen, each with its name as a heading and its own UPI card; Collected / Not paid yet add up both. |
+| R4 | H | Fees → a student → **No fee this month** → **Download this month (Excel)**. | That row's Amount is **0**; with 2+ pages there's a Page column. |
+| R5 | H | Fees → UPI card → **Copy**. | "Copied"; paste in Notes shows your UPI ID. |
+| R6 | P | My activities → the class → Fees (unpaid month). | Under **Pay …**: the host's UPI ID as text + **Copy UPI ID** + a line on paying in any UPI app. A "No fee this month" month shows **₹0**. |
+| R7 | P | My activities with a child added **without** a name. | Card starts "For your child · Ages …". Switch to हिं + Bigger text: fits, nothing cut off. |
+| R8 | H | Mark attendance → tap a child absent. | The Undo message has a **✕** after "Undo"; ✕ closes it and the mark stays. Same in हिं. |
+| R9 | H | Your page → **See your page**. | Public page opens with **←**; ← returns to Your page. (A shared link has no ←.) |
+| R10 | Any | Profile → Terms, privacy & complaints → Terms → bottom: **Privacy Notice**. | Privacy opens and the **←** is still there; it returns to the list. |
+| R11 | Any | Sign out → sign in by SMS; time from the last digit to landing. Then once more after 30 s. | Tell me both times (was 7 s). The first may still be slow on a preview (it wakes Production's SMS server). |
 
 ## S7c · Ready for real hosts (10 steps; run after C–D)
 
