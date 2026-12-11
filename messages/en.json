@@ -421,6 +421,7 @@
     },
     "termsRequired": "Please accept the Terms of Use and Privacy Notice to continue.",
     "optional": "optional",
+    "contactLine": "Questions or a complaint? <link>Complaints & contact</link>",
     "logged": "We note the date and time of each choice and which wording you saw.",
     "pilot-1": {
       "adultTitle": "I am 18 or older",

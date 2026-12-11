@@ -122,6 +122,15 @@ export function ConsentForm() {
         <Switch checked={alerts} onChange={setAlerts} labelledBy={`${id}-alerts-t`} describedBy={`${id}-alerts-d`} />
       </div>
       <p className="text-small text-ink-3">{t("logged")}</p>
+      <p data-testid="consent-contact-line" className="text-small text-ink-2">
+        {t.rich("contactLine", {
+          link: (chunks) => (
+            <Link href="/contact" target="_blank" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
 
       {failed && (
         <p role="alert" className="text-small text-danger">

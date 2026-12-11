@@ -124,6 +124,7 @@ test.describe("S7c · links and consent pilot-1", () => {
     const mobile = await signedIn(context, page, baseURL!, { consent: false });
     await expect(page.getByRole("link", { name: "Terms of Use" })).toHaveAttribute("href", "/terms");
     await expect(page.getByRole("link", { name: "Privacy Notice" })).toHaveAttribute("href", "/privacy");
+    await expect(page.getByTestId("consent-contact-line").getByRole("link", { name: "Complaints & contact" })).toHaveAttribute("href", "/contact");
     await page.getByLabel("I am 18 or older").check({ force: true });
     await page.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
     await page.getByRole("button", { name: "Agree and continue" }).click();
