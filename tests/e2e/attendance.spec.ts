@@ -173,6 +173,28 @@ test.describe("S6a · Today + attendance", () => {
     await expect.poll(() => sql(`select count(*) from public.attendance where batch_id = '${batchId}' and session_date = '${addDays(TODAY, -2)}'`)).toBe("0");
   });
 
+  test("the Undo toast's ✕ sits above the button bar and closes the toast; the mark stays", async () => {
+    const p = host.page;
+    const day = addDays(TODAY, -2);
+    await p.getByTestId("all-present").click();
+    await p.getByTestId("att-row").filter({ hasText: "Isha" }).getByRole("button", { name: /^Isha:/ }).click();
+    const toast = p.locator("[data-sonner-toast]").filter({ hasText: "Isha · absent" });
+    const close = toast.getByRole("button", { name: "Close message" });
+    await expect(close).toBeVisible();
+    // Sonner slides the toast up from below; once it has settled its bottom edge is at or above the bar's top.
+    const gap = async () => {
+      const [box, bar] = [await toast.boundingBox(), await p.getByTestId("att-bar").boundingBox()];
+      return bar!.y - (box!.y + box!.height);
+    };
+    await expect.poll(gap).toBeGreaterThanOrEqual(-1);
+    await close.click();
+    await expect(toast).toHaveCount(0);
+    await expect(p.getByTestId("att-counter")).toHaveText("8 present · 1 absent · 0 not marked");
+    await expect.poll(() => statusOf("Isha", day)).toBe("absent");
+    // Leave that day as it was: nothing marked.
+    sql(`delete from public.attendance where batch_id = '${batchId}' and session_date = '${day}'`);
+  });
+
   test("6 · Sick stays after reopening; tap again → cleared", async () => {
     const p = host.page;
     await p.goto(sheetUrl());

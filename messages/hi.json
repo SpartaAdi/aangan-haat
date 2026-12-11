@@ -14,7 +14,8 @@
     "shareWhatsapp": "WhatsApp पर भेजें",
     "undo": "वापस लें",
     "back": "पीछे",
-    "sample": "नमूना"
+    "sample": "नमूना",
+    "dismissMessage": "मैसेज बंद करें"
   },
   "lang": {
     "groupLabel": "भाषा",

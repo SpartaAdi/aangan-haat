@@ -74,6 +74,33 @@ test.describe("/dev/ui gallery", () => {
     await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
   });
 
+  test("an Undo toast has a ✕ (44 px, translated label) that closes it", async ({ page }) => {
+    await page.goto("/dev/ui");
+    await page.getByRole("button", { name: "Mark paid" }).click();
+    const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Marked paid · Cash" });
+    const close = toast.getByRole("button", { name: "Close message" });
+    await expect(close).toBeVisible();
+    const box = await close.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    await close.click();
+    await expect(toast).toHaveCount(0);
+  });
+
+  test("Hindi at 320 px: the ✕ sits after वापस लें, inside the toast, not on top of it", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/dev/ui");
+    await page.getByRole("button", { name: "Paid mark करें" }).click();
+    const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Paid mark हुआ · Cash" });
+    const undo = await toast.getByRole("button", { name: "वापस लें" }).boundingBox();
+    const close = await toast.getByRole("button", { name: "मैसेज बंद करें" }).boundingBox();
+    const box = await toast.boundingBox();
+    expect(close!.x).toBeGreaterThanOrEqual(undo!.x + undo!.width); // no overlap with Undo
+    expect(close!.x + close!.width).toBeLessThanOrEqual(box!.x + box!.width + 1);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  });
+
   test("worst-case data and Hindi never break the layout", async ({ page }) => {
     await page.goto("/dev/ui");
     await page.getByRole("button", { name: "Worst case" }).click();

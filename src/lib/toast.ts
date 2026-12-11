@@ -1,6 +1,6 @@
 /**
  * Toast helper that loads Sonner only when the first toast is shown (keeps it out of every page).
- * Undo toasts: notify(text, { action: { label, onClick }, duration: 5000 }).
+ * Undo toasts: notify(text, { action: { label, onClick }, duration: 5000 }) — these also show a ✕ to close.
  */
 type ToastOptions = {
   duration?: number;
@@ -28,7 +28,8 @@ function ensureHost(): Promise<void> {
 export async function notify(message: string, options: ToastOptions = {}): Promise<void> {
   try {
     const [{ toast }] = await Promise.all([import("sonner"), ensureHost()]);
-    toast(message, options);
+    // Toasts with an action (Undo) also get a ✕ to close them (Aditya, 11 Dec); plain ones just time out.
+    toast(message, { ...options, closeButton: Boolean(options.action) });
   } catch {
     // Offline before the toast code ever loaded: the screen itself still shows what happened (e.g. "Not saved · Retry").
   }

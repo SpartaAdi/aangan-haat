@@ -14,7 +14,8 @@
     "shareWhatsapp": "Share to WhatsApp",
     "undo": "Undo",
     "back": "Back",
-    "sample": "Sample"
+    "sample": "Sample",
+    "dismissMessage": "Close message"
   },
   "lang": {
     "groupLabel": "Language",
