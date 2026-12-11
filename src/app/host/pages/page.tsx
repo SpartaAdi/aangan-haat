@@ -156,7 +156,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
               )}
               {canClose(p) &&
                 (closing?.id === p.id ? (
-                  <div className="space-y-3 border-t border-line p-4" role="group" aria-label={t("close")} data-testid="close-confirm">
+                  <div id="close-confirm" className="scroll-mt-20 space-y-3 border-t border-line p-4" role="group" aria-label={t("close")} data-testid="close-confirm">
                     <h2 className="break-words text-body-strong text-ink">{t("closeTitle", { name: p.name })}</h2>
                     <ul className="list-disc space-y-1 ps-5 text-body text-ink">
                       <li>{t("closeOff")}</li>
@@ -188,7 +188,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
                 ) : (
                   <div className="px-4 pb-4">
                     <Button asChild variant="dangerOutline" size="md">
-                      <Link href={`/host/pages?close=${p.id}`} prefetch={false} data-testid="pages-close">
+                      <Link href={`/host/pages?close=${p.id}#close-confirm`} prefetch={false} data-testid="pages-close">
                         <XCircle aria-hidden />
                         {t("close")}
                       </Link>

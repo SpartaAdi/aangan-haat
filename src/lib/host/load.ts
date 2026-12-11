@@ -55,7 +55,13 @@ type PageRow = MyPage & { updated_at: string; claimed_at: string | null; created
  * S7d: closed pages always last, so a host with an open page never lands on a closed one by default.
  */
 export async function loadMyPages(supabase: SupabaseClient): Promise<MyPage[]> {
-  const { data } = await supabase.from("business").select(`${PAGE_COLUMNS}, updated_at, claimed_at, created_at`).limit(20);
+  const { data } = await supabase
+    .from("business")
+    .select(`${PAGE_COLUMNS}, updated_at, claimed_at, created_at`)
+    // S7d: closed pages stay 90 days and don't count toward the 3, so order open pages first IN SQL before the cap.
+    .order("closed_at", { ascending: true, nullsFirst: true })
+    .order("updated_at", { ascending: false })
+    .limit(20);
   const rows = (data ?? []) as unknown as PageRow[];
   const published = (r: MyPage) => (r.status === "live" || r.status === "paused" ? 1 : 0);
   const closed = (r: MyPage) => (r.closed_at ? 1 : 0);

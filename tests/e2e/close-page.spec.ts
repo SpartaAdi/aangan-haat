@@ -81,14 +81,14 @@ test.describe("S7d · Close this page", () => {
 
   test("2 · the confirm states the counts, offers the Excel and a parents' note; Close → Closed group, the slot is free", async () => {
     await page(LIVE.name).getByTestId("pages-close").click();
-    await expect(p).toHaveURL(new RegExp(`/host/pages\\?close=${LIVE.id}$`));
+    await expect(p).toHaveURL(new RegExp(`/host/pages\\?close=${LIVE.id}#close-confirm$`));
     const confirm = p.getByTestId("close-confirm");
     await expect(confirm).toContainText(`Close “${LIVE.name}”?`);
     await expect(confirm).toContainText("Your page goes off Aangan today.");
     await expect(p.getByTestId("close-counts")).toHaveText("Its 1 batch ends today and 1 student is marked as left.");
     await expect(confirm).toContainText("Parents are not told automatically.");
     await expect(p.getByTestId("close-export")).toBeVisible();
-    await expect(p.getByTestId("close-note-text")).toHaveText(`Hi! I'm closing ${LIVE.name} on Aangan from today. Your records stay with me; fees are settled as usual. — Priya`);
+    await expect(p.getByTestId("close-note-text")).toHaveText(`Hi! I'm closing ${LIVE.name} on Aangan from today. For fees or anything else, message me here. — Priya`);
     await expect(p.getByTestId("close-note-wa")).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=/);
     await expect(p.getByTestId("close-note-copy")).toBeVisible();
     // Never a flat number or a child's name on this screen.

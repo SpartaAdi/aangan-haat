@@ -1628,7 +1628,7 @@
     "closeWindow": "You can open it again until {date}. After that it is deleted for good.",
     "closeExport": "Download this month's fees (Excel)",
     "closeNoteTitle": "Want to tell parents? Send this yourself",
-    "closeNote": "Hi! I'm closing {page} on Aangan from today. Your records stay with me; fees are settled as usual. — {host}",
+    "closeNote": "Hi! I'm closing {page} on Aangan from today. For fees or anything else, message me here. — {host}",
     "closeNoteWa": "Share to WhatsApp",
     "closeNoteCopy": "Copy message",
     "closeNoteCopied": "Copied",
