@@ -26,7 +26,7 @@ export async function choosePage(id: string, next: "/host" | "/host/today" = "/h
   redirect(next);
 }
 
-/** S6c: delete a never-published draft with no students and no photos (the database checks; audit_log records it). */
+/** S6c: delete a never-published draft with no students (the database checks; audit_log records it). Its photo files are queued for the photo job (S7c). */
 export async function deleteDraft(id: string): Promise<void> {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host");
