@@ -23,6 +23,10 @@ Phone checks Aditya chose to run later. Each one is covered by an automated test
 
 Cleared on the iPhone 11 Dec 2026 (D1–D11 except D7): paste code, Cancel, wrong code ×5, Airplane mode, Hindi SMS, passkey on Production, Home Screen app, flat reject, photo removal. **D3 sign-in speed: 7 s** (was 4–5 s; target ~3 s): open, see S7c round 1 notes.
 
+## S7c round 1 — in progress (Aditya "GO for Round 1", 11 Dec 2026)
+Done and pushed on `seg/s7c`: production backup green after the Auth-version fix (62 tables, counts match) · security: hosts can no longer delete page rows directly (new migration + pgTAP) · deleting a never-published draft works even with photos (files queued and cleaned nightly) · Delete this draft is a real button, also on Your page · Fees shows every class page (summed totals, one UPI card per page, Page column in Excel with 2+ pages) · waived month = ₹0 in Excel and on the parent screen · Copy UPI ID for host and parent · My activities "For your child · Ages 5–7" when no child name (U7).
+Next: Undo ✕ + back arrows (public page from Your page, legal cross-links) · sign-in timing · independent review of the round-1 diff · docs (PHONE-TESTS retest list R1–Rn, C6/U12 wording, F4/F5 iPhone note) · then Aditya retests. Round 2 = S7d (Close this page, one Save on the student screen, bottom bar everywhere) before M2. Logo and Help order stay as they are (Aditya).
+
 ## Phone walk 11 Dec 2026 (S6c → S7c on the S7c preview)
 - **PASS:** C1–C5, C7–C13 · T1–T12 · F1–F3, F6–F15 · U1–U6, U8–U11, U13 · L1–L7, L9 · D1, D2, D4–D6, D8–D11.
 - **Explained, not app faults:** C6 ("Delete this draft" is on Profile → Your pages under the draft's card, not on Your page; the step wording was wrong) · U12 (Pause is on /admin → Pages and only for a live page; the screenshot was Complaints).

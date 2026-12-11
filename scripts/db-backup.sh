@@ -56,6 +56,8 @@ case "$cmd" in
     mkdir -p "$dir/supabase/.temp"
     for pair in "gotrue-version:$auth" "storage-version:$storage"; do
       f="${pair%%:*}"; v="${pair#*:}"
+      # Storage reports e.g. "1.100.1-version.1"; the image tag is the leading x.y.z.
+      [[ "$v" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+) ]] && v="${BASH_REMATCH[1]}"
       if [[ "$v" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then v="v${v#v}"; echo "$v" > "$dir/supabase/.temp/$f"; echo "Pinned $f $v."
       else echo "::warning::Couldn't read Production's $f; the restore check uses the CLI default."; fi
     done
