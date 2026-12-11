@@ -34,6 +34,8 @@ export async function LegalDocPage({ page, from }: { page: LegalPage; from?: str
   );
   const toc = page === "contact" ? [] : blocks.filter((b) => b.t === "h" && b.level === 2);
   const back = from ? BACK[from] : undefined;
+  // Carry a known ?from through the "Also read" links, so Terms → Privacy keeps its ← arrow.
+  const carry = back && from ? `?from=${encodeURIComponent(from)}` : "";
 
   return (
     <>
@@ -98,7 +100,7 @@ export async function LegalDocPage({ page, from }: { page: LegalPage; from?: str
           <ul className="mt-1">
             {LEGAL_PAGES.filter((p) => p !== page).map((p) => (
               <li key={p}>
-                <a href={LEGAL_PATH[p]} className="pressable flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+                <a href={`${LEGAL_PATH[p]}${carry}`} className="pressable flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
                   {t(`${p}.title`)}
                 </a>
               </li>

@@ -63,6 +63,27 @@ test.describe("S7c · legal pages (guest)", () => {
     }
   });
 
+  test("Also read links carry ?from through, so Terms → Privacy → Contact keeps the ← arrow; none without it", async ({ page }) => {
+    await page.goto("/terms?from=legal");
+    await expect(page.getByTestId("back")).toHaveAttribute("href", "/profile/legal");
+    await page.getByRole("navigation", { name: "Also read" }).getByRole("link", { name: "Privacy Notice" }).click();
+    await expect(page).toHaveURL(/\/privacy\?from=legal$/);
+    await page.getByRole("navigation", { name: "Also read" }).getByRole("link", { name: "Complaints & contact" }).click();
+    await expect(page).toHaveURL(/\/contact\?from=legal$/);
+    await expect(page.getByTestId("back")).toHaveAttribute("href", "/profile/legal");
+    // From Help: the arrow keeps going back to Help.
+    await page.goto("/contact?from=help");
+    await page.getByRole("navigation", { name: "Also read" }).getByRole("link", { name: "Terms of Use" }).click();
+    await expect(page).toHaveURL(/\/terms\?from=help$/);
+    await expect(page.getByTestId("back")).toHaveAttribute("href", "/profile/help");
+    // Opened straight (or with an unknown from): no arrow, and the links stay plain.
+    for (const start of ["/terms", "/terms?from=evil"]) {
+      await page.goto(start);
+      await expect(page.getByTestId("back")).toHaveCount(0);
+      await expect(page.getByRole("navigation", { name: "Also read" }).getByRole("link", { name: "Privacy Notice" })).toHaveAttribute("href", "/privacy");
+    }
+  });
+
   test("tables become one card per row on a narrow phone", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 700 });
     await page.goto("/privacy");
