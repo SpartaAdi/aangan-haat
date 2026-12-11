@@ -30,12 +30,14 @@ test("guest Home has Sign in in the top bar; it opens the sign-in screen", async
   await page.goto("/");
   await page.getByTestId("home-signin").click();
   await page.waitForURL((u) => u.pathname === "/signin");
-  // Hindi + 320 px: the top bar still fits.
+  // Hindi + 320 px: the top bar still fits. A new tab: on WebKit the sign-in screen can still be finishing its own
+  // navigation, which interrupted a second goto in the same tab (flaky once CI retries were switched off).
   await context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
-  await expect(page.getByTestId("home-signin")).toBeVisible();
-  expect(await noHorizontalOverflow(page)).toBe(true);
+  const hi = await context.newPage();
+  await hi.setViewportSize({ width: 320, height: 640 });
+  await hi.goto("/");
+  await expect(hi.getByTestId("home-signin")).toBeVisible();
+  expect(await noHorizontalOverflow(hi)).toBe(true);
 });
 
 test.describe("signed in", () => {
