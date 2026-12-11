@@ -187,7 +187,7 @@ export default async function HostPage() {
             </p>
             <p className="mt-1 text-body text-ink-2">{tp("liveBody")}</p>
             <Link
-              href={pagePath(page.page_code, page.name)}
+              href={`${pagePath(page.page_code, page.name)}?from=host`}
               prefetch={false}
               data-testid="view-page"
               className="pressable mt-3 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4"

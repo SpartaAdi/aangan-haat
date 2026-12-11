@@ -230,6 +230,25 @@ test.describe("S4 · host page", () => {
     expect(sql(`select count(*) from public.audit_log where action = 'page.published' and target = 'business:${businessId}'`)).toBe("1");
   });
 
+  test("Your page → See your page → the public page has a ← back to Your page; the host's visit is not counted", async () => {
+    const p = host.page;
+    const opens = () => sql(`select coalesce(sum(n), 0) from public.page_open_count where business_id = '${businessId}'`);
+    const before = opens();
+    await p.goto("/host");
+    await expect(p.getByTestId("view-page")).toHaveAttribute("href", `/p/${code}/${slug}?from=host`);
+    await p.getByTestId("view-page").click();
+    await p.waitForURL(`**/p/${code}/${slug}?from=host`);
+    await expect(p.getByRole("heading", { name: pageName, level: 1 })).toBeVisible();
+    await p.getByTestId("back").click();
+    await p.waitForURL((u) => u.pathname === "/host");
+    await expect(p.getByTestId("page-live")).toBeVisible();
+    // Opened without ?from=host (a shared link): no arrow.
+    await p.goto(`/p/${code}/${slug}`);
+    await expect(p.getByRole("heading", { name: pageName, level: 1 })).toBeVisible();
+    await expect(p.getByTestId("back")).toHaveCount(0);
+    expect(opens()).toBe(before);
+  });
+
   test("logged-out phone: page opens straight away (no language screen), tower not flat, preview card, sign in to message", async ({ browser }) => {
     const context = await browser.newContext(); // no cookies at all: a first visit from WhatsApp
     const p = await context.newPage();

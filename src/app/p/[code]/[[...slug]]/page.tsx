@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { BackLink } from "@/components/aangan/BackLink";
 import { CategoryIcon } from "@/components/aangan/CategoryIcon";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StickyCTA } from "@/components/aangan/StickyCTA";
@@ -131,12 +132,15 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   );
   const url = pageUrl(origin, page.code, page.name);
   const firstVisit = !store.get(LOCALE_COOKIE);
+  // Opened from Your page's "See your page" (?from=host): a ← back to Your page. No ?s, so it is never counted.
+  const fromHost = (await searchParams)?.from === "host";
+  const tc = fromHost ? await getTranslations("common") : null;
 
   return (
     <>
       <OpenCounter code={page.code} />
       {firstVisit && <LanguageBar />}
-      <TopBar />
+      <TopBar start={tc ? <BackLink href="/host" label={tc("back")} /> : undefined} />
       <main className="mx-auto max-w-lg pb-44">
         <Gallery photos={photos} title={page.name} />
         <div className="space-y-5 px-4 pt-4">
