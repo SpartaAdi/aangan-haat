@@ -258,7 +258,11 @@ test.describe("S7 · Fees + UPI + ledger", () => {
     await expect(groups.nth(1).getByTestId("fee-row").filter({ hasText: "Chirag" })).toContainText("₹800");
     await expect(groups.nth(0).getByTestId("upi-id")).toHaveText("priya@okicici");
     // The second page has no UPI ID yet: its own card asks for one, and saves it to that page only.
+    // The UPI box is a controlled input: text typed before the screen has started up is wiped on WebKit (same class
+    // as the S3a flat box), so wait for it to settle and check the value before saving.
+    await p.waitForLoadState("networkidle");
     await groups.nth(1).getByTestId("upi-input").fill("artcorner@okaxis");
+    await expect(groups.nth(1).getByTestId("upi-input")).toHaveValue("artcorner@okaxis");
     await groups.nth(1).getByTestId("upi-save").click();
     await expect(groups.nth(1).getByTestId("upi-id")).toHaveText("artcorner@okaxis");
     expect(sql(`select upi_id from public.business where id = '${second}'`)).toBe("artcorner@okaxis");
