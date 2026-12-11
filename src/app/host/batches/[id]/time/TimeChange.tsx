@@ -1,12 +1,11 @@
 "use client";
 
-import { Check, Copy, MessageCircle, Trash2 } from "lucide-react";
+import { MessageCircle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
-import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { dayDate } from "@/lib/attendance/format";
 import { addDays, weekday, type IsoDate } from "@/lib/attendance/rules";
 import { TIME_OPTIONS, timeRange } from "@/lib/host/timings";
@@ -14,7 +13,7 @@ import { timeOnDay, type DayTimes } from "@/lib/roster/format";
 import { plusHour } from "@/lib/roster/batch-name";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { changeTimeOnce, removeTimeChange } from "../../actions";
+import { cancelOnce, changeTimeOnce, removeCancel, removeTimeChange } from "../../actions";
 
 const chip = (on: boolean) =>
   cn(
@@ -25,7 +24,8 @@ const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 b
 const outline = "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-3 py-2 text-body font-semibold text-brand";
 
 type Change = { date: string; dateText: string; time: string };
-type Sent = { text: string };
+/** S8: a cancelled date (time = ""). */
+type Item = Change & { cancelled?: boolean };
 
 /** The next class dates, as tap-to-pick chips (DESIGN §8: examples, not blank fields). */
 function nextClassDates(days: number[], today: IsoDate, last: IsoDate, n: number): IsoDate[] {
@@ -34,19 +34,23 @@ function nextClassDates(days: number[], today: IsoDate, last: IsoDate, n: number
   return out;
 }
 
+/**
+ * S6d one-date time change · S8 "Cancel one day" (mode="cancel"). Saving goes to Message step 2 with the class and
+ * the text filled in (the S6d "Tell parents" card is replaced). "Coming up" lists both, each with Remove.
+ */
 export function TimeChange({
   batch,
-  page,
   today,
   last,
   changes,
+  mode = "time",
   locale,
 }: {
   batch: { id: string; name: string; days: number[]; start: string; end: string; dayTimes: DayTimes | null };
-  page: string;
   today: IsoDate;
   last: IsoDate;
-  changes: Change[];
+  changes: Item[];
+  mode?: "time" | "cancel";
   locale: Locale;
 }) {
   const t = useTranslations("classTime");
@@ -58,12 +62,14 @@ export function TimeChange({
   const [date, setDate] = useState<IsoDate>("");
   const [[from, to], setTimes] = useState<[string, string]>(["", ""]);
   const [problem, setProblem] = useState<string | null>(null);
-  const [sent, setSent] = useState<Sent | null>(null);
+  /** After a Remove: Message step 2 with "back on" text — sent only if the host taps Send there. */
+  const [tell, setTell] = useState<string | null>(null);
+  const toMessage = (q: Record<string, string>) => `/host/message?${new URLSearchParams({ batch: batch.id, ...q }).toString()}`;
   const [pending, start] = useTransition();
 
   const pickDate = (d: IsoDate) => {
     setProblem(null);
-    setSent(null);
+    setTell(null);
     if (!d) return setDate("");
     if (d < today || d > last) return setProblem(t("problem.range"));
     if (!batch.days.includes(weekday(d))) return setProblem(t("problem.notClassDay"));
@@ -72,42 +78,33 @@ export function TimeChange({
   };
   const pickFrom = (s: string) => setTimes(([, e]) => [s, !e || e <= s ? plusHour(s) : e]);
 
-  const message = (d: IsoDate, s: string, e: string, back: boolean) => {
-    const [us, ue] = usual(d);
-    return back
-      ? t("waBack", { batch: batch.name, date: dayDate(d, locale), time: timeRange(us, ue), page })
-      : t("wa", { batch: batch.name, date: dayDate(d, locale), time: timeRange(s, e), usual: timeRange(us, ue), page });
-  };
-
   const save = () => {
     if (!date) return setProblem(t("problem.pickDate"));
+    if (mode === "cancel") {
+      return start(async () => {
+        const r = await cancelOnce(batch.id, date);
+        if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.notClassDay" : r.problem === "marked" ? "problem.marked" : "problem.failed"));
+        void notify(t("cancelSaved"));
+        router.push(toMessage({ kind: "cancel", date }));
+      });
+    }
     if (!from || !to || to <= from) return setProblem(t("problem.times"));
     start(async () => {
       const r = await changeTimeOnce(batch.id, date, from, to);
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.notClassDay" : "problem.failed"));
       void notify(r.removed ? t("backToUsual") : t("saved"));
-      setSent({ text: message(date, from, to, r.removed) });
-      router.refresh();
+      router.push(r.removed ? toMessage({ kind: "time", date, back: "1" }) : toMessage({ kind: "time", date, start: from, end: to }));
     });
   };
 
-  const remove = (c: Change) =>
+  const remove = (c: Item) =>
     start(async () => {
-      const r = await removeTimeChange(batch.id, c.date);
+      const r = c.cancelled ? await removeCancel(batch.id, c.date) : await removeTimeChange(batch.id, c.date);
       if (!r.ok) return void notify(t("problem.failed"));
-      void notify(t("removed"));
-      setSent({ text: message(c.date, "", "", true) });
+      void notify(c.cancelled ? t("cancelRemoved") : t("removed"));
+      setTell(toMessage(c.cancelled ? { kind: "custom", date: c.date, on: "1" } : { kind: "time", date: c.date, back: "1" }));
       router.refresh();
     });
-
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      void notify(tr("copied"));
-    } catch {
-      void notify(t("problem.copy"));
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -133,7 +130,7 @@ export function TimeChange({
         />
       </section>
 
-      {date && (
+      {date && mode === "time" && (
         <section>
           <h2 className="mb-1 text-body font-semibold text-ink">{t("newTime")}</h2>
           <p className="mb-2 text-small text-ink-3" data-testid="time-usual">{t("usually", { time: timeRange(...usual(date)) })}</p>
@@ -164,32 +161,14 @@ export function TimeChange({
         </p>
       )}
       <Button type="button" onClick={save} disabled={pending || !date} aria-busy={pending} data-testid="time-save">
-        {pending ? tr("saving") : t("save")}
+        {pending ? tr("saving") : mode === "cancel" ? (date ? t("cancelSave", { date: dayDate(date, locale) }) : t("cancelSaveNoDate")) : t("save")}
       </Button>
 
-      {sent && (
-        <section className="space-y-3 rounded-card bg-surface p-4 shadow-card" data-testid="time-tell">
-          <h2 className="flex items-center gap-2 text-body font-semibold text-ink">
-            <Check className="size-5 text-success" aria-hidden />
-            {t("tellTitle")}
-          </h2>
-          <p className="whitespace-pre-line break-words rounded-chip bg-bg p-3 text-body text-ink" data-testid="time-tell-text">{sent.text}</p>
-          <a
-            href={whatsappMessaging.whatsappLink(sent.text)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-body font-semibold text-white shadow-card"
-            data-testid="time-tell-wa"
-          >
-            <MessageCircle className="size-5" aria-hidden />
-            {t("tellWa")}
-          </a>
-          <button type="button" onClick={() => void copy(sent.text)} className={cn(outline, "w-full")} data-testid="time-tell-copy">
-            <Copy className="size-4" aria-hidden />
-            {t("copy")}
-          </button>
-          <p className="text-small text-ink-3">{t("tellNote")}</p>
-        </section>
+      {tell && (
+        <a href={tell} className={cn(outline, "w-full")} data-testid="time-tell-after-remove">
+          <MessageCircle className="size-4" aria-hidden />
+          {t("tellAfterRemove")}
+        </a>
       )}
 
       <section>
@@ -199,10 +178,10 @@ export function TimeChange({
         ) : (
           <ul className="space-y-2" data-testid="time-list">
             {changes.map((c) => (
-              <li key={c.date} className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-card" data-testid="time-item">
+              <li key={`${c.date}${c.cancelled ? "x" : ""}`} className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-card" data-testid="time-item" data-cancelled={c.cancelled ? "1" : "0"}>
                 <span className="min-w-0 flex-1">
                   <span className="block text-body font-semibold text-ink">{c.dateText}</span>
-                  <span className="block text-small text-ink-2">{c.time}</span>
+                  <span className={cn("block text-small", c.cancelled ? "font-semibold text-danger" : "text-ink-2")}>{c.cancelled ? t("cancelledWord") : c.time}</span>
                 </span>
                 <button type="button" onClick={() => remove(c)} disabled={pending} className={outline} data-testid="time-remove" aria-label={t("removeLabel", { date: c.dateText })}>
                   <Trash2 className="size-4" aria-hidden />

@@ -25,7 +25,7 @@ const tile = "flex min-h-24 flex-col justify-between gap-2 rounded-card p-4 text
 
 /**
  * Host Today (S-07), class pages only (S6a). Three big actions, in this order: Mark attendance · Fees · Message.
- * Fees and Message arrive in S7 / S8: shown, labelled "Coming next", not tappable. Below: today's batches (India).
+ * Fees (S7) and Message (S8, /host/message). Below: today's batches (India); a cancelled one says so.
  */
 export default async function TodayPage() {
   const account = await accountOrGuest();
@@ -75,24 +75,15 @@ export default async function TodayPage() {
             <CalendarCheck className="size-8" aria-hidden />
             <span className="font-display text-h2 leading-tight">{t("tileAttendance")}</span>
           </Link>
-          {/* S7: Fees is live; Message comes in S8. */}
+          {/* S7: Fees · S8: Message. */}
           <Link href="/host/fees" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-fees">
             <IndianRupee className="size-7" aria-hidden />
             <span className="block text-body-strong leading-tight text-ink">{t("tileFees")}</span>
           </Link>
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            data-testid="tile-message"
-            className={cn(tile, "cursor-not-allowed border-[1.5px] border-dashed border-ink-3/40 bg-chip-neutral text-ink-2")}
-          >
+          <Link href="/host/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-message">
             <MessageCircle className="size-7" aria-hidden />
-            <span>
-              <span className="block text-body-strong leading-tight text-ink">{t("tileMessage")}</span>
-              <span className="mt-0.5 block text-small text-ink-3">{t("comingNext")}</span>
-            </span>
-          </button>
+            <span className="block text-body-strong leading-tight text-ink">{t("tileMessage")}</span>
+          </Link>
         </section>
 
         {notices.length > 0 && (
@@ -143,8 +134,9 @@ export default async function TodayPage() {
             <ul className="space-y-2" data-testid="today-batches">
               {todays.map((b) => {
                 const st = dayState(b);
-                const label =
-                  b.expected === 0
+                const label = b.cancelled
+                  ? t("cancelled")
+                  : b.expected === 0
                     ? t("nobody")
                     : st === "not"
                       ? t("notMarked")
@@ -173,7 +165,7 @@ export default async function TodayPage() {
                           data-testid="today-batch-status"
                           className={cn(
                             "mt-1 inline-block rounded-chip px-2 py-0.5 text-small font-semibold",
-                            b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success/10 text-success-ink" : "bg-warn/10 text-warn-ink",
+                            b.cancelled ? "bg-danger/10 text-danger" : b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success/10 text-success-ink" : "bg-warn/10 text-warn-ink",
                           )}
                         >
                           {label}

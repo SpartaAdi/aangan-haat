@@ -253,7 +253,7 @@ export async function makeInvite(batchId: string, studentId: string, lang: "en" 
  * here on the server. Moves the left_on of this host's own students who have left back 91 days, then runs the same
  * purge the nightly job runs. Both steps are audit-logged with counts.
  */
-export async function runRetentionTest(): Promise<{ ok: true; moved: number; purged: number; attendance: number; notices: number } | { ok: false }> {
+export async function runRetentionTest(): Promise<{ ok: true; moved: number; purged: number; attendance: number; notices: number; messages: number } | { ok: false }> {
   try {
     if (!testToolsOn()) return { ok: false };
     const account = await accountOrGuest();
@@ -268,10 +268,13 @@ export async function runRetentionTest(): Promise<{ ok: true; moved: number; pur
     // S6b: and their parents' notices.
     const nts = await db.rpc("system_test_left_notices", { p_owner: account.profile.id });
     if (nts.error) return { ok: false };
+    // S8: and the rows of host messages addressed to them.
+    const msgs = await db.rpc("system_test_left_messages", { p_owner: account.profile.id });
+    if (msgs.error) return { ok: false };
     const purged = await db.rpc("system_purge_left_students");
     if (purged.error) return { ok: false };
     refresh(me.page.page_code);
-    return { ok: true, moved: Number(moved.data ?? 0), purged: Number(purged.data ?? 0), attendance: Number(att.data ?? 0), notices: Number(nts.data ?? 0) };
+    return { ok: true, moved: Number(moved.data ?? 0), purged: Number(purged.data ?? 0), attendance: Number(att.data ?? 0), notices: Number(nts.data ?? 0), messages: Number(msgs.data ?? 0) };
   } catch {
     return { ok: false };
   }
@@ -299,4 +302,28 @@ export async function changeTimeOnce(batchId: string, date: string, startTime: s
 export async function removeTimeChange(batchId: string, date: string): Promise<{ ok: boolean }> {
   if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false };
   return call("batch_time_change_remove", { p_batch: batchId, p_date: date }, batchId);
+}
+
+export type CancelResult = { ok: true } | Fail<"invalid" | "marked">;
+
+/** S8: no class on one date (today … +60, a class day). Refused once someone is marked for that day. */
+export async function cancelOnce(batchId: string, date: string): Promise<CancelResult> {
+  try {
+    if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
+    const me = await myClass();
+    if (!me) return { ok: false, problem: "signed_out" };
+    const { error } = await me.supabase.rpc("batch_cancel_set", { p_batch: batchId, p_date: date });
+    if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : error.code === "55006" ? "marked" : "failed" };
+    refresh(me.page.page_code, batchId);
+    revalidatePath("/activities", "layout");
+    return { ok: true };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
+}
+
+/** S8: Undo a cancelled date ("Remove" under Coming up). Sends nothing by itself. */
+export async function removeCancel(batchId: string, date: string): Promise<{ ok: boolean }> {
+  if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false };
+  return call("batch_cancel_remove", { p_batch: batchId, p_date: date }, batchId);
 }

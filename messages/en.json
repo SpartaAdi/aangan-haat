@@ -1365,7 +1365,9 @@
     "discard": "Discard",
     "joinedRangeEdit": "Pick a joining date between {from} and today.",
     "badDiscount": "Check the ₹ off: from ₹1 up to the fee.",
-    "notThem": "Parent says this isn't them"
+    "notThem": "Parent says this isn't them",
+    "cancelOnce": "Cancel one day",
+    "testMessages": "{n, plural, one {# message row deleted} other {# message rows deleted}}"
   },
   "join": {
     "bar": "Class invite",
@@ -1451,7 +1453,8 @@
     "noticeAbsent": "Absent today",
     "noticeLeave": "On leave {from}–{to}",
     "noticeLeaveOne": "On leave {date}",
-    "timeChanged": "Time changed today"
+    "timeChanged": "Time changed today",
+    "cancelled": "Cancelled"
   },
   "attendance": {
     "title": "Mark attendance",
@@ -1532,7 +1535,11 @@
     "makeupFailed": "Couldn't add. Try again.",
     "timeChanged": "time changed",
     "tellEmptyBody": "Only children marked absent show up here, so you can tell their parents in one tap.",
-    "tellEmptyBack": "Back to attendance"
+    "tellEmptyBack": "Back to attendance",
+    "cancelledToday": "Cancelled today",
+    "cancelledOn": "Cancelled · {date}",
+    "cancelledBody": "Nobody is expected, so there's nothing to mark.",
+    "cancelledUndo": "Put the class back on"
   },
   "parentClass": {
     "title": "Class",
@@ -1602,7 +1609,8 @@
       "sign": " — {parent}"
     },
     "classOver": "Today's class is over. You can send “Running late” or “Absent today” again on the next class day.",
-    "timeChange": "Time change · {date}: {time} (usually {usual})"
+    "timeChange": "Time change · {date}: {time} (usually {usual})",
+    "cancelledOn": "Cancelled · {date}"
   },
   "myPages": {
     "title": "Your pages",
@@ -1678,8 +1686,17 @@
       "range": "Pick a date from today up to 60 days ahead.",
       "notClassDay": "This batch has no class that day. Pick one of its class days.",
       "failed": "Couldn't save. Check your internet and try again.",
-      "copy": "Couldn't copy. Press and hold the message to copy it."
-    }
+      "copy": "Couldn't copy. Press and hold the message to copy it.",
+      "marked": "Someone is already marked for that day, so it can't be cancelled."
+    },
+    "cancelTitle": "Cancel one day",
+    "cancelIntro": "Only that date is off. Seats and fees don't change. Next you can tell parents.",
+    "cancelSave": "Cancel class on {date}",
+    "cancelSaveNoDate": "Cancel class",
+    "cancelSaved": "Class cancelled for that day",
+    "cancelRemoved": "The class is back on",
+    "cancelledWord": "Cancelled",
+    "tellAfterRemove": "Tell parents"
   },
   "fees": {
     "title": "Fees",
@@ -1882,5 +1899,78 @@
     "notUsDone": "Thanks. We told the host it isn't you.",
     "failed": "Couldn't save. Check your internet and try again.",
     "busy": "Too many tries. Try again in an hour."
+  },
+  "message": {
+    "title": "Message",
+    "whatAbout": "What's it about?",
+    "whichClass": "Which class?",
+    "pickClassFirst": "Pick the class first.",
+    "kinds": {
+      "cancel": "Class cancelled",
+      "time": "Time changed",
+      "holiday": "Holiday",
+      "custom": "Custom"
+    },
+    "holidayTitle": "Holiday",
+    "allClasses": "All my classes",
+    "from": "From",
+    "to": "To",
+    "holidayDays": "{n, plural, =0 {No class days in these dates} one {# class day off} other {# class days off}}",
+    "holidayNote": "Seats and fees don't change. Days someone is already marked for stay as they are.",
+    "holidaySave": "Save holiday",
+    "holidaySaved": "{n, plural, =0 {Saved. No class days in these dates.} one {Holiday saved · # class day off} other {Holiday saved · # class days off}}",
+    "holidayProblem": {
+      "order": "Pick a start date and an end date after it.",
+      "past": "Start from today or later.",
+      "long": "A holiday can be up to 30 days.",
+      "far": "Pick dates in the next 60 days."
+    },
+    "saving": "Saving…",
+    "composeTitle": "Who gets it?",
+    "toWhom": "Send to",
+    "who": {
+      "all": "Whole class",
+      "some": "Some",
+      "one": "One"
+    },
+    "pickWho": "Pick who gets it.",
+    "toAllClasses": "Every parent in all your classes.",
+    "onApp": "On Aangan",
+    "onWhatsApp": "WhatsApp",
+    "noName": "{parent} · {tail}",
+    "preview": "Message",
+    "placeholder": "Write your message. Parents see it exactly like this.",
+    "charsLeft": "{n} of {max} left",
+    "tooLong": "Keep the message under 500 characters.",
+    "reach": "{app, plural, =0 {} one {# on Aangan} other {# on Aangan}}{whatsapp, plural, =0 {} one { · # on WhatsApp} other { · # on WhatsApp}}",
+    "send": "Send",
+    "sending": "Sending…",
+    "busy": "You've sent 20 messages today. Try again tomorrow.",
+    "nobody": "Nobody in this class yet. Add students first.",
+    "failed": "Couldn't send. Check your internet and try again.",
+    "sentApp": "{n, plural, one {Sent in the app to # parent} other {Sent in the app to # parents}}",
+    "notOnApp": "{n, plural, one {# parent isn't on Aangan} other {# parents aren't on Aangan}}",
+    "notOnAppTip": "Tap each one to send the same message on WhatsApp.",
+    "waWho": "{parent} · {child}",
+    "waSend": "Send on WhatsApp",
+    "waDone": "Opened",
+    "share": "Share to WhatsApp",
+    "copy": "Copy message",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Press and hold the message to copy it.",
+    "done": "Done",
+    "linkGone": "That WhatsApp link isn't available any more.",
+    "noBatchesTitle": "No classes yet",
+    "noBatchesTip": "Add a class and its students first. Then you can message their parents here.",
+    "noBatchesCta": "Add a class",
+    "tpl": {
+      "cancel": "Hello! {batch} on {date} is cancelled. See you at the next class! — {page}",
+      "time": "Hello! {batch} on {date} will be at {time} (usually {usual}). See you then! — {page}",
+      "back": "Hello! {batch} on {date} is back at the usual time, {time}. See you then! — {page}",
+      "on": "Hello! {batch} on {date} is on after all, at {time}. See you then! — {page}",
+      "holiday": "Hello! No {batch} from {from} to {to} — holiday. Classes start again after that. — {page}",
+      "holidayAll": "Hello! No classes from {from} to {to} — holiday. Classes start again after that. — {page}",
+      "holidayOne": "Hello! No class on {date} — holiday. — {page}"
+    }
   }
 }

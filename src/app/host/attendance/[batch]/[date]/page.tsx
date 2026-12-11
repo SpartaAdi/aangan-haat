@@ -1,4 +1,6 @@
+import { CalendarX2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
@@ -46,6 +48,26 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
     when: timeRange(...timeOnDay(weekday(date), b.start_time, b.end_time, b.day_times)),
     days: b.days,
   }));
+
+  // S8: a cancelled date has no list and no All present. Server-rendered only (no client code on this screen).
+  if (sheet.cancelled) {
+    return (
+      <>
+        <TopBar title={t("title")} start={<BackToToday />} />
+        <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+          <section className="rounded-card bg-surface p-5 shadow-card" data-testid="att-cancelled">
+            <CalendarX2 className="size-8 text-danger" aria-hidden />
+            <h1 className="mt-2 break-words font-display text-h2 text-ink">{date === today ? t("cancelledToday") : t("cancelledOn", { date: dayDate(date, locale) })}</h1>
+            <p className="mt-1 break-words text-body text-ink-2">{sheet.batch.name} · {dayDate(date, locale)}</p>
+            <p className="mt-2 text-body text-ink-2">{t("cancelledBody")}</p>
+          </section>
+          <Link href={`/host/batches/${sheet.batch.id}/time`} prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="att-cancelled-undo">
+            {t("cancelledUndo")}
+          </Link>
+        </main>
+      </>
+    );
+  }
 
   return (
     <>

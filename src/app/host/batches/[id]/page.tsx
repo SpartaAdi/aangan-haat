@@ -1,4 +1,4 @@
-import { Clock, Pencil } from "lucide-react";
+import { CalendarX2, Clock, Pencil } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -65,6 +65,10 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
             <Link href={`/host/batches/${batch.id}/time`} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="change-time-link">
               <Clock className="size-4" aria-hidden />
               {t("changeTimeOnce")}
+            </Link>
+            <Link href={`/host/batches/${batch.id}/time?cancel=1`} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="cancel-day-link">
+              <CalendarX2 className="size-4" aria-hidden />
+              {t("cancelOnce")}
             </Link>
           </div>
         </header>

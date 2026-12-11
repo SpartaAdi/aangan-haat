@@ -31,6 +31,8 @@ describe("host bar (S7d)", () => {
     expect(hostTabFor("/host/attendance")).toBe("today");
     expect(hostTabFor("/host/attendance/b1/2026-12-11/tell")).toBe("today");
     expect(hostTabFor("/host/today")).toBe("today");
+    expect(hostTabFor("/host/message")).toBe("today"); // S8: the Message tile lives on Today
+    expect(hostNavHiddenOn("/host/message")).toBe(false); // its Send button isn't pinned
     for (const p of ["/host", "/host/pages", "/host/batches", "/host/batches/b1", "/host/photos", "/host/bio", "/host/poster", "/host/publish", "/host/states", "/host/when"]) {
       expect(hostTabFor(p), p).toBe("page");
     }

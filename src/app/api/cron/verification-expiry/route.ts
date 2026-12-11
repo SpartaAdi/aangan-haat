@@ -26,6 +26,7 @@ function authorized(req: NextRequest): boolean {
  *     S6a: the same step deletes those enrolments' attendance and days history (audit 'attendance.purged' + count).
  *     S6b: and their parents' notices (audit 'notice.purged' + count).
  *  5. parents' notices (S6b): deleted 30 days after their last day (audit 'notice.purged' + count).
+ *  5b. host messages (S8): deleted after 90 days with their recipient rows; cancelled dates 30 days after the date.
  *  6. closed pages (S7d): deleted for good 90 days after closing once no student's details are kept (step 4);
  *     audit 'page.closed_deleted' each. Runs before the photo work so their photo files go the same night.
  */
@@ -49,8 +50,10 @@ export async function GET(req: NextRequest) {
     // S8: phones whose alerts haven't worked for 60 days are forgotten.
     const push = await db.rpc("system_purge_push");
     const pushPurged = push.error ? null : Number(push.data ?? 0);
-    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    const messages = await db.rpc("system_purge_messages");
+    const messagesPurged = messages.error ? null : Number(messages.data ?? 0);
+    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

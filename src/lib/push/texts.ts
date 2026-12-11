@@ -68,5 +68,5 @@ export function noticeAlert(
 }
 
 export function messageAlert(t: AlertTexts, m: { message: string; enrollment: string; body: string }): PushPayload {
-  return { title: t.title, body: clip(m.body), tag: `msg-${m.message}`, url: `/updates` };
+  return { title: t.title, body: clip(m.body), tag: `msg-${m.message}`, url: `/activities/${m.enrollment}` };
 }
