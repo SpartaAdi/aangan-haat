@@ -83,17 +83,21 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
   test("U2 · Your pages: each card shows the full page name, with “You're on this page” or “Open ›” under it", async () => {
     const p = host.page;
     await p.goto("/host/pages");
+    await p.waitForLoadState("networkidle");
     const cards = p.getByTestId("pages-item");
     await expect(cards).toHaveCount(2);
     for (const [name, label] of [[LIVE, "You're on this page"], [LONG, "Open"]] as const) {
       const card = cards.filter({ hasText: name.slice(0, 20) });
-      const shape = await card.evaluate((li, label) => {
+      const measure = () => card.evaluate((li, label) => {
         const spans = [...li.querySelectorAll("span")];
         const nameEl = spans.find((s) => s.className.includes("text-body-strong"))!;
         const labelEl = spans.find((s) => s.childNodes.length && [...s.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim() === label))!;
         const [n, l] = [nameEl.getBoundingClientRect(), labelEl.getBoundingClientRect()];
         return { name: nameEl.textContent, fits: nameEl.scrollWidth <= nameEl.clientWidth + 1, nameBottom: n.bottom, labelTop: l.top, nameWidth: n.width };
       }, label);
+      // Measured once it is laid out (right after navigation it can read 0 px).
+      await expect.poll(async () => (await measure()).nameWidth).toBeGreaterThan(0);
+      const shape = await measure();
       expect(shape.name).toBe(name);
       expect(shape.fits).toBe(true);
       expect(shape.labelTop, `${label} under the name`).toBeGreaterThanOrEqual(shape.nameBottom - 1);
