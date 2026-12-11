@@ -1343,7 +1343,7 @@
   "myPages.deleteYes": "Delete",
   "myPages.deleteNo": "Keep it",
   "myPages.deleted": "Draft deleted.",
-  "myPages.deleteFailed": "We couldn't delete that page. Only a draft with no students and no photos can be deleted.",
+  "myPages.deleteFailed": "We couldn't delete that page. Only a draft that was never published and has no students can be deleted.",
   "myPages.working": "You're on this page · you have {n}",
   "myPages.switch": "Switch",
   "myPages.link": "Your pages · make another",

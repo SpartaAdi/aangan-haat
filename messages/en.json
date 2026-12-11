@@ -1604,7 +1604,7 @@
     "deleteYes": "Delete",
     "deleteNo": "Keep it",
     "deleted": "Draft deleted.",
-    "deleteFailed": "We couldn't delete that page. Only a draft with no students and no photos can be deleted.",
+    "deleteFailed": "We couldn't delete that page. Only a draft that was never published and has no students can be deleted.",
     "working": "You're on this page · you have {n}",
     "switch": "Switch",
     "link": "Your pages · make another",

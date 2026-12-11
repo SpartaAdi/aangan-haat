@@ -6,8 +6,8 @@ import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, r
  * S6c · Several pages per login (Aditya, 10 Dec) — against the LOCAL Supabase.
  * One login with two class pages → Your page says which page and switches · Your pages lists both, opens the other ·
  * each public link shows only its own page · Today and Mark attendance cover both pages · make a third page through
- * the host steps → it opens · at 3 pages "Make another" goes · an empty draft can be deleted, a draft with students
- * can't · joining date a week back → that day's attendance lists the child · a later date than a saved mark is
+ * the host steps → it opens · at 3 pages "Make another" goes · a draft with a pending photo can be deleted from Your
+ * page (S7c), a draft with students or a live page can't · joining date a week back → that day's attendance lists the child · a later date than a saved mark is
  * refused · Your page order. Limit, RLS and the rules: pgTAP s6c_pages.
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
@@ -85,6 +85,7 @@ test.describe("S6c · Several pages per login", () => {
     await p.goto("/host");
     await p.waitForLoadState("networkidle");
     await expect(p.getByTestId("page-switch-name")).toHaveText(A.name); // the live page first
+    await expect(p.getByTestId("draft-delete")).toHaveCount(0); // S7c: never on a live page
     await expect(p.getByTestId("page-switch")).toContainText("you have 2");
     // Aditya's order: status → Edit your page → Batches → Share → opens.
     const top = async (id: string) => {
@@ -108,6 +109,7 @@ test.describe("S6c · Several pages per login", () => {
     await p.waitForURL(/\/host$/);
     await expect(p.getByTestId("page-switch-name")).toHaveText(B.name);
     await expect(p.getByTestId("page-live")).toHaveCount(0);
+    await expect(p.getByTestId("draft-delete")).toHaveCount(0); // a draft with a student can't be deleted
   });
 
   test("2 · each public link shows only its own page", async () => {
@@ -156,17 +158,26 @@ test.describe("S6c · Several pages per login", () => {
     await expect(p.getByTestId("pages-make")).toHaveCount(0);
   });
 
-  test("5 · the empty draft can be deleted (asks first); then Make another is back", async () => {
+  test("5 · a draft with a pending photo can be deleted from Your page (asks first); then Make another is back", async () => {
     const p = host.page;
-    await p.goto("/host/pages");
-    const item = p.getByTestId("pages-item").filter({ hasText: "Tailoring" });
-    await item.getByTestId("pages-delete").click();
+    // S7c: a photo under review no longer blocks deleting a never-published draft; its files are queued for the photo job.
+    const draft = uuid(sql(`select id from public.business where owner_id = '${host.id}' and category = 'tailoring'`));
+    const photo = uuid(
+      sql(`insert into public.business_photo (business_id, status, width, height, review_mode, submitted_at)
+           values ('${draft}', 'pending', 800, 600, 'pre', now()) returning id`),
+    );
+    await p.goto("/host");
+    await expect(p.getByTestId("page-switch-name")).toContainText("Tailoring");
+    await p.getByTestId("draft-delete").click();
+    await expect(p).toHaveURL(new RegExp(`/host/pages\\?del=${draft}$`));
     await expect(p.getByText(/It has never been published and has no students/)).toBeVisible();
     await p.getByTestId("pages-delete-yes").click();
     await expect(p.getByTestId("pages-deleted")).toBeVisible();
     await expect(p.getByTestId("pages-item")).toHaveCount(2);
     await expect(p.getByTestId("pages-make")).toBeVisible();
     expect(sql(`select count(*) from public.audit_log where action = 'page.draft_deleted' and actor_id = '${host.id}'`)).toBe("1");
+    expect(sql(`select count(*) from public.business_photo where id = '${photo}'`)).toBe("0");
+    expect(sql(`select count(*) from private.photo_file_purge where photo_id = '${photo}'`)).toBe("1");
     // The deleted page was the chosen one → back to the first page.
     await p.goto("/host");
     await expect(p.getByTestId("page-switch-name")).toHaveText(A.name);

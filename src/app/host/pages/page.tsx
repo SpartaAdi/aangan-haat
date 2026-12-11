@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckCircle2, ChevronRight, Plus, Store } from "lucide-react";
+import { CheckCircle2, ChevronRight, Plus, Store, Trash2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,7 +21,7 @@ const card = "rounded-card bg-surface p-4 shadow-card";
 
 /**
  * S6c · Your pages: one login runs up to 3 pages (Aditya, 10 Dec). Tap a page to work on it; make another; delete an
- * empty draft (never published, no students, no photos). No JavaScript: every button is a form or a link.
+ * draft that was never published and has no students (photos don't block it, S7c). No JavaScript: every button is a form or a link.
  */
 export default async function MyPagesScreen({ searchParams }: { searchParams: Promise<{ full?: string; deleted?: string; failed?: string; del?: string }> }) {
   const { full, deleted, failed, del } = await searchParams;
@@ -106,14 +106,14 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
                     </div>
                   </div>
                 ) : (
-                  <Link
-                    href={`/host/pages?del=${p.id}`}
-                    prefetch={false}
-                    className="mx-4 mb-2 inline-flex min-h-11 items-center text-small font-semibold text-ink-2 underline underline-offset-4"
-                    data-testid="pages-delete"
-                  >
-                    {t("delete")}
-                  </Link>
+                  <div className="px-4 pb-4">
+                    <Button asChild variant="dangerOutline" size="md">
+                      <Link href={`/host/pages?del=${p.id}`} prefetch={false} data-testid="pages-delete">
+                        <Trash2 aria-hidden />
+                        {t("delete")}
+                      </Link>
+                    </Button>
+                  </div>
                 ))}
             </li>
           ))}

@@ -17,6 +17,8 @@ export const buttonVariants = cva(
         ghost: "bg-transparent text-brand underline-offset-4 hover:underline",
         whatsapp: "bg-whatsapp text-white shadow-card active:brightness-95",
         danger: "bg-danger text-white shadow-card active:brightness-95",
+        // A quiet way out that can't be undone (e.g. Delete this draft): outlined in danger, no fill.
+        dangerOutline: "border-[1.5px] border-danger bg-surface text-danger active:brightness-95",
       },
       size: {
         lg: "min-h-[52px] w-full px-5 py-3 text-body",

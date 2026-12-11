@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, Trash2, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -15,7 +15,7 @@ import { StatTile } from "@/components/aangan/StatTile";
 import { TopBar } from "@/components/aangan/TopBar";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { PAGE_COOKIE, loadChecklist, loadMyPages, loadOpensWeek, pickPage } from "@/lib/host/load";
+import { PAGE_COOKIE, loadChecklist, loadHostPages, loadMyPages, loadOpensWeek, pickPage } from "@/lib/host/load";
 import { labelsFrom, timingsLine } from "@/lib/host/timings";
 import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
@@ -49,7 +49,7 @@ export default async function HostPage() {
   const page = pickPage(pages, (await cookies()).get(PAGE_COOKIE)?.value);
   if (!page) redirect("/onboarding/host");
   const hasClass = pages.some((p) => p.type === "class");
-  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm] = await Promise.all([
+  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages] = await Promise.all([
 
     getTranslations("draft"),
     getTranslations("page"),
@@ -65,7 +65,10 @@ export default async function HostPage() {
     page.type === "class" ? loadRosterCounts(supabase, page.id) : Promise.resolve(null),
     page.type === "class" ? loadBatchTimes(supabase, page.id) : Promise.resolve([]),
     getTranslations("myPages"),
+    // S7c: a never-published draft with no students can be deleted from here too (the database decides).
+    page.status === "draft" ? loadHostPages(supabase) : Promise.resolve([]),
   ]);
+  const canDelete = hostPages.some((p) => p.id === page.id && p.can_delete);
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
   // times and opens Batches and students; the page's own When text is no longer used.
   const whenLabels = labelsFrom((k, v) => tw(k as never, v as never));
@@ -208,6 +211,17 @@ export default async function HostPage() {
           <>
             <ProgressSteps steps={steps} />
             <p className="text-small text-ink-3">{t("saved")}</p>
+            {canDelete && (
+              <Link
+                href={`/host/pages?del=${page.id}`}
+                prefetch={false}
+                className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-danger underline underline-offset-4"
+                data-testid="draft-delete"
+              >
+                <Trash2 className="size-4 shrink-0" aria-hidden />
+                {tm("delete")}
+              </Link>
+            )}
           </>
         )}
 
