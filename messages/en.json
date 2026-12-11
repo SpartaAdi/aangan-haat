@@ -523,21 +523,6 @@
     "write": "Write to Aangan in the app",
     "emailTo": "Email {email}"
   },
-  "legal": {
-    "placeholder": "Draft placeholder. The full text from our Legal Pack replaces this page before Aangan Haat opens to everyone. Questions? WhatsApp Aditya.",
-    "terms": {
-      "title": "Terms of Use",
-      "p1": "Aangan Haat is free. It helps neighbours in Tulip Violet find and run home classes, food and services.",
-      "p2": "Hosts run their own business. Money goes straight from you to the host by UPI or cash; Aangan Haat never handles it.",
-      "p3": "Accounts are for adults (18+). Be kind, be honest, and report anything that worries you."
-    },
-    "privacy": {
-      "title": "Privacy Notice",
-      "p1": "We keep your name, mobile or email, tower, language and the choices you make here — nothing more at sign-up.",
-      "p2": "Public pages show your name and tower, never your flat number. We never sell or share your data for ads.",
-      "p3": "You can change your choices in Profile anytime. Every choice is logged with date, time and the wording you saw."
-    }
-  },
   "passkey": {
     "offerTitle": "Sign in with Face ID or fingerprint next time?",
     "offerBody": "One touch instead of a code. Your face or fingerprint stays on your phone. Aangan never sees it.",

@@ -123,15 +123,15 @@ test.describe("S2 · first open + onboarding", () => {
     for (const path of ["/terms", "/privacy"]) {
       await page.goto(path);
       await expect(page).toHaveURL(new RegExp(`${path}$`));
-      await expect(page.getByText(/Draft placeholder/)).toBeVisible();
+      await expect(page.getByTestId("legal-version")).toContainText("pilot-1"); // S7c: the pilot pages replaced the placeholders
     }
   });
 
-  test("Terms and Privacy placeholders say they are placeholders", async ({ page, context, baseURL }) => {
+  test("Terms and Privacy show the pilot-1 version for a returning visitor", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     for (const path of ["/terms", "/privacy"]) {
       await page.goto(path);
-      await expect(page.getByText(/Draft placeholder/)).toBeVisible();
+      await expect(page.getByTestId("legal-version")).toContainText("pilot-1");
     }
   });
 });

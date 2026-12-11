@@ -523,21 +523,6 @@
     "write": "App में Aangan को लिखें",
     "emailTo": "{email} पर email करें"
   },
-  "legal": {
-    "placeholder": "यह draft placeholder है। Aangan Haat सबके लिए खुलने से पहले हमारे Legal Pack का पूरा text यहाँ आ जाएगा। सवाल? Aditya को WhatsApp करें।",
-    "terms": {
-      "title": "Terms of Use",
-      "p1": "Aangan Haat मुफ़्त है। यह Tulip Violet के पड़ोसियों को घर की classes, खाना और services ढूंढने और चलाने में मदद करता है।",
-      "p2": "Hosts अपना बिज़नेस खुद चलाते हैं। पैसा UPI या cash से सीधे आपसे host को जाता है; Aangan Haat इसे कभी नहीं छूता।",
-      "p3": "Account बड़ों (18+) के लिए हैं। अच्छे से पेश आएं, सच बताएं, और कुछ भी चिंता वाला लगे तो report करें।"
-    },
-    "privacy": {
-      "title": "Privacy Notice",
-      "p1": "हम आपका नाम, मोबाइल या email, टावर, भाषा और यहाँ की गई पसंद रखते हैं — sign up पर इससे ज़्यादा कुछ नहीं।",
-      "p2": "Public पेजों पर आपका नाम और टावर दिखता है, flat नंबर कभी नहीं। हम आपका data ads के लिए न बेचते हैं, न share करते हैं।",
-      "p3": "अपनी पसंद आप Profile में कभी भी बदल सकते हैं। हर पसंद तारीख, समय और wording के साथ नोट होती है।"
-    }
-  },
   "passkey": {
     "offerTitle": "अगली बार Face ID या फिंगरप्रिंट से साइन इन करें?",
     "offerBody": "कोड की जगह बस एक टच। आपका चेहरा या फिंगरप्रिंट आपके फ़ोन में ही रहता है। Aangan उसे कभी नहीं देखता।",
