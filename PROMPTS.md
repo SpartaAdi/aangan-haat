@@ -708,3 +708,121 @@ If we decide against you, we tell you why. A host whose listing is paused can re
 
 If you are not satisfied. Personal data: you may complain to the Data Protection Board of India after using this process (DPDP Act s.13(3)). · Food safety: you may complain to FSSAI through its Food Safety Connect app or the Gurugram Food Safety Officer. · Payment disputes with a host: these are between you and the host; Aangan does not handle money. The National Consumer Helpline is 1915. [LAWYER CHECK: confirm the 6-hour child-safety target is achievable for a part-time operator, and that publishing it does not create a duty Aangan cannot meet.]
 ````
+
+## S8 · Messages, push alerts and the parents' updates corner — the brief as run (11 Dec 2026)
+Pasted by Aditya (11 Dec). Plus, mid-run: "Mark attendance is already over 170 KB on main. S8 must add 0 KB there. If any S8 change touches it, report the before and after sizes. If it's still over at the end, propose a split, but don't build it." Verbatim:
+
+````text
+S8 · Messages, push alerts and the parents' updates corner: Claude Code prompt
+Paste into: DESKTOP Claude Code (Aditya's main account; its limit resets ~19:30 IST, 11 Dec). Not the browser account: that one is running the Playwright segment on claude/youthful-allen-axlvkr. Start a new session in the aangan-haat repo. Paste everything below the line. Aditya (11 Dec): build S8 now and continue to S10 before M2. Retests R1–R11 / X1–X12 and this segment's phone steps run after S10, before any real host.
+
+You are continuing Aangan Haat (repo SpartaAdi/aangan-haat, live at aangan-haat.vercel.app). Production = S1–S7d on main (5e14161; docs 046ce9a or later). This segment is S8.
+
+How this session runs
+Mode: plan, then auto-proceed. Post the plan (§0.4), then build without waiting. When something is unclear, pick the option that changes less and is easier to undo, list it under "Decisions I made", and carry on. Stop only for the stop conditions in §7.
+Two parts, one branch. Build Part A (§2), get CI green, commit. Then Part B (§3). If the session runs out of room, stop at a green commit and write in STATE.md exactly where Part B stands, so a new session can finish it.
+Aditya's design answers are in §9. Apply them wherever the prompt says "see §9".
+0. Before you write code
+git fetch and branch seg/s8 from the latest origin/main.
+Read docs/STATE.md, docs/SEGMENTS.md (S6b, S6d, S7, S7d, S8 entries), docs/ARCHITECTURE.md (§3 data model, §4 RLS rules 13–18, §5 adapters, decision log), docs/DESIGN.md, docs/PILOT.md, and the aangan-ui skill. Follow the existing conventions: adapters with fakes, notify() toasts, lazy sheets, writes only through security-definer functions (search_path='', IST everywhere), migrations only through the "Database migrations" Action, never edit a pushed migration, never overwrite an existing i18n key.
+Parallel work, don't collide. The browser account is building Playwright tests on claude/youthful-allen-axlvkr. It edits tests/e2e/* (existing files + new phone-*.spec.ts), tests/e2e/helpers.ts, playwright.config.ts, .github/workflows/*, scripts/ui-audit.mjs, docs/PHONE-TESTS.md, docs/PHONE-TESTS-MAP.md. Do not edit any of those. Put S8 tests in new files tests/e2e/s8-*.spec.ts (copy a helper into the new file if you need a variant). Put S8 phone steps in STATE.md, not PHONE-TESTS.md. Docs you do edit (STATE, SEGMENTS, ARCHITECTURE, PROMPTS): add new S8 sections only, don't rewrite others. If that branch reaches main before you finish, rebase on it and follow any new standing rule it adds (e.g. step IDs in test titles).
+Measure first (JS gzip, until idle and after first tap, Pixel 5 signed in): Home, Profile, /activities, the parent class screen, /host/today, Mark attendance, the batch screen, Change time for one day. Put the numbers in the plan.
+Post a short plan: tables, functions, routes, files, how each budget in §5 holds, test list, and "Decisions I made".
+1. Goal and the one rule
+Hosts reach every parent in one flow, and parents on the app learn things without asking: their child arrived, a class is cancelled or moved, a note from the host. Parents not on the app still get the same text from the host's own WhatsApp.
+
+Simplicity rule for the whole segment: no new tile, no new host-bar tab, no permission prompt on first open, one switch for alerts. The Message tile is one flow: template chip → recipients → Send. Reuse the S6a "Tell absent parents", S6d "Tell parents" and S7 fee-reminder texts; don't build a parallel screen for any of them.
+
+Who is a parent on the app: a confirmed parent (student.parent_profile_id set, consent_state = 'parent_confirmed') of an enrolment that is trial or active. Everyone else the host added is a "WhatsApp parent".
+
+2. Part A: push alerts, the updates corner, "Yes, that's us"
+2.1 Web Push, built once
+Use web-push (already named in ARCHITECTURE §1; add it, server-only) with VAPID. Fill the existing PushAdapter (src/lib/adapters/push) with a real implementation; keep the fake for dev/CI.
+Service worker (src/app/sw.ts): push shows the notification (title "Aangan", body text, tag per kind+child+date so repeats replace, not stack); notificationclick opens the right screen (focus an open tab if there is one). Don't touch the /auth/* and /api/* exclusions.
+Table push_subscription(id, profile_id, endpoint unique, p256dh, auth, origin, created_at, last_ok_at). RLS on, no direct access for API roles; push_subscribe(...) / push_unsubscribe(endpoint) for the caller only. Sign-out removes that device's row. A send that gets 404/410 deletes the row.
+Shared database guard: previews and Production use one database. Store origin on each row and send only to rows whose origin equals the sending deployment's own origin. A preview must never push to a Production phone. pgTAP or unit test for this.
+Env vars (tell Aditya, one at a time, at the end): NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (Production + Preview), VAPID_SUBJECT = mailto: the support email already in the app. Generate the key pair for him; never commit the private key. Without the keys, everything else works and the alerts switch says "Phone alerts aren't set up yet".
+Sending happens server-side right after the database call that caused it returns, never from the client, never blocking the host's screen (fire and log failures to Sentry, scrubbed).
+2.2 When the app pushes (and nothing else)
+To	When	Text (EN; Hindi in i18n)
+Parent	Host saves Present for their child, first time that day	"{child} marked present · {class} · {h:mm a}"
+Parent	Same day, that mark changes Present → Absent	"Update: {child} marked absent · {class}"
+Parent	A class is cancelled or its time changed for a date (§3)	the message text
+Parent	Host sends a message to them (§3)	first 120 characters
+Host	A parent sends Running late / Absent today / On leave (S6b)	"{child} · {kind} · {class}" (never the reason)
+At most one arrival push per child per day. Never push on Absent alone (the host's first tap is Absent in S6a; that would be noise). "All present" pushes each linked parent once.
+Lock-screen text: child first name, class name, time only. Never flat, surname, reason, fee amount or phone. Payloads are encrypted by Web Push; still keep them minimal.
+Quiet hours: none in V1 (classes are daytime); write it as a known gap.
+2.3 Asking permission (at a moment of value, never on first open)
+Parent: after their first notice is sent (S6b) or the first time they open the updates corner with something in it: one card "Get a phone alert when {host} marks {child} present? · Turn on · Not now". "Not now" hides it for 30 days.
+Host: on Today, the first time "From parents" shows a notice: "Get a phone alert when a parent sends a note? · Turn on · Not now".
+iPhone not installed: iOS shows web push only for a Home Screen app (16.4+). Instead of "Turn on", show "Add Aangan to your Home Screen first" and open the existing 3-step install sheet. Never a dead button.
+Denied in the browser → the card says how to allow it in Settings, once; then hides.
+One Alerts switch per person, at the top of the updates corner (parents) and in More (hosts): on/off for this phone. No per-kind settings.
+2.4 The parents' updates corner
+One screen, /updates, for any signed-in user with a linked child. Newest first, last 90 days: host messages (§3), cancellations and time changes, "marked present" lines, "Yes, that's us" cards (§2.5). Tap → the class screen. Unread = a dot; opening the screen marks all read.
+Entry point: a bell with an unread dot in the resident top bar only if it costs no client JS on Home (server-rendered link + count); otherwise a row at the top of My activities. Say which you chose.
+Never shows another child, a class total, or anything about other parents.
+2.5 "Yes, that's us" card (see §9 for Aditya's answer on what it is)
+Default meaning if §9 doesn't change it: a parent signs in with the mobile number a host typed for a student but hasn't used the invite link. Their updates corner and My activities show one card: "{host first name} added {child first name, or 'your child'} to {class}. Is that you? · Yes, that's us · Not us".
+
+Match-only, exactly the S5 rule: the caller's confirmed mobile must equal student.parent_phone; nothing shows otherwise. Before the match, the card shows only host first name, class name and the child's first name the host typed.
+Yes = the same result as roster_invite_accept (parent_confirmed, audit_log); reuse its code path. Not us = hide the card for that student and show the host "Parent says this isn't them" on that student's row; the number is kept as the host typed it.
+pgTAP: another number sees nothing; unconfirmed mobile sees nothing; "Yes" twice is harmless; a left or closed-page student shows no card.
+3. Part B: the Message tile and class cancel / holiday
+3.1 Message tile (Today; "Coming next" goes away)
+Screen /host/message, page-scoped like every host screen (S6c). Step 1: template chips Class cancelled · Time changed · Holiday · Custom (fee reminder: see §9). Step 2: recipients Whole class (pick a batch) · Some students (tick list) · One student. Step 3: preview with the text editable (max 500 characters), then Send.
+Send does three things at once and shows them as one result:
+Parents on the app: saved to their updates corner + push (§2.2). "Sent in the app to 6 parents".
+WhatsApp parents: a list "3 parents aren't on Aangan" with Send on WhatsApp per parent (opens a chat with that parent's number and the text; a plain link, no refresh or navigation first, S5 lesson). Rows tick when tapped. Never a group send with numbers.
+Share to WhatsApp (no number: she picks her class group) and Copy.
+Class cancelled and Time changed are the same actions as §3.2; the chip just opens that flow, then lands back on step 2 with the text filled.
+Rate limit: 20 messages a day per host. Free text is never sent anywhere but the chosen parents.
+3.2 Cancel a class on a date, holidays, and S6d's time change
+On the batch screen, next to "Change time for one day": Cancel one day (same date picker: today … +60, class days only). Holiday = a from–to range (≤ 30 days) that cancels every class date of that batch inside it (or of every batch on the chosen page: one checkbox "All my classes").
+Data, additive only: batch_time_change.cancelled boolean not null default false (a cancelled row has no times), or a sibling table if that reads cleaner. Say which.
+A cancelled date: Today shows "Cancelled" on that class; Mark attendance opens with "Cancelled today", no "All present", nothing expected; the parent's Running late / Absent today don't show; the parent's class screen lists "Cancelled · Sat 12 Dec"; seats and fees are unchanged; "This month" counts skip it. Undo = Remove under "Coming up" (sends a "back on" message only if the host taps Send).
+After saving a cancel, a holiday or an S6d one-day time change, go straight into Message step 2 with the class pre-picked and the text ready (S6d's "Tell parents" texts become these templates). S6d's existing Tell parents sheet is replaced by this, not kept beside it.
+3.3 Data and retention (one migration per part, additive only)
+host_message(id, business_id, batch_id null, kind[cancel|time|holiday|custom|fee], body, created_by, created_at) and host_message_to(message_id, enrollment_id, parent_profile_id null, read_at null, whatsapp_tapped_at null). RLS on, no direct access; functions only: host message_send, message_whatsapp_tapped; parent my_updates, updates_read.
+Migrations sort after 20261216110000. Only add (tables, columns with defaults, new functions, create or replace that keeps old signatures working): Production's S7d code runs on the same database the moment you push.
+Nightly job (existing 03:00 IST cron route): delete messages and recipient rows older than 90 days, cancelled-date rows past their date + 30 days, push subscriptions not OK for 60 days. The leaver purge and page-close delete also remove that student's message rows. Extend the preview-only clean-up button.
+4. Privacy and security (non-negotiable)
+A parent sees only messages addressed to their own linked child's enrolment. Another host sees nothing. Logged-out sees nothing. The host sees only her own page's messages. pgTAP for each, plus "a parent of another child in the same class gets nothing" and "a WhatsApp parent's number never reaches the client except in the one link the host taps" (fetched on tap, like page_contact).
+Nothing from messages, cancellations or pushes on the public page, OG images or exports. Never flat + name + schedule together.
+PostHog: message_sent {kind, n_app, n_whatsapp}, push_enabled {}, push_sent server-side count only; no ids, text, dates or paths. Extend the scrubber (body, endpoint, p256dh, auth) and its unit test.
+audit_log: counts only, never message text.
+Write a note for Aditya's LEGAL.md (in your final report, not in code): push endpoints are stored per device and messages are delivered through Apple/Google/Mozilla push services (encrypted payload); retention as §3.3.
+5. Performance (≤ 170 KB gzip per route, until idle and after first tap)
+Home and Profile: add nothing. Mark attendance: at its limit; the push send is server-side, so add no client code there beyond the "Cancelled today" text.
+The permission card, install sheet hand-off and alerts switch load lazily, only when shown.
+/host/message, /updates: ≤ 170. Paste before/after numbers in the PR.
+6. Automated tests (CI green; new files only, see §0.3)
+Unit: push texts EN/HI with no reason/flat/fee; one-arrival-per-day rule; Present→Absent update rule; origin guard; holiday range → class dates (own days, ≤ 30); WhatsApp link per parent; scrubber.
+pgTAP (fresh DB, supabase db reset first): everything in §2.5 and §4; cancelled date hides parent buttons and expects nobody; seats/fees unchanged by cancel; retention deletes.
+Playwright (tests/e2e/s8-*.spec.ts, both phones, fake push adapter): host sends a Custom message to a whole class → app parent sees it in /updates with the unread dot → WhatsApp parents listed with per-parent links (number + text, no reload before) → Share/Copy · cancel one day → parent class screen shows Cancelled, no Running late → Mark attendance shows "Cancelled today" · holiday across a week → only class days cancelled · Present save calls the push adapter once per child per day; Absent alone doesn't · "Yes, that's us" links; "Not us" shows the host line; another number sees nothing · permission card appears only after a first notice, never on first open · iPhone-not-installed shows the Add to Home Screen path · Hindi on /host/message and /updates.
+Offline: real offline mode. With a sheet open, find buttons by test id. While fixing, re-run only what failed; run the full suite once at the end.
+7. Stop conditions (stop and write to Aditya instead of guessing)
+A route would go over 170 KB and you can't free room without cutting scope.
+A migration can't be additive (anything that would break Production's S7d code on the shared database).
+web-push can't run on the Vercel Node runtime as configured.
+8. Out of scope
+WhatsApp Business API · SMS · email alerts · per-kind alert settings · quiet hours · departure ("picked up") alerts · make-up slot offers on cancel · reading parents' replies in the app (two-way chat) · group WhatsApp sends with numbers · host-to-host messages · RWA announcements · anything on the public page · changing existing e2e/CI/PHONE-TESTS files.
+
+9. Aditya's answers (from the decision card, 11 Dec)
+Q (S8 defaults): Aditya picked "All recommended defaults" (11 Dec, 18:58 IST).
+That means: "Yes, that's us" is the phone-match card in §2.5 · push on Present only (plus the Present→Absent update) · fee reminders stay on the Fees screen only (no Fee chip in Message; the fee kind stays reserved).
+10. Done means
+CI green on seg/s8. Bundle table (before/after) in the PR. PR opened, not merged: merge only on Aditya's PASS of the phone steps below (planned after S10). S9 may branch from seg/s8 if Aditya asks before then.
+docs/STATE.md (S8 built, checks, sizes, decisions I made, known gaps), docs/SEGMENTS.md (S8 built; In/Out as built), docs/ARCHITECTURE.md (§3 tables, RLS rule 19, decision-log lines incl. the origin guard), this prompt in PROMPTS.md under S8.
+Setup for Aditya, one step at a time: VAPID env vars (§2.1); the seg/s8 preview address for Firebase Authorized domains + reCAPTCHA (remove after merge).
+Phone steps (manual only, real iPhone; add to STATE.md under S8):
+P (+91 99999 00011, Safari, not installed): send Absent today → the alert card offers "Add to Home Screen first", not a dead button.
+P: add to Home Screen, open from the icon, send a notice → card → Turn on → iOS asks → Allow.
+H: mark that child Present → P's locked phone shows "{child} marked present · {class} · {time}"; nothing else on the lock screen. Tap → opens the class screen.
+H: change that mark to Absent → P gets "Update: … marked absent".
+H: Message → Class cancelled → a date → Whole class → Send → P gets the push; /updates shows it with a dot; the class screen shows Cancelled.
+H: for a WhatsApp parent tap Send on WhatsApp → WhatsApp opens on that number with the text ready. Don't send.
+P (00022, number typed by the host, no invite used): sign in → "Yes, that's us" card → Yes → the class appears in My activities.
+P: Alerts switch off → H marks Present again on another day → no push.
+````
