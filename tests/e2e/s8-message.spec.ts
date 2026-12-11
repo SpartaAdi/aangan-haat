@@ -93,7 +93,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     await expect(box).toHaveAttribute("data-state", "on");
   });
 
-  test("1 · Today: the Message tile is live → Custom → Whole class → Send → app parent + one WhatsApp row per number", async () => {
+  test("S8-6 · 1 · Today: the Message tile is live → Custom → Whole class → Send → app parent + one WhatsApp row per number", async () => {
     test.setTimeout(60_000);
     const p = host.page;
     await p.goto("/host/today");
@@ -137,7 +137,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     expect(sql(`select count(*) from public.host_message_to t join public.host_message m on m.id = t.message_id where m.body like '%${RUN}' and t.whatsapp_tapped_at is not null`)).toBe("1");
   });
 
-  test("2 · the app parent: the message in the updates corner + one phone alert", async () => {
+  test("S8-5 · 2 · the app parent: the message in the updates corner + one phone alert", async () => {
     test.setTimeout(60_000);
     await expect.poll(() => sentTo(parent.id).filter((s) => s.body.includes(RUN)).length, { timeout: 20_000 }).toBe(1);
     expect(sentTo(parent.id).find((s) => s.body.includes(RUN))!.url).toBe(`/activities/${enrol("Aarav")}`);
@@ -161,7 +161,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     expect(sql(`select count(*) from public.host_message_to t join public.host_message m on m.id = t.message_id where m.body like '%${RUN}-one' and t.parent_profile_id = '${parent.id}'`)).toBe("0");
   });
 
-  test("4 · Cancel one day → Message step 2 with the text → Send; Today “Cancelled”; Mark attendance “Cancelled today”", async () => {
+  test("S8-5 · 4 · Cancel one day → Message step 2 with the text → Send; Today “Cancelled”; Mark attendance “Cancelled today”", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("cancel-day-link").click();
@@ -182,7 +182,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     await expect(p.getByTestId("att-row")).toHaveCount(0);
   });
 
-  test("5 · parent: “Cancelled · date” on the class screen; no Running late / Absent today; On leave still there", async () => {
+  test("S8-5 · 5 · parent: “Cancelled · date” on the class screen; no Running late / Absent today; On leave still there", async () => {
     const p = parent.page;
     await p.goto(`/activities/${enrol("Aarav")}`);
     await expect(p.getByTestId("class-time-change").first()).toHaveText(/^Cancelled · /);
@@ -191,7 +191,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     await expect(p.getByTestId("btn-leave")).toBeVisible();
   });
 
-  test("6 · Remove under “Coming up” → back on; “Tell parents” offers a ready message (nothing sent by itself)", async () => {
+  test("S8-7 · 6 · Remove under “Coming up” → back on; “Tell parents” offers a ready message (nothing sent by itself)", async () => {
     const p = host.page;
     const before = sql(`select count(*) from public.host_message m join public.business b on b.id = m.business_id where b.owner_id = '${host.id}'`);
     await p.goto(`/host/batches/${batchId}/time`);
@@ -216,7 +216,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     await expect(p.getByTestId("msg-text")).toHaveValue(new RegExp(`^Hello! ${batchName} on .+ will be at 6–[^(]+ \\(usually [^)]+\\)\\. `)); // times follow the clock (setup)
   });
 
-  test("8 · Holiday → dates → Save → step 2 with the holiday text", async () => {
+  test("S8-7 · 8 · Holiday → dates → Save → step 2 with the holiday text", async () => {
     const p = host.page;
     await p.goto("/host/message");
     await p.getByTestId("msg-kind-holiday").click();
@@ -230,7 +230,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     expect(sql(`select count(*) from public.batch_cancel where batch_id = '${batchId}' and holiday`)).toBe("3");
   });
 
-  test("9 · Hindi: the Message tile", async () => {
+  test("S8-10 · 9 · Hindi: the Message tile", async () => {
     const p = host.page;
     const origin = new URL(p.url()).origin;
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: origin }]);

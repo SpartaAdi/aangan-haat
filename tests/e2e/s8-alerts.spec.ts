@@ -102,7 +102,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
          insert into public.enrollment (batch_id, student_id, joined_on) select '${batchId}', s.id, '${TODAY}'::date - 30 from s`);
   });
 
-  test("1 · My activities: “Priya added Aarav to the class. Is that you?” → Yes → the class is in My activities", async () => {
+  test("S8-8 · 1 · My activities: “Priya added Aarav to the class. Is that you?” → Yes → the class is in My activities", async () => {
     const p = parent.page;
     await p.goto("/activities");
     const card = p.getByTestId("match-card");
@@ -119,7 +119,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     );
   });
 
-  test("2 · Updates: empty to start; iPhone in the browser → “Add Aangan to your Home Screen first”; then the switch turns on", async ({}, info) => {
+  test("S8-1 S8-2 · 2 · Updates: empty to start; iPhone in the browser → “Add Aangan to your Home Screen first”; then the switch turns on", async ({}, info) => {
     const p = parent.page;
     await p.goto("/updates");
     await expect(p.getByRole("heading", { name: "No updates yet" })).toBeVisible();
@@ -138,7 +138,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     expect(sql(`select granted from public.consent where profile_id = '${parent.id}' and purpose = 'alerts' order by decided_at desc, id desc limit 1`)).toBe("t");
   });
 
-  test("3 · host marks Aarav present → one alert; changed to absent → one “Update” alert (never on absent alone)", async () => {
+  test("S8-3 S8-4 · 3 · host marks Aarav present → one alert; changed to absent → one “Update” alert (never on absent alone)", async () => {
     test.setTimeout(90_000);
     const p = host.page;
     await p.goto(`/host/attendance/${batchId}/${TODAY}`);
@@ -170,7 +170,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     expect(sentTo(parent.id)).toHaveLength(2);
   });
 
-  test("4 · the Home bell shows the new update; the corner lists it with a dot; opening marks it read", async () => {
+  test("S8-5 · 4 · the Home bell shows the new update; the corner lists it with a dot; opening marks it read", async () => {
     const p = parent.page;
     await p.goto("/");
     const bell = p.getByTestId("updates-bell");
@@ -225,7 +225,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     await expect(host.page.getByTestId("not-them-chip")).toHaveText("Parent says this isn't them");
   });
 
-  test("7 · Hindi: the updates corner", async () => {
+  test("S8-10 · 7 · Hindi: the updates corner", async () => {
     const p = parent.page;
     await parent.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: new URL(p.url()).origin }]);
     await p.goto("/updates");
@@ -234,6 +234,31 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     await expect(p.getByTestId("alerts-switch")).toContainText("इस फ़ोन पर alerts");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await parent.context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: new URL(p.url()).origin }]);
+  });
+
+  test("S8-9 · alerts switched off → a new day's Present sends nothing", async () => {
+    test.setTimeout(60_000);
+    const pp = parent.page;
+    await pp.goto("/updates");
+    const box = pp.getByTestId("alerts-switch");
+    await expect(box).toHaveAttribute("data-state", "on");
+    await box.getByRole("switch").click();
+    await expect(box).toHaveAttribute("data-state", "off");
+    // Off = this phone is forgotten (the switch is per phone; the consent row stays as history).
+    await expect.poll(() => sql(`select count(*) from public.push_subscription where profile_id = '${parent.id}'`)).toBe("0");
+    // "Another day": forget today's sent alerts for Aarav, so only the switch can stop the next one.
+    sql(`delete from private.push_log where key like '%${enrol("Aarav")}%'`);
+    const before = sentTo(parent.id).length;
+    const p = host.page;
+    await p.goto(`/host/attendance/${batchId}/${TODAY}`);
+    const aarav = p.getByTestId("att-row").filter({ hasText: "Aarav" });
+    await expect(aarav).toHaveAttribute("data-status", "present");
+    await aarav.getByRole("button").first().click();
+    await expect(aarav).toHaveAttribute("data-status", "absent");
+    await aarav.getByRole("button").first().click();
+    await expect(aarav).toHaveAttribute("data-status", "present");
+    await p.waitForTimeout(9_000); // past the 6 s Undo wait
+    expect(sentTo(parent.id)).toHaveLength(before);
   });
 
   test("8 · signing out forgets this phone", async () => {
