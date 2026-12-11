@@ -1354,7 +1354,14 @@
     "daysAWeek": "{n, plural, one {# day a week} other {# days a week}}",
     "planLine": "{n, plural, one {# day} other {# days}} {fee}",
     "offWord": "off",
-    "free": "Free"
+    "free": "Free",
+    "saveChanges": "Save changes",
+    "discardTitle": "Discard changes?",
+    "discardBody": "Your changes to this student aren't saved yet.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
+    "joinedRangeEdit": "Pick a joining date between {from} and today.",
+    "badDiscount": "Check the ₹ off: from ₹1 up to the fee."
   },
   "join": {
     "bar": "Class invite",

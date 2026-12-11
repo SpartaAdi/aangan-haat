@@ -241,7 +241,7 @@ test.describe("S6a · Today + attendance", () => {
     await expect(p.getByTestId("days-note")).toHaveText("Applies from today. Past attendance doesn't change.");
     for (const d of [2, 3, 4, 5, 6, 7]) await p.getByTestId(`day-${d}`).click();
     await expect(p.getByTestId("day-1")).toHaveAttribute("aria-pressed", "true");
-    await p.getByTestId("save-days").click();
+    await p.getByTestId("save-student").click(); // S7d: one Save for the whole student screen
     await expect(p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Aarav" }).getByTestId("days-chip")).toHaveText("Mon only");
     expect(sql(`select days::text || ' ' || effective_from from public.enrollment_days where enrollment_id = '${enrol("Aarav")}' order by effective_from desc limit 1`)).toBe(`{1} ${TODAY}`);
     // Only past dates can be opened, so move "from today" back 6 days: the Wednesday in those 6 days is after the

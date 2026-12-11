@@ -208,8 +208,8 @@ test.describe("S6c · Several pages per login", () => {
     await p.goto(`/host/batches/${A.batch}`);
     await p.getByTestId("student-row").filter({ hasText: "Kabir" }).click();
     await p.getByTestId("edit-joined").fill(addDays(TODAY, -2));
-    await p.getByTestId("save-joined").click();
-    await expect(p.getByText(/Attendance is already marked on .*The joining date can't be after that\./)).toBeVisible();
+    await p.getByTestId("save-student").click(); // S7d: one Save; the refusal shows in the pinned bar
+    await expect(p.getByTestId("student-problem")).toHaveText(/Attendance is already marked on .*The joining date can't be after that\./);
     expect(sql(`select joined_on from public.enrollment where id = '${e}'`)).toBe(addDays(TODAY, -7));
   });
 

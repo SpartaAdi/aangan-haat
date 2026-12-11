@@ -1354,7 +1354,14 @@
     "daysAWeek": "हफ़्ते में {n} दिन",
     "planLine": "{n} दिन {fee}",
     "offWord": "कम",
-    "free": "मुफ़्त"
+    "free": "मुफ़्त",
+    "saveChanges": "बदलाव सेव करें",
+    "discardTitle": "बदलाव छोड़ दें?",
+    "discardBody": "इस स्टूडेंट में किए बदलाव अभी सेव नहीं हुए हैं।",
+    "keepEditing": "बदलाव जारी रखें",
+    "discard": "छोड़ दें",
+    "joinedRangeEdit": "जॉइन करने की तारीख {from} से आज के बीच चुनें।",
+    "badDiscount": "₹ छूट देखें: ₹1 से फ़ीस तक।"
   },
   "join": {
     "bar": "क्लास का invite",

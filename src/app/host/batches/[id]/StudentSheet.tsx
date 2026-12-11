@@ -17,7 +17,7 @@ import { addDays, indiaToday, type IsoDate } from "@/lib/attendance/rules";
 import { dayMonth } from "@/lib/attendance/format";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { deleteStudent, makeInvite, revokeInvite, setDays, setDiscount, setJoined, setStatus, updateStudent } from "../actions";
+import { deleteStudent, makeInvite, revokeInvite, saveStudent, type StudentChanges } from "../actions";
 import type { RosterBatch } from "./RosterView";
 
 const chip = (on: boolean) =>
@@ -69,6 +69,9 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
   const [removing, setRemoving] = useState(false);
   const [days, setDaysPicked] = useState<number[]>(row.days);
   const [dayOver, setDayOver] = useState<{ live: number; capacity: number } | null>(null);
+  const [status, setStatusPicked] = useState(row.status);
+  const [problem, setProblem] = useState<{ text: string; sig: string } | null>(null);
+  const [discarding, setDiscarding] = useState(false);
   // S6c: joining date (Aditya, 10 Dec). Earlier → earlier classes can be marked; later than a saved mark → refused.
   const today = indiaToday();
   const [joined, setJoinedPicked] = useState(row.joined_on);
@@ -85,35 +88,57 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
     if (close) onOpenChange(false);
   };
 
-  const saveDiscount = () => {
-    const d = { pct: offMode ? null : pct, off: offMode ? off : null, reason: pct !== null || (offMode && off !== null) ? (reason?.trim() || null) : null };
-    if (!discountValid(batch.fee, d)) return void notify(t("failed"));
-    start(async () => {
-      const r = await setDiscount(batch.id, row.enrollment_id, batch.fee, d.pct, d.off, d.reason);
-      if (!r.ok) return void notify(t("failed"));
-      done(t("discountSaved"));
-    });
+  // S7d: one Save for status, joining date, days, discount and names (Aditya, 11 Dec). Only changed parts are sent;
+  // the database saves them all or none. Invite, copy, stop link and remove stay instant.
+  const parent = names.parent.trim();
+  const child = adults ? "" : names.child.trim();
+  const showDays = status !== "left" && batch.days.length > 1;
+  const disc = { pct: offMode ? null : pct, off: offMode ? off : null, reason: pct !== null || (offMode && off !== null) ? (reason?.trim() || null) : null };
+  const changes: StudentChanges = {};
+  if (status !== row.status) changes.status = status;
+  if (joined !== row.joined_on) changes.joined_on = joined;
+  if (showDays && daysChanged) changes.days = days;
+  if (disc.pct !== row.discount_pct || disc.off !== row.discount_off || disc.reason !== row.discount_reason) changes.discount = disc;
+  // An empty parent name keeps the saved one (as before), so it is not a change on its own.
+  const parentChanged = parent !== "" && parent !== (s.parent_name ?? "");
+  const childChanged = !adults && child !== (s.child_first_name ?? "");
+  if (parentChanged || childChanged || names.age !== s.age_band) changes.details = { parent_name: parent, child_first_name: child, age_band: names.age };
+  const dirty = Object.keys(changes).length > 0;
+  // A problem belongs to the changes it was about: editing anything hides it.
+  const sig = JSON.stringify(changes);
+  const shownProblem = problem && problem.sig === sig ? problem.text : null;
+
+  const check = (): string | null => {
+    if (changes.joined_on !== undefined && (joined > today || joined < joinedMin)) return t("joinedRangeEdit", { from: dayMonth(joinedMin as IsoDate, locale) });
+    if (changes.days !== undefined && !days.length) return t("daysNeedOne");
+    if (changes.discount !== undefined && !discountValid(batch.fee, disc)) return t("badDiscount");
+    if (changes.details !== undefined) {
+      if (parent && !nameOk(parent)) return t("needName");
+      if (child && (!nameOk(child, CHILD_NAME_MAX) || /\d/.test(child))) return t("badChild");
+    }
+    return null;
   };
 
-  // A student's own days (S6a): chips limited to the batch's days, at least one; saved from today (India).
-  const saveDays = (allowOver: boolean) => {
-    if (!days.length) return void notify(t("daysNeedOne"));
+  const save = (allowOver: boolean) => {
+    if (!dirty) return;
+    const bad = check();
+    if (bad) return setProblem({ text: bad, sig });
     start(async () => {
-      const r = await setDays(batch.id, row.enrollment_id, days, allowOver);
+      const r = await saveStudent(batch.id, row.enrollment_id, batch.fee, changes, allowOver);
       if (!r.ok && r.problem === "over") return setDayOver({ live: r.live, capacity: r.capacity });
-      if (!r.ok) return void notify(t("failed"));
       setDayOver(null);
-      done(t("daysSaved"));
+      if (!r.ok && r.problem === "marks") return setProblem({ text: t("joinedBlocked", { date: dayMonth(r.first as IsoDate, locale) }), sig });
+      if (!r.ok) return setProblem({ text: t("failed"), sig });
+      done(t("detailsSaved"), true);
     });
   };
 
-  const saveJoined = () =>
-    start(async () => {
-      const r = await setJoined(batch.id, row.enrollment_id, joined);
-      if (!r.ok && r.problem === "marks") return void notify(t("joinedBlocked", { date: dayMonth(r.first as IsoDate, locale) }));
-      if (!r.ok) return void notify(t("failed"));
-      done(t("joinedSaved"));
-    });
+  // Closing with unsaved changes asks first (drag down, tap outside, Back).
+  const close = (o: boolean) => {
+    if (o) return;
+    if (dirty && !pending) return setDiscarding(true);
+    onOpenChange(false);
+  };
 
   const invite = () =>
     start(async () => {
@@ -141,7 +166,24 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
 
   return (
     <>
-      <BottomSheet open={open && !removing && dayOver === null} onOpenChange={onOpenChange} title={title} description={[s.child_first_name ? s.parent_name : null, showPhone(s.parent_phone)].filter(Boolean).join(" · ")}>
+      <BottomSheet
+        open={open && !removing && !discarding && dayOver === null}
+        onOpenChange={close}
+        title={title}
+        description={[s.child_first_name ? s.parent_name : null, showPhone(s.parent_phone)].filter(Boolean).join(" · ")}
+        footer={
+          <div className="pb-3">
+            {shownProblem && (
+              <p role="alert" className="mb-3 text-body font-semibold text-danger" data-testid="student-problem">
+                {shownProblem}
+              </p>
+            )}
+            <Button type="button" onClick={() => save(false)} disabled={!dirty || pending} aria-busy={pending} data-testid="save-student">
+              {pending && dirty ? t("saving") : t("saveChanges")}
+            </Button>
+          </div>
+        }
+      >
         <div className="space-y-6 pb-4">
           <section>
             <h3 className="mb-2 text-body font-semibold text-ink">{t("statusTitle")}</h3>
@@ -151,18 +193,10 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
                   key={st}
                   type="button"
                   role="radio"
-                  aria-checked={row.status === st}
-                  disabled={pending}
+                  aria-checked={status === st}
                   data-testid={`status-${st}`}
-                  onClick={() =>
-                    row.status !== st &&
-                    start(async () => {
-                      const r = await setStatus(batch.id, row.enrollment_id, st);
-                      if (!r.ok) return void notify(t("failed"));
-                      done(t("detailsSaved"));
-                    })
-                  }
-                  className={chip(row.status === st)}
+                  onClick={() => setStatusPicked(st)}
+                  className={chip(status === st)}
                 >
                   {t(`status.${st}`)}
                 </button>
@@ -191,12 +225,9 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
               onChange={(e) => setJoinedPicked(e.target.value || row.joined_on)}
               className={input}
             />
-            <Button type="button" variant="secondary" size="md" className="mt-2" onClick={saveJoined} disabled={pending || joined === row.joined_on || joined > today || joined < joinedMin} data-testid="save-joined">
-              {t("joinedSave")}
-            </Button>
           </section>
 
-          {row.status !== "left" && batch.days.length > 1 && (
+          {showDays && (
             <section>
               <h3 className="text-body font-semibold text-ink">{t("studentDaysTitle")}</h3>
               <p className="mb-2 text-small text-ink-3" data-testid="days-note">{t("daysNote")}</p>
@@ -215,9 +246,6 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
                 ))}
               </div>
               {!days.length && <p className="mt-2 text-small font-semibold text-warn" role="alert">{t("daysNeedOne")}</p>}
-              <Button type="button" variant="secondary" size="md" className="mt-2" onClick={() => saveDays(false)} disabled={pending || !daysChanged || !days.length} data-testid="save-days">
-                {t("daysSave")}
-              </Button>
             </section>
           )}
 
@@ -267,9 +295,6 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
                 : t("feeLine", { fee: formatINR(batch.fee, locale), final: formatINR(finalFee, locale) })}
               {reasonWords && <span className="ml-2 text-small font-semibold text-ink-2">· {reasonWords}</span>}
             </p>
-            <Button type="button" variant="secondary" size="md" className="mt-2" onClick={saveDiscount} disabled={pending} data-testid="save-discount">
-              {t("saveDiscount")}
-            </Button>
           </section>
 
           <section>
@@ -327,25 +352,6 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
                 </button>
               ))}
             </div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="md"
-              disabled={pending}
-              onClick={() => {
-                const parent = names.parent.trim();
-                const child = names.child.trim();
-                if (parent && !nameOk(parent)) return void notify(t("needName"));
-                if (child && (!nameOk(child, CHILD_NAME_MAX) || /\d/.test(child))) return void notify(t("badChild"));
-                start(async () => {
-                  const r = await updateStudent(batch.id, s.id, parent, adults ? "" : child, names.age);
-                  if (!r.ok) return void notify(t("failed"));
-                  done(t("detailsSaved"));
-                });
-              }}
-            >
-              {t("saveDetails")}
-            </Button>
           </section>
 
           <button type="button" onClick={() => setRemoving(true)} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4" data-testid="remove-student">
@@ -361,7 +367,20 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
         confirm={t("overYes")}
         cancel={t("cancel")}
         pending={pending}
-        onConfirm={() => saveDays(true)}
+        onConfirm={() => save(true)}
+      />
+      <ConfirmSheet
+        open={discarding}
+        onOpenChange={setDiscarding}
+        title={t("discardTitle")}
+        body={t("discardBody")}
+        confirm={t("discard")}
+        cancel={t("keepEditing")}
+        danger
+        onConfirm={() => {
+          setDiscarding(false);
+          onOpenChange(false);
+        }}
       />
       <ConfirmSheet
         open={removing}

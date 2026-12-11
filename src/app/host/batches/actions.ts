@@ -137,58 +137,70 @@ async function call(fn: string, args: Record<string, unknown>, batchId?: string)
   }
 }
 
-/** S6c: change a child's joining date. Later than a saved mark is refused (Aditya: block) → the first marked day. */
-export async function setJoined(batchId: string, enrollmentId: string, date: string): Promise<{ ok: true } | { ok: false; problem: "marks"; first: string } | { ok: false; problem: "failed" }> {
+export type StudentChanges = {
+  status?: "trial" | "active" | "left";
+  joined_on?: string;
+  days?: number[];
+  discount?: { pct: number | null; off: number | null; reason: string | null };
+  details?: { parent_name: string; child_first_name: string; age_band: string };
+};
+
+export type SaveStudentResult =
+  | { ok: true }
+  | { ok: false; problem: "over"; live: number; capacity: number }
+  | { ok: false; problem: "marks"; first: string }
+  | { ok: false; problem: "failed" };
+
+/**
+ * S7d: one Save on the student screen (Aditya, 11 Dec). Only the changed parts are sent; student_save applies them
+ * all-or-nothing with the same checks as the old one-part saves: a joining date later than a saved mark → `marks`
+ * (the first marked day); a new day over capacity → `over` (ask, then save again with allowOver).
+ */
+export async function saveStudent(batchId: string, enrollmentId: string, fee: number, changes: StudentChanges, allowOver: boolean): Promise<SaveStudentResult> {
   try {
-    if (!UUID.test(batchId) || !UUID.test(enrollmentId) || !ISO_DAY.test(date)) return { ok: false, problem: "failed" };
-    const me = await myClass();
-    if (!me) return { ok: false, problem: "failed" };
-    const { data, error } = await me.supabase.rpc("enrollment_set_joined", { p_enrollment: enrollmentId, p_date: date });
-    if (error) return { ok: false, problem: "failed" };
-    const r = data as { ok: boolean; problem?: string; first?: string };
-    if (!r.ok) return r.problem === "marks" && r.first ? { ok: false, problem: "marks", first: r.first } : { ok: false, problem: "failed" };
-    refresh(me.page.page_code, batchId);
-    revalidatePath("/host/attendance");
-    return { ok: true };
-  } catch {
-    return { ok: false, problem: "failed" };
-  }
-}
-
-export async function setStatus(batchId: string, enrollmentId: string, status: "trial" | "active" | "left") {
-  if (!UUID.test(enrollmentId) || !UUID.test(batchId) || !["trial", "active", "left"].includes(status)) return { ok: false };
-  return call("enrollment_set_status", { p_enrollment: enrollmentId, p_status: status }, batchId);
-}
-
-export type SetDaysResult = { ok: true } | { ok: false; problem: "over"; live: number; capacity: number } | { ok: false; problem: "failed" };
-
-/** A student's own days, from today (India). Past attendance keeps the days that were in force then. */
-export async function setDays(batchId: string, enrollmentId: string, days: number[], allowOver: boolean): Promise<SetDaysResult> {
-  try {
-    if (!UUID.test(enrollmentId) || !UUID.test(batchId) || !Array.isArray(days) || days.length < 1 || days.length > 7 || !days.every((d) => Number.isInteger(d) && d >= 1 && d <= 7)) {
-      return { ok: false, problem: "failed" };
+    if (!UUID.test(batchId) || !UUID.test(enrollmentId) || typeof changes !== "object" || changes === null) return { ok: false, problem: "failed" };
+    const c: StudentChanges = {};
+    if (changes.status !== undefined) {
+      if (!["trial", "active", "left"].includes(changes.status)) return { ok: false, problem: "failed" };
+      c.status = changes.status;
+    }
+    if (changes.joined_on !== undefined) {
+      if (typeof changes.joined_on !== "string" || !ISO_DAY.test(changes.joined_on)) return { ok: false, problem: "failed" };
+      c.joined_on = changes.joined_on;
+    }
+    if (changes.days !== undefined) {
+      const d = changes.days;
+      if (!Array.isArray(d) || d.length < 1 || d.length > 7 || !d.every((x) => Number.isInteger(x) && x >= 1 && x <= 7)) return { ok: false, problem: "failed" };
+      c.days = d;
+    }
+    if (changes.discount !== undefined) {
+      const d = changes.discount;
+      if (typeof d !== "object" || d === null || !discountValid(fee, d)) return { ok: false, problem: "failed" };
+      c.discount = { pct: d.pct, off: d.off, reason: d.reason };
+    }
+    if (changes.details !== undefined) {
+      const d = changes.details;
+      if (typeof d !== "object" || d === null || typeof d.parent_name !== "string" || typeof d.child_first_name !== "string" || typeof d.age_band !== "string") {
+        return { ok: false, problem: "failed" };
+      }
+      c.details = { parent_name: d.parent_name, child_first_name: d.child_first_name, age_band: d.age_band };
     }
     const me = await myClass();
     if (!me) return { ok: false, problem: "failed" };
-    const { data, error } = await me.supabase.rpc("enrollment_days_set", { p_enrollment: enrollmentId, p_days: days, p_allow_over: allowOver === true });
+    const { data, error } = await me.supabase.rpc("student_save", { p_enrollment: enrollmentId, p_changes: c, p_allow_over: allowOver === true });
     if (error) return { ok: false, problem: "failed" };
-    const r = data as { ok: boolean; live?: number; capacity?: number };
-    if (!r.ok) return { ok: false, problem: "over", live: r.live ?? 0, capacity: r.capacity ?? 0 };
+    const r = data as { ok: boolean; problem?: string; first?: string; live?: number; capacity?: number };
+    if (!r.ok) {
+      if (r.problem === "marks" && r.first) return { ok: false, problem: "marks", first: r.first };
+      if (r.problem === "over") return { ok: false, problem: "over", live: r.live ?? 0, capacity: r.capacity ?? 0 };
+      return { ok: false, problem: "failed" };
+    }
     refresh(me.page.page_code, batchId);
+    if (c.joined_on !== undefined || c.days !== undefined || c.status !== undefined) revalidatePath("/host/attendance");
     return { ok: true };
   } catch {
     return { ok: false, problem: "failed" };
   }
-}
-
-export async function setDiscount(batchId: string, enrollmentId: string, fee: number, pct: number | null, off: number | null, reason: string | null) {
-  if (!UUID.test(enrollmentId) || !UUID.test(batchId) || !discountValid(fee, { pct, off, reason })) return { ok: false };
-  return call("enrollment_set_discount", { p_enrollment: enrollmentId, p_pct: pct, p_off: off, p_reason: reason }, batchId);
-}
-
-export async function updateStudent(batchId: string, studentId: string, parentName: string, childName: string, ageBand: string) {
-  if (!UUID.test(studentId) || !UUID.test(batchId)) return { ok: false };
-  return call("student_update", { p_student: studentId, p_parent_name: parentName, p_child_first_name: childName, p_age_band: ageBand }, batchId);
 }
 
 export async function deleteStudent(batchId: string, studentId: string) {

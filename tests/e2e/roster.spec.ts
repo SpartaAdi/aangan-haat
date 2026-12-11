@@ -175,15 +175,29 @@ test.describe("S5 · batches + roster", () => {
     await p.goto(batchUrl);
   });
 
-  test("6 · 10% sibling: ₹1,500 → ₹1,350, host only", async () => {
+  test("6 · 10% sibling: ₹1,500 → ₹1,350, host only — one Save with the status, Discard asks first", async () => {
     const p = host.page;
     await p.goto(batchUrl);
     await openStudent(p, others[0]!.slice(-4));
+    // S7d: one "Save changes" pinned at the bottom, off until something changes; status chips wait for it too.
+    const save = p.getByTestId("save-student");
+    await expect(save).toBeDisabled();
+    const enrolment = `select e.status from public.enrollment e join public.student s on s.id = e.student_id where s.business_id = '${businessId}' and s.parent_phone = '${others[0]}'`;
+    await p.getByTestId("status-trial").click();
+    await expect(p.getByTestId("status-trial")).toHaveAttribute("aria-checked", "true");
+    expect(sql(enrolment)).toBe("active");
     await p.getByTestId("pct-10").click();
     await p.getByTestId("reason-sibling").click();
     await expect(p.getByTestId("fee-preview")).toContainText("₹1,350");
-    await p.getByTestId("save-discount").click();
-    await expect(p.getByText("Discount saved")).toBeVisible();
+    await expect(save).toBeEnabled();
+    // Closing with unsaved changes asks; Keep editing brings the sheet back as it was.
+    await p.keyboard.press("Escape");
+    await expect(p.getByText("Discard changes?")).toBeVisible();
+    await p.getByRole("button", { name: "Keep editing" }).click();
+    await expect(p.getByTestId("pct-10")).toHaveAttribute("aria-pressed", "true");
+    await save.click();
+    await expect(p.getByText("Saved", { exact: true })).toBeVisible();
+    expect(sql(enrolment)).toBe("trial");
     await p.goto(batchUrl);
     await expect(p.getByTestId("fee-line").first()).toContainText("₹1,500 → ₹1,350 · 10% Sibling");
     expect(sql(`select public.fee_after_discount(1500, 10, null)`)).toBe("1350");
@@ -296,6 +310,29 @@ test.describe("S5 · batches + roster", () => {
     expect(again.headers()["cache-control"]).toContain("no-store");
     const foreign = await p.request.post("/host/batches/export", { headers: { origin: "https://evil.example" } });
     expect(foreign.status()).toBe(403);
+  });
+
+  test("10b · S7d: the student sheet in Hindi + Bigger text at 320 px — the pinned Save and the Discard question fit", async ({ browser, baseURL }) => {
+    const big = await browser.newContext({ viewport: { width: 320, height: 700 } });
+    await big.addCookies([...(await host.context.cookies()), { name: "aangan_text", value: "large", url: baseURL! }]);
+    await returning(big, baseURL!, "hi");
+    const q = await big.newPage();
+    await q.goto(batchUrl);
+    await expect(q.locator("html")).toHaveAttribute("data-text", "large");
+    await q.getByTestId("student-row").first().click();
+    const saveBtn = q.getByTestId("save-student");
+    await expect(saveBtn).toHaveText("बदलाव सेव करें");
+    await expect(saveBtn).toBeInViewport();
+    const fits = (sel: string) => q.locator(sel).evaluateAll((els) => els.every((el) => el.scrollWidth <= el.clientWidth + 1));
+    expect(await fits("[data-vaul-drawer] button, [data-vaul-drawer] h2, [data-vaul-drawer] p")).toBe(true);
+    expect((await saveBtn.boundingBox())!.height).toBeGreaterThanOrEqual(52);
+    await q.getByTestId("status-left").click(); // the first row is never Left: this is a change
+    await q.keyboard.press("Escape");
+    await expect(q.getByText("बदलाव छोड़ दें?")).toBeVisible();
+    expect(await fits("[data-vaul-drawer] button")).toBe(true);
+    await q.getByRole("button", { name: "छोड़ दें", exact: true }).click();
+    await expect(q.locator("[data-vaul-drawer]")).toHaveCount(0);
+    await big.close();
   });
 
   test("11 · archiving marks everyone left and takes the batch off the page", async ({ browser, baseURL }) => {
