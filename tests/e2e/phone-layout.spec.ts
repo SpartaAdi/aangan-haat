@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { hasLocalSupabase } from "./helpers";
-import { addDays, expectFits, istToday, layoutProblems, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, expectFits, glance, istToday, layoutProblems, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
  * "Nothing cut off or overlapping" steps (docs/PHONE-TESTS-MAP.md): C13 T12 F15 U1 R7 L2 X7, plus U4 U5 U6 (Edit batch)
@@ -33,7 +33,7 @@ async function sweep(p: Page, info: TestInfo, label: string, paths: (string | [s
     await expect(p.locator("main").first()).toBeVisible();
     if (then) await then(p);
     const { errors, notes } = await layoutProblems(p, { narrow: p.viewportSize()!.width <= 320 });
-    await info.attach(`${label} ${path.replace(/[^a-z0-9]+/gi, "_")}.png`, { body: await p.screenshot({ fullPage: true }), contentType: "image/png" });
+    await info.attach(`${label} ${path.replace(/[^a-z0-9]+/gi, "_")}.png`, { body: await glance(p), contentType: "image/png" });
     if (errors.length) found[path] = errors;
     if (notes.length) allNotes.push(`${path}\n  ${notes.join("\n  ")}`);
   }

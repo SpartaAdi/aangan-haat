@@ -119,11 +119,21 @@ export async function layoutProblems(page: Page, o: { narrow: boolean } = { narr
   }, o.narrow);
 }
 
+/**
+ * A screenshot for a human glance. 1 px per CSS px, because WebKit refuses images taller than 32,767 px and the
+ * Hindi + Bigger text legal pages at 320 px are longer than that at the iPhone's 3x. A page still too tall gets
+ * a screen-sized shot only.
+ */
+export async function glance(page: Page): Promise<Buffer> {
+  const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+  return page.screenshot({ fullPage: tall < 30000, scale: "css" });
+}
+
 /** Runs the four checks, attaches a full-page screenshot (and any notes) to the report; fails on errors only. */
 export async function expectFits(page: Page, info: TestInfo, label: string) {
   const narrow = page.viewportSize()!.width <= 320;
   const { errors, notes } = await layoutProblems(page, { narrow });
-  await info.attach(`${label}.png`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+  await info.attach(`${label}.png`, { body: await glance(page), contentType: "image/png" });
   if (notes.length) await info.attach(`${label} notes.txt`, { body: notes.join("\n"), contentType: "text/plain" });
   expect(errors, `${label}: ${page.url()}`).toEqual([]);
 }
