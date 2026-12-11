@@ -493,3 +493,20 @@ html[data-text="large"] .time-pair-row > :first-child,
 html[lang="hi"] .time-pair-row > :first-child {
   grid-column: 1 / -1;
 }
+
+/* S7c legal pages: tables become one card per row on narrow phones (and a bit wider with Bigger text), like the
+   S7b admin tables. Each cell shows its column name from data-label. */
+@media (max-width: 399.98px) {
+  .legal-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .legal-table tbody, .legal-table tr, .legal-table td { display: block; }
+  .legal-table tr { padding-block: 0.5rem; }
+  .legal-table td { padding-block: 0.25rem; padding-right: 0; }
+  .legal-table td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; font-size: var(--text-small); font-weight: 600; color: var(--color-ink-3); }
+}
+@media (max-width: 599.98px) {
+  html[data-text="large"] .legal-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html[data-text="large"] .legal-table tbody, html[data-text="large"] .legal-table tr, html[data-text="large"] .legal-table td { display: block; }
+  html[data-text="large"] .legal-table tr { padding-block: 0.5rem; }
+  html[data-text="large"] .legal-table td { padding-block: 0.25rem; padding-right: 0; }
+  html[data-text="large"] .legal-table td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; font-size: var(--text-small); font-weight: 600; color: var(--color-ink-3); }
+}

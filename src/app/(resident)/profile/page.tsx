@@ -1,4 +1,4 @@
-import { ChevronRight, LifeBuoy, LogOut, Repeat, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronRight, FileText, LifeBuoy, LogOut, Repeat, ShieldCheck, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -26,6 +26,7 @@ export default async function ProfilePage() {
   const t = await getTranslations("profile");
   const tf = await getTranslations("flat");
   const tsup = await getTranslations("support");
+  const tlegal = await getTranslations("legalDoc");
   const flat = account ? await loadFlatView(account) : null;
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // The admin row: only for accounts the database says hold the admin role. Everyone else sees nothing,
@@ -131,6 +132,12 @@ export default async function ProfilePage() {
           <Link href="/profile/help" className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="help-row">
             <LifeBuoy className="size-5 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0 flex-1 text-body font-semibold text-ink">{tsup("row")}</span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+          {/* S7c: the three legal pages, next to Help. */}
+          <Link href="/profile/legal" prefetch={false} className="pressable flex min-h-14 items-center gap-3 border-t border-line py-3" data-testid="legal-row">
+            <FileText className="size-5 shrink-0 text-brand" aria-hidden />
+            <span className="min-w-0 flex-1 text-body font-semibold text-ink">{tlegal("profileRow")}</span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
           </Link>
         </section>

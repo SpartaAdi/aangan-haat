@@ -23,6 +23,7 @@ export default async function HelpPage() {
   const account = await accountOrGuest();
   const [t, locale] = await Promise.all([getTranslations("support"), getLocale()]);
   const tc = await getTranslations("common");
+  const tl = await getTranslations("legalDoc");
   const when = (iso: string) =>
     new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(iso));
 
@@ -110,6 +111,16 @@ export default async function HelpPage() {
           )}
         </section>
         <SupportEmail />
+        {/* S7c: one quiet line to the Complaints & contact page (timelines, every way to reach us). */}
+        <p className="text-center text-small text-ink-2" data-testid="help-legal-line">
+          {tl.rich("helpLine", {
+            link: (chunks) => (
+              <a href="/contact?from=help" className="inline-block py-3 font-semibold text-brand underline underline-offset-4">
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
       </main>
     </>
   );

@@ -420,7 +420,15 @@
     },
     "termsRequired": "आगे बढ़ने के लिए Terms of Use और Privacy Notice स्वीकार करें।",
     "optional": "ज़रूरी नहीं",
-    "logged": "हम हर पसंद की तारीख, समय और आपने कौन सी wording देखी, नोट करते हैं।"
+    "logged": "हम हर पसंद की तारीख, समय और आपने कौन सी wording देखी, नोट करते हैं।",
+    "pilot-1": {
+      "adultTitle": "मेरी उम्र 18 साल या उससे ज़्यादा है",
+      "adultBody": "Account सिर्फ़ बड़ों के लिए हैं। बच्चे कभी sign in नहीं करते।",
+      "termsTitle": "मैं Terms of Use और Privacy Notice स्वीकार करता/करती हूँ",
+      "termsBody": "<terms>Terms of Use</terms> और <privacy>Privacy Notice</privacy> (pilot version) पढ़ें। आपका flat नंबर पड़ोसियों या hosts को कभी नहीं दिखता।",
+      "alertsTitle": "मेरी classes और orders के alerts भेजें",
+      "alertsBody": "जैसे: आज class cancel, fee reminder, order तैयार। जब तक आप चालू न करें, बंद रहेगा।"
+    }
   },
   "addMobile": {
     "title": "अपना मोबाइल नंबर जोड़ें?",
@@ -1730,5 +1738,50 @@
     "waiting": "आपने {name} को बताया कि पेमेंट कर दिया। {name} के कन्फ़र्म करने का इंतज़ार है।",
     "notYet": "मैंने अभी पेमेंट नहीं किया",
     "waivedParent": "इस महीने फ़ीस नहीं।"
+  },
+  "legalDoc": {
+    "version": "Version {version} · {date} से लागू",
+    "summaryTitle": "छोटे में",
+    "englishApplies": "नीचे पूरा text अंग्रेज़ी में है। वही English text लागू होता है।",
+    "onThisPage": "इस पेज पर",
+    "fullText": "पूरा text",
+    "otherPages": "ये भी पढ़ें",
+    "profileRow": "Terms, privacy और शिकायत",
+    "profileVersion": "Version {version}। कोई सवाल? Profile → मदद और शिकायत।",
+    "helpLine": "शिकायत का समय और हमसे बात करने के सारे तरीके: <link>शिकायत और संपर्क</link>",
+    "footerLabel": "Terms, privacy और शिकायत",
+    "footerTerms": "Terms",
+    "footerPrivacy": "Privacy",
+    "footerContact": "शिकायत",
+    "terms": {
+      "title": "Terms of Use",
+      "row": "Aangan इस्तेमाल करने के नियम",
+      "s1": "Aangan Haat, Tulip Violet के लोगों के लिए मुफ़्त ऐप है। इसे Aditya Singh खुद चलाते हैं (कोई कंपनी या RWA नहीं)।",
+      "s2": "Account सिर्फ़ बड़ों (18+) के लिए हैं। बच्चे कभी sign in नहीं करते।",
+      "s3": "Classes और services पड़ोसी चलाते हैं। Aangan उन्हें जाँचता या certify नहीं करता: \"Host states\" host के अपने शब्द हैं।",
+      "s4": "Aangan पैसों को कभी नहीं छूता। आप host को सीधे UPI या cash से देते हैं; \"I've paid\" और \"Mark paid\" सिर्फ़ नोट हैं, रसीद नहीं।",
+      "s5": "Hosts: सिर्फ़ सच लिखें, सिर्फ़ उन्हीं parents को जोड़ें जो राज़ी हैं, और फ़ोटो में बच्चे कभी न हों। WhatsApp दबाने वाले पड़ोसियों तक आपका नंबर पहुँचता है।",
+      "s6": "Emergency? 112 पर कॉल करें। किसी बच्चे की चिंता हो? तुरंत बताएं: Profile → मदद और शिकायत।"
+    },
+    "privacy": {
+      "title": "Privacy Notice",
+      "row": "हम क्या रखते हैं, कौन देखता है, आपके हक़",
+      "s1": "Aangan में आपके data की ज़िम्मेदारी Aditya Singh की है।",
+      "s2": "हम कम से कम रखते हैं: आपका नाम, मोबाइल या email, टावर, और बच्चे का सिर्फ़ पहला नाम और उम्र-वर्ग।",
+      "s3": "आपका flat नंबर पड़ोसियों या hosts को कभी नहीं दिखता। Flat का document जाँच के बाद मिटा दिया जाता है।",
+      "s4": "Hosts सिर्फ़ अपने students की जानकारी देखते हैं। Live पेज पर WhatsApp दबाने वाले हर sign in किए व्यक्ति को उस host का नंबर मिलता है।",
+      "s5": "न data बेचते हैं, न ads दिखाते हैं। Database मुंबई में है, और encrypted backup 30 दिन रहते हैं।",
+      "s6": "अपना data देखना, ठीक करना या मिटवाना हो तो Profile → मदद और शिकायत, email या WhatsApp पर कहें। हम 15 दिन में कर देते हैं।"
+    },
+    "contact": {
+      "title": "शिकायत और संपर्क",
+      "row": "शिकायत करें, Aditya से बात करें, हम कितनी जल्दी जवाब देते हैं",
+      "s1": "Emergency? 112 पर कॉल करें। बच्चा ख़तरे में हो: Childline 1098।",
+      "s2": "शिकायत: Profile → मदद और शिकायत → \"शिकायत दर्ज करें\", या Aditya Singh को WhatsApp या email करें।",
+      "s3": "हम हर दिन सुबह 8 से रात 10 बजे तक जवाब देते हैं।",
+      "s4": "24 घंटे में जवाब देते हैं और 15 दिन में हल करते हैं।",
+      "s5": "कुछ हटवाना हो: 72 घंटे में कार्रवाई।",
+      "s6": "बच्चे की सुरक्षा: जवाब के समय में 6 घंटे के अंदर पहला जवाब।"
+    }
   }
 }

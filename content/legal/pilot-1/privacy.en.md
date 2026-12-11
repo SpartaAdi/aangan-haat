@@ -1,0 +1,119 @@
+<!-- Aangan Haat · Privacy Notice · version pilot-1. Source: Legal Pack v0.2 (24 Nov 2026), adapted to what the app does
+     (docs/legal/CHANGES-pilot-1.md). Not reviewed by a lawyer yet (docs/legal/LAWYER-CHECKS.md). Every statement here was
+     checked against the code on 11 Dec 2026. Never put a [LAWYER CHECK] note in this file. -->
+
+This notice explains what personal data Aangan holds, why, who sees it, how long it is kept, and how to control it. It is written to meet the notice duties of the Digital Personal Data Protection Act 2023 (DPDP Act). It describes only what the app does today, in the pilot. You can ask us for this notice in Hindi or another language of the Eighth Schedule.
+
+## 1. Who is responsible for your data
+
+{{OPERATOR}}, the individual who runs Aangan Haat ("Aangan", "we"), {{ADDRESS}}. Contact: {{EMAIL}}, or WhatsApp {{WHATSAPP}}. More on the [Complaints & contact](/contact) page.
+
+**Hosts.** A host decides how to run her own class, but the records she keeps in Aangan (her students, attendance and fees) are stored and protected by Aangan under this notice. Anything a host copies out of Aangan (an Excel download, her own WhatsApp chats) is her responsibility.
+
+## 2. What we collect, and why
+
+| Data | From | Why |
+|---|---|---|
+| Your name, mobile number and/or email address; your Google account's email and name if you use "Continue with Google"; a passkey's public key if you turn on fingerprint or face unlock | You | To sign you in and let people you deal with recognise you. Your fingerprint or face never leaves your phone |
+| Your tower, language, text size, and what you told us you're interested in (for example "Learn & play", children's age groups) | You | To show the app in your language and size, and show you relevant things. Never a child's name |
+| Your choices on the consent screen (18+, these terms, alerts) with the date, time and wording version | You | To prove what you agreed to |
+| Flat number and a flat document (MyGate screenshot, rent agreement or maintenance bill) | You, in Profile → "Confirm your flat" | To check you live in Tulip Violet. The document is deleted after the check (section 5) |
+| If you run a page: page name, type, what you offer, timings, bio, "Host states" answers, photos of your space, batches and fees, your UPI ID if you add one | You | To show your page and run your records |
+| Students a host adds: parent's mobile number, parent's name (optional), child's first name (optional), age group, joining date, days, any discount and its reason | The host (typed, pasted, or picked from her phone's contacts) | The host's own records of who comes to her class |
+| Attendance (present or absent, and a reason: Sick, Travel or Other), make-up classes | The host, and the parent for reasons | Knowing who came; the parent sees their own child's record |
+| Parent notices: "Running late", "Absent today", "On leave" with dates and an optional reason (Sick, Travel or Other) | The parent | Letting the host know |
+| Fees: amount due each month, discount, "I've paid", "Mark paid" with the way it was paid (UPI, cash or other) | The host and the parent | Each side's record of fees. No money passes through Aangan |
+| Complaints and help requests (your text, a category, our reply) | You | To answer and act on them |
+| Pages drafted from the society noticeboard: business name, type, category, tower, timings, the owner's mobile number and first name, the date seen, language, a private note | Society noticeboard flyers, typed in by {{OPERATOR}} | To offer the owner a ready-made page. Nothing is public unless she claims and publishes it |
+| Usage: pages opened, a few actions (attendance marked, notice sent, make-up added, app installed), device and browser type | Your phone | To fix problems and see whether hosts use the app. No advertising IDs |
+
+We do **not** collect: a child's surname, date of birth, school, gender or photo; Aadhaar or PAN numbers; your bank or card details; your location from GPS. A host who picks parents from her phone's contacts shares only the names and numbers she chooses; Aangan never reads her contact list.
+
+**Alerts.** The consent screen and Profile have a switch for alerts about your classes and orders. Aangan does not send any alerts yet. When we add them, we'll use only what that switch says.
+
+## 3. What we never do
+
+- Sell or rent personal data, or show ads.
+- Profile or target children, or track a child beyond the attendance the host keeps.
+- Show a child's name together with a flat number and a weekly schedule, to anyone.
+- Show your flat number to other residents or to hosts.
+
+## 4. Who sees what
+
+| Who | Sees |
+|---|---|
+| Anyone with a page link (no sign-in needed) | A live page: its name, what it offers, the tower (never the flat), the host's first name, bio, "Host states", photos of the space, batch times, fees and seats left. Pages are kept out of search engines |
+| Anyone signed in to Aangan | Everything above, plus the host's mobile number when they tap "WhatsApp {name}" on a live page (to open a WhatsApp chat with her) |
+| A host | For her own students only: the parent's name and full mobile number, the child's first name and age group, days, attendance, notices, fees and discounts. She can download her students and each month's fees to Excel. She never sees your flat number or your tower |
+| A parent whose number is on a host's list, after confirming it (below) | Their own children's class, days, attendance, notices, fees and discounts, and the host's first name and UPI ID. Never other children |
+| {{OPERATOR}} as admin | What is needed to check flats, run drafts, answer complaints and keep the app working. Opening a flat document or showing a person's full mobile number needs a stated reason and is logged |
+| Service providers (section 6) | Only what they need to run their part |
+| Police, courts, government | Only when the law requires it, for example under the POCSO Act or a court order |
+
+**A child on a host's list.** A host can add a child (first name optional, and age group) with the parent's number. Until the parent confirms, the record is **host only**: only that host can see it, and the parent has no access. The host can send the parent a one-time invite link (it works for 30 days). When the parent signs in with that same mobile number and confirms, the record becomes **parent confirmed**: the parent can then see it, send notices and see fees. Confirming links every child on that host's list with the same parent number (for example brothers and sisters).
+
+**If you'd rather not be on a host's list,** tell the host, or ask us (section 8) and we will arrange removal with the host within 15 days. A confirmed parent can also tap "Remove us from this class" in My activities: the child is marked as left at once, and the record is cleaned up 90 days later (section 5).
+
+**WhatsApp and UPI.** When you use a WhatsApp or UPI button, the message or payment goes through your own WhatsApp or UPI app. A UPI payment note contains the class, the month and the child's first name, so your UPI app and the banks see it. When we confirm your flat, we may tell you on WhatsApp, and that message includes your flat number.
+
+## 5. How long we keep it
+
+| Data | Kept |
+|---|---|
+| Flat document | Deleted when we decide on it. If nobody decides, deleted automatically 30 days after you sent it. An upload you never finished is deleted after 1 day |
+| Record of the flat check | The result, the kind of document, the flat number you typed, dates and any reason we gave: kept until your account is deleted |
+| Your account, profile and consent records | Until your account is deleted |
+| A child on a host's list, with attendance, notices and days | While the child is in that host's classes. 90 days after the child has left all of that host's classes, the names and phone number are erased and the attendance and notices are deleted. The host can also remove a record at any time |
+| Parent notices | Deleted 30 days after their last day |
+| Fee records | While the student is on the list. After the 90-day clean-up above, the amounts and dates stay in the host's records without any name or phone number |
+| Noticeboard drafts | Deleted after 60 days if nobody claims them. When the owner claims her page, her phone number and first name in the draft are deleted at once |
+| Complaints and help requests | Until your account is deleted |
+| Admin log | For as long as Aangan runs (see section 7) |
+| Usage counts | Daily totals without names are kept up to 180 days |
+| Backups | Every night we make an encrypted copy of the database (section 7). Each copy is deleted after 30 days. So data we delete, or that a clean-up removes, can stay inside these encrypted copies for up to 30 days. After that it is gone for good |
+
+A file a host downloads from Aangan (for example the Excel of her students) stays on her phone or computer until she deletes it.
+
+## 6. Service providers we use
+
+| Provider | What for | Where |
+|---|---|---|
+| Supabase | Database, sign-in and file storage | Mumbai, India |
+| Vercel | Runs the app | Mumbai, India (the app's servers); pages are delivered through Vercel's worldwide network |
+| Google Firebase and reCAPTCHA | Sending and checking SMS sign-in codes, and blocking automated abuse on the sign-in screen. After you sign in we ask Firebase to delete your number; if that fails, Firebase may keep it | Google's servers, which may be outside India |
+| Google (Gmail) | Sending email sign-in codes | Google's servers, which may be outside India |
+| Google sign-in | Only if you choose "Continue with Google" | Google's servers, which may be outside India |
+| PostHog | Counting pages opened and the few actions in section 2. Set up without names, phone numbers, emails or flat numbers, and without recording your screen. Like any website, it sees the internet address (IP) your phone connects from, and it learns which page you opened (for a host's page, its name) | European Union |
+| Sentry | Error reports, when we switch it on. Set up to remove personal data from reports | Sentry's servers, which may be outside India |
+| GitHub | Stores the encrypted nightly backups for 30 days | GitHub's servers, which may be outside India |
+
+The DPDP Act allows data to be processed outside India except in countries the Government restricts.
+
+**On your phone.** The app keeps a few small cookies and stored settings so it works: your language, text size, that you are signed in, which of your pages you're working on, whether you've seen the welcome screens, a hint about fingerprint or face unlock, and (for page links) that a page-open was already counted today. PostHog keeps an anonymous ID. None of these are used for advertising.
+
+## 7. How we protect it
+
+- Data is encrypted on its way to and from the app and when it is stored.
+- Database rules stop one host from seeing another host's students, and stop residents from seeing each other's details.
+- The admin console needs a second step (an authenticator app code) every 12 hours.
+- An **admin log** records each admin action (for example a flat decision, opening a flat document, showing a person's full number, a complaint reply) and the nightly clean-ups. It holds account IDs, the action and a reason code, never names, phone numbers or flat numbers. Nobody can change or delete it, and it is kept for as long as Aangan runs. We do not keep a separate log of every time a host or parent opens a record.
+- Backups are encrypted before they leave the computer that makes them, with a passphrase known only to {{OPERATOR}} (and kept as an encrypted secret in GitHub so the nightly job can use it). Each backup is test-restored to check it works.
+- If a breach affects your data, we will tell you without delay what happened, what it means for you and what we are doing, and report it to the Data Protection Board of India.
+
+## 8. Your rights
+
+| Right | How, today |
+|---|---|
+| See what we hold about you | Ask through Profile → Help and complaints, email or WhatsApp. We reply within 15 days |
+| Correct your data | Change your name and tower in Profile yourself. For anything else, ask us. A host can correct a parent or child name on her list |
+| Delete your data or your account, or a child's record | Ask through Profile → Help and complaints, email or WhatsApp. We do it within 15 days |
+| Withdraw consent | The alerts switch is in Profile → Your choices. To withdraw your agreement to these terms, ask us to close your account |
+| Raise a grievance | Profile → Help and complaints → "Raise a complaint", or the [Complaints & contact](/contact) page. We acknowledge within 24 hours and resolve within 15 days |
+| Nominate someone | Tell us who may use your rights if you die or cannot act |
+| Complain to the Data Protection Board of India | After using our grievance process |
+
+There are no download, delete or withdraw buttons in the app yet: these requests are done by us, by hand, within 15 days. Withdrawing consent stops future use of the data; it does not undo what was done lawfully before.
+
+## 9. Changes
+
+We will show changes to this notice in the app before they apply. If a change needs your consent, we will ask for it. This is version **{{VERSION}}**.

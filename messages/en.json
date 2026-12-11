@@ -420,7 +420,15 @@
     },
     "termsRequired": "Please accept the Terms of Use and Privacy Notice to continue.",
     "optional": "optional",
-    "logged": "We note the date and time of each choice and which wording you saw."
+    "logged": "We note the date and time of each choice and which wording you saw.",
+    "pilot-1": {
+      "adultTitle": "I am 18 or older",
+      "adultBody": "Accounts are only for adults. Children never sign in.",
+      "termsTitle": "I accept the Terms of Use and Privacy Notice",
+      "termsBody": "Read the <terms>Terms of Use</terms> and the <privacy>Privacy Notice</privacy> (pilot version). Your flat number is never shown to neighbours or hosts.",
+      "alertsTitle": "Send me alerts about my classes and orders",
+      "alertsBody": "For example: class cancelled today, fee reminder, order ready. Off unless you turn it on."
+    }
   },
   "addMobile": {
     "title": "Add your mobile number?",
@@ -1730,5 +1738,50 @@
     "waiting": "You told {name} you've paid. Waiting for {name} to confirm.",
     "notYet": "I haven't paid yet",
     "waivedParent": "No fee this month."
+  },
+  "legalDoc": {
+    "version": "Version {version} · in effect from {date}",
+    "summaryTitle": "In short",
+    "englishApplies": "The full text below is in English, and the English text is the one that applies.",
+    "onThisPage": "On this page",
+    "fullText": "Full text",
+    "otherPages": "Also read",
+    "profileRow": "Terms, privacy & complaints",
+    "profileVersion": "Version {version}. Questions? Profile → Help and complaints.",
+    "helpLine": "Complaint timelines and every way to reach us: <link>Complaints & contact</link>",
+    "footerLabel": "Terms, privacy and complaints",
+    "footerTerms": "Terms",
+    "footerPrivacy": "Privacy",
+    "footerContact": "Complaints",
+    "terms": {
+      "title": "Terms of Use",
+      "row": "The rules for using Aangan",
+      "s1": "Aangan Haat is a free app for Tulip Violet residents, run by Aditya Singh personally (not a company or the RWA).",
+      "s2": "Accounts are for adults (18+). Children never sign in.",
+      "s3": "Neighbours run the classes and services. Aangan does not check, supervise or certify them: \"Host states\" are the host's own words.",
+      "s4": "Aangan never touches money. You pay the host directly by UPI or cash; \"I've paid\" and \"Mark paid\" are notes, not receipts.",
+      "s5": "Hosts: write only what's true, add only parents who agreed, and never show children in photos. Your number reaches neighbours who tap WhatsApp.",
+      "s6": "Emergency? Call 112. Worried about a child? Tell us at once: Profile → Help and complaints."
+    },
+    "privacy": {
+      "title": "Privacy Notice",
+      "row": "What we keep, who sees it, your rights",
+      "s1": "Aditya Singh is responsible for your data in Aangan.",
+      "s2": "We keep the minimum: your name, mobile or email, tower, and a child's first name and age group only.",
+      "s3": "Your flat number is never shown to neighbours or hosts. Your flat document is deleted after the check.",
+      "s4": "Hosts see only their own students' details. Anyone signed in who taps WhatsApp on a live page gets that host's number.",
+      "s5": "No selling, no ads. The database is in Mumbai, with encrypted backups kept 30 days.",
+      "s6": "To see, correct or delete your data, ask through Profile → Help and complaints, email or WhatsApp. We do it within 15 days."
+    },
+    "contact": {
+      "title": "Complaints & contact",
+      "row": "Raise a complaint, reach Aditya, how fast we reply",
+      "s1": "Emergency? Call 112. A child in danger: Childline 1098.",
+      "s2": "Complaints: Profile → Help and complaints → \"Raise a complaint\", or WhatsApp or email Aditya Singh.",
+      "s3": "We reply every day, 8 am to 10 pm.",
+      "s4": "We acknowledge within 24 hours and resolve within 15 days.",
+      "s5": "Removal requests: acted on within 72 hours.",
+      "s6": "A child's safety: first response within 6 hours during reply hours."
+    }
   }
 }

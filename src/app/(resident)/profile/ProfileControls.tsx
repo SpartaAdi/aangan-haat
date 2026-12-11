@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { saveTower, setTextSize } from "@/app/onboarding/actions";
 import { updateChoice } from "@/app/signin/actions";
+import { CONSENT_VERSION } from "@/lib/consent";
 import { Switch } from "@/components/aangan/Switch";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
 import { loadResident, saveResident } from "@/lib/onboarding/local";
@@ -35,7 +36,7 @@ export function TextSizeSwitch({ initial }: { initial: boolean }) {
 /** Profile → Your choices: each flip is logged as a new consent decision. */
 export function AlertsSwitch({ initial }: { initial: boolean }) {
   const t = useTranslations("profile");
-  const w = useTranslations("consent.draft-1");
+  const w = useTranslations(`consent.${CONSENT_VERSION}`);
   const id = useId();
   const [on, setOn] = useState(initial);
   const [, start] = useTransition();

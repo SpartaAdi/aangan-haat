@@ -122,7 +122,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   // S6b round 1: a class page with batches shows each batch's days and time below; its old When line would
   // only contradict them, so it isn't shown.
   const when = page.type === "class" && batches.length > 0 ? null : page.timings && timingsValid(page.timings) ? timingsLine(page.timings, whenLabels) : page.when;
-  const [tb, tr, locale] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>]);
+  const [tb, tr, locale, tl] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>, getTranslations("legalDoc")]);
   const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
   // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
   // Old S4 test pages may hold a retired item ("separate_area"): skip anything not in today's list.
@@ -228,6 +228,14 @@ export default async function PublicPageView({ params, searchParams }: Params) {
           <Link href="/" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
             {t("home")}
           </Link>
+          {/* S7c: plain links to the legal pages (no JS). */}
+          <nav aria-label={tl("footerLabel")} className="flex flex-wrap items-center gap-x-1 text-small text-ink-3" data-testid="legal-footer">
+            <a href="/terms" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerTerms")}</a>
+            <span aria-hidden>·</span>
+            <a href="/privacy" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerPrivacy")}</a>
+            <span aria-hidden>·</span>
+            <a href="/contact" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerContact")}</a>
+          </nav>
         </div>
       </main>
       <StickyCTA
