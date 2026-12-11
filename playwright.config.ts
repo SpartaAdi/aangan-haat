@@ -11,7 +11,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // CI: the JSON report feeds the job summary that names failed phone steps (scripts/e2e-summary.mjs).
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }], ["json", { outputFile: "e2e-results/results.json" }]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "off",

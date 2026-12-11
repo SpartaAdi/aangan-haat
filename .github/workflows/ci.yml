@@ -13,10 +13,16 @@ permissions:
   contents: read
 
 jobs:
+  # Two shards in parallel (TEST segment, Aditya 11 Dec 2026): each has its own fresh local Supabase, so the
+  # 200-codes-an-hour SMS limit and the 30-minute limit apply per half. Lint, typecheck, unit and pgTAP run once.
   checks:
-    name: Lint · typecheck · unit · Playwright (iPhone 13 + Pixel 5)
+    name: Checks + Playwright (iPhone 13 + Pixel 5) · part ${{ matrix.shard }} of 2
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       PW_WEBKIT: "1"
@@ -33,12 +39,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Lint
+        if: matrix.shard == 1
         run: pnpm lint
 
       - name: Typecheck
+        if: matrix.shard == 1
         run: pnpm typecheck
 
       - name: Unit tests
+        if: matrix.shard == 1
         run: pnpm test
 
       # Local Supabase (Postgres + Auth + Storage + Mailpit) for the RLS tests and the sign-in e2e tests.
@@ -63,19 +72,25 @@ jobs:
             echo "CRON_SECRET=$(openssl rand -hex 24)"
           } > .env.local
 
+      # pgTAP needs a fresh database, so it runs before the e2e tests, on one shard.
       - name: RLS tests (pgTAP)
+        if: matrix.shard == 1
         run: supabase test db
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Playwright (mobile viewports)
-        run: pnpm e2e
+        run: pnpm e2e --shard=${{ matrix.shard }}/2
+
+      - name: Which phone steps failed
+        if: always()
+        run: node scripts/e2e-summary.mjs e2e-results/results.json "· part ${{ matrix.shard }} of 2"
 
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report
           retention-days: 7
 
