@@ -104,7 +104,7 @@ test.describe("S6d · Class time changes", () => {
     await expect(p.locator("body")).toContainText("5–6 PM");
   });
 
-  test("2 · Change time for one day (day after tomorrow) → Tell parents: WhatsApp without a number, the usual time in the text", async () => {
+  test("2 · Change time for one day (day after tomorrow) → Message step 2 (S8): the usual time in the text", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("change-time-link").click();
@@ -115,16 +115,16 @@ test.describe("S6d · Class time changes", () => {
     await p.getByTestId("time-from").selectOption("19:00");
     await expect(p.getByTestId("time-to")).toHaveValue("20:00");
     await p.getByTestId("time-save").click();
-    await expect(p.getByTestId("time-tell")).toBeVisible();
-    const text = await p.getByTestId("time-tell-text").innerText();
+    // S8 replaced the Tell parents card: Save goes to Message step 2 with the text filled (Share/Copy there: s8-message).
+    await p.waitForURL("**/host/message?**");
+    const text = await p.getByTestId("msg-text").inputValue();
     expect(text).toContain(BATCH);
     expect(text).toContain("7–8 PM (usually 5–6 PM)");
     expect(text).toContain(PAGE);
-    const href = (await p.getByTestId("time-tell-wa").getAttribute("href"))!;
-    expect(href).toMatch(/^https:\/\/wa\.me\/\?text=/); // no number: the host picks the class group
     await expect
       .poll(() => sql(`select start_time || '-' || end_time from public.batch_time_change where batch_id = '${batchId}' and session_date = '${addDays(TODAY, 2)}'`))
       .toBe("19:00-20:00");
+    await p.goto(`/host/batches/${batchId}/time`);
     await expect(p.getByTestId("time-item")).toHaveCount(1);
     expect(await noHorizontalOverflow(p)).toBe(true);
   });
@@ -135,7 +135,8 @@ test.describe("S6d · Class time changes", () => {
     await p.getByTestId("time-date-chip").first().click();
     await p.getByTestId("time-from").selectOption("20:00");
     await p.getByTestId("time-save").click();
-    await expect(p.getByTestId("time-tell")).toBeVisible();
+    await p.waitForURL("**/host/message?**");
+    await p.goto(`/host/batches/${batchId}/time`);
     await expect(p.getByTestId("time-item")).toHaveCount(2);
     await p.goto("/host/today");
     await expect(p.getByTestId("today-time-changed")).toHaveText("Time changed today");
@@ -159,9 +160,13 @@ test.describe("S6d · Class time changes", () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}/time`);
     await p.getByTestId("time-remove").first().click();
-    await expect(p.getByTestId("time-tell-text")).toContainText("back at the usual time, 5–6 PM");
     await expect.poll(() => sql(`select count(*) from public.batch_time_change where batch_id = '${batchId}' and session_date = '${TODAY}'`)).toBe("0");
     await expect(p.getByTestId("time-item")).toHaveCount(1);
+    // S8: "Tell parents" now opens Message step 2 with the back-to-usual text.
+    await p.getByTestId("time-tell-after-remove").click();
+    await p.waitForURL("**/host/message?**");
+    await expect(p.getByTestId("msg-text")).toHaveValue(/back at the usual time, 5–6 PM/);
+    await p.goto(`/host/batches/${batchId}/time`);
     await p.getByTestId("time-date").fill(addDays(TODAY, 61));
     await expect(p.getByTestId("time-problem")).toHaveText("Pick a date from today up to 60 days ahead.");
   });
