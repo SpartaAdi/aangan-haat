@@ -38,7 +38,7 @@ describe("S7c · legal version", () => {
 
   it("has the consent wording for pilot-1 in both languages, with the Terms and Privacy links", () => {
     for (const m of [en, hi]) {
-      const w = (m.consent as Record<string, Record<string, string>>)["pilot-1"]!;
+      const w = (m.consent as unknown as Record<string, Record<string, string>>)["pilot-1"]!;
       expect(Object.keys(w).sort()).toEqual(["adultBody", "adultTitle", "alertsBody", "alertsTitle", "termsBody", "termsTitle"]);
       expect(w.termsBody).toContain("<terms>");
       expect(w.termsBody).toContain("<privacy>");
