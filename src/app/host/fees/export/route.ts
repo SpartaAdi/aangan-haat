@@ -4,8 +4,8 @@ import type { Locale } from "@/i18n/config";
 import { indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { feesXlsx } from "@/lib/fees/export";
-import { dueLine, monthName, monthStart, type FeesMonth } from "@/lib/fees/format";
-import { loadMyPage } from "@/lib/host/load";
+import { ledgerRow, monthName, monthStart, type FeeRow, type FeesMonth } from "@/lib/fees/format";
+import { loadMyPages } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -26,20 +26,23 @@ export async function POST(req: NextRequest) {
   const form = await req.formData().catch(() => null);
   const month = monthStart(String(form?.get("m") ?? "")) ?? `${indiaToday().slice(0, 7)}-01`;
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") return new NextResponse(null, { status: 404, headers: NO_STORE });
-
-  // fees_export checks ownership and the month, and writes audit_log (count only) before returning rows.
-  const { data, error } = await supabase.rpc("fees_export", { p_business: page.id, p_month: month });
+  // S7c: every class page of this login in one file (same order as the Fees screen); one call = one download
+  // against the daily limit. fees_export_all checks ownership and the month, and writes audit_log (count only).
+  const pages = (await loadMyPages(supabase)).filter((p) => p.type === "class");
+  if (!pages.length) return new NextResponse(null, { status: 404, headers: NO_STORE });
+  const { data, error } = await supabase.rpc("fees_export_all", { p_month: month });
   if (error) return new NextResponse(null, { status: error.code === "54000" ? 429 : error.code === "22023" ? 400 : 500, headers: NO_STORE });
-  const d = data as FeesMonth;
+  const byId = new Map(((data ?? []) as (FeesMonth & { business: string })[]).map((d) => [d.business, d]));
+  const several = pages.length > 1;
   const [t, tr, locale] = await Promise.all([getTranslations("fees"), getTranslations("roster"), getLocale() as Promise<Locale>]);
   const words = {
     off: tr("offWord"),
     reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
     sessions: (n: number, fee: string) => t("sessions", { n, fee }),
   };
+  // The Page column only when there is more than one class page: a single page's file looks as before.
   const head = {
+    ...(several ? { page: t("exportHead.page") } : {}),
     batch: t("exportHead.batch"),
     child: t("exportHead.child"),
     parent: t("exportHead.parent"),
@@ -48,15 +51,8 @@ export async function POST(req: NextRequest) {
     amount: t("exportHead.amount"),
     status: t("exportHead.status"),
   };
-  const rows = d.rows.map((r) => ({
-    batch: r.batch,
-    child: r.child ?? "",
-    parent: r.parent ?? "",
-    phone: r.phone ? `+91 ${r.phone.slice(0, 5)} ${r.phone.slice(5)}` : "",
-    fee: dueLine(r, locale, words),
-    amount: r.amount,
-    status: r.status === "paid" && r.method ? t(`paidBy.${r.method}`) : t(`chip.${r.status === "due" && r.parent_said_at ? "said" : r.status}`),
-  }));
+  const status = (r: FeeRow) => (r.status === "paid" && r.method ? t(`paidBy.${r.method}`) : t(`chip.${r.status === "due" && r.parent_said_at ? "said" : r.status}`));
+  const rows = pages.flatMap((p) => (byId.get(p.id)?.rows ?? []).map((r) => ledgerRow(r, { locale, words, status, page: several ? p.name : undefined })));
   const file = await feesXlsx(`${monthName(month, locale)} · ${tr("exportWarning")}  ·  ${tr("exportWarningHi")}`, head, rows, ["phone"]);
   return new NextResponse(new Uint8Array(file), {
     headers: {

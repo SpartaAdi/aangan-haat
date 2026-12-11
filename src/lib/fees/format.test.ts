@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueLine, fillTemplate, monthName, monthStart, shiftMonth, upiNote } from "./format";
+import { type FeeRow, dueLine, fillTemplate, monthName, ledgerRow, monthStart, owed, shiftMonth, upiNote } from "./format";
 
 const w = { off: "off", reason: (r: string) => (r === "sibling" ? "Sibling" : r), sessions: (n: number, fee: string) => `${n} classes × ${fee}` };
 const d = { base: 1500, amount: 1500, pct: null, off: null, reason: null, sessions: null };
@@ -30,5 +30,21 @@ describe("fees format (S7)", () => {
   it("upiNote", () => {
     expect(upiNote("Kathak", "2026-12-01", "Aarav")).toBe("Kathak Dec 2026 Aarav");
     expect(upiNote("Kathak", "2026-12-01", null)).toBe("Kathak Dec 2026");
+  });
+  it("owed: a waived month (No fee this month) is ₹0 — the Excel Amount column too; paid and unpaid keep the amount", () => {
+    expect(owed({ amount: 1500, status: "waived" })).toBe(0);
+    expect(owed({ amount: 1350, status: "due" })).toBe(1350);
+    expect(owed({ amount: 1350, status: "paid" })).toBe(1350);
+  });
+  it("Excel line: a waived row exports Amount 0 and keeps the usual fee; Page only when given", () => {
+    const r: FeeRow = {
+      id: "x", enrollment: "e", batch: "Kathak", cycle: "monthly", child: "Aarav", parent: "Neha", phone: "9990000703", age_band: "5-7",
+      base: 1500, amount: 1500, pct: null, off: null, reason: null, sessions: null, status: "waived", method: null,
+      parent_said_at: null, marked_at: null, left: false,
+    };
+    const o = { locale: "en" as const, words: w, status: (x: FeeRow) => x.status };
+    expect(ledgerRow(r, o)).toEqual({ batch: "Kathak", child: "Aarav", parent: "Neha", phone: "+91 99900 00703", fee: "₹1,500", amount: 0, status: "waived" });
+    expect(ledgerRow({ ...r, status: "due" }, o).amount).toBe(1500);
+    expect(ledgerRow(r, { ...o, page: "Kathak Studio" }).page).toBe("Kathak Studio");
   });
 });

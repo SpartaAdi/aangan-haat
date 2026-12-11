@@ -90,3 +90,28 @@ export function fillTemplate(tpl: string, v: Record<string, string>): string {
 export function upiNote(batch: string, period: string, child: string | null): string {
   return [batch, monthShort(period, "en"), child ?? ""].filter(Boolean).join(" ");
 }
+
+/**
+ * What is actually owed for a due: ₹0 for "No fee this month" (waived), else the amount. The Fees screen, the
+ * parent's card and the Excel Amount column all show this; the usual fee stays in the Fee line (S7c bug fix).
+ */
+export function owed(d: Pick<FeeRow, "amount" | "status">): number {
+  return d.status === "waived" ? 0 : d.amount;
+}
+
+/** One Excel line per due (S7). Amount = what is owed (₹0 when waived); Fee keeps the usual fee. Page only with 2+ pages. */
+export function ledgerRow(
+  r: FeeRow,
+  o: { locale: Locale; words: DueWords; status: (r: FeeRow) => string; page?: string },
+): Record<string, string | number> {
+  return {
+    ...(o.page !== undefined ? { page: o.page } : {}),
+    batch: r.batch,
+    child: r.child ?? "",
+    parent: r.parent ?? "",
+    phone: r.phone ? `+91 ${r.phone.slice(0, 5)} ${r.phone.slice(5)}` : "",
+    fee: dueLine(r, o.locale, o.words),
+    amount: owed(r),
+    status: o.status(r),
+  };
+}

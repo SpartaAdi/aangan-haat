@@ -7,7 +7,7 @@ export async function feesXlsx(warning: string, head: Record<string, string>, ro
   wb.creator = "Aangan Haat";
   const ws = wb.addWorksheet("Fees");
   const keys = Object.keys(head);
-  ws.columns = keys.map((k) => ({ key: k, width: k === "batch" || k === "fee" ? 30 : 18 }));
+  ws.columns = keys.map((k) => ({ key: k, width: k === "batch" || k === "fee" || k === "page" ? 30 : 18 }));
   const w = ws.getRow(1);
   w.getCell(1).value = warning;
   w.font = { bold: true, color: { argb: "FFC0262D" } };
