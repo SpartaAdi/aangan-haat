@@ -129,11 +129,12 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
     await student(p, "Bina").click();
-    // "Open" = the question's sheet is open, not just still on screen while it slides away (a closing sheet still
-    // takes Escape; on a busy machine that let the old one swallow the next step).
+    // "Open" = the question's sheet is open, not just still on screen while it slides away. "Gone" = out of the page,
+    // not just hidden: for ~220 ms after closing it is still there and still takes Escape, and on a busy machine the
+    // old one swallowed the next step.
     const question = p.getByRole("dialog", { name: "Discard changes?" });
     const isOpen = () => expect(question).toHaveAttribute("data-state", "open");
-    const isGone = () => expect(question).toHaveCount(0);
+    const isGone = () => expect(p.locator('[role="dialog"]').filter({ hasText: "Discard changes?" })).toHaveCount(0);
     await p.getByTestId("status-trial").click();
     await p.keyboard.press("Escape");
     await isOpen();
