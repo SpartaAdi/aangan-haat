@@ -16,7 +16,7 @@ import { isDevGalleryEnabled } from "@/lib/env";
 import { parseResident, type ResidentAnswers } from "@/lib/onboarding/local";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isClassHostView } from "@/lib/host/load";
+import { isClassHostView, loadMyPagesOnce } from "@/lib/host/load";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import TrackOnce from "@/components/aangan/discover/TrackOnce";
@@ -61,6 +61,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     loadDemandTerms(),
     // S9 Part B: Trending only inside a chip (server-rendered; nothing on the plain Home).
     view.c ? loadTrending() : Promise.resolve({} as Record<string, string[]>),
+    // S9b: "Your page" below the feed reads this once-per-request list; starting it here saves a wave.
+    signedIn ? loadMyPagesOnce() : Promise.resolve([]),
   ]);
   const data = prefs?.data ?? null;
   // S6a: opening the app in host view (class page) lands on Today. Only a full page load (opening the app, a

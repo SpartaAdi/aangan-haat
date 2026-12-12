@@ -2080,7 +2080,8 @@
       "birthday": "Birthday parties",
       "movie": "Movie nights"
     },
-    "trending": "Trending this week · {category}"
+    "trending": "Trending this week · {category}",
+    "askPrivacy": "Please don't add children's names or flat numbers."
   },
   "ideas": {
     "row": "Start something: ideas and kits",

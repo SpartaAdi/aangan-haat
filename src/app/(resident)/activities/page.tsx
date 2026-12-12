@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { leaveIfHostView } from "@/lib/auth/mode";
 import { labelsFrom } from "@/lib/host/timings";
 import { batchWhen, shortDate, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -33,6 +34,8 @@ type Raw = {
 /** My activities. S5: the classes a host added her child to, once she confirmed the invite (linked rows only). */
 export default async function ActivitiesPage() {
   const account = await accountOrGuest();
+  // S9b: in host view this tab isn't on the bar; a stale link lands on Today. (An alert's /activities/<id> still opens.)
+  await leaveIfHostView();
   const t = await getTranslations("activities");
   let classes: MyClass[] = [];
   let cards: MatchCard[] = [];

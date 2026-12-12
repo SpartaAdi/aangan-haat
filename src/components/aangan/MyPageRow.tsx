@@ -1,8 +1,7 @@
 import { ChevronRight, Layers, Plus, Store } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { loadMyPage } from "@/lib/host/load";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadMyPageOnce } from "@/lib/host/load";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,7 +11,7 @@ import { cn } from "@/lib/utils";
  * screens again (Aditya, 4 Dec).
  */
 export async function MyPageRow({ className, testId, startIfNone = false, withPages = false }: { className?: string; testId?: string; startIfNone?: boolean; /** S6c: Profile also shows "Your pages" (switch / make another) */ withPages?: boolean }) {
-  const page = await loadMyPage(await createSupabaseServer()).catch(() => null);
+  const page = await loadMyPageOnce();
   const t = await getTranslations("page");
   if (!page) {
     if (!startIfNone) return null;

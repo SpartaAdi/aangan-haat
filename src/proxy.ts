@@ -17,7 +17,18 @@ import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
 // the page (not a redirect), and a parent on 4G saves a round trip. They show a slim language bar instead.
 const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy", "/contact", "/admin", "/p/", "/og/"];
 
+// S9b: a Server-Timing header with this step's time, off Production (same switch as src/lib/perf/trace.ts).
+const PERF = process.env.PERF_TRACE === "1" || (process.env.PERF_TRACE !== "0" && process.env.VERCEL_ENV !== "production");
+
 export async function proxy(req: NextRequest) {
+  if (!PERF) return run(req);
+  const t0 = performance.now();
+  const res = await run(req);
+  res.headers.append("Server-Timing", `proxy;dur=${(performance.now() - t0).toFixed(1)}`);
+  return res;
+}
+
+async function run(req: NextRequest): Promise<NextResponse> {
   const { pathname, search } = req.nextUrl;
   const isPage = req.method === "GET" && !NO_LANGUAGE_GATE.some((p) => pathname.startsWith(p));
 

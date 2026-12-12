@@ -198,3 +198,18 @@ The layout tests attach a screenshot of every screen and a notes file. At 320 px
 
 ## App changes needed
 None. No test id was added to the app; every test finds its button or text without one.
+
+## S9b · Speed + mode switch
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| S9b-1 | Profile → Switch to resident view → resident bar at once (no reload); Today etc. gone | s9b-mode › S9b-1 | auto | |
+| S9b-2 | Switch to host view → host bar at once, lands on Today | s9b-mode › S9b-2 | auto | |
+| S9b-3 | Back after a switch doesn't bring the old bar; host screens in resident view → Home; Saved/My activities in host view → Today | s9b-mode › S9b-3 | auto | |
+| S9b-4 | Reload and a new tab keep the mode and the right bar | s9b-mode › S9b-4 | auto | Closing the app on a real phone: S9b-M2 |
+| S9b-5 | Every tab has a loading screen; a tap answers in < 100 ms locally (CI limit 1 s) | s9b-speed › S9b-5 | partial | Real 4G timing: S9b-M3, M4 |
+| S9b-6 | Home ≤ 10 DB calls in ≤ 2 waves; Saved and Profile ≤ 2 waves | s9b-speed › S9b-6 | auto | |
+| S9b-7 | Fresh after save/unsave, mode switch and mark attendance | s9b-speed › S9b-7 | auto | |
+| S9b-8 | No per-person data leaks to a guest or another tower (tower count, saved heart) | s9b-speed › S9b-8; phone-resident › R9 | auto | |
+| S9b-9 | Demand-box privacy line in EN and HI at 320 px with Bigger text | s9b-speed › S9b-9 | auto | Read it: S9b-M5 |
+| S9b-M1…M5 | Real phone: switch, reopen, tap speed on 4G, Home from the Home Screen, the line in both languages | — | manual | docs/PHONE-TESTS.md › W7 |

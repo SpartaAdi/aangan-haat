@@ -136,7 +136,8 @@ export async function loadOpensWeek(supabase: SupabaseClient, businessId: string
  * Today" landing need the page type.
  */
 export const loadMyPageOnce = cache(async (): Promise<MyPage | null> => {
-  return loadMyPage(await createSupabaseServer()).catch(() => null);
+  // S9b: picked from the same once-per-request list as the host bar, so a screen asks the database once, not twice.
+  return pickPage(await loadMyPagesOnce(), (await cookies()).get(PAGE_COOKIE)?.value);
 });
 
 /** Every page of the signed-in person, once per request. */

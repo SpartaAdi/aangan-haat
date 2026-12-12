@@ -31,6 +31,7 @@ export async function DemandBox({ back, prefill = "", asked }: { back: string; p
             defaultValue={prefill}
             key={prefill}
             placeholder={t("askPlaceholder")}
+            aria-describedby="ask-privacy"
             className="min-h-12 min-w-0 flex-1 rounded-chip border-[1.5px] border-ink/15 bg-surface px-3 text-body text-ink outline-none placeholder:text-ink-3 focus:border-brand"
             data-testid="demand-input"
           />
@@ -39,6 +40,10 @@ export async function DemandBox({ back, prefill = "", asked }: { back: string; p
             {t("askSend")}
           </button>
         </div>
+        {/* S9b: demand texts are free text; raw texts stay admin-only, and this asks people not to put children in them. */}
+        <p id="ask-privacy" className="mt-2 text-small text-ink-2" data-testid="demand-privacy">
+          {t("askPrivacy")}
+        </p>
       </form>
       {asked === "1" ? (
         <p role="status" className="mt-2 text-small font-semibold text-success" data-testid="demand-thanks">

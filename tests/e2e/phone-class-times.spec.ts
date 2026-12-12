@@ -133,8 +133,12 @@ test.describe("Phone steps · class time changes", () => {
 
       // 7:01 PM: the new end has passed → both close.
       await context.clock.setSystemTime(new Date(`${TODAY}T19:01:00+05:30`));
-      await context.clock.runFor(31_000);
-      await expect(p.getByTestId("btn-late")).toHaveCount(0);
+      // Same as above: tick until the 30 s re-read has run (if the server's real time is 6–7 PM India, the buttons
+      // show before the screen's timer starts, so one tick could land before it; CI at 18:21 IST hit that).
+      await expect(async () => {
+        await context.clock.runFor(31_000);
+        await expect(p.getByTestId("btn-late")).toHaveCount(0, { timeout: 500 });
+      }).toPass({ timeout: 10_000 });
       await expect(p.getByTestId("btn-absent")).toHaveCount(0);
       await expect(p.getByTestId("class-over")).toBeVisible();
     } finally {
