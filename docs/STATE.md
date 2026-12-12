@@ -13,7 +13,7 @@
 - **Part B:** `/ideas` + `/ideas/[slug]` (6 business ideas + 4 kits, seeded as **drafts**: Aditya publishes them in `/admin/ideas`), permissions card quoting the Terms word for word + the §5 disclaimer, "Host this" → a new draft page with type, category and title. Entry: Profile → "Start something: ideas and kits". Trending this week inside a chip (≥ 4 live pages in the category, ≤ 3 cards, no numbers).
 - **Privacy:** one sentence on the Privacy page (§6, the phone's speech service), no consent bump. PostHog `search_done`, `demand_sent`, `filter_used`, `listing_saved` with no text, ids or paths; scrubber drops `q`, `text`, `term`.
 
-**Checks (local):** lint ✓ · typecheck ✓ · unit 37 files / 476 ✓ · pgTAP fresh DB 24 files / 1072 ✓ (new: s9_discovery 58, s9_ideas 31) · e2e Pixel 5: s9-discovery 16 ✓, s9-ideas 6 ✓, phone-resident (R9 privacy guard covers `/`, `/search`, `/saved`, `/api/feed-count`) ✓, `@smoke` 22 ✓. CI: push runs on every commit green; PR #7 full run: see below.
+**Checks (local):** lint ✓ · typecheck ✓ · unit 37 files / 476 ✓ · pgTAP fresh DB 24 files / 1072 ✓ (new: s9_discovery 58, s9_ideas 31) · e2e Pixel 5: s9-discovery 16 ✓, s9-ideas 6 ✓, phone-resident (R9 privacy guard covers `/`, `/search`, `/saved`, `/api/feed-count`) ✓, `@smoke` 22 ✓. CI: every push run green; PR #7 full run green on iPhone 13 WebKit + Pixel 5 (run 48959175406, commit `0324d37`).
 
 **JS (gzip KB, Pixel 5; until idle · after first tap)**
 | Route | Before (S8) | After (S9) |
@@ -34,9 +34,10 @@
 | Job | Before (main `08d57f7`, run 48949939313) | After |
 |---|---|---|
 | push | Playwright part 1 11.5 + part 2 9.4 + backup 1.5 — and the same again for the PR | checks + smoke e2e 3.7 (run 48955601824) |
-| pull request | same as push | PR #7 full run: (filled in at merge) |
+| pull request | same as push | full suite part 1 12.3 + part 2 8.7 + backup 1.2 (run 48959175406, browsers from cache) |
+| push while the PR is open | (full suite again) | skipped by the gate job (~0 min, run 48959172197) |
 
-**Known flakes:** none so far (0 of 2 allowed).
+**Known flakes:** none (0 of 2 allowed). One PR run failed once on iPhone 13: S9-14 left the results page before WebKit had saved the search on the phone; the test now waits for the save (`0324d37`), a test-only fix, not a skip.
 
 **Decisions I made**
 1. Demand terms on Home come from a fixed list of 32 known terms (synonym map); free text is never public, even at ≥ 2 people.
