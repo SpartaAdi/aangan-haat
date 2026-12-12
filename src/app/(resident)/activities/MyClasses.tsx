@@ -2,15 +2,7 @@
 
 import { ChevronRight, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { notify } from "@/lib/toast";
-import { leaveClass } from "./actions";
-
-// Vaul loads on first tap, keeping My activities under the 170 KB budget.
-const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
 export type MyClass = { id: string; batch: string; when: string; by: string; child: string; left: string | null };
 
@@ -31,11 +23,6 @@ function ClassLines({ c }: { c: MyClass }) {
 
 export function MyClasses({ classes }: { classes: MyClass[] }) {
   const t = useTranslations("myClasses");
-  const router = useRouter();
-  const [leaving, setLeaving] = useState<MyClass | null>(null);
-  // Mount the sheet once it is asked for (its code loads then); keep it for the close animation.
-  const [asked, setAsked] = useState(false);
-  const [pending, start] = useTransition();
   return (
     <section className="space-y-3">
       <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
@@ -54,41 +41,11 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
                 <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
               </Link>
             )}
-            {c.left ? (
-              <p className="mt-2 text-small font-semibold text-ink-3">{c.left}</p>
-            ) : (
-              <button type="button" onClick={() => {
-                setAsked(true);
-                setLeaving(c);
-              }} className="pressable mt-1 inline-flex min-h-11 items-center text-small font-semibold text-ink-2 underline underline-offset-4" data-testid="leave-class">
-                {t("leave")}
-              </button>
-            )}
+            {/* S9c C-1: "Remove us from this class" moved to the bottom of the class page, behind a confirm. */}
+            {c.left && <p className="mt-2 text-small font-semibold text-ink-3">{c.left}</p>}
           </li>
         ))}
       </ul>
-      {asked && (
-      <ConfirmSheet
-        open={!!leaving}
-        onOpenChange={(o) => !o && setLeaving(null)}
-        title={leaving ? t("leaveTitle", { batch: leaving.batch }) : ""}
-        body={t("leaveBody")}
-        confirm={t("leaveYes")}
-        cancel={t("cancel")}
-        danger
-        pending={pending}
-        onConfirm={() =>
-          leaving &&
-          start(async () => {
-            const ok = await leaveClass(leaving.id);
-            if (!ok) return void notify(t("failed"));
-            setLeaving(null);
-            void notify(t("left"));
-            router.refresh();
-          })
-        }
-      />
-      )}
     </section>
   );
 }

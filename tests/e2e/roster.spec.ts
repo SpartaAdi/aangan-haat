@@ -269,8 +269,12 @@ test.describe("S5 · batches + roster", () => {
     await expect(n.getByTestId("my-class")).toContainText("आपके बच्चे के लिए · उम्र 5–7");
     expect(await noHorizontalOverflow(n)).toBe(true);
     await narrow.close();
+    // S9c C-1: not on the card any more; the class page's last item, behind a confirm.
+    await expect(p.getByTestId("my-class").getByTestId("leave-class")).toHaveCount(0);
+    await p.getByTestId("open-class").click();
     await p.getByRole("button", { name: "Remove us from this class" }).click();
     await p.getByTestId("confirm-yes").click();
+    await p.waitForURL((u) => u.pathname === "/activities");
     await expect(p.getByText(/You left on/)).toBeVisible();
     expect(sql(`select e.status from public.enrollment e join public.student s on s.id = e.student_id where s.business_id = '${businessId}' and s.parent_phone = '${parent.mobile}'`)).toBe("left");
     expect((await publicSeats(browser, baseURL!)).seats).toBe("4 seats left");

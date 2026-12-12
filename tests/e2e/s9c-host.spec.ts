@@ -171,3 +171,46 @@ test.describe("S9c · host", () => {
     await hi.context.close();
   });
 });
+
+test.describe("S9c · parent", () => {
+  test("S9c-9 · class cards in My activities have no Remove link; the class page has it at the bottom, behind a confirm", async ({ browser, baseURL }) => {
+    test.setTimeout(120_000);
+    const parent = await signedIn(browser, baseURL!, "Nisha", "Bose");
+    const owner = await signedIn(browser, baseURL!, "Gita", "Pal", true);
+    const page = uuid(
+      sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id)
+           values ('${owner.id}', 'class', 'kathak', ${q(`Gita kathak ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2')) returning id`),
+    );
+    const bid = uuid(
+      sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+           values ('${page}', ${q(`Gita batch ${RUN}`)}, '{1,3,5}', '17:00', '18:00', '5-7', 10, 1000, 'monthly') returning id`),
+    );
+    const e = uuid(
+      sql(`with s as (insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
+             values ('${page}', '${parent.mobile.replace(/\D/g, "").slice(-10)}', 'Nisha', 'Kiran', '5-7', '${parent.id}', 'parent_confirmed') returning id)
+           insert into public.enrollment (batch_id, student_id, joined_on) select '${bid}', s.id, '${addDays(TODAY, -10)}' from s returning id`),
+    );
+    const p = parent.page;
+    await p.goto("/activities");
+    const card = p.getByTestId("my-class").filter({ hasText: `Gita batch ${RUN}` });
+    await expect(card).toBeVisible();
+    await expect(card.getByTestId("leave-class")).toHaveCount(0);
+    await card.getByTestId("open-class").click();
+    await p.waitForURL(`**/activities/${e}`);
+    const leave = p.getByTestId("leave-class");
+    await expect(leave).toHaveText("Remove us from this class");
+    // The very last thing in the page.
+    const last = await p.locator("main").evaluate((m) => m.lastElementChild?.querySelector("[data-testid=leave-class]") !== null);
+    expect(last).toBe(true);
+    await leave.click();
+    await expect(p.getByRole("dialog")).toContainText(`Remove yourself from “Gita batch ${RUN}”?`);
+    await p.getByRole("dialog").getByRole("button", { name: "Keep us in" }).click();
+    expect(sql(`select status from public.enrollment where id = '${e}'`)).toBe("active");
+    await leave.click();
+    await p.getByTestId("confirm-yes").click();
+    await p.waitForURL((u) => u.pathname === "/activities");
+    await expect.poll(() => sql(`select status from public.enrollment where id = '${e}'`)).toBe("left");
+    await parent.context.close();
+    await owner.context.close();
+  });
+});
