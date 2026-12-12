@@ -59,17 +59,20 @@ export default async function ProfilePage() {
               </span>
               <div className="min-w-0 flex-1">
                 <h1 className="break-words font-display text-h2 text-ink">{account.fullName}</h1>
-                {/* A-3 / V-5: a confirmed flat is a small fact by the name, not a card. */}
-                {confirmed && (
-                  <p className="inline-flex items-center gap-1 text-small font-semibold text-success" data-testid="flat-confirmed">
-                    <BadgeCheck className="size-4 shrink-0" aria-hidden />
-                    {tf("status.confirmed")}
-                  </p>
-                )}
+                {/* A-3 / V-5: a confirmed flat is a small fact by the name, not a card. The Edit link sits under
+                    the name (not beside it) so a long name keeps whole words at 320 px with Hindi or Bigger text. */}
+                <div className="flex flex-wrap items-center gap-x-3">
+                  {confirmed && (
+                    <p className="inline-flex items-center gap-1 text-small font-semibold text-success" data-testid="flat-confirmed">
+                      <BadgeCheck className="size-4 shrink-0" aria-hidden />
+                      {tf("status.confirmed")}
+                    </p>
+                  )}
+                  <Link href="/profile/name" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="edit-profile">
+                    {t("editProfile")}
+                  </Link>
+                </div>
               </div>
-              <Link href="/profile/name" className="pressable inline-flex min-h-11 shrink-0 items-center px-1 text-body font-semibold text-brand underline underline-offset-4" data-testid="edit-profile">
-                {t("editProfile")}
-              </Link>
             </div>
           </section>
         ) : (
