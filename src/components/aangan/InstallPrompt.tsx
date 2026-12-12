@@ -1,14 +1,14 @@
 "use client";
 
-import { Download, Share, SquarePlus, Check } from "lucide-react";
+import { Download, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { getAnalytics } from "@/lib/adapters/analytics";
 import dynamic from "next/dynamic";
 
-// The sheet (Vaul) only loads when an iPhone user taps Install.
-const BottomSheet = dynamic(() => import("./BottomSheet").then((m) => m.BottomSheet), { ssr: false });
+// The sheet (Vaul) only loads when an iPhone user taps Install. Shared with the S8 alerts card.
+const IosInstallSheet = dynamic(() => import("./alerts/IosInstallSheet").then((m) => m.IosInstallSheet), { ssr: false });
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -103,29 +103,7 @@ export function InstallPrompt() {
       </Button>
       <p className="mt-2 text-center text-small text-ink-3">{t("reassure")}</p>
 
-      {sheetMounted && (
-      <BottomSheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        title={t("iosTitle")}
-        footer={<Button onClick={() => setSheetOpen(false)}>{t("iosDone")}</Button>}
-      >
-        <ol className="space-y-4">
-          {[
-            { icon: <Share aria-hidden />, text: t("iosStep1") },
-            { icon: <SquarePlus aria-hidden />, text: t("iosStep2") },
-            { icon: <Check aria-hidden />, text: t("iosStep3") },
-          ].map((s, i) => (
-            <li key={i} className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-chip bg-brand-tint text-brand [&_svg]:size-5">
-                {s.icon}
-              </span>
-              <span className="pt-2 text-body text-ink">{s.text}</span>
-            </li>
-          ))}
-        </ol>
-      </BottomSheet>
-      )}
+      {sheetMounted && <IosInstallSheet open={sheetOpen} onOpenChange={setSheetOpen} />}
     </div>
   );
 }

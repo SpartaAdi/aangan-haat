@@ -41,6 +41,8 @@ export type RosterRow = {
     child_first_name: string | null;
     age_band: AgeBand;
     consent_state: "host_only" | "parent_confirmed";
+    /** S8: the parent with this number said "Not us" (cleared when the number changes). */
+    parent_not_them_at?: string | null;
   };
   invite: "ok" | "used" | "expired" | "revoked" | "locked" | null;
   /** S6b: make-ups this calendar month (India), up to today. */
@@ -85,7 +87,7 @@ export async function loadRoster(supabase: SupabaseClient, businessId: string, b
   const [{ data }, { data: invites }, { data: makeupRows }] = await Promise.all([
     supabase
       .from("enrollment")
-      .select("id, status, joined_on, left_on, discount_pct, discount_off, discount_reason, created_at, enrollment_days(days, effective_from), student:student_id!inner(id, parent_name, parent_phone, child_first_name, age_band, consent_state, purged_at)")
+      .select("id, status, joined_on, left_on, discount_pct, discount_off, discount_reason, created_at, enrollment_days(days, effective_from), student:student_id!inner(id, parent_name, parent_phone, child_first_name, age_band, consent_state, purged_at, parent_not_them_at)")
       .eq("batch_id", batchId)
       .is("student.purged_at", null)
       .order("created_at"),

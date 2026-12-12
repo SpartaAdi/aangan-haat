@@ -76,7 +76,7 @@ test.describe("Phone steps · class time changes", () => {
     await expect(p.locator("body")).not.toContainText("6:30–7:30 PM");
   });
 
-  test("T4 T5 T6 · Change time for one day: “Usually …” first; Tell parents has the date, new and usual time; WhatsApp with no number; Copy → Copied; Coming up lists it with Remove", async ({ browserName }) => {
+  test("T4 T5 T6 · Change time for one day: “Usually …” first; Message step 2 (S8) has the date, new and usual time; after Send, WhatsApp with no number; Copy → Copied; Coming up lists it with Remove", async ({ browserName }) => {
     const p = host.page;
     const day = addDays(TODAY, 2);
     await p.goto(`/host/batches/${batchId}`);
@@ -87,20 +87,24 @@ test.describe("Phone steps · class time changes", () => {
     await p.getByTestId("time-from").selectOption("19:00");
     await p.getByTestId("time-save").click();
 
-    // T4: the message has the date, the new time and the usual time.
+    // T4 (S8: the Tell parents card became Message step 2): the text has the date, the new time and the usual time.
+    await p.waitForURL("**/host/message?**");
     const expected = `Hello! ${BATCH} on ${dayDate(day)} will be at 7–8 PM (usually 5–6 PM). See you then! — ${PAGE}`;
-    await expect(p.getByTestId("time-tell-text")).toHaveText(expected);
+    await expect(p.getByTestId("msg-text")).toHaveValue(expected);
+    await p.getByTestId("msg-send").click();
+    await expect(p.getByTestId("msg-sent-app")).toBeVisible();
 
-    // T5: WhatsApp with no number filled, the message ready. (The WhatsApp app opening stays on the Android day.)
-    const href = (await p.getByTestId("time-tell-wa").getAttribute("href"))!;
+    // T5: Share to WhatsApp has no number, the message ready. (The WhatsApp app opening stays on the Android day.)
+    const href = (await p.getByTestId("msg-share").getAttribute("href"))!;
     expect(href).toMatch(/^https:\/\/wa\.me\/\?text=/);
-    expect(decodeURIComponent(href.split("?text=")[1]!)).toBe(expected);
+    expect(new URL(href).searchParams.get("text")).toBe(expected);
     if (browserName === "chromium") await host.context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await p.getByTestId("time-tell-copy").click();
+    await p.getByTestId("msg-copy").click();
     await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Copied" })).toBeVisible();
     // Playwright WebKit can't grant clipboard reads; there the "Copied" message is the check.
     if (browserName === "chromium") expect(await p.evaluate(() => navigator.clipboard.readText())).toBe(expected);
 
+    await p.goto(`/host/batches/${batchId}/time`);
     // T6: Coming up lists that date with the new time and a Remove button.
     const item = p.getByTestId("time-item").filter({ hasText: dayDate(day) });
     await expect(item).toHaveCount(1);
@@ -138,13 +142,15 @@ test.describe("Phone steps · class time changes", () => {
     }
   });
 
-  test("T10 · Remove a change → the message says “back at the usual time”; the parent's class screen no longer lists it", async () => {
+  test("T10 · Remove a change → Message step 2 (S8) says “back at the usual time”; the parent's class screen no longer lists it", async () => {
     const day = addDays(TODAY, 2);
     const p = host.page;
     await p.goto(`/host/batches/${batchId}/time`);
     await p.getByTestId("time-item").filter({ hasText: dayDate(day) }).getByTestId("time-remove").click();
-    await expect(p.getByTestId("time-tell-text")).toHaveText(`Hello! ${BATCH} on ${dayDate(day)} is back at the usual time, 5–6 PM. See you then! — ${PAGE}`);
     await expect(p.getByTestId("time-item").filter({ hasText: dayDate(day) })).toHaveCount(0);
+    await p.getByTestId("time-tell-after-remove").click();
+    await p.waitForURL("**/host/message?**");
+    await expect(p.getByTestId("msg-text")).toHaveValue(`Hello! ${BATCH} on ${dayDate(day)} is back at the usual time, 5–6 PM. See you then! — ${PAGE}`);
 
     const pp = parent.page;
     await pp.goto(`/activities/${enrollmentId}`);

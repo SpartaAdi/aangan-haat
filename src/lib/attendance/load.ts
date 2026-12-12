@@ -15,6 +15,8 @@ export type DayBatch = {
   end: string;
   /** S6d: true when this date has a one-date time change. */
   changed?: boolean;
+  /** S8: this date is cancelled (nobody expected). */
+  cancelled?: boolean;
   day_times?: DayTimes | null;
   /** S6d: the batch's own time (before weekday / one-date changes). */
   base_start?: string;
@@ -49,6 +51,8 @@ export type OtherRow = { e: string; child: string | null; parent: string | null;
 export type Sheet = {
   batch: { id: string; name: string; days: number[]; start: string; end: string; capacity: number; changed?: boolean };
   date: IsoDate;
+  /** S8: this date is cancelled: no list, no All present. */
+  cancelled?: boolean;
   rows: SheetRow[];
   others: OtherRow[];
 };

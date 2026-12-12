@@ -9,6 +9,8 @@ import { PrefsSummary } from "@/components/aangan/PrefsSummary";
 import { MyPageRow } from "@/components/aangan/MyPageRow";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
+import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
+import { loadUnread } from "@/lib/updates/load";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { isDevGalleryEnabled } from "@/lib/env";
 import { parseResident, type ResidentAnswers } from "@/lib/onboarding/local";
@@ -26,11 +28,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const showGallery = isDevGalleryEnabled();
   // Account and preferences load at the same time (one round trip, not two).
   const signedInCookie = (await cookies()).getAll().some((c) => c.name.startsWith("sb-"));
-  const [account, prefs] = await Promise.all([
+  // S8: the updates bell's count comes in the same round trip (null = no linked child → no bell).
+  const signedIn = signedInCookie && !!supabaseConfig();
+  const [account, prefs, unread] = await Promise.all([
     accountOrGuest(),
-    signedInCookie && supabaseConfig()
-      ? createSupabaseServer().then((s) => s.from("resident_prefs").select("interests, kid_age_bands, no_kids").maybeSingle())
-      : Promise.resolve(null),
+    signedIn ? createSupabaseServer().then((s) => s.from("resident_prefs").select("interests, kid_age_bands, no_kids").maybeSingle()) : Promise.resolve(null),
+    signedIn ? createSupabaseServer().then((s) => loadUnread(s)) : Promise.resolve(null),
   ]);
   const data = prefs?.data ?? null;
   // S6a: opening the app in host view (class page) lands on Today. Only a full page load (opening the app, a
@@ -52,7 +55,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <>
       <TopBar
         action={
-          !account && (
+          account ? (
+            <UpdatesBell count={unread} />
+          ) : (
             <Link href="/signin" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-brand bg-surface px-3.5 text-body font-semibold text-brand" data-testid="home-signin">
               {t("signIn")}
             </Link>

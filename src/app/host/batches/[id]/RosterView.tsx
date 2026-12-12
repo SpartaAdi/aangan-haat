@@ -68,6 +68,11 @@ export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: 
               <span className={cn("rounded-chip px-2 py-0.5 font-semibold", s.consent_state === "parent_confirmed" ? "bg-success/10 text-success-ink" : "bg-chip-neutral text-ink-3")} data-testid="consent-chip">
                 {t(`consent.${s.consent_state}`)}
               </span>
+              {s.consent_state === "host_only" && s.parent_not_them_at && (
+                <span className="rounded-chip bg-warn/10 px-2 py-0.5 font-semibold text-warn-ink" data-testid="not-them-chip">
+                  {t("notThem")}
+                </span>
+              )}
               {r.status !== "left" && differsFromBatch(r.days, batch.days) && (
                 <span className="rounded-chip bg-brand-tint px-2 py-0.5 font-semibold text-brand" data-testid="days-chip">
                   {t("daysOnly", { days: daysShort(r.days, words) })}

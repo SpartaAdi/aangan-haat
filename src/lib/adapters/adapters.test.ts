@@ -7,12 +7,12 @@ import {
   FakeMessagingAdapter,
   FakePushAdapter,
   FakeStorageAdapter,
-  posthogConfig,
   sanitizePath,
   sanitizeProps,
   scrubString,
   sentryOptions,
 } from "./index";
+import { posthogConfig } from "./analytics/posthog-config";
 
 describe("privacy scrubber — no child data, contacts or flats leave the phone", () => {
   it("drops child, flat, phone, name and free-text keys", () => {
@@ -81,8 +81,12 @@ describe("fakes", () => {
     expect(s.files.size).toBe(0);
     expect(await s.signedReadUrl("verification", "u/a.jpg")).toMatchObject({ ok: false });
     const p = new FakePushAdapter();
-    await p.subscribe();
-    expect(p.subscribed).toBe(true);
+    const sub = await p.subscribe();
+    expect(sub?.endpoint).toMatch(/^https:\/\/push\.example\.invalid\/fake\//);
+    expect((await p.current())?.endpoint).toBe(sub?.endpoint);
+    expect(p.permission()).toBe("granted");
+    await p.unsubscribe();
+    expect(await p.current()).toBeNull();
   });
 });
 
@@ -185,5 +189,35 @@ describe("PostHog settings are locked down in code", () => {
     expect(cfg.before_send({ event: "$autocapture", properties: { $el_text: "Priya" } })).toBeNull();
     expect(cfg.before_send({ event: "$dead_click", properties: {} })).toBeNull();
     expect(cfg.before_send({ event: "$web_vitals", properties: {} })).toBeNull();
+  });
+});
+
+describe("privacy scrubber — messages and phone alerts (S8)", () => {
+  it("drops message bodies, push endpoints and keys, cancelled days and holidays", () => {
+    expect(
+      sanitizeProps({
+        body: "Class cancelled on Sat",
+        endpoint: "https://fcm.googleapis.com/fcm/send/abc",
+        p256dh: "BFake",
+        auth: "FakeAuth",
+        push_auth: "x",
+        subscription_id: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f",
+        holiday_from: "2026-12-24",
+        cancelled_on: "2026-12-12",
+        count: 3,
+      }),
+    ).toEqual({ count: 3 });
+  });
+  it("message_sent keeps kind and two counts only; push_enabled keeps nothing", () => {
+    const cfg = posthogConfig("https://eu.i.posthog.com");
+    const sent = cfg.before_send({
+      event: "message_sent",
+      properties: { token: "k", distinct_id: "d", kind: "cancel", n_app: 6, n_whatsapp: 3, body: "Hi parents", batch_id: "x" },
+    });
+    expect(sent?.properties).toEqual({ token: "k", distinct_id: "d", kind: "cancel", n_app: 6, n_whatsapp: 3 });
+    const odd = cfg.before_send({ event: "message_sent", properties: { kind: "Aarav", n_app: "6", n_whatsapp: -1 } });
+    expect(odd?.properties).toEqual({});
+    const on = cfg.before_send({ event: "push_enabled", properties: { token: "k", distinct_id: "d", endpoint: "https://x" } });
+    expect(on?.properties).toEqual({ token: "k", distinct_id: "d" });
   });
 });

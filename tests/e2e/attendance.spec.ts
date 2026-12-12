@@ -106,21 +106,13 @@ test.describe("S6a · Today + attendance", () => {
     expect(sql(`select count(*) from public.enrollment_days d join public.enrollment e on e.id = d.enrollment_id where e.batch_id = '${batchId}'`)).toBe("9");
   });
 
-  test("1 · open the app → Today: 3 tiles; Message says “Coming next” and can't be tapped (Fees is live since S7)", async () => {
+  test("1 · open the app → Today: 3 tiles; Fees (S7) and Message (S8) are live", async () => {
     const p = host.page;
     await p.goto("/");
     await p.waitForURL("**/host/today");
     await expect(p.getByTestId("tile-attendance")).toHaveText(/Mark attendance/);
     await expect(p.getByTestId("tile-fees")).toHaveAttribute("href", "/host/fees");
-    for (const k of ["message"]) {
-      const tile = p.getByTestId(`tile-${k}`);
-      await expect(tile).toContainText("Coming next");
-      await expect(tile).toBeDisabled();
-      // A real finger tap on the middle of the tile (a disabled button ignores it).
-      await tile.scrollIntoViewIfNeeded();
-      const box = (await tile.boundingBox())!;
-      await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    }
+    await expect(p.getByTestId("tile-message")).toHaveAttribute("href", "/host/message");
     await expect(p).toHaveURL(/\/host\/today$/);
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
     await expect(p.getByTestId("host-nav")).toBeVisible();
@@ -315,7 +307,7 @@ test.describe("S6a · Today + attendance", () => {
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
     await p.goto("/host/today");
     await expect(p.getByTestId("tile-attendance")).toHaveText(/Attendance लगाएं/);
-    await expect(p.getByTestId("tile-message")).toContainText("जल्द आ रहा है");
+    await expect(p.getByTestId("tile-message")).toContainText("मैसेज");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.goto(sheetUrl());
     await expect(p.getByTestId("att-counter")).toHaveText(/^\d+ आए · 1 नहीं आए · 0 बाकी$/); // Mon-only children aren't expected on other days

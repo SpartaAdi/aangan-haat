@@ -8,7 +8,7 @@ A failed CI run's summary names the failed steps ("F7 failed"): new tests start 
 **manual** = only a person with a real phone can check it.
 **Covered by** = `file › test title` (titles shortened). "Read the body" was done for each: a test that checks less than the step is partial.
 
-**Count (11 Dec 2026): auto 77 · partial 12 · manual 8 (97 steps).** Every partial's missing part is in the manual walk (`docs/PHONE-TESTS.md` › Your walk).
+**Count (11 Dec 2026): auto 77 · partial 12 · manual 8 (97 steps).** S8 adds 10: auto 5 · partial 5 · manual 0 (total 107: auto 82 · partial 17 · manual 8). Every partial's missing part is in the manual walk (`docs/PHONE-TESTS.md` › Your walk).
 
 ## S6c · Several pages per login
 
@@ -146,6 +146,21 @@ A failed CI run's summary names the failed steps ("F7 failed"): new tests start 
 | D9 | Home Screen app: no QR sheet | — | manual | Installed app |
 | D10 | Flat reject → reason + Try again | admin › reject with a note | auto | |
 | D11 | Photo removed after going live → "Not accepted" + reason | host-page › post mode | auto | |
+
+## S8 · Messages, phone alerts, updates corner (steps in STATE.md → S8; added 11 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| S8-1 | Safari, not installed: the alerts card says "Add to Home Screen first", not a dead button | s8-alerts › S8-1 S8-2 · 2 (iPhone project: card state "ios" + the install steps sheet) | auto | |
+| S8-2 | From the Home Screen icon: Turn on → iOS asks → Allow | s8-alerts › S8-1 S8-2 · 2 (opened as a Home Screen app; switch on; phone saved; consent recorded) | partial | The real iOS permission prompt (walk W5) |
+| S8-3 | Present → lock screen shows "{child} marked present · {class} · {time}"; tap opens the class screen | s8-alerts › S8-3 S8-4 · 3 (exact text, once a day, link to the class screen; fake sender) | partial | The alert really arriving on a locked iPhone (walk W5) |
+| S8-4 | Changed to Absent → "Update: … marked absent" | s8-alerts › S8-3 S8-4 · 3 (text; replaces the first alert; never on absent alone) | partial | Real delivery (walk W5) |
+| S8-5 | Class cancelled → Send → alert; Updates dot; class screen Cancelled; Running late / Absent today gone | s8-message › S8-5 · 2, 4, 5; s8-alerts › S8-5 · 4 | auto | (Real delivery: W5) |
+| S8-6 | Send on WhatsApp opens that number with the text; the row ticks | s8-message › S8-6 · 1 (the server's redirect: wa.me/91… + the text; row ticks; no number in the page) | partial | The WhatsApp app opening (Android day A2 / iPhone) |
+| S8-7 | Holiday → dates → Save → step 2 with the text; Remove one → back on | s8-message › S8-7 · 8 (days saved, text), S8-7 · 6 (Remove → back on); cancelled-day screens: S8-5 · 4, 5 | auto | |
+| S8-8 | Number typed by the host, no invite: "Yes, that's us" → the class in My activities | s8-alerts › S8-8 · 1; "Not us": s8-alerts › 6 | auto | |
+| S8-9 | Alerts switch off → next Present sends nothing | s8-alerts › S8-9 | auto | |
+| S8-10 | Hindi: Message, Updates, Cancel one day read well, no sideways scroll | s8-alerts › S8-10 · 7; s8-message › S8-10 · 9 (हिं, no sideways scroll at phone width) | partial | Reading quality (walk W2) |
 
 ## Notes from the layout checks (not failures)
 The layout tests attach a screenshot of every screen and a notes file. At 320 px in हिं + Bigger text, these are recorded as notes because STATE.md (S7b) already accepted them:

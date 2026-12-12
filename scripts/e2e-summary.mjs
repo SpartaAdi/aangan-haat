@@ -12,7 +12,7 @@ if (!file || !existsSync(file)) {
   process.exit(0);
 }
 const report = JSON.parse(readFileSync(file, "utf8"));
-const STEP = /^((?:[CTFURXLD]\d{1,2}\s+)+)·/;
+const STEP = /^((?:(?:[CTFURXLD]\d{1,2}|S\d{1,2}-\d{1,2})\s+)+)·/; // S8 on: segment-numbered steps ("S8-3")
 const failed = new Map(); // key → { steps, where, projects }
 const flaky = new Map();
 let passed = 0;

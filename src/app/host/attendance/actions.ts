@@ -2,6 +2,7 @@
 
 import { accountOrGuest } from "@/lib/auth/guard";
 import { dateInWindow, indiaToday, REASONS, type Mark, type Reason } from "@/lib/attendance/rules";
+import { pushAttendanceLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -23,10 +24,13 @@ export async function saveMarks(batchId: string, date: string, changes: MarkChan
       if (c.r !== null && (c.s !== "absent" || !REASONS.includes(c.r))) return { ok: false };
       if (c.b !== undefined && c.b !== "parent") return { ok: false };
     }
-    if (!(await accountOrGuest())) return { ok: false };
+    const account = await accountOrGuest();
+    if (!account) return { ok: false };
     const supabase = await createSupabaseServer();
     const { data, error } = await supabase.rpc("attendance_set", { p_batch: batchId, p_date: date, p_rows: changes });
     if (error) return { ok: false };
+    // S8: phone alerts to linked parents (Present, and Present → Absent), after the reply and the Undo window.
+    pushAttendanceLater(account.profile.id, batchId, date, changes.filter((c) => c.s !== null).map((c) => c.e));
     const r = data as { expected: number; present: number; absent: number };
     return { ok: true, expected: r.expected, present: r.present, absent: r.absent };
   } catch {

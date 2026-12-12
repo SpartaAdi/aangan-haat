@@ -14,6 +14,7 @@ step (e.g. "❌ F7 failed"). **You only do the steps below.** They need a real p
 | W2 | C13, T12, F15, U1, L2, R7, X7, X10 | Switch to **हिं** + **Bigger text** (Profile → Display). Walk Today → Mark attendance → Fees → Your page → Edit batch → /terms. Does anything **look** wrong? Does the bottom bar clear the iPhone's home bar? | The tests catch cut-off text, sideways scroll and split words at 320 px and at iPhone width. Whether it looks right is a person's call. |
 | W3 | U13 | Throughout: anything slow, unclear or clumsy. | A person's judgement. |
 | W4 | L3, L9 | Only when a segment changes the legal text: read it. | Reading, not a test. |
+| W5 | S8-2, S8-3, S8-4 | S8 only (after S10, on the S8 preview or Production once merged): iPhone parent from the Home Screen icon → Turn on → Allow. Host marks the child Present, then Absent. Lock the parent phone first: the two alerts arrive, nothing else shows, tapping opens the class screen. | CI fakes the push service; only a real iPhone shows the iOS prompt and the lock screen. |
 
 **B · Android day (end of V1, one borrowed Android).** The link contents are checked by tests. Only the hand-off to the app needs a phone.
 | # | Steps | Do this |

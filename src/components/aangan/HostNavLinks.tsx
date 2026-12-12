@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 
 export type HostTab = { key: "today" | "page" | "more"; href: string; label: string; icon: ReactNode };
 
-/** Which host tab a path belongs to. Today covers attendance and fees; More is Profile for now (S6a, S7d). */
+/** Which host tab a path belongs to. Today covers attendance, fees and messages (Today's three tiles); More is Profile for now (S6a, S7d, S8). */
 export function hostTabFor(path: string): HostTab["key"] | null {
-  if (path.startsWith("/host/today") || path.startsWith("/host/attendance") || path.startsWith("/host/fees")) return "today";
+  if (path.startsWith("/host/today") || path.startsWith("/host/attendance") || path.startsWith("/host/fees") || path.startsWith("/host/message")) return "today";
   if (path === "/profile" || path.startsWith("/profile/")) return "more";
   if (path === "/host" || path.startsWith("/host/")) return "page";
   return null;

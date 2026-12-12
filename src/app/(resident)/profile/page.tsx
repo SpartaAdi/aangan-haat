@@ -1,4 +1,4 @@
-import { ChevronRight, FileText, LifeBuoy, LogOut, Repeat, ShieldCheck, UserRound } from "lucide-react";
+import { Bell, ChevronRight, FileText, LifeBuoy, LogOut, Repeat, ShieldCheck, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -101,6 +101,15 @@ export default async function ProfilePage() {
           <section className={card}>
             <h2 className="pt-3 text-micro font-semibold uppercase tracking-micro text-ink-3">{t("choices")}</h2>
             <AlertsSwitch initial={alerts} />
+            {/* S8: this phone's alerts on their own screen (no extra code on Profile). */}
+            <Link href="/profile/alerts" prefetch={false} className="pressable flex min-h-14 items-center gap-3 border-t border-line py-3" data-testid="alerts-row">
+              <Bell className="size-5 shrink-0 text-brand" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-semibold text-ink">{t("alertsRow")}</span>
+                <span className="block text-small text-ink-2">{t("alertsRowBody")}</span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+            </Link>
           </section>
         )}
 

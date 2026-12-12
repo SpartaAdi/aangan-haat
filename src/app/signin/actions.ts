@@ -20,6 +20,7 @@ import { isCredentialJSON, isChallengeId, setPasskeyHint } from "@/lib/auth/pass
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PAGE_COOKIE } from "@/lib/host/load";
+import { PUSH_COOKIE } from "@/lib/push/cookie";
 
 /** detail = short support code, shown in small print (never personal data). */
 export type ActionResult = { ok: true; to?: string } | { ok: false; reason: AuthFailure; detail?: string };
@@ -394,6 +395,19 @@ export async function cancelSignIn(): Promise<void> {
 
 // ---------- session ----------
 export async function signOut(): Promise<void> {
-  if (supabaseConfig()) await auth().signOut();
+  if (supabaseConfig()) {
+    // S8: this phone stops getting alerts for this account (its row goes while the session still exists).
+    const store = await cookies();
+    const pushId = store.get(PUSH_COOKIE)?.value;
+    if (pushId && /^[0-9a-f-]{36}$/i.test(pushId)) {
+      try {
+        await (await createSupabaseServer()).rpc("push_unsubscribe_id", { p_id: pushId });
+      } catch {
+        // signing out must never fail because of this
+      }
+    }
+    store.delete(PUSH_COOKIE);
+    await auth().signOut();
+  }
   redirect("/");
 }

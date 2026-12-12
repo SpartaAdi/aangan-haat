@@ -25,7 +25,7 @@ export function RetentionTest() {
           start(async () => {
             const r = await runRetentionTest();
             if (!r.ok) return void notify(t("failed"));
-            setDone(`${t("testDone", { moved: r.moved, purged: r.purged, att: r.attendance })} · ${t("testNotices", { n: r.notices })}`);
+            setDone(`${t("testDone", { moved: r.moved, purged: r.purged, att: r.attendance })} · ${t("testNotices", { n: r.notices })} · ${t("testMessages", { n: r.messages })}`);
           })
         }
       >

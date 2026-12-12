@@ -14,11 +14,12 @@ permissions:
 
 jobs:
   # Two shards in parallel (TEST segment, Aditya 11 Dec 2026): each has its own fresh local Supabase, so the
-  # 200-codes-an-hour SMS limit and the 30-minute limit apply per half. Lint, typecheck, unit and pgTAP run once.
+  # 200-codes-an-hour SMS limit and the time limit apply per half. Lint, typecheck, unit and pgTAP run once.
+  # Limit 45 min (Aditya, 11 Dec 2026, S8): part 1 needs ~35 min with S8's tests and a slow package mirror.
   checks:
     name: Checks + Playwright (iPhone 13 + Pixel 5) · part ${{ matrix.shard }} of 2
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

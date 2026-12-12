@@ -7,8 +7,9 @@
 // S6a: attendance fields too (status, reason, session date, days, enrolment / batch ids, marks).
 // S6b: parent notices and make-ups (notice id / kind fields, leave dates from / to, seen, is_makeup). The one event
 // that needs a kind sends it as plain `kind` (notice_sent: late | absent | leave) — nothing else.
+// S8: host messages and phone alerts (message body, push endpoint and its keys, cancelled days / holidays).
 const BLOCKED_KEY =
-  /child|kid|student|age_?band|flat|phone|mobile|email|name|address|note|text|message|upi|vpa|attend|status|reason|absent|present|session|date|days?$|days_|enrol|batch|mark|sick|travel|notice|makeup|make_up|leave|(^|_)late|(^|_)from|(^|_)to$|seen/i;
+  /child|kid|student|age_?band|flat|phone|mobile|email|name|address|note|text|message|upi|vpa|attend|status|reason|absent|present|session|date|days?$|days_|enrol|batch|mark|sick|travel|notice|makeup|make_up|leave|(^|_)late|(^|_)from|(^|_)to$|seen|body|endpoint|p256|auth$|subscri|holiday|cancel/i;
 const PHONE = /(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/g;
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
 const FLAT = /\b[AB]\d{1,2}-\d{2,4}\b/gi;
