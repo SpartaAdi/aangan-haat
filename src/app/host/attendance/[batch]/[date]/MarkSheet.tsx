@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Check, ChevronDown, Circle, MessageCircle, Plus, RotateCw, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, MessageCircle, Plus, RotateCw, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -10,15 +10,22 @@ import { track } from "@/lib/adapters/analytics/track";
 import type { OtherRow, SheetRow } from "@/lib/attendance/load";
 import { allPresentChanges } from "@/lib/attendance/host-notices";
 import { counts, nextMark, REASONS, type IsoDate, type Reason } from "@/lib/attendance/rules";
-import { notify } from "@/lib/toast";
+import { notify, TOAST_HOST_EVENT } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { saveMarks, type MarkChange } from "../../actions";
 import type { MakeupCtx } from "./MakeupSheet";
 
 // The batch / date pickers load on first open (Vaul + the lists), so the screen itself stays small.
-const Pickers = dynamic(() => import("./Pickers").then((m) => m.Pickers), { ssr: false });
+// S9d: each sheet starts downloading when its button is pressed or focused; the Undo bar's code on the first touch of
+// the screen (below). Never on load: the 170 KB first-load rule.
+const loadPickers = () => import("./Pickers");
+const Pickers = dynamic(() => loadPickers().then((m) => m.Pickers), { ssr: false });
 // S6b: the make-up picker (and its "full that day" question) loads on first open.
-const MakeupSheet = dynamic(() => import("./MakeupSheet").then((m) => m.MakeupSheet), { ssr: false });
+const loadMakeup = () => import("./MakeupSheet");
+const MakeupSheet = dynamic(() => loadMakeup().then((m) => m.MakeupSheet), { ssr: false });
+// The Undo bar: the first touch asks the app's toast host (components/aangan/ToasterLazy) to load and mount now; it
+// draws nothing until a toast, and the first Undo bar then doesn't wait for Sonner (9.9 KB).
+const warmToasts = () => void dispatchEvent(new Event(TOAST_HOST_EVENT));
 // Only needed when a parent's notice is on the list / nobody comes that day: loaded then, not before.
 const SeenMarker = dynamic(() => import("../../SeenMarker").then((m) => m.SeenMarker), { ssr: false });
 const EmptyState = dynamic(() => import("@/components/aangan/EmptyState").then((m) => m.EmptyState));
@@ -189,11 +196,17 @@ export function MarkSheet({
 
   const retry = (r: Row) => send([undoOf(r)]);
 
+  // S9d · preload on intent: pressing a sheet's button starts its download; once it's in, the sheet is mounted closed
+  // (draws nothing), so the tap only opens it (React holds a lazy part back ~300 ms on its first reveal).
+  const warmPickers = () => void loadPickers().then(() => setPicker((p) => p ?? { kind: "date", open: false }), () => {});
+  const warmMakeup = () => void loadMakeup().then(() => setMakeup((m) => m ?? false), () => {});
+
   return (
     <>
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48">
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48" onPointerDownCapture={warmToasts}>
         <header className="rounded-card bg-surface p-4 shadow-card">
           <button
+            onPointerDown={warmPickers}
             type="button"
             onClick={() => setPicker({ kind: "batch", open: true })}
             className="pressable -mx-1 flex min-h-11 w-full items-center gap-1 rounded-chip px-1 text-left"
@@ -205,6 +218,7 @@ export function MarkSheet({
           </button>
           <p className="text-small text-ink-2">{batch.when}</p>
           <button
+            onPointerDown={warmPickers}
             type="button"
             onClick={() => setPicker({ kind: "date", open: true })}
             className="pressable mt-2 inline-flex min-h-11 items-center gap-2 rounded-chip border-[1.5px] border-brand/30 bg-brand-tint px-3 text-body font-semibold text-brand"
@@ -247,7 +261,7 @@ export function MarkSheet({
                         r.status === "present" ? "bg-success text-white" : r.status === "absent" ? "bg-danger text-white" : "border-2 border-dashed border-ink-3/50 text-ink-3",
                       )}
                     >
-                      {r.status === "present" ? <Check className="size-6" strokeWidth={3} /> : r.status === "absent" ? <X className="size-6" strokeWidth={3} /> : <Circle className="size-4 opacity-0" />}
+                      {r.status === "present" ? <Check className="size-6" strokeWidth={3} /> : r.status === "absent" ? <X className="size-6" strokeWidth={3} /> : <span className="block size-4" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={cn("block break-words text-body-strong", r.child || r.parent ? "text-ink" : "text-ink-3")} data-testid="att-name">
@@ -323,6 +337,7 @@ export function MarkSheet({
             server (makeupText) and CSS picks which sentence shows (and greys a disabled text link, globals.css), so this
             screen's code stays the same size (+0 KB rule). */}
         <button
+          onPointerDown={warmMakeup}
           type="button"
           onClick={() => setMakeup(true)}
           disabled={!others.length}

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import withSerwistInit from "@serwist/next";
+import withBundleAnalyzerInit from "@next/bundle-analyzer";
 
 // Locale lives in a cookie (no /en or /hi in URLs), see src/i18n/request.ts.
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -16,6 +17,14 @@ const withSerwist = withSerwistInit({
   additionalPrecacheEntries: [{ url: "/~offline", revision }],
   // Never auto-reload when the network returns: it would wipe half-filled forms.
   reloadOnOnline: false,
+});
+
+// S9d: module sizes per chunk. Off unless ANALYZE=true (never in CI or on Vercel).
+// Writes .next/analyze/client.json (and .html); scripts/perf/bundle-report.mjs reads it.
+const withBundleAnalyzer = withBundleAnalyzerInit({
+  enabled: process.env.ANALYZE === "true",
+  openAnalyzer: false,
+  analyzerMode: "json",
 });
 
 const securityHeaders = [
@@ -59,4 +68,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSerwist(withNextIntl(nextConfig));
+export default withBundleAnalyzer(withSerwist(withNextIntl(nextConfig)));

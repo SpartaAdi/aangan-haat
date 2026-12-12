@@ -16,7 +16,8 @@ export function ToasterLazy() {
         window.dispatchEvent(new Event(`${TOAST_HOST_EVENT}:ready`));
       });
     };
-    window.addEventListener(TOAST_HOST_EVENT, load, { once: true });
+    // Answers every request (S9d): Mark attendance asks on the first touch, then notify() asks again for the first toast.
+    window.addEventListener(TOAST_HOST_EVENT, load);
     return () => window.removeEventListener(TOAST_HOST_EVENT, load);
   }, []);
   return Host ? <Host /> : null;

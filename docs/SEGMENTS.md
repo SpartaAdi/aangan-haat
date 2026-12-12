@@ -218,6 +218,12 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Out:** new features · S10 · colours, fonts, illustrations, motion redesign (V2 polish) · moving the mode switch or a new nav tab · deleting Production data · admin console cleanup (V1.1) · paid tools · photo count pill and one-off classes (need data changes).
 **Claude's calls (tell Aditya):** see STATE.md → S9c → Decisions I made.
 
+## S9d · Bundle diet (fix segment)
+**In:** measure first (`@next/bundle-analyzer` dev-only + `scripts/perf/bundle-report.mjs`, report in `docs/plans/S9d-bundle-diet.md`); then, per Aditya's custom plan (12 Dec 2026): PostHog slim build (same library, same events); offline page gets its words from the server instead of bundling both dictionaries; preload on intent (Undo bar code on the first touch of Mark attendance; sheets when their button is pressed, then mounted closed so the first open is instant; +25 bytes on Mark attendance); Speed Insights on every screen (route patterns only, loads after the page appears); `docs/PRODUCT.md` (flows + screen inventory).
+**Test:** sign in by SMS and Face ID as before; Mark attendance: tap → Undo bar at once → Undo; "Add a child from another day" and the date sheet open at once, first time too; airplane mode as before; Hindi + Bigger text look the same.
+**Out:** any visible change · next-intl message precompile (measured −5 KB per route, skipped by Aditya) · per-screen dictionaries · library swaps · Supabase / Firebase / i18n replacement · leaving webpack or Serwist · paid tools · S10. The Q1 budget rule (on-tap chunks ≤ 30 KB, usable < 300 ms) was proposed but not answered: the current rule (≤ 170 KB gz first load per route) stands.
+**Claude's calls (tell Aditya):** see STATE.md → S9d → Decisions I made.
+
 ### Pre-M2 audit list
 - Sentry error tracking: free plan, server-side errors first (0 KB client), Session Replay OFF, scrub phones/names/child data before send, Privacy page + LEGAL.md line. Enable before the first real M2 host.
 

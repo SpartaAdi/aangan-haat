@@ -9,6 +9,10 @@ import type { FilterOption } from "./FeedControls";
 
 // The sheet (Vaul + its logic) loads only on the first tap (DESIGN §5 budget).
 const FilterSheet = dynamic(() => import("./FilterSheet"), { ssr: false });
+// S9d: starts downloading when the button is pressed, never on load.
+const loadFilters = () => import("./FilterSheet");
+// S9d · preload on intent: pressing starts the download. Not mounted early: the sheet copies the filters when it mounts.
+const warmFilters = () => void loadFilters().catch(() => {});
 
 export function MoreFilters({ view, options, groups }: { view: View; options: FilterOption[]; groups: { group: FilterGroup; label: string }[] }) {
   const t = useTranslations("discover.filters");
@@ -17,6 +21,7 @@ export function MoreFilters({ view, options, groups }: { view: View; options: Fi
   return (
     <>
       <button
+        onPointerDown={warmFilters}
         type="button"
         onClick={() => {
           setLoaded(true);

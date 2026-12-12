@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils";
 // Vaul loads on the first tap, keeping Your page under the 170 KB budget.
 const BottomSheet = dynamic(() => import("./BottomSheet").then((m) => m.BottomSheet), { ssr: false });
 
+// S9d: starts downloading when the button is pressed, never on load.
+const loadSheet = () => import("./BottomSheet");
+
 const row = "pressable flex min-h-[52px] w-full items-center gap-3 rounded-card px-4 py-3 text-left text-body font-semibold";
 
 /**
@@ -20,9 +23,12 @@ const row = "pressable flex min-h-[52px] w-full items-center gap-3 rounded-card 
 export function HelpSheetButton({ whatsappHref, email, className, write = true }: { whatsappHref: string; email: string; className?: string; /** Show "Write to Aangan in the app" (Your page). */ write?: boolean }) {
   const t = useTranslations("help");
   const [open, setOpen] = useState<boolean | null>(null); // null = never opened: sheet code not loaded yet
+  // S9d · preload on intent: pressing starts the download, then the sheet is mounted closed so the tap only opens it.
+  const warmSheet = () => void loadSheet().then(() => setOpen((o) => o ?? false), () => {});
   return (
     <>
       <button
+        onPointerDown={warmSheet}
         type="button"
         onClick={() => setOpen(true)}
         data-testid="need-help"

@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SPEED_INSIGHTS_INLINE, speedInsightsEnabled, speedInsightsOff } from "./speed";
+import { SPEED_INSIGHTS_INLINE, speedInsightsEnabled } from "./speed";
 
 type Vital = { type: string; url: string; route?: string };
 
@@ -26,13 +26,7 @@ function dynamicRoutes(dir = "src/app", base = ""): string[] {
   return out;
 }
 
-describe("Speed Insights (S9c Part 0)", () => {
-  it("is off on the four host daily screens and below them", () => {
-    for (const p of ["/host/today", "/host/attendance", "/host/attendance/b1/2026-12-12", "/host/fees", "/host/fees/export", "/host/message"]) expect(speedInsightsOff(p)).toBe(true);
-  });
-  it("is on everywhere else, including other host screens", () => {
-    for (const p of ["/", "/profile", "/search", "/host", "/host/batches/x", "/host/todayx", "/p/abc/slug", "/signin"]) expect(speedInsightsOff(p)).toBe(false);
-  });
+describe("Speed Insights (S9c Part 0, on everywhere since S9d)", () => {
   it("runs only on Vercel, unless forced", () => {
     expect(speedInsightsEnabled({})).toBe(false);
     expect(speedInsightsEnabled({ VERCEL_ENV: "production" })).toBe(true);
@@ -52,10 +46,11 @@ describe("Speed Insights (S9c Part 0)", () => {
     expect(send({ type: "vital", url: "https://a.app/host/batches/abc/edit" })?.route).toBe("/host/batches/[id]/edit");
     expect(send({ type: "vital", url: "https://a.app/admin/drafts/new" })?.route).toBe("/admin/drafts/new");
   });
-  it("drops data points from the host daily screens", () => {
+  it("S9d: sends the host daily screens too, as route patterns (no batch id or date)", () => {
     const send = beforeSend();
-    expect(send({ type: "vital", url: "https://a.app/host/attendance/b1/2026-12-12" })).toBeNull();
-    expect(send({ type: "vital", url: "https://a.app/host/today" })).toBeNull();
+    expect(send({ type: "vital", url: "https://a.app/host/attendance/b1-uuid/2026-12-12" })).toEqual({ type: "vital", url: "https://a.app/host/attendance/[batch]/[date]", route: "/host/attendance/[batch]/[date]" });
+    expect(send({ type: "vital", url: "https://a.app/host/attendance/b1-uuid/2026-12-12/tell" })?.route).toBe("/host/attendance/[batch]/[date]/tell");
+    for (const p of ["/host/today", "/host/attendance", "/host/fees", "/host/message"]) expect(send({ type: "vital", url: `https://a.app${p}?b=x#y` })?.url).toBe(`https://a.app${p}`);
     expect(send({ type: "vital", url: "not a url" })).toBeNull();
   });
   it("maps every dynamic page route to its pattern (a new [route] must be added to the list)", () => {
@@ -63,8 +58,7 @@ describe("Speed Insights (S9c Part 0)", () => {
     for (const r of dynamicRoutes()) {
       const sample = r.replace(/\[\[\.\.\.[a-z]+\]\]/g, "x/y").replace(/\[[a-z]+\]/g, "id9");
       const out = send({ type: "vital", url: `https://a.app${sample}` });
-      if (speedInsightsOff(sample)) expect(out).toBeNull();
-      else expect(out?.route, `${r} keeps an id in the URL`).not.toContain("id9");
+      expect(out?.route, `${r} keeps an id in the URL`).not.toContain("id9");
     }
   });
 });

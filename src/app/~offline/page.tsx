@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import en from "@messages/en.json";
+import hi from "@messages/hi.json";
 import { OfflineContent } from "./OfflineContent";
 
 export const metadata: Metadata = { title: "Offline" };
@@ -6,5 +8,6 @@ export const metadata: Metadata = { title: "Offline" };
 export const dynamic = "force-static";
 
 export default function OfflinePage() {
-  return <OfflineContent />;
+  // S9d: only the three offline lines, in both languages, go to the phone (not both whole dictionaries in its JS).
+  return <OfflineContent words={{ en: en.offline, hi: hi.offline }} />;
 }
