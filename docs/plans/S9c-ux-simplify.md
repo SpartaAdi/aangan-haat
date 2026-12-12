@@ -1,4 +1,4 @@
-# S9c · UX simplify — plan (draft, waiting for Aditya's yes)
+# S9c · UX simplify — plan (approved 12 Dec 2026)
 
 Written 12 Dec 2026 from the S9c brief (audit §2, IDs A-, V-, H-, P-, T-, E-, M-, Y-, C-, X-). **Only remove, merge, move, reorder, re-word.** No new features, no restyle, no database change.
 
@@ -6,7 +6,10 @@ Written 12 Dec 2026 from the S9c brief (audit §2, IDs A-, V-, H-, P-, T-, E-, M
 - **Paid cost: ₹0.** Speed Insights has a free tier (Vercel docs: "downgrade to the Speed Insights free tier"; "Plus" is the paid add-on). The exact Hobby quota could not be read from this session (vercel.com is blocked here): I re-check it in Part 0 before adding the package; if anything needs a paid plan, I stop and ask.
 - **Migrations: none.** Two brief items would need one (photo count pill, true one-off class): both are left out (Q3, Q6).
 
-## Questions for Aditya (answer "defaults" to take all my defaults)
+## Aditya's answers (12 Dec 2026)
+**"Defaults for all."** Plus: (1) the search input uses `enterkeyhint="search"` so the keyboard's Search key submits (already true since S9; S9c-1 now asserts it); (2) Speed Insights stays **off** Today, Mark attendance, Fees and Message now; **S9d** turns it on there if the bundle diet frees the room.
+
+## Questions asked (defaults chosen)
 
 | # | Question | My default |
 |---|---|---|
