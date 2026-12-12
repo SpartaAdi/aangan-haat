@@ -15,8 +15,9 @@ const row = "pressable flex min-h-[52px] w-full items-center gap-3 rounded-card 
 /**
  * One way into help (Aditya, 4 Dec): "Need help?" opens a sheet with the three ways to reach Aangan,
  * WhatsApp first. Replaces the separate Ask Aangan / WhatsApp / email buttons on Your page.
+ * S9c V-3: Home and Profile use it with `write={false}`: two choices, WhatsApp Aditya · Email us.
  */
-export function HelpSheetButton({ whatsappHref, email, className }: { whatsappHref: string; email: string; className?: string }) {
+export function HelpSheetButton({ whatsappHref, email, className, write = true }: { whatsappHref: string; email: string; className?: string; /** Show "Write to Aangan in the app" (Your page). */ write?: boolean }) {
   const t = useTranslations("help");
   const [open, setOpen] = useState<boolean | null>(null); // null = never opened: sheet code not loaded yet
   return (
@@ -40,13 +41,22 @@ export function HelpSheetButton({ whatsappHref, email, className }: { whatsappHr
               <MessageCircle className="size-5 shrink-0" aria-hidden />
               <span className="break-words">{t("whatsapp")}</span>
             </a>
+            {write && (
             <Link href="/profile/help#ask" prefetch={false} className={cn(row, "border-[1.5px] border-brand/30 bg-brand-tint text-brand")} data-testid="ask-aangan">
               <PenLine className="size-5 shrink-0" aria-hidden />
               <span className="break-words">{t("write")}</span>
             </Link>
+            )}
             <a href={`mailto:${email}`} className={cn(row, "text-brand")} data-testid="help-email">
               <Mail className="size-5 shrink-0" aria-hidden />
-              <span className="min-w-0 break-all">{t("emailTo", { email })}</span>
+              {write ? (
+                <span className="min-w-0 break-all">{t("emailTo", { email })}</span>
+              ) : (
+                <span className="min-w-0">
+                  <span className="block break-words">{t("emailUs")}</span>
+                  <span className="block break-all text-small font-medium text-ink-2">{email}</span>
+                </span>
+              )}
             </a>
           </div>
         </BottomSheet>

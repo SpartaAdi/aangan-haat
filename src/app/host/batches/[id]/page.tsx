@@ -1,4 +1,4 @@
-import { CalendarX2, Clock, Pencil } from "lucide-react";
+import { CalendarX2, ChevronRight, Clock, Pencil } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -57,20 +57,22 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
                 .join(" · ")}
             </p>
           )}
-          <div className="mt-2 flex flex-wrap gap-x-5">
-            <Link href={`/host/batches/${batch.id}/edit`} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4">
-              <Pencil className="size-4" aria-hidden />
-              {t("edit")}
-            </Link>
-            <Link href={`/host/batches/${batch.id}/time`} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="change-time-link">
-              <Clock className="size-4" aria-hidden />
-              {t("changeTimeOnce")}
-            </Link>
-            <Link href={`/host/batches/${batch.id}/time?cancel=1`} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="cancel-day-link">
-              <CalendarX2 className="size-4" aria-hidden />
-              {t("cancelOnce")}
-            </Link>
-          </div>
+          {/* S9c E-4: three plain rows (icon · words · ›), each a full-width tap target, not a block of links. */}
+          <ul className="mt-3 border-t border-line" data-testid="batch-actions">
+            {[
+              { href: `/host/batches/${batch.id}/edit`, icon: Pencil, label: t("edit"), testId: "edit-batch-link" },
+              { href: `/host/batches/${batch.id}/time`, icon: Clock, label: t("changeTimeOnce"), testId: "change-time-link" },
+              { href: `/host/batches/${batch.id}/time?cancel=1`, icon: CalendarX2, label: t("cancelOnce"), testId: "cancel-day-link" },
+            ].map(({ href, icon: I, label, testId }) => (
+              <li key={testId} className="border-b border-line last:border-b-0">
+                <Link href={href} prefetch={false} className="pressable flex min-h-12 items-center gap-3 py-2 text-body font-semibold text-brand" data-testid={testId}>
+                  <I className="size-5 shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1 break-words">{label}</span>
+                  <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </header>
         <RosterView
           batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}

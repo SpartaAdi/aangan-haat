@@ -56,7 +56,7 @@ export async function passkeyRegisterStart(): Promise<{ ok: true; challengeId: s
   }
 }
 
-export async function passkeyRegisterFinish(input: { challengeId: string; credential: unknown }): Promise<{ ok: true } | Fail> {
+export async function passkeyRegisterFinish(input: { challengeId: string; credential: unknown }): Promise<{ ok: true; id: string } | Fail> {
   try {
     const who = await allowedUser();
     if ("ok" in who) return who;
@@ -71,7 +71,9 @@ export async function passkeyRegisterFinish(input: { challengeId: string; creden
     await countEvent("pk_registered").catch(() => undefined);
     await setPasskeyHint();
     revalidatePath("/profile");
-    return { ok: true };
+    revalidatePath("/profile/settings");
+    // S9c V-7: the phone remembers this id, so "Add this device" hides on this phone only.
+    return { ok: true, id: res.id };
   } catch {
     return { ok: false, reason: "failed", detail: "verify_exception" };
   }
@@ -89,6 +91,7 @@ export async function passkeyRemove(input: { id: string }): Promise<{ ok: true }
     // No passkeys left on the account: codes next time, so the device hint goes too.
     if (left.ok && left.items.length === 0) await clearPasskeyHint();
     revalidatePath("/profile");
+    revalidatePath("/profile/settings");
     return { ok: true };
   } catch {
     return { ok: false, reason: "failed", detail: "remove_exception" };

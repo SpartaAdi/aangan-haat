@@ -41,12 +41,17 @@ test.describe("Hindi typography", () => {
   test("home: taller lines, no letter-spacing", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-    expect(await ratio(page, "main p.text-body")).toBeGreaterThanOrEqual(1.65);
     const h1 = await ratio(page, "h1");
     expect(h1).toBeGreaterThanOrEqual(1.3);
     expect(h1).toBeLessThanOrEqual(1.4);
     const spacing = await page.locator(".tracking-micro").first().evaluate((el) => getComputedStyle(el).letterSpacing);
     expect(["0px", "normal"]).toContain(spacing);
+    expect(await findClipped(page)).toEqual([]);
+    // S9c (V-1) folded Home's hero line into the greeting, so Home has no body-size paragraph left: body text is
+    // measured on the search page's no-results text instead (same rule, same size token).
+    await page.goto("/search?q=zzqqxx");
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    expect(await ratio(page, "main p.text-body")).toBeGreaterThanOrEqual(1.65);
     expect(await findClipped(page)).toEqual([]);
   });
 

@@ -172,7 +172,8 @@ test.describe("S4 · host page", () => {
     await p.getByRole("button", { name: "Save" }).click();
     await p.waitForURL("**/host");
     // A done item stays tappable: change an answer later, the old answers are filled in.
-    await p.getByRole("link", { name: /Answer "Host states".*Change/ }).click();
+    // S9c V-12: a done step shows its name and what is saved ("Host states · Answered on …"), not the prompt.
+    await p.getByRole("link", { name: /Host states.*Change.*Answered on/ }).click();
     await expect(p.getByRole("radiogroup", { name: "Pets at home" }).getByRole("radio", { name: "No" })).toHaveAttribute("aria-checked", "true");
     await answer("Pets at home", "Yes");
     await p.getByRole("button", { name: "Save" }).click();
@@ -183,8 +184,9 @@ test.describe("S4 · host page", () => {
     await p.getByTestId("my-page-row").click();
     await p.waitForURL("**/host");
     await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "7 of 9 done");
-    await p.goto("/");
-    await expect(p.getByTestId("home-my-page")).toContainText("Draft");
+    // S9c H-3: the "Your page" card left Home; Profile's Your page card shows the same status.
+    await p.goto("/profile");
+    await expect(p.getByTestId("my-page-row")).toContainText("Draft");
 
     // Publish lists what's left: only the photos (still under review).
     await p.goto("/host/publish");
@@ -398,9 +400,13 @@ test.describe("S4 · host page", () => {
   });
 
   test("dashboard counts pages and photos from the database", async () => {
-    await admin.goto("/admin");
+    // Other tests (on other workers) publish pages while this runs, so the count is read again with each reload
+    // until the screen and the database agree. Still an exact match with the database.
     const tiles = admin.getByTestId("dash-pages");
-    const live = sql(`select count(*) from public.business where status = 'live'`);
-    await expect(tiles).toContainText(`${Number(live).toLocaleString("en-IN")}Pages live`);
+    await expect(async () => {
+      await admin.goto("/admin");
+      const live = sql(`select count(*) from public.business where status = 'live'`);
+      await expect(tiles).toContainText(`${Number(live).toLocaleString("en-IN")}Pages live`, { timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
   });
 });

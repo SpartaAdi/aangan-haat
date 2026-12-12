@@ -14,6 +14,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { ParentClass } from "./ParentClass";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
 import { ParentFees } from "./ParentFees";
+import { RemoveFromClass } from "./RemoveFromClass";
 import { dueLine, monthName, owed, upiNote, type ParentFees as ParentFeesData } from "@/lib/fees/format";
 import { formatINR } from "@/lib/rules/format";
 import { isValidVpa, upiLink } from "@/lib/rules/links";
@@ -141,6 +142,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
             />
           ) : null
         }
+        footer={<RemoveFromClass enrollment={enrollment} batch={d.batch.name} />}
       />
     </>
   );

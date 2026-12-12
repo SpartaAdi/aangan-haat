@@ -213,3 +213,24 @@ None. No test id was added to the app; every test finds its button or text witho
 | S9b-8 | No per-person data leaks to a guest or another tower (tower count, saved heart) | s9b-speed › S9b-8; phone-resident › R9 | auto | |
 | S9b-9 | Demand-box privacy line in EN and HI at 320 px with Bigger text | s9b-speed › S9b-9 | auto | Read it: S9b-M5 |
 | S9b-M1…M5 | Real phone: switch, reopen, tap speed on 4G, Home from the Home Screen, the line in both languages | — | manual | docs/PHONE-TESTS.md › W7 |
+
+## S9c · UX simplify (added 12 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| S9c-1 | One search box on Home (keyboard key = Search); typing filters; no results → "Didn't find it?" + one send button + privacy line; sending creates one demand | s9c-home › S9c-1 | auto | Real keyboard: S9c-M1 |
+| S9c-2 | "Showing …" line is the first thing under search and follows the chip / age filters | s9c-home › S9c-2 | auto | S9c-M2 |
+| S9c-3 | Card without a photo is compact (category icon, small height at 320 px) | s9c-home › S9c-3 | auto | |
+| S9c-4 | Confirmed flat: no card, ✓ by the name; unconfirmed: the card shows | s9c-profile › S9c-4 | auto | |
+| S9c-5 | Profile order; Language row gone; one alerts row (in Settings); one help row | s9c-profile › S9c-5 | auto | Fits ~1.5 screens: S9c-M3 |
+| S9c-6 | Ideas & kits from Your page, Profile and a Home empty state; not from Help | s9c-home › S9c-6; s9c-profile › S9c-6 | auto | |
+| S9c-7 | Make-up: nobody to add → greyed with the reason, no sheet; no toast over a sheet | s9c-host › S9c-7 | auto | S9c-M4 |
+| S9c-8 | Edit batch: chips fill Start, Ends = Start + 1 hr; > 3 hr check shows, Yes saves, Fix goes to Ends | s9c-host › S9c-8 | auto | |
+| S9c-9 | Parent class card has no remove link; class page has it behind a confirm | s9c-host › S9c-9 | auto | S9c-M5 |
+| S9c-10 | ≥ 3 compact cards visible at 320 px | s9c-home › S9c-10 | auto | |
+| S9c-11 | Need help? opens WhatsApp + Email; no email line on Home / Profile | s9c-home › S9c-11; s9c-profile › S9c-11 | auto | |
+| S9c-12 | Face ID: "Add this device" hidden when this phone is set up, back after deleting it | s9c-profile › S9c-12 | auto | Real Face ID: A4 |
+| S9c-13 | Today, no class: "Add a class today" → batch editor with today ticked in ≤ 3 taps; still 3 tiles | s9c-host › S9c-13 | auto | |
+| S9c-14 | Every day chip; Weekdays + Weekends together = all 7 days | s9c-host › S9c-14 | auto | |
+| S9c-15 | Make-up link reads "Add a child from another day" in EN and HI | s9c-host › S9c-15 | auto | |
+| S9c-M1…M5 | Real phone in English, Hindi and Bigger text | — | manual | docs/PHONE-TESTS.md › W8 |

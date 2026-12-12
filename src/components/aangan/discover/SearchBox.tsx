@@ -9,7 +9,7 @@ import { MicButton, RecentSearches } from "./SearchExtras";
  * and empty (CSS only, globals.css `.search-wrap`): this phone's recent searches (device only) and what neighbours
  * are asking for (real counts, ≥ 2 people). The mic shows only where the browser has speech recognition.
  */
-export async function SearchBox({ q = "", asking, open = false }: { q?: string; asking: Array<{ term: DemandTerm; n: number }>; /** Always show the panel (search with no results). */ open?: boolean }) {
+export async function SearchBox({ q = "", asking, open = false, autoFocus = false }: { q?: string; asking: Array<{ term: DemandTerm; n: number }>; /** Always show the panel (search with no results). */ open?: boolean; /** S9c: arriving to type (from an empty category). */ autoFocus?: boolean }) {
   const [t, locale] = await Promise.all([getTranslations("discover"), getLocale()]);
   return (
     <div className="search-wrap relative">
@@ -26,6 +26,7 @@ export async function SearchBox({ q = "", asking, open = false }: { q?: string; 
           autoComplete="off"
           maxLength={80}
           defaultValue={q}
+          autoFocus={autoFocus}
           placeholder={t("searchPlaceholder")}
           className="min-h-12 min-w-0 flex-1 bg-transparent py-2 text-body text-ink outline-none placeholder:text-ink-3"
           data-testid="search-input"

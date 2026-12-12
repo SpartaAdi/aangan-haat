@@ -63,7 +63,10 @@
     "iosStep2": "Scroll down and tap “Add to Home Screen”.",
     "iosStep3": "Tap “Add”. Aangan Haat appears with your other apps.",
     "iosDone": "Got it",
-    "installed": "Aangan Haat is installed"
+    "installed": "Aangan Haat is installed",
+    "cardTitle": "Install Aangan Haat",
+    "notNow": "Not now",
+    "notNowLabel": "Hide this, don't show it again"
   },
   "offline": {
     "title": "You're offline",
@@ -495,7 +498,22 @@
     "adminConsole": "Admin console",
     "adminConsoleBody": "Only you can see this. Asks for your authenticator code.",
     "alertsRow": "Phone alerts",
-    "alertsRowBody": "On or off for this phone"
+    "alertsRowBody": "On or off for this phone",
+    "editProfile": "Edit profile",
+    "towerLine": "Tower {code}",
+    "towerUnset": "Your tower isn't set",
+    "towerChange": "Change",
+    "towerSet": "Set",
+    "settings": "Settings",
+    "settingsBody": "Alerts, Face ID & fingerprint, welcome screens",
+    "settingsBodyAdmin": "Alerts, Face ID & fingerprint, admin console",
+    "alertsSection": "Alerts",
+    "helpRow": "Help, complaints & terms",
+    "detailsTitle": "How you sign in",
+    "detailsPhone": "Mobile: {phone}",
+    "detailsEmail": "Email: {email}",
+    "settingsBodyBasic": "Alerts, welcome screens",
+    "settingsBodyAdminBasic": "Alerts, admin console"
   },
   "draft": {
     "bar": "Your page",
@@ -525,7 +543,8 @@
     "sheetBody": "Pick whichever is easiest for you.",
     "whatsapp": "WhatsApp Aditya",
     "write": "Write to Aangan in the app",
-    "emailTo": "Email {email}"
+    "emailTo": "Email {email}",
+    "emailUs": "Email us"
   },
   "passkey": {
     "offerTitle": "Sign in with Face ID or fingerprint next time?",
@@ -574,7 +593,8 @@
     "codeChecking": "Checking…",
     "codeWrong": "That code didn't work. Codes change every 30 seconds: try the newest one.",
     "codeBusy": "Too many tries. Wait a minute and try again.",
-    "codeCancel": "Cancel"
+    "codeCancel": "Cancel",
+    "hereSet": "This phone is set up."
   },
   "flat": {
     "title": "Confirm your flat",
@@ -750,7 +770,8 @@
       "notAsListed": "It wasn't what the listing said.",
       "fee": "I was asked for a different fee.",
       "app": "Something in the app isn't working."
-    }
+    },
+    "legalRow": "Terms, privacy & complaints"
   },
   "page": {
     "photos": "Add 2–6 photos of the space (never children)",
@@ -1368,7 +1389,14 @@
     "badDiscount": "Check the ₹ off: from ₹1 up to the fee.",
     "notThem": "Parent says this isn't them",
     "cancelOnce": "Cancel one day",
-    "testMessages": "{n, plural, one {# message row deleted} other {# message rows deleted}}"
+    "testMessages": "{n, plural, one {# message row deleted} other {# message rows deleted}}",
+    "ideasLabel": "Ideas:",
+    "hours": "{h} hrs",
+    "hoursMins": "{h} hrs {m} min",
+    "longCheck": "This class runs {length}. Right?",
+    "longYes": "Yes, save",
+    "longFix": "Fix the time",
+    "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it."
   },
   "join": {
     "bar": "Class invite",
@@ -1455,7 +1483,10 @@
     "noticeLeave": "On leave {from}–{to}",
     "noticeLeaveOne": "On leave {date}",
     "timeChanged": "Time changed today",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "addToday": "Add a class today",
+    "addTodayTitle": "Which batch has a class today?",
+    "addTodayBody": "We'll tick {day} on that batch. You can change it any time."
   },
   "attendance": {
     "title": "Mark attendance",
@@ -1540,7 +1571,9 @@
     "cancelledToday": "Cancelled today",
     "cancelledOn": "Cancelled · {date}",
     "cancelledBody": "Nobody is expected, so there's nothing to mark.",
-    "cancelledUndo": "Put the class back on"
+    "cancelledUndo": "Put the class back on",
+    "addFromOther": "Add a child from another day",
+    "addFromOtherHint": "For a child making up a missed class."
   },
   "parentClass": {
     "title": "Class",
@@ -1658,7 +1691,8 @@
     "reopenFailed": "We couldn't open that page again. Try again in a moment.",
     "closedTitle": "This page is closed",
     "closedBody": "It's off Aangan and its batches have ended. It is deleted for good on {gone} unless you open it again.",
-    "reopened": "Page open again. It's a draft: publish it when you're ready and make new batches."
+    "reopened": "Page open again. It's a draft: publish it when you're ready and make new batches.",
+    "cardLink": "Switch page · Make another (up to 3)"
   },
   "classTime": {
     "title": "Change time for one day",
@@ -2081,7 +2115,15 @@
       "movie": "Movie nights"
     },
     "trending": "Trending this week · {category}",
-    "askPrivacy": "Please don't add children's names or flat numbers."
+    "askPrivacy": "Please don't add children's names or flat numbers.",
+    "noMatchTitle": "Didn't find it?",
+    "noMatchBody": "Tell neighbours who host what you're looking for.",
+    "noMatchWords": "You searched for:",
+    "noMatchSend": "Tell neighbours",
+    "needHint": "Type what you need. If nobody here offers it yet, you can tell neighbours in one tap.",
+    "tellNeed": "Tell neighbours what you need",
+    "inviteLink": "Invite someone who runs one",
+    "startOwn": "Start one yourself: ideas and kits"
   },
   "ideas": {
     "row": "Start something: ideas and kits",
@@ -2109,6 +2151,16 @@
     "fromTerms": "From Aangan's Terms of Use.",
     "readTerms": "Read the Terms",
     "hostThis": "Host this",
-    "hostThisNote": "Starts a draft page with this filled in. Nothing is published."
+    "hostThisNote": "Starts a draft page with this filled in. Nothing is published.",
+    "cardTitle": "Want to start something from home?",
+    "cardTitleHost": "Want to start something new?",
+    "cardBody": "See ideas and starter kits",
+    "cardStart": "Or set up your page now"
+  },
+  "homeView": {
+    "showing": "Showing {what}",
+    "everything": "everything",
+    "towerFirst": "{tower} first",
+    "clear": "Show everything"
   }
 }

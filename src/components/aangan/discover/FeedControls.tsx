@@ -66,7 +66,8 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
   return (
     <div className="space-y-3">
       <nav aria-label={t("chipsLabel")}>
-        <ul className="grid grid-cols-3 gap-2" data-testid="chips">
+        {/* S9c V-13: one row of small chips (one line each, ≥ 44 px), not tall tiles; wraps on narrow phones. */}
+        <ul className="flex flex-wrap gap-2" data-testid="chips">
           {CHIPS.map((c) => {
             const on = view.c === c;
             return (
@@ -78,12 +79,12 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                   aria-current={on ? "page" : undefined}
                   data-testid={`chip-${c}`}
                   className={cn(
-                    "pressable flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-card border-[1.5px] px-1.5 py-2 text-center text-small font-semibold leading-tight",
+                    "pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-pill border-[1.5px] px-3 py-1 text-left text-small font-semibold leading-tight",
                     on ? "border-brand bg-brand-tint text-brand" : "border-line bg-surface text-ink-2",
                   )}
                 >
-                  <CategoryIcon category={CHIP_ICON[c]} className="size-6" />
-                  <span className="break-words">{chipLabel[c]}</span>
+                  <CategoryIcon category={CHIP_ICON[c]} className="size-5 shrink-0" />
+                  <span>{chipLabel[c]}</span>
                 </Link>
               </li>
             );

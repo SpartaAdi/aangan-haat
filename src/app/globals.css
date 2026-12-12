@@ -200,6 +200,11 @@
   .pressable:active:not(:disabled):not([aria-disabled="true"]) {
     transform: scale(0.97);
   }
+  /* S9c M-1: a text link that can't be tapped right now reads muted, never like a live link. */
+  .pressable.underline:disabled {
+    color: var(--color-ink-3);
+    text-decoration: none;
+  }
 
   /* Chip check: pops in (160ms ease-out), leaves faster (100ms ease-in). */
   .chip-check {

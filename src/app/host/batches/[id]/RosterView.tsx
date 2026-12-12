@@ -110,7 +110,8 @@ export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: 
         </section>
       )}
 
-      <button type="button" onClick={() => setArchiving(true)} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4" data-testid="archive">
+      {/* S9c E-4: last on the page and quiet; the confirm sheet still says what it does. */}
+      <button type="button" onClick={() => setArchiving(true)} className="pressable inline-flex min-h-11 items-center text-small font-semibold text-ink-3 underline underline-offset-4" data-testid="archive">
         {t("archive")}
       </button>
 

@@ -23,8 +23,13 @@ test.describe("S2 · first open + onboarding", () => {
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Need help? WhatsApp Aditya" })).toHaveAttribute("href", /wa\.me\/.*text=Hi%20Aditya/);
-    await expect(page.getByRole("link", { name: /Or email us: aanganhaat\.app@gmail\.com/ })).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");
+    // S9c V-3: one "Need help?" → WhatsApp Aditya · Email us (no email line on Home).
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("need-help").click();
+    await expect(page.getByTestId("help-whatsapp")).toHaveAttribute("href", /wa\.me\/.*text=Hi%20Aditya/);
+    await expect(page.getByTestId("help-email")).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");
+    await expect(page.getByRole("link", { name: /Or email us/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
     await page.reload();
     await expect(page).toHaveURL(/\/$/); // Welcome doesn't come back
   });
@@ -53,7 +58,9 @@ test.describe("S2 · first open + onboarding", () => {
     expect(await noHorizontalOverflow(page)).toBe(true);
   });
 
-  test("2 · Find for my family → B2, Food + Learn & Play, 5–7 → Home says Showing … near B2", async ({ page, context, baseURL }) => {
+  // S9c A-1 (Q-A): the welcome answers never filtered the feed, so Home no longer says "Showing Food … for 5–7";
+  // the line under search says what the feed really shows. The answers are still kept on the phone (and saved at sign-in).
+  test("2 · Find for my family → B2, Food + Learn & Play, 5–7 → Home; the answers are kept, “Showing” tells the truth", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
     await page.goto("/onboarding");
     await page.getByText("Find for my family").click();
@@ -68,8 +75,10 @@ test.describe("S2 · first open + onboarding", () => {
     await page.getByRole("button", { name: "5–7 yrs" }).click();
     await page.getByRole("button", { name: "Show me what's here" }).click();
     await expect(page).toHaveURL(/\/\?from=onboarding$/);
-    await expect(page.getByTestId("prefs-summary")).toHaveText("Showing Food, Learn & Play for 5–7 yrs near B2");
-    await expect(page.getByText("Change anytime.")).toBeVisible(); // one-time toast
+    await expect(page.getByTestId("view-summary")).toHaveText("Showing everything");
+    await expect(page.getByTestId("prefs-summary")).toHaveCount(0);
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("aangan.resident.v1") ?? "null"));
+    expect(kept).toMatchObject({ tower: "B2", ages: ["5-7"] });
   });
 
   test("the action bar stays pinned to the bottom of the screen on every journey step", async ({ page, context, baseURL }) => {

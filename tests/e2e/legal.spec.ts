@@ -99,8 +99,11 @@ test.describe("S7c · legal pages (guest)", () => {
     const main = page.locator("main");
     for (const s of ["Aditya Singh", "aanganhaat.app@gmail.com", "Tower B2, Tulip Violet", "8 am – 10 pm", "112", "1098", "6 hours", "72 hours"]) await expect(main).toContainText(s);
     await returning(context, baseURL!);
+    // S9c V-3: Profile's "Need help?" opens a sheet: WhatsApp Aditya (same link) · Email us.
     await page.goto("/profile");
-    expect(await page.getByRole("link", { name: "Need help? WhatsApp Aditya" }).first().getAttribute("href")).toBe(contactHref);
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("need-help").click();
+    expect(await page.getByTestId("help-whatsapp").getAttribute("href")).toBe(contactHref);
   });
 
   test("the legal text and its reader never reach the browser's JavaScript", async ({ page }) => {
@@ -142,10 +145,12 @@ test.describe("S7c · links and consent pilot-1", () => {
     await expect(page).toHaveURL(/\/profile$/);
   });
 
-  test("Profile → Terms, privacy & complaints → each page → ← back; nothing else on Profile moved", async ({ page, context, baseURL }) => {
+  test("Profile → Help, complaints & terms → Terms, privacy & complaints → each page → ← back", async ({ page, context, baseURL }) => {
     await signedIn(context, page, baseURL!);
+    // S9c P-4: one Profile row ("Help, complaints & terms"); the legal pages are one tap down from Help.
     await page.goto("/profile");
-    await expect(page.getByTestId("help-row")).toBeVisible();
+    await expect(page.getByTestId("legal-row")).toHaveCount(0);
+    await page.getByTestId("help-row").click();
     await page.getByTestId("legal-row").click();
     await expect(page).toHaveURL(/\/profile\/legal$/);
     for (const p of PAGES) {

@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { ChevronRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
@@ -110,6 +111,12 @@ export default async function HelpPage() {
             </div>
           )}
         </section>
+        {/* S9c P-4: Terms and privacy live one tap down from Help (Profile has one "Help, complaints & terms" row). */}
+        <Link href="/profile/legal" prefetch={false} className={`${card} pressable flex min-h-14 items-center gap-3 py-3`} data-testid="legal-row">
+          <FileText className="size-5 shrink-0 text-brand" aria-hidden />
+          <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{t("legalRow")}</span>
+          <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+        </Link>
         <SupportEmail />
         {/* S7c: one quiet line to the Complaints & contact page (timelines, every way to reach us). */}
         <p className="text-center text-small text-ink-2" data-testid="help-legal-line">

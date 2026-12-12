@@ -60,15 +60,15 @@ test.describe("S2 · sign-in + consent", () => {
     expect(await page.evaluate(() => localStorage.getItem("aangan.hostDraft.v1"))).toBeNull();
   });
 
-  test("signed-in resident: Home and Profile → Set up your page → straight to the host steps (no welcome screens) → draft", async ({ page, context, baseURL }) => {
+  test("signed-in resident: Profile → Set up your page → straight to the host steps (no welcome screens) → draft", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/signin/phone");
     await signInWithMobile(page, randomMobile());
     await nameAndConsent(page, "Meera", "Rao");
     await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
     await page.goto("/profile");
-    await expect(page.getByTestId("start-page")).toContainText("Set up your page");
-    await page.goto("/");
+    // S9c H-3: no "Your page" / "Set up your page" on Home any more; Profile's ideas card carries it.
+    await expect(page.getByTestId("start-page")).toContainText("set up your page");
     await page.getByTestId("start-page").click();
     await expect(page).toHaveURL(/\/onboarding\/host\?s=1$/);
     await page.getByText("Class or coaching").click();
@@ -164,6 +164,8 @@ test.describe("S2 · sign-in + consent", () => {
     await expect(page).toHaveURL(/\/$/);
     await page.goto("/profile");
     await expect(page.getByRole("heading", { name: "Ravi" })).toBeVisible();
+    // S9c V-5: email and mobile are inside Edit profile.
+    await page.goto("/profile/name");
     await expect(page.getByText(email)).toBeVisible();
   });
 
@@ -179,7 +181,7 @@ test.describe("S2 · sign-in + consent", () => {
     const mobile = randomMobile();
     await signInWithMobile(page, mobile);
     await expect(page).toHaveURL(/\/$/);
-    await page.goto("/profile");
+    await page.goto("/profile/name");
     await expect(page.getByText(`+91 ${mobile}`)).toBeVisible();
   });
 

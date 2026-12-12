@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { ONBOARDED_COOKIE, signInTooOld } from "@/lib/auth/flow";
+import { PATH_HEADER } from "@/lib/perf/speed";
 import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
 
 /**
@@ -28,6 +29,13 @@ export async function proxy(req: NextRequest) {
   return res;
 }
 
+/** S9c: pass the page's path to the root layout (Speed Insights stays off the host daily screens). Query string never. */
+function nextWithPath(req: NextRequest): NextResponse {
+  const headers = new Headers(req.headers);
+  headers.set(PATH_HEADER, req.nextUrl.pathname);
+  return NextResponse.next({ request: { headers } });
+}
+
 async function run(req: NextRequest): Promise<NextResponse> {
   const { pathname, search } = req.nextUrl;
   const isPage = req.method === "GET" && !NO_LANGUAGE_GATE.some((p) => pathname.startsWith(p));
@@ -46,7 +54,7 @@ async function run(req: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(url);
   }
 
-  let res = NextResponse.next({ request: req });
+  let res = nextWithPath(req);
   const config = supabaseConfig();
   const hasAuthCookie = req.cookies.getAll().some((c) => c.name.startsWith("sb-"));
   if (!config || !hasAuthCookie) return res;
@@ -58,7 +66,7 @@ async function run(req: NextRequest): Promise<NextResponse> {
       getAll: () => req.cookies.getAll(),
       setAll: (list) => {
         for (const { name, value } of list) req.cookies.set(name, value);
-        res = NextResponse.next({ request: req });
+        res = nextWithPath(req);
         for (const { name, value, options } of list) res.cookies.set(name, value, { ...options, httpOnly: true, sameSite: "lax", secure, path: "/" });
       },
     },

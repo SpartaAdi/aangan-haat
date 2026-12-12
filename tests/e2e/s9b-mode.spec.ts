@@ -90,6 +90,10 @@ test.describe("S9b · mode switch", () => {
     await p.getByRole("button", { name: "Switch to resident view" }).click();
     await expectResidentChrome(p);
     await p.goBack();
+    // Back returns to Profile. On WebKit that history step can still be loading after "networkidle"; typing the next
+    // address then gets cut off by it (CI, PR #9). Wait for Profile itself before moving on.
+    await p.waitForURL((u) => u.pathname === "/profile", { waitUntil: "load" });
+    await expect(p.getByTestId("profile-you")).toBeVisible();
     await p.waitForLoadState("networkidle");
     await expectResidentChrome(p);
     expect(new URL(p.url()).pathname.startsWith("/host/today")).toBe(false);

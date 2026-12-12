@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
 import { EditList, type EditRow } from "@/components/aangan/EditList";
+import { IdeasCard } from "@/components/aangan/IdeasCard";
 import { HelpSheetButton } from "@/components/aangan/HelpSheetButton";
 import { ListingCard } from "@/components/aangan/ListingCard";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
@@ -88,28 +89,6 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         .join(" · ") || undefined
     : undefined;
 
-  // The draft checklist. Every done item can still be opened and changed (Aditya, 2 Dec). Once the page is
-  // live it gives way to "Edit your page" below (Aditya, 4 Dec).
-  const change = tp("change");
-  const published = page.status !== "draft";
-  const steps: Step[] = [
-    { label: t("created"), done: true },
-    { label: t("signedIn"), done: true },
-    { label: tp("photos"), done: !!check?.photos, href: "/host/photos", note: photosNote, editLabel: change },
-    { label: tp("bio"), done: !!check?.bio, href: "/host/bio", editLabel: change },
-    { label: tp("when"), done: !!check?.when, href: whenHref, note: fromBatches ? tp("whenFromBatches") : undefined, editLabel: change },
-    { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
-    // Live since S3a: opens Profile → Confirm your flat and shows its status.
-    { label: t("flat"), done: flat.state === "confirmed", href: flat.state === "confirmed" ? undefined : "/profile/flat", note: flatNote },
-    { label: tp("mobile"), done: !!check?.mobile, href: check?.mobile ? undefined : "/host/mobile" },
-    ...(page.type === "food" ? [{ label: t("fssai"), done: false, comingSoon: t("nextUpdate") }] : []),
-    page.type === "food"
-      ? { label: t("publish"), done: false, comingSoon: tp("food") }
-      : published
-        ? { label: tp("published"), done: true }
-        : { label: t("publish"), done: false, href: "/host/publish" },
-  ];
-
   // Live or paused (Aditya, 4 Dec): the checklist gives way to "Edit your page" — what's saved now + Change.
   const dateFmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
   const whenText = fromBatches
@@ -120,10 +99,19 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       ? timingsLine(page.timings, whenLabels)
       : (page.timings_note ?? "");
   const notAdded = tp("notAdded");
+  const bioLine = page.bio?.trim().split(/\n/)[0]?.trim() ?? "";
+  const statesLine = page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : "";
   const editRows: EditRow[] = [
     { label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },
-    { label: tp("editBio"), value: page.bio?.trim() || notAdded, empty: !page.bio?.trim(), href: "/host/bio", testId: "edit-bio" },
-    { label: fromBatches ? tp("editWhenBatches") : tp("editWhen"), value: whenText || notAdded, empty: !whenText, href: whenHref, testId: "edit-when" },
+    { label: tp("editBio"), value: bioLine || notAdded, empty: !bioLine, href: "/host/bio", testId: "edit-bio" },
+    // S9c V-12: on a class page, class times live in one place only: this row opens Batches (no second editor).
+    {
+      label: fromBatches || page.type === "class" ? tp("editWhenBatches") : tp("editWhen"),
+      value: whenText || notAdded,
+      empty: !whenText,
+      href: page.type === "class" ? "/host/batches" : whenHref,
+      testId: "edit-when",
+    },
     {
       label: tp("editStates"),
       value: page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : notAdded,
@@ -131,6 +119,30 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       href: "/host/states",
       testId: "edit-states",
     },
+  ];
+  // The draft checklist. Every done item can still be opened and changed (Aditya, 2 Dec). Once the page is
+  // live it gives way to "Edit your page" below (Aditya, 4 Dec).
+  const change = tp("change");
+  const published = page.status !== "draft";
+  const steps: Step[] = [
+    { label: t("created"), done: true },
+    { label: t("signedIn"), done: true },
+    // S9c V-12: a done step shows what is saved (its name + value), not the prompt that asked for it.
+    check?.photos ? { label: tp("editPhotos"), done: true, href: "/host/photos", note: photosNote, editLabel: change } : { label: tp("photos"), done: false, href: "/host/photos", note: photosNote, editLabel: change },
+    check?.bio && bioLine ? { label: tp("editBio"), done: true, href: "/host/bio", note: bioLine, editLabel: change } : { label: tp("bio"), done: !!check?.bio, href: "/host/bio", editLabel: change },
+    check?.when && whenText
+      ? { label: fromBatches ? tp("editWhenBatches") : tp("editWhen"), done: true, href: whenHref, note: whenText, editLabel: change }
+      : { label: tp("when"), done: !!check?.when, href: whenHref, note: fromBatches ? tp("whenFromBatches") : undefined, editLabel: change },
+    check?.host_states && statesLine ? { label: tp("editStates"), done: true, href: "/host/states", note: statesLine, editLabel: change } : { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
+    // Live since S3a: opens Profile → Confirm your flat and shows its status.
+    { label: t("flat"), done: flat.state === "confirmed", href: flat.state === "confirmed" ? undefined : "/profile/flat", note: flatNote },
+    { label: tp("mobile"), done: !!check?.mobile, href: check?.mobile ? undefined : "/host/mobile" },
+    ...(page.type === "food" ? [{ label: t("fssai"), done: false, comingSoon: t("nextUpdate") }] : []),
+    page.type === "food"
+      ? { label: t("publish"), done: false, comingSoon: tp("food") }
+      : published
+        ? { label: tp("published"), done: true }
+        : { label: t("publish"), done: false, href: "/host/publish" },
   ];
   const helpWhatsapp = whatsappMessaging.whatsappLink(th("prefill"), normalizeIndianMobile(process.env.NEXT_PUBLIC_HELP_WHATSAPP ?? ""));
 
@@ -213,6 +225,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             </>
           )
         )}
+
+        {/* S9c V-8: ideas & kits as a real card near the top, not a row next to Terms. */}
+        <IdeasCard host />
 
         {published ? (
           <EditList title={tp("editTitle")} rows={editRows} />

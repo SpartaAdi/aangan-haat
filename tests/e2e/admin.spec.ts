@@ -269,7 +269,7 @@ test.describe("S3a · Face ID on an account with an authenticator app", () => {
     await cdp.send("WebAuthn.addVirtualAuthenticator", {
       options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
     });
-    await a.page.goto("/profile");
+    await a.page.goto("/profile/settings");
     await a.page.getByRole("button", { name: "Add this device" }).click();
     await expect(a.page.getByText("Done. Next time, sign in with one touch.")).toBeVisible();
 
@@ -296,7 +296,7 @@ test.describe("S3a · Face ID on an account with an authenticator app", () => {
     await signInWithMobile(p2, a.mobile);
     await p2.waitForURL((u) => u.pathname === "/");
     await expect(p2.getByRole("dialog", { name: "Sign in with Face ID or fingerprint next time?" })).toHaveCount(0);
-    await p2.goto("/profile");
+    await p2.goto("/profile/settings");
     const section = p2.getByRole("region", { name: "Face ID & fingerprint" });
     await section.getByRole("button", { name: /^Remove / }).click();
     await p2.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
@@ -349,6 +349,8 @@ test.describe("S3a · /admin is hidden", () => {
     await page.waitForURL((u) => u.pathname === "/");
     expect((await page.goto("/admin"))?.status()).toBe(404);
     await page.goto("/profile");
+    await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+    await page.goto("/profile/settings");
     await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
   });
 });

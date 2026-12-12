@@ -57,21 +57,44 @@ export function AlertsSwitch({ initial }: { initial: boolean }) {
   );
 }
 
+/** S9c V-5: one line ("Tower B2 · Change"); the picker opens only when asked. */
 export function TowerEdit({ initial, signedIn }: { initial: string | null; signedIn: boolean }) {
   const t = useTranslations("profile");
+  const id = useId();
   const [tower, setTower] = useState<string | null>(initial);
+  const [open, setOpen] = useState(false);
   const [, start] = useTransition();
   return (
-    <div className="py-3">
-      <p className="mb-2 text-body font-semibold text-ink">{t("tower")}</p>
-      <TowerPicker
-        value={tower}
-        onChange={(code) => {
-          setTower(code);
-          saveResident({ ...loadResident(), tower: code });
-          if (signedIn && code) start(async () => void (await saveTower(code)));
-        }}
-      />
+    <div className="py-1" data-testid="tower-row">
+      <div className="flex min-h-12 items-center gap-3">
+        <p className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{tower ? t("towerLine", { code: tower }) : t("towerUnset")}</p>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls={`${id}-p`}
+          className="pressable min-h-11 shrink-0 px-2 text-body font-semibold text-brand underline underline-offset-4"
+          data-testid="tower-change"
+        >
+          {tower ? t("towerChange") : t("towerSet")}
+        </button>
+      </div>
+      {open && (
+        <div id={`${id}-p`} className="pb-3">
+          <p className="mb-2 text-small text-ink-2">{t("tower")}</p>
+          {/* Opens at the A / B step; picking a number saves and closes. */}
+          <TowerPicker
+            value={null}
+            onChange={(code) => {
+              if (!code) return;
+              setTower(code);
+              setOpen(false);
+              saveResident({ ...loadResident(), tower: code });
+              if (signedIn) start(async () => void (await saveTower(code)));
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

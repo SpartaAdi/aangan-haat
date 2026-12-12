@@ -65,11 +65,13 @@ test.describe("S2b · passkeys (flag on)", () => {
     expect(await device.label()).toBe("Meera · Aangan Haat");
     expect((await context.cookies()).find((c) => c.name === "ah_pk")).toMatchObject({ value: "1", httpOnly: false });
 
-    // Profile lists it by device type + date (no user agent).
-    await page.goto("/profile");
+    // Profile → Settings lists it by device type + date (no user agent). S9c V-7: added on this phone → no "Add this device".
+    await page.goto("/profile/settings");
     const section = page.getByRole("region", { name: "Face ID & fingerprint" });
     await expect(section.getByText(/^(iPhone|Android phone|Computer)$/)).toBeVisible();
     await expect(section.getByText(/^Added \d{1,2} \w{3} \d{4}$/)).toBeVisible();
+    await expect(section.getByTestId("passkey-here")).toHaveText("This phone is set up.");
+    await expect(section.getByRole("button", { name: "Add this device" })).toHaveCount(0);
 
     // 2. Sign out → the Face ID button goes FIRST (device hint) → one touch → Home.
     await signOut(page);
@@ -84,7 +86,7 @@ test.describe("S2b · passkeys (flag on)", () => {
     await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
 
     // 5. Remove it (confirm sheet) → "Not turned on yet."
-    await page.goto("/profile");
+    await page.goto("/profile/settings");
     await page.getByRole("button", { name: /^Remove .*, added / }).click();
     const confirm = page.getByRole("dialog", { name: /^Remove .*\?$/ });
     await expect(confirm).toBeVisible();
@@ -183,7 +185,8 @@ test.describe("S2b · passkeys (flag on)", () => {
     await page.waitForTimeout(1500);
     await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
 
-    await page.goto("/profile");
+    // S9c V-7: this phone's passkey is gone, so "Add this device" is back.
+    await page.goto("/profile/settings");
     await page.getByRole("button", { name: "Add this device" }).click();
     await expect(page.getByText("Done. Next time, sign in with one touch.")).toBeVisible();
     expect(await device.count()).toBe(1);
@@ -213,11 +216,13 @@ test.describe("S2b · passkeys (flag on)", () => {
     await sheet.getByRole("button", { name: "चालू करें" }).click();
     await expect(page.getByText("हो गया। अगली बार एक टच में साइन इन करें।")).toBeVisible();
 
-    await page.goto("/profile");
+    await page.goto("/profile/settings");
     const section = page.getByRole("region", { name: "Face ID और फिंगरप्रिंट" });
     await expect(section.getByText(/को जोड़ा$/)).toBeVisible();
-    expect(await notClipped(section.getByRole("button", { name: "यह डिवाइस जोड़ें" }))).toBe(true);
+    // S9c V-7: added on this phone → the "this phone is set up" line instead of the button.
+    expect(await notClipped(section.getByTestId("passkey-here"))).toBe(true);
     expect(await fits()).toBe(true);
+    await page.goto("/profile");
 
     await page.getByRole("button", { name: "Sign out करें" }).click();
     await page.waitForURL((u) => u.pathname === "/");
@@ -247,6 +252,9 @@ test.describe("S2b · PASSKEYS=off hides everything", () => {
     await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
     await page.goto(`${off}/profile`);
     await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await expect(page.getByText("Face ID & fingerprint")).toHaveCount(0);
+    await page.goto(`${off}/profile/settings`);
+    await expect(page.getByTestId("alerts-card")).toBeVisible();
     await expect(page.getByText("Face ID & fingerprint")).toHaveCount(0);
   });
 });

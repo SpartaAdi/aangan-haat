@@ -38,10 +38,20 @@ const chip = (on: boolean) =>
 const example = "pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 py-2 text-left text-body font-medium text-brand";
 const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
+// S9c V-10: groups add to (or take away from) the ticked days, so Weekdays + Weekends together = every day.
 const SHORTCUTS = [
   { key: "weekdays", days: [1, 2, 3, 4, 5] },
   { key: "weekends", days: [6, 7] },
+  { key: "everyDay", days: [1, 2, 3, 4, 5, 6, 7] },
 ] as const;
+
+/** Minutes between two "HH:MM" times. */
+const minutes = (from: string, to: string) => {
+  const m = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
+  return m(to) - m(from);
+};
+/** S9c E-3: a class longer than this asks "Right?" once before saving (never blocks). */
+const LONG_MINUTES = 180;
 
 /**
  * New / edit batch (S5). Examples to tap everywhere (DESIGN §8): style, days, start time, age group, seats, fee
@@ -55,6 +65,7 @@ export function BatchForm({
   initialFeeByDays = null,
   styles,
   fallbackStyle,
+  addDay = null,
 }: {
   id: string | null;
   initial: BatchDraft | null;
@@ -64,6 +75,8 @@ export function BatchForm({
   initialFeeByDays?: Record<string, number> | null;
   styles: string[];
   fallbackStyle: string;
+  /** S9c V-9: "Add a class today" from Today ticks today's weekday (1 = Mon … 7 = Sun); the host still taps Save. */
+  addDay?: number | null;
 }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
@@ -75,11 +88,15 @@ export function BatchForm({
   );
   const [shortened] = useState(() => (initial ? oldAutoName(initial.name, words) : null));
   const [v, setV] = useState<BatchDraft>(() =>
-    initial ? { ...initial, name: shortened ?? initial.name } : { name: "", days: [], start: "", end: "", age_band: "", capacity: null, fee: null, cycle: "monthly" },
+    initial
+      ? { ...initial, name: shortened ?? initial.name, days: addDay && !initial.days.includes(addDay) ? [...initial.days, addDay].sort((a, b) => a - b) : initial.days }
+      : { name: "", days: [], start: "", end: "", age_band: "", capacity: null, fee: null, cycle: "monthly" },
   );
   const [style, setStyle] = useState<string | null>(null);
   const [nameTouched, setNameTouched] = useState(initial !== null);
   const [problem, setProblem] = useState<string | null>(null);
+  // S9c E-3: the length of a long class, shown once with Yes / Fix before saving.
+  const [long, setLong] = useState<string | null>(null);
   const [pending, start] = useTransition();
   // null = never opened (sheet code not loaded yet).
   const [over, setOver] = useState<{ live: number; capacity: number; open: boolean } | null>(null);
@@ -119,14 +136,28 @@ export function BatchForm({
     });
   };
   const toggleDay = (d: number) => update({ days: v.days.includes(d) ? v.days.filter((x) => x !== d) : [...v.days, d].sort((a, b) => a - b) });
-  const sameDays = (a: readonly number[]) => a.length === v.days.length && a.every((d) => v.days.includes(d));
-  const pickStart = (s: string) => update({ start: s, end: !v.end || v.end <= s ? plusHour(s) : v.end });
+  const hasAll = (a: readonly number[]) => a.every((d) => v.days.includes(d));
+  const toggleGroup = (a: readonly number[]) =>
+    update({ days: hasAll(a) ? v.days.filter((d) => !a.includes(d)) : [...new Set([...v.days, ...a])].sort((x, y) => x - y) });
+  const pickStart = (s: string) => {
+    setLong(null);
+    update({ start: s, end: !v.end || v.end <= s ? plusHour(s) : v.end });
+  };
+  // S9c E-2 / Q3: a time chip fills Starts, and Ends = Starts + 1 hr. One value, shown in the pickers.
+  const pickChip = (s: string) => {
+    setLong(null);
+    update({ start: s, end: plusHour(s) });
+  };
+  const lengthText = (mins: number) => (mins % 60 ? t("hoursMins", { h: Math.floor(mins / 60), m: mins % 60 }) : t("hours", { h: mins / 60 }));
 
-  const save = (allowOver = false) => {
+  const save = (allowOver = false, lengthOk = false) => {
     const p = batchProblem(v);
     if (p) return setProblem(t(`problem.${p}`));
     const dt = cleanDayTimes();
     if (Object.values(dt).some(([s, e]) => !s || !e || e <= s)) return setProblem(t("problem.dayTimes"));
+    const longest = Math.max(minutes(v.start, v.end), ...Object.values(dt).map(([s, e]) => minutes(s, e)));
+    if (!lengthOk && longest > LONG_MINUTES) return setLong(lengthText(longest));
+    setLong(null);
     // Sent only when there is something to save or clear.
     const sendTimes = Object.keys(dt).length > 0 || Object.keys(initialDayTimes ?? {}).length > 0 ? dt : null;
     const fb = cleanFeeByDays();
@@ -163,25 +194,48 @@ export function BatchForm({
 
   return (
     <div className="space-y-6">
+      {/* S9c E-1: "What is it?" is the batch name itself, filled in; ideas below fill it (not buttons that add a batch). */}
       <section>
-        <h2 className="mb-2 text-body font-semibold text-ink">{t("styleTitle")}</h2>
-        <div className="flex flex-wrap gap-2">
-          {styles.map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={style === s}
-              onClick={() => {
-                setStyle(s);
-                update({}, s);
-              }}
-              className={style === s ? chip(true) : example}
-            >
-              {style === s ? <Check className="size-4 shrink-0" aria-hidden /> : <Plus className="size-4 shrink-0" aria-hidden />}
-              <span className="break-words">{s}</span>
-            </button>
-          ))}
-        </div>
+        <label htmlFor={`${ids}-name`} className="mb-1 block text-body font-semibold text-ink">{t("styleTitle")}</label>
+        <input
+          id={`${ids}-name`}
+          data-testid="batch-name"
+          value={v.name}
+          maxLength={NAME_MAX}
+          autoComplete="off"
+          onChange={(e) => {
+            setNameTouched(true);
+            setProblem(null);
+            setV((cur) => ({ ...cur, name: e.target.value }));
+          }}
+          className={input}
+        />
+        <p className="mt-1 text-small text-ink-3" data-testid="name-hint">{shortened ? t("nameShortened") : t("nameHint")}</p>
+        {styles.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="name-ideas">
+            <span className="text-small font-semibold text-ink-2">{t("ideasLabel")}</span>
+            {styles.map((s) => {
+              const on = v.name === suggestName(s);
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    setStyle(s);
+                    setNameTouched(true);
+                    setProblem(null);
+                    setV((cur) => ({ ...cur, name: suggestName(s) }));
+                  }}
+                  className={cn(on ? chip(true) : example, "text-small")}
+                >
+                  {on && <Check className="size-4 shrink-0" aria-hidden />}
+                  <span className="break-words">{s}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <section>
@@ -195,7 +249,7 @@ export function BatchForm({
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           {SHORTCUTS.map((s) => (
-            <button key={s.key} type="button" aria-pressed={sameDays(s.days)} onClick={() => update({ days: [...s.days] })} className={cn(chip(sameDays(s.days)), "text-small")}>
+            <button key={s.key} type="button" aria-pressed={hasAll(s.days)} onClick={() => toggleGroup(s.days)} className={cn(chip(hasAll(s.days)), "text-small")} data-testid={`days-${s.key}`}>
               {tw(s.key)}
             </button>
           ))}
@@ -206,7 +260,7 @@ export function BatchForm({
         <h2 className="mb-2 text-body font-semibold text-ink">{t("timeTitle")}</h2>
         <div className="flex flex-wrap gap-2">
           {START_CHIPS.map((s) => (
-            <button key={s} type="button" aria-pressed={v.start === s} onClick={() => pickStart(s)} className={chip(v.start === s)}>
+            <button key={s} type="button" aria-pressed={v.start === s} onClick={() => pickChip(s)} className={chip(v.start === s)} data-testid="start-chip">
               {timeRange(s)}
             </button>
           ))}
@@ -223,7 +277,16 @@ export function BatchForm({
           </div>
           <div>
             <label htmlFor={`${ids}-to`} className="mb-1 block text-small font-semibold text-ink-2">{t("toLabel")}</label>
-            <select id={`${ids}-to`} value={v.end} disabled={!v.start} onChange={(e) => update({ end: e.target.value })} className={cn(input, "disabled:opacity-50")}>
+            <select
+              id={`${ids}-to`}
+              value={v.end}
+              disabled={!v.start}
+              onChange={(e) => {
+                setLong(null);
+                update({ end: e.target.value });
+              }}
+              className={cn(input, "disabled:opacity-50")}
+            >
               <option value="">—</option>
               {TIME_OPTIONS.filter((o) => !v.start || o > v.start).map((o) => (
                 <option key={o} value={o}>{timeRange(o)}</option>
@@ -346,24 +409,6 @@ export function BatchForm({
         </div>
       </section>
 
-      <section>
-        <label htmlFor={`${ids}-name`} className="mb-1 block text-body font-semibold text-ink">{t("nameTitle")}</label>
-        <input
-          id={`${ids}-name`}
-          data-testid="batch-name"
-          value={v.name}
-          maxLength={NAME_MAX}
-          autoComplete="off"
-          onChange={(e) => {
-            setNameTouched(true);
-            setProblem(null);
-            setV((cur) => ({ ...cur, name: e.target.value }));
-          }}
-          className={input}
-        />
-        <p className="mt-1 text-small text-ink-3" data-testid="name-hint">{shortened ? t("nameShortened") : t("nameHint")}</p>
-      </section>
-
       {/* Save stays in reach on this long form (2–3 screens at Bigger text), like "Add students" (S7b audit).
           The problem line sits in the same bar, so tapping Save mid-form shows why it didn't save. */}
       <div className="pb-safe sticky bottom-0 z-20 -mx-4 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
@@ -372,7 +417,28 @@ export function BatchForm({
             {problem}
           </p>
         )}
-        <Button type="button" onClick={() => save()} disabled={pending} aria-busy={pending} data-testid="save-batch" className="w-full">
+        {long && (
+          <div className="mb-3" data-testid="long-check">
+            <p role="alert" className="text-body font-semibold text-ink">{t("longCheck", { length: long })}</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Button type="button" variant="secondary" onClick={() => save(false, true)} disabled={pending} data-testid="long-yes">
+                {t("longYes")}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setLong(null);
+                  document.getElementById(`${ids}-to`)?.focus();
+                }}
+                data-testid="long-fix"
+              >
+                {t("longFix")}
+              </Button>
+            </div>
+          </div>
+        )}
+        <Button type="button" onClick={() => save()} disabled={pending || !!long} aria-busy={pending} data-testid="save-batch" className="w-full">
           {pending ? t("saving") : t("save")}
         </Button>
       </div>
@@ -385,7 +451,7 @@ export function BatchForm({
           confirm={t("overYes")}
           cancel={t("cancel")}
           pending={pending}
-          onConfirm={() => save(true)}
+          onConfirm={() => save(true, true)}
         />
       )}
     </div>

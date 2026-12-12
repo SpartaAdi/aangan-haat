@@ -68,6 +68,8 @@ export function ParentClass(p: {
   fees?: ReactNode;
   /** S8: phone alerts on this deployment (the card loads only after the first notice is sent). */
   alerts?: { mode: AlertsMode; publicKey: string | null };
+  /** S9c C-1: the page's last item ("Remove us from this class", behind a confirm). */
+  footer?: ReactNode;
 }) {
   const t = useTranslations("parentClass");
   const ta = useTranslations("attendance");
@@ -407,6 +409,7 @@ export function ParentClass(p: {
           }}
         />
       )}
+      {p.footer}
     </main>
   );
 }

@@ -1,0 +1,175 @@
+import { expect, test, type Page } from "@playwright/test";
+import { hasLocalSupabase } from "./helpers";
+import { expectFits, sameUser, signedIn, sql, type Person } from "./phone-helpers";
+
+/**
+ * S9c · UX simplify, Profile (docs/PHONE-TESTS-MAP.md S9c-4, 5, 6, 11, 12): the short Profile, Settings one tap down,
+ * a confirmed flat as a small ✓ by the name, ideas & kits near the top (not in Help), one "Need help?" with no email
+ * line, and "Add this device" per phone.
+ */
+test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
+test.describe.configure({ mode: "serial" });
+
+let resident: Person;
+let host: Person;
+
+/** Top-to-bottom order of the given test ids on the page (missing ones are left out). */
+async function order(page: Page, ids: string[]): Promise<string[]> {
+  // The first id must be on screen first: right after goto, Profile can still be showing its loading screen.
+  await expect(page.getByTestId(ids[0]!)).toBeVisible(); // ids is never empty
+  const found: { id: string; y: number }[] = [];
+  for (const id of ids) {
+    const l = page.getByTestId(id);
+    if ((await l.count()) === 0) continue;
+    const box = await l.first().boundingBox();
+    if (box) found.push({ id, y: box.y });
+  }
+  return found.sort((a, b) => a.y - b.y).map((f) => f.id);
+}
+
+test.describe("S9c · Profile", () => {
+  test("setup: a resident and a host", async ({ browser, baseURL }) => {
+    test.setTimeout(120_000);
+    resident = await signedIn(browser, baseURL!, "Kavya", "Iyer");
+    host = await signedIn(browser, baseURL!, "Meena", "Shah", true);
+    // A draft page of her own (no welcome steps needed for these checks).
+    sql(`update public.profile set roles = '{resident,host}' where id = '${host.id}'`);
+    sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id)
+         values ('${host.id}', 'class', 'chess', 'Meena chess ${host.mobile.slice(-4)}', 'tower', (select id from public.tower where code = 'B2'))`);
+  });
+
+  test("S9c-4 · not confirmed: the Confirm your flat card shows; confirmed: no card, a ✓ Flat confirmed by the name", async () => {
+    const p = resident.page;
+    await p.goto("/profile");
+    await expect(p.getByRole("link", { name: /Confirm your flat.*Not confirmed/ })).toBeVisible();
+    await expect(p.getByTestId("flat-confirmed")).toHaveCount(0);
+    sql(`update public.profile set flat_status = 'verified', flat_no = 'B2-102' where id = '${resident.id}'`);
+    await p.reload();
+    await expect(p.getByTestId("profile-you").getByTestId("flat-confirmed")).toHaveText("Flat confirmed");
+    await expect(p.getByRole("link", { name: /Confirm your flat/ })).toHaveCount(0);
+    // The flat number itself never shows on Profile (only inside Confirm your flat).
+    await expect(p.locator("main")).not.toContainText("B2-102");
+  });
+
+  test("S9c-5 · Profile order: you · switch (hosts) · your page · tower · Bigger text · Settings · Help; no Language row; one alerts row (in Settings)", async ({ browser, baseURL }, info) => {
+    const ROWS = ["profile-you", "switch-view", "page-card", "ideas-card", "tower-row", "settings-row", "help-row", "need-help"];
+    const h = host.page;
+    await h.goto("/profile");
+    await expect(h.getByTestId("page-card")).toBeVisible();
+    expect(await order(h, ROWS)).toEqual(["profile-you", "switch-view", "page-card", "tower-row", "settings-row", "help-row", "need-help"]);
+    // One page card: "Switch page · Make another (up to 3)" sits inside it.
+    await expect(h.getByTestId("page-card").getByTestId("profile-my-pages")).toHaveText("Switch page · Make another (up to 3)");
+    await expect(h.getByTestId("page-card").getByTestId("my-page-row")).toBeVisible();
+    // Language lives only in the EN/हि toggle at the top (V-14); Bigger text stays on Profile.
+    await expect(h.locator("main").getByText("Language", { exact: true })).toHaveCount(0);
+    await expect(h.getByRole("switch", { name: "Bigger text" })).toBeVisible();
+    // Phone and email are inside Edit profile, not on Profile.
+    await expect(h.locator("main")).not.toContainText(`+91 ${host.mobile}`);
+    // Alerts: nothing on Profile; one card in Settings with the switch and this phone's row.
+    await expect(h.getByTestId("alerts-row")).toHaveCount(0);
+    await expect(h.getByRole("switch", { name: /Send me alerts/ })).toHaveCount(0);
+    await h.getByTestId("settings-row").click();
+    await h.waitForURL("**/profile/settings");
+    const alerts = h.getByTestId("alerts-card");
+    await expect(alerts.getByRole("switch", { name: /Send me alerts/ })).toBeVisible();
+    await expect(alerts.getByTestId("alerts-row")).toBeVisible();
+    await expect(h.getByRole("button", { name: "See the welcome screens again" })).toBeVisible();
+    await h.getByTestId("back").click();
+    await h.waitForURL((u) => u.pathname === "/profile");
+
+    // Tower: one line; Change opens the picker, a pick saves and closes it.
+    const r = resident.page;
+    await r.goto("/profile");
+    await expect(r.getByTestId("tower-row")).toContainText("Your tower isn't set");
+    await r.getByTestId("tower-change").click();
+    await r.getByRole("radio", { name: "Block B" }).click();
+    await r.getByRole("radio", { name: "B7", exact: true }).click();
+    await expect(r.getByTestId("tower-row")).toContainText("Tower B7");
+    await expect(r.getByRole("radio", { name: "Block B" })).toHaveCount(0);
+    await expect.poll(() => sql(`select t.code from public.profile p join public.tower t on t.id = p.tower_id where p.id = '${resident.id}'`)).toBe("B7");
+
+    // About 1.5 screens at 320 px (Bigger text off), and it fits in Hindi + Bigger text.
+    for (const o of [
+      { locale: "en" as const, large: false },
+      { locale: "hi" as const, large: true },
+    ]) {
+      const s = await sameUser(browser, baseURL!, host, { width: 320, height: 568, ...o });
+      await s.page.goto("/profile");
+      await expect(s.page.getByTestId("need-help")).toBeVisible();
+      if (!o.large) {
+        const end = await s.page.getByTestId("need-help").boundingBox();
+        expect(end!.y + end!.height).toBeLessThanOrEqual(568 * 1.6);
+      }
+      await expectFits(s.page, info, `profile-${o.locale}${o.large ? "-large" : ""}`);
+      await s.context.close();
+    }
+  });
+
+  test("S9c-6 · ideas & kits: a card near the top of Profile for a resident (with Set up your page); not in Help", async () => {
+    const r = resident.page;
+    await r.goto("/profile");
+    expect(await order(r, ["profile-you", "ideas-card", "tower-row"])).toEqual(["profile-you", "ideas-card", "tower-row"]);
+    await expect(r.getByTestId("ideas-card")).toContainText("Want to start something from home?");
+    await expect(r.getByTestId("ideas-card").getByTestId("start-page")).toHaveAttribute("href", "/onboarding/host?s=1");
+    await r.getByTestId("help-row").click();
+    await r.waitForURL("**/profile/help");
+    await expect(r.getByTestId("legal-row")).toBeVisible(); // Help has finished loading before we leave it
+    await expect(r.locator('main a[href="/ideas"]')).toHaveCount(0);
+    await r.goto("/profile");
+    await r.getByTestId("ideas-row").click();
+    await r.waitForURL("**/ideas");
+  });
+
+  test("S9c-11 · Profile: Need help? opens WhatsApp Aditya · Email us; no email line on Profile", async () => {
+    const r = resident.page;
+    await r.goto("/profile");
+    await expect(r.locator("main")).not.toContainText("aanganhaat.app@gmail.com");
+    await r.waitForLoadState("networkidle");
+    await r.getByTestId("need-help").click();
+    await expect(r.getByTestId("help-whatsapp")).toHaveAttribute("href", /wa\.me\//);
+    await expect(r.getByTestId("help-email")).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");
+  });
+});
+
+test.describe("S9c · Face ID per phone", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "virtual authenticator is Chromium-only");
+
+  test("S9c-12 · Add this device hides once this phone is registered, comes back after its entry is deleted; another phone still sees it", async ({ browser, baseURL }) => {
+    test.setTimeout(120_000);
+    const me = await signedIn(browser, baseURL!, "Tara", "Nair");
+    const phone = async (page: Page) => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("WebAuthn.enable");
+      await cdp.send("WebAuthn.addVirtualAuthenticator", {
+        options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+      });
+    };
+    await phone(me.page);
+    const p = me.page;
+    await p.goto("/profile/settings");
+    const section = p.getByRole("region", { name: "Face ID & fingerprint" });
+    await section.getByRole("button", { name: "Add this device" }).click();
+    await expect(p.getByText("Done. Next time, sign in with one touch.")).toBeVisible();
+    await expect(section.getByTestId("passkey-here")).toHaveText("This phone is set up.");
+    await expect(section.getByRole("button", { name: "Add this device" })).toHaveCount(0);
+    await p.reload();
+    await expect(section.getByTestId("passkey-here")).toBeVisible();
+
+    // Another phone, same account: the entry is listed, but this phone isn't set up → the button shows.
+    const other = await sameUser(browser, baseURL!, me, { width: 390, locale: "en", large: false });
+    await phone(other.page);
+    await other.page.goto("/profile/settings");
+    const otherSection = other.page.getByRole("region", { name: "Face ID & fingerprint" });
+    await expect(otherSection.getByText(/^Added /)).toBeVisible();
+    await expect(otherSection.getByRole("button", { name: "Add this device" })).toBeVisible();
+    await other.context.close();
+
+    // Delete this phone's entry → the button is back.
+    await section.getByRole("button", { name: /^Remove .*, added / }).click();
+    await p.getByRole("dialog", { name: /^Remove .*\?$/ }).getByRole("button", { name: "Remove", exact: true }).click();
+    await expect(section.getByText("Not turned on yet.")).toBeVisible();
+    await expect(section.getByRole("button", { name: "Add this device" })).toBeVisible();
+    await expect(section.getByTestId("passkey-here")).toHaveCount(0);
+    await me.context.close();
+  });
+});

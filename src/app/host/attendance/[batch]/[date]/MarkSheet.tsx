@@ -54,6 +54,7 @@ export function MarkSheet({
   others: initialOthers,
   capacity,
   batches,
+  makeupText,
 }: {
   batch: PickerBatch;
   date: IsoDate;
@@ -68,6 +69,8 @@ export function MarkSheet({
   capacity: number;
   batches: PickerBatch[];
   locale: Locale;
+  /** S9c V-11 / M-1: the make-up link's words and the line under it, rendered on the server ([label, note]). */
+  makeupText: [React.ReactNode, React.ReactNode];
 }) {
   const t = useTranslations("attendance");
   const [rows, setRows] = useState<Row[]>(initial);
@@ -316,15 +319,20 @@ export function MarkSheet({
           </ul>
         )}
         {rows.some((r) => r.notice) && <SeenMarker ids={rows.flatMap((r) => (r.notice ? [r.notice.id] : []))} />}
+        {/* S9c V-11 / M-1: plain words; nobody left to add → greyed, no empty sheet. The line under it comes from the
+            server (makeupText) and CSS picks which sentence shows (and greys a disabled text link, globals.css), so this
+            screen's code stays the same size (+0 KB rule). */}
         <button
           type="button"
           onClick={() => setMakeup(true)}
+          disabled={!others.length}
           className="pressable inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand underline underline-offset-4"
           data-testid="add-makeup"
         >
           <Plus className="size-5" aria-hidden />
-          {t("addMakeup")}
+          {makeupText[0]}
         </button>
+        {makeupText[1]}
       </main>
 
       {showBar && (

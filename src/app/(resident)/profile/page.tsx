@@ -1,69 +1,77 @@
-import { Bell, ChevronRight, FileText, LifeBuoy, Lightbulb, LogOut, Repeat, ShieldCheck, UserRound } from "lucide-react";
+import { BadgeCheck, ChevronRight, LifeBuoy, LogOut, Repeat, Settings, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { showWelcomeAgain, switchMode } from "@/app/onboarding/actions";
+import { IdeasCard } from "@/components/aangan/IdeasCard";
 import { MyPageRow } from "@/components/aangan/MyPageRow";
+import { NeedHelp } from "@/components/aangan/NeedHelp";
 import { signOut } from "@/app/signin/actions";
-import { HelpButton } from "@/components/aangan/HelpButton";
-import { LangToggle } from "@/components/aangan/LangToggle";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
-import { SupportEmail } from "@/components/aangan/SupportEmail";
-import { AlertsSwitch, TextSizeSwitch, TowerEdit } from "./ProfileControls";
-import { PasskeySection, loadPasskeys } from "./PasskeySection";
+import { TextSizeSwitch, TowerEdit } from "./ProfileControls";
 import { loadFlatView } from "@/lib/verification/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { loadMyPagesOnce } from "@/lib/host/load";
+import { loadMyPageOnce } from "@/lib/host/load";
+import { passkeysAllowedFor } from "@/lib/auth/passkey";
 
 export const metadata = { title: "Profile" };
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
+const row = "pressable flex min-h-14 items-center gap-3 py-3";
 
+/**
+ * S9c Profile, short (V-5, P-8): you (name, ✓ flat) · switch view · your page (or ideas) · tower · Bigger text ·
+ * Settings › (alerts, Face ID, admin, welcome screens) · Help, complaints & terms › · Need help? · Sign out.
+ * Language lives in the EN/हि toggle at the top of every screen (V-14).
+ */
 export default async function ProfilePage() {
   const account = await accountOrGuest();
   const t = await getTranslations("profile");
   const tf = await getTranslations("flat");
-  const tsup = await getTranslations("support");
-  const tlegal = await getTranslations("legalDoc");
-  const tideas = await getTranslations("ideas");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
-  // S9b: one round trip, not three. The admin row: only for accounts the database says hold the admin role. Everyone
-  // else sees nothing, and /admin stays a plain 404 for them (S3a). The console still asks for the authenticator code.
-  // "Your page" (MyPageRow) reads the same once-per-request page list, started here at the same time.
-  const [flat, isAdmin] = account
+  // S9b: one round trip. isAdmin only changes the Settings row's second line here; the console itself is one tap down.
+  const [flat, isAdmin, myPage] = account
     ? await Promise.all([
         loadFlatView(account),
         createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
-        loadMyPagesOnce(),
-        loadPasskeys(account.session.userId),
+        loadMyPageOnce(),
       ])
-    : [null, false];
+    : [null, false, null];
 
-  // Already loaded with the account: no extra database trip.
-  const alerts = !!account?.consents.some((c) => c.purpose === "alerts" && c.granted);
   const isHost = !!account?.profile.roles.includes("host");
-  const phone = account?.phone ? `+91 ${account.phone.replace(/\D/g, "").slice(-10)}` : null;
+  const confirmed = flat?.state === "confirmed";
+  // The Settings row names only what is inside it (no "Face ID" while passkeys are off for this person).
+  const pk = passkeysAllowedFor(account?.session.userId);
+  const settingsBody = isAdmin ? (pk ? t("settingsBodyAdmin") : t("settingsBodyAdminBasic")) : pk ? t("settingsBody") : t("settingsBodyBasic");
 
   return (
     <>
       <TopBar title={t("title")} />
-      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+      <main className="mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32">
         {account ? (
-          <section className={`${card} py-4`}>
-            <div className="flex items-start gap-3">
-              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
-                <UserRound className="size-6" />
+          <section className={`${card} py-3`} data-testid="profile-you">
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
+                <UserRound className="size-5" />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h1 className="break-words font-display text-h2 text-ink">{account.fullName}</h1>
-                {phone && <p className="text-small text-ink-2">{phone}</p>}
-                {account.session.email && <p className="break-all text-small text-ink-2">{account.session.email}</p>}
-                <Link href="/profile/name" className="pressable mt-1 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
-                  {t("editName")}
-                </Link>
+                {/* A-3 / V-5: a confirmed flat is a small fact by the name, not a card. The Edit link sits under
+                    the name (not beside it) so a long name keeps whole words at 320 px with Hindi or Bigger text. */}
+                <div className="flex flex-wrap items-center gap-x-3">
+                  {confirmed && (
+                    <p className="inline-flex items-center gap-1 text-small font-semibold text-success" data-testid="flat-confirmed">
+                      <BadgeCheck className="size-4 shrink-0" aria-hidden />
+                      {tf("status.confirmed")}
+                    </p>
+                  )}
+                  <Link href="/profile/name" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="edit-profile">
+                    {t("editProfile")}
+                  </Link>
+                </div>
               </div>
             </div>
           </section>
@@ -77,103 +85,67 @@ export default async function ProfilePage() {
           </section>
         )}
 
-        {account && <MyPageRow startIfNone withPages />}
-
         {isHost && (
           <form action={switchMode.bind(null, account?.profile.last_mode === "host" ? "resident" : "host")}>
-            <Button type="submit" variant="secondary">
+            <Button type="submit" variant="secondary" data-testid="switch-view">
               <Repeat aria-hidden />
               {account?.profile.last_mode === "host" ? t("toResident") : t("toHost")}
             </Button>
           </form>
         )}
 
+        {/* V-6: one page card (switch / make another inside). No page yet: the ideas card, with "set up your page" (V-8). */}
+        {myPage ? <MyPageRow withPages /> : <IdeasCard startLink={!!account} />}
+
         <section className={card}>
           <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />
         </section>
 
-        {account && flat && (
+        {/* Not confirmed yet (or asked, or turned down): the card stays, so people can act on it. */}
+        {account && flat && !confirmed && (
           <section className={card}>
-            <Link href="/profile/flat" className="pressable flex min-h-14 items-center gap-3 py-3">
+            <Link href="/profile/flat" className={row}>
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-semibold text-ink">{tf("title")}</span>
-                <span className={`block text-small ${flat.state === "confirmed" ? "text-success" : flat.state === "rejected" || flat.state === "expired" ? "text-danger" : "text-ink-2"}`}>
-                  {tf(`status.${flat.state}`)}
-                </span>
+                <span className={`block text-small ${flat.state === "rejected" || flat.state === "expired" ? "text-danger" : "text-ink-2"}`}>{tf(`status.${flat.state}`)}</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
             </Link>
           </section>
         )}
-
-        {account && (
-          <section className={card}>
-            <h2 className="pt-3 text-micro font-semibold uppercase tracking-micro text-ink-3">{t("choices")}</h2>
-            <AlertsSwitch initial={alerts} />
-            {/* S8: this phone's alerts on their own screen (no extra code on Profile). */}
-            <Link href="/profile/alerts" prefetch={false} className="pressable flex min-h-14 items-center gap-3 border-t border-line py-3" data-testid="alerts-row">
-              <Bell className="size-5 shrink-0 text-brand" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-ink">{t("alertsRow")}</span>
-                <span className="block text-small text-ink-2">{t("alertsRowBody")}</span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-            </Link>
-          </section>
-        )}
-
-        {account && <PasskeySection userId={account.session.userId} />}
 
         <section className={card}>
-          <h2 className="pt-3 text-micro font-semibold uppercase tracking-micro text-ink-3">{t("display")}</h2>
           <TextSizeSwitch initial={large} />
-          <div className="flex items-center gap-3 border-t border-line py-3">
-            <p className="min-w-0 flex-1 text-body font-semibold text-ink">{t("language")}</p>
-            <LangToggle />
-          </div>
         </section>
 
-        {isAdmin && (
-          <section className={card}>
-            <Link href="/admin" prefetch={false} className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="admin-row">
-              <ShieldCheck className="size-5 shrink-0 text-brand" aria-hidden />
+        <section className={card}>
+          {account && (
+            <Link href="/profile/settings" prefetch={false} className={row} data-testid="settings-row">
+              <Settings className="size-5 shrink-0 text-brand" aria-hidden />
               <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-ink">{t("adminConsole")}</span>
-                <span className="block text-small text-ink-2">{t("adminConsoleBody")}</span>
+                <span className="block text-body font-semibold text-ink">{t("settings")}</span>
+                <span className="block break-words text-small text-ink-2">{settingsBody}</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
             </Link>
-          </section>
-        )}
-
-        <section className={card}>
-          {/* S9 Part B: ideas and kits live here, not on Home. */}
-          <Link href="/ideas" prefetch={false} className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="ideas-row">
-            <Lightbulb className="size-5 shrink-0 text-brand" aria-hidden />
-            <span className="min-w-0 flex-1 text-body font-semibold text-ink">{tideas("row")}</span>
-            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-          </Link>
-          <Link href="/profile/help" className="pressable flex min-h-14 items-center gap-3 border-t border-line py-3" data-testid="help-row">
+          )}
+          <Link href="/profile/help" className={`${row} ${account ? "border-t border-line" : ""}`} data-testid="help-row">
             <LifeBuoy className="size-5 shrink-0 text-brand" aria-hidden />
-            <span className="min-w-0 flex-1 text-body font-semibold text-ink">{tsup("row")}</span>
-            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-          </Link>
-          {/* S7c: the three legal pages, next to Help. */}
-          <Link href="/profile/legal" prefetch={false} className="pressable flex min-h-14 items-center gap-3 border-t border-line py-3" data-testid="legal-row">
-            <FileText className="size-5 shrink-0 text-brand" aria-hidden />
-            <span className="min-w-0 flex-1 text-body font-semibold text-ink">{tlegal("profileRow")}</span>
+            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{t("helpRow")}</span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
           </Link>
         </section>
 
-        <HelpButton className="w-full" />
-        <SupportEmail />
+        <NeedHelp className="w-full" />
 
-        <form action={showWelcomeAgain} className="text-center">
-          <button type="submit" className="pressable min-h-11 px-3 text-body font-semibold text-brand">
-            {t("welcomeAgain")}
-          </button>
-        </form>
+        {/* Guests have no Settings screen: the welcome screens stay here for them. */}
+        {!account && (
+          <form action={showWelcomeAgain} className="text-center">
+            <button type="submit" className="pressable min-h-11 px-3 text-body font-semibold text-brand">
+              {t("welcomeAgain")}
+            </button>
+          </form>
+        )}
 
         {account && (
           <form action={signOut}>

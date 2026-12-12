@@ -2,7 +2,7 @@
 
 import { UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useState, useTransition, type Dispatch, type SetStateAction } from "react";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/adapters/analytics/track";
@@ -104,9 +104,16 @@ export function MakeupSheet({
   const t = useTranslations("attendance");
   const [pending, start] = useTransition();
   const [over, setOver] = useState<{ o: OtherRow; taken: number; capacity: number } | null>(null);
+  // S9c M-1: a toast never sits on top of this sheet. An earlier one (e.g. "Ravi · absent · Undo") goes when it opens;
+  // a failure here is a line inside the sheet, not a toast.
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (open) void import("sonner").then((m) => m.toast.dismiss()).catch(() => undefined);
+  }, [open]);
 
   const add = (o: OtherRow, confirm: boolean) =>
     start(async () => {
+      setFailed(false);
       const r = await addMakeup(batchId, o.e, date, confirm);
       if (r.ok) {
         setOver(null);
@@ -115,7 +122,7 @@ export function MakeupSheet({
         return;
       }
       if (r.problem === "over") return void setOver({ o, taken: r.taken, capacity: r.capacity });
-      void notify(t("makeupFailed"), BOTTOM);
+      setFailed(true);
     });
 
   // Ask first without a round trip when the screen already knows the day is full (the database checks again).
@@ -142,13 +149,24 @@ export function MakeupSheet({
           </div>
         }
       >
-        <span />
+        {failed ? (
+          <p role="alert" className="text-body font-semibold text-danger">
+            {t("makeupFailed")}
+          </p>
+        ) : (
+          <span />
+        )}
       </BottomSheet>
     );
   }
 
   return (
     <BottomSheet open={open} onOpenChange={onOpenChange} title={t("makeupTitle")} description={others.length ? t("makeupHint") : t("makeupNone")}>
+      {failed && (
+        <p role="alert" className="pb-3 text-body font-semibold text-danger">
+          {t("makeupFailed")}
+        </p>
+      )}
       <ul className="space-y-2 pb-4" data-testid="makeup-list">
         {others.map((o) => (
           <li key={o.e}>
