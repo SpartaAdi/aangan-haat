@@ -1,0 +1,68 @@
+# Aangan Haat · Product map (flows + screen inventory)
+
+Written in S9d (12 Dec 2026), from the code on `main` after S9c plus S9d. This lists what **exists**, not what is planned
+(plans live in `SEGMENTS.md`, rules in `DESIGN.md`, data and security in `ARCHITECTURE.md`). Update it whenever a segment
+adds, removes or renames a screen.
+
+## Who uses it
+- **Resident** (adult, 18+, of Tulip Violet): finds classes, food, services, made-at-home and events in the society.
+- **Host** (a resident who runs something from home): runs it day to day: attendance, fees, messages, their public page.
+- **Parent**: a resident whose child attends a class; sees that class's attendance and fees.
+- **Admin** (Aangan team, server-checked role + authenticator code): checks pages, flats, FSSAI numbers, requests.
+- One account can be resident and host. Switch in Profile; the last view is remembered. Children never sign in.
+
+## Core flows (each ≤ 3 taps from its start screen)
+1. **First visit** → Welcome (3 cards) → "What brings you here?" → resident or host journey. Language and Bigger text can be
+   changed at any point (Profile, or the language toggle in the top bar).
+2. **Sign in** (no passwords): SMS code, email code, Google, or Face ID / fingerprint (passkey) → consent (first time) → name.
+3. **Resident discovers**: Home → one search or a category chip → compact card → listing page → free trial / WhatsApp the host.
+   Save with the heart; Saved tab lists them. No results → "Didn't find it?" demand box.
+4. **Host sets up**: host journey builds the page first, signs in to save → page basics (bio, timings, photos, tower) →
+   batches (days, time, seats) → add children (first name + age band) → publish (admin checks before it goes live; food also
+   needs an FSSAI number and the Food Seller Declaration).
+5. **Host's day** (Today = 3 big actions): **Mark attendance** (one tap per child, Undo bar, "All present", reasons,
+   make-up child from another day, tell parents on WhatsApp) · **Fees** (dues, mark paid cash/UPI/other, WhatsApp reminder,
+   Excel) · **Message** (template → recipients → Share to WhatsApp / Copy).
+6. **Parent**: My activities → class page → attendance and fees for their child; tell the host about leave.
+7. **Admin**: console → drafts, pages, flats, photos, requests, grievances, demand, ideas, import, audit log.
+
+## Screen inventory
+Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab host bar. "Guest" = signed out.
+
+| Route | Screen | Who | Notes |
+|---|---|---|---|
+| `/` | Home (S-08) | guest, resident | search, chips, feed; guest gets Sign in button |
+| `/search` | Search results | guest, resident | |
+| `/saved` | Saved | resident | |
+| `/activities` | My activities | resident / parent | |
+| `/activities/[enrollment]` | Parent class page | parent | attendance + fees for one child's class |
+| `/ideas`, `/ideas/[slug]` | Ideas to host | resident | |
+| `/updates` | Updates | resident | |
+| `/profile` | Profile | resident, host | switch view, Bigger text, tower, Need help |
+| `/profile/settings` | Settings | resident, host | alerts, Face ID (passkeys), admin row |
+| `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
+| `/p/[code]/[[...slug]]` | Public listing page (S-09) | anyone | tower only, never flat number |
+| `/welcome` · `/onboarding` · `/onboarding/resident` · `/onboarding/host` | First-visit flows | guest | |
+| `/language` | Language choice | anyone | |
+| `/signin` · `/signin/phone` · `/mobile` · `/email` · `/continue` · `/consent` · `/name` · `/finish` | Sign-in | guest | Firebase / reCAPTCHA code loads only here |
+| `/host/today` | Host Today (S-07) | host | 3 big actions |
+| `/host/today/add` | Add to today | host | |
+| `/host/attendance` | Attendance entry | host | opens the running batch |
+| `/host/attendance/[batch]/[date]` | **Mark attendance** (S-10) | host | Undo bar; date / batch / make-up sheets |
+| `/host/attendance/[batch]/[date]/tell` | Tell parents | host | WhatsApp bridge |
+| `/host/fees` | Fees | host | |
+| `/host/message` | Message | host | |
+| `/host` | Your page | host | share, poster, hide/close |
+| `/host/pages` | Your pages (several per login) | host | |
+| `/host/batches` · `/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches + roster | host | |
+| `/host/bio` · `/host/when` · `/host/photos` · `/host/states` · `/host/publish` · `/host/poster` | Page set-up | host | |
+| `/join/[token]` · `/claim/[token]` | Invite / claim links | invited person | |
+| `/admin` + `/audit` · `/demand` · `/drafts` (+ `/new`, `/[id]`) · `/flats` · `/grievances` · `/ideas` (+ `/[slug]`) · `/import` · `/pages` · `/photos` · `/requests` | Admin console | admin only (404 for everyone else) | every action writes `audit_log` |
+| `/contact` · `/privacy` · `/terms` | Static pages | anyone | |
+| `/~offline` | Offline page | anyone | shown by the service worker when there is no network |
+| `/dev/ui` | Component gallery | dev only | not linked |
+
+## Sheets and bars that load on tap (S9d)
+Mark attendance: Undo bar (code fetched at the first touch of the screen), date / batch pickers, "Add a child from another
+day" (fetched when its button is pressed or scrolled into view, then mounted closed). Home and Your page: Need help sheet
+(same). Home: filters sheet (code fetched on press; mounted on first open). See ARCHITECTURE.md decision log, 12 Dec 2026.

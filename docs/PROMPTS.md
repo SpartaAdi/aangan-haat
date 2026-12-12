@@ -2,6 +2,110 @@
 
 The briefs Aditya pasted to start each segment, kept word for word. Earlier segments' briefs were not saved here.
 
+## S9d
+
+# S9d · Bundle diet: Claude Code prompt
+
+> **Paste into: BROWSER Claude Code** (Aditya chose browser on 12 Dec for its spare limit, even though browser built S9c). Desktop stays idle; never two segments at once. Fresh session on latest `main`. If you near your limit, write a handoff doc in docs/plans/ and stop.
+> Start a **new session** in the `aangan-haat` repo, only **after S9c is merged and `main` is green**. Paste everything below the line.
+> Written 12 Dec 2026. Fix segment, no new features, no UI change. Must land before S10 (S10 adds screens on the same base).
+
+---
+
+You are continuing Aangan Haat (repo `SpartaAdi/aangan-haat`, live at aangan-haat.vercel.app; Next.js App Router on Vercel + Supabase, **one database shared by Production and previews**; webpack build, `next build --webpack`, Serwist service worker). Production = S1–S9c on `main`. This segment is **S9d · Bundle diet**: make the JavaScript every page downloads smaller, **without changing what anyone sees or does**.
+
+## Why (read this, it decides your trade-offs)
+- The JS budget is **our own rule**: ≤ 170 KB gzip first-load JS per route, measured the S7/S9 way (Pixel 5 profile, until idle **and** after first tap). It exists because hosts open **Mark attendance** daily on cheap Android phones on 4G, often in front of kids.
+- Last numbers (S9/S9b, re-measure, don't trust): **Mark attendance 160.3 KB before first tap, 170.3 after** (at the limit; Aditya accepted 170.3 once, as an exception), Home signed-in ~167.9, host Today ~156. Every new screen now starts squeezed.
+- **Hypothesis to test, not a fact:** most of each route is the shared base (Next.js/React runtime, Supabase browser client, sign-in code (Firebase phone auth, passkeys/WebAuthn, reCAPTCHA), i18n, toasts/sheets, analytics). The coordinator estimated 20–40 KB could leave every page. That is a guess (5/10).
+- **Already done in S1/S2 (don't redo, verify):** `RecaptchaVerifier` is lazy-loaded when the number box is touched; Sonner, Vaul, PostHog and Sentry are lazy; `cn()` is clsx-only. So the easy wins may already be taken. **If the report (§A) shows < 10 KB realistically freeable on Mark attendance, stop after §A and report; don't refactor for a few KB.**
+
+## How this session runs
+- **Mode: measure → plan + questions → STOP for Aditya's yes → build.** Project rule for refactors: write `docs/plans/S9d-bundle-diet.md` (§B) after the measurement, post the table, the plan and the questions (§1.4), and **wait**. If Aditya answers "defaults", use them.
+- One branch **`seg/s9d`** from the latest `origin/main`, one PR, one green commit per part. Never commit to `main`.
+- **No change without a measured reason.** Every change names the module/chunk it moves, and the before/after KB per affected route. A change that saves < 2 KB on every route it touches doesn't ship (complexity isn't free).
+- **Zero behaviour or UI change.** Same screens, same text, same taps, same order. The full e2e suite must pass **without editing any test's assertions**. If a test only fails on timing because something now loads on tap, fix the code (prefetch/preload), not the test; if you truly must change a wait, list it in the PR and never touch privacy/RLS/money tests.
+- If the session runs out of room, stop at a green commit and write in `docs/STATE.md` exactly where you are.
+
+## 1. Before you write code
+1. **Pre-flight (stop if it fails):** `git fetch origin`; S9c is merged into `origin/main`; latest `main` checks ("CI", "Database migrations") green (if running, re-check every 5 min, up to 30 min). If red, stop and tell Aditya which check and the run link.
+2. Branch `seg/s9d` from latest `origin/main`.
+3. Read `docs/STATE.md` (JS size tables from S7–S9c, known flakes), `docs/SEGMENTS.md`, `docs/ARCHITECTURE.md` (§1 stack, adapters, decision log entries 25 Nov "first-load JS budget" and 28 Nov Firebase), `docs/DESIGN.md`, `docs/PRODUCT.md`, the `aangan-ui` skill (§ performance rules), and the Next.js docs **for the installed version** in `node_modules/next/dist/docs/` on: bundle analysis, lazy loading (`next/dynamic`, `React.lazy`), `optimizePackageImports`, server vs client components, and `"use client"` boundaries. Don't rely on remembered Next.js behaviour.
+4. **Questions to ask Aditya** (after §A, pick the 3–5 that matter; give a default for each):
+   - **Q1 New budget rule** (see §E): "First load (until idle, before any tap) ≤ 170 KB gz per route; each on-tap chunk ≤ 30 KB gz and the thing it opens is usable in < 300 ms on throttled 4G (Pixel 5, Fast 4G + 4× CPU)". *Default: adopt it, and keep a soft target of ≤ 155 KB first load for Mark attendance and host Today so they have room.*
+   - **Q2 What may load on tap on Mark attendance:** the **Undo bar** appears right after a mark (a safety net for a wrong tap). *Default: Undo bar stays in the first-load bundle (must be instant); sheets the host opens on purpose (Add a child from another day, Change time for one day, notices) load on tap, preloaded on idle so the first open is still instant.*
+   - **Q3 Library swaps:** if one dependency is heavy and a smaller one does the same job (e.g. a date library, an icon set imported whole). *Default: allowed only if behaviour is identical, it's free, it removes ≥ 5 KB, and the swap is listed with the reason. Never swap Supabase, Firebase or the i18n library in this segment; ask first.*
+   - **Q4 Sign-in code split:** sign-in libraries (Firebase phone auth, passkey/WebAuthn helpers, reCAPTCHA) only on sign-in routes and on the Profile "Add this device" action. *Default: yes; Face ID sign-in still works from the sign-in screen with no extra tap.*
+   - **Q5 Threshold to bother:** *Default: stop and report if < 10 KB is freeable on Mark attendance after §A.*
+5. Conventions as before: writes only through security-definer functions; **no DB migration expected** (if one seems needed, stop and ask); never overwrite an i18n key; step IDs at the start of e2e titles; flaky-test rule (> 45 min → CI-only skip + STATE "Known flakes", max 2, never privacy/RLS/money).
+
+## A. Measure (post this before any change)
+1. Add `@next/bundle-analyzer` (dev dependency, behind `ANALYZE=true`, off in CI/Vercel builds) or the analyzer that the installed Next.js docs recommend for a webpack build. Commit a script `scripts/perf/bundle-report.mjs` (or extend the S9b `scripts/perf/` script) that prints, from the build output, first-load JS gz per route and the shared chunks, so it can be re-run later. Not a CI gate.
+2. Measure on **Production** build and the `seg/s9d` build, the S7/S9 way: Pixel 5 profile, gz, **(a) until idle** and **(b) after first tap**, signed out and signed in (resident with a tower; host with a page). Routes: `/` Home, `/saved`, `/activities`, Profile, `/search?q=dance`, `/p/[code]`, sign-in, host Today, **Mark attendance**, Your page, Fees, parent class page, any S9c route.
+3. **Post Table 1 (per route):** route · first load gz (a) · after first tap gz (b) · shared base gz · route-only gz · biggest 5 modules on this route with KB.
+4. **Post Table 2 (shared base, top 15 modules):** module/package · gz KB · on how many routes · why it's in the base (which import pulls it in, file:line) · candidate fix (move to server / load on tap / sign-in only / lighter import / keep) · estimated KB saved per route.
+   - Specifically check and report on: Supabase browser client (is `@supabase/supabase-js` in the client base, and do pages that only read data need it there?); Firebase (`firebase/app`, `firebase/auth`) and reCAPTCHA; passkey/WebAuthn helpers; i18n (are **both** EN and HI message files shipped to every page, or only the active one? Is the whole dictionary shipped or only the keys a route uses?); Sonner/Vaul/PostHog/Sentry (still lazy?); icons (whole set or per-icon imports?); date/time helpers; `@vercel/speed-insights` added in S9c (**measure only; change its setup only as the Standing rule at the end allows**); Serwist registration code; any polyfills.
+5. **Post Table 3 (on-tap candidates on Mark attendance, host Today, Home):** sheet/dialog/bar · gz KB · how often it's opened (guess, say so) · load-on-tap OK? (per Q2).
+6. One ranked list: fixes by KB saved on Mark attendance, then on all routes. State your confidence in each estimate.
+
+## B. Plan doc (then STOP)
+`docs/plans/S9d-bundle-diet.md`: Tables 1–3, the ranked fixes, for each fix **route · EXISTS / WEAKER / NEW** (expected: all EXISTS, no visible change) · what moves · files · KB saved · risk · how it's tested. Paid cost: **₹0** (say so). Include the questions with defaults. Post it and wait for Aditya's yes.
+
+## C. Build (after approval), one commit per part, re-measure after each
+Apply only fixes in the approved plan. Likely parts, in this order (skip any the numbers don't support):
+1. **Part 1 · Sign-in code only where it's used:** Firebase phone auth, reCAPTCHA and passkey/WebAuthn code load only on sign-in routes and inside the Profile "Add this device" / passkey actions (dynamic import inside the handler). No sign-in behaviour change: SMS code, Google, email code and Face ID all still work; passkey failure still never blocks sign-in; the `PhoneVerifyAdapter` and its fake keep working in tests.
+2. **Part 2 · Load on tap:** sheets and dialogs that open only on a deliberate tap (per Q2: Add a child from another day, Change time for one day, filters, Need help sheet, Edit batch extras, confirm dialogs) use `next/dynamic` with `ssr: false` only where safe, and are **preloaded on idle** (`requestIdleCallback` / on pointer-down / when the trigger scrolls into view) so the first open is as fast as today. The tap must show the sheet frame or content within 100 ms; no spinner on a sheet that was instant before. Undo bar per Q2.
+3. **Part 3 · More server, less client:** move display-only parts of client components to server components where safe (static text, lists that don't change without a navigation, formatting helpers). Keep `"use client"` boundaries as low in the tree as possible. **Never** move anything that reads per-person data into a shared cache; S9b caching rules stand (what's cached, how long, what invalidates).
+4. **Part 4 · i18n:** ship only the active language to the client, and only the keys a client component needs, if the library allows without changing keys or text. Language switch must still be instant or behave exactly as today. Never overwrite an i18n key.
+5. **Part 5 · Lighter imports:** per-icon imports, `optimizePackageImports` for packages that support it, tree-shake date helpers, drop duplicate copies of a package (check the lockfile for two versions). Library swaps only per Q3.
+
+## D. Budgets and checks
+- **Mark attendance must go down, not just stay** (target per Q1; report the exact number). Host Today, Home: down or equal. Every route ≤ 170 KB gz (a) and (b). Before/after Table 1 in the PR and `docs/STATE.md`.
+- **No timing regression:** re-run the S9b perf script (`scripts/perf/`) on the preview vs Production; TTFB and tab-tap response must not get worse. Report both tables.
+- Privacy unchanged: no per-person data in a shared cache; Speed Insights / PostHog events unchanged (no names, phones, child data); RLS and server checks untouched.
+- Service worker (Serwist): new lazy chunks are precached or fetched network-first so an on-tap sheet still opens offline where it did before (Mark attendance offline path from S6a must still work: test it).
+
+## E. New budget rule (propose; adopt only with Aditya's yes)
+Write the rule from Q1 into `docs/DESIGN.md` (performance) and `docs/SEGMENTS.md` (standing rules) **only after** Aditya says yes, and add a size check to the bundle report script that flags: first load > 170 KB, any on-tap chunk > 30 KB. A Playwright check `S9d-4` (below) covers the < 300 ms open. If Aditya says no, keep the current rule and say so in STATE.
+
+## F. Tests
+- **Full e2e suite green with no assertion edits** (see "How this session runs"). Unit, pgTAP, lint, typecheck green.
+- New, both phones: `S9d-1` sign-in still works by SMS code (fake adapter), email code, Google stub and passkey (as far as CI can); Firebase/reCAPTCHA chunks are **not** requested on Home, Mark attendance or host Today (assert via network log). `S9d-2` each lazy sheet opens and works on first tap and on second tap; first-open frame within 100 ms after idle preload (log the real ms; generous CI tolerance). `S9d-3` Mark attendance: mark → Undo bar appears instantly → Undo works, also with the network throttled. `S9d-4` on throttled Fast 4G + 4× CPU, each lazy sheet usable < 300 ms on first tap (log real numbers; CI tolerance 2×; it's informational if it flakes, per flaky rule). `S9d-5` Hindi and Bigger text still apply on first paint of every route (i18n split didn't break them). `S9d-6` offline: Mark attendance and its sheets work in airplane mode as before.
+- If an existing test fails only because of load-on-tap timing, fix the code first (preload); list any wait you changed in the PR.
+
+## G. UI self-QA (before saying done)
+Nothing visible should change, so prove it: `aangan-ui` checklist + screenshots at **320 px**, **English, Hindi, Bigger text** of Home, Profile, sign-in, host Today, Mark attendance (with Undo bar and one lazy sheet open), parent class page, **before and after side by side**. Any visible difference is a bug: fix and re-verify.
+
+## H. Stop conditions
+Pre-flight fails · plan not yet approved · < 10 KB freeable on Mark attendance after §A (report and stop, per Q5) · any route grows, or Mark attendance doesn't shrink · a change would alter UI/behaviour or weaken RLS/privacy · sign-in breaks for any method · a migration would be needed · a library swap outside Q3 · a privacy/RLS/money test fails and you can't fix it, or a 3rd known flake.
+
+## I. Out of scope
+New features · S10 · any visual change (V2 polish) · changing Speed Insights setup (measure only) · replacing Supabase, Firebase or the i18n library · moving off webpack/Serwist · paid tools or plans.
+
+## J. Done means
+- PR green (CI full suite + "Database migrations"); body has Tables 1–3 before/after, fixes done/skipped with KB, Aditya's answers, any changed waits, "Decisions I made".
+- **Merge on green** (phone steps after S10 as for S9–S9c): merge commit, no squash, no force push. Confirm Vercel Production deployed it and post-merge `main` green. Re-run the bundle report and the S9b perf script against Production after deploy; paste both.
+- Docs: `docs/plans/S9d-bundle-diet.md` (final), `docs/STATE.md` (S9d built, size tables, how to run `scripts/perf/`), `docs/SEGMENTS.md` (S9d entry In/Out; new budget rule only if approved), `docs/ARCHITECTURE.md` (decision log: what's lazy and why, what's server-only, i18n loading, any lighter import or swap), `docs/DESIGN.md` (performance rule, only if approved), `docs/PHONE-TESTS-MAP.md`, this prompt in `docs/PROMPTS.md` under S9d.
+- Final report to Aditya: KB before/after per route (plain words: "Mark attendance went from X to Y"), what moved where, the budget-rule question if not yet answered, and the manual phone steps below.
+- **Manual phone steps** (add to `docs/PHONE-TESTS.md`, run after S10 with the retests; real iPhone and, if borrowed, the Android): S9d-M1 Sign in with SMS code, then with Face ID: both work as before. S9d-M2 Mark attendance: tap a child → Undo bar at once → Undo. Open "Add a child from another day" and "Change time for one day": both open at once, first time too. S9d-M3 Airplane mode: Mark attendance still works as before. S9d-M4 Home, Profile, host Today in Hindi + Bigger text look exactly as before.
+
+## Standing rule (added 12 Dec 2026 after S9c's 6 CI runs)
+- Before EVERY push: run lint + typecheck + unit tests locally; all three must pass.
+- Every new e2e test waits for the real screen (not the loading skeleton) before measuring.
+- Also in this segment: turn Speed Insights on for Today, Mark attendance, Fees and Message ONLY if the diet frees ≥ the script's measured size there; report KB before/after and ask Aditya.
+- Create docs/PRODUCT.md (flows + screen inventory) — missing since S9b.
+
+### Aditya's answer after §A (12 Dec 2026, word for word)
+Custom plan:
+
+1. PostHog slim build.
+2. Lighter offline page.
+3. Preload sheets + Undo bar on touch/visibility.
+4. Skip the i18n precompile.
+5. Turn Speed Insights ON for all screens, including Today, Mark attendance, Fees and Message. Keep it loading after the page appears, and send route patterns only, never names or IDs. Report the KB change; I accept it.
+6. FYI: Speed Insights is already enabled in the Vercel dashboard. Vercel's bot PR #10 was closed unmerged; don't recreate it.
+Keep the report script and plan doc. Run lint + typecheck + unit before every push. Merge on green.
+
 ## S9c
 
 # S9c · UX simplify: Claude Code prompt

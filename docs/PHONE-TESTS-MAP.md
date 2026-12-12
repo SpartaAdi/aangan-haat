@@ -234,3 +234,15 @@ None. No test id was added to the app; every test finds its button or text witho
 | S9c-14 | Every day chip; Weekdays + Weekends together = all 7 days | s9c-host › S9c-14 | auto | |
 | S9c-15 | Make-up link reads "Add a child from another day" in EN and HI | s9c-host › S9c-15 | auto | |
 | S9c-M1…M5 | Real phone in English, Hindi and Bigger text | — | manual | docs/PHONE-TESTS.md › W8 |
+
+## S9d · Bundle diet (added 12 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| S9d-1 | Sign in by SMS code (fake adapter); Firebase / reCAPTCHA code never downloaded on Home, Today or Mark attendance (network log) | s9d-diet › S9d-1; email / Google / passkey: signin, signin-shortcuts, passkeys specs (unchanged) | auto | Real SMS + Face ID: S9d-M1 |
+| S9d-2 | Pressing a sheet's button starts its download; date, batch, "Add a child from another day" and Need help open on the 1st and 2nd tap; first open after the preload < 300 ms (measured 4–10 ms locally) | s9d-diet › S9d-2 (×2) | auto | S9d-M2 |
+| S9d-3 | Mark → Undo bar → Undo restores the row and the database, also on a slow network | s9d-diet › S9d-3 | auto | S9d-M2 |
+| S9d-4 | Throttled Fast 4G + 4× CPU, no warning: first sheet in the page < 600 ms (300 ms target × 2; measured ~370 ms) | s9d-diet › S9d-4 (Chromium only) | auto | Real 4G: S9d-M2 |
+| S9d-5 | Hindi + Bigger text in the first paint of Home, Today, Mark attendance and Profile | s9d-diet › S9d-5; hindi spec | auto | Look: S9d-M4 |
+| S9d-6 | Offline: Mark attendance's date sheet opens; the offline page speaks Hindi | s9d-diet › S9d-6 (Chromium only); foundation offline tests | auto | Airplane mode: S9d-M3 |
+| S9d-M1…M4 | Real phone: sign-in, Undo + sheets, airplane mode, Hindi + Bigger text | — | manual | docs/PHONE-TESTS.md › W9 |
