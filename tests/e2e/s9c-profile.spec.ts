@@ -16,7 +16,7 @@ let host: Person;
 /** Top-to-bottom order of the given test ids on the page (missing ones are left out). */
 async function order(page: Page, ids: string[]): Promise<string[]> {
   // The first id must be on screen first: right after goto, Profile can still be showing its loading screen.
-  await expect(page.getByTestId(ids[0])).toBeVisible();
+  await expect(page.getByTestId(ids[0]!)).toBeVisible(); // ids is never empty
   const found: { id: string; y: number }[] = [];
   for (const id of ids) {
     const l = page.getByTestId(id);
