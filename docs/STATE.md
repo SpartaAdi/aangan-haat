@@ -1,7 +1,68 @@
-**Current segment:** **S9b · Speed + mode switch** (fix segment, no new features) — in progress on `seg/s9b` (12 Dec 2026). Before S9b: **S9 merged to `main`** as PR #7, merge commit `8735654`, 12 Dec 2026 ~15:50 IST; CI ✓, Database migrations ✓, Production deployed it. Phone steps S9-M1 … M4 deferred to after S10, with the retests.
+**Current segment:** **S9b · Speed + mode switch** (fix segment, no new features) — built on `seg/s9b` (12 Dec 2026), PR open, merge on green. Before S9b: **S9 merged to `main`** as PR #7, merge commit `8735654`, 12 Dec 2026 ~15:50 IST; CI ✓, Database migrations ✓, Production deployed it. Phone steps S9-M1 … M4 deferred to after S10, with the retests.
 
 **Before S9:** **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
 
+
+## S9b · Speed + mode switch — built (12 Dec 2026, branch `seg/s9b`), PR open
+**Commits:** `20b5b4c` Part 0 (STATE) · `0a4578a` Part A (mode switch) · `f8154b7` Part B.1 (timing tracer + `scripts/perf/measure.mjs`) · `cd01c30` Part B (speed) · `e920bdb` Part C (privacy hint) · then docs. **No migration, no new RPC, no new index.**
+
+**Why the bottom bar didn't follow the switch (Part A):** the switch saved the new mode and redirected, but Next.js keeps the shared layout (which draws the bottom bar) between screens, so only the page below it was redrawn and the old bar stayed until a full reload.
+**Fix:** `switchMode` now calls `revalidatePath("/", "layout")` before its redirect (redraws the whole screen, both directions, no page reload). Guards: Today, Mark attendance, Fees and Message in resident view → Home; Saved and My activities in host view → Today (so Back can't bring the old bar back); the host bar is drawn only in host view. Mode still lives in `profile.last_mode` (server), so closing and reopening the app keeps it.
+
+**What was slow (Part B.1, measured, not guessed)**
+- Where things run: Vercel functions in Mumbai (`bom1`), Supabase in Mumbai (`ap-south-1`). No region mismatch. One function instance serves every route.
+- Measured from a US machine (adds ~200 ms each way to every number below; Aditya's phone in Gurugram is ~30 ms from Mumbai).
+- Guest pages on Production: Home 365 ms median (worst 1188, a cold start), other tabs ~300 ms. The middleware takes ~1 ms (sign-in check is local, no network).
+- Preview: a cold start added ~1.5 s (2006 ms first request). Previews don't get Vercel's pre-warming / bytecode cache; Production does, so Production cold starts are smaller (needs Aditya's dashboard numbers to confirm).
+- Signed in, the screens asked the database in **waves** (one after another): Profile 4–5 waves, Saved 3, Home 2 + a late call, Today 3. Each wave ≈ 50 ms warm, ~180 ms on a fresh connection.
+- Tap feedback: one generic skeleton for every tab.
+
+**What changed (Part B.2)**
+| Screen (signed in, local) | Before: DB calls / waves | After |
+|---|---|---|
+| Home | 9 / 2 + late call | 9 / 1 |
+| Saved | 4 / 3 | 4 / 1 |
+| Profile | 5 / 4–5 | 5–6 / 2 |
+| My activities | 5 / 2 | 5 / 2 (unchanged) |
+| Today | 6 / 3 | 6 / 3 (not changed: its code must not grow) |
+How: the account, "your page" and passkey lookups are shared per request (`cache`) and started together; Saved and Home start their lookups at once. Per-tab skeletons (`loading.tsx` for Home, Saved, My activities, Profile, Today) so a tap shows the right shape at once. Measured tap → first answer (local, phone CPU ×4, 4G): resident tabs 8–28 ms, host tabs 27–63 ms.
+
+| Guest TTFB (median / worst, ms, from US) | Production before | Preview before | Preview after |
+|---|---|---|---|
+| `/` | 365 / 1188 | 465–535 · cold 2006 | 552 / 1640 (cold) |
+| `/saved` | 310 / 334 | ~485 | 485 / 540 |
+| `/activities` | 300 / 306 | ~485 | 485 / 488 |
+| `/profile` | 296 / 312 | ~485 | 484 / 610 |
+| `/search?q=dance` | 295 / 362 | ~500 | 502 / 670 |
+(Guest pages were already 0–2 DB calls; the gains are on signed-in screens. The preview is slower than Production by design: no pre-warming.)
+
+**JS (gzip KB, Pixel 5, signed in; main vs `seg/s9b`) — identical on every route:** Home 167.9 · Profile 166.9 · My activities 157.9 · activity 165.2 · Saved 154.7 · `/host/today` 156.1 · Mark attendance 160.4 · 170.3 after first tap · batch 164.4 · time 161.8 · `/host` 167.8.
+
+**Part C:** under "What are you looking for?": "Please don't add children's names or flat numbers." / "कृपया बच्चों के नाम या फ़्लैट नंबर न लिखें।" (new key `discover.askPrivacy`, linked to the box for screen readers).
+
+**Tests:** `tests/e2e/s9b-mode.spec.ts` S9b-1…4 (S9b-1 failed before the fix) · `tests/e2e/s9b-speed.spec.ts` S9b-5…9 · unit `src/lib/auth/mode.test.ts`. Local: lint ✓ · typecheck ✓ · unit 38 files / 478 ✓ · e2e Pixel 5 + iPhone 13: s9b + host-bar + passkeys 50 ✓; regression set (attendance, fees, message, class times, parent side, alerts, pages, layout, discovery, phone-resident) 121 ✓.
+**Known flakes:** none (0 of 2).
+
+**Perf script (not a CI gate):** `node scripts/perf/measure.mjs <url> --runs 5 --as guest` (Production or a preview); `--as all` locally signs in a resident and a host with the fake code; `CALLS=1` lists each DB call. `scripts/perf/taps.mjs <url>` times taps on an emulated ₹12k Android. The DB-call tracer is **off on Production** (`PERF_TRACE` overrides).
+**Lesson (local runs):** the local SMS limit (200/hour) runs out after a few full runs → `docker restart` the Supabase auth container; a hand-started server needs `PASSKEYS=on pnpm start -p 3100`.
+
+**Decisions I made**
+1. Host-only daily screens (Today, Mark attendance, Fees, Message) in resident view → Home. Host page screens (`/host`, Your page) still open in resident view, without a bar.
+2. Saved / My activities in host view → Today. Deep links (`/activities/<id>` from alerts) and `/saved?add=` still open.
+3. Host bar drawn only in host view.
+4. No longer-lived client caching (`staleTimes` unchanged): 16 of 22 save actions don't refresh every screen, so it would show stale data. Nothing per-person in any shared cache (S9b-8).
+5. Instant "tab lights up" feedback for the **host** bar was built and removed: it added 0.3–0.4 KB to Today and Mark attendance (rule: +0). → ASK.
+6. The switch row stays where it is in Profile / More.
+7. Not trimming the ~27 KB of words sent on a full page load (risky; separate job).
+8. The "doubled" requests in Vercel logs are Next.js 16 prefetch (2 requests per link), by design.
+9. `docs/PRODUCT.md` doesn't exist; the mode-switch flow and skeleton notes went into SEGMENTS.md and ARCHITECTURE.md instead. `docs/PROMPTS.md` created for the brief.
+
+**Known gaps**
+- A host alert's link to Today, tapped while in resident view, lands on Home.
+- Host-tab skeletons show only when the server is slow (host links aren't prefetched, for the JS budget).
+- Production cold-start numbers need Aditya's Vercel dashboard (Observability).
+
+**Manual phone steps:** S9b-M1 … M5 in `docs/PHONE-TESTS.md` › Your walk (W7).
 
 ## S9 · Resident discovery + ideas, kits, Trending + cheaper CI — merged to `main` (12 Dec 2026, PR #7, merge commit `8735654`, ~15:50 IST)
 **CI minutes now:** full phone suite on pull requests ~21 min (part 1 12.3 + part 2 8.7, in parallel); a push runs checks + smoke e2e in ~4 min.

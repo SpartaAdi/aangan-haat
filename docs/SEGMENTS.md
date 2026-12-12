@@ -204,6 +204,12 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Out (as built):** ratings and reviews · RSVP / interested-going-paid · Most loved · trials (S10) · food menus and ordering (S11) · Discover Yourself · host demand dashboard · RWA demand summary · maps · AI or external search · push alerts about listings · any change to the host side.
 **Claude's calls (tell Aditya):** see STATE.md → S9 → Decisions I made.
 
+## S9b · Speed + mode switch (fix segment)
+**In:** the bottom bar follows the Host/Resident switch at once, both directions, no page reload (`revalidatePath("/", "layout")` in the switch; mode stays in `profile.last_mode`, so it survives closing the app); route guards (host daily screens → Home in resident view; Saved / My activities → Today in host view; Back can't bring the old bar back); speed from measured causes only: database lookups started together instead of in waves (Home, Saved, Profile), per-tab skeletons (Home, Saved, My activities, Profile, Today); a request-timing tracer (off on Production) + `scripts/perf/` (measure, taps); the demand box line "Please don't add children's names or flat numbers." (EN/HI). Mode-switch flow: Profile (resident) or More → Profile (host) → "Switch to resident view" / "Switch to host view" → one tap → the new bar and home screen.
+**Test:** Profile → Switch to resident view → resident bar at once; switch back → host bar, Today; close and reopen → same mode; tap through the tabs → each tap answers at once.
+**Out:** new features · S10 · redesign · moving the switch or adding a nav item · changing the 3-tile Today · another hosting or database provider · paid or region changes (ASK items) · client caching (`staleTimes`) · trimming the words sent on full loads.
+**Claude's calls (tell Aditya):** see STATE.md → S9b → Decisions I made.
+
 ## S10 · Trials + My activities
 **In:** "Book free trial · Thu 4:30 PM" → login if needed → child first name + age band with **parental consent** → host accept/decline → flat shown to parent only after accept; convert to enrolment; parent "My activities" (attendance history, dues, notices).
 **Test:** book a trial from phone B → host accepts on phone A → B sees the address with flat → host converts → B sees first due.
