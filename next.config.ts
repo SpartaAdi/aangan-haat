@@ -39,6 +39,7 @@ const nextConfig: NextConfig = {
     "/terms": ["./content/legal/**/*.md"],
     "/privacy": ["./content/legal/**/*.md"],
     "/contact": ["./content/legal/**/*.md"],
+    "/ideas/[slug]": ["./content/legal/**/*.md"],
   },
   async headers() {
     return [

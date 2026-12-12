@@ -16,7 +16,7 @@ const ACTIONS = [
   // S5 (counts in the "n" column, never names or numbers)
   "roster.exported", "roster.parent_confirmed", "roster.parent_left", "roster.purged", "roster.test_backdated",
   // S9 (count only)
-  "demand.purged",
+  "demand.purged", "idea.published", "idea.unpublished", "idea.edited",
 ];
 const th = "px-3 py-2 text-left text-micro font-semibold uppercase tracking-micro text-ink-3";
 const td = "px-3 py-2 align-top text-small text-ink";

@@ -1,4 +1,4 @@
-import { Bell, ChevronRight, FileText, LifeBuoy, LogOut, Repeat, ShieldCheck, UserRound } from "lucide-react";
+import { Bell, ChevronRight, FileText, LifeBuoy, Lightbulb, LogOut, Repeat, ShieldCheck, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -27,6 +27,7 @@ export default async function ProfilePage() {
   const tf = await getTranslations("flat");
   const tsup = await getTranslations("support");
   const tlegal = await getTranslations("legalDoc");
+  const tideas = await getTranslations("ideas");
   const flat = account ? await loadFlatView(account) : null;
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // The admin row: only for accounts the database says hold the admin role. Everyone else sees nothing,
@@ -138,7 +139,13 @@ export default async function ProfilePage() {
         )}
 
         <section className={card}>
-          <Link href="/profile/help" className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="help-row">
+          {/* S9 Part B: ideas and kits live here, not on Home. */}
+          <Link href="/ideas" prefetch={false} className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="ideas-row">
+            <Lightbulb className="size-5 shrink-0 text-brand" aria-hidden />
+            <span className="min-w-0 flex-1 text-body font-semibold text-ink">{tideas("row")}</span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+          <Link href="/profile/help" className="pressable flex min-h-14 items-center gap-3 border-t border-line py-3" data-testid="help-row">
             <LifeBuoy className="size-5 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0 flex-1 text-body font-semibold text-ink">{tsup("row")}</span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />

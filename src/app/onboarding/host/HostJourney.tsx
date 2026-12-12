@@ -35,7 +35,21 @@ const TYPE_TINT: Record<BusinessType, string> = {
   event: "bg-cat-events-tint text-cat-events-ink",
 };
 
-export function HostJourney({ step, both, fresh = false }: { step: number; both: boolean; /** S6c "Make another page": start a new draft */ fresh?: boolean }) {
+/** S9 Part B "Host this" from an idea or kit: what the new draft starts with. */
+export type HostPrefill = { type: BusinessType; category: string; name: string };
+
+export function HostJourney({
+  step,
+  both,
+  fresh = false,
+  prefill,
+}: {
+  step: number;
+  both: boolean;
+  /** S6c "Make another page": start a new draft */
+  fresh?: boolean;
+  prefill?: HostPrefill;
+}) {
   const t = useTranslations("host");
   const tCat = useTranslations("hostCategories");
   const tInt = useTranslations("categories");
@@ -52,9 +66,14 @@ export function HostJourney({ step, both, fresh = false }: { step: number; both:
   useEffect(() => {
     if (fresh && !freshDone.current) {
       freshDone.current = true;
-      saveHostDraft(newHostDraft());
+      const draft = newHostDraft();
+      saveHostDraft(
+        prefill
+          ? { ...draft, ...prefill, categoryOther: "", nameIsSuggested: false, audience: asksAudience(prefill.type) ? draft.audience : ["everyone"] }
+          : draft,
+      );
     } else if (stored === null) saveHostDraft(newHostDraft());
-  }, [stored, fresh]);
+  }, [stored, fresh, prefill]);
 
   const d = stored;
   if (!d) return <main className="mx-auto min-h-dvh max-w-lg" aria-busy />;

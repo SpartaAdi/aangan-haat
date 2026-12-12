@@ -22,12 +22,15 @@ export async function FeedList({
   saved,
   back,
   testId = "feed",
+  anchors = true,
 }: {
   cards: LiveCard[];
   kids?: Record<string, number>;
   saved: Set<string>;
   back: string;
   testId?: string;
+  /** false for a second list of the same cards on one screen (Trending): ids must stay unique. */
+  anchors?: boolean;
 }) {
   const [t, tl, tw, tr, locale] = await Promise.all([
     getTranslations("discover"),
@@ -61,11 +64,11 @@ export async function FeedList({
       {cards.map((c) => {
         const isSaved = saved.has(c.id);
         return (
-          <li key={c.id} id={`c-${c.code}`} data-type={c.type} className="scroll-mt-20">
+          <li key={c.id} id={anchors ? `c-${c.code}` : undefined} data-type={c.type} className="scroll-mt-20">
             <ListingCardView
               t={tl}
               {...toData(c)}
-              testId="feed-card"
+              testId={anchors ? "feed-card" : "trending-card"}
               href={pagePath(c.code, c.name)}
               saveSlot={
                 <form action={saveToggle}>

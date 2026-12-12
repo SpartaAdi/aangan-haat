@@ -2079,6 +2079,35 @@
       "workshop": "Workshops",
       "birthday": "Birthday parties",
       "movie": "Movie nights"
-    }
+    },
+    "trending": "Trending this week · {category}"
+  },
+  "ideas": {
+    "row": "Start something: ideas and kits",
+    "title": "Ideas and kits",
+    "intro": "Practical ideas for a home business, and kits for a playdate or event. Pick one, then make your own page.",
+    "ideasTitle": "Business ideas",
+    "kitsTitle": "Playdate and event kits",
+    "emptyTitle": "No ideas here yet",
+    "emptyTip1": "Ideas and kits appear here once Aangan adds them.",
+    "emptyTip2": "You can still start your own page today.",
+    "emptyCta": "Start your own page",
+    "ideaTitle": "Business idea",
+    "kitTitle": "Kit",
+    "draftNote": "Draft: residents can't see this yet.",
+    "sections": {
+      "need": "What you need",
+      "start": "How to start",
+      "prepare": "What to prepare",
+      "timeline": "Timeline",
+      "run": "Run of show",
+      "group": "Group size",
+      "safety": "Safety notes"
+    },
+    "permissionsTitle": "Permissions and rules",
+    "fromTerms": "From Aangan's Terms of Use.",
+    "readTerms": "Read the Terms",
+    "hostThis": "Host this",
+    "hostThisNote": "Starts a draft page with this filled in. Nothing is published."
   }
 }

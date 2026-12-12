@@ -25,7 +25,9 @@ import { DemandBox } from "@/components/aangan/discover/DemandBox";
 import { FeedControls } from "@/components/aangan/discover/FeedControls";
 import { FeedList } from "@/components/aangan/discover/FeedList";
 import { Nobody } from "@/components/aangan/discover/Nobody";
-import { FILTER_MIN_PAGES, applyView, bucketsWithPages, orderFeed, parseView, viewHref } from "@/lib/discovery/feed";
+import { Trending } from "@/components/aangan/discover/Trending";
+import { loadTrending } from "@/lib/ideas/load";
+import { FILTER_MIN_PAGES, applyView, bucketsWithPages, hasFilters, orderFeed, parseView, viewHref } from "@/lib/discovery/feed";
 import { loadDemandTerms, loadFeed, loadSavedIds, loadTowerKids } from "@/lib/discovery/load";
 import { ONE_OFF, withQuery } from "@/lib/discovery/url";
 
@@ -49,7 +51,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const signedInCookie = (await cookies()).getAll().some((c) => c.name.startsWith("sb-"));
   // S8: the updates bell's count comes in the same round trip (null = no linked child → no bell).
   const signedIn = signedInCookie && !!supabaseConfig();
-  const [account, prefs, unread, all, kids, saved, asking] = await Promise.all([
+  const [account, prefs, unread, all, kids, saved, asking, trending] = await Promise.all([
     accountOrGuest(),
     signedIn ? createSupabaseServer().then((s) => s.from("resident_prefs").select("interests, kid_age_bands, no_kids").maybeSingle()) : Promise.resolve(null),
     signedIn ? createSupabaseServer().then((s) => loadUnread(s)) : Promise.resolve(null),
@@ -57,6 +59,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     loadTowerKids(signedIn),
     loadSavedIds(signedIn),
     loadDemandTerms(),
+    // S9 Part B: Trending only inside a chip (server-rendered; nothing on the plain Home).
+    view.c ? loadTrending() : Promise.resolve({} as Record<string, string[]>),
   ]);
   const data = prefs?.data ?? null;
   // S6a: opening the app in host view (class page) lands on Today. Only a full page load (opening the app, a
@@ -111,6 +115,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <SearchBox asking={asking} />
           <DemandBox back={back} prefill={one(sp.ask)?.slice(0, 80) ?? ""} asked={asked} />
           <FeedControls view={view} chipCards={inChip} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} />
+          {view.c && !hasFilters(view.f) && <Trending trending={trending} cards={inChip} kids={kids} saved={saved} back={back} />}
           {shown.length ? (
             <FeedList cards={shown} kids={kids} saved={saved} back={back} />
           ) : (
