@@ -136,6 +136,7 @@ test.describe("S6d · Class time changes", () => {
     await p.getByTestId("time-from").selectOption("20:00");
     await p.getByTestId("time-save").click();
     await p.waitForURL("**/host/message?**");
+    await expect(p.getByTestId("msg-text")).toBeVisible(); // Message has loaded (WebKit: a goto during it gets cut off)
     await p.goto(`/host/batches/${batchId}/time`);
     await expect(p.getByTestId("time-item")).toHaveCount(2);
     await p.goto("/host/today");
