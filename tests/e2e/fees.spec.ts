@@ -70,7 +70,7 @@ async function person(browser: Browser, baseURL: string, first: string, last: st
 }
 
 test.describe("S7 · Fees + UPI + ledger", () => {
-  test("setup: a class page, a monthly ₹1,500 batch, Aarav (parent linked, 10% sibling) and Bina", async ({ browser, baseURL }) => {
+  test("setup: a class page, a monthly ₹1,500 batch, Aarav (parent linked, 10% sibling) and Bina", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     host = await person(browser, baseURL!, "Priya", "Sharma", true);
     parent = await person(browser, baseURL!, "Neha", "Gupta", false);
@@ -94,7 +94,7 @@ test.describe("S7 · Fees + UPI + ledger", () => {
     sql(`update public.enrollment set discount_pct = 10, discount_reason = 'sibling' where id = '${aarav}'`);
   });
 
-  test("1 · Today → Fees: the month, ₹0 collected, ₹2,850 not paid yet; Aarav's line shows the discount", async () => {
+  test("1 · Today → Fees: the month, ₹0 collected, ₹2,850 not paid yet; Aarav's line shows the discount", { tag: "@smoke" }, async () => {
     const p = host.page;
     await p.goto("/host/today");
     await p.getByTestId("tile-fees").click();

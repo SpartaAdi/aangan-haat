@@ -139,7 +139,7 @@ test.describe("S2 · sign-in + consent", () => {
     expect(res.headers()["set-cookie"]).toMatch(/code-verifier/);
   });
 
-  test("wrong code is refused, the right one signs in", async ({ page, context, baseURL }) => {
+  test("wrong code is refused, the right one signs in", { tag: "@smoke" }, async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/signin/phone");
     await page.getByLabel("Mobile number").fill(randomMobile());

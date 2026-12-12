@@ -24,7 +24,7 @@ let enrolment = "";
 let otherParentPhone = "";
 
 test.describe("Phone steps · residents and guests", () => {
-  test("setup: a live class page by a host with a flat; a parent with a named child (10% sibling) and one without a name", async ({ browser, baseURL }) => {
+  test("setup: a live class page by a host with a flat; a parent with a named child (10% sibling) and one without a name", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     host = await signedIn(browser, baseURL!, "Priya", "Sharma", true);
     parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
@@ -125,7 +125,7 @@ test.describe("Phone steps · residents and guests", () => {
     }
   });
 
-  test("U10 L7 R9 · guest: Host states heading + one fact per line; Share is an outline button, Sign in to message is the filled one; footer; no ←; nothing private sent", async ({ browser }) => {
+  test("U10 L7 R9 · guest: Host states heading + one fact per line; Share is an outline button, Sign in to message is the filled one; footer; no ←; nothing private sent", { tag: "@smoke" }, async ({ browser }) => {
     const context = await browser.newContext(); // a first visit from WhatsApp: no cookies at all
     const p = await context.newPage();
     const read = recordResponses(p);
