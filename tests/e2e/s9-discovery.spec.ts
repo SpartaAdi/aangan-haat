@@ -470,6 +470,8 @@ test.describe("S9 · resident discovery", () => {
     await p.getByTestId("search-input").press("Enter");
     await p.waitForURL((u) => u.pathname === "/search");
     await expect(p.getByTestId("search-none")).toBeVisible();
+    // The search is saved on the phone once the results page is live (WebKit can take a moment): wait for it before leaving.
+    await expect.poll(() => p.evaluate(() => localStorage.getItem("aangan.recentSearches.v1") ?? "")).toContain(word);
     await p.goto("/");
     await expect(p.getByTestId("search-input")).toBeVisible();
     await untilLive(p.getByTestId("search-input"));
