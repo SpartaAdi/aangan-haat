@@ -162,7 +162,7 @@ A failed CI run's summary names the failed steps ("F7 failed"): new tests start 
 | S8-9 | Alerts switch off → next Present sends nothing | s8-alerts › S8-9 | auto | |
 | S8-10 | Hindi: Message, Updates, Cancel one day read well, no sideways scroll | s8-alerts › S8-10 · 7; s8-message › S8-10 · 9 (हिं, no sideways scroll at phone width) | partial | Reading quality (walk W2) |
 
-## S9 · Resident discovery (search, demand box, feed; added 12 Dec 2026)
+## S9 · Resident discovery (search, demand box, feed; ideas, kits, Trending; added 12 Dec 2026)
 
 | Step | What it checks | Covered by | Status | Manual part / why |
 |---|---|---|---|---|
@@ -181,6 +181,10 @@ A failed CI run's summary names the failed steps ("F7 failed"): new tests start 
 | S9-13 | हिं + Bigger text at 320 px: Home, zero-click, search, no results, filter sheet fit | s9-discovery › S9-13 (in this file, not phone-layout: it needs this file's pages) | auto | Feel: S9-M4 |
 | S9-14 | Recent searches stay on the phone (never in a request body); Clear empties them | s9-discovery › S9-14 | auto | |
 | Privacy | Home, search, Saved, filter count: no phone, flat or child name to a guest or a neighbour | phone-resident › R9 S9 | auto | |
+| S9-15 | /ideas shows only published items: drafts hidden; admin publishes in /admin/ideas → residents see it; Profile row is the entry | s9-ideas › S9-15 | auto | |
+| S9-16 | Kit → Host this → new draft page with type, category, title; nothing published | s9-ideas › S9-16 | auto | |
+| S9-17 | Every permissions card quotes the Terms and ends with the §5 disclaimer; no earnings, prices or badge words | s9-ideas › S9-17; हिं + Bigger text at 320 px: › S9-17b | auto | |
+| S9-18 | Trending: hidden with 3 live pages in a category, shown with 4; ≤ 3 cards; no rank numbers or banned words; not on plain Home or with a filter | s9-ideas › S9-18 | auto | |
 | S9-M1…M4 | Real voice (Safari, installed app, Hindi), keyboard Search key, feel on a real phone | — | manual | After S10 (docs/PHONE-TESTS.md) |
 
 ## Notes from the layout checks (not failures)

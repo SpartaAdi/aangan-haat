@@ -826,3 +826,152 @@ H: for a WhatsApp parent tap Send on WhatsApp → WhatsApp opens on that number 
 P (00022, number typed by the host, no invite used): sign in → "Yes, that's us" card → Yes → the class appears in My activities.
 P: Alerts switch off → H marks Present again on another day → no push.
 ````
+
+## S9 · Resident discovery (search, demand box, feed) + ideas, kits, Trending — the brief as run (12 Dec 2026)
+Pasted by Aditya (12 Dec), browser Claude Code. Plus, after the plan: "Approved. One change: tower_kids shows only at 3 or more children, not 2. Also confirm the scrubber strips phone numbers and names from demand texts before admin sees them. Proceed." (Done: threshold ≥ 3; the demand text is scrubbed in SQL before storage; pgTAP + e2e S9-3.)
+
+````text
+S9 · Resident discovery (search, demand box, feed): Claude Code prompt
+Paste into: BROWSER Claude Code (Aditya's second account, claude.ai/code). Not the desktop account. Start a new session on the repo SpartaAdi/aangan-haat. Paste everything below the line. Written 12 Dec 2026. Scope: Full S9 (Aditya's decision card, 13:33 IST): Part 0 CI + Part A discovery + Part B ideas, kits, Trending. Answers in §9.
+
+You are continuing Aangan Haat (repo SpartaAdi/aangan-haat, live at aangan-haat.vercel.app). Production = S1–S8 + TEST on main. The X9 fix (PR #5, merge commit 7b26a7c) merged at 12:48 IST, 12 Dec. This segment is S9 · Resident discovery.
+
+How this session runs
+* Mode: plan, then auto-proceed. Post the plan (§0.6), then build without waiting. When something is unclear, pick the option that changes less and is easier to undo, list it under "Decisions I made", and carry on. Stop only for the stop conditions in §7.
+* Order: Part 0 (CI speed, §1) first, as its own commit, so every later push is cheaper. Then Part A (§2–§5), green commit. Then Part B (§3b), green commit. One branch, one PR. If room runs out after Part A, stop at the green commit and write where Part B stands in STATE.md.
+* Never commit to main directly. All work on seg/s9. The only write to main is merging the S9 pull request (§10), after every check is green.
+* If the session runs out of room, stop at a green commit and write in STATE.md exactly where you are, so a new session can finish.
+
+0. Before you write code
+1. Pre-flight (stop if it fails): git fetch origin. Check git merge-base --is-ancestor 7b26a7c origin/main succeeds (PR #5 is in main). Check the latest main commit's GitHub checks ("CI" and "Database migrations") are green. If they are still running, wait (re-check every 5 min, up to 30 min). If PR #5 isn't in main, or a main check is red, stop and tell Aditya which check, which test, and the run link. Don't fix main from this branch.
+2. Branch seg/s9 from the latest origin/main.
+3. Read docs/STATE.md, docs/SEGMENTS.md (S4, S5, S6c, S8, S9 entries and the standing rules at the top), docs/ARCHITECTURE.md (§3 data model, §4 RLS rules, §5 adapters, decision log), docs/DESIGN.md (§5.3–5.4 catalog, S-08, S-09, §7 empty states, §8 copy rules, §9 rejected patterns), docs/PHONE-TESTS.md, docs/PHONE-TESTS-MAP.md, and the aangan-ui skill. Follow existing conventions: adapters with fakes, notify() toasts, lazy sheets, writes only through security-definer functions (search_path='', IST everywhere), migrations only through the "Database migrations" Action, never edit a pushed migration, never overwrite an existing i18n key, step IDs at the start of e2e test titles.
+4. No parallel segment is running on the desktop account. If anything new lands on main while you work, merge main into seg/s9 (a merge, no force push) and follow any new standing rule it brings.
+5. Measure first (JS gzip, until idle and after first tap, Pixel 5, signed in and signed out): Home, /saved, /activities, /p/[code], /host/today, Mark attendance. Put the numbers in the plan.
+6. Post a short plan: CI changes, tables, functions, routes, files, how each budget in §5 holds, test list with step IDs, "Decisions I made".
+
+1. Part 0 · Make CI cheaper (follow-up already in STATE.md, Aditya 12 Dec)
+Today every push runs the full suite twice (once for push, once for pull_request), and each Playwright part spends up to ~11 min installing browsers and system packages.
+1. Full phone suite only on pull requests (and workflow_dispatch). On push to main and to seg/*: lint, typecheck, unit, pgTAP, build, and a small smoke e2e set (≤ 3 min; pick the tests tagged @smoke, add the tag to ~6 key tests: sign-in, Home, host Today, Mark attendance, Fees, public page). Don't run the same commit twice: use concurrency with cancel-in-progress: true per ref, and skip the push run for branches that have an open PR if that's simple.
+2. Cache: Playwright browsers (~/.cache/ms-playwright, key = Playwright version), the pnpm store, and if it helps, the Supabase CLI's Docker images. On a cache hit run playwright install-deps only for what's missing, or switch the Playwright job to the official mcr.microsoft.com/playwright:v<same version>-noble container. Pick whichever is faster in a measured run, and say which.
+3. Keep "Database migrations", backups, retries-off and the 2-part split as they are. main must still be fully tested: the PR run on the merge result is that test.
+4. Put before/after minutes per job (one run each) in STATE.md.
+
+Flaky test rule (Aditya, 12 Dec 2026)
+If one flaky test takes more than ~45 minutes of your time to fix: mark it a known flake and move on.
+* Skip it in CI only: test.skip(!!process.env.CI, "known flake: <ID>, see STATE.md"). It still runs locally.
+* Add a row to a "Known flakes" table in STATE.md: test ID, phone, what you saw, run link, what you tried, date.
+* Never use this for a pgTAP test, a privacy/RLS test, the phone-resident privacy guard, or anything about fees or money. Those you fix or stop (§7).
+* At most 2 known flakes in this segment. A 3rd means something real is wrong: stop and tell Aditya.
+
+2. Goal and the one rule
+A resident opens the app and, within one screen, can find what neighbours run, see when and for whom, and tell us what's missing. Discovery is a by-product of host operations, so the feed only shows real live pages; never sample listings, invented counts or "popular" claims.
+Simplicity rule: Home stays one scroll with one primary action: search. Order on Home: search box (with mic) → "What are you looking for?" demand box → 3 big chips → feed. No tabs inside Home, no carousel, no new bottom-bar tab. The host side (Today's 3 tiles, host bar) does not change at all.
+
+3. Part A · What to build
+3.1 Search with voice (DESIGN S-08)
+* Search box at the top of Home: placeholder "Search dance, tiffin, tuition, tailoring…" (Hindi in i18n). Submitting goes to /search?q=…, a server-rendered results page (no client search library, no index service).
+* Matching, server-side, over live pages only: page name, category label (EN and HI), type, bio, plus a small synonym map in code (e.g. swim/swimming/तैराकी, tuition/tutor/ट्यूशन, cake/bakery/केक, mehendi/mehndi/मेहंदी; ~30 entries, unit-tested). Case- and accent-insensitive. With today's handful of pages a plain SQL ilike / unaccent in a security-definer function is enough; no full-text index unless you measure a need.
+* Mic (bolo): Web Speech API, hi-IN or en-IN by app language. Show the mic only where the browser supports it (feature-detect at runtime; hidden otherwise, never a dead button). Tap → listening state → text fills the box → search runs. Load the speech code only on tap.
+* Zero-click state (when the box is focused and empty): "Recent" = this phone's last 5 searches (stored on the device only, localStorage, with "Clear"), and "What neighbours are asking for" = real demand terms (§3.2). Never send typed searches to the server except as the q of the request; never log them.
+* No results → DESIGN §7: recent searches + "What neighbours are asking for" + the demand box pre-filled with the search text.
+3.2 "What are you looking for?" demand box
+* One line under search, no form, no category picker: type "swimming coach" → Send → "Thanks. We'll tell hosts what neighbours want." Examples to tap (DESIGN §8): 3–4 real ones ("Swimming for 6 year old", "Evening yoga for adults", "Sunday tiffin", "Kurta stitching").
+* Signed-in only. A guest who taps Send goes through sign-in and lands back with the text still there (same pattern as other "Continue" flows).
+* Table demand_request(id, profile_id, text ≤ 80 chars, term, created_at). term = normalised key from the synonym map (or the cleaned text). RLS on, no direct access; function demand_add(text) (max 5 a day per person; same text twice in a day is one row).
+* Public counts are k-anonymous: "What neighbours are asking for" shows only terms asked by ≥ 2 different people in the last 90 days, as "Swimming · 3 neighbours asked". Raw text is never shown to residents or hosts (it can contain names or flats).
+* Admin view /admin/demand: terms with counts (last 30/90 days) and the raw texts with date only (no name, no phone, no flat). This is the data the PRD's demand scores will use later.
+* Retention: raw rows deleted after 180 days by the existing nightly job; aggregates are computed live, so nothing else is kept.
+3.3 Three chips, catalog buckets, feed
+* 3 big chips under the demand box: Learn & Play (types class + event) · Food · Services & Made at home (service + made). Tap = the feed filtered in place via URL (/?c=learn), server-rendered.
+* Inside Learn & Play, the PRD §5c buckets as a single row of small chips, built from the existing category keys in src/lib/onboarding/catalog.ts: Movement (dance, yoga_fitness) · Creative (art_craft, music) · Learning (tuition, phonics, abacus, chess, coding, languages) · Growing up (public_speaking) · Play & events (all event categories). Show a bucket chip only if it has ≥ 1 live page (no empty buckets).
+* Feed: ListingCards of live pages, own tower first, then clubhouse, then the rest of the society. Inside each group, order by most recently published. This is not a ranking: no "top", "best", "popular", no numbers that imply rank.
+* ListingCard (extend the existing component; facts only, DESIGN §8 banned words apply): photo, page name, host first name, Tower N / Clubhouse, age bands, next class time humanised ("Thu 4:30 PM") from batches, price (₹1,500/month · ₹200/class · Free) from the lowest active batch fee, seats left computed from S5/S6a (busiest day rule), and the Save heart. No rating (V1.1), no "interested · going · paid" (no RSVP in V1).
+* "Children from your tower" (see §9 Q2): count of active enrolments whose confirmed parent's profile tower equals the viewer's tower. Shown only to signed-in residents who have a tower, and only when the count is ≥ 2. Text: "2 children from your tower". Never names, never other towers' counts.
+* Events (type = event) are plain listings; the card and page CTA is "Ask on WhatsApp" through the existing page_contact path (number fetched on tap only). No RSVP, no going counts.
+* Guests (signed out) see the feed, search and chips: the same facts already public on /p/[code]. No tower counts for guests.
+3.4 Quick filters and the filter sheet (see §9 Q3)
+* Shown only when the current view has ≥ 6 live pages (same gating idea as Trending ≥ 4); below that, hidden entirely, because filtering 3 cards adds clutter.
+* Quick filter chips (one row, scrolls): Age (2–4, 5–7, 8–10, 11–13, adults) · Day (weekdays / weekend / a day) · Time (morning / afternoon / evening) · Price (free / up to ₹1,000 / up to ₹2,000 a month) · Open seats. All in the URL, server-rendered.
+* "More filters" opens a single-scroll sheet (lazy-loaded) with the same groups and a live count CTA: "Show 3 classes" (count from a tiny server route; debounce). "Clear all" at the top.
+3.5 Saved
+* Heart on every ListingCard and on /p/[code]. Table saved_listing(profile_id, business_id, created_at), RLS on, functions save_toggle(business_id) / my_saved(). Guest tap → sign in → saved.
+* /saved lists saved live pages as ListingCards; a page that is paused or closed shows "No longer taking students" and a Remove link. The current empty state stays for zero saves.
+* Prefer a tiny form/server action for the heart so it adds near-zero JS to Home.
+3.6 Empty states (DESIGN §7, never dead ends)
+* Category with nothing live: "Nobody offers this here yet" + Tell us what you need (demand box, pre-filled with the category) + Know someone who runs one? Invite them (Share to WhatsApp with the app link and a ready line; no numbers).
+* Whole feed empty (fresh society): same, plus the existing "Start your own page" row for hosts.
+* Search with no result: §3.1.
+
+3b. Part B · Ideas library, kits, Trending (in scope: Aditya chose Full S9, §9)
+* /ideas: business ideas (what it is, what you need, how to start, permissions) and playdate/event kits (what to prepare, timeline, run-of-show, group size, safety notes) with Host this → pre-filled draft page. Content in an admin-editable table, seeded as drafts that only appear after Aditya publishes them in admin. Every permissions card carries the disclaimer from docs/legal; permissions text only from LEGAL docs, never invented. No earnings or demand numbers.
+* Seed 6 business ideas (one each: class, tuition, early learning, home baking, tiffin, a service) and 4 kits (storytelling, art jam, treasure hunt, movie night). Short, practical, Tulip Violet-realistic; DESIGN §8 copy rules.
+* Budget: /ideas and a kit page ≤ 170 KB each; Home adds 0 KB for Part B (Trending is server-rendered).
+* Tests: S9-15 /ideas shows only published items (drafts hidden from residents; admin publishes → visible) · S9-16 kit → Host this → draft page pre-filled with type, category and title, nothing published · S9-17 every permissions card shows the disclaimer · S9-18 Trending hidden with 3 live pages in a category, shown with 4, max 3 cards, no rank numbers or banned words · pgTAP: residents can't read draft ideas; only admins write them (audit_log).
+* Trending this week: top 3 per category by growth in saves + enrolments over the last 7 days vs the 7 before, shown only when ≥ 4 live pages in that category, otherwise hidden. Label is "New this week" style facts only; no "bestseller".
+* Entry: one row in More / Profile ("Start something: ideas and kits"), not on Home above the feed.
+
+4. Privacy and security (non-negotiable)
+* Feed, search and saved return only live pages and only the fields already public on /p/[code]. Never a child name, flat number, parent phone or student list. The phone-resident privacy guard must cover /, /search, /saved and the filter-count route (add them).
+* Tower counts: counts only, ≥ 2, own tower only, signed-in only (pgTAP: a guest gets none; another tower's count never leaves the server; 1 child → nothing shown).
+* Demand: raw text only in /admin/demand; public terms only at ≥ 2 distinct people (pgTAP). Another user can't read anyone's demand rows.
+* Saved: a person sees only their own saves (pgTAP).
+* PostHog: search_done {results: 0 | 1-3 | 4+, voice: bool}, demand_sent {}, filter_used {group}, listing_saved {}. Never the search text, demand text, ids or paths. Extend the scrubber (q, text, term) and its unit test.
+* Voice: the browser's speech service (Apple/Google) receives the audio; the app never stores audio. Add one plain sentence to the Privacy page under the existing third-party section (no consent-version bump; see §9 Q4). Put a note for Aditya's LEGAL.md in your final report.
+
+5. Performance (≤ 170 KB gzip per route, until idle and after first tap)
+* Home (161.6 KB at S8): adds ≤ 5 KB until idle. Mic, zero-click panel, filter sheet and demand-box sign-in hand-off load only on use.
+* /search, /saved, /admin/demand: ≤ 170 each.
+* Mark attendance: add 0 KB (it's at 170.3 after first tap; S9 must not touch its bundle). /host/today: add 0 KB.
+* Paste a before/after table (until idle + after first tap) in the PR and STATE.md.
+
+6. Automated tests (CI green)
+Every new phone step gets an e2e test with its step ID at the start of the title ("S9-4 · …") and a row in docs/PHONE-TESTS-MAP.md. New tests in tests/e2e/s9-*.spec.ts. You may now edit shared test files (helpers.ts, config, workflows) since no other segment is running.
+* Unit: synonym map + normalisation (EN/HI); feed ordering (own tower → clubhouse → society); price/next-time/seats formatting; bucket mapping from catalog keys; filter URL parse/build; scrubber.
+* pgTAP (fresh DB, supabase db reset first): everything in §4; demand_add limits; search_live returns no draft/paused page; retention deletes demand rows > 180 days.
+* Playwright (both phones, signed in and out):
+  * S9-1 Home shows search → demand box → 3 chips → feed, in that order; host side unchanged.
+  * S9-2 Search "dance" (seeded) → results; "नृत्य"/Hindi label also finds it.
+  * S9-3 Search "swimming" → nothing → "Tell us what you need" pre-filled → Send → admin /admin/demand shows it.
+  * S9-4 Second resident asks "swim" → Home zero-click shows "Swimming · 2 neighbours asked"; with only 1 asker it doesn't show.
+  * S9-5 Chip Learn & Play → only class/event pages; bucket chips only for buckets with pages.
+  * S9-6 Feed order: own tower first, then clubhouse, then others.
+  * S9-7 With ≥ 6 seeded pages: filter 5–7 + weekday → "Show 3 classes" → 3 cards (the SEGMENTS S9 test). With 5 pages: no filters shown.
+  * S9-8 "2 children from your tower" for a resident of that tower; nothing for a guest, another tower, or a count of 1.
+  * S9-9 Save as guest → sign in → saved; /saved lists it; pause the page → "No longer taking students".
+  * S9-10 Event page → "Ask on WhatsApp" opens wa.me with the host's number (fetched on tap); no RSVP anywhere.
+  * S9-11 Empty category → "Nobody offers this here yet" + Tell us + Invite.
+  * S9-12 Mic hidden when Speech API is absent (stub it out); shown when present (stub a result → search runs).
+  * S9-13 Hindi + Bigger text on Home, /search, filter sheet at 320 px: no sideways scroll, no clipped text (extend phone-layout).
+  * S9-14 Recent searches stay on the device: none in any network request body; "Clear" empties them.
+* While fixing, re-run only what failed; run the full suite once at the end (on the PR).
+
+7. Stop conditions (stop and write to Aditya instead of guessing)
+* Pre-flight §0.1 fails.
+* Home would go over 170 KB, or Mark attendance / Today would grow, and you can't avoid it without cutting scope.
+* A migration can't be additive (Production's S8 code runs on the same database the moment you push).
+* A privacy/RLS/money test fails and you can't fix it, or a 3rd known flake.
+* The CI change would leave main without a full-suite run on what gets merged.
+
+8. Out of scope
+Ratings and reviews · RSVP / interested-going-paid · Most loved badge · trials and booking (S10) · food menus and ordering (S11) · Discover Yourself quiz · host-facing demand dashboard beyond the Home terms · RWA demand summary (later) · maps or distance · AI search or an external search service · push alerts about new listings · any change to the host side (Today, host bar, Mark attendance) · event RSVP on kits (a hosted kit is a normal event page with "Ask on WhatsApp").
+
+9. Aditya's answers (decision card, 12 Dec 2026)
+Aditya chose "Full S9 incl. ideas, kits, Trending" (12 Dec 2026, 13:33 IST). So Q1 = (b). Q2–Q4 weren't asked separately: the recommended (a) answers apply.
+* Q1 Scope: (a, recommended) S9 = Part A only; ideas library, kits and Trending move to V1.1, matching PRD §5c's staged table (V1.1 lists trending, idea kits, business ideas). (b) Full S9 = Part A + Part B in this segment.
+* Q2 "Children from your tower": (a, recommended) signed-in residents only, own tower only, shown at ≥ 2. (b) shown at any count ≥ 1.
+* Q3 Filters: (a, recommended) hidden until a view has ≥ 6 live pages. (b) always shown.
+* Q4 Voice privacy: (a, recommended) one sentence on the Privacy page, no re-consent. (b) bump the consent version so everyone re-accepts.
+
+10. Done means
+* Every check green on the S9 pull request (CI full suite + "Database migrations"). Bundle table and CI minutes before/after in the PR.
+* Merge on green (Aditya, 12 Dec: phone steps are deferred to after S10): merge the PR into main with a merge commit, no squash, no force push. Confirm Vercel Production deploys it and the post-merge checks on main are green. If a main check goes red after the merge on one test, apply the flaky test rule (§1) in a small follow-up PR, not a direct commit.
+* Docs: docs/STATE.md (S9 built, checks, sizes, CI minutes, known flakes table, decisions I made, known gaps), docs/SEGMENTS.md (S9 as built; In/Out; note that ideas library, kits and Trending were pulled from PRD §5c's V1.1 into V1.0 by Aditya, 12 Dec), docs/ARCHITECTURE.md (§3 tables, RLS rule for demand + saved, decision-log lines: k-anonymous demand terms, device-only recent searches, tower count ≥ 2, CI on PRs only), docs/PHONE-TESTS-MAP.md, this prompt in PROMPTS.md under S9.
+* Setup for Aditya, one step at a time, only if needed: the seg/s9 preview address for Firebase Authorized domains + reCAPTCHA (remove after merge).
+* Final report: what shipped, decisions I made, known flakes (if any), LEGAL.md note on voice, and the manual phone steps below.
+* Manual phone steps (real iPhone, after S10 with the retests; add to docs/PHONE-TESTS.md walk):
+  1. S9-M1 Safari (not installed): tap the mic, say "dance class" → the box fills and results show. If Safari asks for microphone permission, Allow works; Don't Allow leaves a working text box.
+  2. S9-M2 Home Screen app: same in Hindi ("डांस क्लास"). If the installed app has no speech support, the mic is hidden, not dead.
+  3. S9-M3 Keyboard: the iPhone keyboard's Search key submits; the box isn't covered by the keyboard.
+  4. S9-M4 Feel: scroll the feed on a real phone with 6+ pages; photos load without jumping; filter sheet opens and closes smoothly.
+````
