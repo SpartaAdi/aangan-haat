@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { hasLocalSupabase, randomMobile, returning } from "./helpers";
-import { q, recordResponses, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { expectFits, q, recordResponses, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
  * S9b · Part B (speed) + Part C (privacy hint) — against the LOCAL Supabase.
@@ -187,5 +187,25 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     await expect(card(ritu.page)).toBeVisible();
     await expect(card(ritu.page)).not.toContainText("from your tower");
     await expect(card(ritu.page).getByTestId("save-heart")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("S9b-9 · the privacy hint under “What are you looking for?” fits at 320 px, English and Hindi, Bigger text", async ({ browser, baseURL }, info) => {
+    for (const locale of ["en", "hi"] as const) {
+      const { context, page } = await sameUser(browser, baseURL!, neha, { width: 320, locale, large: true });
+      await page.goto("/");
+      const hint = page.getByTestId("demand-privacy");
+      await expect(hint).toHaveText(locale === "en" ? "Please don't add children's names or flat numbers." : "कृपया बच्चों के नाम या फ़्लैट नंबर न लिखें।");
+      await expect(page.getByTestId("demand-input")).toHaveAttribute("aria-describedby", "ask-privacy");
+      // Inside the demand box, nothing running sideways (clipped text anywhere on the page: expectFits below).
+      const ok = await hint.evaluate((el) => {
+        const box = el.closest('[data-testid="demand-box"]')!.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return el.scrollWidth <= el.clientWidth + 1 && r.left >= box.left && r.right <= box.right + 0.5;
+      });
+      expect(ok).toBe(true);
+      await hint.scrollIntoViewIfNeeded();
+      await expectFits(page, info, `s9b demand hint ${locale} 320 large`);
+      await context.close();
+    }
   });
 });
