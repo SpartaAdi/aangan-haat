@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile, untilLive } from "./helpers";
 
 /**
  * S6d · Class time changes — against the LOCAL Supabase.
@@ -167,6 +167,7 @@ test.describe("S6d · Class time changes", () => {
     await p.waitForURL("**/host/message?**");
     await expect(p.getByTestId("msg-text")).toHaveValue(/back at the usual time, 5–6 PM/);
     await p.goto(`/host/batches/${batchId}/time`);
+    await untilLive(p.getByTestId("time-date")); // WebKit wipes a date typed before the screen is live
     await p.getByTestId("time-date").fill(addDays(TODAY, 61));
     await expect(p.getByTestId("time-problem")).toHaveText("Pick a date from today up to 60 days ahead.");
   });
