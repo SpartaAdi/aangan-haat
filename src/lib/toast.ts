@@ -25,9 +25,6 @@ function ensureHost(): Promise<void> {
   return hostReady;
 }
 
-/** S9d: download the toast code (Sonner + the host) without showing anything, so the first Undo bar doesn't wait. */
-export const preloadToasts = () => Promise.all([import("sonner"), import("@/components/aangan/Toaster")]);
-
 export async function notify(message: string, options: ToastOptions = {}): Promise<void> {
   try {
     const [{ toast }] = await Promise.all([import("sonner"), ensureHost()]);
