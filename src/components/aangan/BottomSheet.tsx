@@ -14,17 +14,19 @@ type BottomSheetProps = {
   footer?: ReactNode;
   /** false = only the sheet's own buttons close it (no drag, no tap outside). */
   dismissible?: boolean;
+  /** Called when the dimmed background is tapped (use with dismissible=false to keep that one way out). */
+  onBackdropTap?: () => void;
 };
 
 /**
  * BottomSheet — Vaul drawer, 24px top corners, drag-to-dismiss.
  * Timing is overridden in globals.css to 300ms in / 220ms out (DESIGN.md §2).
  */
-export function BottomSheet({ open, onOpenChange, title, description, children, footer, dismissible = true }: BottomSheetProps) {
+export function BottomSheet({ open, onOpenChange, title, description, children, footer, dismissible = true, onBackdropTap }: BottomSheetProps) {
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} dismissible={dismissible}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/40" />
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/40" onClick={onBackdropTap} data-testid={onBackdropTap ? "sheet-backdrop" : undefined} />
         <Drawer.Content
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-lg flex-col rounded-t-sheet bg-surface shadow-sheet outline-none",
