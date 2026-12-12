@@ -37,7 +37,9 @@ export class PostHogAnalyticsAdapter implements AnalyticsAdapter {
         "requestIdleCallback" in window ? window.requestIdleCallback(() => resolve(), { timeout: 4000 }) : setTimeout(resolve, 2000),
       );
       // The locked-down settings travel with posthog-js (one lazy chunk), not with every screen.
-      this.client = idle.then(() => Promise.all([import("posthog-js"), import("./posthog-config")])).then(([{ default: posthog }, { posthogConfig }]) => {
+      // S9d: the slim build (same library, ~54 KB gz instead of ~119): it leaves out autocapture, replay, surveys,
+      // flags, toolbar etc., which posthogConfig turns off anyway. Events sent are unchanged (scripts/perf/posthog-check.mjs).
+      this.client = idle.then(() => Promise.all([import("posthog-js/dist/module.slim"), import("./posthog-config")])).then(([{ default: posthog }, { posthogConfig }]) => {
         posthog.init(this.key, posthogConfig(this.host));
         return posthog;
       });
