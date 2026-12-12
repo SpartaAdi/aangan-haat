@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { setLocale } from "@/i18n/actions";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { ONBOARDED_COOKIE, TEXT_SIZE_COOKIE, safeReturn } from "@/lib/auth/flow";
@@ -56,6 +57,10 @@ export async function switchMode(mode: "resident" | "host"): Promise<void> {
   if (!account) redirect("/signin");
   const supabase = await createSupabaseServer();
   const { error } = await supabase.from("profile").update({ last_mode: mode }).eq("id", account.session.userId);
+  // S9b: the bottom bar is drawn by a shared layout, which a redirect alone doesn't redraw (layouts stay put between
+  // pages). Revalidating from the root layout drops every cached screen, here and in the phone's router cache, so the
+  // next screen, its bar, and Back all come fresh in the new mode.
+  revalidatePath("/", "layout");
   if (mode === "host" && !error) {
     const { loadMyPage } = await import("@/lib/host/load");
     const page = await loadMyPage(supabase).catch(() => null);

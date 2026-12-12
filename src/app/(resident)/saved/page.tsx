@@ -8,6 +8,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { FeedList } from "@/components/aangan/discover/FeedList";
 import { saveToggle } from "@/app/(resident)/discover-actions";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { leaveIfHostView } from "@/lib/auth/mode";
 import { loadMySaved, loadTowerKids } from "@/lib/discovery/load";
 import { pagePath } from "@/lib/host/rules";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -24,6 +25,8 @@ const CODE = /^[A-Za-z0-9_-]{3,40}$/;
 export default async function SavedPage({ searchParams }: { searchParams: Promise<{ add?: string; sv?: string }> }) {
   const { add, sv } = await searchParams;
   const account = await accountOrGuest();
+  // S9b: in host view this tab isn't on the bar; a stale link lands on Today (a guest's saved heart still goes through).
+  if (!add) await leaveIfHostView();
   const t = await getTranslations("saved");
   const td = await getTranslations("discover");
   if (account && add && CODE.test(add) && supabaseConfig()) {
