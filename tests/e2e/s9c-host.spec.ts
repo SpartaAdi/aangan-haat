@@ -46,7 +46,7 @@ test.describe("S9c · host", () => {
     sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id = '${host.id}'`);
     businessId = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id)
-           values ('${host.id}', 'class', 'kathak', ${q(`Lata kathak ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2')) returning id`),
+           values ('${host.id}', 'class', 'dance', ${q(`Lata kathak ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2')) returning id`),
     );
   });
 
@@ -179,7 +179,7 @@ test.describe("S9c · parent", () => {
     const owner = await signedIn(browser, baseURL!, "Gita", "Pal", true);
     const page = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id)
-           values ('${owner.id}', 'class', 'kathak', ${q(`Gita kathak ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2')) returning id`),
+           values ('${owner.id}', 'class', 'dance', ${q(`Gita kathak ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2')) returning id`),
     );
     const bid = uuid(
       sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)

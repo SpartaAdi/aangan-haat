@@ -39,14 +39,15 @@ Every route ≤ 170 until idle. Speed Insights adds **no app JS**: two server-re
 - **X-2 Speed on Production:** couldn't be re-measured from this session (the network here blocks `vercel.app`). Run `node scripts/perf/measure.mjs https://aangan-haat.vercel.app --runs 5 --as guest` from any laptop, or read Speed Insights after it is enabled. S9b's post-merge numbers stand (`/` 369 ms median from a US machine).
 - **X-3 Test data on Production:** not deleted. The "Tes2" page (oven photo, TestFirebase) and the page with the pasted "Here's my 4-step playbook: CFO/CTO/CEO…" text are still live in the feed per Aditya's recordings; pause both from Admin → Pages (`/admin/pages`) before M2. (This session can't read the Production database: the Supabase account connected here holds other projects.)
 
-**Tests:** new `s9c-home` (S9c-1, 2, 3, 6, 10, 11), `s9c-profile` (S9c-4, 5, 6, 11, 12), `s9c-host` (S9c-7, 8, 9, 13, 14, 15). Edited only where the behaviour moved: s9-discovery, s9b-speed, onboarding, host-page, passkeys, admin, legal, profile-name, s8-alerts, signin, signin-shortcuts, phone-resident, roster (list in the PR). No privacy, RLS or money assertion weakened. Local: lint ✓ · typecheck ✓ · unit 39 files / 484 ✓ · e2e per part on both phones (see the PR).
+**Tests:** new `s9c-home` (S9c-1, 2, 3, 6, 10, 11), `s9c-profile` (S9c-4, 5, 6, 11, 12), `s9c-host` (S9c-7, 8, 9, 13, 14, 15). Edited only where the behaviour moved: s9-discovery, s9b-speed, onboarding, host-page, passkeys, admin, legal, profile-name, s8-alerts, signin, signin-shortcuts, phone-resident, roster, hindi (Home has no body-size paragraph after V-1: the Hindi body-line check moved to search no-results), host-page dashboard count (now re-reads until the screen and the database agree: other workers publish pages meanwhile; still an exact match) (list in the PR). No privacy, RLS or money assertion weakened. Local: lint ✓ · typecheck ✓ · unit 39 files / 484 ✓ · e2e per part on both phones (see the PR).
 **Known flakes:** none (0 of 2).
+**First CI run (PR #9):** 4 failures, all in tests: Hindi Home body check (above), the admin dashboard count race (above), and S9c-6 on iPhone leaving Help before it had loaded (now waits for Help). Fixed and re-run on both phones locally.
 
 **Decisions I made**
 1. Q6: no one-off classes. "Add a class today" adds today's weekday to the batch for good (the editor says so: "Saturday is ticked for today's class. Tap Save batch to add it.").
 2. "Add a class today" lists only the batches of the page you're working on.
 3. Face ID per phone: after "This phone is already set up", every passkey in the list is remembered as this phone's (the phone can't say which one is its own).
-4. Mark attendance grew by 16 bytes gz (displays unchanged at 160.4 / 170.3). Everything else on that screen is server-rendered; the only client change is the disabled state.
+4. Mark attendance grew by 16 bytes gz (displays unchanged at 160.4 / 170.3). Everything else on that screen is server-rendered; the only client change is the disabled state. **Aditya (12 Dec): "Yes, accept the 16 bytes, merge when green."**
 5. Greyed-out underlined text links look muted everywhere (one CSS rule); it also shows for a moment on Fees while a save is running.
 6. Settings uses Profile's loading screen.
 7. "Your page" card removed from Home (Profile + the host bar reach it).

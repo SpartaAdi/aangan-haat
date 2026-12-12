@@ -400,9 +400,13 @@ test.describe("S4 · host page", () => {
   });
 
   test("dashboard counts pages and photos from the database", async () => {
-    await admin.goto("/admin");
+    // Other tests (on other workers) publish pages while this runs, so the count is read again with each reload
+    // until the screen and the database agree. Still an exact match with the database.
     const tiles = admin.getByTestId("dash-pages");
-    const live = sql(`select count(*) from public.business where status = 'live'`);
-    await expect(tiles).toContainText(`${Number(live).toLocaleString("en-IN")}Pages live`);
+    await expect(async () => {
+      await admin.goto("/admin");
+      const live = sql(`select count(*) from public.business where status = 'live'`);
+      await expect(tiles).toContainText(`${Number(live).toLocaleString("en-IN")}Pages live`, { timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
   });
 });

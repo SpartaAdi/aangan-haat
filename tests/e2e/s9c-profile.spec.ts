@@ -111,6 +111,7 @@ test.describe("S9c · Profile", () => {
     await expect(r.getByTestId("ideas-card").getByTestId("start-page")).toHaveAttribute("href", "/onboarding/host?s=1");
     await r.getByTestId("help-row").click();
     await r.waitForURL("**/profile/help");
+    await expect(r.getByTestId("legal-row")).toBeVisible(); // Help has finished loading before we leave it
     await expect(r.locator('main a[href="/ideas"]')).toHaveCount(0);
     await r.goto("/profile");
     await r.getByTestId("ideas-row").click();
