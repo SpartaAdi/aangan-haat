@@ -10,7 +10,8 @@ import { track } from "@/lib/adapters/analytics/track";
 import type { OtherRow, SheetRow } from "@/lib/attendance/load";
 import { allPresentChanges } from "@/lib/attendance/host-notices";
 import { counts, nextMark, REASONS, type IsoDate, type Reason } from "@/lib/attendance/rules";
-import { notify } from "@/lib/toast";
+import { preloadOnFirstTouch, usePreloadOnIntent } from "@/lib/preload";
+import { notify, preloadToasts } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { saveMarks, type MarkChange } from "../../actions";
 import type { MakeupCtx } from "./MakeupSheet";
@@ -19,6 +20,10 @@ import type { MakeupCtx } from "./MakeupSheet";
 const Pickers = dynamic(() => import("./Pickers").then((m) => m.Pickers), { ssr: false });
 // S6b: the make-up picker (and its "full that day" question) loads on first open.
 const MakeupSheet = dynamic(() => import("./MakeupSheet").then((m) => m.MakeupSheet), { ssr: false });
+// S9d: the sheets start downloading when their button is pressed or scrolled into view; the Undo bar's code on the
+// first touch of the screen (lib/preload). Never on load: the 170 KB first-load rule.
+const loadPickers = () => import("./Pickers");
+const loadMakeup = () => import("./MakeupSheet");
 // Only needed when a parent's notice is on the list / nobody comes that day: loaded then, not before.
 const SeenMarker = dynamic(() => import("../../SeenMarker").then((m) => m.SeenMarker), { ssr: false });
 const EmptyState = dynamic(() => import("@/components/aangan/EmptyState").then((m) => m.EmptyState));
@@ -189,11 +194,18 @@ export function MarkSheet({
 
   const retry = (r: Row) => send([undoOf(r)]);
 
+  useEffect(() => preloadOnFirstTouch(preloadToasts), []);
+  const mountPickers = () => setPicker((p) => p ?? { kind: "date", open: false });
+  const batchBtn = usePreloadOnIntent<HTMLButtonElement>(loadPickers, mountPickers);
+  const dateBtn = usePreloadOnIntent<HTMLButtonElement>(loadPickers, mountPickers);
+  const makeupBtn = usePreloadOnIntent<HTMLButtonElement>(loadMakeup, () => setMakeup((m) => m ?? false));
+
   return (
     <>
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48">
         <header className="rounded-card bg-surface p-4 shadow-card">
           <button
+            ref={batchBtn}
             type="button"
             onClick={() => setPicker({ kind: "batch", open: true })}
             className="pressable -mx-1 flex min-h-11 w-full items-center gap-1 rounded-chip px-1 text-left"
@@ -205,6 +217,7 @@ export function MarkSheet({
           </button>
           <p className="text-small text-ink-2">{batch.when}</p>
           <button
+            ref={dateBtn}
             type="button"
             onClick={() => setPicker({ kind: "date", open: true })}
             className="pressable mt-2 inline-flex min-h-11 items-center gap-2 rounded-chip border-[1.5px] border-brand/30 bg-brand-tint px-3 text-body font-semibold text-brand"
@@ -323,6 +336,7 @@ export function MarkSheet({
             server (makeupText) and CSS picks which sentence shows (and greys a disabled text link, globals.css), so this
             screen's code stays the same size (+0 KB rule). */}
         <button
+          ref={makeupBtn}
           type="button"
           onClick={() => setMakeup(true)}
           disabled={!others.length}

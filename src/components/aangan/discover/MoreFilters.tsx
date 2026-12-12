@@ -4,19 +4,24 @@ import { SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { usePreloadOnIntent } from "@/lib/preload";
 import type { FilterGroup, View } from "@/lib/discovery/feed";
 import type { FilterOption } from "./FeedControls";
 
 // The sheet (Vaul + its logic) loads only on the first tap (DESIGN §5 budget).
 const FilterSheet = dynamic(() => import("./FilterSheet"), { ssr: false });
+// S9d: starts downloading when the button is pressed or scrolled into view (lib/preload), never on load.
+const loadFilters = () => import("./FilterSheet");
 
 export function MoreFilters({ view, options, groups }: { view: View; options: FilterOption[]; groups: { group: FilterGroup; label: string }[] }) {
   const t = useTranslations("discover.filters");
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const btn = usePreloadOnIntent<HTMLButtonElement>(loadFilters);
   return (
     <>
       <button
+        ref={btn}
         type="button"
         onClick={() => {
           setLoaded(true);
