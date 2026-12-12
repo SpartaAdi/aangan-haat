@@ -378,6 +378,7 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
         confirm={t("discard")}
         cancel={t("keepEditing")}
         danger
+        stayOpen
         onConfirm={() => {
           setDiscarding(false);
           onOpenChange(false);

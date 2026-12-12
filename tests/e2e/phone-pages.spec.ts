@@ -125,20 +125,37 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
     expect(enrolment(e.Aarav!, "status || ' ' || joined_on || ' ' || discount_pct || ' ' || discount_reason")).toBe(`trial ${addDays(TODAY, -13)} 10 sibling`);
   });
 
-  test("X9 · a change + drag down → “Discard changes?”: Keep editing keeps it, Discard closes and saves nothing", async () => {
+  test("X9 · a change + drag down → “Discard changes?”: stays open until a choice; Keep editing or the background keeps it, Discard closes and saves nothing", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
     await student(p, "Bina").click();
+    // "Open" = the question's sheet is open, not just still on screen while it slides away. "Gone" = out of the page,
+    // not just hidden: for ~220 ms after closing it is still there and still takes Escape, and on a busy machine the
+    // old one swallowed the next step.
+    const question = p.getByRole("dialog", { name: "Discard changes?" });
+    const isOpen = () => expect(question).toHaveAttribute("data-state", "open");
+    const isGone = () => expect(p.locator('[role="dialog"]').filter({ hasText: "Discard changes?" })).toHaveCount(0);
     await p.getByTestId("status-trial").click();
     await p.keyboard.press("Escape");
-    await expect(p.getByText("Discard changes?")).toBeVisible();
+    await isOpen();
     await p.getByRole("button", { name: "Keep editing" }).click();
+    await isGone();
     await expect(p.getByTestId("status-trial")).toHaveAttribute("aria-checked", "true");
     // After Keep editing, WebKit leaves the keyboard focus outside the sheet, so Escape (standing in for the drag down)
     // must start from inside it.
     await p.getByTestId("status-trial").focus();
     await p.keyboard.press("Escape");
-    await expect(p.getByText("Discard changes?")).toBeVisible();
+    await isOpen();
+    // The question stays open until Discard, Keep editing or the dimmed background: Escape doesn't close it.
+    await p.keyboard.press("Escape");
+    await isOpen();
+    // Tapping the dimmed background = Keep editing: the question goes, the sheet and the change stay.
+    await p.getByTestId("sheet-backdrop").click({ position: { x: 20, y: 20 } });
+    await isGone();
+    await expect(p.getByTestId("status-trial")).toHaveAttribute("aria-checked", "true");
+    await p.getByTestId("status-trial").focus();
+    await p.keyboard.press("Escape");
+    await isOpen();
     await p.getByRole("button", { name: "Discard", exact: true }).click();
     await expect(p.locator("[data-vaul-drawer]")).toHaveCount(0);
     expect(enrolment(e.Bina!, "status")).toBe("active");
