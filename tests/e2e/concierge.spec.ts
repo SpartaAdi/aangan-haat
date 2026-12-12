@@ -24,7 +24,7 @@ const uuid = (v: string) => {
   return v;
 };
 /** Letters only, unique per run (the local database keeps earlier runs). */
-const tag = () => Array.from({ length: 6 }, () => "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)]).join("");
+const tag = () => Array.from({ length: 6 }, () => "bcdfghjklmnpqrstvwxz"[Math.floor(Math.random() * 20)]).join("");
 const RUN = tag();
 
 async function person(browser: Browser, baseURL: string, first: string, locale: "en" | "hi" = "en") {

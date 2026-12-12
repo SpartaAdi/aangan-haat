@@ -63,7 +63,7 @@ async function upload(page: Page, opts: { number: string; method: string; file: 
 }
 
 /** Unique per run (earlier runs leave rows in the local database). Letters only: names reject digits. */
-const tag = () => Array.from({ length: 5 }, () => "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)]).join("");
+const tag = () => Array.from({ length: 5 }, () => "bcdfghjklmnpqrstvwxz"[Math.floor(Math.random() * 20)]).join("");
 
 let adminPage: Page;
 let adminSecret = "";

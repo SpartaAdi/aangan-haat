@@ -17,8 +17,11 @@ export const uuid = (v: string) => {
   if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error(`bad uuid: ${v}`);
   return v;
 };
-/** Letters only (names reject digits); unique per run, since earlier runs leave rows behind. */
-export const tag = () => Array.from({ length: 5 }, () => "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)]).join("");
+/**
+ * Letters only (names reject digits); unique per run, since earlier runs leave rows behind. Consonants only (no y), so
+ * it can never spell a test name: "Kathak binap" once made a search for "Bina" match every row.
+ */
+export const tag = () => Array.from({ length: 5 }, () => "bcdfghjklmnpqrstvwxz"[Math.floor(Math.random() * 20)]).join("");
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 /** "Today" as the server sees it (IST). */
 export const istToday = () => iso(new Date(Date.now() + 330 * 60_000));

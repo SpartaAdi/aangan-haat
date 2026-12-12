@@ -26,7 +26,7 @@ const uuid = (v: string) => {
   if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error("bad uuid");
   return v;
 };
-const tag = () => Array.from({ length: 5 }, () => "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)]).join("");
+const tag = () => Array.from({ length: 5 }, () => "bcdfghjklmnpqrstvwxz"[Math.floor(Math.random() * 20)]).join("");
 const RUN = tag();
 
 async function newPerson(browser: Browser, baseURL: string, first: string, as: "host" | "resident" = "resident") {
