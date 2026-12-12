@@ -1,9 +1,10 @@
-**Current segment:** **S9 · Resident discovery** (search, demand box, feed + ideas, kits, Trending + cheaper CI) — built on `seg/s9`, PR #7, merge on green (Aditya, 12 Dec: phone steps S9-M1 … M4 deferred to after S10, with the retests). Before S9: S8 merged to `main` on 11 Dec 2026; X9 fix (PR #5) merged 12 Dec.
+**Current segment:** **S9b · Speed + mode switch** (fix segment, no new features) — in progress on `seg/s9b` (12 Dec 2026). Before S9b: **S9 merged to `main`** as PR #7, merge commit `8735654`, 12 Dec 2026 ~15:50 IST; CI ✓, Database migrations ✓, Production deployed it. Phone steps S9-M1 … M4 deferred to after S10, with the retests.
 
 **Before S9:** **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
 
 
-## S9 · Resident discovery + ideas, kits, Trending + cheaper CI — built (12 Dec 2026, branch `seg/s9`, PR #7)
+## S9 · Resident discovery + ideas, kits, Trending + cheaper CI — merged to `main` (12 Dec 2026, PR #7, merge commit `8735654`, ~15:50 IST)
+**CI minutes now:** full phone suite on pull requests ~21 min (part 1 12.3 + part 2 8.7, in parallel); a push runs checks + smoke e2e in ~4 min.
 **Commits:** `eb6f769` Part 0 (CI) · `e41d43e` Part A migration · `d75cc5a` Part A UI · `355dddc` Part B · then docs. Migrations `20261218100000_s9_discovery` and `20261218110000_s9_ideas` (additive; already applied to the shared database by the "Database migrations" Action on push).
 **Aditya's change after the plan (12 Dec):** "children from your tower" shows only at **≥ 3** (not 2); and confirm the demand text is scrubbed before the admin sees it → done in SQL before storage (phone numbers, emails, flats, residents' and children's names → [phone] [email] [flat] [name]); pgTAP + e2e S9-3 check it.
 
