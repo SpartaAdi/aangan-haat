@@ -1389,7 +1389,14 @@
     "badDiscount": "₹ छूट देखें: ₹1 से फ़ीस तक।",
     "notThem": "पैरेंट कहते हैं यह वे नहीं हैं",
     "cancelOnce": "एक दिन कैंसल करें",
-    "testMessages": "{n, plural, one {# मैसेज लाइन हटाई} other {# मैसेज लाइनें हटाईं}}"
+    "testMessages": "{n, plural, one {# मैसेज लाइन हटाई} other {# मैसेज लाइनें हटाईं}}",
+    "ideasLabel": "आइडिया:",
+    "hours": "{h} घंटे",
+    "hoursMins": "{h} घंटे {m} मिनट",
+    "longCheck": "यह class {length} चलेगी। सही है?",
+    "longYes": "हाँ, save करें",
+    "longFix": "समय ठीक करें",
+    "dayAdded": "आज की class के लिए {day} टिक कर दिया है। जोड़ने के लिए “बैच सेव करें” दबाएं।"
   },
   "join": {
     "bar": "क्लास का invite",
@@ -1476,7 +1483,10 @@
     "noticeLeave": "छुट्टी {from}–{to}",
     "noticeLeaveOne": "छुट्टी {date}",
     "timeChanged": "आज समय बदला है",
-    "cancelled": "कैंसल"
+    "cancelled": "कैंसल",
+    "addToday": "आज एक class जोड़ें",
+    "addTodayTitle": "आज किस बैच की class है?",
+    "addTodayBody": "उस बैच में {day} टिक हो जाएगा। बाद में कभी भी बदल सकते हैं।"
   },
   "attendance": {
     "title": "Attendance लगाएं",
@@ -1561,7 +1571,9 @@
     "cancelledToday": "आज कैंसल है",
     "cancelledOn": "कैंसल · {date}",
     "cancelledBody": "आज कोई नहीं आएगा, इसलिए हाज़िरी नहीं लगानी।",
-    "cancelledUndo": "क्लास फिर से रखें"
+    "cancelledUndo": "क्लास फिर से रखें",
+    "addFromOther": "दूसरे दिन वाले बच्चे को जोड़ें",
+    "addFromOtherHint": "छूटी हुई class पूरी करने वाले बच्चे के लिए।"
   },
   "parentClass": {
     "title": "क्लास",

@@ -172,7 +172,8 @@ test.describe("S4 · host page", () => {
     await p.getByRole("button", { name: "Save" }).click();
     await p.waitForURL("**/host");
     // A done item stays tappable: change an answer later, the old answers are filled in.
-    await p.getByRole("link", { name: /Answer "Host states".*Change/ }).click();
+    // S9c V-12: a done step shows its name and what is saved ("Host states · Answered on …"), not the prompt.
+    await p.getByRole("link", { name: /Host states.*Change.*Answered on/ }).click();
     await expect(p.getByRole("radiogroup", { name: "Pets at home" }).getByRole("radio", { name: "No" })).toHaveAttribute("aria-checked", "true");
     await answer("Pets at home", "Yes");
     await p.getByRole("button", { name: "Save" }).click();

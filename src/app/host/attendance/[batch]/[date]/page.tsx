@@ -86,6 +86,17 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
         capacity={sheet.batch.capacity}
         batches={batches}
         locale={locale}
+        makeupText={[
+          t("addFromOther"),
+          <>
+            <p className="text-small text-ink-3 [:disabled~&]:hidden" data-testid="makeup-hint">
+              {t("addFromOtherHint")}
+            </p>
+            <p className="hidden text-small text-ink-3 [:disabled~&]:block" data-testid="makeup-none">
+              {t("makeupNone")}
+            </p>
+          </>,
+        ]}
       />
     </>
   );

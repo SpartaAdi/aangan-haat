@@ -1389,7 +1389,14 @@
     "badDiscount": "Check the ₹ off: from ₹1 up to the fee.",
     "notThem": "Parent says this isn't them",
     "cancelOnce": "Cancel one day",
-    "testMessages": "{n, plural, one {# message row deleted} other {# message rows deleted}}"
+    "testMessages": "{n, plural, one {# message row deleted} other {# message rows deleted}}",
+    "ideasLabel": "Ideas:",
+    "hours": "{h} hrs",
+    "hoursMins": "{h} hrs {m} min",
+    "longCheck": "This class runs {length}. Right?",
+    "longYes": "Yes, save",
+    "longFix": "Fix the time",
+    "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it."
   },
   "join": {
     "bar": "Class invite",
@@ -1476,7 +1483,10 @@
     "noticeLeave": "On leave {from}–{to}",
     "noticeLeaveOne": "On leave {date}",
     "timeChanged": "Time changed today",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "addToday": "Add a class today",
+    "addTodayTitle": "Which batch has a class today?",
+    "addTodayBody": "We'll tick {day} on that batch. You can change it any time."
   },
   "attendance": {
     "title": "Mark attendance",
@@ -1561,7 +1571,9 @@
     "cancelledToday": "Cancelled today",
     "cancelledOn": "Cancelled · {date}",
     "cancelledBody": "Nobody is expected, so there's nothing to mark.",
-    "cancelledUndo": "Put the class back on"
+    "cancelledUndo": "Put the class back on",
+    "addFromOther": "Add a child from another day",
+    "addFromOtherHint": "For a child making up a missed class."
   },
   "parentClass": {
     "title": "Class",

@@ -8,10 +8,11 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { dateRange, dayDate } from "@/lib/attendance/format";
 import { loadDayBatches, loadHostNotices, type HostNotice } from "@/lib/attendance/load";
-import { addDays, dayState, firstName, indiaToday } from "@/lib/attendance/rules";
+import { addDays, dayState, firstName, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
-import { loadMyPages } from "@/lib/host/load";
+import { loadMyPages, PAGE_COOKIE, pickPage } from "@/lib/host/load";
+import { cookies } from "next/headers";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { SeenMarker } from "../attendance/SeenMarker";
@@ -43,12 +44,17 @@ export default async function TodayPage() {
     getTranslations("today"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
-    Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, today).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))).then((all) =>
+    Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, today).then((bs) => bs.map((b) => ({ ...b, page: p.name, pageId: p.id }))))).then((all) =>
       all.flat().sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name)),
     ),
     loadHostNotices(supabase, today, addDays(today, 7)),
   ]);
   const todays = batches.filter((b) => b.on_day);
+  // S9c V-9: no class today → "Add a class today": the page in use's batches. One batch: straight to Edit batch with
+  // today ticked; several: pick one first (/host/today/add). Still 3 tiles; this lives in the empty state only.
+  const current = todays.length === 0 && batches.length > 0 ? pickPage(classPages, (await cookies()).get(PAGE_COOKIE)?.value) : null;
+  const mine = current ? batches.filter((b) => b.pageId === current.id) : [];
+  const addHref = mine.length === 1 ? `/host/batches/${mine[0]!.id}/edit?day=${weekday(today)}` : mine.length > 1 ? "/host/today/add" : "/host/batches/new";
   const name = firstName(account.profile.full_name);
   const who = (n: HostNotice) => n.child ?? n.parent ?? ta("noName", { tail: n.tail ?? "" });
   const what = (n: HostNotice) =>
@@ -127,7 +133,13 @@ export default async function TodayPage() {
         {batches.length === 0 ? (
           <EmptyState icon={<CalendarCheck />} title={t("noBatchesTitle")} tips={[t("noBatchesTip1"), t("noBatchesTip2")]} cta={{ label: t("addBatch"), href: "/host/batches/new" }} />
         ) : todays.length === 0 ? (
-          <EmptyState icon={<CalendarX2 />} title={t("noClassesTitle")} tips={[t("noClassesTip1"), t("noClassesTip2")]} cta={{ label: t("markAnother"), href: "/host/attendance?pick=1" }} />
+          <EmptyState
+            icon={<CalendarX2 />}
+            title={t("noClassesTitle")}
+            tips={[t("noClassesTip1"), t("noClassesTip2")]}
+            cta={{ label: t("addToday"), href: addHref }}
+            more={{ label: t("markAnother"), href: "/host/attendance?pick=1", testId: "mark-another" }}
+          />
         ) : (
           <section className="space-y-2">
             <h2 className="font-display text-h2 text-ink">{t("batchesTitle")}</h2>
