@@ -55,8 +55,10 @@ export type ListingCardProps = ListingCardData & {
 };
 
 /**
- * ListingCardView — photo on top, all text BELOW it (never overlaid). Save sits in a contrast pill with a
- * 1px border so it reads on a pure-white or pure-black photo. Every number shown comes from props.
+ * ListingCardView — S9c V-2: a compact rectangle (about 3 per screen at 320 px). Text on the left, one photo
+ * thumbnail on the right (or the category icon on its tint when there is no photo); text is never on the photo.
+ * The whole card opens the page; the big gallery lives there. Save sits in a contrast pill with a 1px border so it
+ * reads on a pure-white or pure-black photo. Every number shown comes from props.
  * S9: no "use client" and no next-intl import (that would pull the language provider into the page bundle), so the
  * server-rendered feed ships no JS for it. Client screens use ListingCard, which passes useTranslations' t.
  */
@@ -66,39 +68,15 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
   const showRating = rating && rating.count >= MIN_REVIEWS_FOR_AVERAGE;
 
   return (
-    <article className={cn("relative overflow-hidden rounded-card bg-surface shadow-card", className)} data-testid={testId}>
-      <div className={cn("relative aspect-[16/10] w-full", c.tint)}>
-        {photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- remote space photos arrive in S4 via the storage adapter
-          <img src={photoUrl} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
-        ) : (
-          <div className={cn("grid size-full place-items-center", c.ink)}>
-            <CategoryIcon category={category} className="size-12 opacity-80" strokeWidth={1.75} />
-            <span className="sr-only">{t("noPhoto")}</span>
-          </div>
-        )}
-        {saveSlot && <div className="absolute right-2 top-2 z-10">{saveSlot}</div>}
-        {!saveSlot && onSaveChange && (
-          <button
-            type="button"
-            aria-pressed={saved}
-            aria-label={saved ? t("saved") : t("save")}
-            onClick={() => onSaveChange(!saved)}
-            className="pressable absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-pill border border-ink/10 bg-white/90 text-ink shadow-card backdrop-blur-sm"
-          >
-            <Bookmark className={cn("size-5", saved && "fill-brand text-brand")} aria-hidden />
-          </button>
-        )}
-      </div>
-
-      <div className="space-y-2 p-4">
+    <article className={cn("relative flex gap-3 rounded-card bg-surface p-3 shadow-card", className)} data-testid={testId}>
+      <div className="min-w-0 flex-1 space-y-1">
         <h3 className="line-clamp-2 text-body font-semibold leading-snug text-ink break-words">
           {href ? (
-            <Link href={href} prefetch={false} className="after:absolute after:inset-0 after:content-['']">
+            <Link href={href} prefetch={false} className="after:absolute after:inset-0 after:rounded-card after:content-['']">
               {title}
             </Link>
           ) : onOpen ? (
-            <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:content-['']">
+            <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:rounded-card after:content-['']">
               {title}
             </button>
           ) : (
@@ -140,25 +118,48 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
         )}
 
         {(price || seatsLeft !== undefined) && (
-          <div className="flex items-end justify-between gap-3 border-t border-line pt-3">
+          <p className="flex flex-wrap items-baseline gap-x-2 pt-0.5">
             {price === "free" ? (
-              <p className="font-display text-h2 leading-none text-success">{t("free")}</p>
+              <span className="text-body font-bold text-success">{t("free")}</span>
             ) : price ? (
-              <p className="min-w-0">
-                <span className="font-display text-h2 leading-none text-ink tabular-nums">{price.value}</span>
+              <span className="min-w-0">
+                <span className="text-body font-bold text-ink tabular-nums">{price.value}</span>
                 {price.unit && <span className="ml-1 text-small text-ink-3">{price.unit}</span>}
-              </p>
-            ) : (
-              <span />
-            )}
+              </span>
+            ) : null}
             {seatsLeft !== undefined && (
-              <p className={cn("shrink-0 text-small font-semibold", seatsLeft <= 2 ? "text-warn" : "text-ink-2")}>
+              <span className={cn("text-small font-semibold", seatsLeft <= 2 ? "text-warn" : "text-ink-2")}>
                 {t("seatsLeft", { count: seatsLeft })}
-              </p>
+              </span>
             )}
+          </p>
+        )}
+      </div>
+
+      <div className={cn("relative size-24 shrink-0 self-start overflow-hidden rounded-chip", c.tint)} data-testid="card-thumb">
+        {photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- remote space photos arrive in S4 via the storage adapter
+          <img src={photoUrl} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
+        ) : (
+          <div className={cn("grid size-full place-items-center", c.ink)}>
+            <CategoryIcon category={category} className="size-9 opacity-80" strokeWidth={1.75} />
+            <span className="sr-only">{t("noPhoto")}</span>
           </div>
         )}
       </div>
+      {/* Save: over the thumbnail's corner, above the card-wide link. */}
+      {saveSlot && <div className="absolute right-1.5 top-1.5 z-10">{saveSlot}</div>}
+      {!saveSlot && onSaveChange && (
+        <button
+          type="button"
+          aria-pressed={saved}
+          aria-label={saved ? t("saved") : t("save")}
+          onClick={() => onSaveChange(!saved)}
+          className="pressable absolute right-1.5 top-1.5 z-10 grid size-11 place-items-center rounded-pill border border-ink/10 bg-white/90 text-ink shadow-card backdrop-blur-sm"
+        >
+          <Bookmark className={cn("size-5", saved && "fill-brand text-brand")} aria-hidden />
+        </button>
+      )}
     </article>
   );
 }

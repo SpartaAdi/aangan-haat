@@ -183,8 +183,9 @@ test.describe("S4 · host page", () => {
     await p.getByTestId("my-page-row").click();
     await p.waitForURL("**/host");
     await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "7 of 9 done");
-    await p.goto("/");
-    await expect(p.getByTestId("home-my-page")).toContainText("Draft");
+    // S9c H-3: the "Your page" card left Home; Profile's Your page card shows the same status.
+    await p.goto("/profile");
+    await expect(p.getByTestId("my-page-row")).toContainText("Draft");
 
     // Publish lists what's left: only the photos (still under review).
     await p.goto("/host/publish");

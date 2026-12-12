@@ -63,7 +63,10 @@
     "iosStep2": "नीचे scroll करके “Add to Home Screen” दबाएं.",
     "iosStep3": "“Add” दबाएं. आंगन हाट आपके बाकी apps के साथ दिखेगा.",
     "iosDone": "समझ गए",
-    "installed": "आंगन हाट install हो गया है"
+    "installed": "आंगन हाट install हो गया है",
+    "cardTitle": "आंगन हाट install करें",
+    "notNow": "अभी नहीं",
+    "notNowLabel": "इसे छिपाएं, दोबारा न दिखाएं"
   },
   "offline": {
     "title": "आप offline हैं",
@@ -525,7 +528,8 @@
     "sheetBody": "जो आपके लिए आसान हो, वो चुनें।",
     "whatsapp": "Aditya को WhatsApp करें",
     "write": "App में Aangan को लिखें",
-    "emailTo": "{email} पर email करें"
+    "emailTo": "{email} पर email करें",
+    "emailUs": "हमें email करें"
   },
   "passkey": {
     "offerTitle": "अगली बार Face ID या फिंगरप्रिंट से साइन इन करें?",
@@ -2081,7 +2085,15 @@
       "movie": "मूवी नाइट"
     },
     "trending": "इस हफ़्ते ट्रेंडिंग · {category}",
-    "askPrivacy": "कृपया बच्चों के नाम या फ़्लैट नंबर न लिखें।"
+    "askPrivacy": "कृपया बच्चों के नाम या फ़्लैट नंबर न लिखें।",
+    "noMatchTitle": "नहीं मिला?",
+    "noMatchBody": "पड़ोसियों में जो सिखाते या बेचते हैं, उन्हें बताएं कि आप क्या ढूंढ रहे हैं।",
+    "noMatchWords": "आपने ढूंढा:",
+    "noMatchSend": "पड़ोसियों को बताएं",
+    "needHint": "लिखें आपको क्या चाहिए। अगर अभी यहां कोई नहीं करता, तो एक tap में पड़ोसियों को बता सकते हैं।",
+    "tellNeed": "पड़ोसियों को बताएं आपको क्या चाहिए",
+    "inviteLink": "जो चलाते हैं, उन्हें बुलाएं",
+    "startOwn": "खुद शुरू करें: आइडिया और किट"
   },
   "ideas": {
     "row": "कुछ शुरू करें: आइडिया और किट",
@@ -2110,5 +2122,11 @@
     "readTerms": "Terms पढ़ें",
     "hostThis": "इसे होस्ट करें",
     "hostThisNote": "यह भरकर एक ड्राफ़्ट पेज शुरू होगा। कुछ भी पब्लिश नहीं होगा।"
+  },
+  "homeView": {
+    "showing": "दिखा रहे हैं: {what}",
+    "everything": "सब कुछ",
+    "towerFirst": "{tower} पहले",
+    "clear": "सब दिखाएं"
   }
 }

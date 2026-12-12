@@ -3,7 +3,7 @@ import TrackOnce from "@/components/aangan/discover/TrackOnce";
 import { cookies } from "next/headers";
 import { TopBar } from "@/components/aangan/TopBar";
 import { BackLink } from "@/components/aangan/BackLink";
-import { DemandBox } from "@/components/aangan/discover/DemandBox";
+import { DemandBox, StartOwnLink } from "@/components/aangan/discover/DemandBox";
 import { FeedList } from "@/components/aangan/discover/FeedList";
 import { SearchBox } from "@/components/aangan/discover/SearchBox";
 import { RememberSearch } from "@/components/aangan/discover/SearchExtras";
@@ -52,7 +52,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <>
       <TopBar title={t("searchTitle")} start={<BackLink href="/" label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <SearchBox q={q} asking={asking} open={!!q && n === 0} />
+        {/* S9c H-4: "Tell neighbours what you need" from an empty category lands here, ready to type. */}
+        {!q && one(sp.need) === "1" && (
+          <p className="text-body text-ink-2" data-testid="need-hint">
+            {t("needHint")}
+          </p>
+        )}
+        <SearchBox q={q} asking={asking} open={!!q && n === 0} autoFocus={!q && one(sp.need) === "1"} />
         {q && <RememberSearch q={q} />}
         {q && n > 0 && (
           <>
@@ -63,12 +69,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </>
         )}
         {q && n === 0 && (
-          <section className="space-y-4" data-testid="search-none">
-            <div>
-              <h2 className="font-display text-h2 text-ink">{t("noneTitle")}</h2>
-              <p className="mt-1 text-body text-ink-2">{t("noneBody")}</p>
+          <section className="space-y-2" data-testid="search-none">
+            {/* S9c A-2: the one way to ask; sends the words searched for (or kept through sign-in). */}
+            <DemandBox back={back} text={(one(sp.ask) ?? q).slice(0, 80)} asked={one(sp.asked)} />
+            <div className="text-center">
+              <StartOwnLink />
             </div>
-            <DemandBox back={back} prefill={one(sp.ask)?.slice(0, 80) ?? q} asked={one(sp.asked)} />
           </section>
         )}
         {q && one(sp.asked) === undefined && <TrackOnce event="search_done" props={{ results, voice: one(sp.v) === "1" }} drop={["v"]} />}

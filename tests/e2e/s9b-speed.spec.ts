@@ -189,13 +189,14 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     await expect(card(ritu.page).getByTestId("save-heart")).toHaveAttribute("aria-pressed", "false");
   });
 
-  test("S9b-9 · the privacy hint under “What are you looking for?” fits at 320 px, English and Hindi, Bigger text", async ({ browser, baseURL }, info) => {
+  // S9c: the demand step moved from Home to a search with no results (one search box); the hint moved with it.
+  test("S9b-9 · the privacy hint at “Didn't find it?” fits at 320 px, English and Hindi, Bigger text", async ({ browser, baseURL }, info) => {
     for (const locale of ["en", "hi"] as const) {
       const { context, page } = await sameUser(browser, baseURL!, neha, { width: 320, locale, large: true });
-      await page.goto("/");
+      await page.goto("/search?q=karate");
       const hint = page.getByTestId("demand-privacy");
       await expect(hint).toHaveText(locale === "en" ? "Please don't add children's names or flat numbers." : "कृपया बच्चों के नाम या फ़्लैट नंबर न लिखें।");
-      await expect(page.getByTestId("demand-input")).toHaveAttribute("aria-describedby", "ask-privacy");
+      await expect(page.getByTestId("demand-send")).toHaveAttribute("aria-describedby", "ask-privacy");
       // Inside the demand box, nothing running sideways (clipped text anywhere on the page: expectFits below).
       const ok = await hint.evaluate((el) => {
         const box = el.closest('[data-testid="demand-box"]')!.getBoundingClientRect();

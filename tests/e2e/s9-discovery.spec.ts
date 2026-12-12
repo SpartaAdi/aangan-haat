@@ -103,13 +103,15 @@ test.describe("S9 · resident discovery", () => {
     }
   });
 
-  test("S9-1 · Home: search → What are you looking for? → 3 chips → feed, in that order (guest and signed in)", { tag: "@smoke" }, async ({ browser, baseURL }) => {
+  // S9c: the "What are you looking for?" box left Home (one search box); the line saying what the feed shows sits under search.
+  test("S9-1 · Home: search → Showing… → 3 chips → feed, in that order (guest and signed in)", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     const g = await guest(browser, baseURL!);
     for (const p of [g.page, neha.page]) {
       await p.goto("/");
       await expect(p.getByTestId("search-form"), p.url()).toBeVisible();
       const ys = [];
-      for (const id of ["search-form", "demand-box", "chips", "feed"]) ys.push((await p.getByTestId(id).boundingBox())!.y);
+      await expect(p.getByTestId("demand-box")).toHaveCount(0);
+      for (const id of ["search-form", "view-summary", "chips", "feed"]) ys.push((await p.getByTestId(id).boundingBox())!.y);
       expect(ys, "order on Home").toEqual([...ys].sort((a, b) => a - b));
       await expect(p.getByTestId("chips").getByRole("link")).toHaveText(["Learn & Play", "Food", "Services & Made at home"]);
       await expect(p.getByPlaceholder("Search dance, tiffin, tuition, tailoring…")).toBeVisible();
@@ -142,19 +144,22 @@ test.describe("S9 · resident discovery", () => {
     await g.context.close();
   });
 
-  test("S9-3 · search “swimming” → nothing → the box is pre-filled → Send → the admin sees it, phone number and name removed", async ({ baseURL }) => {
+  // S9c: the words searched for are what "Tell neighbours" sends (one box, one button).
+  test("S9-3 · search “swimming …” → nothing → “Didn't find it?” → Tell neighbours → the admin sees it, phone number and name removed", async ({ baseURL }) => {
     test.setTimeout(120_000);
     const p = neha.page;
-    await p.goto("/search?q=swimming");
+    // Search matches any word, so no everyday words ("for", "call") that other pages' text contains.
+    const words = `swimming Kabir${RUN} 91234 56780`;
+    await p.goto(`/search?q=${encodeURIComponent(words)}`);
     await expect(p.getByTestId("search-none")).toBeVisible();
     await expect(p.getByTestId("zero-click")).toBeVisible(); // recent + what neighbours ask, without tapping the box
-    const input = p.getByTestId("search-none").getByTestId("demand-input");
-    await expect(input).toHaveValue("swimming");
-    await input.fill(`swimming for Kabir${RUN}, call 91234 56780`);
+    await expect(p.getByTestId("demand-box")).toContainText("Didn't find it?");
+    await expect(p.getByTestId("demand-text")).toHaveValue(words);
+    await expect(p.getByTestId("demand-privacy")).toBeVisible();
     await p.getByTestId("search-none").getByTestId("demand-send").click();
     await expect(p.getByTestId("demand-thanks")).toHaveText("Thanks. We'll tell hosts what neighbours want.");
     // Stored scrubbed: the child's name (a student on Aangan) and the number never reach the admin.
-    expect(sql(`select text from public.demand_request where profile_id = '${neha.id}' order by created_at desc limit 1`)).toBe("swimming for [name], call [phone]");
+    expect(sql(`select text from public.demand_request where profile_id = '${neha.id}' order by created_at desc limit 1`)).toBe("swimming [name] [phone]");
 
     // Ritu is the admin: authenticator set-up, then /admin/demand.
     sql(`update public.profile set roles = '{resident,admin}' where id = '${ritu.id}'`);
@@ -174,7 +179,7 @@ test.describe("S9 · resident discovery", () => {
     await a.waitForURL("**/admin/demand");
     await expect(a.getByTestId("demand-terms").getByRole("row").filter({ hasText: "Swimming" })).toContainText("No"); // 1 person: not on Home
     const texts = a.getByTestId("demand-texts");
-    await expect(texts).toContainText("swimming for [name], call [phone]");
+    await expect(texts).toContainText("swimming [name] [phone]");
     const html = await a.content();
     for (const secretText of [`Kabir${RUN}`, "91234 56780", neha.mobile, "Neha Gupta"]) {
       const at = html.indexOf(secretText);
@@ -196,8 +201,7 @@ test.describe("S9 · resident discovery", () => {
     await focusBox(g.page);
     await expect(g.page.getByTestId("zero-click")).not.toContainText("Swimming");
     // Ritu (another person) asks with a synonym.
-    await ritu.page.goto("/");
-    await ritu.page.getByTestId("demand-input").fill("swim");
+    await ritu.page.goto("/search?q=swim");
     await ritu.page.getByTestId("demand-send").click();
     await expect(ritu.page.getByTestId("demand-thanks")).toBeVisible();
     await focusBox(g.page);
@@ -205,7 +209,7 @@ test.describe("S9 · resident discovery", () => {
     // The words people typed are never shown to residents.
     expect(await g.page.content()).not.toContain("[phone]");
     // The same text twice in a day is one ask.
-    await ritu.page.getByTestId("demand-input").fill("swim");
+    await ritu.page.goto("/search?q=swim");
     await ritu.page.getByTestId("demand-send").click();
     await expect(ritu.page.getByTestId("demand-thanks")).toBeVisible();
     expect(sql(`select count(*) from public.demand_request where profile_id = '${ritu.id}' and term = 'swimming'`)).toBe("1");
@@ -337,19 +341,18 @@ test.describe("S9 · resident discovery", () => {
     await g.context.close();
   });
 
-  test("S9-9b · a guest's “What are you looking for?” survives sign-in: back on Home with the text still in the box", async ({ browser, baseURL }) => {
+  test("S9-9b · a guest's “Tell neighbours” survives sign-in: back on the search with the same words", async ({ browser, baseURL }) => {
     test.setTimeout(90_000);
     const g = await guest(browser, baseURL!);
     const p = g.page;
-    await p.goto("/");
-    await p.getByTestId("demand-input").fill("Kurta stitching");
+    await p.goto("/search?q=Kurta%20stitching");
     await p.getByTestId("demand-send").click();
     await p.waitForURL("**/signin**");
     await codeGap(neha.mobile);
     if (!new URL(p.url()).pathname.startsWith("/signin/phone")) await p.locator('a[href^="/signin/phone"]').first().click();
     await signInWithMobile(p, neha.mobile);
-    await p.waitForURL((u) => u.pathname === "/" && u.searchParams.get("ask") === "Kurta stitching");
-    await expect(p.getByTestId("demand-input")).toHaveValue("Kurta stitching");
+    await p.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("ask") === "Kurta stitching");
+    await expect(p.getByTestId("demand-text")).toHaveValue("Kurta stitching");
     await p.getByTestId("demand-send").click();
     await expect(p.getByTestId("demand-thanks")).toBeVisible();
     await g.context.close();
@@ -374,7 +377,8 @@ test.describe("S9 · resident discovery", () => {
     await neha.context.unroute("https://wa.me/**");
   });
 
-  test("S9-11 · a category with nothing live: “Nobody offers this here yet” + Tell us (pre-filled) + Invite on WhatsApp", async ({ browser, baseURL }) => {
+  // S9c H-4: one primary button (it opens search, ready to type) + invite and ideas as text links.
+  test("S9-11 · a category with nothing live: “Nobody offers this here yet” + Tell neighbours + Invite on WhatsApp", async ({ browser, baseURL }) => {
     for (const id of growingIds) sql(`update public.business set status = 'paused', status_reason = 'host_asked' where id = '${id}'`);
     const g = await guest(browser, baseURL!);
     const p = g.page;
@@ -382,8 +386,11 @@ test.describe("S9 · resident discovery", () => {
     const none = p.getByTestId("nobody");
     await expect(none).toContainText("Nobody offers this here yet");
     await expect(none.getByTestId("invite")).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=/);
+    await expect(none.getByTestId("start-own")).toHaveAttribute("href", "/ideas");
     await none.getByTestId("tell-us").click();
-    await expect(p.getByTestId("demand-input")).toHaveValue("Growing up");
+    await p.waitForURL("**/search?need=1");
+    await expect(p.getByTestId("need-hint")).toBeVisible();
+    await expect(p.getByTestId("search-input")).toBeFocused();
     await g.context.close();
   });
 

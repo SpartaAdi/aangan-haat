@@ -63,7 +63,10 @@
     "iosStep2": "Scroll down and tap “Add to Home Screen”.",
     "iosStep3": "Tap “Add”. Aangan Haat appears with your other apps.",
     "iosDone": "Got it",
-    "installed": "Aangan Haat is installed"
+    "installed": "Aangan Haat is installed",
+    "cardTitle": "Install Aangan Haat",
+    "notNow": "Not now",
+    "notNowLabel": "Hide this, don't show it again"
   },
   "offline": {
     "title": "You're offline",
@@ -525,7 +528,8 @@
     "sheetBody": "Pick whichever is easiest for you.",
     "whatsapp": "WhatsApp Aditya",
     "write": "Write to Aangan in the app",
-    "emailTo": "Email {email}"
+    "emailTo": "Email {email}",
+    "emailUs": "Email us"
   },
   "passkey": {
     "offerTitle": "Sign in with Face ID or fingerprint next time?",
@@ -2081,7 +2085,15 @@
       "movie": "Movie nights"
     },
     "trending": "Trending this week · {category}",
-    "askPrivacy": "Please don't add children's names or flat numbers."
+    "askPrivacy": "Please don't add children's names or flat numbers.",
+    "noMatchTitle": "Didn't find it?",
+    "noMatchBody": "Tell neighbours who host what you're looking for.",
+    "noMatchWords": "You searched for:",
+    "noMatchSend": "Tell neighbours",
+    "needHint": "Type what you need. If nobody here offers it yet, you can tell neighbours in one tap.",
+    "tellNeed": "Tell neighbours what you need",
+    "inviteLink": "Invite someone who runs one",
+    "startOwn": "Start one yourself: ideas and kits"
   },
   "ideas": {
     "row": "Start something: ideas and kits",
@@ -2110,5 +2122,11 @@
     "readTerms": "Read the Terms",
     "hostThis": "Host this",
     "hostThisNote": "Starts a draft page with this filled in. Nothing is published."
+  },
+  "homeView": {
+    "showing": "Showing {what}",
+    "everything": "everything",
+    "towerFirst": "{tower} first",
+    "clear": "Show everything"
   }
 }
