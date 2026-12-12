@@ -13,9 +13,10 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
 import { AlertsSwitch, TextSizeSwitch, TowerEdit } from "./ProfileControls";
-import { PasskeySection } from "./PasskeySection";
+import { PasskeySection, loadPasskeys } from "./PasskeySection";
 import { loadFlatView } from "@/lib/verification/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadMyPagesOnce } from "@/lib/host/load";
 
 export const metadata = { title: "Profile" };
 
@@ -28,11 +29,18 @@ export default async function ProfilePage() {
   const tsup = await getTranslations("support");
   const tlegal = await getTranslations("legalDoc");
   const tideas = await getTranslations("ideas");
-  const flat = account ? await loadFlatView(account) : null;
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
-  // The admin row: only for accounts the database says hold the admin role. Everyone else sees nothing,
-  // and /admin stays a plain 404 for them (S3a). The console still asks for the authenticator code.
-  const isAdmin = account ? (await (await createSupabaseServer()).rpc("has_admin_role")).data === true : false;
+  // S9b: one round trip, not three. The admin row: only for accounts the database says hold the admin role. Everyone
+  // else sees nothing, and /admin stays a plain 404 for them (S3a). The console still asks for the authenticator code.
+  // "Your page" (MyPageRow) reads the same once-per-request page list, started here at the same time.
+  const [flat, isAdmin] = account
+    ? await Promise.all([
+        loadFlatView(account),
+        createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
+        loadMyPagesOnce(),
+        loadPasskeys(account.session.userId),
+      ])
+    : [null, false];
 
   // Already loaded with the account: no extra database trip.
   const alerts = !!account?.consents.some((c) => c.purpose === "alerts" && c.granted);

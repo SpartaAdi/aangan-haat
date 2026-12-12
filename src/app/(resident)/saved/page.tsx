@@ -2,6 +2,7 @@ import { Bookmark } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import TrackOnce from "@/components/aangan/discover/TrackOnce";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -24,7 +25,10 @@ const CODE = /^[A-Za-z0-9_-]{3,40}$/;
  */
 export default async function SavedPage({ searchParams }: { searchParams: Promise<{ add?: string; sv?: string }> }) {
   const { add, sv } = await searchParams;
-  const account = await accountOrGuest();
+  // S9b: the list loads at the same time as the account (one wave, as on Home). Both are the caller's own rows (RLS),
+  // and a guest's or a half-signed-in person's result is thrown away below.
+  const signedIn = !!supabaseConfig() && (await cookies()).getAll().some((c) => c.name.startsWith("sb-")) && !add;
+  const [account, savedRows, towerKids] = await Promise.all([accountOrGuest(), signedIn ? loadMySaved() : Promise.resolve([]), loadTowerKids(signedIn)]);
   // S9b: in host view this tab isn't on the bar; a stale link lands on Today (a guest's saved heart still goes through).
   if (!add) await leaveIfHostView();
   const t = await getTranslations("saved");
@@ -34,10 +38,10 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
     const { data } = await s.rpc("save_add", { p_code: add });
     redirect(data === true ? "/saved?sv=1" : "/saved");
   }
-  const rows = account ? await loadMySaved() : [];
+  const rows = account ? savedRows : [];
   const live = rows.filter((r) => r.live);
   const gone = rows.filter((r) => !r.live);
-  const kids = await loadTowerKids(!!account);
+  const kids = account ? towerKids : {};
   return (
     <>
       <TopBar title={t("title")} />
