@@ -1,0 +1,92 @@
+import { Bookmark } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { saveToggle } from "@/app/(resident)/discover-actions";
+import { ListingCardView, type ListingCardData } from "@/components/aangan/ListingCardView";
+import type { Locale } from "@/i18n/config";
+import { ageBands, lowestFee, nextClass, type LiveCard } from "@/lib/discovery/feed";
+import { labelsFrom, timeRange } from "@/lib/host/timings";
+import { pagePath, photoUrl } from "@/lib/host/rules";
+import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { formatINR } from "@/lib/rules/format";
+import { supabaseConfig } from "@/lib/supabase/config";
+
+/**
+ * Feed cards (server-rendered, no JS): facts only, every number from the database. Next class = the soonest weekly
+ * class ("Thu 4:30 PM"), price = the lowest active fee, seats left = the batch of that next class (busiest-day rule),
+ * "N children from your tower" only when the server sent a count (≥ 3, own tower, signed in). No rating, no counts
+ * of interested / going (V1.1).
+ */
+export async function FeedList({
+  cards,
+  kids = {},
+  saved,
+  back,
+  testId = "feed",
+}: {
+  cards: LiveCard[];
+  kids?: Record<string, number>;
+  saved: Set<string>;
+  back: string;
+  testId?: string;
+}) {
+  const [t, tl, tw, tr, locale] = await Promise.all([
+    getTranslations("discover"),
+    getTranslations("listing"),
+    getTranslations("when"),
+    getTranslations("roster"),
+    getLocale() as Promise<Locale>,
+  ]);
+  const L = labelsFrom((k, v) => tw(k as never, v as never));
+  const base = supabaseConfig()?.url ?? "";
+  const toData = (c: LiveCard): ListingCardData => {
+    const next = nextClass(c.batches);
+    const fee = lowestFee(c.batches);
+    const seatsBatch = next ? c.batches[next.batch] : undefined;
+    const bands = ageBands(c);
+    return {
+      title: c.name,
+      hostName: c.host_first_name ?? t("host"),
+      category: TYPE_TO_CARD_CATEGORY[c.type],
+      place: c.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: c.tower ?? "" },
+      ageBand: bands.length ? bands.map((b) => (b === "adults" ? t("adults") : b.replace("-", "–"))).join(", ") : undefined,
+      when: next ? `${L.days[next.dow - 1]} ${timeRange(next.start)}` : undefined,
+      price: fee ? (fee.fee === 0 ? "free" : { value: formatINR(fee.fee, locale), unit: tr(`perCycle.${fee.cycle}`) }) : undefined,
+      seatsLeft: seatsBatch ? (seatsBatch.full ? 0 : seatsBatch.seats_left) : undefined,
+      towerKids: kids[c.id] && kids[c.id]! >= 3 ? kids[c.id] : undefined,
+      photoUrl: c.photo ? photoUrl(base, c.id, c.photo, "small") : undefined,
+    };
+  };
+  return (
+    <ul className="space-y-4" data-testid={testId}>
+      {cards.map((c) => {
+        const isSaved = saved.has(c.id);
+        return (
+          <li key={c.id} id={`c-${c.code}`} data-type={c.type} className="scroll-mt-20">
+            <ListingCardView
+              t={tl}
+              {...toData(c)}
+              testId="feed-card"
+              href={pagePath(c.code, c.name)}
+              saveSlot={
+                <form action={saveToggle}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="code" value={c.code} />
+                  <input type="hidden" name="back" value={back} />
+                  <button
+                    type="submit"
+                    aria-pressed={isSaved}
+                    aria-label={isSaved ? tl("saved") : tl("save")}
+                    data-testid="save-heart"
+                    className="pressable grid size-11 place-items-center rounded-pill border border-ink/10 bg-white/90 text-ink shadow-card backdrop-blur-sm"
+                  >
+                    <Bookmark className={isSaved ? "size-5 fill-brand text-brand" : "size-5"} aria-hidden />
+                  </button>
+                </form>
+              }
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

@@ -52,8 +52,11 @@ export async function GET(req: NextRequest) {
     const pushPurged = push.error ? null : Number(push.data ?? 0);
     const messages = await db.rpc("system_purge_messages");
     const messagesPurged = messages.error ? null : Number(messages.data ?? 0);
-    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S9: "What are you looking for?" texts are deleted after 180 days (counts on Home are computed live).
+    const demand = await db.rpc("system_purge_demand");
+    const demandPurged = demand.error ? null : Number(demand.data ?? 0);
+    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

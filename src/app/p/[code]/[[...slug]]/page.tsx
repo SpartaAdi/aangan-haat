@@ -20,6 +20,7 @@ import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { getUser } from "@/lib/supabase/server";
 import { ContactButton } from "./ContactButton";
+import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
 import { Gallery } from "./Gallery";
 import { LanguageBar } from "./LanguageBar";
 import { OpenCounter } from "./OpenCounter";
@@ -149,7 +150,10 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               <CategoryIcon category={TYPE_TO_CARD_CATEGORY[page.type]} className="size-4" />
               {category}
             </p>
-            <h1 className="mt-1 break-words font-display text-h1 text-ink">{page.name}</h1>
+            <div className="mt-1 flex items-start justify-between gap-3">
+              <h1 className="min-w-0 break-words font-display text-h1 text-ink">{page.name}</h1>
+              {!tc && <SaveHeart id={page.id} code={page.code} signedIn={!!user} back={pagePath(page.code, page.name)} />}
+            </div>
             {host && <p className="mt-0.5 text-body text-ink-2">{t("by", { name: host })}</p>}
             <p className="mt-2 inline-flex items-center gap-1.5 text-body text-ink-2">
               <MapPin className="size-4 shrink-0 text-ink-3" aria-hidden />
@@ -245,14 +249,14 @@ export default async function PublicPageView({ params, searchParams }: Params) {
       <StickyCTA
         action={
           user ? (
-            <ContactButton code={page.code} label={host ? t("whatsapp", { name: host }) : t("whatsappNoName")} />
+            <ContactButton code={page.code} label={page.type === "event" ? t("askWhatsApp") : host ? t("whatsapp", { name: host }) : t("whatsappNoName")} />
           ) : (
             <Link
               href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
               data-testid="signin-to-message"
               className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card"
             >
-              <span className="break-words">{host ? t("signInToMessage", { name: host }) : t("whatsappNoName")}</span>
+              <span className="break-words">{page.type === "event" ? t("askWhatsApp") : host ? t("signInToMessage", { name: host }) : t("whatsappNoName")}</span>
             </Link>
           )
         }

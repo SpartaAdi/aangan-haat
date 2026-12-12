@@ -1,4 +1,4 @@
-import { SlidersHorizontal, Sparkles } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
@@ -19,21 +19,44 @@ import { redirect } from "next/navigation";
 import { isClassHostView } from "@/lib/host/load";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import TrackOnce from "@/components/aangan/discover/TrackOnce";
+import { SearchBox } from "@/components/aangan/discover/SearchBox";
+import { DemandBox } from "@/components/aangan/discover/DemandBox";
+import { FeedControls } from "@/components/aangan/discover/FeedControls";
+import { FeedList } from "@/components/aangan/discover/FeedList";
+import { Nobody } from "@/components/aangan/discover/Nobody";
+import { FILTER_MIN_PAGES, applyView, bucketsWithPages, orderFeed, parseView, viewHref } from "@/lib/discovery/feed";
+import { loadDemandTerms, loadFeed, loadSavedIds, loadTowerKids } from "@/lib/discovery/load";
+import { ONE_OFF, withQuery } from "@/lib/discovery/url";
 
-/** Resident Home. Listings arrive in S9; until then an honest empty state (no sample numbers). */
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const { from } = await searchParams;
+
+type SP = Record<string, string | string[] | undefined>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+/**
+ * Resident Home (S9): search → "What are you looking for?" → 3 chips → feed of live pages (own tower first, then
+ * clubhouse, then the society; newest first inside each). One scroll, server-rendered; the view lives in the URL.
+ */
+export default async function HomePage({ searchParams }: { searchParams: Promise<SP> }) {
+  const sp = await searchParams;
+  const from = one(sp.from);
+  const view = parseView(sp);
   const t = await getTranslations("home");
+  const tcat = await getTranslations("categories");
   const tc = await getTranslations("common");
   const showGallery = isDevGalleryEnabled();
   // Account and preferences load at the same time (one round trip, not two).
   const signedInCookie = (await cookies()).getAll().some((c) => c.name.startsWith("sb-"));
   // S8: the updates bell's count comes in the same round trip (null = no linked child → no bell).
   const signedIn = signedInCookie && !!supabaseConfig();
-  const [account, prefs, unread] = await Promise.all([
+  const [account, prefs, unread, all, kids, saved, asking] = await Promise.all([
     accountOrGuest(),
     signedIn ? createSupabaseServer().then((s) => s.from("resident_prefs").select("interests, kid_age_bands, no_kids").maybeSingle()) : Promise.resolve(null),
     signedIn ? createSupabaseServer().then((s) => loadUnread(s)) : Promise.resolve(null),
+    loadFeed(),
+    loadTowerKids(signedIn),
+    loadSavedIds(signedIn),
+    loadDemandTerms(),
   ]);
   const data = prefs?.data ?? null;
   // S6a: opening the app in host view (class page) lands on Today. Only a full page load (opening the app, a
@@ -50,6 +73,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     });
   }
   const first = account?.fullName?.split(" ")[0];
+
+  const viewerTower = account?.profile.tower?.code ?? null;
+  const inChip = applyView(all, { c: view.c, b: view.b, f: {} });
+  const shown = orderFeed(applyView(inChip, { c: null, b: null, f: view.f }), viewerTower);
+  const back = viewHref(view);
+  const chipLabel = view.c === "learn" ? tcat("learn") : view.c === "food" ? tcat("food") : view.c === "services" ? tcat("servicesMade") : "";
+  const td = await getTranslations("discover");
+  const askHref = withQuery(back, { ...ONE_OFF, ask: (view.b ? td(`buckets.${view.b}`) : chipLabel) || null }, "#ask");
+  const asked = one(sp.asked);
+  const fu = one(sp.fu);
+  const track: { event: string; props: Record<string, string> } | null =
+    asked === "1" ? { event: "demand_sent", props: {} } : one(sp.sv) === "1" ? { event: "listing_saved", props: {} } : fu ? { event: "filter_used", props: { group: fu } } : null;
 
   return (
     <>
@@ -72,20 +107,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <p className="mt-2 text-body text-ink-2">{t("subtitle")}</p>
         </section>
 
-        {account && <MyPageRow className="mt-4" testId="home-my-page" startIfNone />}
-
-        <PrefsSummary server={serverPrefs} justOnboarded={from === "onboarding"} icon={<SlidersHorizontal className="size-5 shrink-0 text-brand" aria-hidden />} />
-
-        <section className="mt-6 rounded-card border border-dashed border-ink-3/30 p-5 text-center">
-          <Sparkles className="mx-auto size-7 text-marigold" aria-hidden />
-          <h2 className="mt-2 font-display text-h2 text-ink">{t("emptyTitle")}</h2>
-          <p className="mt-1 text-body text-ink-2">{t("emptyBody")}</p>
-          {!account && (
-            <Link href="/onboarding/host" className="pressable mt-3 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
-              {t("runSomething")}
-            </Link>
+        <div className="mt-5 space-y-4">
+          <SearchBox asking={asking} />
+          <DemandBox back={back} prefill={one(sp.ask)?.slice(0, 80) ?? ""} asked={asked} />
+          <FeedControls view={view} chipCards={inChip} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} />
+          {shown.length ? (
+            <FeedList cards={shown} kids={kids} saved={saved} back={back} />
+          ) : (
+            <Nobody whole={all.length === 0} askHref={askHref} />
           )}
-        </section>
+        </div>
+        {track && <TrackOnce event={track.event} props={track.props} drop={["asked", "sv", "fu"]} />}
+
+        {account && <MyPageRow className="mt-6" testId="home-my-page" startIfNone />}
+        <PrefsSummary server={serverPrefs} justOnboarded={from === "onboarding"} icon={<SlidersHorizontal className="size-5 shrink-0 text-brand" aria-hidden />} />
 
         {account && <PasskeyOfferSlot userId={account.session.userId} />}
         <div className="mt-6">

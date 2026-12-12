@@ -526,3 +526,22 @@ html[lang="hi"] .time-pair-row > :first-child {
   html[data-text="large"] .legal-table td { padding-block: 0.25rem; padding-right: 0; }
   html[data-text="large"] .legal-table td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; font-size: var(--text-small); font-weight: 600; color: var(--color-ink-3); }
 }
+
+/*
+ * S9 · search zero-click panel (DESIGN S-08), CSS only so Home ships no JS for it: shown while the search box (or the
+ * panel itself, tabindex=-1, so a tap inside it keeps it open) has focus and the box is empty. Where :has() isn't
+ * supported it shows on focus regardless. "zero-click-open" = always shown (search with no results).
+ */
+.zero-click {
+  display: none;
+}
+.search-wrap:focus-within .zero-click,
+.zero-click-open {
+  display: block;
+}
+@supports selector(:has(a)) {
+  .search-wrap:focus-within:has(input:not(:placeholder-shown)) .zero-click:not(.zero-click-open) {
+    display: none;
+  }
+}
+

@@ -1,20 +1,76 @@
 import { Bookmark } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import TrackOnce from "@/components/aangan/discover/TrackOnce";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
+import { FeedList } from "@/components/aangan/discover/FeedList";
+import { saveToggle } from "@/app/(resident)/discover-actions";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { loadMySaved, loadTowerKids } from "@/lib/discovery/load";
+import { pagePath } from "@/lib/host/rules";
+import { supabaseConfig } from "@/lib/supabase/config";
+import { createSupabaseServer } from "@/lib/supabase/server";
 
 export const metadata = { title: "Saved" };
 
-export default async function SavedPage() {
-  await accountOrGuest();
+const CODE = /^[A-Za-z0-9_-]{3,40}$/;
+
+/**
+ * Saved pages (S9). A guest who tapped the heart comes back here signed in with ?add=<code>: it is saved, then the
+ * marker leaves the address. A page that is paused or closed stays listed as "No longer taking students" + Remove.
+ */
+export default async function SavedPage({ searchParams }: { searchParams: Promise<{ add?: string; sv?: string }> }) {
+  const { add, sv } = await searchParams;
+  const account = await accountOrGuest();
   const t = await getTranslations("saved");
+  const td = await getTranslations("discover");
+  if (account && add && CODE.test(add) && supabaseConfig()) {
+    const s = await createSupabaseServer();
+    const { data } = await s.rpc("save_add", { p_code: add });
+    redirect(data === true ? "/saved?sv=1" : "/saved");
+  }
+  const rows = account ? await loadMySaved() : [];
+  const live = rows.filter((r) => r.live);
+  const gone = rows.filter((r) => !r.live);
+  const kids = await loadTowerKids(!!account);
   return (
     <>
       <TopBar title={t("title")} />
-      <main className="mx-auto max-w-lg px-4 pt-2 pb-32">
-        <EmptyState icon={<Bookmark />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
+      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+        {rows.length === 0 ? (
+          <EmptyState icon={<Bookmark />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
+        ) : (
+          <>
+            {live.length > 0 && <FeedList cards={live} kids={kids} saved={new Set(live.map((r) => r.id))} back="/saved" testId="saved-list" />}
+            {gone.length > 0 && (
+              <ul className="space-y-2" data-testid="saved-gone">
+                {gone.map((r) => (
+                  <li key={r.id} id={`c-${r.code}`} className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-4">
+                    <div className="min-w-0">
+                      <Link href={pagePath(r.code, r.name)} className="block break-words text-body font-semibold text-ink">
+                        {r.name}
+                      </Link>
+                      <p className="text-small text-warn-ink">{td("noLonger")}</p>
+                    </div>
+                    <form action={saveToggle}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <input type="hidden" name="code" value={r.code} />
+                      <input type="hidden" name="back" value="/saved" />
+                      <button type="submit" className="pressable min-h-11 shrink-0 px-2 text-small font-semibold text-brand underline underline-offset-4" data-testid="saved-remove">
+                        {td("remove")}
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
       </main>
+      {sv === "1" && <TrackOnce event="listing_saved" props={{}} drop={["sv"]} />}
     </>
   );
 }
+
