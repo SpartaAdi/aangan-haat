@@ -1,7 +1,7 @@
 # S9d · Bundle diet — measurement report and plan (§A + §B)
 
-Status: **§A done, stopped at the Q5 rule** (< 10 KB realistically freeable on Mark attendance). Nothing in the app has changed.
-Branch `seg/s9d` holds only: the analyzer (dev-only, `ANALYZE=true`), `scripts/perf/bundle-report.mjs`, this doc, STATE.
+Status: **built** (12 Dec 2026) to Aditya's custom plan after §A stopped at the Q5 rule; final numbers in **Build result** at the end.
+§A–§B below are kept as written when the session stopped.
 Paid cost of everything below: **₹0**.
 
 ## How it was measured
@@ -126,3 +126,51 @@ Mark attendance at 160.4 (≤ 170) and S10 still has ~10 KB of room on most scre
 3. Part 3 · F2 offline page; S9d-6 airplane-mode test.
 4. (C only) Part 4 · F3 preload on intent; S9d-2/3/4.
 5. Docs + budget rule (if Q1 yes) + `docs/PRODUCT.md` (standing rule).
+
+## Build result (Aditya's custom plan, 12 Dec 2026)
+**Aditya's answer:** "1. PostHog slim build. 2. Lighter offline page. 3. Preload sheets + Undo bar on touch/visibility.
+4. Skip the i18n precompile. 5. Turn Speed Insights ON for all screens, including Today, Mark attendance, Fees and Message.
+Keep it loading after the page appears, and send route patterns only, never names or IDs. Report the KB change; I accept it.
+6. FYI: Speed Insights is already enabled in the Vercel dashboard. Vercel's bot PR #10 was closed unmerged; don't recreate it.
+Keep the report script and plan doc. Run lint + typecheck + unit before every push. Merge on green."
+Q1 (new budget rule) was not answered: the current rule stands (≤ 170 KB gz first load per route). Paid cost: ₹0.
+
+| Fix | Status | Result |
+|---|---|---|
+| F1 precompile messages | **skipped** (Aditya) | would have been −5.0 KB per route |
+| F4 PostHog slim | done | analytics download after idle 118.7 → **52.2 KB gz** (once per phone, then cached); same events (`scripts/perf/posthog-check.mjs`), only `$recording_status` no longer sent |
+| F2 offline page | done | **206.8 → 150.9 KB** (words come from the server, not both dictionaries in its code) |
+| F3 preload on intent | done, trimmed | first open of a preloaded sheet **~305 → 4–12 ms**; Undo bar 73–77 ms on slow 4G; cost **+25 bytes** on Mark attendance (see below) |
+| F5 Speed Insights everywhere | done | **0 bytes of app JS**; Vercel's own script (≈ 5 KB gz, estimate from its ~14 KB raw size) loads with `defer` after the page appears, on every screen now incl. Today, Mark attendance, Fees, Message; route patterns only |
+| F6 per-screen dictionary | not in S9d | — |
+
+**Preload, honestly:** the first version (shared listener helper, "came into view" trigger, toast code imported from the
+screen) cost +0.4 KB until idle and pushed Mark attendance after the first tap to 170.7, then 171.0 KB (webpack made a second
+copy of the toast host). Trimmed to plain press handlers (the pattern the sign-in screen already used), the Undo bar warmed
+through the app's own toast host, and the invisible placeholder icon on unmarked rows replaced by an empty box of the same
+size. "Came into view" and focus triggers dropped: their bytes didn't pay off on this screen. Exact: Mark attendance
+174,123 → 174,148 bytes gz after the first tap (+25); every page without a sheet button −16 bytes.
+
+### Table 1 · after (Pixel 5, gzip -9, local builds of `main` `0b04456` and `seg/s9d`, same machine and database)
+| Route | `main` (a) idle | S9d (a) idle | Change |
+|---|---|---|---|
+| Home, guest · signed in | 160.2 · 165.1 | 160.2 · 165.1 | 0 |
+| Saved · My activities | 154.6 · 156.1 | 154.6 · 156.1 | 0 |
+| Profile · Settings | 162.9 · 167.5 | 162.9 · 167.5 | 0 |
+| Search | 156.0 | 156.0 | 0 |
+| Sign-in | 168.6 | 168.7 | +0.1 (cause not traced; under 0.1 KB, could be rounding) |
+| host Today | 156.1 | 156.0 | −16 bytes |
+| **Mark attendance** (a) · (b) after first tap | 160.4 · 170.3 | 160.4 · 170.4 | **+25 bytes** (170.332 → 170.356, rounds up) |
+| Class page (parent) | 165.5 | 165.5 | 0 |
+| Batch · time | 164.4 · 161.8 | 164.4 · 161.8 | 0 |
+| Your page · Fees · Message | 168.0 · 160.3 · 162.1 | 168.0 · 160.3 · 162.1 | 0 |
+| **Offline page** | 206.8 | **150.9** | **−55.9** |
+| PostHog (after idle, once) | 118.7 | **52.2** | **−66.5** |
+Every route ≤ 170 until idle. Mark attendance after the first tap: 170.4 displayed (+25 bytes over the 170.3 Aditya accepted once).
+
+**Timing (S9b script, local, 5 runs):** TTFB medians within ±2 ms on every route, same database calls and waves. Production
+couldn't be timed from this session (network policy).
+**Pixels:** 24 before/after pairs (Home, Profile, sign-in, Today, Mark attendance plain / with Undo bar / with a sheet open,
+parent class page × English, Hindi, Bigger text at 320 px) are pixel-identical.
+**Tests:** S9d-1 … S9d-6 on both phones; full local suite 643 passed in one run plus 30 re-run after the run hit local
+limits (IST midnight guard, local SMS cap); PR CI full suite green on both parts.

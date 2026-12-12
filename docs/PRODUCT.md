@@ -63,6 +63,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/dev/ui` | Component gallery | dev only | not linked |
 
 ## Sheets and bars that load on tap (S9d)
-Mark attendance: Undo bar (code fetched at the first touch of the screen), date / batch pickers, "Add a child from another
-day" (fetched when its button is pressed or scrolled into view, then mounted closed). Home and Your page: Need help sheet
-(same). Home: filters sheet (code fetched on press; mounted on first open). See ARCHITECTURE.md decision log, 12 Dec 2026.
+Mark attendance: Undo bar (its code is fetched on the first touch of the screen), date / batch pickers and "Add a child
+from another day" (fetched when their button is pressed, then mounted closed so the tap only opens them). Home, Profile and
+Your page: Need help sheet (same). Home: filters sheet (fetched on press; mounted on first open). See ARCHITECTURE.md
+decision log, 12 Dec 2026.
