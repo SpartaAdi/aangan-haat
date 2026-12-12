@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 // Self-hosted fonts (DESIGN.md §2). Each file carries unicode-range subsets, so phones download
 // the Devanagari half only when Hindi (or ₹) is on screen.
 import "@fontsource/mukta/400.css";
@@ -13,6 +13,7 @@ import "@fontsource/baloo-2/700.css";
 import "@fontsource/baloo-2/800.css";
 import "./globals.css";
 import { AnalyticsPageview } from "@/components/aangan/AnalyticsPageview";
+import { PerfTrace } from "@/components/aangan/PerfTrace";
 import { ToasterLazy } from "@/components/aangan/ToasterLazy";
 import { colors } from "@/design/tokens";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
@@ -49,6 +50,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {children}
           <ToasterLazy />
           <AnalyticsPageview />
+          {/* S9b: database timings for scripts/perf (off on Production). */}
+          <Suspense fallback={null}>
+            <PerfTrace />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

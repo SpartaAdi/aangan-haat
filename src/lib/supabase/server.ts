@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "./config";
+import { perfOn, tracedFetch } from "@/lib/perf/trace";
 
 export class AuthNotConfiguredError extends Error {
   constructor() {
@@ -40,6 +41,8 @@ export async function createSupabaseServer(): Promise<SupabaseClient> {
       },
     },
     auth: { flowType: "pkce" },
+    // S9b: timings per call off Production (src/lib/perf/trace.ts).
+    ...(perfOn() ? { global: { fetch: tracedFetch } } : {}),
   });
 }
 

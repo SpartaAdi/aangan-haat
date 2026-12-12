@@ -1,0 +1,11 @@
+import { perfOn, settledTrace } from "@/lib/perf/trace";
+
+/**
+ * S9b · the request's database timings as a hidden JSON block at the end of the page (never on Production).
+ * Streams last, inside a Suspense boundary, after the page's own calls have finished, so it never delays the page.
+ */
+export async function PerfTrace() {
+  if (!perfOn()) return null;
+  const data = await settledTrace();
+  return <script type="application/json" id="perf-trace" data-testid="perf-trace" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
