@@ -24,7 +24,7 @@ let enrolment = "";
 let otherParentPhone = "";
 
 test.describe("Phone steps · residents and guests", () => {
-  test("setup: a live class page by a host with a flat; a parent with a named child (10% sibling) and one without a name", async ({ browser, baseURL }) => {
+  test("setup: a live class page by a host with a flat; a parent with a named child (10% sibling) and one without a name", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     host = await signedIn(browser, baseURL!, "Priya", "Sharma", true);
     parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
@@ -125,7 +125,7 @@ test.describe("Phone steps · residents and guests", () => {
     }
   });
 
-  test("U10 L7 R9 · guest: Host states heading + one fact per line; Share is an outline button, Sign in to message is the filled one; footer; no ←; nothing private sent", async ({ browser }) => {
+  test("U10 L7 R9 · guest: Host states heading + one fact per line; Share is an outline button, Sign in to message is the filled one; footer; no ←; nothing private sent", { tag: "@smoke" }, async ({ browser }) => {
     const context = await browser.newContext(); // a first visit from WhatsApp: no cookies at all
     const p = await context.newPage();
     const read = recordResponses(p);
@@ -176,6 +176,33 @@ test.describe("Phone steps · residents and guests", () => {
     await expect(p.getByRole("heading", { name: PAGE, level: 1 })).toBeVisible();
     await expectNothingPrivate(read, [CHILD, OTHER_CHILD, HOST_FLAT, otherParentPhone]);
     await context.close();
+  });
+
+  test("R9 S9 · Home, search, Saved and the filter count: a guest and a neighbour get no phone, flat or child name", async ({ browser, baseURL }) => {
+    test.setTimeout(120_000);
+    const paths = ["/", "/?c=learn", "/?c=learn&b=movement&age=5-7", "/search?q=Kathak", `/search?q=${encodeURIComponent(PAGE)}`, "/saved", "/api/feed-count?c=learn&age=5-7"];
+    const g = await browser.newContext();
+    await returning(g, baseURL!);
+    const gp = await g.newPage();
+    const readGuest = recordResponses(gp);
+    // Each screen settles (its prefetches finish) before the next, so every response body can be read and checked.
+    for (const path of paths) await gp.goto(path, { waitUntil: "networkidle" });
+    await gp.goto("/search?q=Kathak", { waitUntil: "networkidle" });
+    await expect(gp.getByTestId("search-results")).toContainText(PAGE);
+    await expectNothingPrivate(readGuest, [host.mobile, parent.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, PARENT_FLAT, "Sharma", "Gupta"]);
+    await g.close();
+    // The neighbour (signed in, the page saved): still nothing private, and never the host's number.
+    sql(`insert into public.saved_listing (profile_id, business_id) values ('${parent.id}', '${businessId}') on conflict do nothing`);
+    const n = await browser.newContext();
+    await n.addCookies(await parent.context.cookies());
+    await returning(n, baseURL!);
+    const np = await n.newPage();
+    const readN = recordResponses(np);
+    for (const path of paths) await np.goto(path, { waitUntil: "networkidle" });
+    await np.goto("/saved", { waitUntil: "networkidle" });
+    await expect(np.getByTestId("saved-list")).toContainText(PAGE);
+    await expectNothingPrivate(readN, [host.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, "Sharma"]);
+    await n.close();
   });
 
   test("L3 · /privacy: providers, Mumbai, encrypted 30-day backups, who sees the host's number; no reviews, class photos or Settings → Delete", async ({ page }) => {

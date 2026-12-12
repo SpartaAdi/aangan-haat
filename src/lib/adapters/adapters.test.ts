@@ -221,3 +221,25 @@ describe("privacy scrubber — messages and phone alerts (S8)", () => {
     expect(on?.properties).toEqual({ token: "k", distinct_id: "d" });
   });
 });
+
+describe("privacy scrubber — discovery (S9)", () => {
+  it("drops search and demand text keys whatever the event", () => {
+    expect(sanitizeProps({ q: "dance for Aarav", query: "x", search: "x", term: "swimming", text: "call 9876543210", results: "0" })).toEqual({ results: "0" });
+  });
+  it("S9 events keep only their listed facts: never the text, ids or the search address", () => {
+    const cfg = posthogConfig("https://eu.i.posthog.com");
+    const s = cfg.before_send({
+      event: "search_done",
+      properties: { token: "k", $current_url: "https://x.app/search?q=dance+Aarav", results: "1-3", voice: true, q: "dance Aarav", id: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f" },
+    });
+    expect(s?.properties).toEqual({ token: "k", results: "1-3", voice: true });
+    const f = cfg.before_send({ event: "filter_used", properties: { group: "age", value: "5-7" } });
+    expect(f?.properties).toEqual({ group: "age" });
+    const bad = cfg.before_send({ event: "filter_used", properties: { group: "Aarav" } });
+    expect(bad?.properties).toEqual({});
+    const d = cfg.before_send({ event: "demand_sent", properties: { text: "swimming for Riya B2-102", term: "swimming" } });
+    expect(d?.properties).toEqual({});
+    expect(cfg.before_send({ event: "listing_saved", properties: { business_id: "x", code: "abc123" } })?.properties).toEqual({});
+  });
+});
+

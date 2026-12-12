@@ -82,6 +82,7 @@ A file a host downloads from Aangan (for example the Excel of her students) stay
 | PostHog | Counting pages opened and the few actions in section 2. Set up without names, phone numbers, emails or flat numbers, and without recording your screen. Like any website, it sees the internet address (IP) your phone connects from, and it learns which page you opened (for a host's page, its name) | European Union |
 | Sentry | Error reports, when we switch it on. Set up to remove personal data from reports | Sentry's servers, which may be outside India |
 | GitHub | Stores the encrypted nightly backups for 30 days | GitHub's servers, which may be outside India |
+| Your phone's speech service (Apple or Google) | Only if you tap the microphone in search: your phone sends what you say to Apple or Google to turn it into text. Aangan never receives or keeps the recording, only the words that appear in the search box | Apple's or Google's servers, which may be outside India |
 
 The DPDP Act allows data to be processed outside India except in countries the Government restricts.
 

@@ -11,7 +11,9 @@
       "requests": "Requests",
       "grievances": "Complaints",
       "audit": "Audit log",
-      "back": "Back to the app"
+      "back": "Back to the app",
+      "demand": "Asked for",
+      "ideas": "Ideas"
     },
     "signedInAs": "Signed in as {name}",
     "setup": {
@@ -495,6 +497,65 @@
       "working": "Working…",
       "failed": "That didn't save. Try again.",
       "resumeFailed": "Can't resume: the page is missing something it needs to be live. Unpublish it instead."
+    },
+    "demand": {
+      "title": "What neighbours asked for",
+      "intro": "Texts from the \"What are you looking for?\" box. Phone numbers, emails, flat numbers and names of people on Aangan are replaced before they are stored. No names, phones or flats are shown here. Rows are deleted after 180 days.",
+      "termsTitle": "Terms",
+      "term": "Term",
+      "n30": "Last 30 days",
+      "n90": "Last 90 days",
+      "people": "People",
+      "public": "Shown on Home",
+      "yes": "Yes (2+ people)",
+      "no": "No",
+      "textsTitle": "Latest texts (newest first)",
+      "day": "Date",
+      "text": "Text",
+      "none": "Nobody has asked for anything yet."
+    },
+    "ideas": {
+      "title": "Ideas and kits",
+      "intro": "Business ideas and playdate/event kits for \"Start something\" in Profile. Everything starts as a draft: residents see an item only after you publish it. The permissions card quotes the Terms of Use and can't be edited here.",
+      "item": "Item",
+      "kind": "Kind",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions",
+      "kinds": {
+        "idea": "Business idea",
+        "kit": "Kit"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "edit": "Edit",
+      "ok": {
+        "published": "Published. Residents can see it now.",
+        "unpublished": "Unpublished. Residents can't see it now.",
+        "saved": "Saved."
+      },
+      "failed": "That didn't work. Check your admin code and try again.",
+      "back": "← All ideas and kits",
+      "editTitle": "Edit the words",
+      "editIntro": "Short, practical lines. No earnings or demand numbers, and no words like \"safe\", \"verified\" or \"best\".",
+      "fields": {
+        "title": "Title",
+        "summary": "One-line summary",
+        "what": "What it is",
+        "need": "What you need",
+        "start": "How to start",
+        "prepare": "What to prepare",
+        "timeline": "Timeline",
+        "run": "Run of show",
+        "group": "Group size",
+        "safety": "Safety notes"
+      },
+      "oneLine": "One line per item.",
+      "save": "Save"
     }
   }
 }

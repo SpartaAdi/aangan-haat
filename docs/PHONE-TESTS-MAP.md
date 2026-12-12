@@ -162,6 +162,31 @@ A failed CI run's summary names the failed steps ("F7 failed"): new tests start 
 | S8-9 | Alerts switch off → next Present sends nothing | s8-alerts › S8-9 | auto | |
 | S8-10 | Hindi: Message, Updates, Cancel one day read well, no sideways scroll | s8-alerts › S8-10 · 7; s8-message › S8-10 · 9 (हिं, no sideways scroll at phone width) | partial | Reading quality (walk W2) |
 
+## S9 · Resident discovery (search, demand box, feed; ideas, kits, Trending; added 12 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| S9-1 | Home: search → What are you looking for? → 3 chips → feed; 4 tabs | s9-discovery › S9-1 (@smoke) | auto | |
+| S9-2 | Search "dance" finds the page; नृत्य, डांस and Kathak too; card shows tower, price, next class, seats | s9-discovery › S9-2 | auto | |
+| S9-3 | "swimming" → nothing → box pre-filled → Send → /admin/demand shows it with the name and number replaced | s9-discovery › S9-3 | auto | |
+| S9-4 | 1 asker: not shown; 2nd asks "swim" → "Swimming · 2 neighbours asked"; same text twice = 1 | s9-discovery › S9-4 | auto | |
+| S9-5 | Learn & Play: only class/event; bucket chips only with a live page | s9-discovery › S9-5 | auto | |
+| S9-6 | Feed order: own tower → clubhouse → others | s9-discovery › S9-6 | auto | |
+| S9-7 | 6 pages: 5–7 + Weekdays → "Show 3 classes" → 3 cards; 5 pages: no filters | s9-discovery › S9-7 | auto | |
+| S9-8 | "3 children from your tower" for that tower only; guest / other tower / 2 children: nothing | s9-discovery › S9-8 (threshold 3, Aditya 12 Dec) | auto | |
+| S9-9 | Save as guest → sign in → saved; paused → "No longer taking students" + Remove | s9-discovery › S9-9; guest demand text survives sign-in: › S9-9b | auto | |
+| S9-10 | Event page: "Ask on WhatsApp" → wa.me with the host's number (fetched on tap); no RSVP | s9-discovery › S9-10 | auto | |
+| S9-11 | Empty category: "Nobody offers this here yet" + Tell us (pre-filled) + Invite | s9-discovery › S9-11 | auto | |
+| S9-12 | Mic hidden without the Speech API; with it, speaking fills the box and searches | s9-discovery › S9-12 (stubbed) | partial | Real voice: S9-M1, S9-M2 |
+| S9-13 | हिं + Bigger text at 320 px: Home, zero-click, search, no results, filter sheet fit | s9-discovery › S9-13 (in this file, not phone-layout: it needs this file's pages) | auto | Feel: S9-M4 |
+| S9-14 | Recent searches stay on the phone (never in a request body); Clear empties them | s9-discovery › S9-14 | auto | |
+| Privacy | Home, search, Saved, filter count: no phone, flat or child name to a guest or a neighbour | phone-resident › R9 S9 | auto | |
+| S9-15 | /ideas shows only published items: drafts hidden; admin publishes in /admin/ideas → residents see it; Profile row is the entry | s9-ideas › S9-15 | auto | |
+| S9-16 | Kit → Host this → new draft page with type, category, title; nothing published | s9-ideas › S9-16 | auto | |
+| S9-17 | Every permissions card quotes the Terms and ends with the §5 disclaimer; no earnings, prices or badge words | s9-ideas › S9-17; हिं + Bigger text at 320 px: › S9-17b | auto | |
+| S9-18 | Trending: hidden with 3 live pages in a category, shown with 4; ≤ 3 cards; no rank numbers or banned words; not on plain Home or with a filter | s9-ideas › S9-18 | auto | |
+| S9-M1…M4 | Real voice (Safari, installed app, Hindi), keyboard Search key, feel on a real phone | — | manual | After S10 (docs/PHONE-TESTS.md) |
+
 ## Notes from the layout checks (not failures)
 The layout tests attach a screenshot of every screen and a notes file. At 320 px in हिं + Bigger text, these are recorded as notes because STATE.md (S7b) already accepted them:
 - Mark attendance: "Attendance" in "Attendance लगाएं" and a 17-letter name ("Meenakshisundaram") split across lines at 320 px. Real phones (≥ 360 px) don't.

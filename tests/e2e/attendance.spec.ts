@@ -86,7 +86,7 @@ function runningTimes(): { start: string; end: string } {
 }
 
 test.describe("S6a · Today + attendance", () => {
-  test("setup: a live class page in host view, a batch every day (10 seats), 9 students", async ({ browser, baseURL }) => {
+  test("setup: a live class page in host view, a batch every day (10 seats), 9 students", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     test.setTimeout(150_000);
     host = await newHost(browser, baseURL!);
     businessId = uuid(
@@ -106,7 +106,7 @@ test.describe("S6a · Today + attendance", () => {
     expect(sql(`select count(*) from public.enrollment_days d join public.enrollment e on e.id = d.enrollment_id where e.batch_id = '${batchId}'`)).toBe("9");
   });
 
-  test("1 · open the app → Today: 3 tiles; Fees (S7) and Message (S8) are live", async () => {
+  test("1 · open the app → Today: 3 tiles; Fees (S7) and Message (S8) are live", { tag: "@smoke" }, async () => {
     const p = host.page;
     await p.goto("/");
     await p.waitForURL("**/host/today");
@@ -120,7 +120,7 @@ test.describe("S6a · Today + attendance", () => {
     await expect(p.getByTestId("today-batch").filter({ hasText: batchName }).getByTestId("today-batch-status")).toHaveText("Not marked");
   });
 
-  test("3–4 · Mark attendance opens on the running batch, today, 9 children → 8 of 9 present in 3 taps", async () => {
+  test("3–4 · Mark attendance opens on the running batch, today, 9 children → 8 of 9 present in 3 taps", { tag: "@smoke" }, async () => {
     const p = host.page;
     let taps = 0;
     await p.getByTestId("tile-attendance").click();

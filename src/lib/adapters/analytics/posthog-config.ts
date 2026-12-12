@@ -9,12 +9,13 @@ import { sanitizePath } from "../privacy";
  * leaves the phone, whatever is switched on in the PostHog dashboard.
  */
 // S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
-export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent"]);
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved"]);
 const oneOf = (...a: string[]) => (v: unknown) => a.includes(v as string);
 const count = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1000;
 /**
  * Events that keep no place (no ids, counts, page) — only PostHog's own technical fields, plus the listed properties
  * when their value passes the check. S6b notice_sent: kind. S8 message_sent: template kind + two counts.
+ * S9 search_done: results band + voice; filter_used: the filter group.
  */
 const KEEP: Record<string, Record<string, (v: unknown) => boolean>> = {
   attendance_marked: {},
@@ -22,6 +23,11 @@ const KEEP: Record<string, Record<string, (v: unknown) => boolean>> = {
   push_enabled: {},
   notice_sent: { kind: oneOf("late", "absent", "leave") },
   message_sent: { kind: oneOf("cancel", "time", "holiday", "custom"), n_app: count, n_whatsapp: count },
+  // S9: never the search or demand text, ids or paths. Results only as a band; voice as yes/no.
+  search_done: { results: oneOf("0", "1-3", "4+"), voice: (v) => typeof v === "boolean" },
+  demand_sent: {},
+  filter_used: { group: oneOf("age", "day", "time", "price", "seats") },
+  listing_saved: {},
 };
 
 const URL_KEY = /url|pathname|referr/i;

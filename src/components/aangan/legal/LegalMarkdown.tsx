@@ -8,7 +8,7 @@ function plain(inl: Inline[]): string {
   return inl.map((x) => x.v).join("");
 }
 
-function Inlines({ items }: { items: Inline[] }): ReactNode {
+export function Inlines({ items }: { items: Inline[] }): ReactNode {
   return items.map((x, i) => {
     if (x.t === "b") return <strong key={i} className="font-semibold text-ink">{x.v}</strong>;
     if (x.t === "a") {

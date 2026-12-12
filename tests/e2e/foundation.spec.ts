@@ -10,7 +10,7 @@ const noHorizontalOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
 test.describe("S1 · foundation", () => {
-  test("home: cream background, violet brand, fonts load", async ({ page }) => {
+  test("home: cream background, violet brand, fonts load", { tag: "@smoke" }, async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your society's own haat");
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);

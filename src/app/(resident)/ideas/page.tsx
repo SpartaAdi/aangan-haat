@@ -1,0 +1,60 @@
+import { ChevronRight, Lightbulb } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { BackLink } from "@/components/aangan/BackLink";
+import { EmptyState } from "@/components/aangan/EmptyState";
+import { TopBar } from "@/components/aangan/TopBar";
+import { loadIdeas, type IdeaListItem } from "@/lib/ideas/load";
+
+export const metadata = { title: "Ideas and kits" };
+
+/**
+ * S9 Part B · "Start something": business ideas and playdate/event kits. Published items only (an admin publishes
+ * them in /admin/ideas). Server-rendered, no client JS of its own. No earnings or demand numbers, ever.
+ */
+export default async function IdeasPage() {
+  const [t, tc, items] = await Promise.all([getTranslations("ideas"), getTranslations("common"), loadIdeas()]);
+  const ideas = items.filter((x) => x.kind === "idea");
+  const kits = items.filter((x) => x.kind === "kit");
+  const list = (rows: IdeaListItem[], testId: string) => (
+    <ul className="divide-y divide-line rounded-card border border-line bg-surface px-4" data-testid={testId}>
+      {rows.map((x) => (
+        <li key={x.slug}>
+          <Link href={`/ideas/${x.slug}`} className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="idea-item">
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-body font-semibold text-ink">{x.title}</span>
+              <span className="mt-0.5 block break-words text-small text-ink-2">{x.summary}</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <>
+      <TopBar title={t("title")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <main className="mx-auto max-w-lg space-y-6 px-4 pt-2 pb-32">
+        <p className="text-body text-ink-2">{t("intro")}</p>
+        {items.length === 0 ? (
+          <EmptyState icon={<Lightbulb />} title={t("emptyTitle")} tips={[t("emptyTip1"), t("emptyTip2")]} cta={{ label: t("emptyCta"), href: "/onboarding/host?new=1" }} />
+        ) : (
+          <>
+            {ideas.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="font-display text-h2 text-ink">{t("ideasTitle")}</h2>
+                {list(ideas, "ideas-list")}
+              </section>
+            )}
+            {kits.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="font-display text-h2 text-ink">{t("kitsTitle")}</h2>
+                {list(kits, "kits-list")}
+              </section>
+            )}
+          </>
+        )}
+      </main>
+    </>
+  );
+}

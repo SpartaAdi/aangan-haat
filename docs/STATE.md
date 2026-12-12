@@ -1,4 +1,63 @@
-**Current segment:** none — **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
+**Current segment:** **S9 · Resident discovery** (search, demand box, feed + ideas, kits, Trending + cheaper CI) — built on `seg/s9`, PR #7, merge on green (Aditya, 12 Dec: phone steps S9-M1 … M4 deferred to after S10, with the retests). Before S9: S8 merged to `main` on 11 Dec 2026; X9 fix (PR #5) merged 12 Dec.
+
+**Before S9:** **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
+
+
+## S9 · Resident discovery + ideas, kits, Trending + cheaper CI — built (12 Dec 2026, branch `seg/s9`, PR #7)
+**Commits:** `eb6f769` Part 0 (CI) · `e41d43e` Part A migration · `d75cc5a` Part A UI · `355dddc` Part B · then docs. Migrations `20261218100000_s9_discovery` and `20261218110000_s9_ideas` (additive; already applied to the shared database by the "Database migrations" Action on push).
+**Aditya's change after the plan (12 Dec):** "children from your tower" shows only at **≥ 3** (not 2); and confirm the demand text is scrubbed before the admin sees it → done in SQL before storage (phone numbers, emails, flats, residents' and children's names → [phone] [email] [flat] [name]); pgTAP + e2e S9-3 check it.
+
+**What was built**
+- **Part 0 · CI:** a push runs lint, typecheck, unit, pgTAP, build + the `@smoke` e2e set (iPhone 13 + Pixel 5, 18 tests); the full phone suite (2 parts) runs on pull requests and manual runs only. One run per ref (`concurrency`, cancel-in-progress). Playwright browsers cached by Playwright version (`actions/cache`); on a hit only `playwright install-deps` runs. Chose the cache over the `mcr.microsoft.com/playwright` container: the cache needed no change to the Supabase/Docker steps and measured fast enough (push job 3.7–3.9 min end to end). "Database migrations", backups, retries-off and the 2-part split unchanged.
+- **Part A · Home:** search (EN/HI labels + 32-term synonym map, case- and accent-insensitive in SQL; mic only where the browser has speech, code loaded on tap; recent searches on the phone only) → "What are you looking for?" (signed in, 5 a day; guest → sign in → back with the text) → Learn & Play · Food · Services & Made at home → feed (own tower → clubhouse → society, newest first). Buckets inside Learn & Play (only with a live page). Quick filters + one filter sheet with a live count, only from 6 live pages. Cards: facts only (tower, ages, next class, lowest fee, seats left, "N children from your tower" ≥ 3). Save heart (a form, no JS) + `/saved`. Empty states with Tell us + Invite. Events: "Ask on WhatsApp". `/admin/demand`.
+- **Part B:** `/ideas` + `/ideas/[slug]` (6 business ideas + 4 kits, seeded as **drafts**: Aditya publishes them in `/admin/ideas`), permissions card quoting the Terms word for word + the §5 disclaimer, "Host this" → a new draft page with type, category and title. Entry: Profile → "Start something: ideas and kits". Trending this week inside a chip (≥ 4 live pages in the category, ≤ 3 cards, no numbers).
+- **Privacy:** one sentence on the Privacy page (§6, the phone's speech service), no consent bump. PostHog `search_done`, `demand_sent`, `filter_used`, `listing_saved` with no text, ids or paths; scrubber drops `q`, `text`, `term`.
+
+**Checks (local):** lint ✓ · typecheck ✓ · unit 37 files / 476 ✓ · pgTAP fresh DB 24 files / 1072 ✓ (new: s9_discovery 58, s9_ideas 31) · e2e Pixel 5: s9-discovery 16 ✓, s9-ideas 6 ✓, phone-resident (R9 privacy guard covers `/`, `/search`, `/saved`, `/api/feed-count`) ✓, `@smoke` 22 ✓. CI: every push run green; PR #7 full run green on iPhone 13 WebKit + Pixel 5 (run 48959175406, commit `0324d37`).
+
+**JS (gzip KB, Pixel 5; until idle · after first tap)**
+| Route | Before (S8) | After (S9) |
+|---|---|---|
+| Home `/`, signed in | 166.3 | 167.9 (+1.6, budget +5; Part B +0) |
+| Home `/`, guest | 161.6 | 163.1 |
+| `/?c=learn` (with Trending) | — | 167.9 |
+| `/search?q=dance` | — | 156.1 |
+| `/saved` | 154.4 | 154.7 |
+| `/ideas`, idea page, kit page | — | 154.5 |
+| `/admin/ideas` | — | 150.1 |
+| `/activities` | 157.8 | 157.9 |
+| `/profile` | 166.9 | 166.9 |
+| `/host/today` | 156.0 | 156.1 (no change to its code; shared chunk rounding) |
+| Mark attendance | 160.4 · 170.3 | 160.4 · 170.3 (unchanged) |
+
+**CI minutes (one run each)**
+| Job | Before (main `08d57f7`, run 48949939313) | After |
+|---|---|---|
+| push | Playwright part 1 11.5 + part 2 9.4 + backup 1.5 — and the same again for the PR | checks + smoke e2e 3.7 (run 48955601824) |
+| pull request | same as push | full suite part 1 12.3 + part 2 8.7 + backup 1.2 (run 48959175406, browsers from cache) |
+| push while the PR is open | (full suite again) | skipped by the gate job (~0 min, run 48959172197) |
+
+**Known flakes:** none (0 of 2 allowed). One PR run failed once on iPhone 13: S9-14 left the results page before WebKit had saved the search on the phone; the test now waits for the save (`0324d37`), a test-only fix, not a skip.
+
+**Decisions I made**
+1. Demand terms on Home come from a fixed list of 32 known terms (synonym map); free text is never public, even at ≥ 2 people.
+2. Day, time, price and open-seats filters match class batches only, so a page without batches (event, food, service) drops out when one is on; the age filter also keeps such a page when its "For whom" matches.
+3. Trending is per catalog category, shown only inside a chip (never on the plain Home or with a filter on), and needs ≥ 2 saves + new students this week and more than last week; ids only.
+4. S9-13 (Hindi + Bigger text at 320 px) lives in `s9-discovery.spec.ts` (and S9-17b in `s9-ideas.spec.ts`), not `phone-layout`: it needs that file's pages.
+5. Home: "Your page" row and the preferences summary moved below the feed, so search → demand box → chips → feed is the first thing on screen.
+6. CI: browser cache, not the Playwright container (see Part 0).
+7. Ideas: the permissions card text is read from `content/legal/pilot-1/terms.en.md` at run time (no disclaimer document exists in `docs/legal`; Terms §5 "Your class, your responsibility" is used as the disclaimer). Admin edits the words, not the legal lines.
+8. "Host this" opens step 3 (the basics) of the host journey with a fresh draft; the name is the idea's title (not our suggested name).
+9. Server components never import from `"next-intl"` (found while measuring: it made every route load Home's chunk). `ListingCardView` + a small `ListingCard` client wrapper.
+10. Both S9 migrations reached the shared (Production) database on push, as every segment's do; both are additive.
+
+**Known gaps**
+- The name scrubber catches names known to Aangan (profiles and students); another name typed in a demand text stays. It can also replace an everyday word that is someone's name.
+- Idea and kit content is English only (admin-editable); the Terms lines are English (the Terms are English-only). Hindi headings and buttons are translated.
+- Voice was tested with a stubbed speech service only (S9-M1/M2 on a real iPhone).
+- Trending can't be tested with real growth until real saves exist; e2e seeds saves.
+
+**Manual phone steps (after S10, with the retests):** S9-M1 … S9-M4 in `docs/PHONE-TESTS.md` › Your walk (W6).
 
 ## TEST segment — phone steps automated (11 Dec 2026)
 - **What:** every step in `docs/PHONE-TESTS.md` mapped to the e2e test that checks it: `docs/PHONE-TESTS-MAP.md` (97 steps: **77 auto · 12 partial · 8 manual**). Aditya's walk is now only the manual list at the top of PHONE-TESTS.md (W1–W4 every segment, A1–A4 Android day, O1–O5 once).

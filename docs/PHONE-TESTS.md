@@ -1,7 +1,7 @@
 # Phone tests — your walk first, then the full list
 
-## Your walk (manual only) — updated 11 Dec 2026
-Every other step in this file now runs by itself in CI on every push, on iPhone 13 (WebKit) and Pixel 5:
+## Your walk (manual only) — updated 12 Dec 2026
+Every other step in this file now runs by itself in CI on every pull request (a push runs a quick smoke set; S9), on iPhone 13 (WebKit) and Pixel 5:
 `docs/PHONE-TESTS-MAP.md` says which test checks which step. If one fails, the CI run's **Summary** tab names the
 step (e.g. "❌ F7 failed"). **You only do the steps below.** They need a real phone, a real network or a person.
 
@@ -15,6 +15,7 @@ step (e.g. "❌ F7 failed"). **You only do the steps below.** They need a real p
 | W3 | U13 | Throughout: anything slow, unclear or clumsy. | A person's judgement. |
 | W4 | L3, L9 | Only when a segment changes the legal text: read it. | Reading, not a test. |
 | W5 | S8-2, S8-3, S8-4 | S8 only (after S10, on the S8 preview or Production once merged): iPhone parent from the Home Screen icon → Turn on → Allow. Host marks the child Present, then Absent. Lock the parent phone first: the two alerts arrive, nothing else shows, tapping opens the class screen. | CI fakes the push service; only a real iPhone shows the iOS prompt and the lock screen. |
+| W6 | S9-M1 … S9-M4 | S9 only (after S10, real iPhone): **M1** Safari (not installed): tap the mic, say "dance class" → the box fills and results show; if Safari asks for the microphone, Allow works and Don't Allow leaves a working text box. **M2** Home Screen app: same in Hindi ("डांस क्लास"); if the installed app has no speech support, the mic is hidden, not dead. **M3** The iPhone keyboard's Search key submits; the box isn't covered by the keyboard. **M4** With 6+ pages, scroll the feed: photos load without jumping; the filter sheet opens and closes smoothly. | CI stubs the speech service; real voice, the keyboard and the feel need a real iPhone. |
 
 **B · Android day (end of V1, one borrowed Android).** The link contents are checked by tests. Only the hand-off to the app needs a phone.
 | # | Steps | Do this |

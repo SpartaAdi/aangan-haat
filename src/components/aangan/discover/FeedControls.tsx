@@ -1,0 +1,148 @@
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { CategoryIcon } from "@/components/aangan/CategoryIcon";
+import {
+  AGE_FILTERS,
+  CHIPS,
+  FILTER_GROUPS,
+  PRICE_FILTERS,
+  TIME_FILTERS,
+  applyView,
+  hasFilters,
+  viewHref,
+  type Bucket,
+  type FilterGroup,
+  type Filters,
+  type LiveCard,
+  type View,
+} from "@/lib/discovery/feed";
+import { cn } from "@/lib/utils";
+
+import { MoreFilters } from "./MoreFilters";
+
+const CHIP_ICON = { learn: "learn", food: "food", services: "services" } as const;
+
+export type FilterOption = { group: FilterGroup; value: string; label: string };
+
+/** Every quick-filter option in display order, labelled. Single days live in the sheet only. */
+export async function filterOptions(): Promise<FilterOption[]> {
+  const t = await getTranslations("discover.filters");
+  const tw = await getTranslations("when");
+  return [
+    ...AGE_FILTERS.map((v) => ({ group: "age" as const, value: v, label: v === "adults" ? t("adults") : t("age", { band: v.replace("-", "–") }) })),
+    { group: "day", value: "weekdays", label: t("weekdays") },
+    { group: "day", value: "weekend", label: t("weekend") },
+    ...["1", "2", "3", "4", "5", "6", "7"].map((v) => ({ group: "day" as const, value: v, label: tw(`d${v}` as never) })),
+    ...TIME_FILTERS.map((v) => ({ group: "time" as const, value: v, label: t(v) })),
+    ...PRICE_FILTERS.map((v) => ({ group: "price" as const, value: v, label: v === "free" ? t("free") : t("upTo", { amount: Number(v).toLocaleString("en-IN") }) })),
+    { group: "seats", value: "1", label: t("seats") },
+  ];
+}
+
+const isOn = (f: Filters, o: FilterOption) => (o.group === "seats" ? !!f.seats : f[o.group] === o.value);
+
+/** Adds the one-off "fu" (filter used) marker the page turns into one analytics event. */
+const withFu = (href: string, group: FilterGroup) => `${href}${href.includes("?") ? "&" : "?"}fu=${group}`;
+
+function toggled(v: View, o: FilterOption): View {
+  const f: Filters = { ...v.f };
+  if (isOn(f, o)) delete f[o.group];
+  else if (o.group === "seats") f.seats = true;
+  else (f as Record<string, string>)[o.group] = o.value;
+  return { ...v, f };
+}
+
+/**
+ * The 3 big chips, Learn & Play's bucket row (only buckets with a live page) and, when the view has ≥ 6 live pages,
+ * one row of quick filters (options with no match are hidden, never "(0)") + "More filters" (sheet loads on tap).
+ * All links: server-rendered, the view lives in the URL.
+ */
+export async function FeedControls({ view, chipCards, buckets, showFilters }: { view: View; /** Live pages in the current chip + bucket, before filters. */ chipCards: LiveCard[]; buckets: Bucket[]; showFilters: boolean }) {
+  const [t, tc] = await Promise.all([getTranslations("discover"), getTranslations("categories")]);
+  const chipLabel = { learn: tc("learn"), food: tc("food"), services: tc("servicesMade") };
+  const opts = showFilters ? await filterOptions() : [];
+  const quick = opts.filter((o) => o.group !== "day" || o.value === "weekdays" || o.value === "weekend");
+  const visible = quick.filter((o) => isOn(view.f, o) || applyView(chipCards, { c: null, b: null, f: toggled(view, o).f }).length > 0);
+  return (
+    <div className="space-y-3">
+      <nav aria-label={t("chipsLabel")}>
+        <ul className="grid grid-cols-3 gap-2" data-testid="chips">
+          {CHIPS.map((c) => {
+            const on = view.c === c;
+            return (
+              <li key={c}>
+                <Link
+                  href={viewHref({ c: on ? null : c, b: null, f: {} })}
+                  scroll={false}
+                  prefetch={false}
+                  aria-current={on ? "page" : undefined}
+                  data-testid={`chip-${c}`}
+                  className={cn(
+                    "pressable flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-card border-[1.5px] px-1.5 py-2 text-center text-small font-semibold leading-tight",
+                    on ? "border-brand bg-brand-tint text-brand" : "border-line bg-surface text-ink-2",
+                  )}
+                >
+                  <CategoryIcon category={CHIP_ICON[c]} className="size-6" />
+                  <span className="break-words">{chipLabel[c]}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {view.c === "learn" && buckets.length > 0 && (
+        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t("bucketsLabel")} data-testid="buckets">
+          {buckets.map((b) => {
+            const on = view.b === b;
+            return (
+              <li key={b} className="shrink-0">
+                <Link
+                  href={viewHref({ c: "learn", b: on ? null : b, f: view.f })}
+                  scroll={false}
+                  prefetch={false}
+                  aria-current={on ? "page" : undefined}
+                  data-testid={`bucket-${b}`}
+                  className={cn("pressable inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border px-3.5 text-small font-semibold", on ? "border-brand bg-brand-tint text-brand" : "border-ink/10 bg-surface text-ink-2")}
+                >
+                  {t(`buckets.${b}`)}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {showFilters && (
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1" data-testid="quick-filters">
+          <MoreFilters
+            view={view}
+            options={opts}
+            groups={FILTER_GROUPS.map((g) => ({ group: g, label: t(`filters.group.${g}`) }))}
+          />
+          {visible.map((o) => {
+            const on = isOn(view.f, o);
+            return (
+              <Link
+                key={`${o.group}-${o.value}`}
+                href={on ? viewHref(toggled(view, o)) : withFu(viewHref(toggled(view, o)), o.group)}
+                scroll={false}
+                prefetch={false}
+                aria-pressed={on}
+                data-testid={`qf-${o.group}-${o.value}`}
+                className={cn("pressable inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-chip border-[1.5px] px-3 text-small font-semibold", on ? "border-brand bg-brand-tint text-brand" : "border-line bg-surface text-ink-2")}
+              >
+                {o.label}
+              </Link>
+            );
+          })}
+          {hasFilters(view.f) && (
+            <Link href={viewHref({ ...view, f: {} })} scroll={false} prefetch={false} className="pressable inline-flex min-h-11 shrink-0 items-center px-2 text-small font-semibold text-brand underline underline-offset-4" data-testid="qf-clear">
+              {t("filters.clear")}
+            </Link>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

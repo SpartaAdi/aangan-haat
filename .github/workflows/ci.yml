@@ -1,32 +1,123 @@
 name: CI
 
+# S9 · Part 0 (Aditya, 12 Dec 2026): the full phone suite runs on pull requests (on the merge result) and on demand;
+# a push runs the quick set: lint, typecheck, unit, pgTAP, build and the @smoke e2e tests (≤ 3 min of tests).
+# A push to a branch that already has an open pull request is skipped (its PR run tests that commit).
+# `main` is still fully tested: what gets merged is exactly the PR's merge result, which ran the full suite.
 on:
   push:
     branches: ["**"]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+  pull-requests: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  PW_WEBKIT: "1"
 
 jobs:
-  # Two shards in parallel (TEST segment, Aditya 11 Dec 2026): each has its own fresh local Supabase, so the
-  # 200-codes-an-hour SMS limit and the time limit apply per half. Lint, typecheck, unit and pgTAP run once.
-  # Limit 45 min (Aditya, 11 Dec 2026, S8): part 1 needs ~35 min with S8's tests and a slow package mirror.
+  # Push only: does this branch already have an open pull request? Then the PR run covers this commit.
+  gate:
+    name: Push or pull request?
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.pr.outputs.run }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          n=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" --jq length || echo 0)
+          if [ "$n" -gt 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: this branch has an open pull request; its PR run tests this commit." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Push: everything except the long phone suite, plus the @smoke e2e tests on both phones.
+  quick:
+    name: Checks + smoke e2e (iPhone 13 + Pixel 5)
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0
+      - name: Start local Supabase
+        run: scripts/ci-supabase.sh
+      - name: RLS tests (pgTAP)
+        run: supabase test db
+      - name: Next build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: Playwright version
+        id: pw
+        run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Playwright browsers cache
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.v }}
+      - name: Install Playwright browsers
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Playwright system packages (browsers from cache)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium webkit
+      - name: Smoke e2e (@smoke)
+        run: pnpm e2e --grep @smoke
+      - name: Which phone steps failed
+        if: always()
+        run: node scripts/e2e-summary.mjs e2e-results/results.json "· smoke"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-smoke
+          path: playwright-report
+          retention-days: 7
+
+  # Pull requests and manual runs: the full phone suite in two parallel parts (TEST segment, Aditya 11 Dec 2026),
+  # each with its own fresh local Supabase, so the 200-codes-an-hour SMS limit and the time limit apply per half.
+  # Lint, typecheck, unit and pgTAP run once (part 1). Limit 45 min (Aditya, 11 Dec 2026, S8).
   checks:
     name: Checks + Playwright (iPhone 13 + Pixel 5) · part ${{ matrix.shard }} of 2
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2]
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      PW_WEBKIT: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -57,29 +148,41 @@ jobs:
           version: 3.2.0
 
       - name: Start local Supabase
-        run: |
-          {
-            echo "SEND_SMS_HOOK_SECRET=\"v1,whsec_$(openssl rand -base64 32)\""
-            echo 'SEND_SMS_HOOK_URI="http://host.docker.internal:3100/api/auth/sms-hook"'
-            echo 'SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN="local-placeholder-unused"'
-          } > supabase/.env
-          supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
-          eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
-          {
-            echo "SUPABASE_URL=$API_URL"
-            echo "SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
-            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
-            grep SEND_SMS_HOOK_SECRET supabase/.env
-            echo "CRON_SECRET=$(openssl rand -hex 24)"
-          } > .env.local
+        run: scripts/ci-supabase.sh
 
       # pgTAP needs a fresh database, so it runs before the e2e tests, on one shard.
       - name: RLS tests (pgTAP)
         if: matrix.shard == 1
         run: supabase test db
 
+      - name: Next build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      # S9 · Part 0: browsers come from a cache keyed by the Playwright version; on a hit only the Ubuntu system
+      # packages are installed. Not the mcr.microsoft.com/playwright container: inside a job container 127.0.0.1 is
+      # the container, so the app and tests can't reach the local Supabase (docs/STATE.md › S9 › CI).
+      - name: Playwright version
+        id: pw
+        run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Playwright browsers cache
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.v }}
+
       - name: Install Playwright browsers
+        if: steps.pwcache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Playwright system packages (browsers from cache)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium webkit
 
       - name: Playwright (mobile viewports)
         run: pnpm e2e --shard=${{ matrix.shard }}/2
@@ -100,6 +203,8 @@ jobs:
   # row counts per table. Production is backed up only once BACKUP_PASSPHRASE is set (docs/PILOT.md).
   backup-path:
     name: Backup path (local database)
+    # Once per commit: pull requests, manual runs and pushes to main (a seg/* push is covered by its PR).
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
