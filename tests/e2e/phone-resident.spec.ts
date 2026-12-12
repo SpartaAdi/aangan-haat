@@ -122,6 +122,8 @@ test.describe("Phone steps · residents and guests", () => {
       await expect(back, path).toBeVisible();
       await back.click();
       await expect(p, path).toHaveURL(/\/profile$/);
+      // The address changes as soon as Profile's loading screen shows (S9b): wait for Profile itself before the next goto.
+      await expect(p.getByTestId("help-row"), path).toBeVisible();
     }
   });
 
