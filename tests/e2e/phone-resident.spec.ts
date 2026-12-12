@@ -160,6 +160,9 @@ test.describe("Phone steps · residents and guests", () => {
     // Hindi via the language bar re-fetches the page: those responses are checked too.
     await p.getByTestId("language-bar").getByRole("button", { name: "हिंदी" }).click();
     await expect(p.getByTestId("signin-to-message")).toContainText("Sign in करके");
+    // Let every response (prefetches included) finish before leaving the page: a body cut off by the
+    // navigation never settles in Playwright and hung this test (S9b CI). Every body is still read below.
+    await p.waitForLoadState("networkidle");
     await p.getByTestId("legal-footer").getByRole("link", { name: /Privacy|प्राइवेसी/ }).click();
     await expect(p.getByTestId("legal-version")).toBeVisible();
     await expectNothingPrivate(read, [host.mobile, parent.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, PARENT_FLAT, "Sharma", "Gupta"]);
