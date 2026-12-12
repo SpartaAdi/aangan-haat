@@ -116,7 +116,7 @@ test.describe("Phone steps · residents and guests", () => {
 
   test("U11 · Profile → Name, Confirm your flat and Help each have a ← back arrow that returns to Profile", async () => {
     const p = parent.page;
-    for (const path of ["/profile/name", "/profile/flat", "/profile/help"]) {
+    for (const path of ["/profile/name", "/profile/flat", "/profile/help", "/profile/settings"]) {
       await p.goto(path);
       const back = p.getByTestId("back");
       await expect(back, path).toBeVisible();

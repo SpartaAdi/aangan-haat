@@ -13,7 +13,7 @@ test("Profile → Edit name → Save → Profile shows the new name", async ({ p
 
   await page.goto("/profile");
   await expect(page.getByRole("heading", { name: "Test", level: 1 })).toBeVisible();
-  await page.getByRole("link", { name: "Edit name" }).click();
+  await page.getByRole("link", { name: "Edit profile" }).click();
   await expect(page).toHaveURL(/\/profile\/name$/);
   await expect(page.getByLabel("First name")).toHaveValue("Test");
 

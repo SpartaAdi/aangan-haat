@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
 import { passkeyRegisterFinish, passkeyRegisterStart, passkeyRemove, passkeyStepUp } from "@/app/signin/passkey-actions";
 import { Button } from "@/components/ui/button";
-import { platformPasskeyAvailable, reportPasskeyEvent } from "@/lib/passkey/device";
+import { passkeysHere, platformPasskeyAvailable, rememberPasskeysHere, reportPasskeyEvent } from "@/lib/passkey/device";
 import { notify } from "@/lib/toast";
 
 const BottomSheet = dynamic(() => import("@/components/aangan/BottomSheet").then((m) => m.BottomSheet), { ssr: false });
@@ -19,6 +19,9 @@ export type PasskeyRow = { id: string; kind: "iphone" | "ipad" | "android" | "co
 export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
   const t = useTranslations("passkey");
   const [canAdd, setCanAdd] = useState(false);
+  // S9c V-7: ids of passkeys added on THIS phone (remembered on the phone). One still listed = this phone is set up.
+  const [here, setHere] = useState<string[]>([]);
+  const onThisPhone = !!rows?.some((r) => here.includes(r.id));
   const [adding, setAdding] = useState(false);
   const [confirm, setConfirm] = useState<PasskeyRow | null>(null);
   const [removing, setRemoving] = useState(false);
@@ -27,11 +30,20 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
 
   useEffect(() => {
     let live = true;
-    void platformPasskeyAvailable().then((yes) => live && setCanAdd(yes));
+    void platformPasskeyAvailable().then((yes) => {
+      if (!live) return;
+      setHere(passkeysHere());
+      setCanAdd(yes);
+    });
     return () => {
       live = false;
     };
   }, []);
+
+  const alreadyHere = () => {
+    rememberPasskeysHere((rows ?? []).map((r) => r.id));
+    setHere(passkeysHere());
+  };
 
   const add = async () => {
     setAdding(true);
@@ -50,9 +62,15 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
         if (!made.ok) {
           reportPasskeyEvent("pk_register_failed");
           message = made.reason === "cancelled" ? t("cancelled") : made.reason === "already" ? t("already") : t("addFailed");
+          // The phone says it already holds one for this account: it is one of the listed ones.
+          if (made.reason === "already") alreadyHere();
         } else {
           const done = await passkeyRegisterFinish({ challengeId: start.challengeId, credential: made.credential });
           message = done.ok ? t("done") : done.reason === "limit" ? t("limit") : done.reason === "already" ? t("already") : t("addFailed");
+          if (done.ok) {
+            rememberPasskeysHere([done.id]);
+            setHere(passkeysHere());
+          } else if (done.reason === "already") alreadyHere();
         }
       }
     } catch {
@@ -116,7 +134,12 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
           }}
         />
       )}
-      {canAdd && !stepUp && (
+      {canAdd && onThisPhone && !stepUp && (
+        <p className="border-t border-line py-3 text-body font-semibold text-success" data-testid="passkey-here">
+          {t("hereSet")}
+        </p>
+      )}
+      {canAdd && !onThisPhone && !stepUp && (
         <div className="border-t border-line py-3">
           <Button variant="secondary" onClick={add} disabled={adding} aria-busy={adding}>
             <Fingerprint aria-hidden />

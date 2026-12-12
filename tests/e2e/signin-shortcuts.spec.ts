@@ -64,7 +64,10 @@ test.describe("signed in", () => {
     const id = sql(`select id from public.profile where phone = '91${mobile}'`);
     if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error("bad id");
     sql(`update public.profile set roles = '{resident,admin}' where id = '${id}'`);
+    // S9c P-5: the console row lives in Profile → Settings.
     await page.reload();
+    await expect(page.getByTestId("settings-row")).toContainText("admin console");
+    await page.getByTestId("settings-row").click();
     await expect(page.getByTestId("admin-row")).toContainText("Admin console");
     await page.getByTestId("admin-row").click();
     await page.waitForURL("**/admin");

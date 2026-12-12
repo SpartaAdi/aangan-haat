@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { passkeyOfferCheck, passkeyRegisterFinish, passkeyRegisterStart } from "@/app/signin/passkey-actions";
 import { Button } from "@/components/ui/button";
 import { OFFER_SNOOZE_KEY, offerSnoozed } from "@/lib/auth/passkey";
-import { platformPasskeyAvailable, reportPasskeyEvent } from "@/lib/passkey/device";
+import { platformPasskeyAvailable, rememberPasskeysHere, reportPasskeyEvent } from "@/lib/passkey/device";
 import { notify } from "@/lib/toast";
 
 // The sheet (Vaul) downloads only if the offer is actually going to show.
@@ -75,7 +75,10 @@ export function PasskeyOffer() {
         const made = await ceremony.createPasskey(start.options);
         if (made.ok) {
           const done = await passkeyRegisterFinish({ challengeId: start.challengeId, credential: made.credential });
-          if (done.ok) message = t("done");
+          if (done.ok) {
+            message = t("done");
+            rememberPasskeysHere([done.id]);
+          }
           else if (done.reason === "already") message = t("already");
         } else {
           reportPasskeyEvent("pk_register_failed");

@@ -192,7 +192,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
   test("5 · host turns alerts on (More → Phone alerts); the parent's Absent today alerts the host, without the reason", async ({}, info) => {
     test.setTimeout(90_000);
     const h = host.page;
-    await h.goto("/profile");
+    await h.goto("/profile/settings");
     await h.getByTestId("alerts-row").click();
     await h.waitForURL("**/profile/alerts");
     if (info.project.name.startsWith("iPhone")) {

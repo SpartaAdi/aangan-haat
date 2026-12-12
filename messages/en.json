@@ -498,7 +498,22 @@
     "adminConsole": "Admin console",
     "adminConsoleBody": "Only you can see this. Asks for your authenticator code.",
     "alertsRow": "Phone alerts",
-    "alertsRowBody": "On or off for this phone"
+    "alertsRowBody": "On or off for this phone",
+    "editProfile": "Edit profile",
+    "towerLine": "Tower {code}",
+    "towerUnset": "Your tower isn't set",
+    "towerChange": "Change",
+    "towerSet": "Set",
+    "settings": "Settings",
+    "settingsBody": "Alerts, Face ID & fingerprint, welcome screens",
+    "settingsBodyAdmin": "Alerts, Face ID & fingerprint, admin console",
+    "alertsSection": "Alerts",
+    "helpRow": "Help, complaints & terms",
+    "detailsTitle": "How you sign in",
+    "detailsPhone": "Mobile: {phone}",
+    "detailsEmail": "Email: {email}",
+    "settingsBodyBasic": "Alerts, welcome screens",
+    "settingsBodyAdminBasic": "Alerts, admin console"
   },
   "draft": {
     "bar": "Your page",
@@ -578,7 +593,8 @@
     "codeChecking": "Checking…",
     "codeWrong": "That code didn't work. Codes change every 30 seconds: try the newest one.",
     "codeBusy": "Too many tries. Wait a minute and try again.",
-    "codeCancel": "Cancel"
+    "codeCancel": "Cancel",
+    "hereSet": "This phone is set up."
   },
   "flat": {
     "title": "Confirm your flat",
@@ -754,7 +770,8 @@
       "notAsListed": "It wasn't what the listing said.",
       "fee": "I was asked for a different fee.",
       "app": "Something in the app isn't working."
-    }
+    },
+    "legalRow": "Terms, privacy & complaints"
   },
   "page": {
     "photos": "Add 2–6 photos of the space (never children)",
@@ -1662,7 +1679,8 @@
     "reopenFailed": "We couldn't open that page again. Try again in a moment.",
     "closedTitle": "This page is closed",
     "closedBody": "It's off Aangan and its batches have ended. It is deleted for good on {gone} unless you open it again.",
-    "reopened": "Page open again. It's a draft: publish it when you're ready and make new batches."
+    "reopened": "Page open again. It's a draft: publish it when you're ready and make new batches.",
+    "cardLink": "Switch page · Make another (up to 3)"
   },
   "classTime": {
     "title": "Change time for one day",
@@ -2121,7 +2139,11 @@
     "fromTerms": "From Aangan's Terms of Use.",
     "readTerms": "Read the Terms",
     "hostThis": "Host this",
-    "hostThisNote": "Starts a draft page with this filled in. Nothing is published."
+    "hostThisNote": "Starts a draft page with this filled in. Nothing is published.",
+    "cardTitle": "Want to start something from home?",
+    "cardTitleHost": "Want to start something new?",
+    "cardBody": "See ideas and starter kits",
+    "cardStart": "Or set up your page now"
   },
   "homeView": {
     "showing": "Showing {what}",

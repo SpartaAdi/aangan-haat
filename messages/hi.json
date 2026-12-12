@@ -498,7 +498,22 @@
     "adminConsole": "Admin console",
     "adminConsoleBody": "यह सिर्फ़ आपको दिखता है। Authenticator code मांगेगा।",
     "alertsRow": "फ़ोन alerts",
-    "alertsRowBody": "इस फ़ोन के लिए चालू या बंद"
+    "alertsRowBody": "इस फ़ोन के लिए चालू या बंद",
+    "editProfile": "Profile बदलें",
+    "towerLine": "Tower {code}",
+    "towerUnset": "आपका tower नहीं चुना गया",
+    "towerChange": "बदलें",
+    "towerSet": "चुनें",
+    "settings": "Settings",
+    "settingsBody": "Alerts, Face ID और fingerprint, welcome screens",
+    "settingsBodyAdmin": "Alerts, Face ID और fingerprint, admin console",
+    "alertsSection": "Alerts",
+    "helpRow": "मदद, शिकायत और Terms",
+    "detailsTitle": "आप कैसे sign in करते हैं",
+    "detailsPhone": "Mobile: {phone}",
+    "detailsEmail": "Email: {email}",
+    "settingsBodyBasic": "Alerts, welcome screens",
+    "settingsBodyAdminBasic": "Alerts, admin console"
   },
   "draft": {
     "bar": "आपका पेज",
@@ -578,7 +593,8 @@
     "codeChecking": "चेक कर रहे हैं…",
     "codeWrong": "यह कोड नहीं चला। कोड हर 30 सेकंड में बदलता है: सबसे नया कोड डालें।",
     "codeBusy": "बहुत बार कोशिश हो गई। एक मिनट रुककर फिर कोशिश करें।",
-    "codeCancel": "रद्द करें"
+    "codeCancel": "रद्द करें",
+    "hereSet": "यह phone set up है।"
   },
   "flat": {
     "title": "अपना फ़्लैट कन्फ़र्म करें",
@@ -754,7 +770,8 @@
       "notAsListed": "जैसा listing में लिखा था, वैसा नहीं था।",
       "fee": "मुझसे अलग fee माँगी गई।",
       "app": "App में कुछ काम नहीं कर रहा।"
-    }
+    },
+    "legalRow": "Terms, privacy और शिकायत"
   },
   "page": {
     "photos": "जगह की 2–6 photos जोड़ें (बच्चों की कभी नहीं)",
@@ -1662,7 +1679,8 @@
     "reopenFailed": "यह पेज फिर से नहीं खुल सका। थोड़ी देर में फिर कोशिश करें।",
     "closedTitle": "यह पेज बंद है",
     "closedBody": "यह Aangan पर नहीं दिखता और इसके बैच ख़त्म हो चुके हैं। {gone} को यह हमेशा के लिए डिलीट हो जाएगा, जब तक आप इसे फिर से न खोलें।",
-    "reopened": "पेज फिर से खुल गया। अभी यह ड्राफ़्ट है: तैयार हों तब publish करें और नए बैच बनाएँ।"
+    "reopened": "पेज फिर से खुल गया। अभी यह ड्राफ़्ट है: तैयार हों तब publish करें और नए बैच बनाएँ।",
+    "cardLink": "Page बदलें · एक और बनाएं (3 तक)"
   },
   "classTime": {
     "title": "एक दिन का समय बदलें",
@@ -2121,7 +2139,11 @@
     "fromTerms": "Aangan की Terms of Use से (अंग्रेज़ी में)।",
     "readTerms": "Terms पढ़ें",
     "hostThis": "इसे होस्ट करें",
-    "hostThisNote": "यह भरकर एक ड्राफ़्ट पेज शुरू होगा। कुछ भी पब्लिश नहीं होगा।"
+    "hostThisNote": "यह भरकर एक ड्राफ़्ट पेज शुरू होगा। कुछ भी पब्लिश नहीं होगा।",
+    "cardTitle": "घर से कुछ शुरू करना चाहते हैं?",
+    "cardTitleHost": "कुछ नया शुरू करना चाहते हैं?",
+    "cardBody": "आइडिया और starter kits देखें",
+    "cardStart": "या अभी अपना page बनाएं"
   },
   "homeView": {
     "showing": "दिखा रहे हैं: {what}",
