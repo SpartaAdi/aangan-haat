@@ -1,4 +1,4 @@
-# S9c · UX simplify — plan (approved 12 Dec 2026)
+# S9c · UX simplify — plan (approved 12 Dec 2026; final, as built)
 
 Written 12 Dec 2026 from the S9c brief (audit §2, IDs A-, V-, H-, P-, T-, E-, M-, Y-, C-, X-). **Only remove, merge, move, reorder, re-word.** No new features, no restyle, no database change.
 
@@ -86,3 +86,14 @@ A. Home + search + cards. B. Profile + Settings + Face ID. C. Host (Today, Edit 
 
 ## Stop conditions (from the brief)
 Home > 170 KB · Today or Mark attendance grows without your yes · a migration needed · a privacy/RLS/money test fails · 3rd flake.
+
+
+## As built (final, 12 Dec 2026)
+
+**Audit IDs done:** A-1, A-2 (+ `enterKeyHint="search"`), A-3, A-4 (as V-8 card + Home empty-state link), A-5, V-1 … V-14 (V-2 without the count pill: Q2), H-1, H-2, H-3 (dropped from Home), H-4, H-7, P-1 … P-8 (Settings one tap down: Q1), E-1, E-2, E-3, E-4, M-1, Y-1, C-1. **Kept as is (EXISTS):** H-5, H-6, T-1, M-2, C-2, V-15. **Skipped:** photo count pill (Q2, needs a photo count on each listing) · true one-off classes (Q6, needs a data change) · admin console cleanup (later). **Report only:** X-1, X-2, X-3 (findings in STATE.md › S9c).
+
+**Speed Insights (Part 0), changed from the plan:** not the npm package. Its React component landed in the root layout's shared chunk (+1.4 KB on every screen, Today included), so the layout prints two small server-rendered script tags instead (queue + privacy filter, then Vercel's own deferred `/_vercel/speed-insights/script.js`), only on Vercel (or `SPEED_INSIGHTS=1`). App JS +0 on every route. Today, Mark attendance, Fees and Message print nothing, and the filter drops them after a tap. Every data point's URL is its route pattern (no query, hash, ids or tokens). Privacy page unchanged: Vercel's docs (Speed Insights drain format) list only the metric, its value, the page path, an anonymous device number and the country. Cost ₹0: Speed Insights has a free tier; the exact Hobby quota couldn't be read from this session (vercel.com blocked), so Aditya checks the Enable screen.
+
+**JS (gzip KB, Pixel 5) before → after:** Home guest 163.1 → 160.2 · Home signed in 167.9 → 165.1 · Profile 166.9 → 162.9 · Settings (new) 167.5 · My activities 157.9 → 156.1 · class page 165.2 → 165.5 · **Today 156.063 → 156.063 (+0)** · **Mark attendance 160.383 → 160.398 until idle, 170.332 → 170.348 after the first tap (+16 bytes; shown as 160.4 / 170.3 both times)** · Add a class today (new) 154.3 · `/host` 167.8 → 168.0 · Edit batch 161.0 (S7) → 163.2 · batch 164.4 → 164.4 · time 161.8 → 161.8 · Fees 160.4 → 160.3 · Message 162.1 → 162.1 · Search 156.0.
+
+**Mark attendance, how it stayed at +16 bytes:** the new label, its hint and the "nothing to add" line are rendered on the server and passed in; the hint swaps by CSS alone (`[:disabled~&]`), so the only client change is `disabled` on the button. A first version cost +85 bytes.

@@ -1,7 +1,66 @@
-**Current segment:** **S9b · Speed + mode switch** (fix segment, no new features) — **merged to `main`** as PR #8, merge commit `e092e86`, 12 Dec 2026 ~18:50 IST (Aditya: "merge when green"); CI ✓, Database migrations ✓ (none in S9b), Vercel Production deployed it (demand-box line live; tracer absent). Next: S10 · start only when Aditya asks. Phone steps S9b-M1 … M5 in `docs/PHONE-TESTS.md` › W7. Before S9b: **S9 merged to `main`** as PR #7, merge commit `8735654`, 12 Dec 2026 ~15:50 IST; CI ✓, Database migrations ✓, Production deployed it. Phone steps S9-M1 … M4 deferred to after S10, with the retests.
+**Current segment:** **S9c · UX simplify** (remove, merge, move, reorder, re-word; no new features, no redesign, no migration) — built on `seg/s9c` (12 Dec 2026), PR open, merge on green (brief: "Merge on green"; phone steps S9c-M1 … M5 run after S10 with the retests). Before S9c: **S9b · Speed + mode switch** — **merged to `main`** as PR #8, merge commit `e092e86`, 12 Dec 2026 ~18:50 IST (Aditya: "merge when green"); CI ✓, Database migrations ✓ (none in S9b), Vercel Production deployed it (demand-box line live; tracer absent). Next: S10 · start only when Aditya asks. Phone steps S9b-M1 … M5 in `docs/PHONE-TESTS.md` › W7. Before S9b: **S9 merged to `main`** as PR #7, merge commit `8735654`, 12 Dec 2026 ~15:50 IST; CI ✓, Database migrations ✓, Production deployed it. Phone steps S9-M1 … M4 deferred to after S10, with the retests.
 
 **Before S9:** **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
 
+
+
+## S9c · UX simplify — built (12 Dec 2026, branch `seg/s9c`)
+**Commits:** `51d3a27` plan · `381fe11` Part 0 (Speed Insights) · `d24188a` Part A (Home) · `9df2a86` Part B (Profile) · `66f15da` Part C (host screens) · `f030d17` Part D (parent) · then docs. **No migration, no new RPC.** Plan + every audit ID: `docs/plans/S9c-ux-simplify.md`.
+**Aditya's answers (12 Dec):** "Defaults for all", plus (1) the search box's keyboard key says Search and submits (`enterKeyHint="search"`, asserted in S9c-1); (2) Speed Insights **off** on Today, Mark attendance, Fees and Message for now; S9d turns it on there if its bundle diet frees the room.
+
+**What changed (plain English)**
+- **Home:** greeting → one search box → a line saying what the feed shows ("Showing …", names the chip, bucket and filters) → one row of small chips → compact cards (text left, one photo or the category icon on the right, ~3 visible at 320 px). The "What are you looking for?" box left Home: a search with no results says "Didn't find it?" with one button that sends the searched words (same demand rules: 5 a day, scrubbed, raw text admin-only, public terms only at ≥ 2 people, the privacy line shown). Empty category: one button + "Invite someone who runs one" + "Start one yourself: ideas and kits". "Need help?" opens a sheet (WhatsApp Aditya · Email us); no email line under it. Install = a quiet card, "Not now" remembered on the phone. "Your page" card off Home.
+- **Profile:** you (name, ✓ Flat confirmed, Edit profile) → Switch view (hosts) → one Your page card (Switch page · Make another inside) or the Ideas card (residents) → one-line tower row → Bigger text → **Settings ›** (alerts toggle + this phone, Face ID, admin, welcome screens) → "Help, complaints & terms ›" → Need help? sheet. Language row removed (top EN/हि stays). Phone and email moved into Edit profile. Unconfirmed flats still see the Confirm card.
+- **Face ID (per phone):** a phone that added (or found it already had) a passkey remembers that passkey's id, and Settings shows "This phone is set up." instead of "Add this device". Deleting it brings the button back.
+- **Host:** Today's empty state = "Add a class today" → the batch's editor with today's weekday ticked (one batch: 1 tap; several: pick one, 2 taps; none: New batch) + "Mark another day" link; no 4th tile. Edit batch: name is a filled field with "Ideas:" chips; time chips fill Start and Ends = Start + 1 hr; **Every day** chip; Weekdays + Weekends together = all 7; a class over 3 hrs asks "This class runs N hrs. Right?" (Yes / Fix, no block). Batch page: three action rows with icons (≥ 48 px), Archive last and muted. Mark attendance: "Add a child from another day" + "For a child making up a missed class."; with nobody to add it is greyed with the reason under it and opens nothing; toasts are cleared when the sheet opens and a failure shows inside the sheet. Your page: Ideas card on top; filled rows show their value; "Class times" opens Batches.
+- **Parent:** "Remove us from this class" only at the bottom of the class page, behind a confirm ("Keep us in" / "Remove us").
+
+**JS (gzip KB, Pixel 5; before = S9b `main`, after = `seg/s9c`, same machine)**
+| Route | Before | After |
+|---|---|---|
+| Home, guest | 163.1 | 160.2 |
+| Home, signed in | 167.9 | 165.1 |
+| Search (guest) | — | 156.0 |
+| Profile | 166.9 | 162.9 |
+| Settings (new) | — | 167.5 |
+| My activities | 157.9 | 156.1 |
+| Class page (parent) | 165.2 | 165.5 |
+| **Today** | 156.1 (156.063) | **156.0 (156.063, +0)** |
+| **Mark attendance** (idle · after first tap) | 160.4 · 170.3 (160.383 · 170.332) | **160.4 · 170.3 (160.398 · 170.348: +16 bytes)** |
+| Add a class today (new) | — | 154.3 |
+| Your page `/host` | 167.8 | 168.0 |
+| Edit batch / New batch | 161.0 (S7) | 163.2 |
+| Batch · time | 164.4 · 161.8 | 164.4 · 161.8 |
+| Fees · Message | 160.4 · 162.1 | 160.3 · 162.1 |
+Every route ≤ 170 until idle. Speed Insights adds **no app JS**: two server-rendered script tags, only on Vercel, and nothing on Today / Mark attendance / Fees / Message. Vercel's own script loads after paint from `/_vercel/speed-insights/script.js` (size measured on the preview, see the PR).
+
+**Report-only items (Part E)**
+- **X-1 Admin code "didn't work" once:** the six digits are checked by Supabase Auth's own MFA service (`mfa.challengeAndVerify`), not by our code, so there is no tolerance setting of ours to widen. Most likely the code was typed near the end of its 30-second window and reached Supabase after it had rolled over (or the phone's clock drifted). Not a one-line fix → listed for S10: a hint under the box ("If it says the code didn't work, wait for the next code").
+- **X-2 Speed on Production:** couldn't be re-measured from this session (the network here blocks `vercel.app`). Run `node scripts/perf/measure.mjs https://aangan-haat.vercel.app --runs 5 --as guest` from any laptop, or read Speed Insights after it is enabled. S9b's post-merge numbers stand (`/` 369 ms median from a US machine).
+- **X-3 Test data on Production:** not deleted. The "Tes2" page (oven photo, TestFirebase) and the page with the pasted "Here's my 4-step playbook: CFO/CTO/CEO…" text are still live in the feed per Aditya's recordings; pause both from Admin → Pages (`/admin/pages`) before M2. (This session can't read the Production database: the Supabase account connected here holds other projects.)
+
+**Tests:** new `s9c-home` (S9c-1, 2, 3, 6, 10, 11), `s9c-profile` (S9c-4, 5, 6, 11, 12), `s9c-host` (S9c-7, 8, 9, 13, 14, 15). Edited only where the behaviour moved: s9-discovery, s9b-speed, onboarding, host-page, passkeys, admin, legal, profile-name, s8-alerts, signin, signin-shortcuts, phone-resident, roster (list in the PR). No privacy, RLS or money assertion weakened. Local: lint ✓ · typecheck ✓ · unit 39 files / 484 ✓ · e2e per part on both phones (see the PR).
+**Known flakes:** none (0 of 2).
+
+**Decisions I made**
+1. Q6: no one-off classes. "Add a class today" adds today's weekday to the batch for good (the editor says so: "Saturday is ticked for today's class. Tap Save batch to add it.").
+2. "Add a class today" lists only the batches of the page you're working on.
+3. Face ID per phone: after "This phone is already set up", every passkey in the list is remembered as this phone's (the phone can't say which one is its own).
+4. Mark attendance grew by 16 bytes gz (displays unchanged at 160.4 / 170.3). Everything else on that screen is server-rendered; the only client change is the disabled state.
+5. Greyed-out underlined text links look muted everywhere (one CSS rule); it also shows for a moment on Fees while a save is running.
+6. Settings uses Profile's loading screen.
+7. "Your page" card removed from Home (Profile + the host bar reach it).
+8. Speed Insights: script tags instead of the npm package (the package's React part landed in the shared chunk: +1.4 KB on every screen, Today included).
+9. `docs/PRODUCT.md` doesn't exist; the new Home and Profile order went into DESIGN.md §6 and SEGMENTS.md.
+
+**Known gaps**
+- Speed Insights' exact Hobby quota couldn't be read here (vercel.com is blocked). Vercel's docs show a free tier; the Enable screen shows the plan before anything is switched on.
+- Listing photo count pill (Q2) and one-off classes (Q6) left out: both need data changes.
+
+**Later / before M2**
+- Sentry error tracking: free plan, server-side errors first (0 KB client), Session Replay OFF, scrub phones/names/child data before send, Privacy page + LEGAL.md line. Enable before the first real M2 host.
+
+**Manual phone steps:** S9c-M1 … M5 in `docs/PHONE-TESTS.md` › Your walk (W8), after S10 with the retests.
 
 ## S9b · Speed + mode switch — merged to `main` (12 Dec 2026, PR #8, merge commit `e092e86`)
 **Commits:** `20b5b4c` Part 0 (STATE) · `0a4578a` Part A (mode switch) · `f8154b7` Part B.1 (timing tracer + `scripts/perf/measure.mjs`) · `cd01c30` Part B (speed) · `e920bdb` Part C (privacy hint) · then docs. **No migration, no new RPC, no new index.**

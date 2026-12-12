@@ -2,6 +2,153 @@
 
 The briefs Aditya pasted to start each segment, kept word for word. Earlier segments' briefs were not saved here.
 
+## S9c
+
+# S9c · UX simplify: Claude Code prompt
+
+> **Paste into: BROWSER Claude Code** (second account). Desktop built S9b; alternate accounts, never two segments at once.
+> Start a **new session** in the `aangan-haat` repo, only **after S9b (PR #8) is merged and `main` is green**. Paste everything below the line.
+> Written 12 Dec 2026 from Aditya's two iPhone screen recordings of prod (16:17 and 16:24 IST, before S9b), his written notes and his voice-note transcript (§2.0, points V-1 to V-15). The rest of §2 comes from stills of the recordings.
+> Stills: `/mnt/project-files/ux/S9c-stills-*.png` (project folder; the build session can't read them, so everything it needs is written here).
+
+---
+
+You are continuing Aangan Haat (repo `SpartaAdi/aangan-haat`, live at aangan-haat.vercel.app; Next.js App Router on Vercel + Supabase, **one database shared by Production and previews**). Production = S1–S9b on `main`. This segment is **S9c · UX simplify**: make the existing screens easier for non-tech-savvy hosts and parents (Hindi + Bigger text users). **No new features, no visual redesign** (colours, fonts, illustrations stay; that is the V2 polish pass after M2). Only remove, merge, move, reorder and re-word.
+
+## How this session runs
+- **Mode: plan → STOP for Aditya's approval → build.** Project rule for large refactors: first write `docs/plans/S9c-ux-simplify.md` (§3), post it, and **wait for Aditya's yes**. Don't write app code before that.
+- **Before the plan, ask Aditya 3–5 high-leverage questions, each with your recommended default** (§1.4 lists candidates). If he answers "defaults", use them.
+- One branch **`seg/s9c`** from the latest `origin/main`, one PR, one green commit per part. Never commit to `main`.
+- If the session runs out of room, stop at a green commit and write in `docs/STATE.md` exactly where you are.
+- Every change must point to an audit row in §2 (ID like `H-2`). Anything not in §2 is out of scope unless Aditya adds it.
+
+## 1. Before you write anything
+1. **Pre-flight (stop if it fails):** `git fetch origin`; S9b (PR #8) is merged into `origin/main`; latest `main` checks ("CI", "Database migrations") green (if running, re-check every 5 min, up to 30 min). If red, stop and tell Aditya which check and the run link.
+2. Read `docs/STATE.md`, `docs/SEGMENTS.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/PRODUCT.md` (screen inventory), `docs/PHONE-TESTS-MAP.md`, the **`aangan-ui`** skill (wins over generic UX rules) and, if installed, the **impeccable** skill (use its *distill* / *clarify* lenses only; no restyling). Read the Next.js docs for the installed version in `node_modules/next/dist/docs/` before touching routing or layouts.
+3. **Reference patterns (free, no paid tools):** WhatsApp (one search at top, settings grouped in one list with plain rows), PhonePe (Profile = short list of grouped rows, rarely-used items one level down), Urban Company (one search, category tiles, empty state that turns into a request). Don't copy their look; borrow the structure. Mobbin is **not** bought; don't suggest it unless a screen is still unclear after Aditya's review.
+4. **Questions to ask Aditya** (pick the 3–5 that matter most after reading the code; give a default for each):
+   - Q1 Profile: group rarely-used rows (phone alerts, Face ID devices, admin console) under one **"Settings"** row one tap down? *Default: yes; Bigger text and the host/resident switch stay on Profile itself.*
+   - Q2 Listing cards (V-2): photo swipe **inside** the small card thumbnail, or one thumbnail with a "1/3" count pill and swiping only on the listing page? *Default: one thumbnail + count pill. A swipe inside an ~96 px thumbnail fights vertical scroll and the tap-to-open, is hard for older hands, and adds carousel JS to Home. Cards without a photo show the category icon.*
+   - Q3 Edit batch time: keep **only** the Starts/Ends pickers and drop the 4 PM / 4:30 / 5 / 6 PM chips, or keep chips that fill the Start picker? *Default: chips fill Start and Ends = Start + 1 hr; one source of truth.*
+   - Q6 "Add a class today" (V-9): if the database can't already hold a one-off class on a day the batch doesn't run, ship only the empty-state shortcut to "Change time for one day" / Edit batch now and leave true one-off classes for S10/V1.1? *Default: yes, no migration in S9c.*
+   - Q4 Parent "Remove us from this class": move from every class card into the class page's bottom, behind a confirm? *Default: yes.*
+   - Q5 Food "Nobody offers this here yet" empty state: one button "Tell neighbours what you need" (same flow as search no-results) instead of two? *Default: yes.*
+5. Conventions as before: writes only through security-definer functions; migrations only via the "Database migrations" Action (this segment should need **none**); never overwrite an i18n key (add new keys, retire old ones in a follow-up); step IDs at the start of e2e titles; flaky-test rule (>45 min → CI-only skip + STATE "Known flakes", max 2, never privacy/RLS/money).
+
+## 2. Audit (from Aditya's recordings, 12 Dec)
+
+### 2.0 Aditya's own points (must do)
+- **A-1** Move the filter summary ("Showing everything near B2 · Change" / "Showing Food, Learn & Play for 5–7 near B2 · Change") from the bottom of the Home feed to the **top of Home**, directly under the search, so people see what they're looking at before they scroll.
+- **A-2** **One search box.** Merge "Search dance, tiffin, tuition, tailoring…" and the separate "What are you looking for? [e.g. swimming coach] Send" box (with its 4 suggestion chips) into **one** search. Typing searches listings live. When nothing matches, the no-results state says **"Didn't find it? Tell neighbours who host what you're looking for"** with one button that sends the typed words as a demand (same backend as today's demand box, same rules: raw text admin-only, public terms only at ≥ 2 people, the S9b hint "Please don't add children's names or flat numbers." stays visible at that step). The suggestion chips become search-focus suggestions (recent searches + "What neighbours are asking for"), per `aangan-ui` §2.
+- **A-3** Hide the **"Confirm your flat · Flat confirmed"** card once confirmed. Show only a small ✓ "Flat confirmed" next to the tower in Profile. Unconfirmed people still see the card.
+- **A-4** Move **"Start something: ideas and kits"** out of the Help/Terms rows at the bottom of Profile. Put it (a) as a row on the host's **Your page** card ("Ideas for your next class"), and (b) in Home's empty states (no results / empty category) as a secondary link "Start one yourself: ideas and kits". Not in the bottom bar.
+- **A-5** Host/resident switch **stays in Profile** (as built in S9b), as its **first row** (V-5). No new nav item.
+
+**From Aditya's voice note (V-1 … V-15). These win over the stills-based rows below where they differ:**
+- **V-1 Home top:** the hero "Your society's own haat" + both boxes are "clubbed" into one block: greeting line + the single search (A-2). No separate hero card.
+- **V-2 Smaller listing cards:** today two cards fill a whole phone screen. Make **every** card a compact rectangle (about 3 cards visible at 320 px): text on the left (title, host · tower, age band · day/time, ₹ price, seats left), **one photo thumbnail on the right**. Tap opens the listing page with the big gallery. Swiping photos inside the card: see Q2 (default: no, count pill instead). Keep `aangan-ui` §2 rules: text never on the photo, save icon in a contrast pill.
+- **V-3 Help, not email:** remove the "Or email us: aanganhaat.app@gmail.com" line wherever it sits under the help button (Home bottom, Profile bottom). One button **"Need help?"** opens a small sheet with two choices: **WhatsApp Aditya** · **Email us**. Complaints pages keep their email (it's a legal contact route in the Terms; don't remove it there).
+- **V-4 Install:** the big "Install Aangan Haat" button becomes the quiet one-time card in H-7.
+- **V-5 Profile top, compact:** order = small header row (name + "Edit profile" link; phone/email move inside Edit profile) with a **green ✓ "Flat confirmed"** next to the "Profile" title (replaces A-3's card) → **Switch to host/resident view** → one **Your page** card (V-6) → small tower row ("Tower B2 · Change", one line, not a big card).
+- **V-6 One page card:** "Your page" and "Your pages" become one card: current page name + Live status, with **"Switch page · Make another (up to 3)"** inside it at the top. (= P-1)
+- **V-7 Face ID:** if **this** device is already registered, hide "Add this device". It shows again only after this device's entry is deleted, or on a device not in the list. (Per device, not per account.)
+- **V-8 Ideas & kits, bigger and on top:** not a small row near Terms. A real card with one line of why ("Want to start something from home? See ideas and starter kits") at the **top of Your page** for hosts and **near the top of Profile** for residents (below the switch), plus the Home empty-state link (A-4b). This replaces A-4a's "row".
+- **V-9 "Add a class today" from Today:** with no class today the host has to go Your page → Batches → class → change time. Fit within the 3-action rule: **no 4th tile**. Put the shortcut in the **"No classes today" empty state** as its button: "Add a class today" → pick a batch → opens that batch's "Change time for one day" (if today is a batch day) or Edit batch with today's weekday pre-ticked. A true one-off class on a non-batch day needs a data change: see Q6 (default: not in S9c). Keep "Mark another day" as a text link below.
+- **V-10 Days chips:** add **"Every day"** next to Weekdays / Weekends. Weekdays and Weekends must be selectable **together** (= every day); tapping a day chip updates which group chips look selected.
+- **V-11 "Add a make-up" is unclear.** Rename to **"Add a child from another day"** with one muted line under it: "For a child making up a missed class." (Hindi too.) Plus M-1 (no empty sheet).
+- **V-12 Edit your page (Your page):** rows already filled show their value, not a prompt (e.g. "About you" shows the first line of what was written). Class times appear in one place only: the "Class times" row just links to Batches; no second editor. Otherwise Aditya is fine with this screen.
+- **V-13 Category tiles smaller:** Learn & Play · Food · Services & Made at home become one row of compact icon chips (one line each, ≥ 44 px tall), not tall tiles.
+- **V-14 Language row:** remove from Profile's Display section; the EN/हि toggle at the top stays. (= P-3)
+- **V-15 Keep as is:** host Today's big Mark attendance + Fees + Message tiles; parent "My activities" ("Your child" without the name is fine).
+- **Later, not S9c:** Admin console cleanup (Aditya: "for me, work on that later") → V1.1 / after M2.
+
+### 2.1 Resident Home (signed out and signed in)
+| ID | Seen | Problem | Fix | Tag |
+|---|---|---|---|---|
+| H-1 | Search box, then "What are you looking for?" box + 4 chips, then category tiles, all before the first listing | Two text boxes on one screen; first listing below the fold at 320 px | A-2 merge; order = greeting → search → filter summary (A-1) → category tiles → feed | WEAKER |
+| H-2 | Cards without a photo (e.g. "Aditya's Chess class") show a ~200 px empty beige area with a small icon in the corner | Wastes a screen per card; looks broken | Compact card: category icon tile on the left, text on the right (Q2) | WEAKER |
+| H-3 | Signed-in Home shows a "Your page · Tes2 · Live" card in the middle of the feed | Host item interrupting resident browsing | Move to top of Home only when signed in as a host, as a one-line row; or drop it (host bar already reaches Your page). Ask in Q list if unsure | WEAKER |
+| H-4 | Food → "Nobody offers this here yet" with two buttons ("Tell us what you need", "Know someone who runs one? Invite them") | Third separate way to ask; two buttons | One primary "Tell neighbours what you need" (same flow as A-2) + text link "Invite someone who runs one" + A-4 link (Q5) | WEAKER |
+| H-5 | Learn & Play opens sub-chips "Movement · Learning" under the tiles | Fine; keep. Make sure the filter summary (A-1) names the sub-chip | — | EXISTS |
+| H-6 | Top bar: Sign in · EN · हि, and a bell when signed in | Fine | — | EXISTS |
+| H-7 | "Install Aangan Haat" big purple button + "Need help? WhatsApp Aditya" + email at the bottom of Home | Install button is louder than any listing action | Make Install a quiet card shown once (dismissible, remembered on device); keep WhatsApp help as a text row | WEAKER |
+
+### 2.2 Profile (resident and host; one long scroll today)
+Order seen today: name/phone/email · Edit name · **Your page** · **Your pages** (switch / make another) · Switch to host/resident view · Your tower · Confirm your flat · YOUR CHOICES "Send me alerts…" toggle · **Phone alerts** row · FACE ID devices + Add this device · DISPLAY Bigger text · **Language** (duplicates the EN/हि toggle at the top of every screen) · Admin console · Start something: ideas and kits · **Help and complaints** · **Terms, privacy & complaints** · Need help? WhatsApp Aditya · email · See the welcome screens again.
+
+| ID | Problem | Fix | Tag |
+|---|---|---|---|
+| P-1 | "Your page" and "Your pages" are two rows for one idea | One row "Your page: Aditya's Chess class ›"; the switcher/"make another" lives inside it | WEAKER |
+| P-2 | Two alert controls (toggle + "Phone alerts" row) | One row "Alerts: On ›" with both inside | WEAKER |
+| P-3 | Language row duplicates the top EN/हि toggle | Remove the row (top toggle stays) | WEAKER |
+| P-4 | "complaints" appears in two rows | One row "Help, complaints & terms ›" opening Help, which links to Terms/Privacy | WEAKER |
+| P-5 | Admin console mid-list for the admin | Move to the very bottom (still admin-only) or under Settings (Q1) | WEAKER |
+| P-6 | Confirmed-flat card | A-3 | WEAKER |
+| P-7 | Ideas & kits row | A-4 | WEAKER |
+| P-8 | Target order (≤ 1.5 screens at 320 px, Bigger text off): you (name, tower ✓) · Switch view · Your page (hosts) · Bigger text · Settings › (alerts, Face ID, admin) · Help, complaints & terms › · WhatsApp Aditya | — | NEW order |
+
+### 2.3 Host screens
+| ID | Seen | Problem | Fix | Tag |
+|---|---|---|---|---|
+| T-1 | Today: Mark attendance · Fees · Message · No classes today / Today's classes · Mark another day · WhatsApp help | Good, matches the 3-action rule | Keep; don't add anything | EXISTS |
+| E-1 | Edit batch "What is it?" shows chips "+ Chess beginners", "+ Chess advanced" | Unclear if they are suggestions, the current name, or buttons that add a batch | Show the current batch name as a filled text field; suggestions below it as "Ideas: Chess beginners · Chess advanced" that fill the field | WEAKER |
+| E-2 | Time chips 4 PM / 4:30 / 5 / 6 PM **and** Starts 10:30 AM / Ends 8:30 PM pickers; neither chip matches the pickers | Two controls for one value, contradicting | Q3: one source of truth; selected chip highlighted when it equals the picker | WEAKER |
+| E-3 | Saved batch summary reads "Every day · 10:30 AM–8:30 PM" (10-hour class) | A 10-hour batch is almost certainly a slip; nothing warns | Soft check on save: if length > 3 hrs, one line "This class runs 10 hrs. Right?" with Yes / Fix (no block) | NEW (small) |
+| E-4 | Batch page: "Change time, days, seats or fee", "Change time for one day", "Cancel one day" as three blue links, then "1 of 12 seats taken", student row, "Archive this batch", sticky "Add students" | OK but links read as one block | Keep; make the three links rows with icons and ≥ 44 px height; Archive goes last, muted | WEAKER |
+| M-1 | Mark attendance → "Add a make-up" bottom sheet opens and says "Everyone in this batch is already on this day's list", and it stays over the page (grey backdrop) for 30+ s; the "Ravi · absent · Undo" toast sits on top of the sheet | Empty sheet blocks the screen; toast overlaps | When there is nobody to add, don't open a sheet: show the "Add a make-up" link disabled with that sentence under it. Toast must never overlap a sheet. **Budget: Mark attendance +0 KB** | WEAKER |
+| M-2 | "Tell absent parents (1)" green button after marking | Good | Keep | EXISTS |
+| Y-1 | Your page: "See your page", Edit your page (Photos, About you, Class times, Host states, Batches and students), Share on WhatsApp / Copy link / Share, Poster and QR code, "Opens in the last 7 days" | Long but clear | Add A-4 row; otherwise keep | EXISTS |
+
+### 2.4 Parent (My activities → class)
+| ID | Seen | Problem | Fix | Tag |
+|---|---|---|---|---|
+| C-1 | Every class card in "Your classes" shows a "Remove us from this class" link | Easy to tap by mistake; scary on the list | Move to the bottom of the class page, behind a confirm (Q4) | WEAKER |
+| C-2 | Class page: "Tell Aditya: Running late · Absent today · On leave", Fees, This month, Last 90 days | Good | Keep | EXISTS |
+
+### 2.5 Not UX: report, don't fix in S9c
+- **X-1 Admin code rejected once:** at 16:27 the admin page said "That code didn't work" for 661 637 while Google Authenticator was still showing 661 637; it worked a minute later. Check the TOTP check allows ±1 time step and the server clock; report the cause in one line. Fix only if it is a one-line tolerance change with a test; otherwise list it for S10.
+- **X-2 Slow skeletons (before S9b):** Your page showed a skeleton ~14 s (16:23), Home/Profile several seconds. Re-measure on Production after S9b with the S9b perf script; just report.
+- **X-3 Test data on Production:** listings "Tes2" (oven photo, TestFirebase) and one with a pasted "Here's my 4-step playbook: CFO/CTO/CEO…" text are live in the feed. Don't delete anything; list them in the report so Aditya can pause them before M2.
+
+## 3. The plan doc (write first, then STOP)
+`docs/plans/S9c-ux-simplify.md`: for every screen touched, a row **screen · EXISTS / WEAKER / NEW · audit IDs · what changes · files · KB impact**. Paid cost: none expected (say "₹0"; Speed Insights must be confirmed free on Hobby). Include the answers to Aditya's questions, the new Profile order (P-8) and the new Home order (H-1) as simple text wireframes. Post it and wait.
+
+## 4. Build (after approval), in this order
+0. **Part 0 · Vercel Speed Insights (own commit, first):** Aditya wants real-phone speed numbers. Read Vercel's current Speed Insights docs and Hobby-plan limits first (project is on **Hobby**; the dashboard shows some views as "Available in Plus"). Confirm it is ₹0 on Hobby; if anything needs a paid plan, stop and ask. Then `npm i @vercel/speed-insights` and add `<SpeedInsights />` from `@vercel/speed-insights/next` to the root layout so it loads after first paint (it injects an async script; don't block rendering). Measure JS gzip per route before/after. **Mark attendance (170.3 KB) and host Today have a +0 KB rule and Aditya has not approved an exception:** report the exact delta; if either grows, don't merge until Aditya says yes (options to offer: accept the delta, or keep the component off those routes). No personal data in events: no custom events with names, phones or child data; URLs only (route patterns, no query strings with personal data). Add a Privacy-page line only if Vercel's docs say data is collected beyond anonymous performance metrics, and tell Aditya. **After deploy, Aditya enables it:** Vercel dashboard → aangan-haat → Speed Insights → Enable (the session gives him this one line in its report).
+1. **Part A · Home:** V-1 + A-2 one search (+ no-results demand), A-1 summary on top, H-1 order, V-2/H-2 compact cards, V-13 small category chips, H-3, H-4, V-3 help sheet, V-4/H-7, A-4b.
+2. **Part B · Profile:** V-5 order and ✓ by title, V-6/P-1, P-2, V-14/P-3, P-4, P-5, V-7 Face ID, V-8 ideas card, V-3 help sheet. P-8 order is replaced by V-5's top + the rest of P-8.
+3. **Part C · Host:** V-9 Today empty-state shortcut, V-10 Every day, E-1, E-2, E-3, E-4, V-11 + M-1, V-12, V-8 ideas card on Your page.
+4. **Part D · Parent:** C-1.
+5. **Part E · Report-only items** X-1 (fix only if trivial), X-2, X-3.
+
+## 5. Budgets and checks
+- JS gzip (until idle + after first tap): Home ≤ 170 KB (should **drop** with one search box), Mark attendance **+0 KB**, host Today **+0 KB**, every other route ≤ 170. Before/after table in PR + STATE.md.
+- No DB migration expected. If one turns out necessary, stop and ask.
+- Privacy unchanged: demand raw text admin-only; public terms only at ≥ 2 people; no child names on any public surface; tower counts as in S9.
+- Copy: plain words, EN + HI for every new string (new keys only), facts-only per `aangan-ui` §0.
+
+## 6. Tests
+- Update existing e2e that assert the old layout (two search boxes, Profile order, make-up sheet, remove-from-class link) **only where the behaviour moved**, and note each edited test in the PR. Never weaken a privacy/RLS/money assertion.
+- New, both phones: `S9c-1` one search box on Home; typing filters; no-results shows the demand button and the hint; sending creates one demand. `S9c-2` filter summary is the first thing under search and updates with category/age chips. `S9c-3` card without photo is compact (height < X px at 320). `S9c-4` confirmed flat: no card, ✓ next to tower; unconfirmed: card shows. `S9c-5` Profile fits the P-8 order; Language row gone; one alerts row; one help row. `S9c-6` ideas & kits reachable from Your page and from a Home empty state, not from Help. `S9c-7` make-up: with nobody to add, no sheet opens; toast never covers a sheet. `S9c-8` Edit batch: one time source; > 3 hr warning shows and can be confirmed. `S9c-9` parent class card has no remove link; class page has it behind a confirm. `S9c-10` ≥ 3 compact cards visible at 320 px on Home. `S9c-11` Need help opens a sheet with WhatsApp + Email; no email line on Home/Profile. `S9c-12` Face ID: Add this device hidden when this device is registered, shown after deleting it. `S9c-13` Today with no class: "Add a class today" leads to the batch editor in ≤ 3 taps; no 4th tile. `S9c-14` Every day chip; Weekdays + Weekends together = all 7 days. `S9c-15` make-up link reads "Add a child from another day" in EN and HI.
+
+## 7. UI self-QA (before saying done)
+`aangan-ui` §7 self-audit + impeccable *distill* check on every changed screen, then screenshots at **320 px** in **English, Hindi, and Bigger text** for: Home (signed out, signed in), Home no-results, Food empty state, Profile (resident, host), Edit batch, Mark attendance (make-up case), parent class page. Nothing scrolls sideways, no clipped Hindi. Fix and re-verify; post the screenshots.
+
+## 8. Stop conditions
+Pre-flight fails · plan not yet approved · a change would weaken RLS/privacy or show child data · Home > 170 KB or Mark attendance/Today grows · a migration would be needed · a privacy/RLS/money test fails and you can't fix it, or a 3rd known flake.
+
+## 9. Out of scope
+New features · S10 (trials/booking) · colours, fonts, illustrations, motion redesign (V2 polish) · moving the mode switch out of Profile or adding a nav tab · deleting Production data · admin console redesign · paid tools.
+
+## 10. Done means
+- PR green (CI full suite + "Database migrations"), body has: audit IDs done/skipped, Aditya's answers, KB table, edited-test list, X-1/X-2/X-3 findings, "Decisions I made".
+- **Merge on green** (phone steps after S10 as for S9/S9b): merge commit, no squash. Confirm Production deployed and post-merge `main` green.
+- **Pre-M2 checklist item (docs only, build nothing):** add to `docs/SEGMENTS.md` (pre-M2 audit list) and `docs/STATE.md` ("Later / before M2"): *"Sentry error tracking: free plan, server-side errors first (0 KB client), Session Replay OFF, scrub phones/names/child data before send, Privacy page + LEGAL.md line. Enable before the first real M2 host."*
+- Docs: `docs/plans/S9c-ux-simplify.md` (final), `docs/PRODUCT.md` (new Home and Profile order, screen inventory), `docs/DESIGN.md` (compact card), `docs/STATE.md`, `docs/SEGMENTS.md` (S9c entry), `docs/PHONE-TESTS-MAP.md`, this prompt in `docs/PROMPTS.md` under S9c.
+- **Manual phone steps** (add to `docs/PHONE-TESTS.md`, run after S10 with the retests): S9c-M1 Home shows one search; search "karate" → "Didn't find it?…" → send. S9c-M2 Filter summary at top changes when you tap Food. S9c-M3 Profile fits in about one and a half screens; Bigger text still on Profile. S9c-M4 Mark attendance with everyone present: "Add a make-up" doesn't open an empty sheet. S9c-M5 Parent: remove-from-class only on the class page, with a confirm. Each in English, Hindi and Bigger text.
+
+**Aditya's answers (12 Dec 2026):** "Defaults for all. Two additions: (1) search input uses enterkeyhint="search" so the keyboard's Search key submits; (2) Speed Insights stays off Today, Mark attendance, Fees and Message now; S9d turns it on there if the bundle diet frees the room. Proceed."
+
 ## S9b
 
 S9b · Speed + mode switch: Claude Code prompt

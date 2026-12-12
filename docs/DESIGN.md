@@ -132,17 +132,22 @@ Google users are then asked for a mobile number (hosts: required and verified by
 | ID | Screen | Must have |
 |---|---|---|
 | S-07 | **Host Today** | Greeting + date. **3 big action tiles**: Mark attendance · Fees · Message (food host: Log orders · Payments · Message). Nothing else above the fold except one "next up" line ("Kathak · 4:30 PM · 9 students"). |
-| S-08 | **Resident Home** | Search ("Search dance, tiffin, tuition, tailoring…") with a **mic button (bolo)** — Web Speech API, `hi-IN` or `en-IN` by app language; hidden where the browser has no support → "What are you looking for?" box → 3 big chips Learn & Play · Food · Services & Made at home → feed of ListingCards. |
+| S-08 | **Resident Home** | (S9c) Greeting line → **one** search ("Search dance, tiffin, tuition, tailoring…", mic button where supported, keyboard Search key submits) → "Showing …" line naming what the feed shows → one row of compact chips (≥ 44 px) Learn & Play · Food · Services & Made at home → feed of compact ListingCards. No results → "Didn't find it? Tell neighbours who host what you're looking for" + one send button (the demand box, with "Please don't add children's names or flat numbers."). |
 | S-09 | **Listing page** | Space photos (40–50% vh, "1/6" pill) · title + "4.8 ★ · 11 reviews" (hidden < 5) · FactChips · "Host states: …" · batches with seats left · StickyCTA "Book free trial · Thu 4:30 PM" + "Free trial · no payment now". |
 | S-10 | **Mark attendance** | Batch picker (default = batch happening now) → list of first names, one tap each → "Done · 8 of 9 present" → parents notified. Undo toast 5 s. |
+| — | **Profile** (S9c) | You (name, ✓ Flat confirmed, Edit profile) → Switch view → Your page card / Ideas card → Tower row → Bigger text → Settings › → Help, complaints & terms › → Need help? sheet. Rarely used items (alerts, Face ID, admin) one tap down in Settings. |
 | — | Fees | Dues list: name, amount, status chip; one tap "Mark paid" (Cash / UPI / Other); "Send reminder on WhatsApp". |
 | — | Message | Template chips (Class cancelled, Fee reminder, Holiday, Custom) → recipients (batch / selected) → **Share to WhatsApp** + Copy. |
 | — | Food menu | Item rows with veg/egg mark + allergens always visible, "8 left" computed, StickyCTA "Order on WhatsApp · ₹480". |
 
+### Compact ListingCard (S9c)
+One row, about 3 visible at 320 px: text on the left (title, host · tower, age band · day/time, ₹ price or "Free", seats left), **one** photo thumbnail on the right (~96 px, 14 px radius); no photo → the category icon on a soft tint in the same box. Text never on the photo; save heart in a contrast pill. Tap opens the listing page with the big gallery. No swipe inside the card and no photo count pill.
+
 ## 7. Empty states (never dead ends)
-- Feed has nothing in a category → "Nobody offers this here yet" + "Tell us what you need" (writes to demand box) + "Know someone who runs one? Invite them".
+- Feed has nothing in a category → "Nobody offers this here yet" + one button "Tell neighbours what you need" + text links "Invite someone who runs one" · "Start one yourself: ideas and kits" (S9c).
 - Host with no students → "Add your first students" + Paste a list / Pick from contacts / Share your page link.
-- Search no results → recent searches + "What parents are asking for" (real counts) + demand box.
+- Search no results → "Didn't find it?" + one button that sends the searched words as a demand + the ideas link (S9c). Search focus → recent searches + "What neighbours are asking for" (real counts).
+- Host Today, no class → "Add a class today" (opens the batch editor with today ticked) + "Mark another day" link (S9c).
 
 ## 8. Copy rules
 - Sentence case. Specific CTAs ("Pay ₹1,500 to Priya by UPI", never "Submit").

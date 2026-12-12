@@ -210,6 +210,17 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Out:** new features · S10 · redesign · moving the switch or adding a nav item · changing the 3-tile Today · another hosting or database provider · paid or region changes (ASK items) · client caching (`staleTimes`) · trimming the words sent on full loads.
 **Claude's calls (tell Aditya):** see STATE.md → S9b → Decisions I made.
 
+## S9c · UX simplify (fix segment)
+**In:** only remove, merge, move, reorder and re-word existing screens for hosts and parents who aren't tech-savvy (Hindi + Bigger text users), from Aditya's two iPhone recordings (12 Dec 2026, audit IDs A-, V-, H-, P-, E-, M-, Y-, C-, X- in `docs/plans/S9c-ux-simplify.md`). Plus Vercel Speed Insights (route patterns only; off on Today, Mark attendance, Fees and Message until S9d).
+**New Home order:** greeting → one search (keyboard Search key submits) → "Showing …" line (what the feed shows) → one row of small chips Learn & Play · Food · Services & Made at home → compact cards. No results → "Didn't find it?" + one button that sends the searched words as a demand. Empty category → one button + Invite link + "Start one yourself: ideas and kits". Need help? sheet (WhatsApp · Email). Quiet install card, once.
+**New Profile order:** you (name, ✓ Flat confirmed, Edit profile) → Switch to host/resident view → Your page card (Switch page · Make another inside) or Ideas card → Tower row → Bigger text → Settings › (alerts, Face ID, admin, welcome screens) → Help, complaints & terms › → Need help?
+**Test:** one search box on Home; "karate" → "Didn't find it?" → send; Profile fits ~1.5 screens; Mark attendance with everyone listed opens no empty sheet; remove-from-class only on the class page, with a confirm.
+**Out:** new features · S10 · colours, fonts, illustrations, motion redesign (V2 polish) · moving the mode switch or a new nav tab · deleting Production data · admin console cleanup (V1.1) · paid tools · photo count pill and one-off classes (need data changes).
+**Claude's calls (tell Aditya):** see STATE.md → S9c → Decisions I made.
+
+### Pre-M2 audit list
+- Sentry error tracking: free plan, server-side errors first (0 KB client), Session Replay OFF, scrub phones/names/child data before send, Privacy page + LEGAL.md line. Enable before the first real M2 host.
+
 ## S10 · Trials + My activities
 **In:** "Book free trial · Thu 4:30 PM" → login if needed → child first name + age band with **parental consent** → host accept/decline → flat shown to parent only after accept; convert to enrolment; parent "My activities" (attendance history, dues, notices).
 **Test:** book a trial from phone B → host accepts on phone A → B sees the address with flat → host converts → B sees first due.
