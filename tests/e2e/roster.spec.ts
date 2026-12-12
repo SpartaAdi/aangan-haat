@@ -23,7 +23,7 @@ const uuid = (v: string) => {
   if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error("bad uuid");
   return v;
 };
-const tag = () => Array.from({ length: 5 }, () => "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)]).join("");
+const tag = () => Array.from({ length: 5 }, () => "bcdfghjklmnpqrstvwxz"[Math.floor(Math.random() * 20)]).join("");
 const RUN = tag();
 
 type Person = { context: BrowserContext; page: Page; mobile: string; id: string };
