@@ -17,8 +17,8 @@ test.describe.configure({ mode: "serial" });
 
 const RUN = tag();
 const TODAY = istToday();
-const pageName = `Aditya's Chess ${RUN}`;
-const batchName = `Chess ${RUN}`;
+const pageName = `Aditya's Abacus ${RUN}`;
+const batchName = `Abacus ${RUN}`;
 
 let host: Person; // flat confirmed in B2
 let parent: Person;
@@ -57,10 +57,11 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
     parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
     sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id = '${host.id}'`);
     // The page was made in A3 before the flat was confirmed (today's bug: any tower could be picked).
+    // Abacus, not chess: s9-ideas pauses every live chess page, which raced S9-5's bucket check.
     businessId = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, offers_trial)
-           values ('${host.id}', 'class', 'chess', ${q(pageName)}, 'tower', (select id from public.tower where code = 'A3'), '{8-10}',
-                   'Chess for children, every week.', 'Every day · evening', true) returning id`),
+           values ('${host.id}', 'class', 'abacus', ${q(pageName)}, 'tower', (select id from public.tower where code = 'A3'), '{8-10}',
+                   'Abacus for children, every week.', 'Every day · evening', true) returning id`),
     );
     sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id = '${businessId}'`);
     sql(`update public.profile set flat_status = 'verified', flat_no = 'B2-102', tower_id = (select id from public.tower where code = 'B2') where id = '${host.id}'`);
