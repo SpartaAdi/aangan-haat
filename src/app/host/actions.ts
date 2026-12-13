@@ -205,3 +205,18 @@ export async function hidePage(): Promise<{ ok: boolean }> {
     return { ok: false };
   }
 }
+
+/** S10c Q1: the one-time card on Your page. 'mine' = the tower of the host's confirmed flat; 'clubhouse'. */
+export async function fixPageLocation(form: FormData): Promise<void> {
+  const to = form.get("to");
+  if (to !== "mine" && to !== "clubhouse") return;
+  try {
+    const supabase = await createSupabaseServer();
+    const page = await loadMyPage(supabase);
+    if (!page) return;
+    const { error } = await supabase.rpc("host_page_location_fix", { p_business: page.id, p_to: to });
+    if (!error) refresh(page.page_code);
+  } catch {
+    // The card stays; the host can tap again.
+  }
+}

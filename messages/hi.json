@@ -296,7 +296,9 @@
         "made": "{category}",
         "event": "{category}"
       },
-      "ownedName": "{first} की {page}"
+      "ownedName": "{first} की {page}",
+      "atHome": "मेरे घर पर (टावर {tower})",
+      "matchLater": "फ़्लैट कन्फ़र्म होते ही हम इसे आपके फ़्लैट से मिला देंगे।"
     },
     "preview": {
       "title": "अपना पेज देखें",
@@ -458,7 +460,8 @@
     "home": "Home",
     "saved": "सेव किए",
     "activities": "मेरी activities",
-    "profile": "Profile"
+    "profile": "Profile",
+    "profileN": "प्रोफ़ाइल"
   },
   "saved": {
     "title": "सेव किए",
@@ -514,7 +517,13 @@
     "detailsPhone": "Mobile: {phone}",
     "detailsEmail": "Email: {email}",
     "settingsBodyBasic": "Alerts, welcome screens",
-    "settingsBodyAdminBasic": "Alerts, admin console"
+    "settingsBodyAdminBasic": "Alerts, admin console",
+    "titleN": "प्रोफ़ाइल",
+    "settingsN": "सेटिंग्स",
+    "alertsSectionN": "अलर्ट",
+    "towerLineN": "टावर {code}",
+    "settingsBodyBasicN": "अलर्ट, वेलकम स्क्रीन",
+    "settingsBodyAdminBasicN": "अलर्ट, एडमिन कंसोल"
   },
   "draft": {
     "bar": "आपका पेज",
@@ -839,7 +848,13 @@
     "startBody": "Class, खाना, कोई service या घर पर बनी चीज़ें? पड़ोसियों के लिए पेज बनाएं।",
     "whenFromBatches": "हर बैच के अपने दिन और समय हैं",
     "whenBatchesMore": "{first} · +{n} और",
-    "editWhenBatches": "क्लास का समय (आपके बैच से)"
+    "editWhenBatches": "क्लास का समय (आपके बैच से)",
+    "towerFix": {
+      "title": "आपके पेज पर टावर {page} लिखा है। आपका फ़्लैट टावर {flat} में है।",
+      "useMine": "{flat} करें",
+      "clubhouse": "क्लबहाउस में होता है"
+    },
+    "editStatesN": "होस्ट ने बताया"
   },
   "photos": {
     "title": "जगह की photos",
@@ -989,7 +1004,8 @@
     "pick": "हर item का जवाब हाँ या नहीं में दें।",
     "yes": "हाँ",
     "no": "नहीं",
-    "answer": "{item}: {answer}"
+    "answer": "{item}: {answer}",
+    "titleN": "होस्ट ने बताया"
   },
   "publish": {
     "title": "अपना पेज publish करें",
@@ -1038,7 +1054,8 @@
     "busy": "आज इस account से बहुत messages हो गए। कल फिर कोशिश करें।",
     "unavailable": "अभी इस host को message नहीं किया जा सकता।",
     "society": "Tulip Violet",
-    "askWhatsApp": "WhatsApp पर पूछें"
+    "askWhatsApp": "WhatsApp पर पूछें",
+    "hostStatesN": "होस्ट ने बताया"
   },
   "poster": {
     "brand": "Aangan Haat",
@@ -1397,7 +1414,8 @@
     "longCheck": "यह class {length} चलेगी। सही है?",
     "longYes": "हाँ, save करें",
     "longFix": "समय ठीक करें",
-    "dayAdded": "आज की class के लिए {day} टिक कर दिया है। जोड़ने के लिए “बैच सेव करें” दबाएं।"
+    "dayAdded": "आज की class के लिए {day} टिक कर दिया है। जोड़ने के लिए “बैच सेव करें” दबाएं।",
+    "cardCountN": "{batches} बैच · {students, plural, one {# स्टूडेंट} other {# स्टूडेंट्स}}"
   },
   "join": {
     "bar": "क्लास का invite",
@@ -1580,7 +1598,8 @@
     "addFromOther": "दूसरे दिन वाले बच्चे को जोड़ें",
     "addFromOtherHint": "छूटी हुई class पूरी करने वाले बच्चे के लिए।",
     "extraLine": "एक्स्ट्रा क्लास",
-    "extraOther": "एक्स्ट्रा क्लास · {date}"
+    "extraOther": "एक्स्ट्रा क्लास · {date}",
+    "toastCleared": "{name} · मार्क हटाया"
   },
   "parentClass": {
     "title": "क्लास",
@@ -1893,7 +1912,9 @@
     "trialNewSelf": "नई ट्रायल रिक्वेस्ट · {class}",
     "trialAccepted": "{host} ने आपका ट्रायल मान लिया · {class} · {when}",
     "trialDeclined": "{host} इस बार ट्रायल नहीं ले पाएंगे · {class}",
-    "theHost": "होस्ट"
+    "theHost": "होस्ट",
+    "testTitle": "Aangan टेस्ट",
+    "testBody": "इस फ़ोन पर अलर्ट आ रहे हैं"
   },
   "alerts": {
     "askParent": "जब {host} {child} को present मार्क करें, तो फ़ोन पर alert चाहिए?",
@@ -1920,7 +1941,13 @@
     "whatTitle": "किस बात का alert आएगा",
     "what1": "बच्चा present मार्क हुआ (दिन में एक बार), और अगर वह absent में बदले।",
     "what2": "क्लास कैंसल हुई या समय बदला, और होस्ट के भेजे नोट।",
-    "what3": "आपकी क्लास के लिए: कोई पैरेंट देर से आने, आज न आने या छुट्टी का नोट भेजे।"
+    "what3": "आपकी क्लास के लिए: कोई पैरेंट देर से आने, आज न आने या छुट्टी का नोट भेजे।",
+    "testSend": "मुझे टेस्ट अलर्ट भेजें",
+    "testSent": "भेज दिया। कुछ सेकंड में आ जाना चाहिए।",
+    "testRefused": "इस फ़ोन की अलर्ट सर्विस ने मना किया (कोड {code})। अलर्ट बंद करके फिर चालू करें, फिर दोबारा कोशिश करें।",
+    "testGone": "यह फ़ोन अब अलर्ट नहीं ले रहा। अलर्ट फिर से चालू करें।",
+    "testLimit": "आज के 5 टेस्ट हो गए। कल फिर कोशिश करें।",
+    "otherAccount": "इस फ़ोन के अलर्ट इस पर दूसरे अकाउंट को जाते हैं। यहाँ लाने के लिए चालू करें।"
   },
   "updates": {
     "title": "अपडेट",
@@ -2138,7 +2165,10 @@
     "needHint": "लिखें आपको क्या चाहिए। अगर अभी यहां कोई नहीं करता, तो एक tap में पड़ोसियों को बता सकते हैं।",
     "tellNeed": "पड़ोसियों को बताएं आपको क्या चाहिए",
     "inviteLink": "जो चलाते हैं, उन्हें बुलाएं",
-    "startOwn": "खुद शुरू करें: आइडिया और किट"
+    "startOwn": "खुद शुरू करें: आइडिया और किट",
+    "micStop": "सुनना बंद करें",
+    "micListeningLine": "सुन रहे हैं… बताइए क्या चाहिए। अपने-आप रुक जाएगा।",
+    "micFailedLine": "समझ नहीं आया। माइक दबाकर फिर कोशिश करें।"
   },
   "ideas": {
     "row": "कुछ शुरू करें: आइडिया और किट",
@@ -2258,7 +2288,8 @@
     "cancelSure": "हाँ, कैंसल करें",
     "keep": "रहने दें",
     "cancelFailed": "कैंसल नहीं हुआ। फिर कोशिश करें।",
-    "theHost": "होस्ट"
+    "theHost": "होस्ट",
+    "whatsappHost": "{host} को WhatsApp करें"
   },
   "hostTrials": {
     "todayCard": "ट्रायल रिक्वेस्ट ({n})",

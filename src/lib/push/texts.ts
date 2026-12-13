@@ -92,3 +92,8 @@ export function trialAlert(
         : fill(t.trialDeclined, { host, class: a.className });
   return { title: t.title, body: clip(body), tag: `trial-${a.trial}`, url: a.kind === "new" ? "/host/trials" : "/activities" };
 }
+
+/** S10c Part D: the test alert. Fixed words, no data about anyone (no name, class, flat or time). */
+export function testAlert(t: { testTitle: string; testBody: string }): PushPayload {
+  return { title: t.testTitle, body: t.testBody, tag: "aangan-test", url: "/profile/alerts" };
+}

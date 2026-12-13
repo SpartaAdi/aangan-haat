@@ -14,16 +14,24 @@ export type PushTarget = { endpoint: string; p256dh: string; auth: string };
 /** ok = delivered to the push service · gone = the phone unsubscribed (404/410: delete the row) · failed = try later */
 export type PushOutcome = "ok" | "gone" | "failed";
 
+/** S10c: the outcome plus the push service's HTTP status when it refused (never the endpoint or the payload). */
+export type PushResult = { outcome: PushOutcome; status?: number };
+
 export interface PushSender {
   send(target: PushTarget, payload: PushPayload, profile: string): Promise<PushOutcome>;
+  /** S10c: the same send, with the status code (for the test alert and the failure count). */
+  sendDetailed(target: PushTarget, payload: PushPayload, profile: string): Promise<PushResult>;
 }
 
 export class WebPushSender implements PushSender {
   constructor(private readonly env: NodeJS.ProcessEnv = process.env) {}
   async send(target: PushTarget, payload: PushPayload): Promise<PushOutcome> {
+    return (await this.sendDetailed(target, payload)).outcome;
+  }
+  async sendDetailed(target: PushTarget, payload: PushPayload): Promise<PushResult> {
     const publicKey = vapidPublicKey(this.env);
     const privateKey = this.env.VAPID_PRIVATE_KEY?.trim();
-    if (!publicKey || !privateKey) return "failed";
+    if (!publicKey || !privateKey) return { outcome: "failed" };
     // Loaded only when an alert goes out: never in a page's server bundle path that doesn't send.
     const webpush = await import("web-push");
     try {
@@ -33,10 +41,10 @@ export class WebPushSender implements PushSender {
         // A class alert is stale after a few hours; "high" wakes a sleeping phone for the arrival alert.
         { TTL: 6 * 3600, urgency: "high", timeout: 10_000, vapidDetails: { subject: vapidSubject(this.env), publicKey, privateKey } },
       );
-      return "ok";
+      return { outcome: "ok" };
     } catch (e) {
       const status = (e as { statusCode?: number }).statusCode;
-      return status === 404 || status === 410 ? "gone" : "failed";
+      return { outcome: status === 404 || status === 410 ? "gone" : "failed", status: typeof status === "number" ? status : undefined };
     }
   }
 }
@@ -49,10 +57,15 @@ export function fakePushLog(env: NodeJS.ProcessEnv = process.env): string {
 export class FakePushSender implements PushSender {
   constructor(private readonly file = fakePushLog()) {}
   async send(target: PushTarget, payload: PushPayload, profile: string): Promise<PushOutcome> {
-    // Endpoints ending in /gone behave like an unsubscribed phone (tests the delete path).
-    if (target.endpoint.endsWith("/gone")) return "gone";
+    return (await this.sendDetailed(target, payload, profile)).outcome;
+  }
+  async sendDetailed(target: PushTarget, payload: PushPayload, profile: string): Promise<PushResult> {
+    // Endpoints ending in /gone behave like an unsubscribed phone (tests the delete path); /refused like a push
+    // service that says no (403), for the test-alert screen.
+    if (target.endpoint.endsWith("/gone")) return { outcome: "gone", status: 410 };
+    if (target.endpoint.endsWith("/refused")) return { outcome: "failed", status: 403 };
     await appendFile(this.file, `${JSON.stringify({ at: new Date().toISOString(), profile, endpoint: target.endpoint, ...payload })}\n`);
-    return "ok";
+    return { outcome: "ok" };
   }
 }
 

@@ -43,12 +43,15 @@ export function HostJourney({
   both,
   fresh = false,
   prefill,
+  homeTower,
 }: {
   step: number;
   both: boolean;
   /** S6c "Make another page": start a new draft */
   fresh?: boolean;
   prefill?: HostPrefill;
+  /** S10c: the tower of a signed-in host's confirmed flat. Then "at home" means that tower, and there is no picker. */
+  homeTower?: string;
 }) {
   const t = useTranslations("host");
   const tCat = useTranslations("hostCategories");
@@ -74,6 +77,11 @@ export function HostJourney({
       );
     } else if (stored === null) saveHostDraft(newHostDraft());
   }, [stored, fresh, prefill]);
+
+  // S10c: a confirmed flat decides the tower of an "at home" page (the database refuses any other).
+  useEffect(() => {
+    if (homeTower && stored && stored.location === "tower" && stored.tower !== homeTower) saveHostDraft({ ...stored, tower: homeTower });
+  }, [homeTower, stored]);
 
   const d = stored;
   if (!d) return <main className="mx-auto min-h-dvh max-w-lg" aria-busy />;
@@ -181,19 +189,22 @@ export function HostJourney({
           <fieldset className="mt-6">
             <legend className="text-body font-semibold text-ink">{t("basics.whereLabel")}</legend>
             <div role="group" aria-label={t("basics.whereLabel")} className="mt-2 flex flex-wrap gap-2">
-              <Chip selected={d.location === "tower"} onSelectedChange={() => update({ location: "tower" })}>
+              <Chip selected={d.location === "tower"} onSelectedChange={() => update(homeTower ? { location: "tower", tower: homeTower } : { location: "tower" })}>
                 <span className="inline-flex items-center gap-1.5">
                   <Building2 className="size-4 shrink-0" aria-hidden />
-                  {d.tower ? t("basics.atTower", { tower: d.tower }) : t("basics.myTower")}
+                  {homeTower ? t("basics.atHome", { tower: homeTower }) : d.tower ? t("basics.atTower", { tower: d.tower }) : t("basics.myTower")}
                 </span>
               </Chip>
               <Chip selected={d.location === "clubhouse"} onSelectedChange={() => update({ location: "clubhouse" })}>
                 {t("basics.clubhouse")}
               </Chip>
             </div>
-            {d.location === "tower" && (
+            {d.location === "tower" && !homeTower && (
               <div className="mt-3">
                 <TowerPicker value={d.tower} onChange={(tower) => update({ tower })} />
+                <p className="mt-2 text-small text-ink-3" data-testid="tower-match-later">
+                  {t("basics.matchLater")}
+                </p>
               </div>
             )}
           </fieldset>

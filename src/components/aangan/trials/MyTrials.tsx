@@ -10,6 +10,7 @@ import { timeRange } from "@/lib/host/timings";
 import { cancelTrial } from "@/lib/trials/actions";
 import type { MyTrial } from "@/lib/trials/rules";
 import { cn } from "@/lib/utils";
+import { ContactButton } from "@/app/p/[code]/[[...slug]]/ContactButton";
 
 /**
  * S10 · My activities › Trials, on top: Waiting · Accepted (address + note) · Ended / Declined. Plain words, no blame.
@@ -68,6 +69,13 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
             </p>
           )}
           {x.note && state === "accepted" && <p className="mt-1 break-words text-body text-ink-2" data-testid="my-trial-note">{t("note", { note: x.note })}</p>}
+          {/* S10c: agree details in one tap. The host's number is fetched on tap (as on the class page); the parent's
+              phone never goes to the host through the app. */}
+          {state === "accepted" && (
+            <div className="mt-2" data-testid="my-trial-whatsapp-host">
+              <ContactButton code={x.code} label={t("whatsappHost", { host })} quiet />
+            </div>
+          )}
           {state === "expired" && (
             <Link href={pagePath(x.code, x.page)} prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="my-trial-whatsapp">
               {t("whatsappAsk", { host })}

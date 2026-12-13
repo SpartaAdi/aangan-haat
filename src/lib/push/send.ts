@@ -36,6 +36,8 @@ async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.Proces
   const targets = (data ?? []) as Array<{ profile_id: string; endpoint: string; p256dh: string; auth: string; locale: string }>;
   const ok: string[] = [];
   const gone: string[] = [];
+  // S10c Part G: refusals used to vanish. Now counted, and reported with the status code + push service host only.
+  const refused: Array<{ status?: number; host: string }> = [];
   await Promise.all(
     targets.flatMap((target) =>
       intents
@@ -43,13 +45,28 @@ async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.Proces
         .map(async (i) => {
           const loc: Locale = target.locale === "hi" ? "hi" : "en";
           const payload = i.build(await alertTexts(loc), loc);
-          const r = await sender.send(target, payload, target.profile_id);
-          if (r === "ok") ok.push(target.endpoint);
-          else if (r === "gone") gone.push(target.endpoint);
+          const r = await sender.sendDetailed(target, payload, target.profile_id);
+          if (r.outcome === "ok") ok.push(target.endpoint);
+          else if (r.outcome === "gone") gone.push(target.endpoint);
+          else refused.push({ status: r.status, host: pushHost(target.endpoint) });
         }),
     ),
   );
   if (ok.length || gone.length) await db.rpc("system_push_result", { p_ok: ok, p_gone: [...new Set(gone)] });
+  if (refused.length) {
+    await db.rpc("system_push_count", { p_event: "push_failed", p_n: refused.length });
+    const first = refused[0]!;
+    getErrorReporter().capture(new Error(`push refused: ${first.status ?? "no status"} by ${first.host}`), { area: "push", count: refused.length });
+  }
+}
+
+/** The push service's host only (web.push.apple.com, fcm.googleapis.com …): never the phone's own path. */
+export function pushHost(endpoint: string): string {
+  try {
+    return new URL(endpoint).host;
+  } catch {
+    return "unknown";
+  }
 }
 
 /** Runs `work` after the reply, after the Undo window. Safe to call anywhere on the server; never throws. */

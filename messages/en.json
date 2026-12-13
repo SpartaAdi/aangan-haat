@@ -296,7 +296,9 @@
         "made": "{category}",
         "event": "{category}"
       },
-      "ownedName": "{first}'s {page}"
+      "ownedName": "{first}'s {page}",
+      "atHome": "At my home (Tower {tower})",
+      "matchLater": "We'll match this to your flat once it's confirmed."
     },
     "preview": {
       "title": "Preview your page",
@@ -458,7 +460,8 @@
     "home": "Home",
     "saved": "Saved",
     "activities": "My activities",
-    "profile": "Profile"
+    "profile": "Profile",
+    "profileN": "Profile"
   },
   "saved": {
     "title": "Saved",
@@ -514,7 +517,13 @@
     "detailsPhone": "Mobile: {phone}",
     "detailsEmail": "Email: {email}",
     "settingsBodyBasic": "Alerts, welcome screens",
-    "settingsBodyAdminBasic": "Alerts, admin console"
+    "settingsBodyAdminBasic": "Alerts, admin console",
+    "titleN": "Profile",
+    "settingsN": "Settings",
+    "alertsSectionN": "Alerts",
+    "towerLineN": "Tower {code}",
+    "settingsBodyBasicN": "Alerts, welcome screens",
+    "settingsBodyAdminBasicN": "Alerts, admin console"
   },
   "draft": {
     "bar": "Your page",
@@ -839,7 +848,13 @@
     "startBody": "Run a class, food, a service or something made at home? Make a page for neighbours.",
     "whenFromBatches": "Each batch has its own days and time",
     "whenBatchesMore": "{first} · +{n} more",
-    "editWhenBatches": "Class times (from your batches)"
+    "editWhenBatches": "Class times (from your batches)",
+    "towerFix": {
+      "title": "Your page says Tower {page}. Your flat is in Tower {flat}.",
+      "useMine": "Use {flat}",
+      "clubhouse": "It's at the clubhouse"
+    },
+    "editStatesN": "Host states"
   },
   "photos": {
     "title": "Photos of the space",
@@ -989,7 +1004,8 @@
     "pick": "Answer every item with Yes or No.",
     "yes": "Yes",
     "no": "No",
-    "answer": "{item}: {answer}"
+    "answer": "{item}: {answer}",
+    "titleN": "Host states"
   },
   "publish": {
     "title": "Publish your page",
@@ -1038,7 +1054,8 @@
     "busy": "Too many messages from this account today. Try again tomorrow.",
     "unavailable": "This host can't be messaged right now.",
     "society": "Tulip Violet",
-    "askWhatsApp": "Ask on WhatsApp"
+    "askWhatsApp": "Ask on WhatsApp",
+    "hostStatesN": "Host states"
   },
   "poster": {
     "brand": "Aangan Haat",
@@ -1397,7 +1414,8 @@
     "longCheck": "This class runs {length}. Right?",
     "longYes": "Yes, save",
     "longFix": "Fix the time",
-    "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it."
+    "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it.",
+    "cardCountN": "{batches, plural, one {# batch} other {# batches}} · {students, plural, one {# student} other {# students}}"
   },
   "join": {
     "bar": "Class invite",
@@ -1580,7 +1598,8 @@
     "addFromOther": "Add a child from another day",
     "addFromOtherHint": "For a child making up a missed class.",
     "extraLine": "Extra class",
-    "extraOther": "Extra class · {date}"
+    "extraOther": "Extra class · {date}",
+    "toastCleared": "{name} · not marked"
   },
   "parentClass": {
     "title": "Class",
@@ -1893,7 +1912,9 @@
     "trialNewSelf": "New trial request · {class}",
     "trialAccepted": "{host} accepted your trial · {class} · {when}",
     "trialDeclined": "{host} can't take a trial this time · {class}",
-    "theHost": "The host"
+    "theHost": "The host",
+    "testTitle": "Aangan test",
+    "testBody": "Alerts work on this phone"
   },
   "alerts": {
     "askParent": "Get a phone alert when {host} marks {child} present?",
@@ -1920,7 +1941,13 @@
     "whatTitle": "What you get an alert for",
     "what1": "Your child marked present (once a day), and if that changes to absent.",
     "what2": "A class cancelled or moved, and notes the host sends you.",
-    "what3": "For your classes: a parent sends Running late, Absent today or On leave."
+    "what3": "For your classes: a parent sends Running late, Absent today or On leave.",
+    "testSend": "Send me a test alert",
+    "testSent": "Sent. It should arrive in a few seconds.",
+    "testRefused": "This phone's alert service said no (code {code}). Turn alerts off and on, then try again.",
+    "testGone": "This phone no longer takes alerts. Turn alerts on again.",
+    "testLimit": "That's 5 tests today. Try again tomorrow.",
+    "otherAccount": "This phone's alerts go to another account on it. Turn on to move them here."
   },
   "updates": {
     "title": "Updates",
@@ -2138,7 +2165,10 @@
     "needHint": "Type what you need. If nobody here offers it yet, you can tell neighbours in one tap.",
     "tellNeed": "Tell neighbours what you need",
     "inviteLink": "Invite someone who runs one",
-    "startOwn": "Start one yourself: ideas and kits"
+    "startOwn": "Start one yourself: ideas and kits",
+    "micStop": "Stop listening",
+    "micListeningLine": "Listening… say what you need. It stops on its own.",
+    "micFailedLine": "Didn't catch that. Tap the mic to try again."
   },
   "ideas": {
     "row": "Start something: ideas and kits",
@@ -2258,7 +2288,8 @@
     "cancelSure": "Yes, cancel",
     "keep": "Keep it",
     "cancelFailed": "Couldn't cancel. Please try again.",
-    "theHost": "The host"
+    "theHost": "The host",
+    "whatsappHost": "WhatsApp {host}"
   },
   "hostTrials": {
     "todayCard": "Trial requests ({n})",

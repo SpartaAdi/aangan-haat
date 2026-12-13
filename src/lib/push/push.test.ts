@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
 import hi from "../../../messages/hi.json";
 import { CANONICAL_PUSH_ORIGIN, pushMode, pushOrigin, vapidPublicKey } from "./config";
-import { attendanceAlert, clip, messageAlert, noticeAlert, type AlertTexts } from "./texts";
+import { attendanceAlert, clip, messageAlert, noticeAlert, testAlert, type AlertTexts } from "./texts";
 
 const env = (o: Record<string, string>) => o as unknown as NodeJS.ProcessEnv;
 const KEY = "B" + "a".repeat(86);
@@ -48,5 +48,19 @@ describe("push texts — lock screen shows first name, class and time only (S8)"
     expect(clip(long, 120).length).toBeLessThanOrEqual(120);
     expect(messageAlert(en.push as unknown as AlertTexts, { message: "m1", enrollment: "e1", body: long }).body.length).toBeLessThanOrEqual(120);
     expect(clip("short", 120)).toBe("short");
+  });
+});
+
+describe("S10c-6 · test alert — fixed words, nothing about anyone", () => {
+  it.each([
+    ["en", en.push],
+    ["hi", hi.push],
+  ] as const)("%s: fixed title + body, no placeholders, opens Phone alerts", (_l, p) => {
+    const a = testAlert(p);
+    expect(a.title).toBe(p.testTitle);
+    expect(a.body).toBe(p.testBody);
+    expect(`${a.title} ${a.body}`).not.toMatch(/[{}]|\d{3,}|[A-B]\d+-\d+/);
+    expect(a.url).toBe("/profile/alerts");
+    expect(a.tag).toBe("aangan-test");
   });
 });

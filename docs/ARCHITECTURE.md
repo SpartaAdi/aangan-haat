@@ -211,6 +211,13 @@ first), `attendance_batches` / `attendance_sheet` (+`extra`), `my_attendance` (+
 (new), per-class dues (they count every present). `batch_cancel_set` on an extra date removes the extra (+`extra_removed`).
 `system_push_attendance` sends no "absent" alert on an extra date. Not: `trial_slots`, the public page, the feed, OG images.
 
+### 3e. S10c rules and functions (13 Dec 2026) — no new tables
+- **Tower rule:** trigger `business_tower_guard` (before insert/update of `location_kind`, `tower_id` on `business`): when the owner's flat is confirmed (`profile.flat_status = 'verified'`), a `tower` location must be the owner's own tower (22023 "tower must match your flat"); clubhouse always allowed; fires only when the location changes, so older rows stay until fixed. `host_page_location_fix(page, 'mine'|'clubhouse')`: owner only; `audit_log` `page.location_fixed` (ids + choice).
+- **Push:** `private.push_reachable(profile)` (latest alerts consent granted AND a subscription). `system_push_attendance` (same shape) spends the once-a-day "present" key only when reachable. `system_push_result` also counts `push_gone`; `system_push_count('push_failed', n)` (service role). The sender reports refusals to Sentry with status + push-service host (never the endpoint). Test alert: `push_device_state(endpoint)` → mine / other / none; `push_test_target(endpoint)` (caller's own row; `rate_limit_hit('push_test', …, 5, 1 day)`; counts `push_test`); `push_test_result(endpoint, outcome)` (own row: ok → `last_ok_at`, gone → row removed).
+- **Admin:** `admin_demand` adds `id`; `admin_demand_delete(id, reason in child_name | flat_phone | other)` (admin + fresh code; `audit_log` `demand.deleted` + reason code, never the text). `/admin/audit`'s filter list lives in `src/lib/admin/audit-actions.ts`; a unit test fails when a migration writes an action not on it.
+- **Origin:** the site address comes from `NEXT_PUBLIC_SITE_ORIGIN` (validated, falls back to the Vercel address): `src/lib/origin.ts`. Plan: `docs/plans/custom-domain.md`.
+- Age range per batch (`batch.age_band_to`) was planned here and **moved to S10d** (design in `docs/plans/S10c-fixes.md`).
+
 ## 4. RLS principles (enforced in SQL, tested in pgTAP)
 1. Default deny on every table.
 2. `profile`: owner reads/writes own row; others read only `full_name` + `tower code` via a security-definer view.

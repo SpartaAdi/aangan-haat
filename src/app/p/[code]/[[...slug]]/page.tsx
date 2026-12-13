@@ -5,6 +5,9 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
+import { HistoryBack } from "@/components/aangan/HistoryBack";
+import { accountOrGuest } from "@/lib/auth/guard";
+import { isClassHostView } from "@/lib/host/load";
 import { CategoryIcon } from "@/components/aangan/CategoryIcon";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StickyCTA } from "@/components/aangan/StickyCTA";
@@ -144,12 +147,16 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   // Opened from Your page's "See your page" (?from=host): a ← back to Your page. No ?s, so it is never counted.
   const fromHost = (await searchParams)?.from === "host";
   const tc = fromHost ? await getTranslations("common") : null;
+  // S10c: signed in (and not from Your page) → a ← too: back inside the app, else Today (host view) or Home.
+  const viewer = !fromHost && user ? await accountOrGuest().catch(() => null) : null;
+  const backTo = viewer ? (viewer.profile.last_mode === "host" ? ((await isClassHostView("host")) ? "/host/today" : "/host") : "/") : null;
+  const tcBack = backTo ? await getTranslations("common") : null;
 
   return (
     <>
       <OpenCounter code={page.code} />
       {firstVisit && <LanguageBar />}
-      <TopBar start={tc ? <BackLink href="/host" label={tc("back")} /> : undefined} />
+      <TopBar start={tc ? <BackLink href="/host" label={tc("back")} /> : backTo && tcBack ? <HistoryBack fallback={backTo} label={tcBack("back")} /> : undefined} />
       <main className="mx-auto max-w-lg pb-44">
         <Gallery photos={photos} title={page.name} />
         <div className="space-y-5 px-4 pt-4">
@@ -227,7 +234,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               {/* One fact per line, under a visible "Host states" heading (her words, attributed): the single
                   run-on line was hard to scan in sunlight (S7b audit). */}
               <div className="rounded-card bg-chip-neutral p-4">
-                <h2 className="text-small font-semibold text-ink-2">{t("hostStates")}</h2>
+                <h2 className="text-small font-semibold text-ink-2">{t("hostStatesN")}</h2>
                 <ul className="mt-1 space-y-1 text-small text-ink" data-testid="host-states">
                   {states.map((st) => (
                     <li key={st}>{st}</li>

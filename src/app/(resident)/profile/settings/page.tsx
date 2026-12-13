@@ -31,12 +31,12 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <TopBar title={t("settings")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={t("settingsN")} start={<BackLink href="/profile" label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("settings")}</h1>
+        <h1 className="font-display text-h1 text-ink">{t("settingsN")}</h1>
 
         <section className={card} data-testid="alerts-card">
-          <h2 className="pt-3 text-micro font-semibold uppercase tracking-micro text-ink-3">{t("alertsSection")}</h2>
+          <h2 className="pt-3 text-micro font-semibold uppercase tracking-micro text-ink-3">{t("alertsSectionN")}</h2>
           <AlertsSwitch initial={alerts} />
           <Link href="/profile/alerts" prefetch={false} className="pressable flex min-h-14 items-center gap-3 border-t border-line py-3" data-testid="alerts-row">
             <Bell className="size-5 shrink-0 text-brand" aria-hidden />

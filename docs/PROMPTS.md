@@ -2,6 +2,122 @@
 
 The briefs Aditya pasted to start each segment, kept word for word. Earlier segments' briefs were not saved here.
 
+## S10c
+
+# S10c · Fixes from Aditya's phone test (13 Dec): Claude Code prompt
+
+> **Paste into: DESKTOP Claude Code** (browser ran S10b; alternate accounts; never two segments at once). Fresh session in the `aangan-haat` repo on latest `main`.
+> **Paste only when:** `main` is green (CI + Database migrations) and Vercel Production shows `main`'s latest commit as Ready.
+> **Before pasting (5 min, Aditya):** re-test the phone alert (S8-3) by marking a child **not yet marked today** as Present with the parent iPhone locked. Tell this session the result in your first reply: "alert OK" or "alert FAIL". It decides how deep Part G goes.
+> If you near your limit, stop at a green commit and write `docs/plans/S10c-handoff.md` (task, ordered steps, context, definition of done).
+> Written 13 Dec 2026. Plan: middle path (Aditya, 13 Dec, 22:03 IST): S10c fixes → S10d host home "two taps" → S10e resident pass + V2 polish → S11a food → S11b services → S13a host helpers → RLS → S12 → full phone test → audit → launch. **Merge on green**; phone steps wait for the full test run.
+
+---
+
+You are continuing Aangan Haat (repo `SpartaAdi/aangan-haat`, live at aangan-haat.vercel.app; Next.js App Router on Vercel + Supabase; webpack build; Serwist). **One Supabase database is shared by Production and previews; every push to a `seg/*` branch runs its migrations on it.** This segment is **S10c**: small fixes found in Aditya's 13 Dec phone test. **No redesign** (the "two taps" host home is S10d). If a fix starts to need a new screen or a new nav pattern, stop and leave it for S10d.
+
+## Why (read this, it decides your trade-offs)
+Each item below is a real problem a host or parent hit, or a safety gap. Ordered by risk:
+- **Wrong place shown to parents.** Page creation lets a host pick **any tower** (`HostJourney.tsx` › "Where" › `TowerPicker`). Aditya lives in B2, but his Chess page says "Tower A3". After a trial Accept, the parent gets his **real** flat (B2-…). The page contradicts the address. Locked principle 8: facts only.
+- **No way to remove a child's name from the demand list.** `/admin/demand` is read-only. The pre-launch "demand scrub" assumes the admin can remove a row, but today it would take SQL. Child safety (principle 7).
+- **Navigation dead ends:** Message → Class cancelled → ← lands on Batches & Students, not back on Message (`time/page.tsx:55` `BackToBatches`, opened from `MessageFlow.tsx:97`). A signed-in person on a public class page has no way back to Home/Today (← only with `?from=host`).
+- **Attendance can't be un-marked** after the 5-second Undo (`nextMark` flips Present ↔ Absent only).
+- **Phone alerts can't be checked** by a host or parent, and one phone used by two logins silently moves alerts to the last one (`push_subscribe` "on conflict (endpoint) … set profile_id").
+- **Mic:** the "Listening…" state is screen-reader only (`sr-only` in `SearchExtras.tsx`), tapping again doesn't stop it, failure is invisible, and the second use failed on Aditya's iPhone.
+- **One age band per batch** (`batch.age_band`). Real classes are mixed (e.g. 5–10).
+- **After a trial Accept, the parent has no one-tap way to agree details** with the host.
+- **Hindi gaps + admin audit filter gaps.**
+
+**Locked principles:** host operations first · free · bridge to WhatsApp/cash/UPI, never replace · 3 actions on host Today, **never a 4th tile** · platform never touches money · no fabricated data · child data minimal; flat + child name + schedule never together for anyone but the two parties · badges and labels state facts only.
+
+## How this session runs
+- **Plan → 3–5 questions with defaults → STOP for Aditya's answer → build.** If Aditya answers "defaults", use them. Write `docs/plans/S10c-fixes.md` first: each screen touched tagged **EXISTS / WEAKER / NEW**, the migration, the RPC/function list, the test list, paid cost (expected ₹0, say so).
+- One branch **`seg/s10c`** from the latest `origin/main`, one PR, **one green commit per part**. Never commit to `main`.
+- **Standing rules (every push):** lint + typecheck + unit locally before **every** push, all three green · every new e2e test waits for the **real screen, not the loading skeleton** · step IDs at the start of e2e titles + a row in `docs/PHONE-TESTS-MAP.md` · no test retried into green, skipped or `fixme`'d to pass · flaky rule: > 45 min on one flake → CI-only skip + STATE "Known flakes" (max 2), **never** for privacy, RLS or money tests · never overwrite an i18n key (add new ones, EN + HI) · writes only through security-definer functions · actions that touch student or demand data write `audit_log` (ids/counts, never names or text).
+- **Migration safety (shared DB):** additive only: new columns (nullable or with defaults), new functions, `create or replace` keeping return shapes compatible with the code on Production (add keys, never remove or rename). No drops, renames or rewrites of existing rows. **Run the migration on a fresh local database (`supabase db reset`) and the full pgTAP suite before the first push. If it fails locally, stop: do not push.**
+- **GitHub re-runs:** this session's token can't re-run jobs. Give Aditya the run link and job name; he presses "Re-run failed jobs".
+- **Performance budget:** first load ≤ 170 KB gz per route; on-tap chunks ≤ 30 KB gz and usable < 300 ms on Fast 4G + 4× CPU; **Mark attendance and host Today may not grow** (put new code in existing on-tap chunks). Report a before/after KB table with `scripts/perf/bundle-report.mjs`.
+- **Lean copy (new rule, Aditya 13 Dec):** every new line of copy is short. Detail goes behind a "More" link. Add this rule to `docs/DESIGN.md` and the copy section of the `aangan-ui` checklist.
+
+## 1. Before you write code
+1. **Pre-flight:** `git fetch origin`; latest `main` checks green. If the **only** red job is "Backup path (local database)" with a port-in-use error, note it and continue. Any other red → stop and tell Aditya the check and run link.
+2. Branch `seg/s10c` from `origin/main`.
+3. Read: `docs/STATE.md` (S7d student sheet, S8 push + cancel/holiday, S9 search/voice/demand, S9b mode, S10 trials, S10b), `docs/SEGMENTS.md` (standing rules), `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/PRODUCT.md`, `docs/PHONE-TESTS.md`, the `aangan-ui` skill, and the code each part names. Also the Next.js docs in `node_modules/next/dist/docs/` for anything you touch. Don't rely on memory.
+4. **Ask Aditya these questions, each with its default** (keep the 5 that matter most after reading the code; the rest become "Decisions I made"):
+   - **Q1 Existing pages whose tower ≠ the host's confirmed flat** (Chess = A3, Aditya = B2): *default:* never rewrite silently. Your page shows a one-time card "Your page says Tower A3. Your flat is in Tower B2. [Use B2] [It's at the clubhouse]". One tap fixes it and writes `audit_log`. A host whose flat isn't confirmed yet keeps today's picker, with the line "We'll match this to your flat once it's confirmed."
+   - **Q2 Age range shape:** *default:* two pickers "From [5–7] to [8–10]" (bands in order; same band twice = today's single band). Not tick-any-boxes, because "2–4 + 11–13" means nothing. Display "Ages 5–10". Trials accept any band inside the range; search filters match any overlap.
+   - **Q3 Clear a mark:** *default:* in Mark attendance, the row that opens under an Absent child (Sick · Travel · Other) gets a 4th chip **"Not marked"**. A Present child: tap → Absent → "Not marked". So any child is ≤ 2 taps from clear. Clearing sends no alert. The main one-tap marking is unchanged.
+   - **Q4 Test alert:** *default:* the Phone alerts card gets **"Send me a test alert"**. It sends "Aangan test · Alerts work on this phone" to **this phone only**, max **5 a day**, no data in it. If this phone's alerts belong to another account, the card says "This phone's alerts go to another account on it. Turn on to move them here."
+   - **Q5 Demand rows:** *default:* **Delete** (not hide), with a required reason chip (Child's name · Flat or phone · Other). Fresh authenticator code, as for other admin writes. `audit_log` gets `demand.deleted` + reason code (never the text). Data minimisation beats keeping a hidden copy.
+   - (Decisions you make and list: exact Hindi wording; mic copy; the ← target rules.)
+
+## 2. Build (one green commit per part)
+
+### Part A · Tower locked to the confirmed flat (+ Q1 card)
+- Page creation "Where": two chips **"At my home (Tower {code})"** (tower from `profile.tower_id` when `flat_status` is confirmed) and **"Clubhouse"**. No `TowerPicker` when the flat is confirmed. Same on any screen that edits a page's location.
+- Server-side: the create/update function refuses a `tower_id` that differs from the owner's confirmed tower (location `tower`). Existing rows are untouched (Q1 card fixes them on tap).
+- Q1 card on Your page (server-rendered), RPC `host_page_location_fix(page, 'mine' | 'clubhouse')` + `audit_log`.
+- pgTAP: another tower refused for a confirmed host; clubhouse always allowed; the fix RPC owner-only; the unconfirmed host still works.
+
+### Part B · Navigation fixes
+- **Message → Cancel one day / Change time / Holiday:** opened from Message, ← returns to Message (pass an origin param, validated against a short allow-list, never a free URL). Opened from the batch, ← returns to the batch, as today.
+- **Public class page when signed in:** a ← in the top bar. Same-site history → back; otherwise Today (host view) or Home (resident view). Signed-out visitors: unchanged.
+- e2e for both, both phones.
+
+### Part C · Attendance: clear a mark (Q3)
+- Use the existing save path with status `null` (Undo already sends it). Add the "Not marked" chip in the reason row. The code lives in the existing on-tap chunk: **Mark attendance first load must not grow**.
+- Push: clearing never sends an alert. Check `system_push_attendance` simply finds no row (pgTAP if anything changes).
+- Per-class dues follow automatically (fee × present). Add a test that a cleared Present lowers the due.
+
+### Part D · Phone alerts: test button + "another account" line (Q4)
+- New server action → RPC that returns only the **caller's** subscription for the endpoint this phone sends; sends the fixed test payload via the existing sender; rate limit 5/day per profile (`rate_limit_hit`); counts event `push_test` (no PII).
+- AlertsCard shows the "another account" line when the browser has a subscription but `push_device_on` returns false.
+- e2e with the existing fake push adapter; unit test for the payload (no names).
+
+### Part E · Mic (Bolo) fixes
+- Visible status under the search box while listening: **"Listening… say what you need. It stops on its own."** Tap the mic again = stop (`abort`). On failure, a visible line **"Didn't catch that. Tap the mic to try again."**, which clears on the next tap.
+- **Second-use failure on iPhone (unconfirmed cause):** investigate before changing anything: WebKit `webkitSpeechRecognition` needs `start()` inside the tap (check whether the `await import("./speech")` before `start()` loses the user gesture); previous instance not fully ended; Home Screen app vs Safari. Use the WebKit Playwright project where it helps and write what you found in STATE. Likely fix: preload the speech module when the search box gets focus, create the recogniser synchronously in the click handler, and `abort()` any earlier instance.
+- Home first load must not grow (status text server-rendered or in the on-tap chunk).
+
+### Part F · Age range per batch (Q2)
+- Migration: `batch.age_band_to text null` with the same check list as `age_band` (null = single band); a check that `age_band_to` is not earlier than `age_band`. Update `batch_save` and every read path that shows or filters age (public page, feed cards, filters, trial band check `trial_request` "band", parent My activities, Excel) to treat the batch as the range. Return shapes: add keys only.
+- Edit batch: "From / to" pickers per Q2. Display "Ages 5–10" (EN) and the natural Hindi form.
+- pgTAP + e2e: range saved and shown; trial with a band inside the range accepted, outside refused; a filter for 8–10 finds a 5–7→8–10 batch; adults stay a separate choice (no range with adults).
+
+### Part G · Phone alert check (depth depends on Aditya's retest)
+- **"alert OK":** add one line to STATE ("one present alert per child per day, by design; S8-3 failed in the 13 Dec test because the child was already marked that day") and add that rule to the parent-facing Help text in lean form ("You get one 'present' alert per class per day.").
+- **"alert FAIL":** find the cause before Part D ships: Vercel runtime logs + Sentry for `push attendance` / `push targets` errors at that time, `push_subscription` row for P1's endpoint (origin matches Production?), `last_ok_at`, and the sender's response codes. Report evidence; fix only what's proven.
+
+### Part H · Small fixes
+1. **Parent's accepted-trial card:** "WhatsApp {host}" button (the host's number is already shown to signed-in residents; no new data). Never give the parent's phone to the host.
+2. **Hindi:** `roster.cardCount` gets a singular/plural form ("1 स्टूडेंट" / "2 स्टूडेंट्स"); `profile.title`, `profile.settings`, `nav.profile` and the "Host states" labels (`page.editStates`, `states.title`, `pub.hostStates`) in Devanagari Hinglish per DESIGN.md (new keys if the old ones are used elsewhere; never overwrite). Grep `messages/hi.json` for any other value that is plain English with no Devanagari, list them in the PR, and fix the obvious ones.
+3. **Admin demand delete (Q5):** `admin_demand_delete(id, reason)` (admin + fresh code), button per row on `/admin/demand`, `audit_log` `demand.deleted`. pgTAP: non-admin refused; row gone; audit row has no text.
+4. **Admin audit filter:** replace the hand-kept `ACTIONS` list in `src/app/admin/audit/page.tsx` with a complete list, and add a unit/pgTAP test that fails when a migration writes an `audit_log` action missing from it (`page.*`, `photo.*`, `notice.*`, `fees.exported`, `demand.deleted`, …).
+
+### Part I · Domain readiness (plan only, nothing switched)
+Aditya will buy a domain (e.g. aanganhaat.com) before launch. **Don't buy or switch anything.** Write `docs/plans/custom-domain.md`: every place the origin is used (Firebase authorized domains + SMS text, reCAPTCHA, Supabase auth redirect URLs, passkey RP ID, which forces passkeys to be re-created once, push subscription `origin` + the origin guard, VAPID, PostHog/Sentry, OG URLs, the manifest, legal pages, `wa.me` texts, env vars), the order of steps, what users notice, and the cost (domain price: Aditya checks; Vercel domain on Hobby: ₹0). Grep for hard-coded `aangan-haat.vercel.app` and replace any with the config value (code change allowed, behaviour unchanged).
+
+### Part J · Tests
+e2e `tests/e2e/s10c-fixes.spec.ts`, both phones, step IDs first:
+`S10c-1` new page: "At my home (Tower B2)" / Clubhouse only; another tower refused by the server. `S10c-2` Q1 card fixes an A3 page in one tap. `S10c-3` Message → Class cancelled → ← back on Message; from the batch → ← back on the batch. `S10c-4` signed-in on a public page → ← lands correctly (host and resident view); signed out unchanged. `S10c-5` Absent → "Not marked" clears; Present → Absent → "Not marked"; per-class due drops; no alert. `S10c-6` Test alert sends to this phone only, 6th in a day refused; the "another account" line shows after a second login on the same browser. `S10c-7` mic states visible (listening / failed / stop) with a mocked recogniser; works twice in a row. `S10c-8` age range saved, shown, filtered; trial band check. `S10c-9` parent accepted trial shows "WhatsApp {host}". `S10c-10` admin demand delete + audit row. `S10c-11` Hindi + Bigger text at 320 px on every changed screen, no sideways scroll.
+Update `docs/PHONE-TESTS-MAP.md`. Full suite green; list every existing test you edited and why (never weaken privacy/RLS/money).
+
+### Part K · UI self-QA (before saying done)
+`aangan-ui` checklist + screenshots at **320 px, English, Hindi, Bigger text** of: page creation "Where", the Q1 card, Mark attendance with the "Not marked" chip, the Phone alerts card (test button + another-account line), the mic listening + failed states, Edit batch age range, a feed card with a range, the parent's accepted-trial card, `/admin/demand` with Delete. Fix and re-verify. Attach to the PR.
+
+## 3. Stop conditions
+Pre-flight red (other than the port clash) · plan not approved · the migration fails on a fresh local DB · a migration would drop/rename/rewrite or change a return shape Production reads · a fix needs a new screen, a new nav tab or a 4th Today tile (→ S10d) · Mark attendance, host Today or Home first load grows · any child name, flat, phone or schedule reaches a public page, feed, OG image, push text, analytics or another person · the parent's phone would reach the host · a privacy/RLS/money test fails and you can't fix it · a 3rd known flake · context running out (handoff doc).
+
+## 4. Out of scope (later segments)
+Host home "two taps" redesign, "Your classes" list, extra class from anywhere + same-day second session, bottom bar always visible, Host/Parent mode pill, current-page highlight + Close from Your page, Advanced-features switch (**S10d**) · resident pass + V2 polish (**S10e**) · food/services (**S11a/b**) · same UPI across pages, insights, price helper (**S13a**) · ratings, milestones (after launch) · actually switching the domain · RLS clean-up · S12.
+
+## 5. Done means
+- PR green (CI full suite + "Database migrations"); body: plan link, Aditya's answers, EXISTS/WEAKER/NEW table, migration summary, KB before/after table, edited tests, "Decisions I made", the mic investigation result, screenshots. **Merge on green** (merge commit, no squash, no force push); confirm Vercel Production deployed it and post-merge `main` is green.
+- Docs: `docs/plans/S10c-fixes.md` (final), `docs/plans/custom-domain.md`, `docs/STATE.md` (S10c section + Current segment + the push once-a-day note), `docs/SEGMENTS.md` (S10c as built; add S10d, S10e, S11a, S11b, S13a, RLS, S12 order per the middle path), `docs/ARCHITECTURE.md` (age range column, new RPCs, tower rule), `docs/DESIGN.md` (lean copy rule, "Where" chips, age range display), `docs/PRODUCT.md` (flows + screen inventory), `docs/PHONE-TESTS-MAP.md`, this prompt in `docs/PROMPTS.md`.
+- **Manual phone steps** in `docs/PHONE-TESTS.md` › Your walk, new row **W12** (run after S10e, with the other deferred tests): **S10c-M1** mic twice in a row on the iPhone Home Screen app, Allow and Don't Allow; listening/stop/failed lines visible. **S10c-M2** "Send me a test alert" with the phone locked arrives; then sign in as another account on the same phone → the "another account" line shows. **S10c-M3** Message → Class cancelled → ← returns to Message. **S10c-M4** Mark attendance: clear a mark (both paths), Hindi + Bigger text. **S10c-M5** Q1 card fixes Chess's tower; the class page then shows Tower B2.
+- Final report to Aditya in plain words: what a host and a parent can now do, KB before/after, Decisions I made, the mic finding, anything for the pre-launch audit.
+
+
 ## S10b
 
 # S10b · Extra class today (one-off class) + retire the v1 roster functions: Claude Code prompt

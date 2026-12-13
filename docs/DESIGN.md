@@ -104,7 +104,7 @@ No login yet.
    - Service: Tailoring & alterations, Mehendi, Beauty & grooming, Pet sitting, 1:1 tutoring
    - Made at home: Candles, Jewellery, Crafts & decor, Plants, Gifts
    - Event: Playdate, Workshop, Birthday activity, Competition, Movie or story time
-3. **Basics** (smart defaults): Page name (pre-filled "Priya's Dance Class" from first name later; editable) · Where: Tower chip or Clubhouse · Who it's for: age-band chips (classes/events) or "Everyone".
+3. **Basics** (smart defaults): Page name (pre-filled "Priya's Dance Class" from first name later; editable) · Where: Tower chip or Clubhouse (S10c: a host whose flat is confirmed sees only "At my home (Tower B2)" and "Clubhouse", no tower list; everyone else keeps the list with "We'll match this to your flat once it's confirmed.") · Who it's for: age-band chips (classes/events) or "Everyone".
 4. **Preview your page** (S-05) — their card + page as residents would see it. Banner: *"Residents see your tower, never your flat number."* CTA **Continue** (not "Sign up").
 5. **Sign in to save** (Google, mobile code or email code) → name → adult + consent screen (see 5.5).
 6. **Your page is a draft** (S-06) — checklist, starts 2/5 done (✓ Page created · ✓ Signed in):
@@ -160,6 +160,7 @@ One row, about 3 visible at 320 px: text on the left (title, host · tower, age 
 - Dates humanised: "Thu, 4 Dec · 4:30–5:30 PM · 1 hr".
 - Brand and marketing copy may use Hinglish in Roman script ("Apne aangan ka haat"); in-app UI strings in Hindi mode use Devanagari Hinglish ("Attendance लगाएं").
 - **Examples to tap, everywhere** (Aditya, 2 Dec 2026): every place a person has to write or pick something offers 3–4 tap-to-start examples that are meaningful, realistic and practical for Tulip Violet (real class times, real tiffin habits, real wording) — tapping fills the field or the whole form, then they adjust. Prefer picking (chips, day/time pickers) over typing. Blank boxes with only a placeholder are a bug. S7b checks every screen built before S4 against this.
+- **Lean copy** (Aditya, 13 Dec 2026): every new line of copy is short. Detail goes behind a "More" link, never into the line itself. One idea per line.
 - Banned words on any badge/chip: verified, safe, certified, trusted, approved, compliant, top rated, bestseller, guaranteed.
 
 ## 9. What we took from the marketplace-ux toolkit — and what we didn't

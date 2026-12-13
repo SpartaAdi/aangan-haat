@@ -29,6 +29,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFlatView } from "@/lib/verification/load";
 import { HidePage } from "./HidePage";
 import { reopenPage } from "./pages/actions";
+import { fixPageLocation } from "./actions";
 
 export const metadata = { title: "Your page" };
 // Links below are not prefetched: on a ₹12k phone the page must stay under the 170 KB JS budget
@@ -73,6 +74,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     page.status === "draft" ? loadHostPages(supabase).catch((): HostPageItem[] => []) : Promise.resolve([]),
   ]);
   const thT = await getTranslations("hostTrials");
+  const flatTower = account.profile.flat_status === "verified" ? account.profile.tower?.code : undefined;
+  const towerFix =
+    flatTower && page.location_kind === "tower" && page.tower?.code && page.tower.code !== flatTower ? { page: page.tower.code, flat: flatTower } : null;
   const canDelete = hostPages.some((p) => p.id === page.id && p.can_delete);
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
   // times and opens Batches and students; the page's own When text is no longer used.
@@ -119,7 +123,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       testId: "edit-when",
     },
     {
-      label: tp("editStates"),
+      label: tp("editStatesN"),
       value: page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : notAdded,
       empty: !page.host_states_at,
       href: "/host/states",
@@ -142,7 +146,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     check?.when && whenText
       ? { label: fromBatches ? tp("editWhenBatches") : tp("editWhen"), done: true, href: whenHref, note: whenText, editLabel: change }
       : { label: tp("when"), done: !!check?.when, href: whenHref, note: fromBatches ? tp("whenFromBatches") : undefined, editLabel: change },
-    check?.host_states && statesLine ? { label: tp("editStates"), done: true, href: "/host/states", note: statesLine, editLabel: change } : { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
+    check?.host_states && statesLine ? { label: tp("editStatesN"), done: true, href: "/host/states", note: statesLine, editLabel: change } : { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
     // Live since S3a: opens Profile → Confirm your flat and shows its status.
     { label: t("flat"), done: flat.state === "confirmed", href: flat.state === "confirmed" ? undefined : "/profile/flat", note: flatNote },
     { label: tp("mobile"), done: !!check?.mobile, href: check?.mobile ? undefined : "/host/mobile" },
@@ -208,6 +212,21 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           </section>
         )}
 
+        {/* S10c Q1: a page whose tower isn't the host's confirmed flat. Never fixed silently: one tap, then gone. */}
+        {towerFix && (
+          <section className={card} data-testid="tower-fix" aria-live="polite">
+            <p className="text-body font-semibold text-ink">{tp("towerFix.title", towerFix)}</p>
+            <form action={fixPageLocation} className="mt-3 flex flex-wrap gap-2">
+              <Button type="submit" name="to" value="mine" data-testid="tower-fix-mine">
+                {tp("towerFix.useMine", { flat: towerFix.flat })}
+              </Button>
+              <Button type="submit" name="to" value="clubhouse" variant="secondary" data-testid="tower-fix-clubhouse">
+                {tp("towerFix.clubhouse")}
+              </Button>
+            </form>
+          </section>
+        )}
+
         {/* S6c (Aditya, 10 Dec): status → Edit your page + Batches → one small Share row → opens (small) → help. */}
         {page.status === "live" ? (
           <section className={card} data-testid="page-live">
@@ -266,7 +285,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             <span className="min-w-0 flex-1">
               <span className="block break-words text-body-strong text-ink">{roster.batches === 0 ? tr("nudge") : tr("card")}</span>
               <span className="block break-words text-small text-ink-2">
-                {roster.batches === 0 ? tr("nudgeNote") : tr("cardCount", { batches: roster.batches, students: roster.students })}
+                {roster.batches === 0 ? tr("nudgeNote") : tr("cardCountN", { batches: roster.batches, students: roster.students })}
               </span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />

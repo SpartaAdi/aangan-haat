@@ -1,23 +1,13 @@
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { adminDate, adminT as t } from "@/lib/admin/t";
 import { loadAdminGate } from "@/lib/admin/session";
+import { AUDIT_ACTIONS } from "@/lib/admin/audit-actions";
 
 type Entry = { id: number; at: string; actor_id: string | null; actor_kind: "admin" | "system" | "user"; action: string; target: string | null; reason: string | null; n: number | null };
 
 const LIMIT = 200;
-// Every action the database can write (S3a + S3b). Kept as a list so the filter is a plain menu.
-const ACTIONS = [
-  "admin.granted", "mfa.enrolled",
-  "verification.file_opened", "verification.file_deleted", "verification.approved", "verification.rejected", "verification.expired",
-  // S3b
-  "import.batch_created", "draft.created", "draft.edited", "draft.deleted", "draft.expired",
-  "claim.link_created", "contact.phone_opened", "claim.accepted", "claim.confirm_asked", "claim.rejected", "claim.approved", "claim.refused",
-  "request.closed", "grievance.acknowledged", "grievance.replied", "grievance.resolved",
-  // S5 (counts in the "n" column, never names or numbers)
-  "roster.exported", "roster.parent_confirmed", "roster.parent_left", "roster.purged", "roster.test_backdated",
-  // S9 (count only)
-  "demand.purged", "idea.published", "idea.unpublished", "idea.edited",
-];
+// S10c: the complete list lives in one place, checked against every migration by a unit test.
+const ACTIONS: readonly string[] = AUDIT_ACTIONS;
 const th = "px-3 py-2 text-left text-micro font-semibold uppercase tracking-micro text-ink-3";
 const td = "px-3 py-2 align-top text-small text-ink";
 

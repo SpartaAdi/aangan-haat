@@ -19,9 +19,12 @@ export const dynamic = "force-dynamic";
  * S6d: one class at a different time on one date only (today … +60 days). S8: ?cancel=1 → no class that date.
  * Parents see both on their class screen; saving goes to Message step 2 (in the app + per-parent WhatsApp).
  */
-export default async function TimeChangePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cancel?: string }> }) {
+export default async function TimeChangePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cancel?: string; from?: string }> }) {
   const { id } = await params;
-  const mode = (await searchParams).cancel === "1" ? "cancel" : "time";
+  const sp = await searchParams;
+  const mode = sp.cancel === "1" ? "cancel" : "time";
+  // S10c: where ← goes. Only known origins (never a free URL): Message, else the batch as before.
+  const back = sp.from === "message" ? "/host/message" : `/host/batches/${encodeURIComponent(id)}`;
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?as=host&next=/host/batches/${encodeURIComponent(id)}/time`);
   const supabase = await createSupabaseServer();
@@ -52,7 +55,7 @@ export default async function TimeChangePage({ params, searchParams }: { params:
 
   return (
     <>
-      <TopBar title={mode === "cancel" ? t("cancelTitle") : t("title")} start={<BackToBatches href={`/host/batches/${batch.id}`} />} />
+      <TopBar title={mode === "cancel" ? t("cancelTitle") : t("title")} start={<BackToBatches href={back} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <header>
           <h1 className="break-words font-display text-h2 text-ink">{batch.name}</h1>

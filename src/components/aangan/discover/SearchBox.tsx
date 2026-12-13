@@ -13,7 +13,7 @@ export async function SearchBox({ q = "", asking, open = false, autoFocus = fals
   const [t, locale] = await Promise.all([getTranslations("discover"), getLocale()]);
   return (
     <div className="search-wrap relative">
-      <form action="/search" method="get" role="search" className="flex items-center gap-1 rounded-card border-[1.5px] border-ink/15 bg-surface pl-3 shadow-card focus-within:border-brand" data-testid="search-form">
+      <form action="/search" method="get" role="search" className="flex flex-wrap items-center gap-1 rounded-card border-[1.5px] border-ink/15 bg-surface pl-3 shadow-card focus-within:border-brand" data-testid="search-form">
         <Search className="size-5 shrink-0 text-ink-3" aria-hidden />
         <label htmlFor="q" className="sr-only">
           {t("searchLabel")}
@@ -31,7 +31,7 @@ export async function SearchBox({ q = "", asking, open = false, autoFocus = fals
           className="min-h-12 min-w-0 flex-1 bg-transparent py-2 text-body text-ink outline-none placeholder:text-ink-3"
           data-testid="search-input"
         />
-        <MicButton lang={locale === "hi" ? "hi-IN" : "en-IN"} labels={{ start: t("micStart"), listening: t("micListening"), failed: t("micFailed") }} />
+        <MicButton lang={locale === "hi" ? "hi-IN" : "en-IN"} labels={{ start: t("micStart"), listening: t("micListening"), failed: t("micFailed"), stop: t("micStop"), listeningLine: t("micListeningLine"), failedLine: t("micFailedLine") }} />
         <button type="submit" className="pressable grid size-11 shrink-0 place-items-center rounded-card text-brand" aria-label={t("searchGo")}>
           <Search className="size-5" aria-hidden />
         </button>
