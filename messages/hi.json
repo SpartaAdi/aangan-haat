@@ -1587,7 +1587,8 @@
     "addFromOther": "दूसरे दिन वाले बच्चे को जोड़ें",
     "addFromOtherHint": "छूटी हुई class पूरी करने वाले बच्चे के लिए।",
     "extraLine": "एक्स्ट्रा क्लास",
-    "extraOther": "एक्स्ट्रा क्लास · {date}"
+    "extraOther": "एक्स्ट्रा क्लास · {date}",
+    "toastCleared": "{name} · मार्क हटाया"
   },
   "parentClass": {
     "title": "क्लास",

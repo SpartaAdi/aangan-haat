@@ -1587,7 +1587,8 @@
     "addFromOther": "Add a child from another day",
     "addFromOtherHint": "For a child making up a missed class.",
     "extraLine": "Extra class",
-    "extraOther": "Extra class · {date}"
+    "extraOther": "Extra class · {date}",
+    "toastCleared": "{name} · not marked"
   },
   "parentClass": {
     "title": "Class",

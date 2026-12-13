@@ -194,6 +194,9 @@ export function MarkSheet({
     commit([{ e: r.e, s: "absent", r: next }], [undoOf(r)], t(next ? "toastReason" : "toastReasonCleared"));
   };
 
+  // S10c Q3: "Not marked" clears the mark (same save path as Undo: status null). Never sends an alert.
+  const clear = (r: Row) => commit([{ e: r.e, s: null, r: null }], [undoOf(r)], t("toastCleared", { name: nameOf(r) }));
+
   const retry = (r: Row) => send([undoOf(r)]);
 
   // S9d · preload on intent: pressing a sheet's button starts its download; once it's in, the sheet is mounted closed
@@ -310,9 +313,9 @@ export function MarkSheet({
                         {t("reasonLabel")}
                         {r.reason && r.reason_by === "parent" && <span data-testid="reason-from-parent"> · {t("reasonFromParent")}</span>}
                       </span>
-                      {REASONS.map((k) => (
-                        <button key={k} type="button" aria-pressed={r.reason === k} onClick={() => setReason(r, k)} className={chip(r.reason === k)} data-testid={`reason-${k}`}>
-                          {t(`reasons.${k}`)}
+                      {[...REASONS, null].map((k) => (
+                        <button key={k ?? "none"} type="button" aria-pressed={!!k && r.reason === k} onClick={() => (k ? setReason(r, k) : clear(r))} className={chip(!!k && r.reason === k)} data-testid={`reason-${k ?? "none"}`}>
+                          {k ? t(`reasons.${k}`) : t("notMarked")}
                         </button>
                       ))}
                     </div>
