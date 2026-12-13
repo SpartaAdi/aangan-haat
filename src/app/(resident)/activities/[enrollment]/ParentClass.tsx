@@ -53,6 +53,8 @@ export function ParentClass(p: {
   changes?: string[];
   /** S8: today's class is cancelled: no Running late / Absent today. */
   cancelledToday?: boolean;
+  /** S10b: today is a one-off extra class (everyone in the batch is expected). */
+  extraToday?: boolean;
   days: number[];
   joinedOn: string;
   host: string | null;
@@ -117,7 +119,7 @@ export function ParentClass(p: {
   type HostKey = "sentTo" | "tellHost" | "alsoWa" | "reasonByHost";
   const hostWord = (k: HostKey, kNo: `${HostKey}NoName`) => (p.host ? t(k, { host: p.host }) : t(kNo));
   const times = { start: p.start, end: p.end };
-  const expectedToday = !p.cancelledToday && expectedOn(p.days, p.joinedOn, p.today);
+  const expectedToday = !p.cancelledToday && (expectedOn(p.days, p.joinedOn, p.today) || (p.extraToday === true && p.joinedOn <= p.today));
   const open = noticeButtons(times, expectedToday, nowMin);
   const over = classOverToday(times, expectedToday, nowMin);
   const has = (k: NoticeKind) => notices.some((n) => n.kind === k && n.from === p.today);

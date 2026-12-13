@@ -20,7 +20,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-type Q = { kind?: string; batch?: string; date?: string; start?: string; end?: string; back?: string; on?: string; wa?: string };
+type Q = { kind?: string; batch?: string; date?: string; start?: string; end?: string; back?: string; on?: string; wa?: string; extra?: string };
 type EnrollmentRow = {
   id: string;
   batch_id: string;
@@ -40,8 +40,9 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
   const page = await loadMyPage(supabase);
   if (!page || page.type !== "class") redirect("/host");
   const today = indiaToday();
-  const [t, locale, batchesRes] = await Promise.all([
+  const [t, te, locale, batchesRes] = await Promise.all([
     getTranslations("message"),
+    getTranslations("extraClass"),
     getLocale() as Promise<Locale>,
     supabase.from("batch").select("id, name, days, start_time, end_time, day_times").eq("business_id", page.id).eq("active", true).order("start_time").order("name"),
   ]);
@@ -78,6 +79,7 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
   const picked = q.batch && UUID.test(q.batch) ? raw.find((b) => b.id === q.batch) : undefined;
   const kind: MessageKind | null = isMessageKind(q.kind) ? q.kind : null;
   let text = "";
+  let saved: string | null = null;
   if (picked && kind && q.date && ISO_DAY.test(q.date) && q.date >= today && q.date <= addDays(today, 60)) {
     const date = dayDate(q.date, locale);
     const usual = timeOnDay(weekday(q.date), picked.start_time, picked.end_time, picked.day_times);
@@ -87,11 +89,21 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
     else if (kind === "time" && q.start && q.end && HHMM.test(q.start) && HHMM.test(q.end))
       text = t("tpl.time", { ...v, time: timeRange(q.start, q.end), usual: timeRange(...usual) });
     else if (kind === "custom" && q.on === "1") text = t("tpl.on", { ...v, time: timeRange(...usual) });
+    // S10b: after "Save extra class" (Q2): "Extra class: {batch} · Sat 14 Dec, 5–6 PM".
+    else if (kind === "custom" && q.extra === "1" && q.start && q.end && HHMM.test(q.start) && HHMM.test(q.end)) {
+      text = t("tpl.extra", { ...v, time: timeRange(q.start, q.end) });
+      saved = te("savedBanner", { date });
+    }
   }
 
   return (
     <>
       <TopBar title={t("title")} start={<BackToToday />} />
+      {saved && (
+        <p role="status" className="mx-auto mt-2 max-w-lg break-words px-4 text-body font-semibold text-success-ink" data-testid="extra-saved">
+          {saved}
+        </p>
+      )}
       <MessageFlow
         batches={batches}
         page={page.name}

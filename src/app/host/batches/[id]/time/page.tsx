@@ -31,12 +31,15 @@ export default async function TimeChangePage({ params, searchParams }: { params:
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
   const today = indiaToday();
-  const [t, locale, changesRes, cancelsRes] = await Promise.all([
+  const [t, locale, changesRes, cancelsRes, extrasRes] = await Promise.all([
     getTranslations("classTime"),
     getLocale() as Promise<Locale>,
     supabase.from("batch_time_change").select("session_date, start_time, end_time").eq("batch_id", batch.id).gte("session_date", today).order("session_date"),
     supabase.from("batch_cancel").select("session_date").eq("batch_id", batch.id).gte("session_date", today).order("session_date"),
+    // S10b: extra classes (one date each) can be cancelled here too; that removes them.
+    supabase.from("batch_extra_session").select("id, session_date, start_time, end_time").eq("batch_id", batch.id).gte("session_date", today).order("session_date"),
   ]);
+  const extras = (extrasRes.data ?? []) as { id: string; session_date: string; start_time: string; end_time: string }[];
   const changes = [
     ...((changesRes.data ?? []) as { session_date: string; start_time: string; end_time: string }[]).map((c) => ({
       date: c.session_date,
@@ -44,6 +47,7 @@ export default async function TimeChangePage({ params, searchParams }: { params:
       time: timeRange(c.start_time, c.end_time),
     })),
     ...((cancelsRes.data ?? []) as { session_date: string }[]).map((c) => ({ date: c.session_date, dateText: dayDate(c.session_date, locale), time: "", cancelled: true })),
+    ...extras.map((x) => ({ date: x.session_date, dateText: dayDate(x.session_date, locale), time: `${t("extraWord")} · ${timeRange(x.start_time, x.end_time)}`, extra: x.id })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   return (
@@ -59,6 +63,7 @@ export default async function TimeChangePage({ params, searchParams }: { params:
           today={today}
           last={addDays(today, 60)}
           changes={changes}
+          extraDates={extras.map((x) => x.session_date)}
           mode={mode}
           locale={locale}
         />

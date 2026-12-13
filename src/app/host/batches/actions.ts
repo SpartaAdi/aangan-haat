@@ -304,7 +304,7 @@ export async function removeTimeChange(batchId: string, date: string): Promise<{
   return call("batch_time_change_remove", { p_batch: batchId, p_date: date }, batchId);
 }
 
-export type CancelResult = { ok: true } | Fail<"invalid" | "marked">;
+export type CancelResult = { ok: true; extraRemoved?: boolean } | Fail<"invalid" | "marked">;
 
 /** S8: no class on one date (today … +60, a class day). Refused once someone is marked for that day. */
 export async function cancelOnce(batchId: string, date: string): Promise<CancelResult> {
@@ -312,11 +312,12 @@ export async function cancelOnce(batchId: string, date: string): Promise<CancelR
     if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
     const me = await myClass();
     if (!me) return { ok: false, problem: "signed_out" };
-    const { error } = await me.supabase.rpc("batch_cancel_set", { p_batch: batchId, p_date: date });
+    const { data, error } = await me.supabase.rpc("batch_cancel_set", { p_batch: batchId, p_date: date });
     if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : error.code === "55006" ? "marked" : "failed" };
     refresh(me.page.page_code, batchId);
     revalidatePath("/activities", "layout");
-    return { ok: true };
+    // S10b: on an extra-class date "Class cancelled" removes the extra class.
+    return { ok: true, extraRemoved: (data as { extra_removed?: boolean } | null)?.extra_removed === true };
   } catch {
     return { ok: false, problem: "failed" };
   }
@@ -326,4 +327,45 @@ export async function cancelOnce(batchId: string, date: string): Promise<CancelR
 export async function removeCancel(batchId: string, date: string): Promise<{ ok: boolean }> {
   if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false };
   return call("batch_cancel_remove", { p_batch: batchId, p_date: date }, batchId);
+}
+
+
+export type ExtraResult = { ok: true; date: string } | Fail<"invalid" | "taken" | "times" | "marked">;
+
+/**
+ * S10b: one extra class on one date (today … +14, IST); the batch's weekdays never change. Refuses a date the batch
+ * already runs ("taken").
+ */
+export async function addExtraClass(batchId: string, date: string, start: string, end: string): Promise<ExtraResult> {
+  try {
+    if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
+    if (!HHMM.test(start) || !HHMM.test(end) || end <= start) return { ok: false, problem: "times" };
+    const me = await myClass();
+    if (!me) return { ok: false, problem: "signed_out" };
+    const { error } = await me.supabase.rpc("host_extra_session_create", { p_batch: batchId, p_date: date, p_start: start, p_end: end });
+    if (error) return { ok: false, problem: error.code === "23505" ? "taken" : error.code === "22023" ? (error.message === "bad times" ? "times" : "invalid") : "failed" };
+    refresh(me.page.page_code, batchId);
+    revalidatePath("/host/attendance", "layout");
+    revalidatePath("/activities", "layout");
+    return { ok: true, date };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
+}
+
+/** S10b: remove an extra class ("Remove" under Coming up). Refused once anyone is marked that day. */
+export async function removeExtraClass(batchId: string, id: string): Promise<ExtraResult> {
+  try {
+    if (!UUID.test(batchId) || !UUID.test(id)) return { ok: false, problem: "invalid" };
+    const me = await myClass();
+    if (!me) return { ok: false, problem: "signed_out" };
+    const { data, error } = await me.supabase.rpc("host_extra_session_remove", { p_id: id });
+    if (error) return { ok: false, problem: error.code === "55006" ? "marked" : "failed" };
+    refresh(me.page.page_code, batchId);
+    revalidatePath("/host/attendance", "layout");
+    revalidatePath("/activities", "layout");
+    return { ok: true, date: String((data as { date?: string } | null)?.date ?? "") };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
 }

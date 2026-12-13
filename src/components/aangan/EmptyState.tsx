@@ -11,11 +11,13 @@ type EmptyStateProps = {
   cta?: { label: string; onClick?: () => void; href?: string };
   /** A quieter text link under the button (S9c: "Mark another day" under "Add a class today"). */
   more?: { label: string; href: string; testId?: string };
+  /** S10b: a quieter second choice right under the main button ("Add Sat every week instead"). */
+  alt?: { label: string; href: string; testId?: string };
   className?: string;
 };
 
 /** EmptyState — icon + headline + 2–3 tips + one CTA. Never a dead end. */
-export function EmptyState({ icon, title, body, tips = [], cta, more, className }: EmptyStateProps) {
+export function EmptyState({ icon, title, body, tips = [], cta, alt, more, className }: EmptyStateProps) {
   return (
     <section className={cn("rounded-card bg-surface p-5 text-center shadow-card", className)}>
       <div aria-hidden className="mx-auto grid size-16 place-items-center rounded-pill bg-brand-tint text-brand [&_svg]:size-8">
@@ -43,6 +45,11 @@ export function EmptyState({ icon, title, body, tips = [], cta, more, className 
             {cta.label}
           </Button>
         ))}
+      {alt && (
+        <a href={alt.href} data-testid={alt.testId} className="pressable mt-1 flex min-h-11 items-center justify-center break-words text-small font-semibold text-ink-2 underline underline-offset-4">
+          {alt.label}
+        </a>
+      )}
       {more && (
         <a href={more.href} data-testid={more.testId} className="pressable mt-2 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
           {more.label}

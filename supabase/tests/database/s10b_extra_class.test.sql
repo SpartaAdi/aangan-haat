@@ -7,7 +7,7 @@
 -- extra date (Aditya, Q3) while "present" does; audit_log rows carry ids and counts only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(63);
+select plan(67);
 
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
   ('a0000000-0000-0000-0000-000000000b01', '919990000201', now(), 'authenticated', 'authenticated'),  -- H: host
@@ -55,6 +55,7 @@ select is((select count(*)::int from pg_policies where tablename = 'batch_extra_
 select ok(not has_function_privilege('anon', 'public.host_extra_session_create(uuid, date, text, text)', 'execute'), 'logged-out can''t add an extra class');
 select ok(not has_function_privilege('anon', 'public.host_extra_session_remove(uuid)', 'execute'), 'logged-out can''t remove one');
 select ok(not has_function_privilege('authenticated', 'private.is_extra(uuid, date)', 'execute'), 'the helper is private');
+select ok(not has_function_privilege('anon', 'public.my_extra_classes()', 'execute'), 'logged-out: no My activities extras');
 
 -- ---------- Setup: H's monthly batch (Aarav, Riya) and per-class batch (Chirag); H2's batch (Kiaan) ----------
 set local role authenticated;
@@ -127,9 +128,13 @@ select is(public.my_attendance(pg_temp.v('e_aarav')::uuid) -> 'extras',
           jsonb_build_array(jsonb_build_object('date', pg_temp.d(0), 'start', '17:00', 'end', '18:15'),
                             jsonb_build_object('date', pg_temp.d(14), 'start', '10:00', 'end', '11:00')), '… and the next two weeks of extra classes');
 select is((select count(*)::int from public.batch_extra_session), 0, 'a parent can''t read the table');
+select is((select array_agg(session_date order by session_date) from public.my_extra_classes() where enrollment_id = pg_temp.v('e_aarav')::uuid),
+          array[pg_temp.d(0), pg_temp.d(14)], 'My activities: Aarav''s extra classes');
+select is((select count(*)::int from public.my_extra_classes() where enrollment_id <> pg_temp.v('e_aarav')::uuid), 0, '… and no other child''s');
 select pg_temp.as_user('d0000000-0000-0000-0000-000000000b04');
 select throws_ok($$ select public.my_attendance(pg_temp.v('e_aarav')::uuid) $$, '42501', null, 'another parent can''t read Aarav''s class');
 select is(public.my_attendance(pg_temp.v('e_kiaan')::uuid) -> 'extras', '[]'::jsonb, 'another class''s parent sees no extra classes');
+select is((select count(*)::int from public.my_extra_classes()), 0, '… and none in My activities');
 reset role;
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);

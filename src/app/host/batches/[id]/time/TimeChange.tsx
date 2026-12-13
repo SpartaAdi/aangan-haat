@@ -13,7 +13,7 @@ import { timeOnDay, type DayTimes } from "@/lib/roster/format";
 import { plusHour } from "@/lib/roster/batch-name";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { cancelOnce, changeTimeOnce, removeCancel, removeTimeChange } from "../../actions";
+import { cancelOnce, changeTimeOnce, removeCancel, removeExtraClass, removeTimeChange } from "../../actions";
 
 const chip = (on: boolean) =>
   cn(
@@ -24,8 +24,8 @@ const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 b
 const outline = "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-3 py-2 text-body font-semibold text-brand";
 
 type Change = { date: string; dateText: string; time: string };
-/** S8: a cancelled date (time = ""). */
-type Item = Change & { cancelled?: boolean };
+/** S8: a cancelled date (time = ""). S10b: an extra class (its id). */
+type Item = Change & { cancelled?: boolean; extra?: string };
 
 /** The next class dates, as tap-to-pick chips (DESIGN §8: examples, not blank fields). */
 function nextClassDates(days: number[], today: IsoDate, last: IsoDate, n: number): IsoDate[] {
@@ -43,6 +43,7 @@ export function TimeChange({
   today,
   last,
   changes,
+  extraDates = [],
   mode = "time",
   locale,
 }: {
@@ -50,6 +51,8 @@ export function TimeChange({
   today: IsoDate;
   last: IsoDate;
   changes: Item[];
+  /** S10b: extra-class dates; in "cancel" mode they can be picked (cancelling removes the extra class). */
+  extraDates?: IsoDate[];
   mode?: "time" | "cancel";
   locale: Locale;
 }) {
@@ -57,7 +60,12 @@ export function TimeChange({
   const tr = useTranslations("roster");
   const router = useRouter();
   const ids = useId();
-  const chips = useMemo(() => nextClassDates(batch.days, today, last, 6), [batch.days, today, last]);
+  const extraOk = mode === "cancel" ? extraDates : [];
+  const chips = useMemo(
+    () => [...new Set([...nextClassDates(batch.days, today, last, 6), ...extraOk])].sort().slice(0, 6),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- extraOk follows extraDates + mode
+    [batch.days, today, last, extraDates, mode],
+  );
   const usual = (d: IsoDate): [string, string] => timeOnDay(weekday(d), batch.start, batch.end, batch.dayTimes);
   const [date, setDate] = useState<IsoDate>("");
   const [[from, to], setTimes] = useState<[string, string]>(["", ""]);
@@ -72,7 +80,7 @@ export function TimeChange({
     setTell(null);
     if (!d) return setDate("");
     if (d < today || d > last) return setProblem(t("problem.range"));
-    if (!batch.days.includes(weekday(d))) return setProblem(t("problem.notClassDay"));
+    if (!batch.days.includes(weekday(d)) && !extraOk.includes(d)) return setProblem(t("problem.notClassDay"));
     setDate(d);
     setTimes(usual(d));
   };
@@ -84,7 +92,7 @@ export function TimeChange({
       return start(async () => {
         const r = await cancelOnce(batch.id, date);
         if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.notClassDay" : r.problem === "marked" ? "problem.marked" : "problem.failed"));
-        void notify(t("cancelSaved"));
+        void notify(r.extraRemoved ? t("extraRemoved") : t("cancelSaved"));
         router.push(toMessage({ kind: "cancel", date }));
       });
     }
@@ -99,6 +107,14 @@ export function TimeChange({
 
   const remove = (c: Item) =>
     start(async () => {
+      if (c.extra) {
+        // S10b: removing an extra class = parents may need "cancelled" (refused once anyone is marked that day).
+        const x = await removeExtraClass(batch.id, c.extra);
+        if (!x.ok) return void notify(x.problem === "marked" ? t("problem.marked") : t("problem.failed"));
+        void notify(t("extraRemoved"));
+        setTell(toMessage({ kind: "cancel", date: c.date }));
+        return router.refresh();
+      }
       const r = c.cancelled ? await removeCancel(batch.id, c.date) : await removeTimeChange(batch.id, c.date);
       if (!r.ok) return void notify(t("problem.failed"));
       void notify(c.cancelled ? t("cancelRemoved") : t("removed"));
@@ -178,7 +194,7 @@ export function TimeChange({
         ) : (
           <ul className="space-y-2" data-testid="time-list">
             {changes.map((c) => (
-              <li key={`${c.date}${c.cancelled ? "x" : ""}`} className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-card" data-testid="time-item" data-cancelled={c.cancelled ? "1" : "0"}>
+              <li key={`${c.date}${c.cancelled ? "x" : c.extra ? "e" : ""}`} className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-card" data-testid="time-item" data-cancelled={c.cancelled ? "1" : "0"} data-extra={c.extra ? "1" : "0"}>
                 <span className="min-w-0 flex-1">
                   <span className="block text-body font-semibold text-ink">{c.dateText}</span>
                   <span className={cn("block text-small", c.cancelled ? "font-semibold text-danger" : "text-ink-2")}>{c.cancelled ? t("cancelledWord") : c.time}</span>

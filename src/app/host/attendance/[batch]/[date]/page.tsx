@@ -6,7 +6,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { dayDate, weekdayName } from "@/lib/attendance/format";
 import { loadSheet } from "@/lib/attendance/load";
-import { dateInWindow, indiaToday, weekday } from "@/lib/attendance/rules";
+import { addDays, dateInWindow, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
 import { timeOnDay, type DayTimes } from "@/lib/roster/format";
@@ -35,7 +35,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   const own = await supabase.from("batch").select("business_id").eq("id", batch).maybeSingle();
   const businessId = (own.data as { business_id: string } | null)?.business_id;
   if (!businessId) redirect("/host/attendance");
-  const [sheet, batchesRes, t, locale, trials, tt] = await Promise.all([
+  const [sheet, batchesRes, t, locale, trials, tt, extrasRes] = await Promise.all([
     loadSheet(supabase, batch, date),
     supabase.from("batch").select("id, name, days, start_time, end_time, day_times").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
     getTranslations("attendance"),
@@ -43,8 +43,19 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
     // S10: accepted free trials for this class on this date: a server-rendered line (no client code added here).
     loadHostTrials(supabase),
     getTranslations("hostTrials"),
+    // S10b (Q5): other extra-class dates of this batch that can still be marked (30 days back … today), shown as plain
+    // links; the date picker itself is unchanged (no client code added on this screen).
+    supabase
+      .from("batch_extra_session")
+      .select("session_date")
+      .eq("batch_id", batch)
+      .gte("session_date", addDays(today, -30))
+      .lte("session_date", today)
+      .neq("session_date", date)
+      .order("session_date", { ascending: false }),
   ]);
   if (!sheet) notFound();
+  const otherExtras = ((extrasRes.data ?? []) as { session_date: string }[]).map((r) => r.session_date);
   const trialNames = trials
     .filter((x) => x.state === "accepted" && x.batch_id === batch && x.date === date)
     .map((x) => (x.for_self ? (x.parent ?? tt("trialChip")) : `${x.child ?? ""} (${x.age_band.replace("-", "–")})`));
@@ -79,6 +90,22 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   return (
     <>
       <TopBar title={t("title")} start={<BackToToday />} />
+      {sheet.extra && (
+        <p className="mx-auto max-w-lg px-4 pt-2" data-testid="att-extra">
+          <span className="inline-flex rounded-chip bg-brand-tint px-2.5 py-1 text-small font-semibold text-brand">{t("extraLine")}</span>
+        </p>
+      )}
+      {otherExtras.length > 0 && (
+        <ul className="mx-auto flex max-w-lg flex-wrap gap-x-4 px-4 pt-1" data-testid="att-other-extras">
+          {otherExtras.map((d) => (
+            <li key={d}>
+              <Link href={`/host/attendance/${batch}/${d}`} prefetch={false} className="pressable inline-flex min-h-11 items-center text-small font-semibold text-brand underline underline-offset-4" data-testid="att-other-extra">
+                {t("extraOther", { date: dayDate(d, locale) })}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {trialNames.length > 0 && (
         <p className="mx-auto max-w-lg px-4 pt-2" data-testid="att-trials">
           <span className="flex items-start gap-2 rounded-card bg-brand-tint p-3 text-body text-ink">
@@ -94,7 +121,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
         today={today}
         dateText={date === today ? `${t("today")} · ${dayDate(date, locale)}` : dayDate(date, locale)}
         dayName={weekdayName(date, locale)}
-        onBatchDay={sheet.batch.days.includes(weekday(date))}
+        onBatchDay={sheet.batch.days.includes(weekday(date)) || sheet.extra === true}
         dayShort={dayDate(date, locale)}
         rows={sheet.rows}
         others={sheet.others}
