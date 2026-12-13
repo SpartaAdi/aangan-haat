@@ -317,7 +317,15 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
       category_other: draft.category === "other" ? draft.categoryOther.trim() : null,
       name: draft.name.trim(),
       location_kind: draft.location,
-      tower_id: draft.location === "tower" && draft.tower ? (towerIds.get(draft.tower) ?? null) : null,
+      // S10c: a confirmed flat decides the tower of an "at home" page (the database refuses any other).
+      tower_id:
+        draft.location !== "tower"
+          ? null
+          : account.profile.flat_status === "verified" && account.profile.tower_id
+            ? account.profile.tower_id
+            : draft.tower
+              ? (towerIds.get(draft.tower) ?? null)
+              : null,
       audience: asksAudience(draft.type) ? draft.audience : ["everyone"],
     };
     if (draft.nameIsSuggested && first) row.name = await possessiveName(first, draft.name.trim());

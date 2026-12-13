@@ -296,7 +296,9 @@
         "made": "{category}",
         "event": "{category}"
       },
-      "ownedName": "{first} की {page}"
+      "ownedName": "{first} की {page}",
+      "atHome": "मेरे घर पर (टावर {tower})",
+      "matchLater": "फ़्लैट कन्फ़र्म होते ही हम इसे आपके फ़्लैट से मिला देंगे।"
     },
     "preview": {
       "title": "अपना पेज देखें",
@@ -839,7 +841,12 @@
     "startBody": "Class, खाना, कोई service या घर पर बनी चीज़ें? पड़ोसियों के लिए पेज बनाएं।",
     "whenFromBatches": "हर बैच के अपने दिन और समय हैं",
     "whenBatchesMore": "{first} · +{n} और",
-    "editWhenBatches": "क्लास का समय (आपके बैच से)"
+    "editWhenBatches": "क्लास का समय (आपके बैच से)",
+    "towerFix": {
+      "title": "आपके पेज पर टावर {page} लिखा है। आपका फ़्लैट टावर {flat} में है।",
+      "useMine": "{flat} करें",
+      "clubhouse": "क्लबहाउस में होता है"
+    }
   },
   "photos": {
     "title": "जगह की photos",

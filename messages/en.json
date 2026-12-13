@@ -296,7 +296,9 @@
         "made": "{category}",
         "event": "{category}"
       },
-      "ownedName": "{first}'s {page}"
+      "ownedName": "{first}'s {page}",
+      "atHome": "At my home (Tower {tower})",
+      "matchLater": "We'll match this to your flat once it's confirmed."
     },
     "preview": {
       "title": "Preview your page",
@@ -839,7 +841,12 @@
     "startBody": "Run a class, food, a service or something made at home? Make a page for neighbours.",
     "whenFromBatches": "Each batch has its own days and time",
     "whenBatchesMore": "{first} · +{n} more",
-    "editWhenBatches": "Class times (from your batches)"
+    "editWhenBatches": "Class times (from your batches)",
+    "towerFix": {
+      "title": "Your page says Tower {page}. Your flat is in Tower {flat}.",
+      "useMine": "Use {flat}",
+      "clubhouse": "It's at the clubhouse"
+    }
   },
   "photos": {
     "title": "Photos of the space",

@@ -2,6 +2,7 @@ import { OnboardingBar } from "@/components/aangan/onboarding/OnboardingBar";
 import { HostJourney, type HostPrefill } from "./HostJourney";
 import { loadIdea } from "@/lib/ideas/load";
 import { isCategory } from "@/lib/onboarding/catalog";
+import { accountOrGuest } from "@/lib/auth/guard";
 
 export const metadata = { title: "I run something from home" };
 
@@ -12,6 +13,9 @@ export default async function HostJourneyPage({ searchParams }: { searchParams: 
   const idea = fresh === "1" && ideaSlug ? await loadIdea(ideaSlug) : null;
   const prefill: HostPrefill | undefined =
     idea && isCategory(idea.type, idea.category) ? { type: idea.type, category: idea.category, name: idea.title.slice(0, 60) } : undefined;
+  // S10c: a signed-in host with a confirmed flat puts an "at home" page in her own tower only.
+  const account = await accountOrGuest().catch(() => null);
+  const homeTower = account?.profile.flat_status === "verified" ? (account.profile.tower?.code ?? undefined) : undefined;
   const isBoth = both === "1";
   const max = isBoth ? 5 : 4;
   const step = Math.min(max, Math.max(1, Number(s) || 1));
@@ -19,7 +23,7 @@ export default async function HostJourneyPage({ searchParams }: { searchParams: 
   return (
     <>
       <OnboardingBar backHref={step === 1 ? "/onboarding" : q(step - 1)} />
-      <HostJourney step={step} both={isBoth} fresh={fresh === "1" && (step === 1 || !!prefill)} prefill={prefill} />
+      <HostJourney step={step} both={isBoth} fresh={fresh === "1" && (step === 1 || !!prefill)} prefill={prefill} homeTower={homeTower} />
     </>
   );
 }

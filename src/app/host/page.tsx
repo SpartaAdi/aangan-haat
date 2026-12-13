@@ -29,6 +29,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFlatView } from "@/lib/verification/load";
 import { HidePage } from "./HidePage";
 import { reopenPage } from "./pages/actions";
+import { fixPageLocation } from "./actions";
 
 export const metadata = { title: "Your page" };
 // Links below are not prefetched: on a ₹12k phone the page must stay under the 170 KB JS budget
@@ -73,6 +74,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     page.status === "draft" ? loadHostPages(supabase).catch((): HostPageItem[] => []) : Promise.resolve([]),
   ]);
   const thT = await getTranslations("hostTrials");
+  const flatTower = account.profile.flat_status === "verified" ? account.profile.tower?.code : undefined;
+  const towerFix =
+    flatTower && page.location_kind === "tower" && page.tower?.code && page.tower.code !== flatTower ? { page: page.tower.code, flat: flatTower } : null;
   const canDelete = hostPages.some((p) => p.id === page.id && p.can_delete);
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
   // times and opens Batches and students; the page's own When text is no longer used.
@@ -205,6 +209,21 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
               <LifeBuoy className="size-4 shrink-0" aria-hidden />
               {tp("askAbout")}
             </Link>
+          </section>
+        )}
+
+        {/* S10c Q1: a page whose tower isn't the host's confirmed flat. Never fixed silently: one tap, then gone. */}
+        {towerFix && (
+          <section className={card} data-testid="tower-fix" aria-live="polite">
+            <p className="text-body font-semibold text-ink">{tp("towerFix.title", towerFix)}</p>
+            <form action={fixPageLocation} className="mt-3 flex flex-wrap gap-2">
+              <Button type="submit" name="to" value="mine" data-testid="tower-fix-mine">
+                {tp("towerFix.useMine", { flat: towerFix.flat })}
+              </Button>
+              <Button type="submit" name="to" value="clubhouse" variant="secondary" data-testid="tower-fix-clubhouse">
+                {tp("towerFix.clubhouse")}
+              </Button>
+            </form>
           </section>
         )}
 
