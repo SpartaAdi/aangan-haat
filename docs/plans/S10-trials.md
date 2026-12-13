@@ -1,6 +1,6 @@
 # S10 · Free trials + parental consent (+ one-off class, photo count) — plan
 
-Status: **draft, waiting for Aditya's answers** (13 Dec 2026). Branch `seg/s10` from `origin/main` `7d51e74` (PR #12; all checks green, including "Backup path").
+Status: **approved** (Aditya, 13 Dec 2026: "Defaults for all 5"). Branch `seg/s10` from `origin/main` `7d51e74` (PR #12; all checks green, including "Backup path").
 Paid cost: **₹0** (no new service; Supabase, Vercel, Firebase and web push stay on their free plans).
 
 ## Pre-flight
@@ -42,5 +42,12 @@ pgTAP: every RPC + RLS rule in §A (other host, other parent, anon, flat only to
 ## Order of work (one green commit per part)
 A data → B resident → C host → D consent doors → E (extra class, pill, X-1). If context runs short after D, E moves to S10b (allowed by the prompt).
 
-## Answers from Aditya
-_(pending)_
+## Answers from Aditya (13 Dec 2026)
+1. Mobile needed to enrol → ask for a confirmed mobile before Request trial (same screen as `/join/<key>/mobile`). Default.
+2. Consent `child-1` on the trial sheet, `/join`, "Yes, that's us" + one-time card for linked parents. Default.
+3. Host sees child first name, age band, parent first name, batch, date (never flat, tower or phone during the trial); parent sees host tower + flat from Accept to 7 days after. Default.
+4. "Extra class today" replaces "Add a class today". Default.
+5. Saved children = derived from linked students + own open trials; no new child store. Default.
+Q1, Q2, Q7, Q8, Q10: prompt defaults. Q11 already adopted.
+
+**Additions:** (1) migration additive only: no drops, renames, or NOT NULL on existing columns (shared DB). If it can't be tested locally, stop and don't push. (2) Log the "Please confirm what we keep" card and the `child-1` wording as pre-launch lawyer items in `docs/legal/LAWYER-CHECKS.md`.
