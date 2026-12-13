@@ -7,10 +7,11 @@
  */
 import { SUPPORT_EMAIL } from "@/lib/society";
 import { isLocalSupabase } from "@/lib/supabase/config";
+import { CANONICAL_ORIGIN_VALUE } from "@/lib/origin";
 
 export type PushMode = "real" | "fake" | "off";
 
-export const CANONICAL_PUSH_ORIGIN = "https://aangan-haat.vercel.app";
+export const CANONICAL_PUSH_ORIGIN = CANONICAL_ORIGIN_VALUE;
 
 export function vapidPublicKey(env: NodeJS.ProcessEnv = process.env): string | null {
   const k = env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();

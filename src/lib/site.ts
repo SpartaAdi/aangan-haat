@@ -1,8 +1,9 @@
 import "server-only";
 import { headers } from "next/headers";
+import { CANONICAL_ORIGIN_VALUE } from "./origin";
 
 /** The one address every QR code and share link uses on Production (ARCHITECTURE.md §9, 25 Nov). */
-export const CANONICAL_ORIGIN = "https://aangan-haat.vercel.app";
+export const CANONICAL_ORIGIN = CANONICAL_ORIGIN_VALUE;
 
 /**
  * Where links we hand out should point. Production → the canonical address. Previews and local
