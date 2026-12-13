@@ -81,7 +81,7 @@ select ok(not (public.feed_live()::text ~* 'paused music|draft dance'), 'no paus
 select ok(not (public.feed_live()::text ~* 'B2-102|99900009|\msharma\M|\maarav\M|\mriya\M|\mkabir\M|\misha\M|\mneha\M|\msunita\M|\mkavita\M|parent'),
   'feed: no flat, phone, surname, child or parent anywhere');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.feed_live() -> 0) k),
-  array['audience','batches','category','category_other','code','host_first_name','id','location_kind','name','photo','published_at','tower','type'],
+  array['audience','batches','category','category_other','code','host_first_name','id','location_kind','name','photo','photo_count','published_at','tower','type'],
   'a card has only public_page facts');
 select is(public.feed_live() -> 1 ->> 'host_first_name', 'Priya', 'host first name only');
 select is((select (b -> 'batches' -> 0 ->> 'seats_left')::int from jsonb_array_elements(public.feed_live()) b where b ->> 'name' = 'Priya''s Kathak'), 7,
