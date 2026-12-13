@@ -1,7 +1,7 @@
 # S10b · Extra class today (one-off class) + retire the v1 roster functions — plan
 
 Written 13 Dec 2026, branch `seg/s10b` from `main` a9ea890 (S10 merged as e76f320; CI, Database migrations and Vercel Production all green on a9ea890).
-**Status: waiting for Aditya's answers (below). No code yet.**
+**Status: approved 13 Dec 2026, building.**
 Paid cost: **₹0** (no new service, no new vendor; Supabase + Vercel as today).
 
 ## Why
@@ -34,4 +34,9 @@ Paid cost: **₹0** (no new service, no new vendor; Supabase + Vercel as today).
 A data (migration + pgTAP, fresh local DB first) → B revoke → C screens → D e2e → E UI self-QA → docs → PR → merge on green.
 
 ## Answers from Aditya
-_(to fill in)_
+13 Dec 2026: "Defaults for Q1, Q2, Q4, Q5."
+- Q1 date: today, "Another day" = next 14 days; a day the batch runs is refused; a cancelled day may become the extra. Default.
+- Q2 flow: Extra class today → batch → time → Save → Message step 2 prefilled; "Add {day} every week instead" keeps S9c. Default.
+- **Q3 (changed):** everyone active in the batch is expected, **but an extra-class date never triggers the S8 absent push** (Present alerts are fine). Test for it.
+- Q4 undo: Class cancelled on an extra date removes it; refused once marked. Default.
+- Q5 Mark attendance: zero growth; date picker unchanged; server-rendered "Extra class" line + Today's link. Default.
