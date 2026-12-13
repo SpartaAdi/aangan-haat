@@ -1,7 +1,7 @@
 # S10b · Extra class today (one-off class) + retire the v1 roster functions — plan
 
 Written 13 Dec 2026, branch `seg/s10b` from `main` a9ea890 (S10 merged as e76f320; CI, Database migrations and Vercel Production all green on a9ea890).
-**Status: approved 13 Dec 2026, building.**
+**Status: approved 13 Dec 2026; built (Parts A–E). Final; "As built" at the end.**
 Paid cost: **₹0** (no new service, no new vendor; Supabase + Vercel as today).
 
 ## Why
@@ -40,3 +40,16 @@ A data (migration + pgTAP, fresh local DB first) → B revoke → C screens → 
 - **Q3 (changed):** everyone active in the batch is expected, **but an extra-class date never triggers the S8 absent push** (Present alerts are fine). Test for it.
 - Q4 undo: Class cancelled on an extra date removes it; refused once marked. Default.
 - Q5 Mark attendance: zero growth; date picker unchanged; server-rendered "Extra class" line + Today's link. Default.
+
+## As built (13 Dec 2026)
+- **Migrations (3):** `20261220100000_s10b_extra_class.sql` (table, create/remove functions, read paths, no absent alert on an
+  extra date) · `20261220110000_s10b_retire_v1_roster.sql` (REVOKE only; undo = GRANT, in the file header) ·
+  `20261220120000_s10b_my_extra_classes.sql` (`my_extra_classes()` for My activities, so `my_classes` keeps its shape).
+- **Screens:** Today empty state (NEW wording + WEAKER-to-quiet weekly link) · `/host/today/extra` (NEW page, server-rendered,
+  one client Save button) · Message step 2 (EXISTS, prefilled + green "added" line) · Cancel one day (EXISTS, removes an extra)
+  · Mark attendance (EXISTS, server-rendered "Extra class" line + links to other extra dates; date picker unchanged) · parent
+  class page + My activities (EXISTS, one new line / chip).
+- **Bundle:** host Today 156.3 → 156.3, Mark attendance 160.6 → 160.6 (own code unchanged); new page 156.6; all ≤ 170.
+- **Tests:** pgTAP 1257 (s10b_extra_class 67, s10b_retire_v1 16); e2e S10b-1 … 8 both phones; edited tests listed in STATE.
+- **Screenshots:** `docs/plans/s10b-shots/` (320 px, English, Hindi, Hindi + Bigger text).
+

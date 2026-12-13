@@ -2,6 +2,86 @@
 
 The briefs Aditya pasted to start each segment, kept word for word. Earlier segments' briefs were not saved here.
 
+## S10b
+
+# S10b · Extra class today (one-off class) + retire the v1 roster functions: Claude Code prompt
+
+> **Paste into: BROWSER Claude Code** (desktop ran S10; alternate accounts; never two segments at once). Fresh session in the `aangan-haat` repo on latest `main`.
+> **Paste only when:** S10 PR #13 is **merged** and `main` is **green** (CI + Database migrations), and Vercel Production shows the S10 merge commit as Ready. If the S9b "Saved tap" speed test flakes again on #13, it becomes a known flake under the 45-min rule (CI-only skip, STATE "Known flakes" 1 of 2) and the merge goes ahead.
+> If you near your limit, stop at a green commit and write `docs/plans/S10b-handoff.md` (task, ordered steps, context, definition of done).
+> Written 13 Dec 2026. New approach: no pilot. Aditya finishes the segments, phone-tests everything himself (PHONE-TEST-RUN), polishes, then launches to the whole society. **Merge on green**; phone steps wait for the full test run.
+
+---
+
+You are continuing Aangan Haat (repo `SpartaAdi/aangan-haat`, live at aangan-haat.vercel.app; Next.js App Router on Vercel + Supabase; webpack build; Serwist). **One Supabase database is shared by Production and previews; every push to a `seg/*` branch runs its migrations on it.** This segment is **S10b**: the two items S10 moved here (`docs/SEGMENTS.md` › S10b, `docs/STATE.md` › S10).
+
+## Why (read this, it decides your trade-offs)
+- **Bug being fixed:** S9c's "Add a class today" opens Edit batch with today's weekday ticked. A host who wants one extra Saturday class ends up with a class **every** Saturday: students expected weekly, attendance gaps, per-class dues and seat counts wrong from then on. That is silent data damage for a non-tech-savvy host. S10b makes it a **one-off class on one date**.
+- **Legal hygiene:** S10 put the consent box on `/join` and "Yes, that's us" through new `roster_invite_accept_v2` / `roster_match_answer_v2`. The old v1 functions (no consent) stayed callable so Production kept working between migration and merge. Once Production runs S10 code, **nobody should be able to link a child without consent**: the v1 functions must stop being callable.
+- **Locked principles:** host operations first; 3 actions on host Today, **never a 4th tile**; radically simple; platform never touches money (per-class dues follow presence automatically, nothing new to pay); child data minimal; flat + child name + schedule never together for anyone but the two parties.
+
+## How this session runs
+- **Plan → 3–5 questions with defaults → STOP for Aditya's answer → build.** If Aditya answers "defaults", use them. Write `docs/plans/S10b-extra-class.md` first: each screen tagged **EXISTS / WEAKER / NEW**, the migration, the RPC/function list, the test list, paid cost (expected ₹0, say so).
+- One branch **`seg/s10b`** from the latest `origin/main`, one PR, one green commit per part. Never commit to `main`.
+- **Standing rules (every push):** lint + typecheck + unit locally before **every** push, all three green · every new e2e test waits for the **real screen, not the loading skeleton** · step IDs at the start of e2e titles + a row in `docs/PHONE-TESTS-MAP.md` · no test retried into green, skipped or `fixme`'d to pass · flaky rule: > 45 min on one flake → CI-only skip + STATE "Known flakes" (max 2), **never** for privacy, RLS or money tests · never overwrite an i18n key (add new ones, EN + HI) · writes only through security-definer functions · host actions that touch student data write `audit_log` (ids/counts, never names).
+- **Migration safety (shared DB):** additive only: new table, new functions, `create or replace` of read functions **keeping their return shape compatible** with the code on Production (add keys, never remove or rename). No drops, no renames, no rewrites of existing rows. **Run the migration on a fresh local database (`supabase db reset`) and the full pgTAP suite before the first push. If it fails locally, stop: do not push.** The one non-additive step (revoking v1, Part B) is a `REVOKE EXECUTE`, reversible with a `GRANT`, and runs only after the Production check in Part B.
+- **GitHub re-runs:** this session's token can't re-run jobs. If a job needs a re-run, give Aditya the run link and the job name; he presses "Re-run failed jobs".
+- **Performance budget (adopted 13 Dec):** first load ≤ 170 KB gz per route; each on-tap chunk ≤ 30 KB gz and usable < 300 ms on Fast 4G + 4× CPU; soft target ≤ 155 KB for Mark attendance and host Today (both already above it: **neither may grow**; render extra-class info server-side). Report a before/after KB table with `scripts/perf/bundle-report.mjs`.
+
+## 1. Before you write code
+1. **Pre-flight:** `git fetch origin`; latest `main` checks ("CI", "Database migrations") green, and S10 (PR #13) is in `main`. If the **only** red job is "Backup path (local database)" with a port-in-use error, note it and continue. Any other red → stop and tell Aditya the check and run link.
+2. Branch `seg/s10b` from `origin/main`.
+3. Read: `docs/STATE.md` (S10 incl. "Decisions I made" and "Before launch"; S9c Decision 1 and V-9; S8 cancel/holiday; S6a/S6b make-ups and seats; S7 per-class dues), `docs/SEGMENTS.md` (S10, S10b + standing rules), `docs/plans/S10-trials.md` (Q9 as planned), `docs/ARCHITECTURE.md` (data model: `batch_cancel`, `batch_time_change`, `expected_students`, dues; decision log 13 Dec on v1/v2), `docs/DESIGN.md`, `docs/PRODUCT.md`, the `aangan-ui` skill, the current code (`src/app/host/today/page.tsx`, `src/app/host/today/add/page.tsx`, `BatchForm.tsx`, Mark attendance, the parent class page, the Message flow step 2), and the Next.js docs in `node_modules/next/dist/docs/` for anything you touch. Don't rely on memory.
+4. **Ask Aditya these questions, each with its default** (pick the 5 that matter most after reading the code; the rest become "Decisions I made"):
+   - **Q1 Which date:** the sheet opens on **today**, with a small "Another day" that allows any date in the **next 14 days** (hosts often plan a Saturday extra in advance and need to tell parents ahead). A date where that batch already has a class → "Sat 14 Dec already has this class." *Default: yes.*
+   - **Q2 Flow:** Today (no class today) → **"Extra class today"** (replaces "Add a class today") → pick batch (1 batch = 0 taps) → time, prefilled with the batch's usual time, end = start + usual length → **Save** → Message step 2 opens prefilled ("Extra class: {batch} · Sat 14 Dec, 5–6 PM"), exactly as Cancel one day does; the host can skip it. Under the button, a quiet link **"Add {day} every week instead"** opens today's Edit batch flow (S9c behaviour). *Default: yes (Aditya approved this flow on 12 Dec).*
+   - **Q3 Who is expected:** every **active** student of the batch is expected on the extra date (not only those whose weekdays include it); no make-ups and **no free trials** on extra dates in V1 (V1.1). *Default: yes.*
+   - **Q4 Money:** monthly-fee batches: nothing changes. Per-class batches: the existing rule (fee × present) counts the extra date automatically, like any class day. Nothing new to pay, no new screen. *Default: yes.*
+   - **Q5 Undo:** an extra class is removed with the existing **Cancel one day** (Message → Class cancelled on that date): it deletes the extra-session row (doesn't create a `batch_cancel`) and offers the cancel message. If attendance is already marked on it, refuse with the same red line as other attendance-locked edits. *Default: yes.*
+   - **Q6 Where it shows:** host Today (that date), Mark attendance (that date, list = Q3), the parent's class page + My activities ("Extra class · Sat 14 Dec, 5–6 PM"), `/updates` via the message the host sends. The **public page and feed do not show it** (no "next class" change; keeps schedules off public surfaces). *Default: yes.*
+
+## 2. Build
+
+### Part A · Data (one migration, additive)
+- `batch_extra_session(id, batch_id, session_date, start_time, end_time, created_by, created_at, unique(batch_id, session_date))` + index on `(batch_id, session_date)`; RLS on, privileges like `batch_cancel` (read via functions/allowed selects, writes **only** via security-definer RPCs). Session date in **IST**, `session_date >= today_ist` and `<= today_ist + 14`.
+- RPCs: `host_extra_session_create(batch_id, date, start, end)` (owner check; page live; batch active; refuses a date the batch already runs, a cancelled date is allowed and becomes the extra), `host_extra_session_remove(id)` (refuses if attendance exists). Both write `audit_log`.
+- Read paths that must include extra dates (`create or replace`, same return shape + new keys only): `expected_students` (Q3), host Today's sessions, Mark attendance's session list/date sheet, parent class page "next class" + My activities, per-class dues calculation, S8 attendance push (it follows marks, so check it simply works). **Not** `trial_slots`, the public page or the feed (Q3, Q6).
+- pgTAP for every RPC and RLS rule: another host can't create/remove/read; a parent sees only their child's batch's extra dates; anon sees none; weekdays of the batch are unchanged after create; per-class due counts a present on an extra date; monthly due unchanged; remove refused after a mark; date outside 0–14 days refused; IST boundary at 23:30 IST.
+
+### Part B · Retire v1 roster functions
+1. `grep` the repo: no code path calls `roster_invite_accept` or `roster_match_answer` (v1) any more; only the `_v2` functions.
+2. **Production check:** confirm Vercel Production's current deployment is the S10 merge commit or later (Vercel dashboard/API or the deployed build id). If you can't confirm it, stop this part and ask Aditya.
+3. Migration: `revoke execute on function public.roster_invite_accept(...), public.roster_match_answer(...) from anon, authenticated, public;` (exact signatures from the S5/S8 migrations). **No DROP** (a GRANT can undo it). Update the ARCHITECTURE decision log.
+4. pgTAP: `authenticated` and `anon` can't execute v1; v2 still works and still requires consent.
+5. Remove any dead client code or i18n keys that only served v1 (keep the keys if anything else uses them).
+
+### Part C · Host + parent screens
+- Today: "Add a class today" → **"Extra class today"** + quiet "Add {day} every week instead" (Q2). Still exactly **3 tiles**. If today already has a class, the button stays hidden as now; "Another day" is reachable from the sheet only.
+- Extra class sheet (or page, whichever keeps Today's first load unchanged): batch → date (Q1) → time → Save → "Extra class added for Sat 14 Dec." → Message step 2 prefilled.
+- Mark attendance on an extra date: header line "Extra class" (server-rendered; **no new client JS on this route**).
+- Parent: class page + My activities line "Extra class · Sat 14 Dec, 5–6 PM"; Hindi wording natural.
+- Copy EN + HI, new keys only.
+
+### Part D · Tests
+e2e `tests/e2e/s10b-extra-class.spec.ts`, both phones, step IDs first in titles:
+`S10b-1` (= old S10-10) Today with no class → Extra class today → 1 batch, 0 taps → Save → batch weekdays **unchanged** (Edit batch shows the same days); Today and Mark attendance show the class; parent class page shows "Extra class · …". `S10b-2` Message step 2 opens prefilled after Save; skip works. `S10b-3` "Add {day} every week instead" still opens Edit batch with the day ticked (S9c-13 behaviour preserved, update that test only if its button label moved). `S10b-4` per-class batch: mark present on the extra date → the parent's due rises by one class fee; monthly batch: unchanged. `S10b-5` Cancel one day on the extra date removes it; after a mark, refused with the red line. `S10b-6` date already a class day → refused message; another host / another parent / anon never see it (network responses). `S10b-7` v1 roster functions refused for a signed-in user (direct RPC call); `/join` + "Yes, that's us" still work with the consent box. `S10b-8` Hindi + Bigger text at 320 px on every new/changed screen, no sideways scroll.
+Update `docs/PHONE-TESTS-MAP.md` (S10-10 → S10b-1). Full suite green; list every existing test you edited and why (never weaken privacy/RLS/money).
+
+### Part E · UI self-QA (before saying done)
+`aangan-ui` checklist + screenshots at **320 px, English, Hindi, Bigger text** of: Today with "Extra class today", the extra-class sheet (today and "Another day"), Message step 2 prefilled, Mark attendance on an extra date, parent class page + My activities line. Fix and re-verify. Attach to the PR.
+
+## 3. Stop conditions
+Pre-flight red (other than the port clash) · plan not approved · the migration fails on a fresh local DB · a migration would drop/rename/rewrite or change a return shape Production reads · Production not confirmed on S10 before the revoke · a 4th Today tile would be needed · Mark attendance or host Today first load grows · any child name, flat or schedule reaches a public page, feed, OG image, push text, analytics or another person · a privacy/RLS/money test fails and you can't fix it · a 3rd known flake · context running out (handoff doc).
+
+## 4. Out of scope
+Make-ups or trials on extra dates (V1.1) · recurring "every other week" patterns · showing extra classes on the public page or feed · new fees or payment screens · S11 food · S12 launch hardening (export, deletion, consent withdrawal) · overlapping-RLS clean-up (own segment before launch) · visual polish (V2) · admin console clean-up (V1.1).
+
+## 5. Done means
+- PR green (CI full suite + "Database migrations"); body: plan link, Aditya's answers, EXISTS/WEAKER/NEW table, migration summary (incl. the REVOKE and how to undo it), KB before/after table, edited tests, "Decisions I made", screenshots. **Merge on green** (merge commit, no squash, no force push); confirm Vercel Production deployed it and post-merge `main` is green.
+- Docs: `docs/plans/S10b-extra-class.md` (final), `docs/STATE.md` (S10b section + Current segment), `docs/SEGMENTS.md` (S10b as built), `docs/ARCHITECTURE.md` (table, RPCs, read paths, v1 revoke in the decision log), `docs/DESIGN.md` (extra-class sheet), `docs/PRODUCT.md` (flow + screen inventory), `docs/PHONE-TESTS-MAP.md`, this prompt in `docs/PROMPTS.md`.
+- **Manual phone steps** in `docs/PHONE-TESTS.md` › Your walk, new row **W11** (after all segments; host phone + parent phone): **S10b-M1** Host on a non-class day: Extra class today → Save → message to parents → the parent phone shows "Extra class · …" on the class page. **S10b-M2** Mark attendance on that date: tap present/absent → Undo works → the parent gets the S8 alert as on a normal day; then Edit batch shows the weekdays unchanged. **S10b-M3** Hindi + Bigger text: the sheet and the parent line read naturally, nothing cut off. **S10b-M4** Open an old invite link signed in as the test parent → consent box → link works (v1 retired, v2 path fine).
+- Final report to Aditya in plain words: what a host can now do, what changed for parents, KB before/after, Decisions I made, anything for the pre-launch audit.
+
 ## S10
 
 A previous S10 session was started and stopped early. First check whether a seg/s10 branch or any S10 migration already exists. If yes, report it before doing anything else.

@@ -236,7 +236,8 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 
 ## S10b · Extra class today (one-off class)
 **In:** on Today, "Extra class today" replaces "Add a class today": a one-off class on a date (not a weekly batch), shown on Today, Mark attendance and the parent's class page for that day only. Revoke the v1 roster functions once Production runs S10.
-**Test:** S10-10 (moved here from S10).
+**Test:** S10-10 (moved here from S10), now S10b-1 … S10b-8 (`docs/PHONE-TESTS-MAP.md`).
+**As built (13 Dec 2026):** new table `batch_extra_session` (one date, 0–14 days ahead, IST); "Extra class today" page `/host/today/extra` (batch → day → time → Save → Message step 2 prefilled) with a quiet "Add {day} every week instead" link to the old S9c path; the extra date shows on Today, Mark attendance (server-rendered line, date picker unchanged), the parent's class page and My activities; never on the public page, the feed or trial slots. Everyone active is expected; no S8 "absent" alert on an extra date (Aditya, Q3). Undo = Message → Class cancelled on that date. v1 `roster_invite_accept` / `roster_match_answer` revoked (REVOKE, no DROP).
 
 ## S11 · Food bridge + services + made-at-home
 **In:** menu items (veg/egg mark, mandatory allergens, shelf note, max qty → "8 left"/"Sold out"); guided FSSAI registration guide (step by step, with the link to the official FoSCoS portal https://foscos.fssai.gov.in, shown from the draft food listing to sellers without a number); FSSAI no. entry → admin check → chip "FSSAI reg. no. on file"; **Food Seller Declaration** (Host Agreement §7A): every line ticked before publish, logged with wording version and time; **Order on WhatsApp** pre-filled message; custom order request; seller order log → daily prep list; tiffin roster with skip/pause notices; mark ready/collected/paid; services and made-at-home catalogue + "Request on WhatsApp"; food exclusions enforced (no meat/fish/infant food category).
