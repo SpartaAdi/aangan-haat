@@ -253,10 +253,13 @@ test.describe("S4 · host page", () => {
     await p.getByTestId("back").click();
     await p.waitForURL((u) => u.pathname === "/host");
     await expect(p.getByTestId("page-live")).toBeVisible();
-    // Opened without ?from=host (a shared link): no arrow.
+    // Opened without ?from=host (a shared link) while signed in: S10c gives every signed-in person a ←. With no in-app
+    // history it goes to their home for the view they're in (host view → Today / Your page, resident view → Home).
+    // Logged-out visitors still get none (S10c-4).
     await p.goto(`/p/${code}/${slug}`);
     await expect(p.getByRole("heading", { name: pageName, level: 1 })).toBeVisible();
-    await expect(p.getByTestId("back")).toHaveCount(0);
+    const mode = sql(`select last_mode from public.profile where id = '${host.id}'`);
+    await expect(p.getByTestId("back")).toHaveAttribute("href", mode === "host" ? /^\/host(\/today)?$/ : "/");
     expect(opens()).toBe(before);
   });
 

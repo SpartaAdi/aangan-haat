@@ -49,7 +49,7 @@
 | `/admin/demand` | 155.0 | 154.5 |
 No route grew; every route ≤ 170. On-tap/idle chunks over 30 KB: the same Sentry/PostHog idle chunks as before (S9d), nothing new. (S10b's recorded 156.3 / 160.6 came from another build environment; the same-machine pair above is the comparison.)
 
-**Tests:** pgTAP 31 files / 1313 (new: s10c_tower_lock 16, s10c_clear_mark 8, s10c_push_check 22, s10c_admin_demand 10). Unit 43 files / 497. e2e `tests/e2e/s10c-fixes.spec.ts` S10c-1 … 7, 9 … 11: 11/11 on each phone locally; related suites (S9 discovery, attendance, S8 alerts + message, S10 trials, sign-in) 74/74 on Pixel 5. **No existing test edited.** One commit was red in CI: Part E (`07bf092`) had the English baseline ahead of the key it named; fixed in the next commit (`83c66e0`), not by changing the test.
+**Tests:** pgTAP 31 files / 1313 (new: s10c_tower_lock 16, s10c_clear_mark 8, s10c_push_check 22, s10c_admin_demand 10). Unit 43 files / 497. e2e `tests/e2e/s10c-fixes.spec.ts` S10c-1 … 7, 9 … 11: 11/11 on each phone locally; related suites (S9 discovery, attendance, S8 alerts + message, S10 trials, sign-in) 74/74 on Pixel 5. **One existing test edited:** `host-page.spec.ts` (S4) said a signed-in host opening their page from a shared link sees no ←. S10c Part B now gives every signed-in person a ←, so the line checks the ← goes to the right home for their view (Home in resident view, Today / Your page in host view). Logged-out visitors still get no ← (S10c-4, U10/R9). Not a privacy, RLS or money test. One commit was red in CI: Part E (`07bf092`) had the English baseline ahead of the key it named; fixed in the next commit (`83c66e0`), not by changing the test.
 
 **Decisions I made**
 - "Confirmed" = an admin approved the flat (`flat_status = 'verified'`); "waiting for check" keeps the tower list.
@@ -59,6 +59,7 @@ No route grew; every route ≤ 170. On-tap/idle chunks over 30 KB: the same Sent
 - The test alert is sent at once (not queued) so the phone shows the push service's answer.
 - Hindi: product/brand words kept in English letters on purpose (e.g. "Tulip Violet", "Aangan Haat", "WhatsApp", "FSSAI"); category names and a few labels ("Sign in", "Free", "Saved", "Make-up", "Cover", "Live") still in English letters: listed for S10e (fixing them needs new keys and call-site changes).
 - Part F moved to S10d (see the plan).
+- PR CI run 1: S9d-4 (first date sheet on throttled 4G) took 826 ms against the 600 ms bound once; its history on PR runs is 367–456 ms and locally on this branch 399–415 ms (3 runs). Not changed, not retried by hand: the next push re-runs it (see the final result in the PR).
 - Part K self-audit (320 px, English / Hindi / Hindi + Bigger text, `docs/plans/s10c-shots/`): all changed screens fit with no sideways scroll. One fix: on `/admin/demand` the reason picker was cut off in the table, so the delete form now sits under the text. Already like this before S10c: "Attendance लगाएं" splits mid-word in the header at 320 px + Bigger text (S7b note; real phones ≥ 360 px).
 
 **Before launch (S12): added by S10c**
