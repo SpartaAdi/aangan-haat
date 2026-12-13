@@ -369,11 +369,12 @@ test.describe("S9 · resident discovery", () => {
     const ask = p.getByTestId("whatsapp-host");
     await expect(ask).toHaveText("Ask on WhatsApp");
     expect(await p.content()).not.toContain(host.mobile.slice(-6));
+    // Read the event page before the tap: the tap navigates to wa.me, and WebKit can't read a page mid-navigation.
+    const html = (await p.content()).toLowerCase();
+    for (const w of ["rsvp", "going", "interested"]) expect(html.includes(`>${w}`), w).toBe(false);
     await untilLive(ask);
     await ask.click();
     await expect.poll(() => opened).toContain(`https://wa.me/91${host.mobile.replace(/\D/g, "")}`);
-    const html = (await p.content()).toLowerCase();
-    for (const w of ["rsvp", "going", "interested"]) expect(html.includes(`>${w}`), w).toBe(false);
     await neha.context.unroute("https://wa.me/**");
   });
 
