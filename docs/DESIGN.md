@@ -53,6 +53,9 @@ Shadows: tinted, never black — `0 1px 2px rgba(91,46,224,0.06), 0 8px 24px rgb
 ### Motion (`motion` + LazyMotion)
 Press scale 0.97 / 120 ms · Chip select 160 ms ease-out · Sheet 300 ms ease-out in, 220 ms ease-in out · Page 220 ms fade+8px slide · Success tick: spring stiffness 500 damping 30. ≤ 400 ms everywhere. `prefers-reduced-motion` → fade only.
 
+### Performance budget
+**Performance budget (adopted by Aditya, 13 Dec 2026, S9d Q1):** measured the S7/S9 way (Pixel 5 profile, gzip). (1) **First load** (until idle, before any tap) **≤ 170 KB gz per route.** (2) **Each on-tap chunk ≤ 30 KB gz**, and what it opens is **usable in < 300 ms** on throttled 4G (Pixel 5, Fast 4G + 4× CPU). (3) **Soft target ≤ 155 KB first load for Mark attendance and host Today**, so the daily host screens keep room. Check with `node scripts/perf/bundle-report.mjs` (flags all three) and `S9d-4` (the < 300 ms open). On 13 Dec: Mark attendance 160.4 KB, host Today 156.0 KB (both above the soft target, under the hard rule); Mark attendance after first tap 170.4 KB is now read as 160.4 first load + ~10 KB on tap, inside the rule.
+
 ## 3. Components (shadcn/ui base, restyled with tokens)
 Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; brand #25D366 fails AA with white)) · Chip (single / multi, with check) · ChoiceCard (icon tile + title + 1-line example, for onboarding) · ListingCard · CategoryTile · StatTile (value big, label small) · ProgressSteps (starts with step 1 ticked) · BottomSheet (Vaul) · Toast (Sonner) · EmptyState (icon + headline + 2–3 tips + 1 CTA) · FactChip (neutral grey, factual text only) · LangToggle (EN / हिं) · OTPInput (6 boxes, autofill `one-time-code`) · TowerPicker (block A/B, then number grid) · StickyCTA (price + specific action + reassurance line).
 

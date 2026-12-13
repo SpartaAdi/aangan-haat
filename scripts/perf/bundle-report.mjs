@@ -8,7 +8,8 @@
 // gzip -9 of the files on disk (same compression as scripts/measure-js.mjs). It does NOT include chunks a screen
 // loads later (on tap, after idle). For what a phone really fetches, until idle and after the first tap, use
 // scripts/measure-js.mjs (guest) and scripts/measure-signed-in.mjs (signed in).
-// Flags (proposed S9d rule, informational): first load > 170 KB, any on-tap chunk > 30 KB.
+// Flags the budget rule (adopted by Aditya, 13 Dec 2026; docs/DESIGN.md › Performance budget): first load > 170 KB,
+// any on-tap chunk > 30 KB, and the soft target (> 155 KB first load) on Mark attendance and host Today. Informational.
 import { readFileSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
@@ -23,6 +24,8 @@ const topN = Number(opt("modules", "5"));
 const showLazy = args.includes("--lazy");
 const FIRST_LOAD_KB = 170;
 const ON_TAP_KB = 30;
+const SOFT_KB = 155;
+const SOFT_ROUTES = ["host/attendance", "host/today"];
 
 const NEXT = path.resolve(".next");
 const report = path.join(NEXT, "analyze/client.json");
@@ -106,7 +109,8 @@ console.log("route".padEnd(46), "first".padStart(7), "shared".padStart(7), "rout
 const shown = only.length ? rows.filter((r) => only.some((o) => r.route.includes(o))) : rows;
 for (const r of shown) {
   const base = r.list.filter((c) => sharedLabels.has(c.label)).reduce((a, c) => a + gz(c.label), 0);
-  const flag = r.total / 1024 > FIRST_LOAD_KB ? `  > ${FIRST_LOAD_KB} KB` : "";
+  const soft = SOFT_ROUTES.some((s) => r.route.includes(s)) && r.total / 1024 > SOFT_KB;
+  const flag = r.total / 1024 > FIRST_LOAD_KB ? `  > ${FIRST_LOAD_KB} KB` : soft ? `  > soft ${SOFT_KB} KB` : "";
   console.log(r.route.padEnd(46), kb(r.total).padStart(7), kb(base).padStart(7), kb(r.total - base).padStart(7), flag);
   if (topN > 0 && only.length) {
     const own = r.list.filter((c) => !sharedLabels.has(c.label));

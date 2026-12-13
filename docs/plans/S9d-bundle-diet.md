@@ -133,7 +133,7 @@ Mark attendance at 160.4 (≤ 170) and S10 still has ~10 KB of room on most scre
 Keep it loading after the page appears, and send route patterns only, never names or IDs. Report the KB change; I accept it.
 6. FYI: Speed Insights is already enabled in the Vercel dashboard. Vercel's bot PR #10 was closed unmerged; don't recreate it.
 Keep the report script and plan doc. Run lint + typecheck + unit before every push. Merge on green."
-Q1 (new budget rule) was not answered: the current rule stands (≤ 170 KB gz first load per route). Paid cost: ₹0.
+Q1 (new budget rule): **adopted by Aditya on 13 Dec 2026 with the defaults** ("Yes, adopt the budget rule with the defaults"): first load ≤ 170 KB, on-tap chunk ≤ 30 KB and usable < 300 ms, soft target ≤ 155 KB for Mark attendance and host Today. Written into DESIGN.md and SEGMENTS.md; `bundle-report.mjs` flags it. Paid cost: ₹0.
 
 | Fix | Status | Result |
 |---|---|---|
