@@ -84,7 +84,8 @@
     "ages": "Ages {band}",
     "save": "Save",
     "saved": "Saved",
-    "noPhoto": "No photo yet"
+    "noPhoto": "No photo yet",
+    "photoCount": "1/{n}"
   },
   "facts": {
     "fssai": "FSSAI reg. no. on file",

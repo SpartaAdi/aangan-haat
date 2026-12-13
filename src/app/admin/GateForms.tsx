@@ -7,7 +7,7 @@ import { adminCodeVerify, adminEmailStart, adminEmailVerify, adminEnrolStart, ad
 
 type Problem = "wrong" | "busy" | "failed";
 
-function CodeBox({ label, name, disabled }: { label: string; name: string; disabled?: boolean }) {
+function CodeBox({ label, name, disabled, hint }: { label: string; name: string; disabled?: boolean; /** S10 X-1 */ hint?: string }) {
   const id = useId();
   return (
     <div className="space-y-2">
@@ -25,6 +25,7 @@ function CodeBox({ label, name, disabled }: { label: string; name: string; disab
         disabled={disabled}
         className="min-h-[52px] w-48 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 font-display text-h2 tracking-[0.3em] text-ink outline-none focus:border-brand"
       />
+      {hint && <p className="text-small text-ink-3" data-testid="admin-code-hint">{hint}</p>}
     </div>
   );
 }
@@ -32,7 +33,7 @@ function CodeBox({ label, name, disabled }: { label: string; name: string; disab
 const codeOf = (form: HTMLFormElement) => String(new FormData(form).get("code") ?? "").replace(/\D/g, "");
 
 /** First visit: QR code → scan → type a code → aal2. */
-export function SetupForm({ strings: s }: { strings: Record<"title" | "body" | "start" | "starting" | "scan" | "manual" | "enter" | "label" | "confirm" | "checking" | "failed" | "wrong" | "busy", string> }) {
+export function SetupForm({ strings: s }: { strings: Record<"title" | "body" | "start" | "starting" | "scan" | "manual" | "enter" | "label" | "hint" | "confirm" | "checking" | "failed" | "wrong" | "busy", string> }) {
   const router = useRouter();
   const [factor, setFactor] = useState<{ factorId: string; qr: string; secret: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,7 +79,7 @@ export function SetupForm({ strings: s }: { strings: Record<"title" | "body" | "
             {s.manual} <code className="break-all rounded-chip bg-chip-neutral px-2 py-1 text-ink">{factor.secret}</code>
           </p>
           <p className="text-body text-ink">{s.enter}</p>
-          <CodeBox label={s.label} name="code" disabled={busy} />
+          <CodeBox label={s.label} hint={s.hint} name="code" disabled={busy} />
           <Button type="submit" size="md" disabled={busy}>
             {busy ? s.checking : s.confirm}
           </Button>
@@ -94,7 +95,7 @@ export function SetupForm({ strings: s }: { strings: Record<"title" | "body" | "
 }
 
 /** Returning admin (aal1, or code older than 12 h): one code → aal2. */
-export function CodeForm({ strings: s }: { strings: Record<"title" | "body" | "label" | "submit" | "checking" | "wrong" | "busy" | "failed", string> }) {
+export function CodeForm({ strings: s }: { strings: Record<"title" | "body" | "label" | "hint" | "submit" | "checking" | "wrong" | "busy" | "failed", string> }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -114,7 +115,7 @@ export function CodeForm({ strings: s }: { strings: Record<"title" | "body" | "l
           else setProblem(res.problem);
         }}
       >
-        <CodeBox label={s.label} name="code" disabled={busy} />
+        <CodeBox label={s.label} hint={s.hint} name="code" disabled={busy} />
         <Button type="submit" size="md" disabled={busy}>
           {busy ? s.checking : s.submit}
         </Button>

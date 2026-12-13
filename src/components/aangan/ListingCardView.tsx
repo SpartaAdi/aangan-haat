@@ -34,6 +34,8 @@ export type ListingCardData = {
   /** Factual chips only, e.g. "FSSAI reg. no. on file". */
   facts?: string[];
   photoUrl?: string;
+  /** S10: live photos on the page; a "1/3" pill shows on the thumbnail when there are 2 or more (no swipe in the card). */
+  photoCount?: number;
 };
 
 /** The "listing" messages, from useTranslations (client) or getTranslations (server). */
@@ -63,7 +65,7 @@ export type ListingCardProps = ListingCardData & {
  * server-rendered feed ships no JS for it. Client screens use ListingCard, which passes useTranslations' t.
  */
 export function ListingCardView({ t, ...props }: ListingCardProps & { t: ListingT }) {
-  const { title, hostName, category, place, ageBand, when, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId } = props;
+  const { title, hostName, category, place, ageBand, when, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId } = props;
   const c = categoryClasses[category];
   const showRating = rating && rating.count >= MIN_REVIEWS_FOR_AVERAGE;
 
@@ -145,6 +147,11 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
             <CategoryIcon category={category} className="size-9 opacity-80" strokeWidth={1.75} />
             <span className="sr-only">{t("noPhoto")}</span>
           </div>
+        )}
+        {photoUrl && photoCount !== undefined && photoCount >= 2 && (
+          <span className="absolute bottom-1 left-1 rounded-pill border border-white/40 bg-ink/70 px-1.5 py-0.5 text-small font-semibold leading-none text-white tabular-nums" data-testid="card-photo-count">
+            {t("photoCount", { n: photoCount })}
+          </span>
         )}
       </div>
       {/* Save: over the thumbnail's corner, above the card-wide link. */}

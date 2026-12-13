@@ -84,7 +84,8 @@
     "ages": "उम्र {band}",
     "save": "Save करें",
     "saved": "Saved",
-    "noPhoto": "अभी कोई photo नहीं"
+    "noPhoto": "अभी कोई photo नहीं",
+    "photoCount": "1/{n}"
   },
   "facts": {
     "fssai": "FSSAI reg. no. रिकॉर्ड में है",

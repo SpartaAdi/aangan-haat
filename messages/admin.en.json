@@ -25,7 +25,8 @@
       "manual": "Can't scan? Type this key instead:",
       "enter": "2. Type the 6-digit code the app shows.",
       "confirm": "Confirm and open the console",
-      "failed": "Couldn't start the set-up. Reload the page and try again."
+      "failed": "Couldn't start the set-up. Reload the page and try again.",
+      "hint": "If it says the code didn't work, wait for the next code."
     },
     "code": {
       "title": "Enter your authenticator code",
@@ -35,7 +36,8 @@
       "checking": "Checking…",
       "wrong": "That code didn't work. Codes change every 30 seconds: try the newest one.",
       "busy": "Too many tries. Wait a minute and try again.",
-      "failed": "Something went wrong. Reload the page and try again."
+      "failed": "Something went wrong. Reload the page and try again.",
+      "hint": "If it says the code didn't work, wait for the next code."
     },
     "flats": {
       "title": "Flat checks",
