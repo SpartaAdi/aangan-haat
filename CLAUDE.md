@@ -36,7 +36,10 @@ Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product.
 - Migrations via `supabase/migrations`. Never edit production data by hand.
 - Admin actions go through server actions that write `audit_log`. Never bypass.
 - No passwords anywhere. Sign-in = SMS code, email code, Google, or passkey (ARCHITECTURE.md §1).
-- Performance budget: first meaningful paint < 2 s on 4G on a ₹12k Android; JS per route < 170 KB gz. Animate only transform/opacity.
+- Performance budget: first meaningful paint < 2 s on 4G on a ₹12k Android; JS per route < 170 KB gz first load (until idle, before any tap). Animate only transform/opacity.
+  - Each on-tap chunk ≤ 30 KB gz, and what it opens is usable in < 300 ms on throttled 4G (Pixel 5, Fast 4G + 4× CPU).
+  - Soft target: ≤ 155 KB gz first load for Mark attendance and host Today (room for the daily host screens).
+  - Rule adopted 13 Dec 2026; details in `docs/DESIGN.md` › Performance budget; check with `node scripts/perf/bundle-report.mjs`.
 
 ## Session protocol
 1. Start in plan mode. Read STATE.md + the segment. Post a short plan and wait for "go" if anything in the segment is ambiguous; otherwise proceed.
