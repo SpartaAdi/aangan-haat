@@ -94,7 +94,8 @@ export function MessageFlow({
   const openFlow = (k: "cancel" | "time") => {
     const one = batches.length === 1 ? batches[0]!.id : batch && batch !== ALL ? batch : "";
     if (!one) return setProblem(t("pickClassFirst"));
-    router.push(`/host/batches/${one}/time${k === "cancel" ? "?cancel=1" : ""}`);
+    // S10c: opened from Message, ← comes back to Message (the page reads "from" against an allow-list).
+    router.push(`/host/batches/${one}/time?${k === "cancel" ? "cancel=1&" : ""}from=message`);
   };
 
   const saveHoliday = () => {
