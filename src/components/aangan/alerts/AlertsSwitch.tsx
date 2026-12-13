@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
-import { alertsDeviceOn, alertsOff, alertsOn } from "@/app/alerts/actions";
+import { alertsDeviceState, alertsOff, alertsOn, sendTestAlert, type TestAlertResult } from "@/app/alerts/actions";
 import { iosNeedsInstall, pushAdapterFor } from "@/lib/adapters/push";
 import { track } from "@/lib/adapters/analytics/track";
 import { notify } from "@/lib/toast";
@@ -40,6 +40,9 @@ export function AlertsSwitch({
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [other, setOther] = useState(false);
+  // S10c Part D: what the test alert's push service answered (null = no test yet).
+  const [test, setTest] = useState<TestAlertResult | null>(null);
 
   useEffect(() => {
     if (mode === "off") return;
@@ -53,15 +56,43 @@ export function AlertsSwitch({
       if (perm === "unsupported") return set("unsupported");
       if (perm === "denied") return set("denied");
       const sub = await adapter.current().catch(() => null);
-      const on = !!sub && (await alertsDeviceOn(sub.endpoint).catch(() => false));
+      const device = sub ? await alertsDeviceState(sub.endpoint).catch(() => "off" as const) : "off";
+      const on = device === "on";
       rememberAlertsOn(on);
       set(on ? "on" : "off");
+      // S10c: this phone's alerts belong to another account signed in here before.
+      if (live) setOther(device === "other");
       if (live && !on && invite && !alertsSnoozed()) setAsking(true);
     })();
     return () => {
       live = false;
     };
   }, [mode, publicKey, invite]);
+
+  const runTest = async () => {
+    const adapter = pushAdapterFor(mode, publicKey);
+    if (!adapter || busy) return;
+    setBusy(true);
+    try {
+      const sub = await adapter.current().catch(() => null);
+      const r: TestAlertResult = sub ? await sendTestAlert(sub.endpoint).catch(() => ({ ok: false, problem: "failed" }) as const) : { ok: false, problem: "not_on" };
+      setTest(r);
+      if (!r.ok && (r.problem === "gone" || r.problem === "not_on")) setState("off");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const testLine = !test
+    ? null
+    : test.ok
+      ? t("testSent")
+      : test.problem === "refused"
+        ? t("testRefused", { code: String(test.code ?? "?") })
+        : test.problem === "gone" || test.problem === "not_on"
+          ? t("testGone")
+          : test.problem === "limit"
+            ? t("testLimit")
+            : t("failed");
 
   const flip = async (want: boolean) => {
     const adapter = pushAdapterFor(mode, publicKey);
@@ -79,6 +110,7 @@ export function AlertsSwitch({
         if (!r.ok) return void notify(t("failed"));
         rememberAlertsOn(true);
         track("push_enabled");
+        setOther(false);
         setState("on");
         void notify(t("on"));
       } else {
@@ -89,6 +121,7 @@ export function AlertsSwitch({
           await adapter.unsubscribe().catch(() => undefined);
         }
         rememberAlertsOn(false);
+        setTest(null);
         setState("off");
         void notify(t("offDone"));
       }
@@ -115,6 +148,27 @@ export function AlertsSwitch({
           <Switch checked={state === "on"} onChange={(on) => void flip(on)} labelledBy={`${id}-t`} describedBy={`${id}-d`} disabled={busy || state === "loading"} />
         )}
       </div>
+      {state === "off" && other && (
+        <p className="mt-2 break-words text-small text-ink-2" data-testid="alerts-other">
+          {t("otherAccount")}
+        </p>
+      )}
+      {state === "on" && (
+        <button
+          type="button"
+          onClick={() => void runTest()}
+          disabled={busy}
+          className="pressable mt-3 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4"
+          data-testid="alerts-test"
+        >
+          {t("testSend")}
+        </button>
+      )}
+      {testLine && (
+        <p role="status" className={`mt-1 break-words text-small ${test?.ok ? "text-success" : "text-danger"}`} data-testid="alerts-test-result">
+          {testLine}
+        </p>
+      )}
       {state === "ios" && (
         <button
           type="button"

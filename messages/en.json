@@ -1901,7 +1901,9 @@
     "trialNewSelf": "New trial request · {class}",
     "trialAccepted": "{host} accepted your trial · {class} · {when}",
     "trialDeclined": "{host} can't take a trial this time · {class}",
-    "theHost": "The host"
+    "theHost": "The host",
+    "testTitle": "Aangan test",
+    "testBody": "Alerts work on this phone"
   },
   "alerts": {
     "askParent": "Get a phone alert when {host} marks {child} present?",
@@ -1928,7 +1930,13 @@
     "whatTitle": "What you get an alert for",
     "what1": "Your child marked present (once a day), and if that changes to absent.",
     "what2": "A class cancelled or moved, and notes the host sends you.",
-    "what3": "For your classes: a parent sends Running late, Absent today or On leave."
+    "what3": "For your classes: a parent sends Running late, Absent today or On leave.",
+    "testSend": "Send me a test alert",
+    "testSent": "Sent. It should arrive in a few seconds.",
+    "testRefused": "This phone's alert service said no (code {code}). Turn alerts off and on, then try again.",
+    "testGone": "This phone no longer takes alerts. Turn alerts on again.",
+    "testLimit": "That's 5 tests today. Try again tomorrow.",
+    "otherAccount": "This phone's alerts go to another account on it. Turn on to move them here."
   },
   "updates": {
     "title": "Updates",
@@ -2146,7 +2154,10 @@
     "needHint": "Type what you need. If nobody here offers it yet, you can tell neighbours in one tap.",
     "tellNeed": "Tell neighbours what you need",
     "inviteLink": "Invite someone who runs one",
-    "startOwn": "Start one yourself: ideas and kits"
+    "startOwn": "Start one yourself: ideas and kits",
+    "micStop": "Stop listening",
+    "micListeningLine": "Listening… say what you need. It stops on its own.",
+    "micFailedLine": "Didn't catch that. Tap the mic to try again."
   },
   "ideas": {
     "row": "Start something: ideas and kits",

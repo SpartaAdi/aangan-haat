@@ -72,3 +72,58 @@ export async function alertsDeviceOn(endpoint: string): Promise<boolean> {
     return false;
   }
 }
+
+/** S10c Part D: on (mine + choice on) · other (another account on this phone has its alerts) · off. */
+export async function alertsDeviceState(endpoint: string): Promise<"on" | "other" | "off"> {
+  try {
+    if (!ENDPOINT.test(endpoint)) return "off";
+    const account = await accountOrGuest();
+    if (!account) return "off";
+    const supabase = await createSupabaseServer();
+    const { data, error } = await supabase.rpc("push_device_state", { p_endpoint: endpoint });
+    if (error) return "off";
+    if (data === "other") return "other";
+    return data === "mine" && account.consents.some((c) => c.purpose === "alerts" && c.granted) ? "on" : "off";
+  } catch {
+    return "off";
+  }
+}
+
+export type TestAlertResult =
+  | { ok: true }
+  | { ok: false; problem: "signed_out" | "not_on" | "limit" | "refused" | "gone" | "failed"; code?: number };
+
+/**
+ * S10c Part D: "Send me a test alert". To THIS phone only (the database returns the caller's own row for this
+ * endpoint), at most 5 a day, fixed words with no data in them. Sent now (no Undo wait) so the screen can say what
+ * the phone's push service answered: the proof the 13 Dec "alert FAIL" lacked.
+ */
+export async function sendTestAlert(endpoint: string): Promise<TestAlertResult> {
+  try {
+    if (!ENDPOINT.test(endpoint)) return { ok: false, problem: "not_on" };
+    const account = await accountOrGuest();
+    if (!account) return { ok: false, problem: "signed_out" };
+    const [{ pushSender }, { testAlert }] = await Promise.all([import("@/lib/adapters/push/server"), import("@/lib/push/texts")]);
+    const sender = pushSender();
+    if (!sender) return { ok: false, problem: "failed" };
+    const supabase = await createSupabaseServer();
+    const { data, error } = await supabase.rpc("push_test_target", { p_endpoint: endpoint });
+    if (error) return { ok: false, problem: error.code === "54000" ? "limit" : error.code === "P0002" ? "not_on" : "failed" };
+    const target = data as { endpoint: string; p256dh: string; auth: string };
+    const locale = account.profile.locale === "hi" ? "hi" : "en";
+    const messages = (await import(`../../../messages/${locale}.json`)).default as { push: { testTitle: string; testBody: string } };
+    const r = await sender.sendDetailed(target, testAlert(messages.push), account.profile.id);
+    await supabase.rpc("push_test_result", { p_endpoint: target.endpoint, p_outcome: r.outcome });
+    if (r.outcome === "ok") return { ok: true };
+    if (r.outcome === "gone") {
+      (await cookies()).delete(PUSH_COOKIE);
+      return { ok: false, problem: "gone", code: r.status };
+    }
+    const { getErrorReporter } = await import("@/lib/adapters/errors");
+    const { pushHost } = await import("@/lib/push/send");
+    getErrorReporter().capture(new Error(`push test refused: ${r.status ?? "no status"} by ${pushHost(target.endpoint)}`), { area: "push" });
+    return { ok: false, problem: "refused", code: r.status };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
+}
