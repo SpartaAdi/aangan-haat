@@ -18,7 +18,10 @@ import { batchWhen } from "@/lib/roster/format";
 import { formatINR } from "@/lib/rules/format";
 import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
-import { getUser } from "@/lib/supabase/server";
+import { createSupabaseServer, getUser } from "@/lib/supabase/server";
+import { TrialButton } from "@/components/aangan/trials/TrialButton";
+import { loadMyChildren, loadTrialSlots } from "@/lib/trials/load";
+import { slotShort, soonest, type SavedChild } from "@/lib/trials/rules";
 import { ContactButton } from "./ContactButton";
 import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
 import { Gallery } from "./Gallery";
@@ -101,7 +104,12 @@ export default async function PublicPageView({ params, searchParams }: Params) {
     permanentRedirect(isOpenSource(s) ? withSource(pagePath(page.code, page.name), s) : pagePath(page.code, page.name));
   }
 
-  const [origin, user, store] = await Promise.all([appOrigin(), getUser(), cookies()]);
+  const [origin, user, store, sp] = await Promise.all([appOrigin(), getUser(), cookies(), searchParams]);
+  // S10: a class page that offers free trials and has an open slot books one first; WhatsApp stays as a link.
+  const supabase = page.type === "class" && supabaseConfig() ? await createSupabaseServer() : null;
+  const trials = supabase ? await loadTrialSlots(supabase, page.code) : { offers: false, batches: [] };
+  const first = trials.offers ? soonest(trials.batches) : null;
+  const savedChildren: SavedChild[] = first && user && supabase ? await loadMyChildren(supabase) : [];
   const base = supabaseConfig()?.url ?? "";
   const photos = page.photos.map((p) => ({
     small: photoUrl(base, page.id, p.id, "small"),
@@ -124,7 +132,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   // S6b round 1: a class page with batches shows each batch's days and time below; its old When line would
   // only contradict them, so it isn't shown.
   const when = page.type === "class" && batches.length > 0 ? null : page.timings && timingsValid(page.timings) ? timingsLine(page.timings, whenLabels) : page.when;
-  const [tb, tr, locale, tl] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>, getTranslations("legalDoc")]);
+  const [tb, tr, locale, tl, tr2] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>, getTranslations("legalDoc"), getTranslations("trial")]);
   const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
   // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
   // Old S4 test pages may hold a retired item ("separate_area"): skip anything not in today's list.
@@ -248,7 +256,25 @@ export default async function PublicPageView({ params, searchParams }: Params) {
       </main>
       <StickyCTA
         action={
-          user ? (
+          first ? (
+            <div className="space-y-1">
+              <TrialButton
+                label={tr2("cta", { when: slotShort(first, locale) })}
+                signInHref={user ? null : `/signin?next=${encodeURIComponent(`${pagePath(page.code, page.name)}?trial=1`)}`}
+                autoOpen={sp?.trial === "1"}
+                sheet={{
+                  batches: trials.batches,
+                  firstBatch: first.batch,
+                  host,
+                  children: savedChildren,
+                  hasPhone: Boolean(user?.phone),
+                  mobileHref: `/trial/mobile?next=${encodeURIComponent(`${pagePath(page.code, page.name)}?trial=1`)}`,
+                  locale,
+                }}
+              />
+              {user && host && <ContactButton quiet code={page.code} label={tr2("orWhatsApp", { name: host })} />}
+            </div>
+          ) : user ? (
             <ContactButton code={page.code} label={page.type === "event" ? t("askWhatsApp") : host ? t("whatsapp", { name: host }) : t("whatsappNoName")} />
           ) : (
             <Link
@@ -260,7 +286,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </Link>
           )
         }
-        reassurance={user ? t("whatsappReassure") : t("signInReassure")}
+        reassurance={first ? tr2("reassure") : user ? t("whatsappReassure") : t("signInReassure")}
       />
     </>
   );

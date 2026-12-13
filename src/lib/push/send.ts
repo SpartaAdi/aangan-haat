@@ -4,7 +4,8 @@ import { getErrorReporter } from "@/lib/adapters/errors";
 import { pushSender, type PushSender } from "@/lib/adapters/push/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { pushDelayMs, pushOrigin } from "./config";
-import { attendanceAlert, messageAlert, noticeAlert, type AlertTexts, type PushPayload } from "./texts";
+import { attendanceAlert, messageAlert, noticeAlert, trialAlert, type AlertTexts, type PushPayload, type TrialAlertTexts } from "./texts";
+import { slotShort } from "@/lib/trials/rules";
 
 /**
  * S8 · Sending alerts. Always on the server, always after the database call that caused it has returned, never
@@ -14,17 +15,17 @@ import { attendanceAlert, messageAlert, noticeAlert, type AlertTexts, type PushP
  */
 
 type Locale = "en" | "hi";
-const textsCache = new Map<Locale, AlertTexts>();
+const textsCache = new Map<Locale, AlertTexts & TrialAlertTexts>();
 
-async function alertTexts(locale: Locale): Promise<AlertTexts> {
+async function alertTexts(locale: Locale): Promise<AlertTexts & TrialAlertTexts> {
   const hit = textsCache.get(locale);
   if (hit) return hit;
-  const messages = (await import(`../../../messages/${locale}.json`)).default as { push: AlertTexts };
+  const messages = (await import(`../../../messages/${locale}.json`)).default as { push: AlertTexts & TrialAlertTexts };
   textsCache.set(locale, messages.push);
   return messages.push;
 }
 
-type Intent = { profile: string; build: (t: AlertTexts) => PushPayload };
+type Intent = { profile: string; build: (t: AlertTexts & TrialAlertTexts, locale: Locale) => PushPayload };
 
 async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.ProcessEnv): Promise<void> {
   if (!intents.length) return;
@@ -40,7 +41,8 @@ async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.Proces
       intents
         .filter((i) => i.profile === target.profile_id)
         .map(async (i) => {
-          const payload = i.build(await alertTexts(target.locale === "hi" ? "hi" : "en"));
+          const loc: Locale = target.locale === "hi" ? "hi" : "en";
+          const payload = i.build(await alertTexts(loc), loc);
           const r = await sender.send(target, payload, target.profile_id);
           if (r === "ok") ok.push(target.endpoint);
           else if (r === "gone") gone.push(target.endpoint);
@@ -108,5 +110,23 @@ export function pushMessageLater(actor: string, message: string): void {
     if (error) throw new Error(`push message: ${error.code}`);
     const rows = (data ?? []) as Array<{ profile_id: string; enrollment_id: string; body: string }>;
     await deliver(rows.map((r) => ({ profile: r.profile_id, build: (t) => messageAlert(t, { message, enrollment: r.enrollment_id, body: r.body }) })), sender, env);
+  });
+}
+
+/** S10 · a trial request was made (→ host) or answered (→ requester). The database decides who and only once. */
+export function pushTrialLater(actor: string, trial: string): void {
+  pushLater(async (sender, env) => {
+    const db = createSupabaseAdmin(env);
+    const { data, error } = await db.rpc("system_push_trial", { p_actor: actor, p_trial: trial });
+    if (error) throw new Error(`push trial: ${error.code}`);
+    const rows = (data ?? []) as Array<{ profile_id: string; kind: "new" | "accepted" | "declined"; child: string | null; class: string; host: string | null; slot_date: string; slot_start: string }>;
+    await deliver(
+      rows.map((r) => ({
+        profile: r.profile_id,
+        build: (t, loc) => trialAlert(t, { trial, kind: r.kind, child: r.child, className: r.class, host: r.host, when: slotShort({ date: r.slot_date, start: r.slot_start }, loc) }),
+      })),
+      sender,
+      env,
+    );
   });
 }

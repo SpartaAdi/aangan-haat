@@ -1,0 +1,93 @@
+/**
+ * S10 · Free trials. Pure helpers (unit-tested). The database decides everything that matters (slots, seats, limits,
+ * who sees the address); these only word and check what the screens show.
+ */
+import { timeRange } from "@/lib/host/timings";
+
+/** The consent wording version the screens show (messages/*.json › consentChild). Change the words → bump this, and
+ * add the new version to private.child_consent_version_ok() in a migration. */
+export const CHILD_CONSENT_VERSION = "child-1";
+
+export type AgeBand = "2-4" | "5-7" | "8-10" | "11-13" | "adults";
+export const CHILD_BANDS: AgeBand[] = ["2-4", "5-7", "8-10", "11-13"];
+
+export type Slot = { date: string; start: string; end: string };
+export type TrialBatch = { id: string; name: string; age_band: AgeBand; slots: Slot[] };
+export type TrialSlots = { offers: boolean; batches: TrialBatch[] };
+
+export type TrialState = "requested" | "accepted" | "declined" | "expired" | "cancelled" | "enrolled" | "ended";
+
+export type MyTrial = {
+  id: string;
+  state: TrialState;
+  page: string;
+  code: string;
+  host: string | null;
+  batch: string;
+  date: string;
+  start: string;
+  end: string;
+  for_self: boolean;
+  child: string | null;
+  age_band: AgeBand;
+  can_cancel: boolean;
+  flat: string | null;
+  note: string | null;
+};
+
+export type HostTrial = {
+  id: string;
+  state: "requested" | "accepted";
+  decide: boolean;
+  page: string;
+  batch: string;
+  date: string;
+  start: string;
+  end: string;
+  for_self: boolean;
+  child: string | null;
+  age_band: AgeBand;
+  parent: string | null;
+};
+
+export type SavedChild = { name: string; age_band: AgeBand };
+
+export type RequestProblem =
+  | "no_phone" | "own" | "gone" | "slot" | "child" | "band" | "consent" | "max_open" | "daily" | "already" | "declined" | "failed" | "signed_out";
+
+/** "Thu" in the viewer's language (India time). */
+export function weekdayShort(date: string, locale: "en" | "hi"): string {
+  return new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }).format(new Date(`${date}T12:00:00+05:30`));
+}
+
+/** The button's "Thu 4:30 PM". */
+export function slotShort(slot: Pick<Slot, "date" | "start">, locale: "en" | "hi"): string {
+  return `${weekdayShort(slot.date, locale)} ${timeRange(slot.start)}`;
+}
+
+/** The soonest open slot across batches (dates are ISO, times HH:MM: string order is time order). */
+export function soonest(batches: TrialBatch[]): (Slot & { batch: string }) | null {
+  let best: (Slot & { batch: string }) | null = null;
+  for (const b of batches)
+    for (const s of b.slots)
+      if (!best || s.date + s.start < best.date + best.start) best = { ...s, batch: b.id };
+  return best;
+}
+
+/** Same rule as the database (private.name_ok + no digits): 1–30 letters, no phone, no flat. */
+export function childNameOk(name: string): boolean {
+  const n = name.trim();
+  return n.length >= 1 && n.length <= 30 && !/\d/.test(n);
+}
+
+/** The "What to bring" note: ≤ 140, no phone number, no flat (same rule as business_trial_set). */
+export function trialNoteOk(note: string): boolean {
+  const n = note.trim();
+  if (!n) return true;
+  return n.length <= 140 && !/\d{5}/.test(n) && !/\b[ab]\s?\d{1,2}\s?[-/]\s?\d{2,4}\b/i.test(n);
+}
+
+/** "5–7" for display. */
+export function bandText(band: string): string {
+  return band.replace("-", "–");
+}

@@ -10,7 +10,7 @@ import { pageContactLink } from "@/app/p/actions";
  * then WhatsApp opens with a pre-filled hello. location.assign, not window.open: iPhone Safari
  * blocks pop-ups opened after an await.
  */
-export function ContactButton({ code, label }: { code: string; label: string }) {
+export function ContactButton({ code, label, quiet = false }: { code: string; label: string; /** S10: a secondary text link under "Book free trial". */ quiet?: boolean }) {
   const t = useTranslations("pub");
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -29,7 +29,11 @@ export function ContactButton({ code, label }: { code: string; label: string }) 
             else setProblem(r.problem === "busy" ? t("busy") : t("unavailable"));
           })
         }
-        className="pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-60"
+        className={
+          quiet
+            ? "pressable inline-flex min-h-11 w-full items-center justify-center gap-2 px-2 text-body font-semibold text-brand underline underline-offset-4 disabled:opacity-60"
+            : "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-60"
+        }
       >
         <MessageCircle className="size-5 shrink-0" aria-hidden />
         <span className="break-words">{label}</span>

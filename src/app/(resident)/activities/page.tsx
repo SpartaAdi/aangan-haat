@@ -12,6 +12,10 @@ import { MatchCards } from "@/components/aangan/updates/MatchCards";
 import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
 import { loadMatchCards, loadUnread, type MatchCard } from "@/lib/updates/load";
 import { MyClasses, type MyClass } from "./MyClasses";
+import { ConsentCards, type ConsentCard } from "@/components/aangan/trials/ConsentCards";
+import { MyTrials } from "@/components/aangan/trials/MyTrials";
+import { loadMyTrials } from "@/lib/trials/load";
+import type { MyTrial } from "@/lib/trials/rules";
 
 export const metadata = { title: "My activities" };
 
@@ -40,17 +44,26 @@ export default async function ActivitiesPage() {
   let classes: MyClass[] = [];
   let cards: MatchCard[] = [];
   let unread: number | null = null;
+  let trials: MyTrial[] = [];
+  let consentCards: ConsentCard[] = [];
+  let loc: Locale = "en";
   if (account) {
     const supabase = await createSupabaseServer();
     // S8: "Yes, that's us" cards and the updates bell, in the same round trip.
-    const [{ data }, tw, tm, locale, c, u] = await Promise.all([
+    // S10: trials on top, and the one-time consent card, in the same round trip.
+    const [{ data }, tw, tm, locale, c, u, tr, cc] = await Promise.all([
       supabase.rpc("my_classes"),
       getTranslations("when"),
       getTranslations("myClasses"),
       getLocale() as Promise<Locale>,
       loadMatchCards(supabase),
       loadUnread(supabase),
+      loadMyTrials(supabase),
+      supabase.rpc("my_consent_cards"),
     ]);
+    trials = tr;
+    consentCards = (cc.data ?? []) as ConsentCard[];
+    loc = locale;
     cards = c;
     unread = u;
     const L = labelsFrom((k, v) => tw(k as never, v as never));
@@ -74,9 +87,11 @@ export default async function ActivitiesPage() {
       <TopBar title={t("title")} action={<UpdatesBell count={unread} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         {cards.length > 0 && <MatchCards cards={cards} />}
+        {trials.length > 0 && <MyTrials trials={trials} locale={loc} />}
+        {consentCards.length > 0 && <ConsentCards cards={consentCards} locale={loc} />}
         {classes.length > 0 ? (
           <MyClasses classes={classes} />
-        ) : (
+        ) : trials.length > 0 ? null : (
           <EmptyState icon={<CalendarCheck />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
         )}
       </main>
