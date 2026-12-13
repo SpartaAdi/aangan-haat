@@ -1881,12 +1881,10 @@
     },
     "yourChild": "आपका बच्चा",
     "aChild": "एक स्टूडेंट",
-    "trialNew": "नई ट्रायल रिक्वेस्ट · {child} · {class}",
     "trialNewSelf": "नई ट्रायल रिक्वेस्ट · {class}",
     "trialAccepted": "{host} ने आपका ट्रायल मान लिया · {class} · {when}",
     "trialDeclined": "{host} इस बार ट्रायल नहीं ले पाएंगे · {class}",
-    "theHost": "होस्ट",
-    "aChildTrial": "एक बच्चा"
+    "theHost": "होस्ट"
   },
   "alerts": {
     "askParent": "जब {host} {child} को present मार्क करें, तो फ़ोन पर alert चाहिए?",

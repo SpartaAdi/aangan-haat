@@ -697,7 +697,7 @@ begin
   if r.status = 'requested' and r.requester_id = p_actor and r.created_at > now() - interval '10 minutes' and r.owner is not null then
     k := 'new';
     profile_id := r.owner;
-    child := case when r.for_self then null else r.child_first_name end;
+    child := null; -- never a child's name on a lock screen (S10 rule): the alert names the class only
   elsif r.status in ('accepted', 'declined') and r.owner = p_actor and r.decided_at > now() - interval '10 minutes' then
     k := r.status;
     profile_id := r.requester_id;

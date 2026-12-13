@@ -71,26 +71,22 @@ export function messageAlert(t: AlertTexts, m: { message: string; enrollment: st
   return { title: t.title, body: clip(m.body), tag: `msg-${m.message}`, url: `/activities/${m.enrollment}` };
 }
 
-/** S10 · trial alerts. Host: child's first name + class. Parent: host's first name, class, day and time. Never a flat. */
+/** S10 · trial alerts. Host: the class only (never a child's name). Parent: host's first name, class, day and time. Never a flat. */
 export type TrialAlertTexts = {
-  trialNew: string;
   trialNewSelf: string;
   trialAccepted: string;
   trialDeclined: string;
   theHost: string;
-  aChildTrial: string;
 };
 
 export function trialAlert(
   t: AlertTexts & TrialAlertTexts,
-  a: { trial: string; kind: "new" | "accepted" | "declined"; child: string | null; className: string; host: string | null; when: string },
+  a: { trial: string; kind: "new" | "accepted" | "declined"; className: string; host: string | null; when: string },
 ): PushPayload {
   const host = a.host?.trim() || t.theHost;
   const body =
     a.kind === "new"
-      ? a.child?.trim()
-        ? fill(t.trialNew, { child: a.child.trim(), class: a.className })
-        : fill(t.trialNewSelf, { class: a.className })
+      ? fill(t.trialNewSelf, { class: a.className })
       : a.kind === "accepted"
         ? fill(t.trialAccepted, { host, class: a.className, when: a.when })
         : fill(t.trialDeclined, { host, class: a.className });

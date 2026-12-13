@@ -123,7 +123,7 @@ export function pushTrialLater(actor: string, trial: string): void {
     await deliver(
       rows.map((r) => ({
         profile: r.profile_id,
-        build: (t, loc) => trialAlert(t, { trial, kind: r.kind, child: r.child, className: r.class, host: r.host, when: slotShort({ date: r.slot_date, start: r.slot_start }, loc) }),
+        build: (t, loc) => trialAlert(t, { trial, kind: r.kind, className: r.class, host: r.host, when: slotShort({ date: r.slot_date, start: r.slot_start }, loc) }),
       })),
       sender,
       env,

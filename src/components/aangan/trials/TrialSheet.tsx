@@ -70,7 +70,11 @@ export function TrialSheet(p: TrialSheetProps) {
       if (!slot) return setProblem("slot");
       if (!adults) {
         if (!childNameOk(child)) return setProblem("child");
-        if (!consent) return setProblem("consent");
+        if (!consent) {
+          // The box may be below the fold of the sheet: bring it into view so the parent sees what to tick.
+          document.querySelector('[data-testid="trial-consent"]')?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          return setProblem("consent");
+        }
       }
       try {
         const r = await requestTrial({ batch: batch.id, date: slot.date, forSelf: adults, child: adults ? null : child, band: adults ? null : band, consent, locale: p.locale });
@@ -230,7 +234,7 @@ export function TrialSheet(p: TrialSheetProps) {
           </section>
         ) : (
           !adults && (
-            <label className="flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 p-3" data-testid="trial-consent">
+            <label className={`flex items-start gap-3 rounded-card border-[1.5px] p-3 ${problem === "consent" ? "border-danger" : "border-ink-3/30"}`} data-testid="trial-consent">
               <input
                 type="checkbox"
                 checked={consent}

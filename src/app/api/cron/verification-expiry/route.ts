@@ -55,8 +55,11 @@ export async function GET(req: NextRequest) {
     // S9: "What are you looking for?" texts are deleted after 180 days (counts on Home are computed live).
     const demand = await db.rpc("system_purge_demand");
     const demandPurged = demand.error ? null : Number(demand.data ?? 0);
-    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S10: trial requests settle (expired / ended), children's names are wiped, old rows go after 400 days.
+    const trials = await db.rpc("system_purge_trials");
+    const trialsSettled = trials.error ? null : (trials.data as Record<string, number> | null);
+    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

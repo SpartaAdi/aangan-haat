@@ -234,8 +234,8 @@ insert into t select 'esha', public.trial_request_create(pg_temp.v('batch')::uui
 insert into t select 'dev', public.trial_request_create(pg_temp.v('batch')::uuid, pg_temp.d(3), false, 'Dev', '5-7', 'child-1', 'en') ->> 'id';
 insert into t select 'ira', public.trial_request_create(pg_temp.v('batch')::uuid, pg_temp.d(0), false, 'Ira', '5-7', 'child-1', 'en') ->> 'id';
 reset role;
-select is((select kind || ':' || profile_id::text || ':' || child from public.system_push_trial('d0000000-0000-0000-0000-000000000a04', pg_temp.v('esha')::uuid)),
-          'new:a0000000-0000-0000-0000-000000000a01:Esha', 'a new request → one alert to the host');
+select is((select kind || ':' || profile_id::text || ':' || coalesce(child, 'no name') from public.system_push_trial('d0000000-0000-0000-0000-000000000a04', pg_temp.v('esha')::uuid)),
+          'new:a0000000-0000-0000-0000-000000000a01:no name', 'a new request → one alert to the host, without the child''s name');
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000a01');
 select is(public.host_trial_decide(pg_temp.v('esha')::uuid, true) ->> 'state', 'accepted', 'accept Esha');

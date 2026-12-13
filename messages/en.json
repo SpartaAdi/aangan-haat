@@ -1881,12 +1881,10 @@
     },
     "yourChild": "Your child",
     "aChild": "A student",
-    "trialNew": "New trial request · {child} · {class}",
     "trialNewSelf": "New trial request · {class}",
     "trialAccepted": "{host} accepted your trial · {class} · {when}",
     "trialDeclined": "{host} can't take a trial this time · {class}",
-    "theHost": "The host",
-    "aChildTrial": "A child"
+    "theHost": "The host"
   },
   "alerts": {
     "askParent": "Get a phone alert when {host} marks {child} present?",
