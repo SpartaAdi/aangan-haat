@@ -59,6 +59,7 @@ No route grew; every route ≤ 170. On-tap/idle chunks over 30 KB: the same Sent
 - The test alert is sent at once (not queued) so the phone shows the push service's answer.
 - Hindi: product/brand words kept in English letters on purpose (e.g. "Tulip Violet", "Aangan Haat", "WhatsApp", "FSSAI"); category names and a few labels ("Sign in", "Free", "Saved", "Make-up", "Cover", "Live") still in English letters: listed for S10e (fixing them needs new keys and call-site changes).
 - Part F moved to S10d (see the plan).
+- PR CI re-run after 00:00 IST (14 Dec): two lines of the new pgTAP `s10c_push_check` read the day's counters by the UTC date, but counters are kept by India date, so between 00:00 and 05:30 IST they found nothing. Fixed the test to read the India date (the code was right); full pgTAP 1313/1313 passed locally at 00:36 IST.
 - PR CI run 1: S9d-4 (first date sheet on throttled 4G) took 826 ms against the 600 ms bound once; its history on PR runs is 367–456 ms and locally on this branch 399–415 ms (3 runs). Not changed, not retried by hand: the next push re-runs it (see the final result in the PR).
 - Part K self-audit (320 px, English / Hindi / Hindi + Bigger text, `docs/plans/s10c-shots/`): all changed screens fit with no sideways scroll. One fix: on `/admin/demand` the reason picker was cut off in the table, so the delete form now sits under the text. Already like this before S10c: "Attendance लगाएं" splits mid-word in the header at 320 px + Bigger text (S7b note; real phones ≥ 360 px).
 

@@ -80,7 +80,7 @@ select pg_temp.as_user('d0000000-0000-0000-0000-0000000d1004');
 select lives_ok($$ select public.push_test_result('https://push.example.invalid/phone-1', 'gone') $$, 'Q reporting on P''s phone does nothing');
 reset role;
 select is((select count(*)::int from public.push_subscription where endpoint = 'https://push.example.invalid/phone-1'), 1, '… P''s phone is still there');
-select is((select n from private.auth_event_count where event = 'push_test' and day = current_date), 5, 'push_test counted (no ids)');
+select is((select n from private.auth_event_count where event = 'push_test' and day = (now() at time zone 'Asia/Kolkata')::date), 5, 'push_test counted (no ids)');
 
 -- ---------- Part G: outcomes are counted ----------
 set local role service_role;
@@ -88,7 +88,7 @@ select public.system_push_result(array[]::text[], array['https://push.example.in
 select public.system_push_count('push_failed', 2);
 select throws_ok($$ select public.system_push_count('push_sent', 1) $$, '22023', 'bad event', 'only allow-listed counters');
 reset role;
-select is((select n from private.auth_event_count where event = 'push_gone' and day = current_date), 1, 'push_gone counted');
+select is((select n from private.auth_event_count where event = 'push_gone' and day = (now() at time zone 'Asia/Kolkata')::date), 1, 'push_gone counted');
 select ok(not has_function_privilege('authenticated', 'public.system_push_count(text, integer)', 'execute'), 'signed-in people can''t write the counters');
 
 select * from finish();
