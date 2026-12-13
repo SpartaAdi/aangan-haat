@@ -1,0 +1,111 @@
+"use client";
+
+import { CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { dayDate } from "@/lib/attendance/format";
+import { timeRange } from "@/lib/host/timings";
+import { decideTrial, finishTrial } from "@/lib/trials/actions";
+import { bandText, type HostTrial } from "@/lib/trials/rules";
+
+type Done = "accepted" | "declined" | "enrolled" | "closed";
+
+const primary = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white shadow-card disabled:opacity-60";
+const secondary = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card border-[1.5px] border-ink-3/40 bg-surface px-4 text-body font-semibold text-ink disabled:opacity-60";
+
+export function TrialRequests({ rows, locale }: { rows: HostTrial[]; locale: "en" | "hi" }) {
+  const t = useTranslations("hostTrials");
+  const waiting = rows.filter((r) => r.state === "requested");
+  const after = rows.filter((r) => r.state === "accepted" && r.decide);
+  const upcoming = rows.filter((r) => r.state === "accepted" && !r.decide);
+  const group = (title: string, list: HostTrial[], id: string) =>
+    list.length > 0 && (
+      <section aria-labelledby={id} className="space-y-2">
+        <h2 id={id} className="font-display text-h2 text-ink">{title}</h2>
+        <ul className="space-y-2">
+          {list.map((r) => (
+            <Row key={r.id} r={r} locale={locale} />
+          ))}
+        </ul>
+      </section>
+    );
+  return (
+    <div className="space-y-6" data-testid="trial-requests">
+      {group(t("waitingTitle"), waiting, "tr-waiting")}
+      {group(t("afterTitle"), after, "tr-after")}
+      {group(t("upcomingTitle"), upcoming, "tr-upcoming")}
+    </div>
+  );
+}
+
+function Row({ r, locale }: { r: HostTrial; locale: "en" | "hi" }) {
+  const t = useTranslations("hostTrials");
+  const [done, setDone] = useState<Done | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [over, setOver] = useState<{ live: number; capacity: number } | null>(null);
+  const [pending, start] = useTransition();
+  const who = r.for_self ? t("self") : t("child", { child: r.child ?? "", band: bandText(r.age_band) });
+  const run = (work: () => Promise<{ ok: boolean; problem?: string; live?: number; capacity?: number }>, ok: Done) =>
+    start(async () => {
+      setProblem(null);
+      try {
+        const res = await work();
+        if (res.ok) return setDone(ok);
+        if (res.problem === "over" && typeof res.live === "number" && typeof res.capacity === "number") return setOver({ live: res.live, capacity: res.capacity });
+        setProblem(res.problem === "full" ? t("full") : res.problem === "gone" ? t("gone") : t("failed"));
+      } catch {
+        setProblem(t("failed"));
+      }
+    });
+
+  return (
+    <li className="rounded-card bg-surface p-4 shadow-card" data-testid="trial-request" data-state={r.state} data-decide={r.decide ? "1" : "0"}>
+      <p className="break-words text-body-strong text-ink" data-testid="trial-request-who">{who}</p>
+      <p className="break-words text-small text-ink-2">{r.parent ? t("parent", { parent: r.parent }) : t("parentNoName")}</p>
+      <p className="break-words text-small text-ink-2">{t("when", { batch: r.batch, date: dayDate(r.date, locale), time: timeRange(r.start, r.end) })}</p>
+
+      {done ? (
+        <p className="mt-3 flex items-start gap-2 break-words text-body text-success-ink" aria-live="polite" data-testid="trial-request-done" data-done={done}>
+          <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
+          {done === "accepted" ? t("acceptedNote") : done === "enrolled" ? t("enrolled") : done === "closed" ? t("closed") : t("gone")}
+        </p>
+      ) : r.state === "requested" ? (
+        <div className="mt-3 flex gap-2">
+          <button type="button" disabled={pending} aria-busy={pending} className={primary} onClick={() => run(() => decideTrial(r.id, true), "accepted")} data-testid="trial-accept">
+            {t("accept")}
+          </button>
+          <button type="button" disabled={pending} className={secondary} onClick={() => run(() => decideTrial(r.id, false), "declined")} data-testid="trial-decline">
+            {t("decline")}
+          </button>
+        </div>
+      ) : r.decide ? (
+        <div className="mt-3">
+          <p className="text-body-strong text-ink">{r.for_self ? t("enrolAskSelf") : t("enrolAsk", { child: r.child ?? "" })}</p>
+          {over ? (
+            <div className="mt-2 space-y-2">
+              <p className="text-body text-warn-ink">{t("over", over)}</p>
+              <div className="flex gap-2">
+                <button type="button" disabled={pending} className={primary} onClick={() => run(() => finishTrial(r.id, true, true), "enrolled")} data-testid="trial-enrol-anyway">
+                  {t("enrolAnyway")}
+                </button>
+                <button type="button" disabled={pending} className={secondary} onClick={() => run(() => finishTrial(r.id, false), "closed")}>
+                  {t("notThisTime")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-2 flex gap-2">
+              <button type="button" disabled={pending} aria-busy={pending} className={primary} onClick={() => run(() => finishTrial(r.id, true), "enrolled")} data-testid="trial-enrol">
+                {t("enrol")}
+              </button>
+              <button type="button" disabled={pending} className={secondary} onClick={() => run(() => finishTrial(r.id, false), "closed")} data-testid="trial-not-this-time">
+                {t("notThisTime")}
+              </button>
+            </div>
+          )}
+        </div>
+      ) : null}
+      {problem && <p role="alert" className="mt-2 text-body text-danger">{problem}</p>}
+    </li>
+  );
+}

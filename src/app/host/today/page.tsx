@@ -1,4 +1,5 @@
-import { CalendarCheck, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX } from "lucide-react";
+import { CalendarCheck, CalendarPlus, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX } from "lucide-react";
+import { loadHostTrialWaiting } from "@/lib/trials/load";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -40,7 +41,7 @@ export default async function TodayPage() {
   const several = classPages.length > 1;
   const today = indiaToday();
   // S6b: parents' notices for today and the next 7 days (cancelled ones never come back).
-  const [t, ta, locale, batches, notices] = await Promise.all([
+  const [t, ta, locale, batches, notices, trialsWaiting, tt] = await Promise.all([
     getTranslations("today"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
@@ -48,6 +49,9 @@ export default async function TodayPage() {
       all.flat().sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name)),
     ),
     loadHostNotices(supabase, today, addDays(today, 7)),
+    // S10: requests waiting for an answer (or for Enrol / Not this time after the class).
+    loadHostTrialWaiting(supabase),
+    getTranslations("hostTrials"),
   ]);
   const todays = batches.filter((b) => b.on_day);
   // S9c V-9: no class today → "Add a class today": the page in use's batches. One batch: straight to Edit batch with
@@ -75,6 +79,20 @@ export default async function TodayPage() {
           <h1 className="break-words font-display text-h1 text-ink">{name ? t("greeting", { name }) : t("greetingNoName")}</h1>
           <p className="mt-0.5 text-body text-ink-2" data-testid="today-date">{dayDate(today, locale)}</p>
         </header>
+
+        {/* S10: only while trial requests wait. A card above the tiles, never a 4th tile. */}
+        {trialsWaiting > 0 && (
+          <Link href="/host/trials" prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="today-trials">
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
+              <CalendarPlus className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-body-strong text-ink">{tt("todayCard", { n: trialsWaiting })}</span>
+              <span className="block break-words text-small text-ink-2">{tt("todayCardBody")}</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+        )}
 
         <section className="grid grid-cols-2 gap-3" aria-label={t("title")}>
           <Link href="/host/attendance" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 bg-brand text-white shadow-card")} data-testid="tile-attendance">

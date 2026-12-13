@@ -2290,6 +2290,7 @@
     "save": "सेव करें",
     "saved": "सेव हो गया",
     "trialToday": "आज फ़्री ट्रायल: {names}",
-    "trialChip": "ट्रायल"
+    "trialChip": "ट्रायल",
+    "noteCount": "{count}/{max}"
   }
 }

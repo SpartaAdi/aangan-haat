@@ -405,6 +405,7 @@ as $$
              'decide', private.trial_state(r) = 'accepted' and private.clock() >= private.class_at(r.slot_date, r.slot_start),
              'page', b.name,
              'batch', x.name,
+             'batch_id', x.id,
              'date', r.slot_date, 'start', r.slot_start, 'end', r.slot_end,
              'for_self', r.for_self,
              'child', r.child_first_name,

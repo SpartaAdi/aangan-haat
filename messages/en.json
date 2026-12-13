@@ -2290,6 +2290,7 @@
     "save": "Save",
     "saved": "Saved",
     "trialToday": "Free trial today: {names}",
-    "trialChip": "Trial"
+    "trialChip": "Trial",
+    "noteCount": "{count}/{max}"
   }
 }

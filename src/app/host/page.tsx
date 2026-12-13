@@ -72,6 +72,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // Fail soft: this only decides whether the optional delete link shows, so it must never take the screen down.
     page.status === "draft" ? loadHostPages(supabase).catch((): HostPageItem[] => []) : Promise.resolve([]),
   ]);
+  const thT = await getTranslations("hostTrials");
   const canDelete = hostPages.some((p) => p.id === page.id && p.can_delete);
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
   // times and opens Batches and students; the page's own When text is no longer used.
@@ -101,6 +102,11 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const notAdded = tp("notAdded");
   const bioLine = page.bio?.trim().split(/\n/)[0]?.trim() ?? "";
   const statesLine = page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : "";
+  // S10: "Free first class: On/Off" (class pages only).
+  const trialRow =
+    page.type === "class"
+      ? ((await supabase.from("business").select("offers_trial").eq("id", page.id).maybeSingle()).data as { offers_trial: boolean } | null)
+      : null;
   const editRows: EditRow[] = [
     { label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },
     { label: tp("editBio"), value: bioLine || notAdded, empty: !bioLine, href: "/host/bio", testId: "edit-bio" },
@@ -119,6 +125,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       href: "/host/states",
       testId: "edit-states",
     },
+    ...(trialRow
+      ? [{ label: thT("switchTitle"), value: trialRow.offers_trial ? thT("on") : thT("off"), empty: !trialRow.offers_trial, href: "/host/trial", testId: "edit-trial" }]
+      : []),
   ];
   // The draft checklist. Every done item can still be opened and changed (Aditya, 2 Dec). Once the page is
   // live it gives way to "Edit your page" below (Aditya, 4 Dec).

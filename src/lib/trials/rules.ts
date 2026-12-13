@@ -41,6 +41,7 @@ export type HostTrial = {
   decide: boolean;
   page: string;
   batch: string;
+  batch_id: string;
   date: string;
   start: string;
   end: string;
