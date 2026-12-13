@@ -279,3 +279,21 @@ None. No test id was added to the app; every test finds its button or text witho
 | S10b-8 | Hindi + Bigger text at 320 px: Today, the extra-class page, Message step 2, Mark attendance, the parent's lines; no sideways scroll | s10b-extra-class › S10b-8 | auto | Reading quality: S10b-M3 |
 | Absent push | An extra-class date never sends the S8 "absent" alert; "present" still does (Aditya, Q3) | pgTAP s10b_extra_class | auto | Real delivery: S10b-M2 |
 | S10b-M1…M4 | Real phones: extra class + message, mark + alert + weekdays unchanged, Hindi look, old invite link | — | manual | docs/PHONE-TESTS.md › W11 |
+
+## S10c · Fixes from the 13 Dec phone test (added 13 Dec 2026)
+
+| Step | What | Test | How | Notes |
+|---|---|---|---|---|
+| S10c-1 | New page with the flat confirmed: "At my home (Tower B2)" or Clubhouse only, no tower picker; the server refuses another tower | s10c-fixes › S10c-1; pgTAP s10c_tower_lock | auto | |
+| S10c-2 | Your page: "Your page says Tower A3. Your flat is in Tower B2." → Use B2 → fixed in one tap, card gone, public page says B2, audit row (ids + "mine") | s10c-fixes › S10c-2; pgTAP s10c_tower_lock | auto | Real phone: S10c-M5 |
+| S10c-3 | Message → Class cancelled → ← back on Message; from the batch → ← back on the batch; a made-up origin is ignored | s10c-fixes › S10c-3 | auto | Real phone: S10c-M3 |
+| S10c-4 | Signed in on a public class page → ← (host → Today, resident → Home, or back where they came from); signed out: no ← | s10c-fixes › S10c-4 | auto | |
+| S10c-5 | Mark attendance: Absent → "Not marked" clears; Present → Absent → "Not marked"; no alert; the per-class due drops | s10c-fixes › S10c-5; pgTAP s10c_clear_mark (due) | auto | Real phone: S10c-M4 |
+| S10c-6 | "Send me a test alert" reaches this phone only, no names; the 6th in a day is refused; another account's alerts are named; Turn on moves them back | s10c-fixes › S10c-6; pgTAP s10c_push_check; unit push.test | auto | Real delivery: S10c-M2 |
+| S10c-7 | Mic: "Listening…" visible, tap again stops, a miss says so; works twice in a row (mocked recogniser) | s10c-fixes › S10c-7 | auto | Real iPhone: S10c-M1 |
+| S10c-8 | Age range per batch | — | — | Part F moved to S10d (see docs/plans/S10c-fixes.md) |
+| S10c-9 | Parent's accepted trial: "WhatsApp {host}" button; the parent's number never goes to the host | s10c-fixes › S10c-9 | auto | |
+| S10c-10 | /admin/demand: Delete with a reason; row gone; audit row = action + reason code only | s10c-fixes › S10c-10; pgTAP s10c_admin_demand | auto | |
+| S10c-11 | Hindi + Bigger text at 320 px: tower card, Mark attendance with "Not marked", Where, Phone alerts, My trials, public page ←, Home | s10c-fixes › S10c-11 | auto | |
+| Push check | A present alert is only "used up" when the parent can receive it; refusals counted + reported with the push service's status | pgTAP s10c_push_check | auto | Part G |
+| S10c-M1…M5 | Real phones: mic twice (Home Screen app), test alert locked + other account, Message ← , clear a mark (Hindi + Bigger text), Chess tower fix | — | manual | docs/PHONE-TESTS.md › W12 |
