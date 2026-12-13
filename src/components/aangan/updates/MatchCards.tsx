@@ -2,7 +2,7 @@
 
 import { UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { answerMatch } from "@/app/(resident)/updates/actions";
 import { notify } from "@/lib/toast";
@@ -15,16 +15,25 @@ type Card = { student: string; host: string | null; class: string; child: string
  */
 export function MatchCards({ cards }: { cards: Card[] }) {
   const t = useTranslations("match");
+  const tc = useTranslations("consentChild");
+  const locale = useLocale() === "hi" ? "hi" : "en";
   const router = useRouter();
+  const [ticked, setTicked] = useState<string[]>([]);
+  const [needs, setNeeds] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const shown = cards.filter((c) => !hidden.includes(c.student));
   if (!shown.length) return null;
 
   const answer = async (c: Card, yes: boolean) => {
+    // S10: "Yes, that's us" needs the consent box first.
+    const ok = ticked.includes(c.student);
+    if (yes && !ok) return setNeeds(c.student);
+    setNeeds(null);
     setBusy(c.student);
-    const r = await answerMatch(c.student, yes).catch(() => "failed" as const);
+    const r = await answerMatch(c.student, yes, ok, locale).catch(() => "failed" as const);
     setBusy(null);
+    if (r === "consent") return setNeeds(c.student);
     if (r === "failed" || r === "busy") return void notify(t(r === "busy" ? "busy" : "failed"));
     setHidden((h) => [...h, c.student]);
     if (r === "linked") {
@@ -45,6 +54,24 @@ export function MatchCards({ cards }: { cards: Card[] }) {
             </span>
           </p>
           <p className="mt-1 text-small text-ink-3">{t("why")}</p>
+          <label className="mt-3 flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 p-3" data-testid="match-consent">
+            <input
+              type="checkbox"
+              checked={ticked.includes(c.student)}
+              onChange={(e) => setTicked((x) => (e.target.checked ? [...x, c.student] : x.filter((s) => s !== c.student)))}
+              className="mt-1 size-6 shrink-0 accent-brand"
+              data-testid="match-consent-box"
+            />
+            <span className="min-w-0 text-body text-ink">
+              <span className="break-words">
+                {c.child?.trim()
+                  ? tc("boxClass", { child: c.child.trim(), host: c.host?.trim() || tc("theHost") })
+                  : tc("boxClassNoName", { host: c.host?.trim() || tc("theHost") })}
+              </span>{" "}
+              <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-4">{tc("privacy")}</a>
+            </span>
+          </label>
+          {needs === c.student && <p role="alert" className="mt-2 text-body text-danger" data-testid="match-consent-needed">{tc("needed")}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" disabled={busy === c.student} aria-busy={busy === c.student} onClick={() => void answer(c, true)} className={`${btn} bg-brand text-white`} data-testid="match-yes">
               {t("yes")}

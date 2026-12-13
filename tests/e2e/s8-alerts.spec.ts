@@ -110,6 +110,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     await expect(card.getByTestId("match-text")).toHaveText(`Priya added Aarav to ${batchName}. Is that you?`);
     await expect(card).not.toContainText("Sharma"); // host first name only
     expect(await noHorizontalOverflow(p)).toBe(true);
+    await card.getByTestId("match-consent-box").check(); // S10: the consent box comes first
     await card.getByTestId("match-yes").click();
     await expect(p.locator("[data-sonner-toast]").filter({ hasText: `Done. ${batchName} is in My activities.` })).toBeVisible();
     await expect(p.getByTestId("match-card")).toHaveCount(0);

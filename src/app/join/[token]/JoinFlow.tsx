@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, XCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,11 @@ import { acceptInvite } from "../actions";
 /** One explicit tap links the account (a link preview or prefetch can never confirm on her behalf). */
 export function JoinFlow({ token, host, done = false }: { token: string; host: string | null; done?: boolean }) {
   const t = useTranslations("join");
+  const tc = useTranslations("consentChild");
+  const locale = useLocale() === "hi" ? "hi" : "en";
   const [pending, start] = useTransition();
   const [out, setOut] = useState<InviteOutcome | null>(null);
+  const [consent, setConsent] = useState(false);
 
   if (out === "linked" || done)
     return (
@@ -52,12 +55,23 @@ export function JoinFlow({ token, host, done = false }: { token: string; host: s
 
   return (
     <>
-      {out && (
+      {/* S10: the consent box before linking (child-1). Nothing links without it. */}
+      <label className="flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 bg-surface p-3" data-testid="join-consent">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 size-6 shrink-0 accent-brand" data-testid="join-consent-box" />
+        <span className="min-w-0 text-body text-ink">
+          <span className="break-words">{tc("boxClassNoName", { host: host ?? tc("theHost") })}</span>{" "}
+          <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-4">{tc("privacy")}</a>
+        </span>
+      </label>
+      {out === "consent" && (
+        <p role="alert" className="text-body text-danger" data-testid="join-consent-needed">{tc("needed")}</p>
+      )}
+      {out && out !== "consent" && (
         <p role="alert" className="rounded-card bg-surface p-4 text-body text-danger shadow-card" data-testid="join-problem">
           {t(`state.${out === "busy" || out === "paused" || out === "used" || out === "expired" || out === "revoked" || out === "locked" || out === "invalid" ? out : "failed"}`)}
         </p>
       )}
-      <Button type="button" disabled={pending} aria-busy={pending} data-testid="join-confirm" onClick={() => start(async () => setOut(await acceptInvite(token)))}>
+      <Button type="button" disabled={pending} aria-busy={pending} data-testid="join-confirm" onClick={() => start(async () => setOut(consent ? await acceptInvite(token, true, locale) : "consent"))}>
         {pending ? t("confirming") : t("confirm")}
       </Button>
       <p className="text-small text-ink-3">{t("reassure")}</p>

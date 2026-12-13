@@ -2228,7 +2228,8 @@
     "cardYes": "Confirm",
     "cardNotNow": "Not now",
     "cardSaved": "Thanks. Saved.",
-    "cardFailed": "Couldn't save. Please try again."
+    "cardFailed": "Couldn't save. Please try again.",
+    "boxClassNoName": "I'm the parent or guardian of the child {host} added. I agree that Aangan keeps my child's first name and age group, and shares them with {host} for this class. Attendance is kept only while my child is in the class. I can remove us any time."
   },
   "myTrials": {
     "title": "Trials",

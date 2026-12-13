@@ -235,6 +235,7 @@ test.describe("S5 · batches + roster", () => {
     // A different number → nothing linked.
     await stranger.page.goto(`/join/${token}`);
     await stranger.page.waitForLoadState("networkidle"); // hydrated: the button's handler is attached
+    await stranger.page.getByTestId("join-consent-box").check(); // S10: the consent box comes first
     await stranger.page.getByTestId("join-confirm").click();
     await expect(stranger.page.getByTestId("join-mismatch")).toBeVisible();
     expect(sql(`select count(*) from public.student where business_id = '${businessId}' and parent_profile_id = '${stranger.id}'`)).toBe("0");
@@ -242,6 +243,7 @@ test.describe("S5 · batches + roster", () => {
     // The matching number → linked, parent_confirmed.
     await parent.page.goto(`/join/${token}`);
     await parent.page.waitForLoadState("networkidle"); // hydrated: the button's handler is attached
+    await parent.page.getByTestId("join-consent-box").check(); // S10: the consent box comes first
     await parent.page.getByTestId("join-confirm").click();
     await expect(parent.page.getByTestId("join-linked")).toBeVisible();
     await parent.page.reload(); // reopening her link later still says "You're confirmed", not "already used"
