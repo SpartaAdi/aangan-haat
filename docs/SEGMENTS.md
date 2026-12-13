@@ -228,9 +228,15 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 ### Pre-M2 audit list
 - Sentry error tracking: free plan, server-side errors first (0 KB client), Session Replay OFF, scrub phones/names/child data before send, Privacy page + LEGAL.md line. Enable before the first real M2 host.
 
-## S10 · Trials + My activities
-**In:** "Book free trial · Thu 4:30 PM" → login if needed → child first name + age band with **parental consent** → host accept/decline → flat shown to parent only after accept; convert to enrolment; parent "My activities" (attendance history, dues, notices).
-**Test:** book a trial from phone B → host accepts on phone A → B sees the address with flat → host converts → B sees first due.
+## S10 · Free trials + parental consent (as built, 13 Dec 2026)
+**In (as built):** host switch "Free first class" (off by default) + optional "What to bring" note (no phone/flat) · class page CTA "Book free trial · Thu 4:30 PM" + "Free trial · no payment now" + quiet "Or WhatsApp {host}" · trial sheet: class, one of the next 3 open days in 14 days, child first name + age band (or "For you" on adult classes), **consent box `child-1`** (logged as consent purpose `child_data`) · confirmed mobile required (same add-mobile screen as /join) · limits: 3 open, 10 a day, one per child per page, 30 days after a decline · host Today card "Trial requests (N)" above the 3 tiles (never a 4th tile), only while something waits · /host/trials: Accept / Decline, then after the class Enrol / Not this time (Enrol anyway when full) · parent sees host tower + flat + note from Accept to 7 days after the class · My activities "Trials" list, /updates answers, phone alerts (no flat in alerts) · consent box on /join and "Yes, that's us" (v2 functions) + one-time "Please confirm what we keep about {child}" card for parents linked before S10 ("Not now" logged, deletes nothing) · nightly settle + retention (names wiped on close, rows deleted after 400 days) · feed photo pill "1/N" · admin code hint.
+**Test:** S10-1 … S10-12 (`tests/e2e/s10-trials.spec.ts`) + S10-M1 … M5 (`docs/PHONE-TESTS.md` › W10).
+**Out:** payments for trials · reminders · trial reviews · S10-10 "Extra class today" (moved to S10b) · revoking the old (v1) consent-less roster functions (after Production runs S10 code).
+**Claude's calls (tell Aditya):** see STATE.md → S10 → Decisions I made; plan `docs/plans/S10-trials.md`.
+
+## S10b · Extra class today (one-off class)
+**In:** on Today, "Extra class today" replaces "Add a class today": a one-off class on a date (not a weekly batch), shown on Today, Mark attendance and the parent's class page for that day only. Revoke the v1 roster functions once Production runs S10.
+**Test:** S10-10 (moved here from S10).
 
 ## S11 · Food bridge + services + made-at-home
 **In:** menu items (veg/egg mark, mandatory allergens, shelf note, max qty → "8 left"/"Sold out"); guided FSSAI registration guide (step by step, with the link to the official FoSCoS portal https://foscos.fssai.gov.in, shown from the draft food listing to sellers without a number); FSSAI no. entry → admin check → chip "FSSAI reg. no. on file"; **Food Seller Declaration** (Host Agreement §7A): every line ticked before publish, logged with wording version and time; **Order on WhatsApp** pre-filled message; custom order request; seller order log → daily prep list; tiffin roster with skip/pause notices; mark ready/collected/paid; services and made-at-home catalogue + "Request on WhatsApp"; food exclusions enforced (no meat/fish/infant food category).

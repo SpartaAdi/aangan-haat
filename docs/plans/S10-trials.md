@@ -1,6 +1,6 @@
 # S10 · Free trials + parental consent (+ one-off class, photo count) — plan
 
-Status: **approved** (Aditya, 13 Dec 2026: "Defaults for all 5"). Branch `seg/s10` from `origin/main` `7d51e74` (PR #12; all checks green, including "Backup path").
+Status: **built** (13 Dec 2026) · approved (Aditya, 13 Dec 2026: "Defaults for all 5"). Branch `seg/s10` from `origin/main` `7d51e74` (PR #12; all checks green, including "Backup path").
 Paid cost: **₹0** (no new service; Supabase, Vercel, Firebase and web push stay on their free plans).
 
 ## Pre-flight
@@ -51,3 +51,9 @@ A data → B resident → C host → D consent doors → E (extra class, pill, X
 Q1, Q2, Q7, Q8, Q10: prompt defaults. Q11 already adopted.
 
 **Additions:** (1) migration additive only: no drops, renames, or NOT NULL on existing columns (shared DB). If it can't be tested locally, stop and don't push. (2) Log the "Please confirm what we keep" card and the `child-1` wording as pre-launch lawyer items in `docs/legal/LAWYER-CHECKS.md`.
+
+## As built (13 Dec 2026)
+- **Moved to S10b:** "Extra class today" (Q9, S10-10) and the `batch_extra_session` table, so none of it is in this migration. Revoking the v1 roster functions also waits for S10b.
+- **Different from the plan above:** no `feed_live`/`search_live`/`public_page` change (only `private.live_card` gains `photo_count`); consent is written inside `trial_request_create`, `roster_invite_accept_v2`, `roster_match_answer_v2` and `consent_child_answer` (no separate `consent_child_give`); new `my_consent_cards`, `my_trial_updates`, `host_trial_waiting`, `system_push_trial`.
+- **Alerts:** never a child's name or a flat (the host alert names the class only).
+- **Numbers, tests, decisions:** `docs/STATE.md` › S10.

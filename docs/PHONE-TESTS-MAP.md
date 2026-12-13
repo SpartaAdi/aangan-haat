@@ -246,3 +246,21 @@ None. No test id was added to the app; every test finds its button or text witho
 | S9d-5 | Hindi + Bigger text in the first paint of Home, Today, Mark attendance and Profile | s9d-diet › S9d-5; hindi spec | auto | Look: S9d-M4 |
 | S9d-6 | Offline: Mark attendance's date sheet opens; the offline page speaks Hindi | s9d-diet › S9d-6 (Chromium only); foundation offline tests | auto | Airplane mode: S9d-M3 |
 | S9d-M1…M4 | Real phone: sign-in, Undo + sheets, airplane mode, Hindi + Bigger text | — | manual | docs/PHONE-TESTS.md › W9 |
+
+## S10 · Free trials + parental consent (added 13 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| S10-1 | Logged out: "Book free trial · Thu 4:30 PM" + "Free trial · no payment now" → sign in → back on the page with the trial sheet open | s10-trials › S10-1 S10-2 | auto | Real SMS: S10-M1 |
+| S10-2 | Request with the box unticked → "Please tick the box first.", nothing saved; ticked → "Request sent"; consent row child_data / child-1 / en tied to the request | s10-trials › S10-1 S10-2; pgTAP s10_trials | auto | |
+| S10-3 | Host: Free first class On + note (phone in note refused); Today card "Trial requests (1)" above the 3 tiles only while one waits; Accept → parent sees "Address: B2-1xx, Tulip Violet" + note; another resident and a logged-out visitor never get the flat (page source + every network response, incl. OG) | s10-trials › S10-3 · 1, 2, 3 | auto | Alert on a real phone: S10-M2 |
+| S10-4 | Decline → "Priya can't take a trial this time"; the child's name deleted at once | s10-trials › S10-4 | auto | |
+| S10-5 | No answer before the class starts → "Priya didn't answer in time." + "WhatsApp Priya?" | s10-trials › S10-5; nightly settle: pgTAP | auto | |
+| S10-6 | After the class: Enrol → active student, linked to the parent; the first due shows on the parent's class page | s10-trials › S10-6; Not this time / Enrol anyway: pgTAP | auto | |
+| S10-7 | Same child, same page again → "Riya already has a trial with this class."; 4th open request → "3 waiting" message (10 a day, 30 days after a decline: pgTAP) | s10-trials › S10-7; pgTAP | auto | |
+| S10-8 | A class with no seat left: no trial button, WhatsApp stays | s10-trials › S10-8 | auto | |
+| S10-9 | "Yes, that's us" needs the consent box (and /join); one-time "Please confirm what we keep about Om" card; Not now logged, nothing deleted | s10-trials › S10-9; roster › join (box); s8-alerts (box) | auto | Wording: lawyer items 23–24 |
+| S10-10 | Extra class today | — moved to S10b | — | |
+| S10-11 | Feed card with 2+ live photos shows "1/2"; one photo shows none | s10-trials › S10-11 | auto | |
+| S10-12 | Hindi + Bigger text at 320 px: trial sheet, My activities, Today card, Trial requests — no sideways scroll | s10-trials › S10-12 | auto | Look: S10-M4 |
+| S10-M1…M5 | Real phone: sign-in return, alerts, iPhone sheet + keyboard, Hindi look, old parent card | — | manual | docs/PHONE-TESTS.md › W10 |

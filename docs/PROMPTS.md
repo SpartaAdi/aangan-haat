@@ -2,6 +2,94 @@
 
 The briefs Aditya pasted to start each segment, kept word for word. Earlier segments' briefs were not saved here.
 
+## S10
+
+A previous S10 session was started and stopped early. First check whether a seg/s10 branch or any S10 migration already exists. If yes, report it before doing anything else.
+
+## S10 · Free trials + parental consent (+ one-off class, photo count): Claude Code prompt
+
+> **Paste into: DESKTOP Claude Code** (browser ran S9d; alternate accounts; never two segments at once). Fresh session in the `aangan-haat` repo on latest `main`.
+> Paste only when **`main` is green** (CI #255 on `fb97acc` was red on the "Backup path (local database)" port clash; Aditya presses "Re-run failed jobs" first). If you near your limit, stop at a green commit and write a handoff doc in `docs/plans/S10-handoff.md`.
+> Written 13 Dec 2026. Prod = S1–S9d on `fb97acc`. New approach (13 Dec): no M2 pilot. Aditya finishes all segments, phone-tests everything himself, polishes, then launches to the whole society. **Merge on green**; phone steps wait until after all segments.
+
+---
+
+You are continuing Aangan Haat (repo `SpartaAdi/aangan-haat`, live at aangan-haat.vercel.app; Next.js App Router on Vercel + Supabase; webpack build; Serwist). **One Supabase database is shared by Production and previews; every push to a `seg/*` branch runs its migrations on it.** This segment is **S10 · Free trials + parental consent**, plus two small data changes that S9c deferred.
+
+### Why (read this, it decides your trade-offs)
+- Discovery (S9) ends at "WhatsApp the host". S10 makes the next step one tap: a resident books a free first class, the host accepts in a tap, and the address appears only then. This is the PRD's Stage 4 (Trial) and the bridge from "found it" to "enrolled".
+- **Locked principles:** host operations first; free; bridge to WhatsApp (never replace it); 3 actions on host Today, no 4th tile; **platform never touches money** (a trial is free; after converting, the existing S7 dues + host-UPI flow applies, nothing new); never fabricate data; **child data minimal**: first name + age band only, never surname, DOB, school, photo; **flat + child name + schedule never together for anyone but the two parties**; hosts never see a parent's flat; badges state facts only.
+- **Legal (LEGAL.md §5 rows 3–4, §8):** "verifiable parental consent before processing a child's data" is the main open gap. Today the host types a child's name before the parent agrees to anything (interim cover: the host notice in LEGAL §4.4). S10 is where consent screens arrive. **The lawyer hour (LEGAL §7, Q1–Q3) has not happened yet**, so build the conservative design below and keep every consent wording in **one versioned place** (`text_version`, e.g. `child-1`) so the lawyer's changes are copy-only, not schema.
+- What already exists (verify, don't rebuild): My activities (`/activities`) and the parent class page show attendance, dues (UPI pay + "I've paid"), notices and updates (S6b, S7, S8); enrolment status `trial` exists and counts toward seats; trial students get no dues; `consent` table with `text_version` + `locale`; S8 push + `/updates`; `/join/<key>` invites + the "Yes, that's us" card; `ARCHITECTURE.md` already sketches `trial_request(id, batch_id, parent_profile_id, child_first_name, age_band, status, slot)`.
+
+### How this session runs
+- **Plan → 3–5 questions with defaults → STOP for Aditya's answer → build.** If Aditya answers "defaults", use them. Write `docs/plans/S10-trials.md` first: each screen tagged **EXISTS / WEAKER / NEW**, the migration, the RPC list, the test list, paid cost (expected ₹0, say so).
+- One branch **`seg/s10`** from the latest `origin/main`, one PR, one green commit per part. Never commit to `main`.
+- **Standing rules (every push):** lint + typecheck + unit locally before **every** push, all three green · every new e2e test waits for the **real screen, not the loading skeleton** · step IDs at the start of e2e titles + a row in `docs/PHONE-TESTS-MAP.md` · no test retried into green, skipped or `fixme`'d to pass · flaky rule: > 45 min on one flake → CI-only skip + STATE "Known flakes" (max 2), **never** for privacy, RLS or money tests · never overwrite an i18n key (add new ones, EN + HI) · writes only through security-definer functions · every admin/host action that touches child data writes `audit_log` (counts/ids, never names).
+- **Migration safety (shared DB):** additive only (new tables, new columns with defaults, new functions, widened `check` constraints). No drops, no renames, no data rewrites of existing rows. A preview must never push to a Production phone (keep S8's origin guard on every new push).
+
+### 1. Before you write code
+1. **Pre-flight:** `git fetch origin`; latest `main` checks ("CI", "Database migrations") green. If the **only** red job is "Backup path (local database)" with a port-in-use error, note it and continue (infra, not code). Any other red → stop and tell Aditya the check and run link.
+2. Branch `seg/s10` from `origin/main`.
+3. Read: `docs/STATE.md` (S5 roster, S6b notices, S7 fees, S8 push/`/updates`/"Yes, that's us", S9c "Decisions I made" 1 and Known gaps, S9d), `docs/SEGMENTS.md` (S10 + standing rules), `docs/ARCHITECTURE.md` (§ data model, decision log, security items 12–15), `docs/DESIGN.md` (S-09 listing page, StickyCTA, §6 Home/Profile order), `docs/PRODUCT.md`, `docs/legal/LAWYER-CHECKS.md`, the `aangan-ui` skill, and the Next.js docs in `node_modules/next/dist/docs/` for anything you touch (server actions, forms). Don't rely on memory.
+4. **Ask Aditya these questions, each with its default** (pick the 5 that matter most after reading the code; the rest become "Decisions I made"):
+   - **Q1 Who offers trials:** a per-page switch "Offer a free first class" on Your page (class pages only), **off** until the host turns it on; when off, the page keeps today's WhatsApp button. *Default: yes, off by default; the host journey asks once ("Offer a free first class? Yes / Not now").*
+   - **Q2 Slot choice:** the resident picks a batch, then one of its **next 3 class dates** within 14 days (skipping cancelled days and holidays, using one-day time changes), only dates with a seat left. Button text "Book free trial · Thu 4:30 PM" uses the soonest open slot. *Default: yes.*
+   - **Q3 Who the trial is for:** batch age band `adults` → "For me" (no child fields); otherwise "For my child": child **first name** (1–30 chars) + age band (pre-set to the batch's band; a different band shows "This class is for 5–7 yrs. Book anyway?"). Saved children are offered next time (pick, don't retype). *Default: yes.*
+   - **Q4 Parental consent wording (versioned `child-1`, EN + HI):** one unticked box, required: "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this trial. Attendance is kept only if we join. I can remove us any time." + link to Privacy. Logged in `consent` (new purpose `child_data`, `text_version`, `locale`, the child id). **Also shown on `/join/<key>` and on the "Yes, that's us" card before linking** (closes the "host entered the child first" gap for every parent who signs in). *Default: yes on all three screens; the lawyer may change the words before launch.*
+   - **Q5 Host side:** a "Trial requests" card on Today **above the 3 tiles, only while requests are waiting** (same style as "From parents"; never a 4th tile) → one screen with Accept / Decline per request. Host sees: child first name, age band, parent first name, batch, date. Never the parent's flat or tower. Push to the host on a new request; push to the parent on accept/decline. *Default: yes.*
+   - **Q6 Address reveal:** after Accept, the parent sees the host's **tower + flat**, the time, and the host's optional "What to bring" note (≤ 140 chars, set once per page). Shown on the trial card in My activities and in `/updates`, from Accept until **7 days after the trial date**, then hidden; stays visible while the child is an active student; hidden again after they leave. Never on the public page, OG image, push text, WhatsApp text, exports or analytics. *Default: yes.*
+   - **Q7 After the trial:** host taps **Enrol** (→ existing student + enrolment `active` from that date; S7 dues start as today) or **Not this time** (→ request closed, child data deleted at once unless the child is already a student elsewhere with this host). Unanswered requests expire at the slot's start (parent sees "{host} didn't answer in time. WhatsApp {host}?" with the existing WhatsApp button). An accepted, unconverted trial ends 7 days after its date: its data is deleted then (not kept 90 days: no attendance was taken beyond that one class). *Default: yes.*
+   - **Q8 Limits:** max 3 open requests per account; one trial per child per page; 10 requests a day per account; a declined child can't request the same page again for 30 days. *Default: yes.*
+   - **Q9 One-off class (fixes S9c Decision 1):** "Add a class today" stops changing the batch's weekdays. It becomes **"Extra class today"**: pick batch (1 batch = 0 taps) → time (prefilled with the usual time) → Save. Stored as a dated extra session; Today, Mark attendance, the parent's class screen ("Extra class · Sat 14 Dec, 5–6 PM") and per-class fees (fee × present, automatic) follow; monthly fees are unchanged. After Save, Message step 2 opens prefilled (as Cancel one day does). A quiet link "Add {day} every week instead" opens the batch editor as today. *Default: yes.*
+   - **Q10 Photo count on cards (S9c Q2):** the feed returns each page's live photo count; a card with ≥ 2 photos shows a small "1/3" pill on its thumbnail (no swipe inside the card). *Default: yes.*
+   - **Q11 JS budget rule (proposed in S9d, never answered):** first load (until idle, before any tap) ≤ 170 KB gz per route; each on-tap chunk ≤ 30 KB gz and usable < 300 ms on Fast 4G + 4× CPU; soft target ≤ 155 KB for Mark attendance and host Today. *Default: adopt; write it into DESIGN.md + SEGMENTS.md and flag both limits in `scripts/perf/bundle-report.mjs`.*
+
+### A. Data (one migration, additive)
+- `trial_request(id, business_id, batch_id, slot_date, slot_start, slot_end, requester_id, for_self bool, child_first_name null, age_band, child_student_id null, status [requested|accepted|declined|expired|cancelled|enrolled|ended], decided_at, created_at)` + indexes; RLS on, all privileges revoked, **no direct table access**: reads and writes only via security-definer RPCs (`trial_slots(code)` anon-safe: dates/times/seat-open only, no counts of children; `trial_request_create`, `trial_request_cancel`, `my_trials`, `host_trial_requests`, `host_trial_decide`, `host_trial_enrol`). Each checks owner/requester, page live, switch on, seats, limits (Q8), and IST dates.
+- `business.offers_trial bool default false`, `business.trial_note text null (≤ 140)`.
+- `consent.purpose` check widened with `child_data`; add nullable `subject_ref` (the child row id) so withdrawal in S12 can find it. Insert only via RPC.
+- `batch_extra_session(id, batch_id, session_date, start_time, end_time, created_by, created_at, unique(batch_id, session_date))` + RLS like `batch_cancel`; `expected_students`, Today, attendance, parent class screen, per-session dues and push read it. A cancel on an extra date removes it.
+- Feed / `public_page` return `photo_count` (live photos only).
+- Retention: nightly job adds "declined/expired/cancelled now → child name wiped at once; accepted-not-enrolled → wiped 7 days after slot"; audit row with counts only. pgTAP for every RPC and every RLS rule, including: another host can't read a request; a parent can't see another parent's trial; the flat is returned only to that requester, only in the reveal window; anon gets no child data from `trial_slots`.
+
+### B. Resident flow (≤ 3 taps from the listing page, consent included)
+Listing page StickyCTA (class pages with `offers_trial` and an open slot): **"Book free trial · Thu 4:30 PM"** + "Free trial · no payment now"; WhatsApp stays as a secondary link. Tap → sign in if needed (return to the same step) → one sheet: slot chips · For my child / For me · child name + band (or pick a saved child) · consent box (Q4) · **Request trial**. Then: "Request sent. {host} will reply here." → My activities shows a **Trials** section on top (Waiting · Accepted with address + note · Ended/Declined, plain words, no blame). Cancel until the slot starts. No page reload; offline → "Not sent · Retry", never a false "Sent".
+
+### C. Host flow
+Your page row "Free first class: On/Off" (+ What to bring note). Today card "Trial requests (2)" only when waiting → list → **Accept** / **Decline** (Decline asks nothing; parent sees "{host} can't take a trial this time"). Accepted trials appear in that day's Mark attendance with a "Trial" chip (existing chip). After the slot: "Enrol {child}?" → **Enrol** / **Not this time** on the same card. Enrol reuses the S5 student/enrolment functions (parent already linked + `parent_confirmed`, no invite needed). Hosts never see the parent's flat or tower.
+
+### D. Consent on the other two doors (Q4)
+`/join/<key>` and the "Yes, that's us" card show the same consent box before linking; nothing links without it; the decision is logged. Existing linked parents see a one-time card on My activities: "Please confirm what we keep about {child}" with the same box (Not now keeps today's behaviour; no data is deleted by this card; logged either way).
+
+### E. Small items folded in
+- Q9 one-off class, Q10 photo pill, Q11 budget rule (only with Aditya's yes).
+- Admin authenticator hint (S9c X-1): under the 6-digit box, "If it says the code didn't work, wait for the next code." (EN + HI).
+
+### F. Budgets
+Every route ≤ 170 KB gz first load (current rule; Q11 if adopted). **Mark attendance must not grow** (the Trial chip exists; Extra-class data is server-side). The trial sheet loads on tap and is preloaded on press (S9d pattern). Report before/after per touched route in the PR and STATE.
+
+### G. Tests (both phones, Playwright; step IDs first)
+`S10-1` guest taps Book free trial → sign in → back on the sheet → request sent. `S10-2` consent box unticked → can't send; ticked → consent row logged with `child-1` + locale. `S10-3` host Today shows the card only while requests wait; Accept → parent sees tower + flat + note; another resident and anon never see the flat (page source + every network response). `S10-4` Decline → parent sees the plain message; child name wiped (DB check). `S10-5` expire at slot start → WhatsApp fallback shown. `S10-6` Enrol → child in roster as active, first due appears on the parent's class page (S7). `S10-7` limits (Q8). `S10-8` seats: a full slot isn't offered; an accepted trial counts as a seat that day only. `S10-9` `/join` + "Yes, that's us" require consent. `S10-10` Extra class today: batch weekdays unchanged; Today, Mark attendance, parent screen show it; per-class fee counts it; cancel removes it. `S10-11` photo pill shows 1/3 only with ≥ 2 photos. `S10-12` Hindi + Bigger text at 320 px on every new screen. pgTAP + unit as in §A. Full suite green; existing tests edited only where behaviour moved (list them; never weaken privacy/RLS/money).
+
+### H. UI self-QA (before saying done)
+`aangan-ui` checklist + screenshots at **320 px, English, Hindi, Bigger text** of: listing page CTA, trial sheet (with consent), My activities Trials section (waiting / accepted / declined), host Today with the card, Trial requests screen, Enrol card, Extra class today, `/join` with consent, a card with the 1/3 pill. Fix and re-verify. Attach to the PR.
+
+### I. Stop conditions
+Pre-flight red (other than the port clash) · plan not approved · a migration would drop/rename/rewrite · any flat, phone or child name reaches a public page, OG image, push text, WhatsApp text, analytics or another person · a 4th Today tile would be needed · Mark attendance grows · a privacy/RLS/money test fails and you can't fix it · a 3rd known flake · context running out (write the handoff doc; if Part C/D are done, Q9–Q10 may move to S10b).
+
+### J. Out of scope
+Payment at trial (never; principle 5) · ratings, RSVP, CRM, "enquiries → trials" funnel view (V1.1) · class photos / batch-mates consent (V1.1) · account deletion, export, consent withdrawal (S12) · food (S11) · redesign/visual polish (V2) · admin console cleanup (V1.1) · overlapping-RLS clean-up (own segment before launch) · Sentry (pre-launch audit).
+
+### K. Done means
+- PR green (CI full suite + "Database migrations"); body: plan link, Aditya's answers, EXISTS/WEAKER/NEW table, migration summary, KB table, edited tests, "Decisions I made". **Merge on green** (merge commit, no squash, no force push); confirm Vercel Production deployed it and post-merge `main` green.
+- Docs: `docs/plans/S10-trials.md` (final), `docs/STATE.md`, `docs/SEGMENTS.md` (S10 as built), `docs/ARCHITECTURE.md` (tables, RPCs, retention, decision log), `docs/DESIGN.md` (trial sheet, Today card, budget rule if adopted), `docs/PRODUCT.md` (new screens + flows), `docs/PHONE-TESTS-MAP.md`, `docs/legal/LAWYER-CHECKS.md` (consent wording `child-1` for the lawyer), this prompt in `docs/PROMPTS.md`.
+- **Pre-launch audit items** (add to STATE "Before launch"): lawyer Q1–Q3 on `child-1` wording and on host-entered children; Privacy page lists trial requests, the consent purpose and the 7-day / immediate deletion; the demand-box text may still hold children's names typed before S9b's hint (check `/admin/demand`, scrub any); confirm PostHog events carry no child names, flats or trial text.
+- **Manual phone steps** in `docs/PHONE-TESTS.md` › W10 (after all segments; Aditya as host on one phone, resident on another): S10-M1 Book a trial from phone B → push arrives on phone A → Accept → B sees tower + flat. S10-M2 Decline / expiry wording reads kindly in Hindi. S10-M3 Enrol → B pays the first due by UPI deep link as in S7. S10-M4 Extra class today on a non-class day → Mark attendance works → weekdays unchanged. S10-M5 Open an old invite link → consent box → link works.
+- Final report to Aditya in plain words: what a resident and a host can now do, KB before/after, Decisions I made, the pre-launch items above.
+
+**Aditya's answers (13 Dec 2026):** "Defaults for all 5. Two additions: (1) the migration must be additive only: no drops, renames or NOT NULL on existing columns, because the DB is shared with Production. If you can't test it locally, stop and tell me; don't push. (2) Log the 'Please confirm what we keep' card and child-1 wording as pre-launch lawyer items in docs/legal/LAWYER-CHECKS.md. Proceed"
+
 ## S9d
 
 # S9d · Bundle diet: Claude Code prompt

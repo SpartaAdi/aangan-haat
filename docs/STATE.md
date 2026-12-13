@@ -1,10 +1,58 @@
-**Current segment:** **S9d · Bundle diet** — built to Aditya's custom plan (12 Dec 2026, branch `seg/s9d`, PR #11): PostHog slim build, lighter offline page, preload on intent (sheets + Undo bar), Speed Insights on every screen; i18n precompile skipped. **Merged to `main`** as merge commit `fb97acc` (12 Dec 2026); Vercel Production deployed it; post-merge checks green except "Backup path (local database)", a runner port clash (55322 already in use) before the backup test ran, not code: re-run it from the Actions run 49035973275 (this session's token can't re-run jobs). Budget rule (Q1) adopted 13 Dec. **Known flakes:** none (0 of 2). PR 12 failed once on iPhone 13: S9-10 read the page while the WhatsApp tap was navigating away; the test now reads the event page before the tap (`a99f88f`), a test-only fix, not a skip. Phone steps S9d-M1 … M4 in `docs/PHONE-TESTS.md` › W9, after S10 with the retests. Next: S10 · start only when Aditya asks.
+**Current segment:** **S10 · Free trials + parental consent** — built 13 Dec 2026 on branch `seg/s10` (plan `docs/plans/S10-trials.md`; Aditya: "Defaults for all 5" + additive-only migration + lawyer items). Migration `20261219100000_s10_trials.sql` tested on a fresh local database before any push. Q9 "Extra class today" moved to **S10b**. Phone steps S10-M1 … M5 in `docs/PHONE-TESTS.md` › W10. Next: S10b · start only when Aditya asks.
 
-**Previous segment:** **S9c · UX simplify** (remove, merge, move, reorder, re-word; no new features, no redesign, no migration) — **merged to `main`** as PR #9, merge commit `257d797`, 12 Dec 2026 ~22:40 IST (Aditya: "Yes, accept the 16 bytes, merge when green"); PR CI green on run 6 (full suite, both phones), Database migrations ✓ (none), post-merge `main` checks ✓, Vercel Production deployed it. Next: S10 · start only when Aditya asks; Aditya enables Speed Insights in the Vercel dashboard. Phone steps S9c-M1 … M5 in `docs/PHONE-TESTS.md` › W8, after S10 with the retests. Before S9c: **S9b · Speed + mode switch** — **merged to `main`** as PR #8, merge commit `e092e86`, 12 Dec 2026 ~18:50 IST (Aditya: "merge when green"); CI ✓, Database migrations ✓ (none in S9b), Vercel Production deployed it (demand-box line live; tracer absent). Next: S10 · start only when Aditya asks. Phone steps S9b-M1 … M5 in `docs/PHONE-TESTS.md` › W7. Before S9b: **S9 merged to `main`** as PR #7, merge commit `8735654`, 12 Dec 2026 ~15:50 IST; CI ✓, Database migrations ✓, Production deployed it. Phone steps S9-M1 … M4 deferred to after S10, with the retests.
+**Previous segment:** **S9d · Bundle diet** — built to Aditya's custom plan (12 Dec 2026, branch `seg/s9d`, PR #11): PostHog slim build, lighter offline page, preload on intent (sheets + Undo bar), Speed Insights on every screen; i18n precompile skipped. **Merged to `main`** as merge commit `fb97acc` (12 Dec 2026); Vercel Production deployed it; post-merge checks green except "Backup path (local database)", a runner port clash (55322 already in use) before the backup test ran, not code: re-run it from the Actions run 49035973275 (this session's token can't re-run jobs). Budget rule (Q1) adopted 13 Dec. **Known flakes:** none (0 of 2). PR 12 failed once on iPhone 13: S9-10 read the page while the WhatsApp tap was navigating away; the test now reads the event page before the tap (`a99f88f`), a test-only fix, not a skip. Phone steps S9d-M1 … M4 in `docs/PHONE-TESTS.md` › W9, after S10 with the retests. Next: S10 · start only when Aditya asks.
+
+**Before S9d:** **S9c · UX simplify** (remove, merge, move, reorder, re-word; no new features, no redesign, no migration) — **merged to `main`** as PR #9, merge commit `257d797`, 12 Dec 2026 ~22:40 IST (Aditya: "Yes, accept the 16 bytes, merge when green"); PR CI green on run 6 (full suite, both phones), Database migrations ✓ (none), post-merge `main` checks ✓, Vercel Production deployed it. Next: S10 · start only when Aditya asks; Aditya enables Speed Insights in the Vercel dashboard. Phone steps S9c-M1 … M5 in `docs/PHONE-TESTS.md` › W8, after S10 with the retests. Before S9c: **S9b · Speed + mode switch** — **merged to `main`** as PR #8, merge commit `e092e86`, 12 Dec 2026 ~18:50 IST (Aditya: "merge when green"); CI ✓, Database migrations ✓ (none in S9b), Vercel Production deployed it (demand-box line live; tracer absent). Next: S10 · start only when Aditya asks. Phone steps S9b-M1 … M5 in `docs/PHONE-TESTS.md` › W7. Before S9b: **S9 merged to `main`** as PR #7, merge commit `8735654`, 12 Dec 2026 ~15:50 IST; CI ✓, Database migrations ✓, Production deployed it. Phone steps S9-M1 … M4 deferred to after S10, with the retests.
 
 **Before S9:** **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
 
 
+
+## S10 · Free trials + parental consent (13 Dec 2026, branch `seg/s10`)
+**Plan + answers:** `docs/plans/S10-trials.md`. Aditya: "Defaults for all 5" (mobile first · consent `child-1` everywhere + one-time card · host never sees flat/phone · Extra class today replaces Add a class today · saved children derived) + migration additive only, tested locally before any push + lawyer items 23–24.
+
+**What changed (plain English)**
+- Hosts can switch on "Free first class" (off by default) with an optional "What to bring" note.
+- On a class page with a free seat, the main button reads "Book free trial · Sun 4:30 PM" with "Free trial · no payment now"; WhatsApp stays as a quiet link.
+- The parent picks a day, types the child's first name and age group, ticks the consent box (required), and sends. The host sees "Trial requests (N)" on Today above the 3 tiles and answers Accept / Decline; after the class: Enrol / Not this time.
+- Only after Accept does the parent see the host's tower + flat + note (until 7 days after the class). Nobody else ever does; the host never sees the parent's phone, flat or surname.
+- The same consent box now guards /join and "Yes, that's us". Parents linked before S10 see a one-time "Please confirm what we keep about {child}" card.
+- Feed cards with 2+ live photos show "1/N"; the admin code box explains what to do when a code fails.
+
+**Migration (shared DB, additive):** new table `trial_request` (RLS on, everything revoked, functions only); new columns `business.offers_trial` (default false), `business.trial_note`, `consent.subject_ref`; `consent_purpose_check` **dropped and re-added wider** (adds `child_data`) in the same transaction — every existing row stays valid, nothing renamed or rewritten; new functions only, plus `private.live_card` gains a `photo_count` key. Old roster functions kept for Production until merge.
+
+**JS (gzip KB, static first load, `main` 7d51e74 → `seg/s10`)**
+| Route | Before | After |
+|---|---|---|
+| Listing page `/p/[code]` | 156.1 | 158.0 |
+| My activities | 156.2 | 160.2 |
+| Updates | 157.3 | 157.7 |
+| Your page `/host` | 163.2 | 163.4 |
+| **Host Today** | 156.3 | **156.3 (unchanged)** |
+| **Mark attendance** | 160.6 | **160.6 (unchanged)** |
+| /join | 155.4 | 155.3 |
+| Trial requests `/host/trials` (new) | — | 157.6 |
+| Free first class `/host/trial` (new) | — | 156.3 |
+| Trial sheet (on tap, preloaded on press) | — | 5.5 |
+Every route ≤ 170. Admin routes +0.1 (code hint).
+
+**Tests:** pgTAP 25 files / 1174 (s10_trials: 102). Unit 40 files / 488. e2e `s10-trials.spec.ts` S10-1 … S10-12 (S10-10 → S10b), both phones; full local suite 656 passed, the only other failures were 3 sign-in tests at the end of the run (local SMS cap; pass after `docker restart supabase_auth_aangan-haat`). Edited existing tests: `roster.spec.ts`, `s8-alerts.spec.ts` (tick the new consent box), `s9_discovery.test.sql` (feed card may carry `photo_count`).
+
+**Decisions I made**
+- Trial children are not students until Enrol, so no attendance is kept for a trial (matches the consent wording). Mark attendance shows a server-rendered "Free trial today: …" line, no new client code.
+- An accepted trial takes a seat only on its day; waiting requests hold none. A request expires at the class start; the nightly job settles it and wipes the name.
+- Alerts never carry a child's name or a flat ("New trial request · Kathak").
+- Enrol uses the parent's confirmed mobile and full name, and links the child at once (consent was given on the trial sheet).
+- /join shows a no-name variant of the consent text (the invite page has no child name before linking).
+- "Host journey asks once" (Q1) is the Your page row only; no new onboarding step.
+- `my_trial_updates()` is separate from `update_items` so the code on Production keeps rendering /updates between the migration and the merge.
+
+**Before launch (S12) — added by S10**
+- Lawyer Q1–Q3: `child-1` wording (item 23), the one-time card and whether "Not now" is enough (item 24), host-entered children before consent.
+- Privacy page: list trial requests, the `child_data` consent purpose, and when trial data is deleted (name at close, row after 400 days).
+- Scrub children's names from `/admin/demand` (S9 scrubber covers names on Aangan; re-check trial children).
+- PostHog: S10 sends **no** trial events (checked). Any added later must carry no child names, flats or note text.
+- S10b: revoke `roster_invite_accept` / `roster_match_answer` (v1) once Production runs S10 code.
 
 ## S9d · Bundle diet (12 Dec 2026, PR #11)
 **Report + plan + final numbers:** `docs/plans/S9d-bundle-diet.md`. **No migration, no new RPC, no library swap.**
