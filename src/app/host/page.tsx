@@ -123,7 +123,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       testId: "edit-when",
     },
     {
-      label: tp("editStates"),
+      label: tp("editStatesN"),
       value: page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : notAdded,
       empty: !page.host_states_at,
       href: "/host/states",
@@ -146,7 +146,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     check?.when && whenText
       ? { label: fromBatches ? tp("editWhenBatches") : tp("editWhen"), done: true, href: whenHref, note: whenText, editLabel: change }
       : { label: tp("when"), done: !!check?.when, href: whenHref, note: fromBatches ? tp("whenFromBatches") : undefined, editLabel: change },
-    check?.host_states && statesLine ? { label: tp("editStates"), done: true, href: "/host/states", note: statesLine, editLabel: change } : { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
+    check?.host_states && statesLine ? { label: tp("editStatesN"), done: true, href: "/host/states", note: statesLine, editLabel: change } : { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
     // Live since S3a: opens Profile → Confirm your flat and shows its status.
     { label: t("flat"), done: flat.state === "confirmed", href: flat.state === "confirmed" ? undefined : "/profile/flat", note: flatNote },
     { label: tp("mobile"), done: !!check?.mobile, href: check?.mobile ? undefined : "/host/mobile" },
@@ -285,7 +285,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             <span className="min-w-0 flex-1">
               <span className="block break-words text-body-strong text-ink">{roster.batches === 0 ? tr("nudge") : tr("card")}</span>
               <span className="block break-words text-small text-ink-2">
-                {roster.batches === 0 ? tr("nudgeNote") : tr("cardCount", { batches: roster.batches, students: roster.students })}
+                {roster.batches === 0 ? tr("nudgeNote") : tr("cardCountN", { batches: roster.batches, students: roster.students })}
               </span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />

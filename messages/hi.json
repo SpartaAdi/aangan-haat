@@ -460,7 +460,8 @@
     "home": "Home",
     "saved": "सेव किए",
     "activities": "मेरी activities",
-    "profile": "Profile"
+    "profile": "Profile",
+    "profileN": "प्रोफ़ाइल"
   },
   "saved": {
     "title": "सेव किए",
@@ -516,7 +517,13 @@
     "detailsPhone": "Mobile: {phone}",
     "detailsEmail": "Email: {email}",
     "settingsBodyBasic": "Alerts, welcome screens",
-    "settingsBodyAdminBasic": "Alerts, admin console"
+    "settingsBodyAdminBasic": "Alerts, admin console",
+    "titleN": "प्रोफ़ाइल",
+    "settingsN": "सेटिंग्स",
+    "alertsSectionN": "अलर्ट",
+    "towerLineN": "टावर {code}",
+    "settingsBodyBasicN": "अलर्ट, वेलकम स्क्रीन",
+    "settingsBodyAdminBasicN": "अलर्ट, एडमिन कंसोल"
   },
   "draft": {
     "bar": "आपका पेज",
@@ -846,7 +853,8 @@
       "title": "आपके पेज पर टावर {page} लिखा है। आपका फ़्लैट टावर {flat} में है।",
       "useMine": "{flat} करें",
       "clubhouse": "क्लबहाउस में होता है"
-    }
+    },
+    "editStatesN": "होस्ट ने बताया"
   },
   "photos": {
     "title": "जगह की photos",
@@ -996,7 +1004,8 @@
     "pick": "हर item का जवाब हाँ या नहीं में दें।",
     "yes": "हाँ",
     "no": "नहीं",
-    "answer": "{item}: {answer}"
+    "answer": "{item}: {answer}",
+    "titleN": "होस्ट ने बताया"
   },
   "publish": {
     "title": "अपना पेज publish करें",
@@ -1045,7 +1054,8 @@
     "busy": "आज इस account से बहुत messages हो गए। कल फिर कोशिश करें।",
     "unavailable": "अभी इस host को message नहीं किया जा सकता।",
     "society": "Tulip Violet",
-    "askWhatsApp": "WhatsApp पर पूछें"
+    "askWhatsApp": "WhatsApp पर पूछें",
+    "hostStatesN": "होस्ट ने बताया"
   },
   "poster": {
     "brand": "Aangan Haat",
@@ -1404,7 +1414,8 @@
     "longCheck": "यह class {length} चलेगी। सही है?",
     "longYes": "हाँ, save करें",
     "longFix": "समय ठीक करें",
-    "dayAdded": "आज की class के लिए {day} टिक कर दिया है। जोड़ने के लिए “बैच सेव करें” दबाएं।"
+    "dayAdded": "आज की class के लिए {day} टिक कर दिया है। जोड़ने के लिए “बैच सेव करें” दबाएं।",
+    "cardCountN": "{batches} बैच · {students, plural, one {# स्टूडेंट} other {# स्टूडेंट्स}}"
   },
   "join": {
     "bar": "क्लास का invite",
@@ -2277,7 +2288,8 @@
     "cancelSure": "हाँ, कैंसल करें",
     "keep": "रहने दें",
     "cancelFailed": "कैंसल नहीं हुआ। फिर कोशिश करें।",
-    "theHost": "होस्ट"
+    "theHost": "होस्ट",
+    "whatsappHost": "{host} को WhatsApp करें"
   },
   "hostTrials": {
     "todayCard": "ट्रायल रिक्वेस्ट ({n})",

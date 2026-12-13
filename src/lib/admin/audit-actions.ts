@@ -1,0 +1,31 @@
+/**
+ * Every action the database can write to audit_log, for the /admin/audit filter (S10c: complete, and checked by
+ * audit-actions.test.ts against every migration, so a new action can't be left out again).
+ */
+export const AUDIT_ACTIONS = [
+  // S3a admin + flats
+  "admin.granted", "mfa.enrolled",
+  "verification.file_opened", "verification.file_deleted", "verification.approved", "verification.rejected", "verification.expired",
+  // S3b concierge
+  "import.batch_created", "draft.created", "draft.edited", "draft.deleted", "draft.expired",
+  "claim.link_created", "contact.phone_opened", "claim.accepted", "claim.confirm_asked", "claim.rejected", "claim.approved", "claim.refused",
+  "request.closed", "grievance.acknowledged", "grievance.replied", "grievance.resolved",
+  // S4 pages + photos
+  "page.published", "page.unpublished", "page.hidden", "page.paused", "page.resumed", "page.reopened", "page.closed",
+  "page.closed_batches", "page.closed_deleted", "page.closed_invites", "page.draft_deleted", "page.location_fixed",
+  "photo.approved", "photo.rejected", "photo.reviewed", "photo.file_deleted", "settings.photo_review",
+  // S5 roster (counts in the "n" column, never names or numbers)
+  "roster.exported", "roster.parent_confirmed", "roster.parent_left", "roster.parent_not_them", "roster.purged", "roster.test_backdated",
+  // S6–S8 classes, fees, messages
+  "attendance.purged", "makeup.added", "makeup.removed", "fees.exported",
+  "batch.cancelled", "batch.holiday", "batch.extra_added", "batch.extra_removed", "cancel.purged",
+  "message.sent", "message.purged", "notice.sent", "notice.cancelled", "notice.purged", "push.purged",
+  // S9 discovery + ideas
+  "demand.purged", "demand.deleted", "idea.published", "idea.unpublished", "idea.edited",
+  // S10 trials
+  "trial.offered", "trial.stopped", "trial.requested", "trial.accepted", "trial.declined", "trial.cancelled",
+  "trial.expired", "trial.ended", "trial.enrolled", "trial.closed", "trial.wiped",
+] as const;
+
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+export const isAuditAction = (a: string): a is AuditAction => (AUDIT_ACTIONS as readonly string[]).includes(a);

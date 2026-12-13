@@ -514,7 +514,18 @@
       "textsTitle": "Latest texts (newest first)",
       "day": "Date",
       "text": "Text",
-      "none": "Nobody has asked for anything yet."
+      "none": "Nobody has asked for anything yet.",
+      "delete": "Delete",
+      "reason": "Why",
+      "reasonPick": "Pick a reason",
+      "reasons": {
+        "child_name": "Child's name",
+        "flat_phone": "Flat or phone",
+        "other": "Other"
+      },
+      "deleted": "Deleted. The audit log keeps the reason only.",
+      "failed": "Couldn't delete. Enter a fresh authenticator code and try again.",
+      "needReason": "Pick a reason first."
     },
     "ideas": {
       "title": "Ideas and kits",

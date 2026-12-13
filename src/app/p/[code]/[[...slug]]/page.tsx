@@ -234,7 +234,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               {/* One fact per line, under a visible "Host states" heading (her words, attributed): the single
                   run-on line was hard to scan in sunlight (S7b audit). */}
               <div className="rounded-card bg-chip-neutral p-4">
-                <h2 className="text-small font-semibold text-ink-2">{t("hostStates")}</h2>
+                <h2 className="text-small font-semibold text-ink-2">{t("hostStatesN")}</h2>
                 <ul className="mt-1 space-y-1 text-small text-ink" data-testid="host-states">
                   {states.map((st) => (
                     <li key={st}>{st}</li>

@@ -45,11 +45,11 @@ export default async function ProfilePage() {
   const confirmed = flat?.state === "confirmed";
   // The Settings row names only what is inside it (no "Face ID" while passkeys are off for this person).
   const pk = passkeysAllowedFor(account?.session.userId);
-  const settingsBody = isAdmin ? (pk ? t("settingsBodyAdmin") : t("settingsBodyAdminBasic")) : pk ? t("settingsBody") : t("settingsBodyBasic");
+  const settingsBody = isAdmin ? (pk ? t("settingsBodyAdmin") : t("settingsBodyAdminBasicN")) : pk ? t("settingsBody") : t("settingsBodyBasicN");
 
   return (
     <>
-      <TopBar title={t("title")} />
+      <TopBar title={t("titleN")} />
       <main className="mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32">
         {account ? (
           <section className={`${card} py-3`} data-testid="profile-you">
@@ -123,7 +123,7 @@ export default async function ProfilePage() {
             <Link href="/profile/settings" prefetch={false} className={row} data-testid="settings-row">
               <Settings className="size-5 shrink-0 text-brand" aria-hidden />
               <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-ink">{t("settings")}</span>
+                <span className="block text-body font-semibold text-ink">{t("settingsN")}</span>
                 <span className="block break-words text-small text-ink-2">{settingsBody}</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />

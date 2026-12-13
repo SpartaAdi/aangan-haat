@@ -460,7 +460,8 @@
     "home": "Home",
     "saved": "Saved",
     "activities": "My activities",
-    "profile": "Profile"
+    "profile": "Profile",
+    "profileN": "Profile"
   },
   "saved": {
     "title": "Saved",
@@ -516,7 +517,13 @@
     "detailsPhone": "Mobile: {phone}",
     "detailsEmail": "Email: {email}",
     "settingsBodyBasic": "Alerts, welcome screens",
-    "settingsBodyAdminBasic": "Alerts, admin console"
+    "settingsBodyAdminBasic": "Alerts, admin console",
+    "titleN": "Profile",
+    "settingsN": "Settings",
+    "alertsSectionN": "Alerts",
+    "towerLineN": "Tower {code}",
+    "settingsBodyBasicN": "Alerts, welcome screens",
+    "settingsBodyAdminBasicN": "Alerts, admin console"
   },
   "draft": {
     "bar": "Your page",
@@ -846,7 +853,8 @@
       "title": "Your page says Tower {page}. Your flat is in Tower {flat}.",
       "useMine": "Use {flat}",
       "clubhouse": "It's at the clubhouse"
-    }
+    },
+    "editStatesN": "Host states"
   },
   "photos": {
     "title": "Photos of the space",
@@ -996,7 +1004,8 @@
     "pick": "Answer every item with Yes or No.",
     "yes": "Yes",
     "no": "No",
-    "answer": "{item}: {answer}"
+    "answer": "{item}: {answer}",
+    "titleN": "Host states"
   },
   "publish": {
     "title": "Publish your page",
@@ -1045,7 +1054,8 @@
     "busy": "Too many messages from this account today. Try again tomorrow.",
     "unavailable": "This host can't be messaged right now.",
     "society": "Tulip Violet",
-    "askWhatsApp": "Ask on WhatsApp"
+    "askWhatsApp": "Ask on WhatsApp",
+    "hostStatesN": "Host states"
   },
   "poster": {
     "brand": "Aangan Haat",
@@ -1404,7 +1414,8 @@
     "longCheck": "This class runs {length}. Right?",
     "longYes": "Yes, save",
     "longFix": "Fix the time",
-    "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it."
+    "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it.",
+    "cardCountN": "{batches, plural, one {# batch} other {# batches}} · {students, plural, one {# student} other {# students}}"
   },
   "join": {
     "bar": "Class invite",
@@ -2277,7 +2288,8 @@
     "cancelSure": "Yes, cancel",
     "keep": "Keep it",
     "cancelFailed": "Couldn't cancel. Please try again.",
-    "theHost": "The host"
+    "theHost": "The host",
+    "whatsappHost": "WhatsApp {host}"
   },
   "hostTrials": {
     "todayCard": "Trial requests ({n})",

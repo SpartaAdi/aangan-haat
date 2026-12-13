@@ -17,7 +17,7 @@ export async function ResidentNav() {
         { href: "/", label: t("home"), icon: <Home className={iconClass} aria-hidden /> },
         { href: "/saved", label: t("saved"), icon: <Bookmark className={iconClass} aria-hidden /> },
         { href: "/activities", label: t("activities"), icon: <CalendarCheck className={iconClass} aria-hidden /> },
-        { href: "/profile", label: t("profile"), icon: <UserRound className={iconClass} aria-hidden /> },
+        { href: "/profile", label: t("profileN"), icon: <UserRound className={iconClass} aria-hidden /> },
       ]}
     />
   );
