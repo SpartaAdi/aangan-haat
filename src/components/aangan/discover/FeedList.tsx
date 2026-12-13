@@ -57,6 +57,7 @@ export async function FeedList({
       seatsLeft: seatsBatch ? (seatsBatch.full ? 0 : seatsBatch.seats_left) : undefined,
       towerKids: kids[c.id] && kids[c.id]! >= 3 ? kids[c.id] : undefined,
       photoUrl: c.photo ? photoUrl(base, c.id, c.photo, "small") : undefined,
+      photoCount: c.photo_count,
     };
   };
   return (

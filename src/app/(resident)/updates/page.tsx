@@ -1,4 +1,4 @@
-import { Ban, CalendarClock, CheckCircle2, ChevronRight, MessageCircle } from "lucide-react";
+import { Ban, CalendarCheck, CalendarClock, CalendarX2, CheckCircle2, ChevronRight, MessageCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -32,7 +32,15 @@ export default async function UpdatesPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/updates");
   const supabase = await createSupabaseServer();
-  const [t, locale, data] = await Promise.all([getTranslations("updates"), getLocale() as Promise<Locale>, loadUpdates(supabase)]);
+  const [t, locale, data, tt, tu] = await Promise.all([
+    getTranslations("updates"),
+    getLocale() as Promise<Locale>,
+    loadUpdates(supabase),
+    getTranslations("myTrials"),
+    supabase.rpc("my_trial_updates"),
+  ]);
+  // S10: trial answers (accepted with the address while it is shown, declined, expired) above the class updates.
+  const trialUpdates = (tu.data ?? []) as Array<{ id: string; state: "accepted" | "declined" | "expired"; at: string; batch: string; page: string; host: string | null; date: string; start: string; end: string; flat: string | null }>;
   const items = data?.items ?? [];
   const cards = data?.cards ?? [];
   const mode = pushMode();
@@ -62,7 +70,32 @@ export default async function UpdatesPage() {
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <AlertsPanel mode={mode} publicKey={vapidPublicKey()} invite={items.length > 0} child={firstChild} />
         {cards.length > 0 && <MatchCards cards={cards} />}
-        {items.length === 0 && cards.length === 0 ? (
+        {trialUpdates.length > 0 && (
+          <ul className="space-y-2" data-testid="trial-updates">
+            {trialUpdates.map((x) => {
+              const host = x.host ?? tt("theHost");
+              const I = x.state === "accepted" ? CalendarCheck : CalendarX2;
+              return (
+                <li key={x.id}>
+                  <Link href="/activities" prefetch={false} className="pressable flex min-h-16 items-start gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="trial-update" data-state={x.state}>
+                    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", x.state === "accepted" ? "bg-success/10 text-success-ink" : "bg-chip-neutral text-ink-3")}>
+                      <I className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-body text-ink">{tt(x.state, { host })}</span>
+                      <span className="mt-0.5 block break-words text-small text-ink-2">
+                        {x.batch} · {dayDate(x.date, locale)} · {timeRange(x.start, x.end)}
+                      </span>
+                      {x.flat && <span className="mt-0.5 block break-words text-small font-semibold text-ink" data-testid="trial-update-address">{tt("address", { flat: x.flat })}</span>}
+                    </span>
+                    <ChevronRight className="mt-2 size-5 shrink-0 text-ink-3" aria-hidden />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {items.length === 0 && cards.length === 0 && trialUpdates.length === 0 ? (
           <EmptyState icon={<MessageCircle />} title={t("emptyTitle")} tips={[t("emptyTip1"), t("emptyTip2")]} cta={{ label: t("emptyCta"), href: "/activities" }} />
         ) : (
           <ul className="space-y-2" data-testid="updates-list">

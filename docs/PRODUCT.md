@@ -24,6 +24,9 @@ adds, removes or renames a screen.
    make-up child from another day, tell parents on WhatsApp) · **Fees** (dues, mark paid cash/UPI/other, WhatsApp reminder,
    Excel) · **Message** (template → recipients → Share to WhatsApp / Copy).
 6. **Parent**: My activities → class page → attendance and fees for their child; tell the host about leave.
+   **Free trial (S10)**: listing page → "Book free trial · Thu 4:30 PM" → (sign in, add mobile if needed) → sheet: day,
+   child first name + age band, consent box → Request trial → host Accepts on Trial requests → parent sees the host's tower +
+   flat + note in My activities → after the class the host taps Enrol → the child is on the class list, first due shows.
 7. **Admin**: console → drafts, pages, flats, photos, requests, grievances, demand, ideas, import, audit log.
 
 ## Screen inventory
@@ -50,6 +53,9 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/host/attendance` | Attendance entry | host | opens the running batch |
 | `/host/attendance/[batch]/[date]` | **Mark attendance** (S-10) | host | Undo bar; date / batch / make-up sheets |
 | `/host/attendance/[batch]/[date]/tell` | Tell parents | host | WhatsApp bridge |
+| `/host/trials` | Trial requests (S10) | host | Accept / Decline, then Enrol / Not this time |
+| `/host/trial` | Free first class switch + note (S10) | host | from Your page |
+| `/trial/mobile` | Add mobile before a trial (S10) | resident | sets the return step, then the sign-in mobile screen |
 | `/host/fees` | Fees | host | |
 | `/host/message` | Message | host | |
 | `/host` | Your page | host | share, poster, hide/close |
@@ -65,5 +71,6 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 ## Sheets and bars that load on tap (S9d)
 Mark attendance: Undo bar (its code is fetched on the first touch of the screen), date / batch pickers and "Add a child
 from another day" (fetched when their button is pressed, then mounted closed so the tap only opens them). Home, Profile and
-Your page: Need help sheet (same). Home: filters sheet (fetched on press; mounted on first open). See ARCHITECTURE.md
+Your page: Need help sheet (same). Home: filters sheet (fetched on press; mounted on first open). Listing page (S10): trial
+sheet (fetched on press of "Book free trial", mounted closed). See ARCHITECTURE.md
 decision log, 12 Dec 2026.

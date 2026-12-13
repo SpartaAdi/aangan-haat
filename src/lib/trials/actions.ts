@@ -1,0 +1,119 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { loadAccountFresh } from "@/lib/auth/account";
+import { pushTrialLater } from "@/lib/push/send";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { CHILD_BANDS, CHILD_CONSENT_VERSION, childNameOk, trialNoteOk, type RequestProblem } from "./rules";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export type RequestInput = {
+  batch: string;
+  date: string;
+  forSelf: boolean;
+  child: string | null;
+  band: string | null;
+  consent: boolean;
+  locale: "en" | "hi";
+};
+
+export type RequestResult = { ok: true } | { ok: false; problem: RequestProblem };
+
+/** S10 · Request a free trial. The database checks the slot, seats, limits and the consent; this only passes it on. */
+export async function requestTrial(input: RequestInput): Promise<RequestResult> {
+  if (!UUID.test(input.batch) || !DATE.test(input.date)) return { ok: false, problem: "slot" };
+  if (!input.forSelf) {
+    if (!input.child || !childNameOk(input.child)) return { ok: false, problem: "child" };
+    if (!input.band || !(CHILD_BANDS as string[]).includes(input.band)) return { ok: false, problem: "band" };
+    if (!input.consent) return { ok: false, problem: "consent" };
+  }
+  const account = await loadAccountFresh().catch(() => null);
+  if (!account) return { ok: false, problem: "signed_out" };
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.rpc("trial_request_create", {
+    p_batch: input.batch,
+    p_date: input.date,
+    p_for_self: input.forSelf,
+    p_child: input.forSelf ? null : input.child!.trim(),
+    p_band: input.forSelf ? null : input.band,
+    p_version: input.forSelf ? null : CHILD_CONSENT_VERSION,
+    p_locale: input.locale === "hi" ? "hi" : "en",
+  });
+  if (error || !data) return { ok: false, problem: "failed" };
+  const r = data as { ok: boolean; id?: string; problem?: RequestProblem };
+  if (!r.ok || !r.id) return { ok: false, problem: r.problem ?? "failed" };
+  pushTrialLater(account.profile.id, r.id);
+  revalidatePath("/activities");
+  return { ok: true };
+}
+
+export async function cancelTrial(id: string): Promise<{ ok: boolean }> {
+  if (!UUID.test(id)) return { ok: false };
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.rpc("trial_request_cancel", { p_id: id });
+  if (error) return { ok: false };
+  revalidatePath("/activities");
+  return { ok: data === "cancelled" };
+}
+
+export type DecideResult = { ok: true; state?: string; enrollment?: string } | { ok: false; problem: string; live?: number; capacity?: number };
+
+/** Host: Accept / Decline. */
+export async function decideTrial(id: string, accept: boolean): Promise<DecideResult> {
+  if (!UUID.test(id)) return { ok: false, problem: "gone" };
+  const account = await loadAccountFresh().catch(() => null);
+  if (!account) return { ok: false, problem: "failed" };
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.rpc("host_trial_decide", { p_id: id, p_accept: accept });
+  if (error || !data) return { ok: false, problem: "failed" };
+  const r = data as { ok: boolean; state?: string; problem?: string };
+  if (!r.ok) return { ok: false, problem: r.problem ?? "failed" };
+  pushTrialLater(account.profile.id, id);
+  revalidatePath("/host/today");
+  revalidatePath("/host/trials");
+  return { ok: true, state: r.state };
+}
+
+/** Host, after the class: Enrol (→ active student, fees as usual) or Not this time (→ details deleted now). */
+export async function finishTrial(id: string, enrol: boolean, allowOver = false): Promise<DecideResult> {
+  if (!UUID.test(id)) return { ok: false, problem: "gone" };
+  const supabase = await createSupabaseServer();
+  const { data, error } = enrol
+    ? await supabase.rpc("host_trial_enrol", { p_id: id, p_allow_over: allowOver })
+    : await supabase.rpc("host_trial_close", { p_id: id });
+  if (error || !data) return { ok: false, problem: "failed" };
+  const r = data as { ok: boolean; enrollment?: string; problem?: string; live?: number; capacity?: number };
+  if (!r.ok) return { ok: false, problem: r.problem ?? "failed", live: r.live, capacity: r.capacity };
+  revalidatePath("/host/today");
+  revalidatePath("/host/trials");
+  return { ok: true, enrollment: r.enrollment };
+}
+
+/** Your page: the "Free first class" switch + "What to bring" note. */
+export async function saveTrialSetting(page: string, on: boolean, note: string): Promise<{ ok: boolean; problem?: string }> {
+  if (!UUID.test(page)) return { ok: false, problem: "failed" };
+  if (!trialNoteOk(note)) return { ok: false, problem: "note" };
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.rpc("business_trial_set", { p_business: page, p_on: on, p_note: note.trim() || null });
+  if (error || !data) return { ok: false, problem: "failed" };
+  const r = data as { ok: boolean; problem?: string };
+  revalidatePath("/host");
+  return r.ok ? { ok: true } : { ok: false, problem: r.problem ?? "failed" };
+}
+
+/** The one-time "Please confirm what we keep" card (Confirm / Not now; logged either way, nothing deleted). */
+export async function answerChildConsent(student: string, granted: boolean, locale: "en" | "hi"): Promise<{ ok: boolean }> {
+  if (!UUID.test(student)) return { ok: false };
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.rpc("consent_child_answer", {
+    p_student: student,
+    p_granted: granted,
+    p_version: CHILD_CONSENT_VERSION,
+    p_locale: locale === "hi" ? "hi" : "en",
+  });
+  if (error) return { ok: false };
+  revalidatePath("/activities");
+  return { ok: data === "ok" };
+}

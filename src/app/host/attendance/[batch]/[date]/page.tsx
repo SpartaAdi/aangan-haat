@@ -13,6 +13,7 @@ import { timeOnDay, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "../../BackToToday";
 import { MarkSheet } from "./MarkSheet";
+import { loadHostTrials } from "@/lib/trials/load";
 
 export const metadata = { title: "Mark attendance" };
 export const dynamic = "force-dynamic";
@@ -34,13 +35,19 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   const own = await supabase.from("batch").select("business_id").eq("id", batch).maybeSingle();
   const businessId = (own.data as { business_id: string } | null)?.business_id;
   if (!businessId) redirect("/host/attendance");
-  const [sheet, batchesRes, t, locale] = await Promise.all([
+  const [sheet, batchesRes, t, locale, trials, tt] = await Promise.all([
     loadSheet(supabase, batch, date),
     supabase.from("batch").select("id, name, days, start_time, end_time, day_times").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
+    // S10: accepted free trials for this class on this date: a server-rendered line (no client code added here).
+    loadHostTrials(supabase),
+    getTranslations("hostTrials"),
   ]);
   if (!sheet) notFound();
+  const trialNames = trials
+    .filter((x) => x.state === "accepted" && x.batch_id === batch && x.date === date)
+    .map((x) => (x.for_self ? (x.parent ?? tt("trialChip")) : `${x.child ?? ""} (${x.age_band.replace("-", "–")})`));
   const batches = ((batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null }[]).map((b) => ({
     id: b.id,
     name: b.name,
@@ -72,6 +79,14 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   return (
     <>
       <TopBar title={t("title")} start={<BackToToday />} />
+      {trialNames.length > 0 && (
+        <p className="mx-auto max-w-lg px-4 pt-2" data-testid="att-trials">
+          <span className="flex items-start gap-2 rounded-card bg-brand-tint p-3 text-body text-ink">
+            <span className="shrink-0 rounded-chip bg-brand px-2 py-0.5 text-small font-semibold text-white">{tt("trialChip")}</span>
+            <span className="min-w-0 break-words">{tt("trialToday", { names: trialNames.join(", ") })}</span>
+          </span>
+        </p>
+      )}
       <MarkSheet
         key={`${batch}/${date}`}
         batch={{ id: sheet.batch.id, name: sheet.batch.name, days: sheet.batch.days, when: sheet.batch.changed ? `${timeRange(sheet.batch.start, sheet.batch.end)} · ${t("timeChanged")}` : timeRange(sheet.batch.start, sheet.batch.end) }}

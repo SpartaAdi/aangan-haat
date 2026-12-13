@@ -29,6 +29,8 @@ export type LiveCard = {
   host_first_name: string | null;
   audience: string[];
   photo: string | null;
+  /** S10: live photos (the "1/3" pill). Absent from S9-era rows. */
+  photo_count?: number;
   published_at: string | null;
   batches: LiveBatch[];
 };
