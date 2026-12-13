@@ -1,7 +1,7 @@
 "use client";
 
 import { Mic } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** This phone's last 5 searches. Stored on the device only (never sent anywhere except as the q of a search). */
 export const RECENT_KEY = "aangan.recentSearches.v1";
@@ -87,25 +87,48 @@ export function speechCtor(): SpeechCtor | null {
  */
 const noop = () => () => {};
 
-export function MicButton({ lang, labels }: { lang: string; labels: { start: string; listening: string; failed: string } }) {
+// S10c: the listening code, loaded when the search box gets focus or the mic is pressed (not with the page).
+let speech: typeof import("./speech") | null = null;
+const loadSpeech = () => import("./speech").then((m) => (speech = m));
+
+export function MicButton({ lang, labels }: { lang: string; labels: { start: string; listening: string; failed: string; stop: string; listeningLine: string; failedLine: string } }) {
   // Feature-detect after hydration (server: no mic). Never a dead button: hidden where the browser can't listen.
   const ok = useSyncExternalStore(noop, () => !!speechCtor(), () => false);
   const [state, setState] = useState<"idle" | "listening" | "failed">("idle");
+  const stopped = useRef(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const form = btn.current?.form;
+    const load = () => void loadSpeech().catch(() => undefined);
+    form?.addEventListener("focusin", load, { once: true });
+    return () => form?.removeEventListener("focusin", load);
+  }, [ok]);
   if (!ok) return null;
   return (
     <>
       <button
+        ref={btn}
         type="button"
         data-testid="mic"
-        aria-label={state === "listening" ? labels.listening : labels.start}
+        aria-label={state === "listening" ? labels.stop : labels.start}
         aria-pressed={state === "listening"}
         className={`pressable grid size-11 shrink-0 place-items-center rounded-card ${state === "listening" ? "bg-brand text-white" : "text-brand"}`}
+        onPointerDown={() => void loadSpeech().catch(() => undefined)}
         onClick={async (e) => {
           const form = e.currentTarget.form;
-          if (!form || state === "listening") return;
+          if (!form) return;
+          // S10c: tap again = stop.
+          if (state === "listening") {
+            stopped.current = true;
+            speech?.stop();
+            return setState("idle");
+          }
+          stopped.current = false;
           setState("listening");
-          const { listen } = await import("./speech");
-          const text = await listen(lang);
+          // Already loaded (focus / press): the listener starts inside this tap.
+          const m = speech ?? (await loadSpeech().catch(() => null));
+          const text = m ? await m.listen(lang) : null;
+          if (stopped.current) return;
           if (!text) return setState("failed");
           setState("idle");
           const input = form.elements.namedItem("q") as HTMLInputElement | null;
@@ -124,9 +147,10 @@ export function MicButton({ lang, labels }: { lang: string; labels: { start: str
         <Mic className="size-5" aria-hidden />
       </button>
       {state !== "idle" && (
-        <span role="status" className="sr-only">
-          {state === "listening" ? labels.listening : labels.failed}
-        </span>
+        // S10c: visible, under the box (the form wraps), and read out.
+        <p role="status" className={`order-last w-full break-words pb-2 pr-3 text-small ${state === "failed" ? "text-danger" : "text-ink-2"}`} data-testid="mic-status">
+          {state === "listening" ? labels.listeningLine : labels.failedLine}
+        </p>
       )}
     </>
   );
