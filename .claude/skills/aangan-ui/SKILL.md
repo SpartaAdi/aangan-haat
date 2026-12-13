@@ -85,6 +85,7 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 6. Value > label hierarchy; one radius scale; one font family?
 7. Motion: transform/opacity only, correct easing, ≤400ms, reduced-motion handled?
 8. Break it: very long names, 0 and 999 counts, empty lists, Hindi strings 30% longer.
+9. Copy is lean (Aditya, 13 Dec 2026): every new line is short, one idea; detail goes behind a "More" link. A new line over ~12 words → shorten it or move the detail behind "More".
 
 ## 8. UI review mode
 When asked to review/audit UI ("/ui-review", "audit this screen"):

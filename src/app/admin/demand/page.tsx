@@ -72,23 +72,22 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
                 <tr>
                   <th className={th}>{t("demand.day")}</th>
                   <th className={th}>{t("demand.text")}</th>
-                  <th className={th}>{t("demand.delete")}</th>
                 </tr>
               </thead>
               <tbody>
                 {d.texts.map((r, i) => (
                   <tr key={r.id ?? i} className="border-t border-line">
                     <td className={`${td} whitespace-nowrap`}>{dayText(r.day)}</td>
-                    <td className={`${td} break-words`}>{r.text}</td>
-                    <td className={td}>
+                    <td className={`${td} break-words`}>
+                      {r.text}
                       {r.id && (
                         // S10c: delete (not hide), with a required reason code (Aditya, Q5).
-                        <form action={adminDemandDelete} className="flex flex-wrap items-center gap-2" data-testid="demand-delete-form">
+                        <form action={adminDemandDelete} className="mt-2 flex flex-wrap items-center gap-2" data-testid="demand-delete-form">
                           <input type="hidden" name="id" value={r.id} />
                           <label className="sr-only" htmlFor={`reason-${r.id}`}>
                             {t("demand.reason")}
                           </label>
-                          <select id={`reason-${r.id}`} name="reason" required defaultValue="" className="min-h-11 rounded-chip border border-line bg-surface px-2 text-body" data-testid="demand-reason">
+                          <select id={`reason-${r.id}`} name="reason" required defaultValue="" className="min-h-11 w-full min-w-0 max-w-64 rounded-chip border border-line bg-surface px-2 text-body" data-testid="demand-reason">
                             <option value="" disabled>
                               {t("demand.reasonPick")}
                             </option>

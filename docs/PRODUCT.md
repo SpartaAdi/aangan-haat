@@ -26,11 +26,16 @@ adds, removes or renames a screen.
    **Extra class (S10b)**: Today with no class → "Extra class today" → (batch) → day (today, or "Another day" up to 14 days
    ahead) → time → Save → Message step 2 prefilled → parents see "Extra class · {date}, {time}". One date only; the weekly
    days stay the same. Undo: Message → Class cancelled on that date.
+   **Clear a mark (S10c)**: an Absent child's reason row has "Not marked" (a Present child: tap → Absent → Not marked).
+   No alert. **Back from Message (S10c)**: Message → Class cancelled / Time changed → ← returns to Message.
 6. **Parent**: My activities → class page → attendance and fees for their child; tell the host about leave.
    **Free trial (S10)**: listing page → "Book free trial · Thu 4:30 PM" → (sign in, add mobile if needed) → sheet: day,
    child first name + age band, consent box → Request trial → host Accepts on Trial requests → parent sees the host's tower +
    flat + note in My activities → after the class the host taps Enrol → the child is on the class list, first due shows.
+   S10c: the accepted trial has "WhatsApp {host}" to agree details (the parent's number never goes to the host).
+   **Phone alerts (S10c)**: Profile → Phone alerts → "Send me a test alert" (this phone only, 5 a day).
 7. **Admin**: console → drafts, pages, flats, photos, requests, grievances, demand, ideas, import, audit log.
+   S10c: demand rows can be deleted with a reason (child's name · flat or phone · other); the audit filter lists every action.
 
 ## Screen inventory
 Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab host bar. "Guest" = signed out.
@@ -62,7 +67,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/trial/mobile` | Add mobile before a trial (S10) | resident | sets the return step, then the sign-in mobile screen |
 | `/host/fees` | Fees | host | |
 | `/host/message` | Message | host | |
-| `/host` | Your page | host | share, poster, hide/close |
+| `/host` | Your page | host | share, poster, hide/close; S10c tower card when the page's tower ≠ the confirmed flat's |
 | `/host/pages` | Your pages (several per login) | host | |
 | `/host/batches` · `/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches + roster | host | |
 | `/host/bio` · `/host/when` · `/host/photos` · `/host/states` · `/host/publish` · `/host/poster` | Page set-up | host | |

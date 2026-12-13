@@ -1,6 +1,8 @@
-**Current segment:** **S10b · Extra class today (one date) + v1 roster functions retired**: built 13 Dec 2026 on branch `seg/s10b` (plan `docs/plans/S10b-extra-class.md`; Aditya: "Defaults for Q1, Q2, Q4, Q5", Q3 changed: everyone in the batch is expected, but an extra-class date never sends the S8 absent alert). Migrations tested on a fresh local database before any push; all three already applied to the shared database by the `seg/s10b` pushes. **Merged to `main`** as merge commit `e4a8930` (13 Dec 2026, PR #14): PR CI green first time (full suite, both phones), Database migrations ✓, post-merge `main` checks ✓ (CI + Database migrations), Vercel Production deployed it (`dpl_ExVt6M6f4n42KfLsPhC41Bgeppxz`, READY). Known flakes: none. Phone steps S10b-M1 … M4 in `docs/PHONE-TESTS.md` › W11. Next: S11 · start only when Aditya asks.
+**Current segment:** **S10c · Fixes from Aditya's 13 Dec phone test**: built 13 Dec 2026 on branch `seg/s10c` (plan `docs/plans/S10c-fixes.md`; Aditya: "Defaults for Q1–Q5. Part F last, as its own commit. Database changes must be additive only … If Part F needs anything else, stop and move it to S10d."; retest: "alert FAIL"). Three additive migrations, each tested on a fresh local database before its push, already applied to the shared database by the `seg/s10c` pushes. **Part F (age range) moved to S10d.** Merge on green (Aditya's prompt). Known flakes: none. Phone steps S10c-M1 … M5 in `docs/PHONE-TESTS.md` › W12. Next: S10d · start only when Aditya asks.
 
-**Previous segment:** **S10 · Free trials + parental consent**: merged to `main` as merge commit `e76f320` (13 Dec 2026, PR #13); Vercel Production deployed it (confirmed again before the S10b revoke: deployment on `a9ea890`, READY). Phone steps S10-M1 … M5 in `docs/PHONE-TESTS.md` › W10.
+**Previous segment:** **S10b · Extra class today (one date) + v1 roster functions retired**: built 13 Dec 2026 on branch `seg/s10b` (plan `docs/plans/S10b-extra-class.md`; Aditya: "Defaults for Q1, Q2, Q4, Q5", Q3 changed: everyone in the batch is expected, but an extra-class date never sends the S8 absent alert). Migrations tested on a fresh local database before any push; all three already applied to the shared database by the `seg/s10b` pushes. **Merged to `main`** as merge commit `e4a8930` (13 Dec 2026, PR #14): PR CI green first time (full suite, both phones), Database migrations ✓, post-merge `main` checks ✓ (CI + Database migrations), Vercel Production deployed it (`dpl_ExVt6M6f4n42KfLsPhC41Bgeppxz`, READY). Known flakes: none. Phone steps S10b-M1 … M4 in `docs/PHONE-TESTS.md` › W11. Next: S11 · start only when Aditya asks.
+
+**Before S10b:** **S10 · Free trials + parental consent**: merged to `main` as merge commit `e76f320` (13 Dec 2026, PR #13); Vercel Production deployed it (confirmed again before the S10b revoke: deployment on `a9ea890`, READY). Phone steps S10-M1 … M5 in `docs/PHONE-TESTS.md` › W10.
 
 **Before S10:** **S9d · Bundle diet** — built to Aditya's custom plan (12 Dec 2026, branch `seg/s9d`, PR #11): PostHog slim build, lighter offline page, preload on intent (sheets + Undo bar), Speed Insights on every screen; i18n precompile skipped. **Merged to `main`** as merge commit `fb97acc` (12 Dec 2026); Vercel Production deployed it; post-merge checks green except "Backup path (local database)", a runner port clash (55322 already in use) before the backup test ran, not code: re-run it from the Actions run 49035973275 (this session's token can't re-run jobs). Budget rule (Q1) adopted 13 Dec. **Known flakes:** none (0 of 2). PR 12 failed once on iPhone 13: S9-10 read the page while the WhatsApp tap was navigating away; the test now reads the event page before the tap (`a99f88f`), a test-only fix, not a skip. Phone steps S9d-M1 … M4 in `docs/PHONE-TESTS.md` › W9, after S10 with the retests. Next: S10 · start only when Aditya asks.
 
@@ -9,6 +11,59 @@
 **Before S9:** **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
 
 
+
+## S10c · Fixes from the 13 Dec phone test (13 Dec 2026, branch `seg/s10c`)
+**Plan + answers:** `docs/plans/S10c-fixes.md` (Q1–Q5 defaults; Part F moved to S10d; "alert FAIL").
+
+**What changed (plain English)**
+- **Tower:** a host whose flat is confirmed picks "At my home (Tower B2)" or "Clubhouse"; no tower list. The database refuses another tower for them. A page made earlier in the wrong tower shows a card on Your page: "Your page says Tower A3. Your flat is in Tower B2. [Use B2] [It's at the clubhouse]". One tap fixes it (logged, ids only). Hosts not yet confirmed keep the list, with "We'll match this to your flat once it's confirmed."
+- **Back arrows:** Message → Class cancelled / Time changed → ← returns to Message (only `from=message` is accepted). A signed-in person on a public class page gets ←: back where they came from, otherwise Today (host view) or Home.
+- **Clear a mark:** the row under an Absent child has a 4th chip, "Not marked". A Present child: tap → Absent → Not marked. Clearing never sends an alert; per-class dues follow.
+- **Phone alerts:** "Send me a test alert" (this phone only, 5 a day, no names: "Aangan test · Alerts work on this phone"), with the push service's answer shown on the phone if it refuses. If this phone's alerts belong to another account: "This phone's alerts go to another account on it. Turn on to move them here."
+- **Mic:** visible "Listening… say what you need. It stops on its own."; tap again stops; a miss says "Didn't catch that. Tap the mic to try again."
+- **Small fixes:** "WhatsApp {host}" on the parent's accepted trial (host's number only, as on the class page); Hindi for Profile, Settings, Host states and "1 स्टूडेंट / 2 स्टूडेंट्स" (new keys, nothing overwritten); `/admin/demand` Delete with a reason (fresh code; audit keeps the reason code only); `/admin/audit` filter lists every action, with a unit test that fails when a migration adds one that isn't listed.
+- **Domain:** `docs/plans/custom-domain.md` (nothing bought or switched); the address now comes from one config value (`NEXT_PUBLIC_SITE_ORIGIN`, falls back to the Vercel address), so behaviour is unchanged.
+
+**Part G · the 13 Dec alert failure (evidence, read-only queries on the shared database, IST)**
+- The only attendance row that day: **Present at 18:24:03** (the day's "present" alert was spent then), changed to Absent at 21:01:44.
+- The parent's **alerts choice was off at 18:24** (off since 30 Nov, on at 20:20:33, off again at 21:01:25) and the parent had **no phone subscription** at any check. So at 18:24 there was nowhere to send, yet the once-a-day "present" key was used up: by design only one present alert per child per day, so the retest that evening could never alert.
+- The whole database: **0 phone subscriptions now; `push_sent` never counted on any day**: no alert has ever reached a push service. Only `push_enabled` = 6 on 13 Dec. Subscriptions are removed by sign-out (by design), by turning alerts off, and when the push service answers "gone"; refusals were silent.
+- **Fixed (proven):** a present alert is only used up when the parent can actually receive it (alerts on + a subscription). **Instrumented (cause of zero deliveries not yet proven):** refusals are counted (`push_failed`, `push_gone`) and sent to Sentry with the push service's status and host (never the address); the test button shows the answer on the phone. Real check: S10c-M2.
+- **Note for S10d/S10e:** there are two similar switches (Profile › Your choices "Alerts" consent, and the phone-alerts switch); the 21:01:25 "off" looks like the first one. Worth merging into one (redesign, out of scope here).
+- Vercel runtime logs for the retest time were gone (Hobby keeps 1 hour); Vercel runtime errors (24 h): none.
+
+**Mic finding (S10c-M1 confirms on the phone):** likely cause of the iPhone second-use failure: the speech module was loaded with `await import()` *after* the tap, so WebKit may no longer treat `start()` as part of the tap, and the old listener was never ended (`abort`) so the next start failed quietly (the status line was screen-reader only). Fix: the module preloads when the search box gets focus or the mic is pressed; the listener is created and started inside the tap; any earlier one is aborted; states are visible. Playwright's WebKit has no speech recognition, so the e2e uses a mocked recogniser (S10c-7, twice in a row).
+
+**Migrations (shared DB, additive only):** `20261221100000_s10c_tower_lock.sql`, `20261221110000_s10c_push_check.sql`, `20261221120000_s10c_admin_demand.sql` (details in the plan). No drop, rename, NOT NULL or row rewrite. **Window before merge:** the tower rule is live on the shared database, but Production's sign-in still saves a draft's own tower; a *confirmed* host creating another page in a different tower on Production would see the save refused until merge (rare; clubhouse always works).
+
+**JS (gzip KB, first load; both builds on this machine, `node scripts/perf/bundle-report.mjs`)**
+| Route | Before (`main`) | After |
+|---|---|---|
+| **Home `/`** | 160.8 | **160.4** |
+| **Host Today** | 156.8 | **156.3** (own code 6.5 → 6.5) |
+| **Mark attendance** | 161.2 | **160.7** (own code 10.9 → 10.9) |
+| Your page `/host` | 164.0 | 163.4 |
+| Public class page | 158.6 | 158.2 |
+| Phone alerts `/profile/alerts` | 156.4 | 155.8 |
+| Page creation `/onboarding/host` | 163.7 | 163.3 |
+| `/admin/demand` | 155.0 | 154.5 |
+No route grew; every route ≤ 170. On-tap/idle chunks over 30 KB: the same Sentry/PostHog idle chunks as before (S9d), nothing new. (S10b's recorded 156.3 / 160.6 came from another build environment; the same-machine pair above is the comparison.)
+
+**Tests:** pgTAP 31 files / 1313 (new: s10c_tower_lock 16, s10c_clear_mark 8, s10c_push_check 22, s10c_admin_demand 10). Unit 43 files / 497. e2e `tests/e2e/s10c-fixes.spec.ts` S10c-1 … 7, 9 … 11: 11/11 on each phone locally; related suites (S9 discovery, attendance, S8 alerts + message, S10 trials, sign-in) 74/74 on Pixel 5. **No existing test edited.** One commit was red in CI: Part E (`07bf092`) had the English baseline ahead of the key it named; fixed in the next commit (`83c66e0`), not by changing the test.
+
+**Decisions I made**
+- "Confirmed" = an admin approved the flat (`flat_status = 'verified'`); "waiting for check" keeps the tower list.
+- The tower rule is a database trigger that only fires when the location changes, so old pages keep working until the host taps the card.
+- `from=message` is the only accepted origin for ← (no free URLs).
+- The "another account" check uses the phone's own subscription address; the test e2e simulates the second login by moving the row (a real second login is S10c-M2).
+- The test alert is sent at once (not queued) so the phone shows the push service's answer.
+- Hindi: product/brand words kept in English letters on purpose (e.g. "Tulip Violet", "Aangan Haat", "WhatsApp", "FSSAI"); category names and a few labels ("Sign in", "Free", "Saved", "Make-up", "Cover", "Live") still in English letters: listed for S10e (fixing them needs new keys and call-site changes).
+- Part F moved to S10d (see the plan).
+- Part K self-audit (320 px, English / Hindi / Hindi + Bigger text, `docs/plans/s10c-shots/`): all changed screens fit with no sideways scroll. One fix: on `/admin/demand` the reason picker was cut off in the table, so the delete form now sits under the text. Already like this before S10c: "Attendance लगाएं" splits mid-word in the header at 320 px + Bigger text (S7b note; real phones ≥ 360 px).
+
+**Before launch (S12): added by S10c**
+- Privacy page: the test alert and the push refusal counts (no personal data; status code + push-service host only).
+- Custom domain steps (`docs/plans/custom-domain.md`); passkeys must be re-created once after the switch.
 
 ## S10b · Extra class today + v1 roster functions retired (13 Dec 2026, branch `seg/s10b`)
 **Plan + answers:** `docs/plans/S10b-extra-class.md`. Aditya: "Defaults for Q1, Q2, Q4, Q5. Q3: everyone in the batch is expected, but extra-class dates never trigger the S8 absent push (Present updates are fine). Add a test for that."

@@ -239,7 +239,27 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Test:** S10-10 (moved here from S10), now S10b-1 … S10b-8 (`docs/PHONE-TESTS-MAP.md`).
 **As built (13 Dec 2026):** new table `batch_extra_session` (one date, 0–14 days ahead, IST); "Extra class today" page `/host/today/extra` (batch → day → time → Save → Message step 2 prefilled) with a quiet "Add {day} every week instead" link to the old S9c path; the extra date shows on Today, Mark attendance (server-rendered line, date picker unchanged), the parent's class page and My activities; never on the public page, the feed or trial slots. Everyone active is expected; no S8 "absent" alert on an extra date (Aditya, Q3). Undo = Message → Class cancelled on that date. v1 `roster_invite_accept` / `roster_match_answer` revoked (REVOKE, no DROP).
 
+## S10c · Fixes from Aditya's 13 Dec phone test (fix segment)
+**In:** a page's tower follows the host's confirmed flat (+ one-tap tower card) · ← fixes (Message → Cancel/Change time; public class page when signed in) · "Not marked" in Mark attendance · "Send me a test alert" + "another account" line · the 13 Dec alert failure (Part G) · mic visible states + second-use fix · "WhatsApp {host}" on the accepted trial · Hindi gaps · admin demand delete · complete audit filter · custom-domain plan.
+**Test:** S10c-1 … S10c-11 (`docs/PHONE-TESTS-MAP.md`); real phones S10c-M1 … M5 (`docs/PHONE-TESTS.md` › W12).
+**As built (13 Dec 2026):** 3 additive migrations (tower guard trigger + `host_page_location_fix`; push check: a present alert is only used up when the parent can receive it, refusals counted with the push service's status, test-alert functions; `admin_demand_delete`). **Part F (age range per batch) moved to S10d**: refusing a trial outside the range changes the S10 rule ("Book anyway?") and needs Aditya's call; the ready design is in `docs/plans/S10c-fixes.md`.
+
+**Order after S10c (Aditya, 13 Dec, middle path):** S10d host home "two taps" (+ age range per batch) → S10e resident pass + V2 polish → S11a food → S11b services → S13a host helpers → RLS clean-up → S12 → full phone test → audit → launch.
+
+## S10d · Host home "two taps" (+ age range per batch from S10c)
+**In:** host home "two taps" redesign, "Your classes" list, extra class from anywhere + same-day second session, bottom bar always visible, Host/Parent mode pill, current-page highlight + Close from Your page, Advanced-features switch; age range per batch (design in `docs/plans/S10c-fixes.md` › Part F; Aditya decides: outside the range = refuse, or keep "Book anyway?").
+
+## S10e · Resident pass + V2 polish
+**In:** resident-side pass and V2 polish (incl. the Hindi leftovers listed in the S10c PR: category names and a few labels still in English letters).
+
+## S13a · Host helpers
+**In:** same UPI across pages, insights, price helper.
+
+## RLS clean-up
+**In:** review every table's policies and grants before S12.
+
 ## S11 · Food bridge + services + made-at-home
+(Split into **S11a · Food** and **S11b · Services + made-at-home**, middle path, 13 Dec.)
 **In:** menu items (veg/egg mark, mandatory allergens, shelf note, max qty → "8 left"/"Sold out"); guided FSSAI registration guide (step by step, with the link to the official FoSCoS portal https://foscos.fssai.gov.in, shown from the draft food listing to sellers without a number); FSSAI no. entry → admin check → chip "FSSAI reg. no. on file"; **Food Seller Declaration** (Host Agreement §7A): every line ticked before publish, logged with wording version and time; **Order on WhatsApp** pre-filled message; custom order request; seller order log → daily prep list; tiffin roster with skip/pause notices; mark ready/collected/paid; services and made-at-home catalogue + "Request on WhatsApp"; food exclusions enforced (no meat/fish/infant food category).
 **Test:** a food page without FSSAI stays draft → add number → admin approves → resident taps Order → WhatsApp opens with items and pickup slot → seller logs it → prep list sums correctly.
 **Gate:** a food listing goes live when its FSSAI number is checked and the declaration is accepted.
