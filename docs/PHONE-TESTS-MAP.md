@@ -230,7 +230,7 @@ None. No test id was added to the app; every test finds its button or text witho
 | S9c-10 | ≥ 3 compact cards visible at 320 px | s9c-home › S9c-10 | auto | |
 | S9c-11 | Need help? opens WhatsApp + Email; no email line on Home / Profile | s9c-home › S9c-11; s9c-profile › S9c-11 | auto | |
 | S9c-12 | Face ID: "Add this device" hidden when this phone is set up, back after deleting it | s9c-profile › S9c-12 | auto | Real Face ID: A4 |
-| S9c-13 | Today, no class: "Add a class today" → batch editor with today ticked in ≤ 3 taps; still 3 tiles | s9c-host › S9c-13 | auto | |
+| S9c-13 | Today, no class: "Add {day} every week instead" (was "Add a class today", S10b) → batch editor with today ticked in ≤ 3 taps; still 3 tiles | s9c-host › S9c-13; s10b-extra-class › S10b-3 | auto | |
 | S9c-14 | Every day chip; Weekdays + Weekends together = all 7 days | s9c-host › S9c-14 | auto | |
 | S9c-15 | Make-up link reads "Add a child from another day" in EN and HI | s9c-host › S9c-15 | auto | |
 | S9c-M1…M5 | Real phone in English, Hindi and Bigger text | — | manual | docs/PHONE-TESTS.md › W8 |
@@ -260,7 +260,22 @@ None. No test id was added to the app; every test finds its button or text witho
 | S10-7 | Same child, same page again → "Riya already has a trial with this class."; 4th open request → "3 waiting" message (10 a day, 30 days after a decline: pgTAP) | s10-trials › S10-7; pgTAP | auto | |
 | S10-8 | A class with no seat left: no trial button, WhatsApp stays | s10-trials › S10-8 | auto | |
 | S10-9 | "Yes, that's us" needs the consent box (and /join); one-time "Please confirm what we keep about Om" card; Not now logged, nothing deleted | s10-trials › S10-9; roster › join (box); s8-alerts (box) | auto | Wording: lawyer items 23–24 |
-| S10-10 | Extra class today | — moved to S10b | — | |
+| S10-10 | Extra class today | moved to S10b: now S10b-1 (s10b-extra-class › S10b-1) | auto | |
 | S10-11 | Feed card with 2+ live photos shows "1/2"; one photo shows none | s10-trials › S10-11 | auto | |
 | S10-12 | Hindi + Bigger text at 320 px: trial sheet, My activities, Today card, Trial requests — no sideways scroll | s10-trials › S10-12 | auto | Look: S10-M4 |
 | S10-M1…M5 | Real phone: sign-in return, alerts, iPhone sheet + keyboard, Hindi look, old parent card | — | manual | docs/PHONE-TESTS.md › W10 |
+
+## S10b · Extra class today + v1 roster functions retired (added 13 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| S10b-1 | (was S10-10) Today, no class → "Extra class today" → 1 batch (0 taps) → Save; Edit batch shows the same weekdays; Today, Mark attendance ("Extra class" line) and the parent's class page + My activities ("Extra class · …") show it | s10b-extra-class › S10b-1 | auto | Real phones: S10b-M1 |
+| S10b-2 | After Save, Message step 2 opens with "Extra class: {batch} · date, time"; skipping sends nothing | s10b-extra-class › S10b-2 | auto | |
+| S10b-3 | "Add {day} every week instead" still opens Edit batch with today ticked (S9c-13) | s10b-extra-class › S10b-3; s9c-host › S9c-13 | auto | |
+| S10b-4 | Per-class batch: present on the extra date → the parent's due rises by one class fee; monthly batch unchanged | s10b-extra-class › S10b-4; pgTAP s10b_extra_class | auto | |
+| S10b-5 | Cancel one day on an extra date removes it (no cancellation left behind); once someone is marked, refused with the red line | s10b-extra-class › S10b-5 | auto | |
+| S10b-6 | A day the batch already has is refused in plain words; another host, another parent and a logged-out visitor never get it (network responses + direct table reads) | s10b-extra-class › S10b-6; pgTAP s10b_extra_class | auto | |
+| S10b-7 | Old (v1) roster functions refused for a signed-in user; "Yes, that's us" works with the consent box | s10b-extra-class › S10b-7; pgTAP s10b_retire_v1 | auto | Old invite link on a real phone: S10b-M4 |
+| S10b-8 | Hindi + Bigger text at 320 px: Today, the extra-class page, Message step 2, Mark attendance, the parent's lines; no sideways scroll | s10b-extra-class › S10b-8 | auto | Reading quality: S10b-M3 |
+| Absent push | An extra-class date never sends the S8 "absent" alert; "present" still does (Aditya, Q3) | pgTAP s10b_extra_class | auto | Real delivery: S10b-M2 |
+| S10b-M1…M4 | Real phones: extra class + message, mark + alert + weekdays unchanged, Hindi look, old invite link | — | manual | docs/PHONE-TESTS.md › W11 |

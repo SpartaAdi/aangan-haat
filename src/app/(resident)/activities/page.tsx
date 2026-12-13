@@ -5,8 +5,9 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { leaveIfHostView } from "@/lib/auth/mode";
-import { labelsFrom } from "@/lib/host/timings";
+import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { batchWhen, shortDate, type DayTimes } from "@/lib/roster/format";
+import { dayDate } from "@/lib/attendance/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { MatchCards } from "@/components/aangan/updates/MatchCards";
 import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
@@ -51,6 +52,8 @@ export default async function ActivitiesPage() {
     const supabase = await createSupabaseServer();
     // S8: "Yes, that's us" cards and the updates bell, in the same round trip.
     // S10: trials on top, and the one-time consent card, in the same round trip.
+    // S10b: started with the rest (same round trip); read below.
+    const extrasP = supabase.rpc("my_extra_classes");
     const [{ data }, tw, tm, locale, c, u, tr, cc] = await Promise.all([
       supabase.rpc("my_classes"),
       getTranslations("when"),
@@ -61,6 +64,13 @@ export default async function ActivitiesPage() {
       loadMyTrials(supabase),
       supabase.rpc("my_consent_cards"),
     ]);
+    // S10b: the next extra class per enrolment ("Extra class · Sat 14 Dec, 5–6 PM"). A missing function (Production
+    // between migration and merge) just shows nothing.
+    const xr = await extrasP;
+    const nextExtra = new Map<string, { session_date: string; start_time: string; end_time: string }>();
+    for (const x of (xr.data ?? []) as { enrollment_id: string; session_date: string; start_time: string; end_time: string }[]) {
+      if (!nextExtra.has(x.enrollment_id)) nextExtra.set(x.enrollment_id, x);
+    }
     trials = tr;
     consentCards = (cc.data ?? []) as ConsentCard[];
     loc = locale;
@@ -80,6 +90,9 @@ export default async function ActivitiesPage() {
           ? tm("forYou")
           : tm("childBand", { band: c.age_band.replace("-", "–") }),
       left: c.status === "left" ? tm("leftOn", { date: shortDate(c.left_on ?? "", locale) }) : null,
+      extra: nextExtra.has(c.enrollment_id)
+        ? tm("extraNext", { date: dayDate(nextExtra.get(c.enrollment_id)!.session_date, locale), time: timeRange(nextExtra.get(c.enrollment_id)!.start_time, nextExtra.get(c.enrollment_id)!.end_time) })
+        : null,
     }));
   }
   return (

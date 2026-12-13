@@ -17,6 +17,8 @@ export type DayBatch = {
   changed?: boolean;
   /** S8: this date is cancelled (nobody expected). */
   cancelled?: boolean;
+  /** S10b: a one-off extra class on this date (everyone in the batch expected). */
+  extra?: boolean;
   day_times?: DayTimes | null;
   /** S6d: the batch's own time (before weekday / one-date changes). */
   base_start?: string;
@@ -53,6 +55,8 @@ export type Sheet = {
   date: IsoDate;
   /** S8: this date is cancelled: no list, no All present. */
   cancelled?: boolean;
+  /** S10b: a one-off extra class on this date. */
+  extra?: boolean;
   rows: SheetRow[];
   others: OtherRow[];
 };

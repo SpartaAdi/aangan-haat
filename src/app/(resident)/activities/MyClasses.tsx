@@ -4,7 +4,7 @@ import { ChevronRight, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-export type MyClass = { id: string; batch: string; when: string; by: string; child: string; left: string | null };
+export type MyClass = { id: string; batch: string; when: string; by: string; child: string; left: string | null; /** S10b */ extra?: string | null };
 
 function ClassLines({ c }: { c: MyClass }) {
   return (
@@ -17,6 +17,11 @@ function ClassLines({ c }: { c: MyClass }) {
         <Clock className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
         {c.when}
       </span>
+      {c.extra && (
+        <span className="mt-1 inline-block break-words rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="my-class-extra">
+          {c.extra}
+        </span>
+      )}
     </>
   );
 }

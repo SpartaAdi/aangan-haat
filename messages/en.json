@@ -1444,7 +1444,8 @@
     "cancel": "Keep us in",
     "open": "Open {batch}: notices and attendance",
     "childBand": "For your child · Ages {band}",
-    "forYou": "For you"
+    "forYou": "For you",
+    "extraNext": "Extra class · {date}, {time}"
   },
   "pubBatches": {
     "title": "Batches",
@@ -1487,7 +1488,10 @@
     "cancelled": "Cancelled",
     "addToday": "Add a class today",
     "addTodayTitle": "Which batch has a class today?",
-    "addTodayBody": "We'll tick {day} on that batch. You can change it any time."
+    "addTodayBody": "We'll tick {day} on that batch. You can change it any time.",
+    "extraToday": "Extra class today",
+    "everyWeekInstead": "Add {day} every week instead",
+    "extraChip": "Extra class"
   },
   "attendance": {
     "title": "Mark attendance",
@@ -1574,7 +1578,9 @@
     "cancelledBody": "Nobody is expected, so there's nothing to mark.",
     "cancelledUndo": "Put the class back on",
     "addFromOther": "Add a child from another day",
-    "addFromOtherHint": "For a child making up a missed class."
+    "addFromOtherHint": "For a child making up a missed class.",
+    "extraLine": "Extra class",
+    "extraOther": "Extra class · {date}"
   },
   "parentClass": {
     "title": "Class",
@@ -1645,7 +1651,8 @@
     },
     "classOver": "Today's class is over. You can send “Running late” or “Absent today” again on the next class day.",
     "timeChange": "Time change · {date}: {time} (usually {usual})",
-    "cancelledOn": "Cancelled · {date}"
+    "cancelledOn": "Cancelled · {date}",
+    "extraOn": "Extra class · {date}, {time}"
   },
   "myPages": {
     "title": "Your pages",
@@ -1732,7 +1739,9 @@
     "cancelSaved": "Class cancelled for that day",
     "cancelRemoved": "The class is back on",
     "cancelledWord": "Cancelled",
-    "tellAfterRemove": "Tell parents"
+    "tellAfterRemove": "Tell parents",
+    "extraWord": "Extra class",
+    "extraRemoved": "Extra class removed"
   },
   "fees": {
     "title": "Fees",
@@ -2010,7 +2019,8 @@
       "on": "Hello! {batch} on {date} is on after all, at {time}. See you then! — {page}",
       "holiday": "Hello! No {batch} from {from} to {to} — holiday. Classes start again after that. — {page}",
       "holidayAll": "Hello! No classes from {from} to {to} — holiday. Classes start again after that. — {page}",
-      "holidayOne": "Hello! No class on {date} — holiday. — {page}"
+      "holidayOne": "Hello! No class on {date} — holiday. — {page}",
+      "extra": "Hello! Extra class: {batch} · {date}, {time}. See you then! — {page}"
     }
   },
   "discover": {
@@ -2292,5 +2302,27 @@
     "trialToday": "Free trial today: {names}",
     "trialChip": "Trial",
     "noteCount": "{count}/{max}"
+  },
+  "extraClass": {
+    "title": "Extra class",
+    "heading": "Add one extra class",
+    "intro": "Only on that day. The weekly days stay the same.",
+    "whichBatch": "Which batch?",
+    "whichDay": "Which day?",
+    "todayChip": "Today · {date}",
+    "anotherDay": "Another day",
+    "anotherHint": "Any day in the next 14 days.",
+    "noDays": "No free day in the next 14 days for this batch.",
+    "time": "Time",
+    "usually": "Usual time: {time}",
+    "save": "Save extra class",
+    "savedBanner": "Extra class added for {date}. Tell the parents below, or skip.",
+    "everyWeek": "Add {day} every week instead",
+    "problem": {
+      "taken": "{date} already has this class.",
+      "invalid": "Pick a day from today up to 14 days ahead.",
+      "times": "The class has to end after it starts.",
+      "failed": "Couldn't save. Check your internet and try again."
+    }
   }
 }

@@ -29,6 +29,9 @@ type Raw = {
   /** S8: cancelled dates, today … +14 days, and whether today is one. */
   cancels?: string[];
   cancelled_today?: boolean;
+  /** S10b: one-off extra classes, today … +14 days. */
+  extras?: { date: string; start: string; end: string }[];
+  extra_today?: boolean;
   business: string;
   page_code: string | null;
   host_first_name: string | null;
@@ -76,13 +79,15 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const baseStart = d.batch.base_start ?? d.batch.start;
   const baseEnd = d.batch.base_end ?? d.batch.end;
   const split = !!d.batch.day_times && d.days.some((n) => !!d.batch.day_times?.[String(n)]);
-  // S8: cancelled dates in the same list, by date ("Cancelled · Sat 12 Dec").
+  // S8: cancelled dates in the same list, by date ("Cancelled · Sat 12 Dec"); S10b: extra classes too.
   const changeLines = [
     ...(d.changes ?? []).map((c) => ({
       date: c.date,
       text: t("timeChange", { date: dayDate(c.date, locale), time: timeRange(c.start, c.end), usual: timeRange(c.usual_start, c.usual_end) }),
     })),
     ...(d.cancels ?? []).map((date) => ({ date, text: t("cancelledOn", { date: dayDate(date, locale) }) })),
+    // S10b: "Extra class · Sat 14 Dec, 5–6 PM".
+    ...(d.extras ?? []).map((x) => ({ date: x.date, text: t("extraOn", { date: dayDate(x.date, locale), time: timeRange(x.start, x.end) }) })),
   ]
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((c) => c.text);
@@ -107,6 +112,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
         daysText={split ? batchWhen(d.days, baseStart, baseEnd, L, d.batch.day_times) : dayText(d.days, L)}
         changes={changeLines}
         cancelledToday={d.cancelled_today === true}
+        extraToday={d.extra_today === true}
         days={d.days}
         joinedOn={d.joined_on}
         host={d.host_first_name}

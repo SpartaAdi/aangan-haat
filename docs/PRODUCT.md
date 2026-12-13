@@ -23,6 +23,9 @@ adds, removes or renames a screen.
 5. **Host's day** (Today = 3 big actions): **Mark attendance** (one tap per child, Undo bar, "All present", reasons,
    make-up child from another day, tell parents on WhatsApp) · **Fees** (dues, mark paid cash/UPI/other, WhatsApp reminder,
    Excel) · **Message** (template → recipients → Share to WhatsApp / Copy).
+   **Extra class (S10b)**: Today with no class → "Extra class today" → (batch) → day (today, or "Another day" up to 14 days
+   ahead) → time → Save → Message step 2 prefilled → parents see "Extra class · {date}, {time}". One date only; the weekly
+   days stay the same. Undo: Message → Class cancelled on that date.
 6. **Parent**: My activities → class page → attendance and fees for their child; tell the host about leave.
    **Free trial (S10)**: listing page → "Book free trial · Thu 4:30 PM" → (sign in, add mobile if needed) → sheet: day,
    child first name + age band, consent box → Request trial → host Accepts on Trial requests → parent sees the host's tower +
@@ -49,7 +52,8 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/language` | Language choice | anyone | |
 | `/signin` · `/signin/phone` · `/mobile` · `/email` · `/continue` · `/consent` · `/name` · `/finish` | Sign-in | guest | Firebase / reCAPTCHA code loads only here |
 | `/host/today` | Host Today (S-07) | host | 3 big actions |
-| `/host/today/add` | Add to today | host | |
+| `/host/today/add` | Add to today | host | "Add {day} every week instead" (S9c path) |
+| `/host/today/extra` | Extra class (S10b) | host | one date; then Message step 2 prefilled |
 | `/host/attendance` | Attendance entry | host | opens the running batch |
 | `/host/attendance/[batch]/[date]` | **Mark attendance** (S-10) | host | Undo bar; date / batch / make-up sheets |
 | `/host/attendance/[batch]/[date]/tell` | Tell parents | host | WhatsApp bridge |

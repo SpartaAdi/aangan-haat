@@ -197,6 +197,20 @@ consent.purpose += 'child_data' (check widened) · consent.subject_ref uuid null
                                        -- child_data rows only through the S10 functions (trigger refuses a direct insert)
 ```
 
+### 3d. S10b table (13 Dec 2026)
+```
+batch_extra_session(id, batch_id → batch (cascade), session_date, start_time text HH:MM, end_time text HH:MM (> start),
+                    created_by → profile, created_at, unique(batch_id, session_date))
+                                       -- S10b. a one-off class on one date (today … today+14, IST); weekly `batch.days` untouched.
+                                       -- RLS on; the owner reads own batch's rows; writes only via host_extra_session_create / _remove
+                                       -- (owner, page not closed, batch active, not a date the batch already runs; remove refused once
+                                       -- anyone is marked); both write audit_log (ids only).
+```
+Read paths that include extra dates: `expected_students`, `private.on_their_day`, `private.batch_start_on/end_on` (extra time
+first), `attendance_batches` / `attendance_sheet` (+`extra`), `my_attendance` (+`extras`, `extra_today`), `my_extra_classes()`
+(new), per-class dues (they count every present). `batch_cancel_set` on an extra date removes the extra (+`extra_removed`).
+`system_push_attendance` sends no "absent" alert on an extra date. Not: `trial_slots`, the public page, the feed, OG images.
+
 ## 4. RLS principles (enforced in SQL, tested in pgTAP)
 1. Default deny on every table.
 2. `profile`: owner reads/writes own row; others read only `full_name` + `tower code` via a security-definer view.
@@ -324,3 +338,5 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 13 Dec 2026 | S10 · **Trials stay outside the class list until Enrol.** A trial request is its own row (`trial_request`), not a student or enrolment, so no attendance is ever kept for a trial child (matches the `child-1` wording: "Attendance is kept only if we join"). An accepted trial takes a seat only on its own day; a waiting request holds none. Expiry is computed on read (a request is "expired" from the class start) and settled by the nightly job. Enrol makes the student with the parent's confirmed mobile and links them (`roster_add_joined` + `roster_link_parent`), then wipes the name from the request. |
 | 13 Dec 2026 | S10 · **Production-safe consent doors.** `/join` and "Yes, that's us" now call new `roster_invite_accept_v2` / `roster_match_answer_v2` (with the consent box); the old functions stay unchanged so the code on Production keeps working between the migration and the merge, and are revoked in S10b. Likewise `/updates` reads trial answers from a new `my_trial_updates()` instead of changing `update_items` (which the older code renders). The only check constraint touched (`consent_purpose_check`) is dropped and re-added wider in the same transaction: every existing row stays valid. |
 | 13 Dec 2026 | S10 · **One-time consent card** for parents linked before S10: shown once per linked child with no `child_data` decision; "Confirm" logs `granted=true`, "Not now" logs `granted=false` and deletes nothing (lawyer items 23–24 ask whether that is enough). |
+| 13 Dec 2026 | S10b · **One-off class = its own row, not a weekday.** "Extra class today" writes `batch_extra_session` for one date instead of ticking the weekday on the batch (S9c did that, which silently made it weekly). Everyone active in the batch is expected that day; an extra date never sends the S8 "absent" alert (Aditya, Q3); per-class dues count it like any class day; monthly dues don't change. |
+| 13 Dec 2026 | S10b · **v1 roster doors closed.** `revoke execute on function public.roster_invite_accept(text), public.roster_match_answer(uuid, boolean) from public, anon, authenticated` (migration `20261220110000`), after confirming Production ran S10 (deployment on `a9ea890`). The v2 functions (consent box) still call them internally as the definer. No DROP; **undo:** `grant execute on function public.roster_invite_accept(text), public.roster_match_answer(uuid, boolean) to authenticated;`. |

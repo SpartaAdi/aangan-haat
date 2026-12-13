@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/aangan/EmptyState";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
-import { dateRange, dayDate } from "@/lib/attendance/format";
+import { dateRange, dayDate, weekdayName } from "@/lib/attendance/format";
 import { loadDayBatches, loadHostNotices, type HostNotice } from "@/lib/attendance/load";
 import { addDays, dayState, firstName, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -54,8 +54,9 @@ export default async function TodayPage() {
     getTranslations("hostTrials"),
   ]);
   const todays = batches.filter((b) => b.on_day);
-  // S9c V-9: no class today → "Add a class today": the page in use's batches. One batch: straight to Edit batch with
-  // today ticked; several: pick one first (/host/today/add). Still 3 tiles; this lives in the empty state only.
+  // S10b: no class today → "Extra class today" (one date only, /host/today/extra). Under it, the S9c way stays as a quiet
+  // link "Add {day} every week instead": the page in use's batches; one batch: straight to Edit batch with today
+  // ticked; several: pick one first (/host/today/add). Still 3 tiles; this lives in the empty state only.
   const current = todays.length === 0 && batches.length > 0 ? pickPage(classPages, (await cookies()).get(PAGE_COOKIE)?.value) : null;
   const mine = current ? batches.filter((b) => b.pageId === current.id) : [];
   const addHref = mine.length === 1 ? `/host/batches/${mine[0]!.id}/edit?day=${weekday(today)}` : mine.length > 1 ? "/host/today/add" : "/host/batches/new";
@@ -155,7 +156,8 @@ export default async function TodayPage() {
             icon={<CalendarX2 />}
             title={t("noClassesTitle")}
             tips={[t("noClassesTip1"), t("noClassesTip2")]}
-            cta={{ label: t("addToday"), href: addHref }}
+            cta={{ label: t("extraToday"), href: "/host/today/extra" }}
+            alt={{ label: t("everyWeekInstead", { day: weekdayName(today, locale) }), href: addHref, testId: "every-week" }}
             more={{ label: t("markAnother"), href: "/host/attendance?pick=1", testId: "mark-another" }}
           />
         ) : (
@@ -186,6 +188,11 @@ export default async function TodayPage() {
                         <span className="block break-words text-small text-ink-2" data-testid="today-batch-when">
                           {several ? `${b.page} · ${timeRange(b.start, b.end)}` : timeRange(b.start, b.end)}
                         </span>
+                        {b.extra && (
+                          <span className="mt-1 mr-1 inline-block rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="today-extra">
+                            {t("extraChip")}
+                          </span>
+                        )}
                         {b.changed && (
                           <span className="mt-1 mr-1 inline-block rounded-chip bg-cat-food-tint px-2 py-0.5 text-small font-semibold text-cat-food-ink" data-testid="today-time-changed">
                             {t("timeChanged")}

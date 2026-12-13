@@ -1,12 +1,66 @@
-**Current segment:** **S10 · Free trials + parental consent** — built 13 Dec 2026 on branch `seg/s10` (plan `docs/plans/S10-trials.md`; Aditya: "Defaults for all 5" + additive-only migration + lawyer items). Migration `20261219100000_s10_trials.sql` tested on a fresh local database before any push. **Merged to `main`** as merge commit `e76f320` (13 Dec 2026, PR #13); PR CI green (part 1 needed one re-run: S9b-5 Saved tap 1,419 ms on the iPhone runner, 6–20 ms locally on this branch), Database migrations ✓, post-merge `main` checks ✓, Vercel Production deployed it. Q9 "Extra class today" moved to **S10b**. Phone steps S10-M1 … M5 in `docs/PHONE-TESTS.md` › W10. Next: S10b · start only when Aditya asks.
+**Current segment:** **S10b · Extra class today (one date) + v1 roster functions retired**: built 13 Dec 2026 on branch `seg/s10b` (plan `docs/plans/S10b-extra-class.md`; Aditya: "Defaults for Q1, Q2, Q4, Q5", Q3 changed: everyone in the batch is expected, but an extra-class date never sends the S8 absent alert). Migrations tested on a fresh local database before any push; all three already applied to the shared database by the `seg/s10b` pushes. Merge on green (PR + merge commit). Phone steps S10b-M1 … M4 in `docs/PHONE-TESTS.md` › W11. Next: S11 · start only when Aditya asks.
 
-**Previous segment:** **S9d · Bundle diet** — built to Aditya's custom plan (12 Dec 2026, branch `seg/s9d`, PR #11): PostHog slim build, lighter offline page, preload on intent (sheets + Undo bar), Speed Insights on every screen; i18n precompile skipped. **Merged to `main`** as merge commit `fb97acc` (12 Dec 2026); Vercel Production deployed it; post-merge checks green except "Backup path (local database)", a runner port clash (55322 already in use) before the backup test ran, not code: re-run it from the Actions run 49035973275 (this session's token can't re-run jobs). Budget rule (Q1) adopted 13 Dec. **Known flakes:** none (0 of 2). PR 12 failed once on iPhone 13: S9-10 read the page while the WhatsApp tap was navigating away; the test now reads the event page before the tap (`a99f88f`), a test-only fix, not a skip. Phone steps S9d-M1 … M4 in `docs/PHONE-TESTS.md` › W9, after S10 with the retests. Next: S10 · start only when Aditya asks.
+**Previous segment:** **S10 · Free trials + parental consent**: merged to `main` as merge commit `e76f320` (13 Dec 2026, PR #13); Vercel Production deployed it (confirmed again before the S10b revoke: deployment on `a9ea890`, READY). Phone steps S10-M1 … M5 in `docs/PHONE-TESTS.md` › W10.
+
+**Before S10:** **S9d · Bundle diet** — built to Aditya's custom plan (12 Dec 2026, branch `seg/s9d`, PR #11): PostHog slim build, lighter offline page, preload on intent (sheets + Undo bar), Speed Insights on every screen; i18n precompile skipped. **Merged to `main`** as merge commit `fb97acc` (12 Dec 2026); Vercel Production deployed it; post-merge checks green except "Backup path (local database)", a runner port clash (55322 already in use) before the backup test ran, not code: re-run it from the Actions run 49035973275 (this session's token can't re-run jobs). Budget rule (Q1) adopted 13 Dec. **Known flakes:** none (0 of 2). PR 12 failed once on iPhone 13: S9-10 read the page while the WhatsApp tap was navigating away; the test now reads the event page before the tap (`a99f88f`), a test-only fix, not a skip. Phone steps S9d-M1 … M4 in `docs/PHONE-TESTS.md` › W9, after S10 with the retests. Next: S10 · start only when Aditya asks.
 
 **Before S9d:** **S9c · UX simplify** (remove, merge, move, reorder, re-word; no new features, no redesign, no migration) — **merged to `main`** as PR #9, merge commit `257d797`, 12 Dec 2026 ~22:40 IST (Aditya: "Yes, accept the 16 bytes, merge when green"); PR CI green on run 6 (full suite, both phones), Database migrations ✓ (none), post-merge `main` checks ✓, Vercel Production deployed it. Next: S10 · start only when Aditya asks; Aditya enables Speed Insights in the Vercel dashboard. Phone steps S9c-M1 … M5 in `docs/PHONE-TESTS.md` › W8, after S10 with the retests. Before S9c: **S9b · Speed + mode switch** — **merged to `main`** as PR #8, merge commit `e092e86`, 12 Dec 2026 ~18:50 IST (Aditya: "merge when green"); CI ✓, Database migrations ✓ (none in S9b), Vercel Production deployed it (demand-box line live; tracer absent). Next: S10 · start only when Aditya asks. Phone steps S9b-M1 … M5 in `docs/PHONE-TESTS.md` › W7. Before S9b: **S9 merged to `main`** as PR #7, merge commit `8735654`, 12 Dec 2026 ~15:50 IST; CI ✓, Database migrations ✓, Production deployed it. Phone steps S9-M1 … M4 deferred to after S10, with the retests.
 
 **Before S9:** **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
 
 
+
+## S10b · Extra class today + v1 roster functions retired (13 Dec 2026, branch `seg/s10b`)
+**Plan + answers:** `docs/plans/S10b-extra-class.md`. Aditya: "Defaults for Q1, Q2, Q4, Q5. Q3: everyone in the batch is expected, but extra-class dates never trigger the S8 absent push (Present updates are fine). Add a test for that."
+
+**What changed (plain English)**
+- Today with no class now says **"Extra class today"**. It adds a class on **one date only** (today, or "Another day" up to 14 days ahead). The batch's weekly days never change. A quiet link under it, "Add {day} every week instead", keeps the old S9c path.
+- After Save, Message opens with "Extra class: {batch} · {date}, {time}" ready to send (or skip).
+- The extra date shows on Today (chip "Extra class"), on Mark attendance (line "Extra class", plus links to other extra dates, because the date picker itself is unchanged), on the parent's class page ("Extra class · Sun, 13 Dec, 5–6 PM") and on My activities.
+- Everyone active in the batch is expected that day. A "present" alert goes out as usual; an "absent" alert never does on an extra date (Aditya, Q3).
+- Per-class fees count a present on the extra date like any class; monthly fees don't change.
+- To undo: Message → Class cancelled on that date removes the extra class. Once anyone is marked, it is refused with the usual red line.
+- The old roster doors without the consent box (`roster_invite_accept`, `roster_match_answer`) can no longer be called by anyone signed in or logged out. /join and "Yes, that's us" use the v2 doors with the box, as since S10.
+
+**Migrations (shared DB, additive + one REVOKE)**
+- `20261220100000_s10b_extra_class.sql`: new table `batch_extra_session` (RLS on; owner reads own; writes only via functions), `host_extra_session_create` / `host_extra_session_remove` (owner only, audit_log ids only); `create or replace` with the same return shape plus new keys only: `batch_cancel_set` (+`extra_removed`), `expected_students`, `on_their_day`, `batch_start_on/end_on`, `attendance_batches` (+`extra`), `attendance_sheet` (+`extra`), `my_attendance` (+`extras`, `extra_today`), `system_push_attendance` (no absent on an extra date).
+- `20261220110000_s10b_retire_v1_roster.sql`: `revoke execute` on `roster_invite_accept(text)` and `roster_match_answer(uuid, boolean)` from public, anon, authenticated. **Undo:** `grant execute on function public.roster_invite_accept(text), public.roster_match_answer(uuid, boolean) to authenticated;`. No DROP. Done only after confirming Production ran S10 (deployment on `a9ea890`, READY).
+- `20261220120000_s10b_my_extra_classes.sql`: new `my_extra_classes()` (the parent's own linked children's extra dates, next 14 days) so `my_classes` stays as it is.
+- Not touched: trial slots, the public page, the feed, OG images.
+
+**JS (gzip KB, first load)**
+| Route | Before (S10) | After |
+|---|---|---|
+| **Host Today** | 156.3 | **156.3 (unchanged; own code 6.5 → 6.5)** |
+| **Mark attendance** | 160.6 | **160.6 (unchanged; own code 10.9 → 10.9)** |
+| Extra class `/host/today/extra` (new) | — | 156.6 |
+| Message | — | 162.3 |
+| Change time / Cancel one day | — | 162.0 |
+| My activities | 160.2 | 160.3 |
+| Class page `/activities/[id]` | — | 165.5 |
+Every route ≤ 170. The extra-class page is server-rendered (one tiny Save button for the pending state).
+
+**Tests:** pgTAP 27 files / 1257 (new: s10b_extra_class 67 incl. "no absent alert on an extra date", s10b_retire_v1 16). Unit 40 files / 488. e2e `s10b-extra-class.spec.ts` S10b-1 … S10b-8, both phones (18 passed with S9c-host's 14). Edited existing tests (none weakened):
+- `s5_roster.test.sql`, `s8a_push_updates.test.sql`: now call the v2 doors with the consent version (the v1 doors are revoked); same checks.
+- `compose.test.ts`: the template guard lists the new "extra" template (same no child/flat/phone checks).
+- `s9c-host.spec.ts` S9c-13: taps "Add {day} every week instead" instead of the old button; same ≤ 3 taps, same result.
+Screenshots (320 px: English, Hindi, Hindi + Bigger text): `docs/plans/s10b-shots/`.
+
+**Decisions I made**
+- Extra classes never show on the public page, the feed or trial slots; no make-ups or trials on extra dates (V1.1).
+- No time change on an extra class: remove it and add it again.
+- A holiday range doesn't remove extra classes inside it; the host removes them one by one if needed.
+- "Page live" read as "page not closed": a draft page can add an extra class too.
+- Trial-status enrolments are expected on extra dates, like active ones.
+- Parents see Running late / Absent today on an extra day, as on a normal class day.
+- Cancel on a date that is both an extra class and a weekly day removes the extra and cancels the weekly class.
+- A cancelled weekly date can become an extra class (it replaces the cancellation).
+- Extra classes are not shown in Mark attendance's date picker (that would grow the screen's code); links under the header open them instead.
+- The public page ships the app's whole text catalogue (as before S10b), so the words "Extra class · {date}" appear there as a template; the S10b-6 test checks no filled-in line reaches a guest.
+
+**Before launch (S12): added by S10b**
+- Privacy page: mention one-off extra classes in what the host's schedule shows parents (nothing new is stored about children).
+- Consider whether the public page should stop shipping host-only text (catalogue split), a size and tidiness item, not a privacy leak.
 
 ## S10 · Free trials + parental consent (13 Dec 2026, branch `seg/s10`)
 **Plan + answers:** `docs/plans/S10-trials.md`. Aditya: "Defaults for all 5" (mobile first · consent `child-1` everywhere + one-time card · host never sees flat/phone · Extra class today replaces Add a class today · saved children derived) + migration additive only, tested locally before any push + lawyer items 23–24.

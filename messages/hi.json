@@ -1444,7 +1444,8 @@
     "cancel": "रहने दें",
     "open": "{batch} खोलें: सूचना और attendance",
     "childBand": "आपके बच्चे के लिए · उम्र {band}",
-    "forYou": "आपके लिए"
+    "forYou": "आपके लिए",
+    "extraNext": "एक्स्ट्रा क्लास · {date}, {time}"
   },
   "pubBatches": {
     "title": "बैच",
@@ -1487,7 +1488,10 @@
     "cancelled": "कैंसल",
     "addToday": "आज एक class जोड़ें",
     "addTodayTitle": "आज किस बैच की class है?",
-    "addTodayBody": "उस बैच में {day} टिक हो जाएगा। बाद में कभी भी बदल सकते हैं।"
+    "addTodayBody": "उस बैच में {day} टिक हो जाएगा। बाद में कभी भी बदल सकते हैं।",
+    "extraToday": "आज एक्स्ट्रा क्लास",
+    "everyWeekInstead": "इसकी जगह हर हफ़्ते {day} जोड़ें",
+    "extraChip": "एक्स्ट्रा क्लास"
   },
   "attendance": {
     "title": "Attendance लगाएं",
@@ -1574,7 +1578,9 @@
     "cancelledBody": "आज कोई नहीं आएगा, इसलिए हाज़िरी नहीं लगानी।",
     "cancelledUndo": "क्लास फिर से रखें",
     "addFromOther": "दूसरे दिन वाले बच्चे को जोड़ें",
-    "addFromOtherHint": "छूटी हुई class पूरी करने वाले बच्चे के लिए।"
+    "addFromOtherHint": "छूटी हुई class पूरी करने वाले बच्चे के लिए।",
+    "extraLine": "एक्स्ट्रा क्लास",
+    "extraOther": "एक्स्ट्रा क्लास · {date}"
   },
   "parentClass": {
     "title": "क्लास",
@@ -1645,7 +1651,8 @@
     },
     "classOver": "आज की क्लास खत्म हो गई। ‘देर से आएंगे’ और ‘आज नहीं आएंगे’ अगले क्लास वाले दिन फिर दिखेंगे।",
     "timeChange": "समय बदला · {date}: {time} (आम तौर पर {usual})",
-    "cancelledOn": "कैंसल · {date}"
+    "cancelledOn": "कैंसल · {date}",
+    "extraOn": "एक्स्ट्रा क्लास · {date}, {time}"
   },
   "myPages": {
     "title": "आपके पेज",
@@ -1732,7 +1739,9 @@
     "cancelSaved": "उस दिन की क्लास कैंसल हो गई",
     "cancelRemoved": "क्लास फिर से होगी",
     "cancelledWord": "कैंसल",
-    "tellAfterRemove": "पेरेंट्स को बताएं"
+    "tellAfterRemove": "पेरेंट्स को बताएं",
+    "extraWord": "एक्स्ट्रा क्लास",
+    "extraRemoved": "एक्स्ट्रा क्लास हटा दी"
   },
   "fees": {
     "title": "फ़ीस",
@@ -2010,7 +2019,8 @@
       "on": "नमस्ते! {date} को {batch} होगी, {time} पर। मिलते हैं! — {page}",
       "holiday": "नमस्ते! {from} से {to} तक {batch} की छुट्टी है। उसके बाद क्लास फिर शुरू होगी। — {page}",
       "holidayAll": "नमस्ते! {from} से {to} तक सारी क्लास की छुट्टी है। उसके बाद क्लास फिर शुरू होगी। — {page}",
-      "holidayOne": "नमस्ते! {date} को क्लास की छुट्टी है। — {page}"
+      "holidayOne": "नमस्ते! {date} को क्लास की छुट्टी है। — {page}",
+      "extra": "नमस्ते! एक्स्ट्रा क्लास: {batch} · {date}, {time}। मिलते हैं! — {page}"
     }
   },
   "discover": {
@@ -2292,5 +2302,27 @@
     "trialToday": "आज फ़्री ट्रायल: {names}",
     "trialChip": "ट्रायल",
     "noteCount": "{count}/{max}"
+  },
+  "extraClass": {
+    "title": "एक्स्ट्रा क्लास",
+    "heading": "एक एक्स्ट्रा क्लास जोड़ें",
+    "intro": "सिर्फ़ उसी दिन। हफ़्ते के दिन वही रहेंगे।",
+    "whichBatch": "कौन सा बैच?",
+    "whichDay": "कौन सा दिन?",
+    "todayChip": "आज · {date}",
+    "anotherDay": "कोई और दिन",
+    "anotherHint": "अगले 14 दिनों में कोई भी दिन।",
+    "noDays": "अगले 14 दिनों में इस बैच के लिए कोई खाली दिन नहीं है।",
+    "time": "समय",
+    "usually": "आम समय: {time}",
+    "save": "एक्स्ट्रा क्लास सेव करें",
+    "savedBanner": "{date} के लिए एक्स्ट्रा क्लास जुड़ गई। नीचे पेरेंट्स को बताएं, या छोड़ दें।",
+    "everyWeek": "इसकी जगह हर हफ़्ते {day} जोड़ें",
+    "problem": {
+      "taken": "{date} को यह क्लास पहले से है।",
+      "invalid": "आज से 14 दिन तक का कोई दिन चुनें।",
+      "times": "क्लास शुरू होने के बाद ही ख़त्म हो सकती है।",
+      "failed": "सेव नहीं हुआ। इंटरनेट देखें और फिर कोशिश करें।"
+    }
   }
 }

@@ -50,7 +50,7 @@ test.describe("S9c · host", () => {
     );
   });
 
-  test("S9c-13 · no class today → “Add a class today” → pick a batch → Edit batch with today ticked → Save (3 taps); still 3 tiles", async () => {
+  test("S9c-13 · no class today → “Add {day} every week instead” → pick a batch → Edit batch with today ticked → Save (3 taps); still 3 tiles", async () => {
     const a = batch(`Morning ${RUN}`, [OTHER]);
     const b = batch(`Evening ${RUN}`, [OTHER], "18:00", "19:00");
     const p = host.page;
@@ -59,7 +59,9 @@ test.describe("S9c · host", () => {
     // Three big actions only: no 4th tile.
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
     await expect(p.getByTestId("mark-another")).toHaveAttribute("href", "/host/attendance?pick=1");
-    await p.getByTestId("empty-cta").click(); // tap 1
+    // S10b: the big button is now "Extra class today" (one date); the weekly way moved to the quiet link under it.
+    await expect(p.getByTestId("empty-cta")).toHaveAttribute("href", "/host/today/extra");
+    await p.getByTestId("every-week").click(); // tap 1
     await p.waitForURL("**/host/today/add");
     await expect(p.getByTestId("add-today-batch")).toHaveCount(2);
     await p.getByTestId("add-today-batch").filter({ hasText: `Evening ${RUN}` }).click(); // tap 2
