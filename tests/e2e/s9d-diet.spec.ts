@@ -230,8 +230,10 @@ test.describe("S9d · bundle diet", () => {
     const cdp = await ctx.newCDPSession(p);
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 60, downloadThroughput: (9 * 1024 * 1024) / 8, uploadThroughput: (1.5 * 1024 * 1024) / 8 });
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    const got = scripts(p);
     await p.goto(sheetUrl());
     await pageSettled(p);
+    await settled(got); // the page's own downloads have stopped before the timed tap (as networkidle used to ensure)
     const button = p.getByTestId("date-switch");
     await untilLive(button);
     const ms = await openMs(p, button);

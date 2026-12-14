@@ -157,10 +157,24 @@ export function recordResponses(page: Page) {
     const type = r.request().resourceType();
     if (!["document", "fetch", "xhr"].includes(type)) return;
     pending.push(
-      r
-        .text()
-        .then((body) => void bodies.push({ url: r.url(), body }))
-        .catch(() => undefined),
+      (async () => {
+        const body = await Promise.race([
+          r.text().catch(() => null),
+          new Promise<"open">((done) => setTimeout(() => done("open"), 10_000)),
+        ]);
+        if (body !== "open") {
+          if (body !== null) bodies.push({ url: r.url(), body });
+          return;
+        }
+        // The browser never finished (or cancelled) this body, e.g. a link's background pre-load cut off by
+        // the next screen. Ask the server for the same address with the same headers and cookies, and check
+        // that copy instead, so nothing the server sends goes unread. The address is printed for the log.
+        console.log(`[open request after 10 s, checked by a second fetch] ${r.request().method()} ${r.url()}`);
+        if (r.request().method() !== "GET") throw new Error(`a ${r.request().method()} body never finished: ${r.url()}`);
+        const headers = await r.request().allHeaders();
+        const again = await page.context().request.fetch(r.url(), { method: r.request().method(), headers, maxRedirects: 0 });
+        bodies.push({ url: r.url(), body: await again.text() });
+      })(),
     );
   });
   return async () => {
