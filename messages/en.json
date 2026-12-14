@@ -1609,7 +1609,8 @@
     "addFromOtherHint": "For a child making up a missed class.",
     "extraLine": "Extra class",
     "extraOther": "Extra class · {date}",
-    "toastCleared": "{name} · not marked"
+    "toastCleared": "{name} · not marked",
+    "markOther": "Mark other {n} present"
   },
   "parentClass": {
     "title": "Class",

@@ -91,6 +91,10 @@ export function MarkSheet({
   const [makeup, setMakeup] = useState<boolean | null>(null);
   const bar = useRef<HTMLDivElement>(null);
   const c = counts(rows);
+  // S10d 3.9: children whose parent sent a note today come first (not pre-marked); otherwise the saved order.
+  const shown = rows.some((r) => r.notice) ? [...rows].sort((a, b) => Number(!!b.notice) - Number(!!a.notice)) : rows;
+  // S10d 3.8: "Mark other {n} present": n = the children the button marks present (noted Absent / On leave go absent).
+  const otherN = rows.filter((r) => r.status === null && !(r.notice && (r.notice.kind === "absent" || r.notice.kind === "leave"))).length;
   const showBar = rows.length > 0 && (c.unmarked > 0 || c.absent > 0);
 
   // The bottom Undo message sits above the button bar: tell the toast host the bar's height (safe area included).
@@ -252,7 +256,7 @@ export function MarkSheet({
           />
         ) : (
           <ul className="space-y-2" data-testid="att-list">
-            {rows.map((r) => {
+            {shown.map((r) => {
               const word = r.status === "present" ? t("present") : r.status === "absent" ? t("absent") : t("notMarked");
               return (
                 <li key={r.e} className={cn("rounded-card bg-surface shadow-card", r.status === "absent" && "ring-1 ring-danger/30")} data-testid="att-row" data-status={r.status ?? "none"}>
@@ -373,7 +377,7 @@ export function MarkSheet({
             {c.unmarked > 0 && (
               <button type="button" onClick={allPresent} className={cn(BAR_BTN, BAR_PRIMARY)} data-slot="button" data-testid="all-present">
                 <Check aria-hidden />
-                {t("allPresent")}
+                {otherN > 0 ? t("markOther", { n: otherN }) : t("allPresent")}
               </button>
             )}
           </div>
