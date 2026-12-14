@@ -43,6 +43,19 @@ export function AlertsSwitch({
   const [other, setOther] = useState(false);
   // S10c Part D: what the test alert's push service answered (null = no test yet).
   const [test, setTest] = useState<TestAlertResult | null>(null);
+  // Push fix (14 Dec): the subscription was renewed before the test (it was made with an older key).
+  const [renewed, setRenewed] = useState(false);
+
+  // Push fix: the test alert reached this phone while the app is open (iPhone may hide the banner): say so here.
+  useEffect(() => {
+    if (mode === "off" || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { type?: string; tag?: string } | null;
+      if (d?.type === "aangan-push" && d.tag === "aangan-test") void notify(t("testArrived"));
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, [mode, t]);
 
   useEffect(() => {
     if (mode === "off") return;
@@ -74,7 +87,16 @@ export function AlertsSwitch({
     if (!adapter || busy) return;
     setBusy(true);
     try {
-      const sub = await adapter.current().catch(() => null);
+      let sub = await adapter.current().catch(() => null);
+      // Made with an older key: the push service refuses it. Move this phone to a fresh sign-up first.
+      if (sub && (await adapter.stale().catch(() => false))) {
+        await alertsOff(sub.endpoint).catch(() => undefined);
+        await adapter.unsubscribe().catch(() => undefined);
+        const fresh = await adapter.subscribe().catch(() => null);
+        const saved = fresh ? await alertsOn(fresh).catch(() => ({ ok: false }) as const) : null;
+        sub = saved?.ok ? fresh : null;
+        setRenewed(!!sub);
+      } else setRenewed(false);
       const r: TestAlertResult = sub ? await sendTestAlert(sub.endpoint).catch(() => ({ ok: false, problem: "failed" }) as const) : { ok: false, problem: "not_on" };
       setTest(r);
       if (!r.ok && (r.problem === "gone" || r.problem === "not_on")) setState("off");
@@ -87,12 +109,21 @@ export function AlertsSwitch({
     : test.ok
       ? t("testSent")
       : test.problem === "refused"
-        ? t("testRefused", { code: String(test.code ?? "?") })
+        ? test.reason
+          ? t("testRefusedWhy", { code: String(test.code ?? "?"), reason: test.reason })
+          : t("testRefused", { code: String(test.code ?? "?") })
         : test.problem === "gone" || test.problem === "not_on"
           ? t("testGone")
           : test.problem === "limit"
             ? t("testLimit")
             : t("failed");
+  // Push fix: what the server found about its own setup, after a refusal. Words only, never a key.
+  const testDetails = !test || test.ok || test.problem !== "refused"
+    ? []
+    : [
+        test.keys === "match" ? t("testKeysMatch") : test.keys === "mismatch" ? t("testKeysMismatch") : test.keys ? t("testKeysUnknown") : null,
+        test.subject === "replaced" ? t("testSubjectReplaced") : null,
+      ].filter((x): x is string => !!x);
 
   const flip = async (want: boolean) => {
     const adapter = pushAdapterFor(mode, publicKey);
@@ -122,6 +153,7 @@ export function AlertsSwitch({
         }
         rememberAlertsOn(false);
         setTest(null);
+        setRenewed(false);
         setState("off");
         void notify(t("offDone"));
       }
@@ -169,6 +201,16 @@ export function AlertsSwitch({
           {testLine}
         </p>
       )}
+      {test && renewed && (
+        <p className="mt-1 break-words text-small text-ink-2" data-testid="alerts-test-renewed">
+          {t("testRenewed")}
+        </p>
+      )}
+      {testDetails.map((line) => (
+        <p key={line} className="mt-1 break-words text-small text-ink-2" data-testid="alerts-test-detail">
+          {line}
+        </p>
+      ))}
       {state === "ios" && (
         <button
           type="button"

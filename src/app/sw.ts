@@ -51,14 +51,17 @@ self.addEventListener("push", (event) => {
     p = { body: event.data?.text() };
   }
   const url = typeof p.url === "string" && p.url.startsWith("/") && !p.url.startsWith("//") ? p.url : "/";
+  const title = p.title || "Aangan";
+  const body = (p.body ?? "").slice(0, 160);
+  const tag = p.tag?.slice(0, 120);
   event.waitUntil(
-    self.registration.showNotification(p.title || "Aangan", {
-      body: (p.body ?? "").slice(0, 160),
-      tag: p.tag?.slice(0, 120),
-      icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
-      data: { url },
-    }),
+    (async () => {
+      await self.registration.showNotification(title, { body, tag, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url } });
+      // Push fix (14 Dec): an open app may not show the banner (iPhone hides it while the app is in front), so tell
+      // open windows too. Only the tag goes: the page decides what to show.
+      const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const c of open) c.postMessage({ type: "aangan-push", tag });
+    })(),
   );
 });
 

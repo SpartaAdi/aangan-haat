@@ -37,7 +37,7 @@ async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.Proces
   const ok: string[] = [];
   const gone: string[] = [];
   // S10c Part G: refusals used to vanish. Now counted, and reported with the status code + push service host only.
-  const refused: Array<{ status?: number; host: string }> = [];
+  const refused: Array<{ status?: number; reason?: string; host: string }> = [];
   await Promise.all(
     targets.flatMap((target) =>
       intents
@@ -48,7 +48,7 @@ async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.Proces
           const r = await sender.sendDetailed(target, payload, target.profile_id);
           if (r.outcome === "ok") ok.push(target.endpoint);
           else if (r.outcome === "gone") gone.push(target.endpoint);
-          else refused.push({ status: r.status, host: pushHost(target.endpoint) });
+          else refused.push({ status: r.status, reason: r.reason, host: pushHost(target.endpoint) });
         }),
     ),
   );
@@ -56,8 +56,13 @@ async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.Proces
   if (refused.length) {
     await db.rpc("system_push_count", { p_event: "push_failed", p_n: refused.length });
     const first = refused[0]!;
-    getErrorReporter().capture(new Error(`push refused: ${first.status ?? "no status"} by ${first.host}`), { area: "push", count: refused.length });
+    getErrorReporter().capture(new Error(pushRefusalLine(first)), { area: "push", count: refused.length });
   }
+}
+
+/** The one standard line for a push refusal: status, the service's reason word, its host. Never an endpoint or key. */
+export function pushRefusalLine(r: { status?: number; reason?: string; host: string }): string {
+  return `push refused: ${r.status ?? "no status"} ${r.reason ?? "no reason"} by ${r.host}`;
 }
 
 /** The push service's host only (web.push.apple.com, fcm.googleapis.com …): never the phone's own path. */

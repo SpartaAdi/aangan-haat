@@ -1947,6 +1947,13 @@
     "testRefused": "This phone's alert service said no (code {code}). Turn alerts off and on, then try again.",
     "testGone": "This phone no longer takes alerts. Turn alerts on again.",
     "testLimit": "That's 5 tests today. Try again tomorrow.",
+    "testRefusedWhy": "The alert service said no (code {code}, {reason}).",
+    "testKeysMatch": "Server keys: match.",
+    "testKeysMismatch": "Server keys: don't match. A setup problem on our side, not your phone.",
+    "testKeysUnknown": "Server keys: can't be read. A setup problem on our side, not your phone.",
+    "testSubjectReplaced": "Sender address was wrong, so the support email was used.",
+    "testRenewed": "This phone's alert sign-up was old, so we renewed it.",
+    "testArrived": "Test alert arrived on this phone.",
     "otherAccount": "This phone's alerts go to another account on it. Turn on to move them here."
   },
   "updates": {

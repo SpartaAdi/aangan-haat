@@ -36,10 +36,32 @@ export function pushOrigin(env: NodeJS.ProcessEnv = process.env): string {
   return `http://localhost:${/^\d{2,5}$/.test(env.PORT ?? "") ? env.PORT : "3000"}`;
 }
 
+/**
+ * A subject Apple accepts: `mailto:name@domain.tld` with no spaces or brackets, or a real `https://` address (not
+ * localhost, not an IP-less single word). Apple answers 403 BadJwtToken to anything looser.
+ */
+export function validVapidSubject(s: string | undefined): boolean {
+  if (!s || /\s/.test(s)) return false;
+  if (s.startsWith("mailto:")) return /^mailto:[^@<>"(),;:]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(s);
+  if (!s.startsWith("https://")) return false;
+  try {
+    const host = new URL(s).hostname;
+    return host.includes(".") && host !== "localhost" && !host.endsWith(".localhost") && !/^[\d.]+$/.test(host);
+  } catch {
+    return false;
+  }
+}
+
 /** The subject web-push sends to the push services (they may write to it). Falls back to the support email. */
 export function vapidSubject(env: NodeJS.ProcessEnv = process.env): string {
   const s = env.VAPID_SUBJECT?.trim();
-  return s && /^(mailto:|https:\/\/)/.test(s) ? s : `mailto:${SUPPORT_EMAIL}`;
+  return s && validVapidSubject(s) ? s : `mailto:${SUPPORT_EMAIL}`;
+}
+
+/** set = VAPID_SUBJECT is used · replaced = it was malformed, the support email went instead · default = not set. */
+export function vapidSubjectStatus(env: NodeJS.ProcessEnv = process.env): "set" | "replaced" | "default" {
+  const s = env.VAPID_SUBJECT?.trim();
+  return !s ? "default" : validVapidSubject(s) ? "set" : "replaced";
 }
 
 /** Seconds a host's tap waits before its alert goes out, so the 5-second Undo cancels it. */

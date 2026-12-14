@@ -297,3 +297,4 @@ None. No test id was added to the app; every test finds its button or text witho
 | S10c-11 | Hindi + Bigger text at 320 px: tower card, Mark attendance with "Not marked", Where, Phone alerts, My trials, public page ←, Home | s10c-fixes › S10c-11 | auto | |
 | Push check | A present alert is only "used up" when the parent can receive it; refusals counted + reported with the push service's status | pgTAP s10c_push_check | auto | Part G |
 | S10c-M1…M5 | Real phones: mic twice (Home Screen app), test alert locked + other account, Message ← , clear a mark (Hindi + Bigger text), Chess tower fix | — | manual | docs/PHONE-TESTS.md › W12 |
+| PF-1 | Push fix (14 Dec): a refused test alert shows "code 403, BadJwtToken" (the push service's reason word) and "Server keys: match."; no key on the page | push-fix › PF-1; unit push-fix.test.ts (key pair check, reason words, sender address) | auto | Real phone: tap "Send me a test alert" on the Home Screen app, read the card |

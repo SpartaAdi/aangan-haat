@@ -15,6 +15,11 @@ export interface PushAdapter {
   /** This phone's current subscription, without asking. */
   current(): Promise<PushSub | null>;
   unsubscribe(): Promise<void>;
+  /**
+   * Push fix (14 Dec): this phone's subscription was made with a different public key than the server's now (keys
+   * were changed since). The push service refuses every alert for it (Apple: 403), so it must be renewed.
+   */
+  stale(): Promise<boolean>;
 }
 
 function b64url(buf: ArrayBuffer | null): string {
@@ -30,6 +35,12 @@ function keyBytes(key: string): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(new ArrayBuffer(raw.length));
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
+}
+
+function sameKey(a: ArrayBuffer | null | undefined, b: Uint8Array): boolean {
+  if (!a) return true; // the browser doesn't say: assume current
+  const x = new Uint8Array(a);
+  return x.length === b.length && x.every((v, i) => v === b[i]);
 }
 
 function toSub(s: PushSubscription | null): PushSub | null {
@@ -59,8 +70,14 @@ export class BrowserPushAdapter implements PushAdapter {
     if (asked !== "granted") return null;
     const reg = await this.registration();
     if (!reg) return null;
-    const existing = await reg.pushManager.getSubscription();
-    const sub = existing ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(this.publicKey) }));
+    const key = keyBytes(this.publicKey);
+    let existing = await reg.pushManager.getSubscription();
+    // Made with an older key: the push service would refuse it. Drop it and sign up again with today's key.
+    if (existing && !sameKey(existing.options?.applicationServerKey, key)) {
+      await existing.unsubscribe().catch(() => undefined);
+      existing = null;
+    }
+    const sub = existing ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
     return toSub(sub);
   }
   async current() {
@@ -71,6 +88,11 @@ export class BrowserPushAdapter implements PushAdapter {
     const reg = await this.registration();
     const sub = reg ? await reg.pushManager.getSubscription() : null;
     await sub?.unsubscribe();
+  }
+  async stale() {
+    const reg = await this.registration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    return !!sub && !sameKey(sub.options?.applicationServerKey, keyBytes(this.publicKey));
   }
 }
 
@@ -98,6 +120,9 @@ export class FakePushAdapter implements PushAdapter {
   }
   async unsubscribe() {
     localStorage.removeItem(FAKE_KEY);
+  }
+  async stale() {
+    return false;
   }
 }
 
