@@ -24,6 +24,8 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const PROBLEMS = ["taken", "invalid", "times", "failed"] as const;
+/** S10b's database rule: an extra class at most 60 days ahead. */
+const EXTRA_MAX_DAYS = 60;
 type Problem = (typeof PROBLEMS)[number];
 
 const chip =
@@ -34,7 +36,9 @@ const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 b
 async function save(form: FormData) {
   "use server";
   const batch = String(form.get("batch") ?? "");
-  const date = String(form.get("date") ?? "");
+  // S10d Part B: "A later date" (up to 60 days) wins over the chips when filled in.
+  const later = String(form.get("later") ?? "");
+  const date = ISO_DAY.test(later) ? later : String(form.get("date") ?? "");
   const start = String(form.get("start") ?? "");
   const end = String(form.get("end") ?? "");
   const r = await addExtraClass(batch, date, start, end);
@@ -96,8 +100,10 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
     );
   }
 
-  // Days the batch doesn't run in the next 14 (a cancelled weekly date may become the extra class; Q1).
+  // Days the batch doesn't run in the next 14 (a cancelled weekly date may become the extra class; Q1). S10d Part B:
+  // any later date up to 60 days through "A later date"; the database checks it (one class a day, ≤ 60 days).
   const last = addDays(today, 14);
+  const farthest = addDays(today, EXTRA_MAX_DAYS);
   const [extrasRes, cancelsRes] = await Promise.all([
     supabase.from("batch_extra_session").select("session_date").eq("batch_id", picked.id).gte("session_date", today).lte("session_date", last),
     supabase.from("batch_cancel").select("session_date").eq("batch_id", picked.id).gte("session_date", today).lte("session_date", last),
@@ -111,6 +117,7 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
   const more = q.more === "1" || !todayFree;
   const shown = more ? days : days.filter((d) => d === today);
   const wanted = q.d && ISO_DAY.test(q.d) && days.includes(q.d) ? q.d : todayFree ? today : (days[0] ?? "");
+  const laterWanted = q.d && ISO_DAY.test(q.d) && q.d > last && q.d <= farthest ? q.d : "";
   const start = q.s && HHMM.test(q.s) ? q.s : picked.start_time;
   const end = q.e && HHMM.test(q.e) ? q.e : picked.end_time;
   const times = Array.from(new Set([...TIME_OPTIONS, picked.start_time, picked.end_time, start, end])).sort();
@@ -144,7 +151,21 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
               </div>
             )}
             {more ? (
-              <p className="mt-2 text-small text-ink-3">{t("anotherHint")}</p>
+              <>
+                <p className="mt-2 text-small text-ink-3">{t("anotherHint")}</p>
+                <label htmlFor="extra-later" className="mt-3 mb-1 block text-small font-semibold text-ink-2">{t("laterDate")}</label>
+                <input
+                  id="extra-later"
+                  type="date"
+                  name="later"
+                  min={addDays(last, 1)}
+                  max={farthest}
+                  defaultValue={laterWanted}
+                  className={input}
+                  data-testid="extra-later"
+                />
+                <p className="mt-1 text-small text-ink-3">{t("laterHint", { date: dayDate(farthest, locale) })}</p>
+              </>
             ) : (
               <Link
                 href={`/host/today/extra?batch=${picked.id}&more=1`}
@@ -185,7 +206,7 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
               {problem === "taken" ? t("problem.taken", { date: q.d && ISO_DAY.test(q.d) ? dayDate(q.d, locale) : "" }) : t(`problem.${problem}`)}
             </p>
           )}
-          <SaveButton label={t("save")} busy={tr("saving")} disabled={shown.length === 0} />
+          <SaveButton label={t("save")} busy={tr("saving")} disabled={shown.length === 0 && !more} />
         </form>
         <Link
           href={`/host/batches/${picked.id}/edit?day=${weekday(today)}`}
