@@ -91,7 +91,17 @@ export async function alertsDeviceState(endpoint: string): Promise<"on" | "other
 
 export type TestAlertResult =
   | { ok: true }
-  | { ok: false; problem: "signed_out" | "not_on" | "limit" | "refused" | "gone" | "failed"; code?: number };
+  | {
+      ok: false;
+      problem: "signed_out" | "not_on" | "limit" | "refused" | "gone" | "failed";
+      code?: number;
+      /** The push service's reason word (Apple "BadJwtToken" …), never its body. */
+      reason?: string;
+      /** Push fix (14 Dec): does this deployment's private key belong to its public key? A word, never a key. */
+      keys?: "match" | "mismatch" | "unreadable" | "missing";
+      /** Was VAPID_SUBJECT malformed (and replaced by the support email)? */
+      subject?: "set" | "replaced" | "default";
+    };
 
 /**
  * S10c Part D: "Send me a test alert". To THIS phone only (the database returns the caller's own row for this
@@ -103,9 +113,9 @@ export async function sendTestAlert(endpoint: string): Promise<TestAlertResult> 
     if (!ENDPOINT.test(endpoint)) return { ok: false, problem: "not_on" };
     const account = await accountOrGuest();
     if (!account) return { ok: false, problem: "signed_out" };
-    const [{ pushSender }, { testAlert }] = await Promise.all([import("@/lib/adapters/push/server"), import("@/lib/push/texts")]);
+    const [{ pushSender, vapidKeysMatch, WebPushSender }, { testAlert }] = await Promise.all([import("@/lib/adapters/push/server"), import("@/lib/push/texts")]);
     const sender = pushSender();
-    if (!sender) return { ok: false, problem: "failed" };
+    if (!sender) return { ok: false, problem: "failed", reason: "NotSetUp" };
     const supabase = await createSupabaseServer();
     const { data, error } = await supabase.rpc("push_test_target", { p_endpoint: endpoint });
     if (error) return { ok: false, problem: error.code === "54000" ? "limit" : error.code === "P0002" ? "not_on" : "failed" };
@@ -117,12 +127,18 @@ export async function sendTestAlert(endpoint: string): Promise<TestAlertResult> 
     if (r.outcome === "ok") return { ok: true };
     if (r.outcome === "gone") {
       (await cookies()).delete(PUSH_COOKIE);
-      return { ok: false, problem: "gone", code: r.status };
+      return { ok: false, problem: "gone", code: r.status, reason: r.reason };
     }
-    const { getErrorReporter } = await import("@/lib/adapters/errors");
-    const { pushHost } = await import("@/lib/push/send");
-    getErrorReporter().capture(new Error(`push test refused: ${r.status ?? "no status"} by ${pushHost(target.endpoint)}`), { area: "push" });
-    return { ok: false, problem: "refused", code: r.status };
+    const [{ getErrorReporter }, { pushHost, pushRefusalLine }, { vapidSubjectStatus }] = await Promise.all([
+      import("@/lib/adapters/errors"),
+      import("@/lib/push/send"),
+      import("@/lib/push/config"),
+    ]);
+    // Only in the fake (dev / CI) is there no real key pair to check.
+    const keys = sender instanceof WebPushSender ? vapidKeysMatch() : "match";
+    const subject = vapidSubjectStatus();
+    getErrorReporter().capture(new Error(`test ${pushRefusalLine({ status: r.status, reason: r.reason, host: pushHost(target.endpoint) })}`), { area: "push", keys, subject });
+    return { ok: false, problem: "refused", code: r.status, reason: r.reason, keys, subject };
   } catch {
     return { ok: false, problem: "failed" };
   }
