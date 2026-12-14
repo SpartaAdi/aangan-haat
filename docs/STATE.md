@@ -1,6 +1,8 @@
-**Current segment:** **S10c · Fixes from Aditya's 13 Dec phone test**: built 13 Dec 2026 on branch `seg/s10c` (plan `docs/plans/S10c-fixes.md`; Aditya: "Defaults for Q1–Q5. Part F last, as its own commit. Database changes must be additive only … If Part F needs anything else, stop and move it to S10d."; retest: "alert FAIL"). Three additive migrations, each tested on a fresh local database before its push, already applied to the shared database by the `seg/s10c` pushes. **Part F (age range) moved to S10d.** Merge on green (Aditya's prompt). Known flakes: none. Phone steps S10c-M1 … M5 in `docs/PHONE-TESTS.md` › W12. **Merged to `main` 14 Dec 2026 (02:00 IST) as merge commit `5d2ae47` (PR #15); post-merge `main` CI + Database migrations green; Vercel Production `dpl_Eg2tq9knh2m5gSw3h9EMCZjCA1v1` Ready on aangan-haat.vercel.app.** Next: S10d · start only when Aditya asks.
+**Current segment:** **S10d · Host home "two taps" + Advanced switch + age ranges**: built 14 Dec 2026 on branch `seg/s10d`, PR #17 (plan `docs/plans/S10d-host-home.md`; Aditya: "Plan approved. Defaults for Q1, Q2, Q4, Q5. Q3: Advanced hides Discounts, per-class/one-time fee types and the Poster only. Make-ups stay visible … 'Share my page' link stays visible. Proceed, merge on green."). Three additive migrations, tested on a fresh local database (pgTAP 33 files / 1350) before the push; already applied to the shared database by the `seg/s10d` pushes. Before it, the **push fix** shipped on its own (PR #16, merge `45730f2`): test alert OK on the locked iPhone (14 Dec, 3:22 PM). Known flakes: none. Phone steps S10d-M1 … M6 in `docs/PHONE-TESTS.md` › W13. Merge: pending green PR CI. Next: S10e · start only when Aditya asks.
 
-**Previous segment:** **S10b · Extra class today (one date) + v1 roster functions retired**: built 13 Dec 2026 on branch `seg/s10b` (plan `docs/plans/S10b-extra-class.md`; Aditya: "Defaults for Q1, Q2, Q4, Q5", Q3 changed: everyone in the batch is expected, but an extra-class date never sends the S8 absent alert). Migrations tested on a fresh local database before any push; all three already applied to the shared database by the `seg/s10b` pushes. **Merged to `main`** as merge commit `e4a8930` (13 Dec 2026, PR #14): PR CI green first time (full suite, both phones), Database migrations ✓, post-merge `main` checks ✓ (CI + Database migrations), Vercel Production deployed it (`dpl_ExVt6M6f4n42KfLsPhC41Bgeppxz`, READY). Known flakes: none. Phone steps S10b-M1 … M4 in `docs/PHONE-TESTS.md` › W11. Next: S11 · start only when Aditya asks.
+**Previous segment:** **S10c · Fixes from Aditya's 13 Dec phone test**: built 13 Dec 2026 on branch `seg/s10c` (plan `docs/plans/S10c-fixes.md`; Aditya: "Defaults for Q1–Q5. Part F last, as its own commit. Database changes must be additive only … If Part F needs anything else, stop and move it to S10d."; retest: "alert FAIL"). Three additive migrations, each tested on a fresh local database before its push, already applied to the shared database by the `seg/s10c` pushes. **Part F (age range) moved to S10d.** Merge on green (Aditya's prompt). Known flakes: none. Phone steps S10c-M1 … M5 in `docs/PHONE-TESTS.md` › W12. **Merged to `main` 14 Dec 2026 (02:00 IST) as merge commit `5d2ae47` (PR #15); post-merge `main` CI + Database migrations green; Vercel Production `dpl_Eg2tq9knh2m5gSw3h9EMCZjCA1v1` Ready on aangan-haat.vercel.app.** Next: S10d · start only when Aditya asks.
+
+**Before S10c:** **S10b · Extra class today (one date) + v1 roster functions retired**: built 13 Dec 2026 on branch `seg/s10b` (plan `docs/plans/S10b-extra-class.md`; Aditya: "Defaults for Q1, Q2, Q4, Q5", Q3 changed: everyone in the batch is expected, but an extra-class date never sends the S8 absent alert). Migrations tested on a fresh local database before any push; all three already applied to the shared database by the `seg/s10b` pushes. **Merged to `main`** as merge commit `e4a8930` (13 Dec 2026, PR #14): PR CI green first time (full suite, both phones), Database migrations ✓, post-merge `main` checks ✓ (CI + Database migrations), Vercel Production deployed it (`dpl_ExVt6M6f4n42KfLsPhC41Bgeppxz`, READY). Known flakes: none. Phone steps S10b-M1 … M4 in `docs/PHONE-TESTS.md` › W11. Next: S11 · start only when Aditya asks.
 
 **Before S10b:** **S10 · Free trials + parental consent**: merged to `main` as merge commit `e76f320` (13 Dec 2026, PR #13); Vercel Production deployed it (confirmed again before the S10b revoke: deployment on `a9ea890`, READY). Phone steps S10-M1 … M5 in `docs/PHONE-TESTS.md` › W10.
 
@@ -10,6 +12,44 @@
 
 **Before S9:** **S8 merged to `main` on 11 Dec 2026** (Aditya: "merge only when every check is green, including Database migrations"; phone steps S8-1 … S8-10 deferred to after S10, with the retests). Merging S8 also brings S8's two migrations (20261217100000, 20261217110000, already in the shared database) into `main`, which ends the "Database migrations" failure on `main`. Next: S9 · start only when Aditya asks. Before S8: TEST (phone-test list automated) merged to `main` on 11 Dec 2026 after Aditya's PASS (W1–W4 all passed); merge commit `4df5776`, CI ✓, Vercel Production READY. M2 (real hosts) waits for the deferred retests (now mostly automated: see `docs/PHONE-TESTS.md` › Your walk).
 
+
+
+## S10d · Host home "two taps" (14 Dec 2026, branch `seg/s10d`, PR #17)
+**Plan + answers:** `docs/plans/S10d-host-home.md` (Q1/Q2/Q4/Q5 defaults; Q3: Advanced hides Discounts, per-class/one-time fee types, Poster only).
+
+**What changed (plain English)**
+- **Today › Your classes:** under the 3 tiles (still 3), one card per class from every page, soonest class first, the time leads ("7–8:30 AM · Chess"), page name only for hosts with 2+ pages. Each card: Students · Edit · Extra class. First 5, the rest behind See more. Trials stay on Today until done ("After the class → Enrol / Not this time").
+- **Extra class anywhere:** from a class card, from the class page and from Message; any date up to 60 days ahead (was 14). One session per class per day (a second same-day session would need two database rules dropped, so not built).
+- **Host bar always visible** (replaces X11), hidden only while the keyboard is open; Save / Mark bars sit above it. Your pages: current page highlighted, smaller cards; "Close this page" also at the foot of Your page (90-day confirm kept). Host + parent: a Host / Parent pill in the top bar.
+- **Mark attendance:** children whose parent sent a note show on top (not pre-marked); the button reads "Mark other {n} present". **Parent class page:** attendance grouped by month, older months folded.
+- **Advanced features (Profile):** On/Off for Discounts, per-class / one-time fees, Poster. Off for new hosts; On for hosts who already used the tool; Off never deletes data. One-time "Want more tools?" card on Today after 4 weeks + attendance on 8 days; one line at the end of host onboarding.
+- **Age range per batch:** "Up to" chips → "Ages 5–10" on cards, class page and Batches; feed filter = any overlap; outside the range the trial still books with "Book anyway?", and the host's request shows "Age group {child} · class is {range}".
+- **CI:** every `supabase start` now cleans old containers, checks ports and retries once (`scripts/supabase-start-clean.sh`); the IST-midnight guard extends a test's time limit instead of timing out.
+
+**Migrations (shared DB, additive only):** `20261222100000_s10d_advanced_features.sql` (table `profile_feature` + `features_mine` / `feature_set`), `20261222110000_s10d_age_range.sql` (`batch.age_band_to` + read functions add the key), `20261222120000_s10d_extra_60.sql` (extra class ≤ 60 days). No drop, rename or row rewrite.
+
+**JS (gzip KB, first load; both builds on this machine)**
+| Route | Before (`main`) | After |
+|---|---|---|
+| **Host Today** | 156.8 | **160.1** (limit 162) |
+| **Mark attendance** | 161.3 | **161.0** (did not grow) |
+| Your page `/host` | 164.0 | 163.7 |
+| Batch page | 165.0 | 164.7 |
+| Profile | 163.5 | 163.7 |
+| Parent class page | 166.1 | 166.7 |
+| Trial requests | 158.1 | 158.4 |
+Every route ≤ 170.
+
+**Part G (phone alerts):** 1 subscription (Production origin, Apple push, Aditya's iPhone); `push_failed` 1 = the 403 before PR #16; test alert OK after it. No real class alert sent yet: S10d-M6. Two alert switches noted for S10e.
+
+**Tests:** pgTAP 33 / 1350 (new s10d_advanced 23, s10d_age_range 14). Unit 522. e2e `tests/e2e/s10d-host-home.spec.ts` S10d-1 … 10, both phones. Edited tests listed in the plan › (d).
+
+**Decisions I made**
+- "Already used" is computed on every read, not backfilled, so a host who first uses a tool before the merge still keeps it.
+- Food / service pages keep the Poster link (the Advanced card is for class hosts).
+- The host sees the child's age group only when it is outside the class range.
+- The extra-class limit was 14 days in the database although my plan said 60; S10d-2 caught it; widened by a new migration (same function signature).
+- The discount part stays in the on-tap student sheet chunk; it is hidden, not split out.
 
 
 ## S10c · Fixes from the 13 Dec phone test (13 Dec 2026, branch `seg/s10c`)

@@ -23,11 +23,20 @@ adds, removes or renames a screen.
 5. **Host's day** (Today = 3 big actions): **Mark attendance** (one tap per child, Undo bar, "All present", reasons,
    make-up child from another day, tell parents on WhatsApp) · **Fees** (dues, mark paid cash/UPI/other, WhatsApp reminder,
    Excel) · **Message** (template → recipients → Share to WhatsApp / Copy).
-   **Extra class (S10b)**: Today with no class → "Extra class today" → (batch) → day (today, or "Another day" up to 14 days
-   ahead) → time → Save → Message step 2 prefilled → parents see "Extra class · {date}, {time}". One date only; the weekly
+   **Extra class (S10b)**: Today with no class → "Extra class today" → (batch) → day (today, or "Another day" up to 60 days
+   ahead since S10d) → time → Save → Message step 2 prefilled → parents see "Extra class · {date}, {time}". One date only; the weekly
    days stay the same. Undo: Message → Class cancelled on that date.
    **Clear a mark (S10c)**: an Absent child's reason row has "Not marked" (a Present child: tap → Absent → Not marked).
    No alert. **Back from Message (S10c)**: Message → Class cancelled / Time changed → ← returns to Message.
+   **Your classes (S10d)**: under the 3 tiles, one card per batch from every page, by next class, title leads with the time
+   ("7–8:30 AM · Chess"); each card: Students · Edit · Extra class (any date ≤ 60 days). Message also offers "Extra class".
+   Trials stay on Today until done ("After the class → Enrol / Not this time"). Mark attendance: children whose parent sent a
+   note show on top; the button reads "Mark other {n} present". Host bar always visible (hidden only while typing).
+   Host + parent: a pill in the top bar shows the current view. **Advanced features (S10d)**: Profile card, On/Off for
+   Discounts, per-class / one-time fees, Poster; Off for new hosts, On for hosts who already used the tool; a one-time
+   "Want more tools?" card on Today after 4 weeks and 8 days of attendance. **Age range (S10d)**: a batch can be
+   "Ages 5–10"; the feed filter matches any overlap; a trial outside the range warns "Book anyway?" and the host sees the
+   child's age group.
 6. **Parent**: My activities → class page → attendance and fees for their child; tell the host about leave.
    **Free trial (S10)**: listing page → "Book free trial · Thu 4:30 PM" → (sign in, add mobile if needed) → sheet: day,
    child first name + age band, consent box → Request trial → host Accepts on Trial requests → parent sees the host's tower +
@@ -49,16 +58,17 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/activities/[enrollment]` | Parent class page | parent | attendance + fees for one child's class |
 | `/ideas`, `/ideas/[slug]` | Ideas to host | resident | |
 | `/updates` | Updates | resident | |
-| `/profile` | Profile | resident, host | switch view, Bigger text, tower, Need help |
+| `/profile` | Profile | resident, host | switch view, Bigger text, tower, Need help; S10d: Advanced features card (class hosts) |
 | `/profile/settings` | Settings | resident, host | alerts, Face ID (passkeys), admin row |
 | `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
 | `/p/[code]/[[...slug]]` | Public listing page (S-09) | anyone | tower only, never flat number |
 | `/welcome` · `/onboarding` · `/onboarding/resident` · `/onboarding/host` | First-visit flows | guest | |
 | `/language` | Language choice | anyone | |
 | `/signin` · `/signin/phone` · `/mobile` · `/email` · `/continue` · `/consent` · `/name` · `/finish` | Sign-in | guest | Firebase / reCAPTCHA code loads only here |
-| `/host/today` | Host Today (S-07) | host | 3 big actions |
+| `/host/today` | Host Today (S-07) | host | 3 big actions; S10d: Your classes, trials until done, Advanced nudge, mode pill |
+| `/host/go/[batch]` | Batch shortcut (S10d) | host | sets the right page, then opens Students / Edit / Extra class |
 | `/host/today/add` | Add to today | host | "Add {day} every week instead" (S9c path) |
-| `/host/today/extra` | Extra class (S10b) | host | one date; then Message step 2 prefilled |
+| `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d); then Message step 2 prefilled |
 | `/host/attendance` | Attendance entry | host | opens the running batch |
 | `/host/attendance/[batch]/[date]` | **Mark attendance** (S-10) | host | Undo bar; date / batch / make-up sheets |
 | `/host/attendance/[batch]/[date]/tell` | Tell parents | host | WhatsApp bridge |

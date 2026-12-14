@@ -2,6 +2,105 @@
 
 The briefs Aditya pasted to start each segment, kept word for word. Earlier segments' briefs were not saved here.
 
+## S10d
+
+# S10d · Host home "two taps" + Advanced switch + age ranges: Claude Code prompt
+
+> **Paste into: BROWSER Claude Code** (desktop ran S10c; alternate accounts; never two segments at once). Fresh session in `SpartaAdi/aangan-haat` on latest `main`.
+> **Paste only when:** `main` is green (CI + Database migrations) and Vercel Production shows `main`'s latest commit as Ready. (14 Dec: S10c merged `5d2ae47`, STATE `bee92fe`, both green.)
+> **Before pasting (2 min, Aditya):** on the iPhone Home Screen app, signed in as the parent, alerts on → Profile › Phone alerts → **Send me a test alert**, phone locked. Tell this session in your first reply: "test alert OK", or "test alert FAIL: <the line the card showed>". Feeds Part G.
+> **Flow:** plan → questions → **STOP for Aditya's OK** → build → merge on green. Phone steps wait for the full test run.
+> If you near your limit, stop at a green commit and write `docs/plans/S10d-handoff.md` (task, ordered steps, context, definition of done).
+> Written 14 Dec 2026. Plan: middle path (S10d → S10e resident pass + V2 polish → S11a → S11b → S13a → RLS → S12 → full phone test → audit → launch).
+
+---
+
+You are continuing Aangan Haat (live at aangan-haat.vercel.app; Next.js App Router on Vercel + Supabase; webpack; Serwist). Production = S1–S10c. **One Supabase database is shared by Production and previews; every push to a `seg/*` branch runs its migrations on it.**
+
+## Why
+Aditya's 13 Dec phone test: as a host he **could not find** Extra class, Enrol, Batches or "Coming up". Features exist but sit 3–5 taps deep, per page. Non-tech hosts won't hunt. This segment makes the host's weekly work reachable in ≤ 2 taps from Today, without adding a 4th tile, and adds a way to keep expert tools out of a basic host's way.
+
+**Locked principles:** host operations first · free · bridge to WhatsApp/cash/UPI · **3 tiles on host Today, never a 4th** · platform never touches money · no fabricated data · minimal child data; flat + child name + schedule never together except for the two parties · labels state facts only.
+
+## Rules for this session
+- **Plan first:** `docs/plans/S10d-host-home.md` with (a) every host screen tagged **EXISTS / WEAKER / NEW**, (b) a **tap-count table for the top 12 host tasks, before → after** (target: weekly ≤ 2 from Today, monthly ≤ 3, dangerous ones deeper), (c) migrations, (d) test list, (e) paid cost (expect ₹0, say so). Then ask the questions in §1 and **stop**.
+- Branch `seg/s10d` from `origin/main`, one PR, one green commit per part. Never commit to `main`.
+- Standing rules (unchanged from `docs/SEGMENTS.md`): lint + typecheck + unit before every push · e2e waits for the real screen · step IDs first in e2e titles + `docs/PHONE-TESTS-MAP.md` row · never retry/skip/`fixme` into green · 45-min flaky rule (max 2, never privacy/RLS/money) · never overwrite an i18n key · writes via security-definer functions · `audit_log` ids/counts only.
+- **Migrations additive only:** new nullable/defaulted columns, new functions, `create or replace` that only **adds** return keys. Widening a check constraint (drop + re-add wider in one transaction, every row still valid) is allowed only if the plan names it. No drops of columns/tables/indexes Production uses, no renames, no row rewrites. **Fresh local DB (`supabase db reset`) + full pgTAP before the first push; fails → stop.**
+- **Page budget:** first load ≤ 170 KB gz per route; on-tap chunks ≤ 30 KB and usable < 300 ms on Fast 4G + 4× CPU. **Mark attendance may not grow.** Host Today: see Q5. Before/after table from `scripts/perf/bundle-report.mjs`.
+- **Lean copy** (DESIGN.md rule from S10c): one short line per item; detail behind **"See more"**. Build one shared `SeeMore` pattern and use it on every screen you touch.
+- **UI self-QA** on every UI part: `aangan-ui` checklist + screenshots at **320 px, English, Hindi, Bigger text**. Fix and re-verify before reporting.
+- GitHub re-runs: your token can't. Give Aditya the run link + job name.
+
+## 1. Before code
+1. Pre-flight: `git fetch`; `main` green. Only "Backup path (local database)" red with a port error → note and continue (Part H fixes it). Anything else red → stop, tell Aditya.
+2. Read `docs/STATE.md` (S6a–S10c), `docs/SEGMENTS.md` (S10d entry), `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`, `docs/plans/S10c-fixes.md` (Part F design), `docs/PHONE-TESTS.md`, the `aangan-ui` skill, and `node_modules/next/dist/docs/` for anything you touch.
+3. **Ask Aditya (each with a default; keep the 5 that matter most after reading the code):**
+   - **Q1 "Your classes" on Today:** *default:* under the 3 tiles, one card per batch from **every** page, sorted by next class time, title leads with the time ("7–8:30 AM · Chess"), page name shown only when the host has 2+ pages. Three small actions per card: **Students · Edit · Extra class**. First 5 shown, then "See all".
+   - **Q2 Extra class anywhere:** *default:* from each batch card and from Message; any date up to **60 days** ahead; a **second session on a class day** allowed when times don't overlap. If allowing two sessions a day needs more than an additive change, keep one per day and say so.
+   - **Q3 Advanced features:** *default:* one card in Profile ("Advanced features") listing **only tools that exist today**, each with a one-line "what it does" + On/Off, **Off by default for new hosts, On for hosts who already used that tool** (no one loses anything). Propose 2–4 existing expert tools to move behind it (candidates: discounts, per-class fees, Excel export, poster/QR, make-up settings; you pick from the code + usage counts and list why). Later segments register their tools in the same list. Nudge: once a host has used the app **4 weeks AND marked attendance on 8+ days**, a one-time dismissible card on Today: "You're using Aangan a lot. Want more tools?" → Profile. Also one line at the end of host onboarding.
+   - **Q4 Host / Parent pill (3.13):** *default:* small pill in the top bar showing the current mode; tap opens the existing mode switch (same as Profile). Only for people who are both host and parent.
+   - **Q5 Host Today weight:** today 156.3 KB. *default:* may grow to **≤ 162 KB** for Your classes; anything bigger goes in an on-tap chunk.
+   - (Decide and list yourself: sort ties, card copy, which "context links" move to the top of each screen, Hindi wording.)
+
+## 2. Build (one green commit per part, in this order)
+
+### Part A · Today: "Your classes" + trials always findable (3.1, 3.2, 3.5, 3.7)
+- Your classes per Q1. Replaces hunting via Your page → Batches (keep that path, just not required).
+- Trial requests stay visible on Today until done, including **"After the class → Enrol / Not this time"**.
+- Today class cards lead with the time.
+
+### Part B · Extra class anywhere (3.3)
+- Per Q2, reusing S10b's `batch_extra_session` path and its rules (everyone in the batch expected; no absent alert on extra dates; per-class dues count it; remove via Cancel one day).
+
+### Part C · Bottom bar + navigation (3.4, 3.6, 3.13)
+- Bottom bar **always visible**, hidden only while the keyboard is open; Save buttons sit above it. Context links go at the **top** of a screen, never as changing tabs. Update DESIGN.md (this replaces the X11 rule) and the tests that assert the old rule (list them).
+- Your pages: current page highlighted, smaller cards; **Close this page** at the foot of Your page (keep the 90-day confirm box).
+- Mode pill per Q4.
+
+### Part D · Mark attendance + parent view (3.8, 3.9, 3.10)
+- Button reads **"Mark other {n} present"**.
+- Children whose parent sent a note show **on top** (not pre-marked).
+- Parent's 90-day attendance grouped by month, older months folded.
+- **Mark attendance first load must not grow.**
+
+### Part E · Advanced features switch (10.1, Q3)
+- Per-profile setting (additive column or small table), read server-side so hidden tools cost no client bytes.
+- Profile card, nudge card, onboarding line per Q3. Hidden tools: gone from menus, not just greyed. Turning Off never deletes data.
+- pgTAP: only the owner reads/writes their switches; e2e: Off hides, On shows, existing users keep their tools.
+
+### Part F · Age range per batch (from S10c Part F)
+Build the ready design in `docs/plans/S10c-fixes.md` › Part F: nullable `batch.age_band_to` (same list minus adults; order check; equal → stored as null); save keeps the old value when an old client omits the key; read functions **add** `age_band_to` only; feed filter = any overlap; cards and class page show "Ages 5–10" (existing `ages` key, so Hindi follows).
+**Aditya's decision (14 Dec): keep today's warning, don't refuse.** The trial sheet warns ("This class is for 5–10 yrs. Book anyway?") only when the child's band is outside the range. **The host's trial request shows the child's age group** next to the class range (e.g. "Age group 8–10 · class is 5–7") so the host can Decline. No new child data: the band is already stored. Existing `s10_trials` pgTAP stays valid.
+
+### Part G · Phone alert check (read-only first)
+S10c instrumented the sender; no alert has ever been delivered and no phone was subscribed. Using Aditya's test-alert result plus `push_sent` / `push_failed` / `push_gone` counters, `push_subscription` rows (origin = Production?) and Sentry: **report the evidence**. Fix only what is proven and small; anything bigger → a note for S10e. **Do not rewrite the push system.** (Two similar switches exist, Profile › Your choices "Alerts" and the phone-alerts switch; merging them is S10e, just note what you see.)
+
+### Part H · CI fixes
+- Before every `supabase start` in `.github/workflows/*`: `supabase stop --no-backup || true`, remove leftover `supabase_*` containers, check ports **54322 / 54324** (and 55322) are free; on start failure, clean up and **retry once**.
+- **IST-midnight window:** tests with the midnight guard time out 23:50–00:00 IST. Make them use the fake clock (or a fixed India-date helper) so they pass at any hour. No test weakened.
+- S9d-4 (first date sheet, 600 ms bound): if it failed again on S10c's merge run or fails here, apply the 45-min flaky rule.
+
+### Part I · Tests + self-QA
+e2e `tests/e2e/s10d-host-home.spec.ts`, both phones, step IDs `S10d-1…`: tap counts for the 12 tasks match the plan's "after" column; Your classes across 2 pages; trial Enrol visible on Today; extra class 60 days ahead + same-day second session (if built); bar visible except with keyboard; mode pill; "Mark other n present"; noted children on top; parent month grouping; Advanced On/Off; age range saved/shown/filtered + warning only outside range + host sees age group; Hindi + Bigger text at 320 px on every changed screen, no sideways scroll.
+Screenshots (320 px, EN, HI, Bigger text) of every changed screen, attached to the PR.
+
+## 3. Hindi
+Fix Hindi only for strings **on screens you touch**. The wider leftovers (category names, Sign in, Free, Saved, Make-up, Cover, Live, Clubhouse) belong to **S10e**, unless one sits on a screen you change.
+
+## 4. Stop conditions
+Pre-flight red (other than the port clash) · plan not approved · migration fails on a fresh local DB or needs a drop/rename/rewrite · a 4th Today tile · Mark attendance grows, or Today passes the Q5 limit · any child name, flat, phone or schedule reaches a public page, feed, push, analytics or another person · a privacy/RLS/money test fails and you can't fix it · a 3rd known flake · context running out (handoff doc).
+
+## 5. Out of scope
+Resident pass for Home / My activities / Profile, V2 visual polish, the two-alert-switch merge, Hindi leftovers (**S10e**) · food/services (**S11a/b**) · insights, price helper, same UPI across pages (**S13a**) · the advanced tools themselves (CRM, campaigns, events…: post-launch) · ratings, milestones · domain switch · RLS clean-up · S12.
+
+## 6. Done means
+- PR green (CI full suite + Database migrations). Body: plan link, Aditya's answers, EXISTS/WEAKER/NEW table, tap-count table before → after, migration summary, KB table, edited tests + why, Part G evidence, Decisions I made, screenshots. **Merge on green** (merge commit, no squash, no force push); confirm Vercel Production deployed it and post-merge `main` is green.
+- Docs: `docs/plans/S10d-host-home.md` (final), `docs/STATE.md`, `docs/SEGMENTS.md`, `docs/ARCHITECTURE.md` (age range, advanced switch, extra-class rules), `docs/DESIGN.md` (two-taps rule, bar always visible, SeeMore, Your classes), `docs/PRODUCT.md` (flows + screen inventory), `docs/PHONE-TESTS-MAP.md`, this prompt in `docs/PROMPTS.md`.
+- Manual phone steps in `docs/PHONE-TESTS.md` › new **W13** (run in the full test): S10d-M1 do the 12 tasks on the iPhone and count taps; M2 extra class from a batch card + from Message; M3 bar with keyboard open/closed; M4 Advanced On/Off; M5 trial for a child outside the age range shows the warning, and the host sees the age group.
+- Final report in plain words: what a host can now do in ≤ 2 taps, KB before/after, Part G finding, Decisions I made, anything for the pre-launch audit.
+
+
 ## S10c
 
 # S10c · Fixes from Aditya's phone test (13 Dec): Claude Code prompt

@@ -218,6 +218,12 @@ first), `attendance_batches` / `attendance_sheet` (+`extra`), `my_attendance` (+
 - **Origin:** the site address comes from `NEXT_PUBLIC_SITE_ORIGIN` (validated, falls back to the Vercel address): `src/lib/origin.ts`. Plan: `docs/plans/custom-domain.md`.
 - Age range per batch (`batch.age_band_to`) was planned here and **moved to S10d** (design in `docs/plans/S10c-fixes.md`).
 
+### 3f. S10d rules and functions (14 Dec 2026) — one new table
+- **Advanced features:** table `profile_feature (profile_id, feature ∈ discounts | fee_types | poster | nudge, enabled, updated_at)`, RLS: owner reads own rows; no direct writes (grants revoked). `features_mine()` → `{discounts, fee_types, poster, nudge}`: a tool with no saved choice is **On if the host already used it** (a discount on an enrollment; a non-monthly batch; a poster QR scan), computed on every read (no backfill); `nudge` = not dismissed, not every tool on, first class page ≥ 28 days old, attendance on ≥ 8 distinct days. `feature_set(feature, on)` (security definer, signed-in, own row). Read server-side in `src/lib/host/features.ts`, so a hidden tool costs no client bytes. Turning a tool Off never deletes data.
+- **Age range per batch:** nullable `batch.age_band_to` (child bands only, check: not before `age_band`; equal → stored null). `batch_save_v2` keeps the saved value when an older app omits the key (dropped if the new start passes it). `public_page`, `private.live_card`, `trial_slots` **add** `age_band_to`; `host_trial_requests` adds `batch_band`, `batch_band_to`. Feed filter = any overlap. Outside the range a trial still books with the "Book anyway?" warning (never refused); the host sees "Age group {child} · class is {range}" (the band was already stored; no new child data).
+- **Extra class:** `host_extra_session_create` now takes dates up to today + **60** (was 14). One session per batch per day: a second same-day session would need `unique (batch_id, session_date)` and `unique (enrollment_id, session_date)` dropped, so it is not built.
+- **Your classes:** `/host/go/[batch]?to=students|edit|extra` (see change log) + next-class time computed from batch days and extra sessions; no column.
+
 ## 4. RLS principles (enforced in SQL, tested in pgTAP)
 1. Default deny on every table.
 2. `profile`: owner reads/writes own row; others read only `full_name` + `tower code` via a security-definer view.
