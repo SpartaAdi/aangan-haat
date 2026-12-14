@@ -3,6 +3,8 @@ import dynamic_ from "next/dynamic";
 import { loadHostTrials, loadHostTrialWaiting } from "@/lib/trials/load";
 import { loadYourClasses } from "@/lib/host/classes-load";
 import { YourClasses } from "./YourClasses";
+import { loadFeatures } from "@/lib/host/features";
+import { dismissNudge } from "../features/actions";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -48,7 +50,7 @@ export default async function TodayPage() {
   const several = classPages.length > 1;
   const today = indiaToday();
   // S6b: parents' notices for today and the next 7 days (cancelled ones never come back).
-  const [t, ta, locale, batches, notices, trialsWaiting, tt, classes] = await Promise.all([
+  const [t, ta, locale, batches, notices, trialsWaiting, tt, classes, features] = await Promise.all([
     getTranslations("today"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
@@ -61,6 +63,8 @@ export default async function TodayPage() {
     getTranslations("hostTrials"),
     // S10d Part A: every batch of every class page, by next class.
     loadYourClasses(supabase, classPages.map((p) => p.id), today),
+    // S10d Part E: only for the one-time "Want more tools?" card.
+    loadFeatures(),
   ]);
   // S10d: requests still waiting (card) and trials whose class is over (Enrol / Not this time right here).
   const trialRows = trialsWaiting > 0 ? await loadHostTrials(supabase) : [];
@@ -240,6 +244,23 @@ export default async function TodayPage() {
 
         <YourClasses classes={classes} pages={new Map(classPages.map((p) => [p.id, p.name]))} today={today} locale={locale} />
 
+        {features.nudge && (
+          // S10d Part E: 4+ weeks AND attendance on 8+ days → one card, once. Dismiss = gone for good (feature_set nudge).
+          <section className="rounded-card bg-brand-tint p-4" data-testid="advanced-nudge">
+            <p className="text-body-strong text-ink">{t("nudgeTitle")}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4">
+              <Link href="/profile#advanced" prefetch={false} className="pressable inline-flex min-h-11 items-center gap-1 text-body font-semibold text-brand" data-testid="advanced-nudge-open">
+                {t("nudgeOpen")}
+                <ChevronRight className="size-5" aria-hidden />
+              </Link>
+              <form action={dismissNudge}>
+                <button type="submit" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-ink-2 underline underline-offset-4" data-testid="advanced-nudge-dismiss">
+                  {t("nudgeDismiss")}
+                </button>
+              </form>
+            </div>
+          </section>
+        )}
         <HelpButton className="w-full" />
       </main>
     </>

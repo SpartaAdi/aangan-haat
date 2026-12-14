@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile, untilLive } from "./helpers";
 
 /**
  * S7d · the host bar (Today · Your page · More) on every host screen (Aditya, 11 Dec: "No matter what page we go to,
@@ -118,7 +118,11 @@ test.describe("S7d · host bar on every host screen", () => {
     }
     // Typing: the bar steps aside, and comes back when the field lets go.
     await p.goto(`/host/batches/${batchId}/edit`);
-    await p.locator("main input[type=text], main input:not([type])").first().focus();
+    // A phone can't type before the screen has started (hydrated), so wait for that, as a tap would.
+    await untilLive(p.getByTestId("host-nav"));
+    const field = p.locator("main input[type=text], main input:not([type])").first();
+    await untilLive(field);
+    await field.focus();
     await expect(p.getByTestId("host-nav")).toBeHidden();
     await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await expect(p.getByTestId("host-nav")).toBeVisible();

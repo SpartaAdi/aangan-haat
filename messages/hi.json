@@ -312,7 +312,8 @@
     },
     "continue": "आगे बढ़ें",
     "continueSignIn": "आगे बढ़ें",
-    "reassure": "अगला: draft सेव करने के लिए sign in करें। Publish करने तक यह private रहता है।"
+    "reassure": "अगला: draft सेव करने के लिए sign in करें। Publish करने तक यह private रहता है।",
+    "advancedHint": "बाद में और tools (discount, fee के तरीके, poster) Profile › Advanced features में मिलेंगे."
   },
   "hostCategories": {
     "dance": "Dance",
@@ -1519,7 +1520,10 @@
     "classEdit": "बदलें",
     "classExtra": "एक्स्ट्रा क्लास",
     "seeAllClasses": "सभी {n} क्लासें देखें",
-    "seeFewerClasses": "कम दिखाएं"
+    "seeFewerClasses": "कम दिखाएं",
+    "nudgeTitle": "आप Aangan बहुत use कर रहे हैं. और tools चाहिए?",
+    "nudgeOpen": "Tools देखें",
+    "nudgeDismiss": "नहीं, धन्यवाद"
   },
   "attendance": {
     "title": "Attendance लगाएं",
@@ -2382,5 +2386,22 @@
     "parent": "पैरेंट",
     "labelHost": "आप होस्ट व्यू में हैं। व्यू बदलें",
     "labelParent": "आप पैरेंट व्यू में हैं। व्यू बदलें"
+  },
+  "advanced": {
+    "title": "Advanced features",
+    "body": "बड़ी classes के लिए extra tools. बंद करने पर tool छिप जाता है; आपका save किया कुछ नहीं मिटता.",
+    "discounts": {
+      "title": "Discount",
+      "body": "किसी student की fee कम करें (भाई-बहन, जल्दी join)."
+    },
+    "fee_types": {
+      "title": "हर class या एक बार की fee",
+      "body": "महीने की जगह हर class के हिसाब से, या एक बार fee लें."
+    },
+    "poster": {
+      "title": "Poster और QR code",
+      "body": "आपके page के QR code वाला A5 poster print करें."
+    },
+    "failed": "Save नहीं हुआ. फिर से try करें."
   }
 }

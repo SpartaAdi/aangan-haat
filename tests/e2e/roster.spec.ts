@@ -86,6 +86,8 @@ test.describe("S5 · batches + roster", () => {
     code = sql(`select page_code from public.business where id = '${businessId}'`);
     sql(`update public.profile set flat_status = 'verified', flat_no = 'B2-102', tower_id = (select id from public.tower where code = 'B2') where id = '${host.id}'`);
     sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id = '${businessId}'`);
+    // S10d Part E: discounts / poster now sit behind Profile › Advanced features (Off for a new host); this test uses it.
+    sql(`insert into public.profile_feature (profile_id, feature, enabled) values ('${host.id}', 'discounts', true) on conflict do nothing`);
     parent = await newPerson(browser, baseURL!, "Asha");
     stranger = await newPerson(browser, baseURL!, "Ravi");
   });
@@ -108,7 +110,9 @@ test.describe("S5 · batches + roster", () => {
     await p.getByRole("radiogroup", { name: "Age group" }).getByRole("radio", { name: "5–7" }).click();
     await p.getByRole("radiogroup", { name: "How many seats?" }).getByRole("radio", { name: "10", exact: true }).click();
     await p.getByRole("radiogroup", { name: "Fee" }).getByRole("radio", { name: "₹1,500" }).click();
-    await p.getByRole("radiogroup", { name: "How is it paid?" }).getByRole("radio", { name: "Monthly" }).click();
+    // S10d Part E: other fee types are behind Advanced features (Off for a new host), so "How is it paid?" isn't shown
+    // and every new batch is monthly (the default).
+    await expect(p.getByTestId("fee-cycle")).toHaveCount(0);
     await expect(p.getByTestId("batch-name")).toHaveValue("Kathak");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.getByTestId("save-batch").click();

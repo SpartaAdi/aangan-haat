@@ -13,6 +13,7 @@ import { formatINR } from "@/lib/rules/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToBatches } from "../BackToBatches";
 import { RosterView } from "./RosterView";
+import { loadFeatures } from "@/lib/host/features";
 
 export const metadata = { title: "Batch" };
 export const dynamic = "force-dynamic";
@@ -28,11 +29,12 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
-  const [t, tw, locale, rows] = await Promise.all([
+  const [t, tw, locale, rows, features] = await Promise.all([
     getTranslations("roster"),
     getTranslations("when"),
     getLocale() as Promise<Locale>,
     loadRoster(supabase, page.id, batch.id, batch.days),
+    loadFeatures(),
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
 
@@ -80,6 +82,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
           batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}
           rows={rows}
           locale={locale}
+          discounts={features.discounts}
         />
       </main>
     </>

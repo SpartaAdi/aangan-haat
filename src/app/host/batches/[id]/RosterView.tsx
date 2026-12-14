@@ -27,7 +27,8 @@ const StudentSheet = dynamic(() => import("./StudentSheet").then((m) => m.Studen
 
 export type RosterBatch = { id: string; name: string; capacity: number; live: number; fee: number; age_band: AgeBand; days: number[] };
 
-export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: RosterRow[]; locale: Locale }) {
+/** S10d Part E: `discounts` = Advanced › Discounts (Off: the student sheet has no discount part; saved discounts stay). */
+export function RosterView({ batch, rows, locale, discounts = true }: { batch: RosterBatch; rows: RosterRow[]; locale: Locale; discounts?: boolean }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
   const words = { days: [1, 2, 3, 4, 5, 6, 7].map((n) => tw(`d${n}` as "d1")), weekdays: tw("weekdays"), weekends: tw("weekends"), everyDay: tw("everyDay") };
@@ -135,6 +136,7 @@ export function RosterView({ batch, rows, locale }: { batch: RosterBatch; rows: 
           row={open}
           batch={batch}
           locale={locale}
+          discounts={discounts}
         />
       )}
       {archiving !== null && (

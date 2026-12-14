@@ -7,6 +7,7 @@ import { loadBatch } from "@/lib/roster/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToBatches } from "../../BackToBatches";
 import { BatchForm } from "../../BatchForm";
+import { loadFeatures } from "@/lib/host/features";
 import { batchStyles } from "../../styles";
 
 export const metadata = { title: "Edit batch" };
@@ -23,7 +24,7 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
-  const [t, tw, { styles, fallback }] = await Promise.all([getTranslations("roster"), getTranslations("when"), batchStyles(page)]);
+  const [t, tw, { styles, fallback }, features] = await Promise.all([getTranslations("roster"), getTranslations("when"), batchStyles(page), loadFeatures()]);
   const adding = addDay !== null && !batch.days.includes(addDay);
   return (
     <>
@@ -36,6 +37,7 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
           </p>
         )}
         <BatchForm
+          feeTypes={features.fee_types}
           addDay={adding ? addDay : null}
           id={batch.id}
           initial={{ name: batch.name, days: batch.days, start: batch.start_time, end: batch.end_time, age_band: batch.age_band, capacity: batch.capacity, fee: batch.fee_amount, cycle: batch.fee_cycle }}

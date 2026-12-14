@@ -73,6 +73,8 @@ test.describe("S4b · poster + QR", () => {
 
   test("live → Your page has Poster + 0 / 0 opens; QR holds exactly /p/<code>?s=qr", async ({ baseURL }) => {
     sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id = '${businessId}'`);
+    // S10d Part E: discounts / poster now sit behind Profile › Advanced features (Off for a new host); this test uses it.
+    sql(`insert into public.profile_feature (profile_id, feature, enabled) values ('${host.id}', 'poster', true) on conflict do nothing`);
     const p = host.page;
     await p.goto("/host");
     await expect(p.getByTestId("page-opens")).toContainText("Opens in the last 7 days");

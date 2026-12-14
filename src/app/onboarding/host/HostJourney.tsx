@@ -285,6 +285,8 @@ export function HostJourney({
           </div>
         </section>
       )}
+      {/* S10d Part E: one line at the end of host onboarding about the Advanced features switch. */}
+      {step === total && <p className="mt-6 text-small text-ink-2" data-testid="advanced-hint">{t("advancedHint")}</p>}
       </div>
 
       <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-4 pt-3">

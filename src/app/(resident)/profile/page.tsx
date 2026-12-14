@@ -14,7 +14,9 @@ import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { TextSizeSwitch, TowerEdit } from "./ProfileControls";
 import { loadFlatView } from "@/lib/verification/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { loadMyPageOnce } from "@/lib/host/load";
+import { loadMyPageOnce, loadMyPagesOnce } from "@/lib/host/load";
+import { loadFeatures } from "@/lib/host/features";
+import { AdvancedCard } from "./AdvancedCard";
 import { passkeysAllowedFor } from "@/lib/auth/passkey";
 
 export const metadata = { title: "Profile" };
@@ -33,15 +35,20 @@ export default async function ProfilePage() {
   const tf = await getTranslations("flat");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // S9b: one round trip. isAdmin only changes the Settings row's second line here; the console itself is one tap down.
-  const [flat, isAdmin, myPage] = account
+  const [flat, isAdmin, myPage, hostFeatures] = account
     ? await Promise.all([
         loadFlatView(account),
         createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
         loadMyPageOnce(),
+        // S10d Part E: in the same wave (S9b: ≤ 2 waves on Profile).
+        account.profile.roles.includes("host") ? loadFeatures() : null,
       ])
-    : [null, false, null];
+    : [null, false, null, null];
 
   const isHost = !!account?.profile.roles.includes("host");
+  // S10d Part E: Advanced features, for hosts with a class page (the three tools are class tools). Same cached page list.
+  const classHost = isHost && (await loadMyPagesOnce()).some((pg) => pg.type === "class");
+  const features = classHost ? hostFeatures : null;
   const confirmed = flat?.state === "confirmed";
   // The Settings row names only what is inside it (no "Face ID" while passkeys are off for this person).
   const pk = passkeysAllowedFor(account?.session.userId);
@@ -96,6 +103,8 @@ export default async function ProfilePage() {
 
         {/* V-6: one page card (switch / make another inside). No page yet: the ideas card, with "set up your page" (V-8). */}
         {myPage ? <MyPageRow withPages /> : <IdeasCard startLink={!!account} />}
+
+        {features && <AdvancedCard initial={{ discounts: features.discounts, fee_types: features.fee_types, poster: features.poster }} />}
 
         <section className={card}>
           <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />

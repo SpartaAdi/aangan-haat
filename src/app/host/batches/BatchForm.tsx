@@ -66,6 +66,7 @@ export function BatchForm({
   styles,
   fallbackStyle,
   addDay = null,
+  feeTypes = true,
 }: {
   id: string | null;
   initial: BatchDraft | null;
@@ -77,6 +78,9 @@ export function BatchForm({
   fallbackStyle: string;
   /** S9c V-9: "Add a class today" from Today ticks today's weekday (1 = Mon … 7 = Sun); the host still taps Save. */
   addDay?: number | null;
+  /** S10d Part E: Advanced › fee types. Off: only monthly, so the "how often" chips are not shown (a batch that
+   *  already has another fee type keeps the chips, so it can still be changed back). */
+  feeTypes?: boolean;
 }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
@@ -399,14 +403,18 @@ export function BatchForm({
             )}
           </div>
         )}
-        <h3 className="mt-4 mb-2 text-body font-semibold text-ink">{t("cycleTitle")}</h3>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("cycleTitle")}>
-          {FEE_CYCLES.map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={v.cycle === c} onClick={() => update({ cycle: c })} className={chip(v.cycle === c)}>
-              {t(`cycle.${c}`)}
-            </button>
-          ))}
-        </div>
+        {(feeTypes || (!!initial && initial.cycle !== "monthly")) && (
+          <>
+            <h3 className="mt-4 mb-2 text-body font-semibold text-ink">{t("cycleTitle")}</h3>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("cycleTitle")} data-testid="fee-cycle">
+              {FEE_CYCLES.map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={v.cycle === c} onClick={() => update({ cycle: c })} className={chip(v.cycle === c)}>
+                  {t(`cycle.${c}`)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       {/* Save stays in reach on this long form (2–3 screens at Bigger text), like "Add students" (S7b audit).

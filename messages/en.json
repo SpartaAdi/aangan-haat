@@ -312,7 +312,8 @@
     },
     "continue": "Continue",
     "continueSignIn": "Continue",
-    "reassure": "Next: sign in to save your draft. It stays private until you publish."
+    "reassure": "Next: sign in to save your draft. It stays private until you publish.",
+    "advancedHint": "Later, more tools (discounts, fee types, a poster) are in Profile › Advanced features."
   },
   "hostCategories": {
     "dance": "Dance",
@@ -1519,7 +1520,10 @@
     "classEdit": "Edit",
     "classExtra": "Extra class",
     "seeAllClasses": "See all {n} classes",
-    "seeFewerClasses": "Show fewer"
+    "seeFewerClasses": "Show fewer",
+    "nudgeTitle": "You're using Aangan a lot. Want more tools?",
+    "nudgeOpen": "See tools",
+    "nudgeDismiss": "No thanks"
   },
   "attendance": {
     "title": "Mark attendance",
@@ -2382,5 +2386,22 @@
     "parent": "Parent",
     "labelHost": "You're in host view. Switch view",
     "labelParent": "You're in parent view. Switch view"
+  },
+  "advanced": {
+    "title": "Advanced features",
+    "body": "Extra tools for busy classes. Turning one off hides it; nothing you saved is deleted.",
+    "discounts": {
+      "title": "Discounts",
+      "body": "Give a student a lower fee (sibling, early sign-up)."
+    },
+    "fee_types": {
+      "title": "Per-class and one-time fees",
+      "body": "Charge per class attended, or once, instead of monthly."
+    },
+    "poster": {
+      "title": "Poster and QR code",
+      "body": "Print an A5 poster with a QR code to your page."
+    },
+    "failed": "Couldn't save. Try again."
   }
 }

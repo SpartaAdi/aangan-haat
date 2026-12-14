@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
 import { ModePill } from "@/components/aangan/ModePill";
+import { loadFeatures } from "@/lib/host/features";
 import { EditList, type EditRow } from "@/components/aangan/EditList";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
 import { HelpSheetButton } from "@/components/aangan/HelpSheetButton";
@@ -54,8 +55,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   if (!page) redirect("/onboarding/host");
   // S7d: a closed page shows only that it's closed, when it goes for good, and Open again.
   if (page.closed_at) return <ClosedPage page={page} several={pages.length > 1} />;
-  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages] = await Promise.all([
-
+  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages, features] = await Promise.all([
     getTranslations("draft"),
     getTranslations("page"),
     getTranslations("flat"),
@@ -73,6 +73,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // S7c: a never-published draft with no students can be deleted from here too (the database decides).
     // Fail soft: this only decides whether the optional delete link shows, so it must never take the screen down.
     page.status === "draft" ? loadHostPages(supabase).catch((): HostPageItem[] => []) : Promise.resolve([]),
+    // S10d Part E: Advanced › Poster (class pages only; the switch lives with the class tools).
+    page.type === "class" ? loadFeatures() : Promise.resolve(null),
   ]);
   const thT = await getTranslations("hostTrials");
   const flatTower = account.profile.flat_status === "verified" ? account.profile.tower?.code : undefined;
@@ -299,10 +301,12 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           <section className="space-y-2" data-testid="share-row">
             <h2 className="text-body-strong text-ink">{tp("share")}</h2>
             <ShareButtons url={url} name={page.name} source="wa" />
+            {(!features || features.poster) && (
             <Link href="/host/poster" prefetch={false} data-testid="poster-link" className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4">
               <QrCode className="size-5" aria-hidden />
               {tp("poster")}
             </Link>
+            )}
           </section>
         )}
         {opens && (
