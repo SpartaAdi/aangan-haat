@@ -223,8 +223,13 @@ test.describe("S10 · free trials + parental consent", () => {
     await p.goto("/host/trials");
     const row = p.getByTestId("trial-request").filter({ hasText: "Kabir" });
     await settled(p);
+    // Declining wipes the name, so the row can't be found by "Kabir" afterwards: count the declined rows instead,
+    // and check the name has left the host's screen too.
+    const declined = p.locator('[data-testid="trial-request-done"][data-done="declined"]');
+    const before = await declined.count();
     await row.getByTestId("trial-decline").click();
-    await expect(row.getByTestId("trial-request-done")).toHaveAttribute("data-done", "declined");
+    await expect(declined).toHaveCount(before + 1);
+    await expect(p.getByTestId("trial-request").filter({ hasText: "Kabir" })).toHaveCount(0);
     expect(sql(`select status || '|' || coalesce(child_first_name, '-') from public.trial_request where id = '${kabir}'`)).toBe("declined|-");
     await q.goto("/activities");
     await expect(q.locator('[data-testid="my-trial"][data-state="declined"]').getByTestId("my-trial-line")).toHaveText("Priya can't take a trial this time");
