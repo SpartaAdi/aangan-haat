@@ -225,6 +225,8 @@ test.describe("S10d · host home two taps", () => {
     await to.getByRole("radio", { name: "5–10" }).click();
     await p.getByTestId("save-batch").click();
     await expect.poll(() => sql(`select coalesce(age_band_to, '-') from public.batch where id = '${kathak}'`)).toBe("8-10");
+    // Save goes back to the batch screen; wait for that before moving on, or the two page loads collide.
+    await p.waitForURL((u) => u.pathname === `/host/batches/${kathak}`);
     await p.goto("/host/batches");
     await expect(p.getByText(/Ages 5–10/).first()).toBeVisible();
     const code = sql(`select page_code from public.business where id = '${pageAId}'`);
