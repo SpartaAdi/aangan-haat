@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 import { nameAndConsent, randomMobile, returning, signInWithMobile } from "./helpers";
 
 /**
@@ -38,7 +38,12 @@ export const addDays = (date: string, n: number) => {
 export async function notNearIstMidnight(minutes = 5) {
   const ist = new Date(Date.now() + 330 * 60_000);
   const left = 24 * 60 - (ist.getUTCHours() * 60 + ist.getUTCMinutes());
-  if (left <= minutes) await new Promise((r) => setTimeout(r, (left * 60 + 5) * 1000));
+  if (left > minutes) return;
+  // S10d Part H: the wait used to outlast the hook's own time limit (runs started 23:40–00:00 IST timed out). Give
+  // this hook / test the wait plus its usual time, then start on the new India day. Nothing is skipped or weakened.
+  const waitMs = (left * 60 + 5) * 1000;
+  test.setTimeout(test.info().timeout + waitMs);
+  await new Promise((r) => setTimeout(r, waitMs));
 }
 
 export type Person = { context: BrowserContext; page: Page; mobile: string; id: string };

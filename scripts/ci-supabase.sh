@@ -6,7 +6,7 @@ set -euo pipefail
   echo 'SEND_SMS_HOOK_URI="http://host.docker.internal:3100/api/auth/sms-hook"'
   echo 'SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN="local-placeholder-unused"'
 } > supabase/.env
-supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
+scripts/supabase-start-clean.sh studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
 eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
 {
   echo "SUPABASE_URL=$API_URL"
