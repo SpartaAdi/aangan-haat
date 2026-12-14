@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type HostTab = { key: "today" | "page" | "more"; href: string; label: string; icon: ReactNode };
@@ -16,16 +16,39 @@ export function hostTabFor(path: string): HostTab["key"] | null {
 }
 
 /**
- * S7d: the host bar shows on every host screen except the task screens that already pin their own action bar,
- * where two stacked bars would crowd a small phone: Mark attendance, Add students, Edit batch, New batch, Change
- * time. Those keep their ← back. (Tell parents, /host/attendance/[batch]/[date]/tell, does show the bar.)
+ * S10d (replaces S7d's X11 rule): the host bar shows on every host screen, always. It steps aside only while the
+ * keyboard is open (a text field has focus, or the visible area shrinks by a keyboard's height), so typing never has
+ * two bars over it. Screens that pin their own Save bar sit it just above the host bar (.above-host-nav).
  */
-export function hostNavHiddenOn(path: string): boolean {
-  return (
-    /^\/host\/attendance\/[^/]+\/[^/]+\/?$/.test(path) ||
-    /^\/host\/batches\/new\/?$/.test(path) ||
-    /^\/host\/batches\/[^/]+\/(add|edit|time)\/?$/.test(path)
-  );
+const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]), textarea, [contenteditable=true]";
+
+export function useKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const check = () => {
+      const typing = document.activeElement instanceof Element && document.activeElement.matches(TYPING);
+      const shrunk = vv ? window.innerHeight - vv.height > 150 : false;
+      setOpen(typing || shrunk);
+    };
+    // Leaving a field: come back a moment later, so a tap on Save finishes before anything moves under the finger.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(check, 300);
+    };
+    check(); // a field already focused before this script ran
+    document.addEventListener("focusin", check);
+    document.addEventListener("focusout", later);
+    vv?.addEventListener("resize", later);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("focusin", check);
+      document.removeEventListener("focusout", later);
+      vv?.removeEventListener("resize", later);
+    };
+  }, []);
+  return open;
 }
 
 /** The bar's real height (safe area and Bigger text included) for screens that pin a bar above it. */
@@ -34,11 +57,12 @@ const HEIGHT_VAR = "--host-nav-h";
 export function HostNavLinks({ label, tabs, spacer = false }: { label: string; tabs: HostTab[]; spacer?: boolean }) {
   const path = usePathname();
   const active = hostTabFor(path);
-  const hidden = hostNavHiddenOn(path);
+  // Typing: the bar slides out of sight but keeps its place, so nothing on the screen moves under a finger.
+  const typing = useKeyboardOpen();
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = nav.current;
-    if (hidden || !el) return;
+    if (!el) return;
     const root = document.documentElement.style;
     const set = () => root.setProperty(HEIGHT_VAR, `${el.getBoundingClientRect().height}px`);
     set();
@@ -48,8 +72,7 @@ export function HostNavLinks({ label, tabs, spacer = false }: { label: string; t
       ro.disconnect();
       root.removeProperty(HEIGHT_VAR);
     };
-  }, [hidden]);
-  if (hidden) return null;
+  }, []);
   return (
     <>
       {/* Host screens: room at the end of the page so the last thing on it is never under the bar. */}
@@ -57,8 +80,13 @@ export function HostNavLinks({ label, tabs, spacer = false }: { label: string; t
       <nav
         ref={nav}
         aria-label={label}
-        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface print:hidden"
+        className={cn(
+          "pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface transition-transform duration-200 ease-out motion-reduce:transition-none print:hidden",
+          typing && "invisible translate-y-full",
+        )}
         data-testid="host-nav"
+        data-typing={typing ? "1" : undefined}
+        inert={typing}
         data-host-nav
       >
         <ul className="mx-auto grid max-w-lg grid-cols-3">

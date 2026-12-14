@@ -63,6 +63,11 @@ Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; 
 - **Resident** bottom nav (4): Home · Saved · My activities · Profile.
 - **Host** bottom nav (3): Today · My page · More.
 - One account can be both. Switch in Profile: "Switch to host view" / "Switch to resident view". Last mode remembered.
+- **Host bar always visible (S10d, replaces S7d X11).** The Today · Your page · More bar shows on every host screen, task screens included. It slides away only while the phone keyboard is open (a text field has focus or the visual viewport shrinks), and comes back 0.3 s after. Pinned Save / Mark / Add bars sit just above it with `.above-host-nav`; toasts lift by the bar height too.
+- **Two-taps rule (S10d).** A host's weekly work (mark attendance, see students, edit a class, extra class, trial Enrol) is ≤ 2 taps from Today; monthly ≤ 3; dangerous actions (close page, remove student) stay deeper. Context links sit at the **top** of a screen, never as changing tabs.
+- **Your classes (S10d).** Under the 3 tiles on host Today: one card per batch across every page, sorted by next class (ties: name), title leads with the time ("7–8:30 AM · Chess"); page name only when the host has 2+ pages. Actions: Students · Edit · Extra class. First 5 shown, the rest behind **See more**.
+- **See more (S10d).** One shared `SeeMore` component (native `<details>`, chevron turns): one short line per item, detail behind it. Use it on every screen we touch instead of long copy.
+- **Host / Parent pill (S10d).** Only for people who are both a host and a parent: a small pill in the top bar of host Today, Your page and My activities shows the current view; tapping opens the Profile view switch.
 - Top bar: back, title, LangToggle. No logo in nav bars. Guests on Home also get a small **Sign in** button just before LangToggle (S3c).
 - Profile shows an **Admin console** row only to accounts with the admin role (server-checked; `/admin` stays a 404 for everyone else and still asks for the authenticator code).
 

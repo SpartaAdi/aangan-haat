@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
+import { ModePill } from "@/components/aangan/ModePill";
 import { EditList, type EditRow } from "@/components/aangan/EditList";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
 import { HelpSheetButton } from "@/components/aangan/HelpSheetButton";
@@ -78,6 +79,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const towerFix =
     flatTower && page.location_kind === "tower" && page.tower?.code && page.tower.code !== flatTower ? { page: page.tower.code, flat: flatTower } : null;
   const canDelete = hostPages.some((p) => p.id === page.id && p.can_delete);
+  // S10d: the same rule as Your pages (S7d): not a deletable draft, not paused by Aangan, not closed.
+  const canClose = hostPages.some((p) => p.id === page.id && !p.closed_at && !p.can_delete && p.status !== "paused");
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
   // times and opens Batches and students; the page's own When text is no longer used.
   const whenLabels = labelsFrom((k, v) => tw(k as never, v as never));
@@ -161,7 +164,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <TopBar title={t("bar")} />
+      <TopBar title={t("bar")} action={<ModePill account={account} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         {pages.length > 1 && (
           // S6c: which page these settings belong to, and one tap to the others.
@@ -336,6 +339,18 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             {t("profile")}
           </Link>
         </p>
+        {/* S10d: Close this page at the foot of Your page; it opens the same 90-day confirm box on Your pages. */}
+        {canClose && (
+          <Link
+            href={`/host/pages?close=${page.id}#close-confirm`}
+            prefetch={false}
+            className="pressable inline-flex min-h-11 w-full items-center justify-center gap-2 text-body font-semibold text-danger underline underline-offset-4"
+            data-testid="page-close-link"
+          >
+            <XCircle className="size-4 shrink-0" aria-hidden />
+            {tm("close")}
+          </Link>
+        )}
         <PasskeyOfferSlot userId={account.session.userId} />
       </main>
     </>

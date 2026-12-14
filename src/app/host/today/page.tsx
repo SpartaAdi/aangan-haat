@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { TopBar } from "@/components/aangan/TopBar";
+import { ModePill } from "@/components/aangan/ModePill";
 import type { Locale } from "@/i18n/config";
 import { dateRange, dayDate, weekdayName } from "@/lib/attendance/format";
 import { loadDayBatches, loadHostNotices, type HostNotice } from "@/lib/attendance/load";
@@ -86,7 +87,7 @@ export default async function TodayPage() {
 
   return (
     <>
-      <TopBar title={t("title")} />
+      <TopBar title={t("title")} action={<ModePill account={account} />} />
       <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12">
         <header>
           <h1 className="break-words font-display text-h1 text-ink">{name ? t("greeting", { name }) : t("greetingNoName")}</h1>

@@ -411,7 +411,7 @@ export function BatchForm({
 
       {/* Save stays in reach on this long form (2–3 screens at Bigger text), like "Add students" (S7b audit).
           The problem line sits in the same bar, so tapping Save mid-form shows why it didn't save. */}
-      <div className="pb-safe sticky bottom-0 z-20 -mx-4 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+      <div className="above-host-nav sticky z-20 -mx-4 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
         {problem && (
           <p role="alert" className="mb-3 text-body font-semibold text-danger">
             {problem}

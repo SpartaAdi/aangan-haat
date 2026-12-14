@@ -113,7 +113,7 @@ A failed CI run's summary names the failed steps ("F7 failed"): new tests start 
 | X8 | One Save: greyed → on; Trial + 10% Sibling + date → one Saved | roster › 6; NEW phone-pages › X8 | auto | |
 | X9 | Discard changes? Keep editing / Discard; attendance refusal saves nothing | roster › 6, › 10b; NEW phone-pages › X9 (×2) | auto | (Invite acts at once: roster › 7) |
 | X10 | Host bar on every host screen, right tab, Add students above it | host-bar › the bar shows on every host screen; › 320 px pinned bars | partial | Clearing the iPhone home bar: iPhone visual sweep |
-| X11 | No bar on task screens; food/service host no bar; हिं labels fit | host-bar › hides on the 5 task screens; › non-class page; › 320 px हिं | auto | |
+| X11 | (S10d) Bar on task screens too, hidden only while typing; food/service host no bar; हिं labels fit | host-bar › bar on task screens, hidden while typing; › non-class page; › 320 px हिं | auto | |
 | X12 | Host bar on Android | — | manual | Android day |
 
 ## S7c · Ready for real hosts

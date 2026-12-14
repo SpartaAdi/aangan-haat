@@ -101,9 +101,15 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
 
         <ul className="space-y-2" data-testid="pages-list">
           {pages.map((p) => (
-            <li key={p.id} className={cn(card, "space-y-2 p-0")} data-testid="pages-item" data-current={p.id === current ? "1" : undefined}>
+            <li
+              key={p.id}
+              // S10d: the page in use stands out (brand ring + tint); cards are a little tighter.
+              className={cn(card, "space-y-1 p-0", p.id === current && "bg-brand-tint ring-2 ring-brand")}
+              data-testid="pages-item"
+              data-current={p.id === current ? "1" : undefined}
+            >
               {p.id === current ? (
-                <Link href="/host" prefetch={false} className="pressable flex min-h-16 items-start gap-3 p-4">
+                <Link href="/host" prefetch={false} className="pressable flex min-h-14 items-start gap-3 px-4 py-3">
                   <PageLine page={p} status={status(p)} type={th(`${p.type}.title`)}>
                     <span className="mt-1 inline-flex items-center gap-1 text-small font-semibold text-success">
                       <CheckCircle2 className="size-4 shrink-0" aria-hidden />
@@ -113,7 +119,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
                 </Link>
               ) : (
                 <form action={choosePage.bind(null, p.id, "/host")}>
-                  <button type="submit" className="pressable flex min-h-16 w-full items-start gap-3 p-4 text-left" data-testid="pages-open">
+                  <button type="submit" className="pressable flex min-h-14 w-full items-start gap-3 px-4 py-3 text-left" data-testid="pages-open">
                     <PageLine page={p} status={status(p)} type={th(`${p.type}.title`)}>
                       <span className="mt-1 inline-flex items-center gap-1 text-body font-semibold text-brand">
                         {t("open")}

@@ -106,17 +106,22 @@ test.describe("S7d · host bar on every host screen", () => {
       await expect(nav.getByTestId(`host-tab-${tab}`), url).toHaveAttribute("aria-current", "page");
       await expect(nav.locator('[aria-current="page"]'), url).toHaveCount(1);
     }
-    const hidden = [`/host/attendance/${batchId}/${TODAY}`, `/host/batches/${batchId}/add`, `/host/batches/${batchId}/edit`, "/host/batches/new", `/host/batches/${batchId}/time`];
-    for (const url of hidden) {
+    // S10d (replaces X11): the task screens keep the bar too; it steps aside only while the keyboard is open.
+    const tasks = [`/host/attendance/${batchId}/${TODAY}`, `/host/batches/${batchId}/add`, `/host/batches/${batchId}/edit`, "/host/batches/new", `/host/batches/${batchId}/time`];
+    for (const url of tasks) {
       await p.goto(url);
       await expect(p.locator("main"), url).toBeVisible();
-      await expect(p.getByTestId("host-nav"), url).toHaveCount(0);
+      await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await expect(p.getByTestId("host-nav"), url).toBeVisible();
       // Their own ← back is still there.
       await expect(p.getByRole("banner").getByRole("link").or(p.getByRole("banner").getByRole("button")).first(), url).toBeVisible();
     }
-    // Soft navigation: from a task screen back to the batch, the bar comes back; Today → Fees keeps it.
+    // Typing: the bar steps aside, and comes back when the field lets go.
     await p.goto(`/host/batches/${batchId}/edit`);
-    await expect(p.getByTestId("host-nav")).toHaveCount(0);
+    await p.locator("main input[type=text], main input:not([type])").first().focus();
+    await expect(p.getByTestId("host-nav")).toBeHidden();
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await expect(p.getByTestId("host-nav")).toBeVisible();
     await p.goto(`/host/batches/${batchId}`);
     await expect(p.getByTestId("host-nav")).toBeVisible();
     await p.getByTestId("host-tab-today").click();
@@ -173,9 +178,9 @@ test.describe("S7d · host bar on every host screen", () => {
         expect(await noHorizontalOverflow(p), url).toBe(true);
       }
 
-      // Task screens: no host bar, so their own pinned bars keep the bottom edge.
+      // S10d: task screens show the bar too; their own pinned Save bar sits right above it, never under it.
       await p.goto(`/host/batches/${batchId}/add`);
-      await expect(p.getByTestId("host-nav")).toHaveCount(0);
+      await expect(p.getByTestId("host-nav")).toBeVisible();
       expect(await noHorizontalOverflow(p)).toBe(true);
     });
   }

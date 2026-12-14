@@ -86,7 +86,7 @@ export default async function ProfilePage() {
         )}
 
         {isHost && (
-          <form action={switchMode.bind(null, account?.profile.last_mode === "host" ? "resident" : "host")}>
+          <form id="switch-view" className="scroll-mt-20" action={switchMode.bind(null, account?.profile.last_mode === "host" ? "resident" : "host")}>
             <Button type="submit" variant="secondary" data-testid="switch-view">
               <Repeat aria-hidden />
               {account?.profile.last_mode === "host" ? t("toResident") : t("toHost")}

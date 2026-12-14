@@ -2375,5 +2375,11 @@
     },
     "laterDate": "Or a later date",
     "laterHint": "Up to {date}."
+  },
+  "modePill": {
+    "host": "Host",
+    "parent": "Parent",
+    "labelHost": "You're in host view. Switch view",
+    "labelParent": "You're in parent view. Switch view"
   }
 }

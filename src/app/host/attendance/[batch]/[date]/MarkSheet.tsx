@@ -101,7 +101,8 @@ export function MarkSheet({
       root.removeProperty("--toast-above");
       return;
     }
-    const set = () => root.setProperty("--toast-above", `${el.offsetHeight}px`);
+    // S10d: the bar now sits on top of the host bar, so toasts go above both.
+    const set = () => root.setProperty("--toast-above", `calc(${el.offsetHeight}px + var(--host-nav-h, 0px))`);
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el);
@@ -354,7 +355,7 @@ export function MarkSheet({
       </main>
 
       {showBar && (
-        <div ref={bar} className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm" data-testid="att-bar">
+        <div ref={bar} className="above-host-nav fixed inset-x-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm" data-testid="att-bar">
           <div className="mx-auto max-w-lg space-y-2 pb-3">
             {c.absent > 0 && (
               // A plain link: the list loads only when opened.
