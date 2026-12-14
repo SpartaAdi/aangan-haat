@@ -1,5 +1,5 @@
 -- S10b · Extra class today (one-off class). Run: supabase test db (fresh database).
--- Proves: batch_extra_session has RLS, owner-only select, no direct writes; create/remove are owner-only, today … +14
+-- Proves: batch_extra_session has RLS, owner-only select, no direct writes; create/remove are owner-only, today … +60 (S10d; was +14)
 -- (IST), refuse a date the batch already runs, allow a cancelled date; the batch's weekdays and each child's days never
 -- change; on an extra date everyone active in the batch is expected (Today, Mark attendance, the parent's class page);
 -- a per-class due counts a present on an extra date, a monthly due doesn't change; remove / Class cancelled are refused
@@ -91,7 +91,7 @@ select throws_ok($$ insert into public.batch_extra_session (batch_id, session_da
   '42501', null, 'nobody writes the table directly');
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000b01');
 select throws_ok($$ select public.host_extra_session_create(pg_temp.v('batch')::uuid, pg_temp.d(-1), '17:00', '18:00') $$, '22023', 'bad date', 'yesterday: refused');
-select throws_ok($$ select public.host_extra_session_create(pg_temp.v('batch')::uuid, pg_temp.d(15), '17:00', '18:00') $$, '22023', 'bad date', 'more than 14 days ahead: refused');
+select throws_ok($$ select public.host_extra_session_create(pg_temp.v('batch')::uuid, pg_temp.d(61), '17:00', '18:00') $$, '22023', 'bad date', 'more than 60 days ahead: refused (S10d: was 14)');
 select throws_ok($$ select public.host_extra_session_create(pg_temp.v('batch')::uuid, pg_temp.d(0), '18:00', '17:00') $$, '22023', 'bad times', 'end before start: refused');
 select throws_ok($$ select public.host_extra_session_create(pg_temp.v('batch')::uuid, pg_temp.d(1), '17:00', '18:00') $$, '23505', 'already a class', 'a day the batch already runs: refused');
 select is(public.host_extra_session_create(pg_temp.v('batch')::uuid, pg_temp.d(0), '17:00', '18:15') ->> 'ok', 'true', 'owner adds an extra class today');
@@ -215,7 +215,7 @@ create or replace function private.india_today() returns date language sql stabl
 select pg_temp.ist(pg_temp.d(0), '23:30');
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-000000000b01');
-select throws_ok($$ select public.host_extra_session_create(pg_temp.v('pc')::uuid, pg_temp.d(15), '17:00', '18:00') $$, '22023', 'bad date', '23:30 IST: still today, +15 refused');
+select throws_ok($$ select public.host_extra_session_create(pg_temp.v('pc')::uuid, pg_temp.d(61), '17:00', '18:00') $$, '22023', 'bad date', '23:30 IST: still today, +61 refused (S10d: was +15)');
 reset role;
 select pg_temp.ist(pg_temp.d(1), '00:10');
 select is((private.clock() at time zone 'UTC')::date, pg_temp.d(0), '(00:10 IST is still yesterday in UTC)');

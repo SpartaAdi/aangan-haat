@@ -1,7 +1,12 @@
-# S10d · Host home "two taps" — plan (draft, waiting for Aditya's OK)
+# S10d · Host home "two taps" — plan (approved 14 Dec 2026; final)
 
 Written 14 Dec 2026. Branch `seg/s10d` from `origin/main` (after the push fix, `45730f2`). One PR, one green commit per part.
 Before S10d: the **push fix** shipped on its own (PR #16, merged `45730f2`).
+
+**Aditya's answers (14 Dec):** "Plan approved. Defaults for Q1, Q2, Q4, Q5. Q3: Advanced hides Discounts, per-class/one-time
+fee types and the Poster only. Make-ups stay visible (parents can request them). 'Share my page' link stays visible.
+Proceed, merge on green." Test alert: "OK: 'Sent' on the card and the alert arrived on the locked iPhone at 3:22 PM."
+
 
 ## (a) Host screens: EXISTS / WEAKER / NEW
 
@@ -46,13 +51,13 @@ Before S10d: the **push fix** shipped on its own (PR #16, merged `45730f2`).
 Target met: weekly ≤ 2, monthly ≤ 3, dangerous deeper. e2e S10d-1 counts these.
 
 ## (c) Migrations (additive only; fresh `supabase db reset` + full pgTAP before first push)
-1. `s10d_advanced_features`: new table `profile_feature (profile_id, feature, enabled, updated_at)`, RLS owner-only, writes through a security-definer function; a backfill **insert** (not a rewrite) turning **On** each tool for hosts who already used it.
-2. `s10d_age_range`: nullable `batch.age_band_to` + check; read functions `create or replace` adding `age_band_to` only; the save keeps the old value when the key is missing (S10c Part F design).
+1. `20261222100000_s10d_advanced_features`: new table `profile_feature (profile_id, feature, enabled, updated_at)` (feature ∈ discounts · fee_types · poster · nudge), RLS owner-read only, no direct writes; `features_mine()` and `feature_set(feature, on)` (security definer, signed-in only). **As built, no backfill:** a tool with no saved choice is On when the host has already used it (a discount on a student; a non-monthly batch; a poster QR scan), computed on every read, so nobody loses a tool even if they first used it between the migration and the merge.
+2. `20261222110000_s10d_age_range`: nullable `batch.age_band_to` + order check; `private.band_to`; `batch_save_v2`, `public_page`, `private.live_card`, `trial_slots` re-created adding `age_band_to` only; `host_trial_requests` adds `batch_band`, `batch_band_to`. An older app that omits the key keeps the saved range (dropped if the new start passes it).
 3. Extra class: **no change**. `batch_extra_session` already takes dates ≤ today + 60. **A second session on a class day is not additive**: `unique (batch_id, session_date)` on extra classes and `unique (enrollment_id, session_date)` on attendance would both have to be dropped. So: one session per day, as the prompt allows.
 4. "Your classes" next-class time: computed from existing batch days + extra sessions; no column.
 
 ## (d) Tests
-- e2e `tests/e2e/s10d-host-home.spec.ts` S10d-1 … 12 (both phones): tap counts; Your classes across 2 pages; trial Enrol on Today; extra class 60 days ahead (61 refused); bar visible / hidden with keyboard; mode pill; "Mark other n present"; noted children on top; parent month groups; Advanced On/Off + existing users keep tools; age range saved / shown / filtered / warning only outside / host sees age group; Hindi + Bigger text at 320 px, no sideways scroll.
+- e2e `tests/e2e/s10d-host-home.spec.ts` S10d-1 … 10 (both phones): tap counts; Your classes across 2 pages; trial Enrol on Today; extra class 60 days ahead (61 refused); bar visible / hidden with keyboard; mode pill; "Mark other n present"; noted children on top; parent month groups; Advanced On/Off + existing users keep tools; age range saved / shown / filtered / warning only outside / host sees age group; Hindi + Bigger text at 320 px, no sideways scroll.
 - pgTAP `s10d_advanced_features` (owner only; anon nothing), `s10d_age_range`.
 - **Existing tests that assert the old bar rule (X11), to be edited:** `host-bar.spec.ts`, `attendance.spec.ts` (bar hidden on Mark attendance), `s9b-mode.spec.ts` (bar presence). Each edit listed in the PR.
 - Part H: CI port clean-up + retry; IST-midnight tests on a fixed clock.
@@ -60,6 +65,16 @@ Target met: weekly ≤ 2, monthly ≤ 3, dangerous deeper. e2e S10d-1 counts the
 ## (e) Paid cost
 ₹0. No new service, no paid plan.
 
-## Push fix evidence so far (Part G, read-only)
+## Advanced features (Part E, as approved)
+Hidden when Off: **Discounts** (the discount part of the student sheet), **per-class / one-time fee types** (the "How is it
+paid?" chips; new batches are monthly), **Poster** (the Poster link on a class page's Your page). Stay visible: make-ups,
+Share my page, Excel export. Off by default for a new host; On for a host who already used the tool; Off never deletes.
+Nudge on Today after 28+ days AND attendance on 8+ days, once (No thanks = gone for good); one line at the end of host
+onboarding. Food / service pages keep the Poster link (the switch is a class-host card).
+
+## Part G · phone alerts: evidence (read-only)
 - Shared database: **1** phone subscription, origin `https://aangan-haat.vercel.app` (Production), push service `web.push.apple.com`, made 14 Dec 10:24 IST: Aditya's iPhone.
-- Card line on Production: **waiting for Aditya's tap** after the push fix deploys.
+- Counters 14 Dec: `push_failed` 1 (the 403 before PR #16), `push_test` 3, `push_enabled` 2 (6 on 13 Dec). No `push_sent` yet: no real class alert has gone out since (test alerts are counted as `push_test`).
+- Aditya after PR #16 (14 Dec): **test alert OK**, "Sent" on the card, arrived on the locked iPhone at 3:22 PM.
+- Finding: the 403 is gone after PR #16. Nothing else changed in the push system in S10d (as the prompt asks). Still unproven: a **real** alert (present / absent / message) reaching the phone. That is phone step S10d-M6 in the full test.
+- Noted for S10e: two similar switches, Profile › Settings › "Alerts" (consent) and Phone alerts (this phone). Merge them in S10e.
