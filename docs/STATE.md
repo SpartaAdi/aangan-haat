@@ -50,6 +50,7 @@ Every route ≤ 170.
 - The host sees the child's age group only when it is outside the class range.
 - The extra-class limit was 14 days in the database although my plan said 60; S10d-2 caught it; widened by a new migration (same function signature).
 - The discount part stays in the on-tap student sheet chunk; it is hidden, not split out.
+- The Advanced features card sits below Need help on Profile (rarely used; keeps Profile short for hosts).
 
 
 ## S10c · Fixes from the 13 Dec phone test (13 Dec 2026, branch `seg/s10c`)
