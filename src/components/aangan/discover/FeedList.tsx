@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { saveToggle } from "@/app/(resident)/discover-actions";
 import { ListingCardView, type ListingCardData } from "@/components/aangan/ListingCardView";
 import type { Locale } from "@/i18n/config";
-import { ageBands, lowestFee, nextClass, type LiveCard } from "@/lib/discovery/feed";
+import { ageLabels, lowestFee, nextClass, type LiveCard } from "@/lib/discovery/feed";
 import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { pagePath, photoUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
@@ -45,13 +45,13 @@ export async function FeedList({
     const next = nextClass(c.batches);
     const fee = lowestFee(c.batches);
     const seatsBatch = next ? c.batches[next.batch] : undefined;
-    const bands = ageBands(c);
+    const bands = ageLabels(c);
     return {
       title: c.name,
       hostName: c.host_first_name ?? t("host"),
       category: TYPE_TO_CARD_CATEGORY[c.type],
       place: c.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: c.tower ?? "" },
-      ageBand: bands.length ? bands.map((b) => (b === "adults" ? t("adults") : b.replace("-", "–"))).join(", ") : undefined,
+      ageBand: bands.length ? bands.map((b) => (b === "adults" ? t("adults") : b)).join(", ") : undefined,
       when: next ? `${L.days[next.dow - 1]} ${timeRange(next.start)}` : undefined,
       price: fee ? (fee.fee === 0 ? "free" : { value: formatINR(fee.fee, locale), unit: tr(`perCycle.${fee.cycle}`) }) : undefined,
       seatsLeft: seatsBatch ? (seatsBatch.full ? 0 : seatsBatch.seats_left) : undefined,

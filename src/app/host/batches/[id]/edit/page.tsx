@@ -40,7 +40,7 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
           feeTypes={features.fee_types}
           addDay={adding ? addDay : null}
           id={batch.id}
-          initial={{ name: batch.name, days: batch.days, start: batch.start_time, end: batch.end_time, age_band: batch.age_band, capacity: batch.capacity, fee: batch.fee_amount, cycle: batch.fee_cycle }}
+          initial={{ name: batch.name, days: batch.days, start: batch.start_time, end: batch.end_time, age_band: batch.age_band, age_band_to: batch.age_band_to, capacity: batch.capacity, fee: batch.fee_amount, cycle: batch.fee_cycle }}
           initialDayTimes={batch.day_times}
           initialFeeByDays={batch.fee_by_days}
           styles={styles}

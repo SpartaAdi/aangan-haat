@@ -19,6 +19,8 @@ export type BatchDraft = {
   start: string;
   end: string;
   age_band: AgeBand | "";
+  /** S10d Part F: optional upper end of the age range (a child band above age_band); null/absent = one band. */
+  age_band_to?: AgeBand | null;
   capacity: number | null;
   fee: number | null;
   cycle: FeeCycle;

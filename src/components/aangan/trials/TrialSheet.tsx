@@ -1,5 +1,6 @@
 "use client";
 
+import { inRange, rangeText } from "@/lib/rules/age-range";
 import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -138,7 +139,7 @@ export function TrialSheet(p: TrialSheetProps) {
             <div className="flex flex-wrap gap-2">
               {p.batches.map((b) => (
                 <button key={b.id} type="button" className={chip(b.id === batch.id)} aria-pressed={b.id === batch.id} onClick={() => chooseBatch(b.id)} data-testid="trial-batch">
-                  {b.age_band === "adults" ? b.name : `${b.name} · ${t("band", { band: bandText(b.age_band) })}`}
+                  {b.age_band === "adults" ? b.name : `${b.name} · ${t("band", { band: rangeText(b.age_band, b.age_band_to) })}`}
                 </button>
               ))}
             </div>
@@ -215,9 +216,10 @@ export function TrialSheet(p: TrialSheetProps) {
                   </button>
                 ))}
               </div>
-              {band !== batch.age_band && (
+              {/* S10d Part F: warn only outside the class's range; the parent may still book (Aditya, 14 Dec). */}
+              {!inRange(band, batch.age_band, batch.age_band_to) && (
                 <p className="mt-2 break-words text-small font-semibold text-warn-ink" data-testid="trial-band-other">
-                  {t("bandOther", { band: bandText(batch.age_band) })}
+                  {t("bandOther", { band: rangeText(batch.age_band, batch.age_band_to) })}
                 </p>
               )}
             </div>

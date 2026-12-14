@@ -1,5 +1,6 @@
 "use client";
 
+import { CHILD_ORDER, normaliseTo, rangeText } from "@/lib/rules/age-range";
 import { Check, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -20,6 +21,7 @@ import {
   START_CHIPS,
   oldAutoName,
   suggestName,
+  type AgeBand,
   type BatchDraft,
 } from "@/lib/roster/batch-name";
 import { notify } from "@/lib/toast";
@@ -341,11 +343,34 @@ export function BatchForm({
         <h2 className="mb-2 text-body font-semibold text-ink">{t("ageTitle")}</h2>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("ageTitle")}>
           {AGE_BANDS.map((a) => (
-            <button key={a} type="button" role="radio" aria-checked={v.age_band === a} onClick={() => update({ age_band: a })} className={chip(v.age_band === a)}>
+            <button
+              key={a}
+              type="button"
+              role="radio"
+              aria-checked={v.age_band === a}
+              onClick={() => update({ age_band: a, age_band_to: normaliseTo(a, v.age_band_to) as AgeBand | null })}
+              className={chip(v.age_band === a)}
+            >
               {a === "adults" ? t("adults") : a.replace("-", "–")}
             </button>
           ))}
         </div>
+        {/* S10d Part F: optional "up to" for a range ("Ages 5–10"); only child bands above the start. */}
+        {v.age_band && v.age_band !== "adults" && v.age_band !== "11-13" && (
+          <>
+            <h3 className="mt-3 mb-2 text-small font-semibold text-ink-2">{t("ageToTitle")}</h3>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("ageToTitle")} data-testid="age-to">
+              <button type="button" role="radio" aria-checked={!v.age_band_to} onClick={() => update({ age_band_to: null })} className={chip(!v.age_band_to)}>
+                {t("ageToNone")}
+              </button>
+              {CHILD_ORDER.filter((b) => normaliseTo(v.age_band, b)).map((b) => (
+                <button key={b} type="button" role="radio" aria-checked={v.age_band_to === b} onClick={() => update({ age_band_to: b })} className={chip(v.age_band_to === b)}>
+                  {rangeText(v.age_band, b)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       <section>

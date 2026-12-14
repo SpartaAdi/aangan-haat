@@ -1417,7 +1417,9 @@
     "longFix": "समय ठीक करें",
     "dayAdded": "आज की class के लिए {day} टिक कर दिया है। जोड़ने के लिए “बैच सेव करें” दबाएं।",
     "cardCountN": "{batches} बैच · {students, plural, one {# स्टूडेंट} other {# स्टूडेंट्स}}",
-    "extraClass": "किसी और दिन एक्स्ट्रा क्लास"
+    "extraClass": "किसी और दिन एक्स्ट्रा क्लास",
+    "ageToTitle": "कितनी उम्र तक (अगर चाहें)",
+    "ageToNone": "सिर्फ यही group"
   },
   "join": {
     "bar": "क्लास का invite",
@@ -2355,7 +2357,8 @@
     "saved": "सेव हो गया",
     "trialToday": "आज फ़्री ट्रायल: {names}",
     "trialChip": "ट्रायल",
-    "noteCount": "{count}/{max}"
+    "noteCount": "{count}/{max}",
+    "ageVsClass": "उम्र {child} · class {range} की है"
   },
   "extraClass": {
     "title": "एक्स्ट्रा क्लास",

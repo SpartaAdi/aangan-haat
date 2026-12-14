@@ -4,6 +4,7 @@
  * the order is own tower → clubhouse → rest of the society, newest page first inside each group.
  */
 import { CATEGORIES, type BusinessType } from "@/lib/onboarding/catalog";
+import { bandsCovered, rangeText } from "@/lib/rules/age-range";
 
 export type LiveBatch = {
   days: number[];
@@ -11,6 +12,8 @@ export type LiveBatch = {
   end: string;
   day_times: Record<string, [string, string]> | null;
   age_band: string;
+  /** S10d Part F: upper end of the age range (absent on older rows / functions). */
+  age_band_to?: string | null;
   fee: number;
   cycle: "monthly" | "per_session" | "one_time";
   seats_left: number;
@@ -136,8 +139,20 @@ export function lowestFee(batches: LiveBatch[]): { fee: number; cycle: LiveBatch
 /** Age bands across batches (classes) or the page's own audience (everything else), in the fixed order. */
 const AGE_ORDER = ["2-4", "5-7", "8-10", "11-13", "adults"];
 export function ageBands(card: Pick<LiveCard, "batches" | "audience">): string[] {
-  const raw = card.batches.length ? card.batches.map((b) => b.age_band) : card.audience.filter((a) => a !== "everyone");
+  const raw = card.batches.length ? card.batches.flatMap((b) => bandsCovered(b.age_band, b.age_band_to)) : card.audience.filter((a) => a !== "everyone");
   return AGE_ORDER.filter((a) => raw.includes(a));
+}
+
+/** S10d Part F: what a card shows: one entry per distinct batch range ("5–10"), else per band, in age order.
+ *  "adults" stays the word key's job (returned as "adults"). */
+export function ageLabels(card: Pick<LiveCard, "batches" | "audience">): string[] {
+  if (!card.batches.length) return ageBands(card).map((b) => (b === "adults" ? b : b.replace("-", "–")));
+  const seen = new Map<string, number>();
+  for (const b of card.batches) {
+    const label = b.age_band === "adults" ? "adults" : rangeText(b.age_band, b.age_band_to);
+    if (!seen.has(label)) seen.set(label, AGE_ORDER.indexOf(b.age_band) * 10 + bandsCovered(b.age_band, b.age_band_to).length);
+  }
+  return [...seen.entries()].sort((x, y) => x[1] - y[1]).map(([l]) => l);
 }
 
 // ---------------------------------------------------------------------------
@@ -237,7 +252,8 @@ export function matchesFilters(card: LiveCard, f: Filters): boolean {
   }
   return card.batches.some(
     (b) =>
-      (!f.age || b.age_band === f.age) &&
+      // S10d Part F: any overlap with the batch's range.
+      (!f.age || bandsCovered(b.age_band, b.age_band_to).includes(f.age)) &&
       (!f.day || dayMatch(b.days, f.day)) &&
       (!f.time || timeMatch(b, f.time)) &&
       (!f.price || priceMatch(b, f.price)) &&

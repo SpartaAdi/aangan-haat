@@ -1417,7 +1417,9 @@
     "longFix": "Fix the time",
     "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it.",
     "cardCountN": "{batches, plural, one {# batch} other {# batches}} · {students, plural, one {# student} other {# students}}",
-    "extraClass": "Extra class on another day"
+    "extraClass": "Extra class on another day",
+    "ageToTitle": "Up to (optional)",
+    "ageToNone": "Just this group"
   },
   "join": {
     "bar": "Class invite",
@@ -2355,7 +2357,8 @@
     "saved": "Saved",
     "trialToday": "Free trial today: {names}",
     "trialChip": "Trial",
-    "noteCount": "{count}/{max}"
+    "noteCount": "{count}/{max}",
+    "ageVsClass": "Age group {child} · class is {range}"
   },
   "extraClass": {
     "title": "Extra class",

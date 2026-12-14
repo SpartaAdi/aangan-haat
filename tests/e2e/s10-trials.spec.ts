@@ -249,7 +249,8 @@ test.describe("S10 · free trials + parental consent", () => {
     sql(`update public.trial_request set slot_date = '${TODAY}', slot_start = '00:00', slot_end = '00:30' where requester_id = '${parent.id}' and child_first_name = 'Riya'`);
     const p = host.page;
     await p.goto("/host/today");
-    await expect(p.getByTestId("today-trials")).toContainText("Trial requests (1)"); // Enrol? waits for her
+    // S10d Part A: after the class, "Enrol Riya? / Not this time" sits right on Today (no "Trial requests" card for it).
+    await expect(p.getByTestId("today-trials-after")).toContainText("Enrol Riya?");
     await p.goto("/host/trials");
     const row = p.locator('[data-testid="trial-request"][data-decide="1"]');
     await expect(row).toContainText("Enrol Riya?");
