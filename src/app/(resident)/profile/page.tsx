@@ -104,8 +104,6 @@ export default async function ProfilePage() {
         {/* V-6: one page card (switch / make another inside). No page yet: the ideas card, with "set up your page" (V-8). */}
         {myPage ? <MyPageRow withPages /> : <IdeasCard startLink={!!account} />}
 
-        {features && <AdvancedCard initial={{ discounts: features.discounts, fee_types: features.fee_types, poster: features.poster }} />}
-
         <section className={card}>
           <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />
         </section>
@@ -146,6 +144,9 @@ export default async function ProfilePage() {
         </section>
 
         <NeedHelp className="w-full" />
+
+        {/* S10d: rarely used, so it sits below Need help (Profile stays within 1.6 screens to Need help). */}
+        {features && <AdvancedCard initial={{ discounts: features.discounts, fee_types: features.fee_types, poster: features.poster }} />}
 
         {/* Guests have no Settings screen: the welcome screens stay here for them. */}
         {!account && (

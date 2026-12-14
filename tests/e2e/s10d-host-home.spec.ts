@@ -60,13 +60,15 @@ test.describe("S10d · host home two taps", () => {
     const eKabir = enrol(pageAId, kathak, "Kabir", rnd());
     sql(`insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to)
          select '${pageAId}', '${kathak}', e.id, e.student_id, 'absent', '${TODAY}', '${TODAY}' from public.enrollment e where e.id = '${eKabir}'`);
-    // Aarav's history: yesterday and 45 days ago (always another month, older than 14 days).
-    for (const d of [addDays(TODAY, -1), addDays(TODAY, -45)]) {
+    // Aarav's history, on class days (the parent's list shows class days): a week ago, and 7 weeks ago (always an earlier month than 14 days back).
+    for (const d of [addDays(TODAY, -7), addDays(TODAY, -49)]) {
       sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status)
            select '${kathak}', e.id, e.student_id, '${d}', 'present' from public.enrollment e where e.id = '${eAarav}'`);
     }
-    // The host is also a parent: her son in another host's class.
-    const other = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id) values ('${parent.id}', 'class', 'art_craft', ${q(`Art ${RUN}`)}, 'tower', (select id from public.tower where code = 'A1')) returning id`));
+    // The host is also a parent: her son in another host's class (a third person's, so Neha stays a parent only).
+    const artHost = await signedIn(browser, baseURL!, "Ravi", "Menon");
+    await artHost.context.close();
+    const other = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id) values ('${artHost.id}', 'class', 'art_craft', ${q(`Art ${RUN}`)}, 'tower', (select id from public.tower where code = 'A1')) returning id`));
     sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
          values ('${other}', '${digits(host.mobile)}', 'Meena', 'Ishaan', '5-7', '${host.id}', 'parent_confirmed')`);
   });
@@ -113,7 +115,10 @@ test.describe("S10d · host home two taps", () => {
     await p.goto("/host/message");
     await p.getByTestId("msg-kind-extra").click();
     await p.waitForURL((u) => u.pathname === "/host/today/extra");
-    await p.goto(`/host/batches/${kathak}`);
+    // Kathak is on the host's other page: go the way a host does (Your classes › Students), which picks that page.
+    await p.goto("/host/today");
+    await p.locator(`[data-testid="your-class"][data-batch="${kathak}"]`).getByTestId("your-class-students").click();
+    await p.waitForURL((u) => u.pathname === `/host/batches/${kathak}`);
     await expect(p.getByTestId("extra-class-link")).toHaveAttribute("href", `/host/today/extra?batch=${kathak}&more=1`);
   });
 
@@ -163,14 +168,15 @@ test.describe("S10d · host home two taps", () => {
     const pp = parent.page;
     await pp.goto(`/activities/${eAarav}`);
     await expect(pp.getByTestId("history")).toBeVisible();
-    const old = addDays(TODAY, -45);
-    const folded = pp.getByTestId("history-month-folded");
-    await expect(folded).toHaveCount(1);
+    const old = addDays(TODAY, -49);
+    // Every month before the one 14 days back is folded (each class day is listed, so there can be more than one).
     const oldRow = pp.locator(`[data-testid="history-row"][data-date="${old}"]`);
+    const folded = pp.getByTestId("history-month-folded").filter({ has: oldRow });
+    await expect(folded).toHaveCount(1);
     await expect(oldRow).toBeHidden();
     await folded.locator("summary").click();
     await expect(oldRow).toBeVisible();
-    await expect(pp.locator(`[data-testid="history-row"][data-date="${addDays(TODAY, -1)}"]`)).toBeVisible();
+    await expect(pp.locator(`[data-testid="history-row"][data-date="${addDays(TODAY, -7)}"]`)).toBeVisible();
   });
 
   test("S10d-8 · Advanced features: Off for a new host (no poster, no fee types, no discount); On shows them; Off deletes nothing", async () => {

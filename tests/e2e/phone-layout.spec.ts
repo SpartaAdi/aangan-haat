@@ -152,7 +152,10 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
       await page.goto(`/host/batches/${batchId}/edit`);
       const save = page.getByTestId("save-batch");
       await expect(save).toBeInViewport();
-      const vh = page.viewportSize()!.height;
+      // S10d (replaces X11): the host bar stays on screen, so Save is pinned just above the bar's top edge, not the screen's.
+      const nav = page.getByTestId("host-nav");
+      await expect(nav).toBeInViewport();
+      const vh = (await nav.boundingBox())!.y;
       const bottomGap = async () => vh - ((await save.boundingBox())!.y + (await save.boundingBox())!.height);
       const atTop = await bottomGap();
       expect(atTop).toBeLessThan(40);

@@ -126,10 +126,11 @@ test.describe("S9c · host", () => {
     await p.getByTestId("long-yes").click();
     await p.waitForURL((u) => /^\/host\/batches\/[0-9a-f-]{36}$/.test(u.pathname));
     expect(sql(`select start_time || '-' || end_time from public.batch where name = ${q(`Long class ${RUN}`)}`)).toBe("10:30-20:30");
-    // E-4: the batch page's three links are rows; Archive is last.
+    // E-4: the batch page's links are rows (S10d Part B added a 4th: Extra class); Archive is last.
     const rows = p.getByTestId("batch-actions").getByRole("link");
-    await expect(rows).toHaveCount(3);
-    for (let i = 0; i < 3; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(3)).toHaveAttribute("data-testid", "extra-class-link");
+    for (let i = 0; i < 4; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
   });
 
