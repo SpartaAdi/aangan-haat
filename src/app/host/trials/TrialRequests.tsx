@@ -13,7 +13,8 @@ type Done = "accepted" | "declined" | "enrolled" | "closed";
 const primary = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white shadow-card disabled:opacity-60";
 const secondary = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card border-[1.5px] border-ink-3/40 bg-surface px-4 text-body font-semibold text-ink disabled:opacity-60";
 
-export function TrialRequests({ rows, locale }: { rows: HostTrial[]; locale: "en" | "hi" }) {
+/** S10d: `only="after"` shows just "After the class → Enrol / Not this time" (host Today, until done). */
+export function TrialRequests({ rows, locale, only }: { rows: HostTrial[]; locale: "en" | "hi"; only?: "after" }) {
   const t = useTranslations("hostTrials");
   const waiting = rows.filter((r) => r.state === "requested");
   const after = rows.filter((r) => r.state === "accepted" && r.decide);
@@ -29,6 +30,7 @@ export function TrialRequests({ rows, locale }: { rows: HostTrial[]; locale: "en
         </ul>
       </section>
     );
+  if (only === "after") return <div data-testid="today-trials-after">{group(t("afterTitle"), after, "tr-after-today")}</div>;
   return (
     <div className="space-y-6" data-testid="trial-requests">
       {group(t("waitingTitle"), waiting, "tr-waiting")}

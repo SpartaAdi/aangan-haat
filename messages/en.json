@@ -1415,7 +1415,8 @@
     "longYes": "Yes, save",
     "longFix": "Fix the time",
     "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it.",
-    "cardCountN": "{batches, plural, one {# batch} other {# batches}} · {students, plural, one {# student} other {# students}}"
+    "cardCountN": "{batches, plural, one {# batch} other {# batches}} · {students, plural, one {# student} other {# students}}",
+    "extraClass": "Extra class on another day"
   },
   "join": {
     "bar": "Class invite",
@@ -1509,7 +1510,16 @@
     "addTodayBody": "We'll tick {day} on that batch. You can change it any time.",
     "extraToday": "Extra class today",
     "everyWeekInstead": "Add {day} every week instead",
-    "extraChip": "Extra class"
+    "extraChip": "Extra class",
+    "yourClasses": "Your classes",
+    "classToday": "Today",
+    "classTomorrow": "Tomorrow",
+    "classNothingSoon": "No class in the next 60 days",
+    "classStudents": "Students",
+    "classEdit": "Edit",
+    "classExtra": "Extra class",
+    "seeAllClasses": "See all {n} classes",
+    "seeFewerClasses": "Show fewer"
   },
   "attendance": {
     "title": "Mark attendance",
@@ -1992,7 +2002,8 @@
       "cancel": "Class cancelled",
       "time": "Time changed",
       "holiday": "Holiday",
-      "custom": "Custom"
+      "custom": "Custom",
+      "extra": "Extra class"
     },
     "holidayTitle": "Holiday",
     "allClasses": "All my classes",
@@ -2361,6 +2372,8 @@
       "invalid": "Pick a day from today up to 14 days ahead.",
       "times": "The class has to end after it starts.",
       "failed": "Couldn't save. Check your internet and try again."
-    }
+    },
+    "laterDate": "Or a later date",
+    "laterHint": "Up to {date}."
   }
 }

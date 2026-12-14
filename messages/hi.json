@@ -1415,7 +1415,8 @@
     "longYes": "हाँ, save करें",
     "longFix": "समय ठीक करें",
     "dayAdded": "आज की class के लिए {day} टिक कर दिया है। जोड़ने के लिए “बैच सेव करें” दबाएं।",
-    "cardCountN": "{batches} बैच · {students, plural, one {# स्टूडेंट} other {# स्टूडेंट्स}}"
+    "cardCountN": "{batches} बैच · {students, plural, one {# स्टूडेंट} other {# स्टूडेंट्स}}",
+    "extraClass": "किसी और दिन एक्स्ट्रा क्लास"
   },
   "join": {
     "bar": "क्लास का invite",
@@ -1509,7 +1510,16 @@
     "addTodayBody": "उस बैच में {day} टिक हो जाएगा। बाद में कभी भी बदल सकते हैं।",
     "extraToday": "आज एक्स्ट्रा क्लास",
     "everyWeekInstead": "इसकी जगह हर हफ़्ते {day} जोड़ें",
-    "extraChip": "एक्स्ट्रा क्लास"
+    "extraChip": "एक्स्ट्रा क्लास",
+    "yourClasses": "आपकी क्लासें",
+    "classToday": "आज",
+    "classTomorrow": "कल",
+    "classNothingSoon": "अगले 60 दिन में कोई क्लास नहीं",
+    "classStudents": "स्टूडेंट्स",
+    "classEdit": "बदलें",
+    "classExtra": "एक्स्ट्रा क्लास",
+    "seeAllClasses": "सभी {n} क्लासें देखें",
+    "seeFewerClasses": "कम दिखाएं"
   },
   "attendance": {
     "title": "Attendance लगाएं",
@@ -1992,7 +2002,8 @@
       "cancel": "क्लास कैंसल",
       "time": "समय बदला",
       "holiday": "छुट्टी",
-      "custom": "अपना मैसेज"
+      "custom": "अपना मैसेज",
+      "extra": "एक्स्ट्रा क्लास"
     },
     "holidayTitle": "छुट्टी",
     "allClasses": "मेरी सारी क्लास",
@@ -2361,6 +2372,8 @@
       "invalid": "आज से 14 दिन तक का कोई दिन चुनें।",
       "times": "क्लास शुरू होने के बाद ही ख़त्म हो सकती है।",
       "failed": "सेव नहीं हुआ। इंटरनेट देखें और फिर कोशिश करें।"
-    }
+    },
+    "laterDate": "या बाद की कोई तारीख़",
+    "laterHint": "{date} तक।"
   }
 }

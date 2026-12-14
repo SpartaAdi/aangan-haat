@@ -141,7 +141,8 @@ test.describe("S6d · Class time changes", () => {
     await expect(p.getByTestId("time-item")).toHaveCount(2);
     await p.goto("/host/today");
     await expect(p.getByTestId("today-time-changed")).toHaveText("Time changed today");
-    await expect(p.getByTestId("today-batch-when")).toHaveText("8–9 PM");
+    // S10d: the time now leads the title ("8–9 PM · Batch"); the old second line is gone with one page.
+    await expect(p.getByTestId("today-batch-title")).toHaveText(/^8–9 PM · /);
     await p.goto(`/host/attendance/${batchId}/${TODAY}`);
     await expect(p.locator("body")).toContainText("8–9 PM · time changed");
   });
