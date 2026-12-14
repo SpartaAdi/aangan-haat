@@ -247,7 +247,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Order after S10c (Aditya, 13 Dec, middle path):** S10d host home "two taps" (+ age range per batch) → S10e resident pass + V2 polish → S11a food → S11b services → S13a host helpers → RLS clean-up → S12 → full phone test → audit → launch.
 
 ## S10d · Host home "two taps" (+ age range per batch from S10c)
-**In:** host home "two taps" redesign, "Your classes" list, extra class from anywhere + same-day second session, bottom bar always visible, Host/Parent mode pill, current-page highlight + Close from Your page, Advanced-features switch; age range per batch (design in `docs/plans/S10c-fixes.md` › Part F; Aditya decides: outside the range = refuse, or keep "Book anyway?").
+**In:** host home "two taps" redesign, "Your classes" list, extra class from anywhere + same-day second session, bottom bar always visible, Host/Parent mode pill, current-page highlight + Close from Your page, Advanced-features switch; age range per batch (design in `docs/plans/S10c-fixes.md` › Part F; decided 14 Dec 2026: outside the range keeps the "Book anyway?" warning, never a refusal).
 
 ## S10e · Resident pass + V2 polish
 **In:** resident-side pass and V2 polish (incl. the Hindi leftovers listed in the S10c PR: category names and a few labels still in English letters).

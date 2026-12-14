@@ -20,7 +20,7 @@ The column itself could be added safely (nullable `batch.age_band_to` + checks; 
 1. **The prompt asks to refuse a trial outside the batch's ages.** Today (S10) a parent may ask for a trial for a child of another age band; the sheet asks "This class is for 5–7 yrs. Book anyway?" and the host decides. pgTAP `s10_trials` checks that ("a different band is kept as chosen"). Refusing is a product-rule change for every existing batch, not a fix.
 2. It touches 4 live functions plus ~15 screens/helpers on the database Production uses, in the last hours of the segment.
 
-**Ready design for S10d:** nullable `age_band_to` (same list minus adults; `array_position` order check; equal → stored as null); save keeps the old value when an old client doesn't send the key; read functions add `age_band_to` only; feed filter = any overlap; cards and the class page show "Ages 5–10" (existing `ages` key, so Hindi follows); trial sheet warns only outside the range. **Aditya decides:** outside the range = refuse, or keep today's warning?
+**Ready design for S10d:** nullable `age_band_to` (same list minus adults; `array_position` order check; equal → stored as null); save keeps the old value when an old client doesn't send the key; read functions add `age_band_to` only; feed filter = any overlap; cards and the class page show "Ages 5–10" (existing `ages` key, so Hindi follows); trial sheet warns only outside the range. **Decided (Aditya, 14 Dec 2026): keep "Book anyway?"** for a child outside the range; the host decides, as in S10. No refusal; pgTAP `s10_trials` stays as is.
 
 ## Screens touched (as built)
 | Screen | Tag | Change |
