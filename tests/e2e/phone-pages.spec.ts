@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { expect, test, type Page } from "@playwright/test";
-import { hasLocalSupabase, noHorizontalOverflow } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, settled } from "./helpers";
 import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -85,7 +85,7 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
   test("U2 · Your pages: each card shows the full page name, with “You're on this page” or “Open ›” under it", async () => {
     const p = host.page;
     await p.goto("/host/pages");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     const cards = p.getByTestId("pages-item");
     await expect(cards).toHaveCount(2);
     for (const [name, label] of [[LIVE, "You're on this page"], [LONG, "Open"]] as const) {

@@ -1,11 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import {
-  FAKE_SMS_CODE,
-  hasLocalSupabase,
-  nameAndConsent,
-  randomMobile,
-  returning,
-} from "./helpers";
+import { FAKE_SMS_CODE, hasLocalSupabase, nameAndConsent, randomMobile, returning, settled } from "./helpers";
 
 /**
  * Phone steps D2–D5 and R11 (sign-in) on the local stack: fake Firebase in the browser (code 123456), real Supabase +
@@ -84,7 +78,7 @@ test.describe("Phone steps · sign-in", () => {
       // airplane mode stay manual: the local fake sender doesn't use the network.)
       await returning(context, baseURL!);
       await page.goto("/signin/phone");
-      await page.waitForLoadState("networkidle");
+      await settled(page);
       await context.setOffline(true);
       try {
         await page.getByLabel("Mobile number").fill(randomMobile());

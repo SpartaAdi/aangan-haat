@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S7d · Close this page (Aditya, 11 Dec) — against the LOCAL Supabase.
@@ -63,7 +63,7 @@ test.describe("S7d · Close this page", () => {
            values ('${LIVE.id}', '${randomMobile()}', 'Ritu', 'Meera', '5-7') returning id)
          insert into public.enrollment (batch_id, student_id) select '${LIVE.batch}', s.id from s`);
     sql(`update public.profile set last_mode = 'host' where id = '${hostId}'`);
-    await p.waitForLoadState("networkidle");
+    await settled(p);
   });
 
   test("1 · Close only on the live page; paused says write to us; the draft keeps Delete; 3 pages = no Make another", async () => {

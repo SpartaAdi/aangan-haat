@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import ExcelJS from "exceljs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S5 · batches + roster — against the LOCAL Supabase. Aditya's 12-step list, in order:
@@ -64,7 +64,7 @@ async function publicSeats(browser: Browser, baseURL: string): Promise<{ seats: 
   });
   await page.goto(`/p/${code}`);
   const seats = (await page.getByTestId("public-seats").first().innerText()).trim();
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   bodies.push(await page.content());
   await context.close();
   return { seats, bodies: bodies.join("\n") };
@@ -238,7 +238,7 @@ test.describe("S5 · batches + roster", () => {
 
     // A different number → nothing linked.
     await stranger.page.goto(`/join/${token}`);
-    await stranger.page.waitForLoadState("networkidle"); // hydrated: the button's handler is attached
+    await settled(stranger.page); // hydrated: the button's handler is attached
     await stranger.page.getByTestId("join-consent-box").check(); // S10: the consent box comes first
     await stranger.page.getByTestId("join-confirm").click();
     await expect(stranger.page.getByTestId("join-mismatch")).toBeVisible();
@@ -246,7 +246,7 @@ test.describe("S5 · batches + roster", () => {
 
     // The matching number → linked, parent_confirmed.
     await parent.page.goto(`/join/${token}`);
-    await parent.page.waitForLoadState("networkidle"); // hydrated: the button's handler is attached
+    await settled(parent.page); // hydrated: the button's handler is attached
     await parent.page.getByTestId("join-consent-box").check(); // S10: the consent box comes first
     await parent.page.getByTestId("join-confirm").click();
     await expect(parent.page.getByTestId("join-linked")).toBeVisible();
@@ -374,7 +374,7 @@ test.describe("S5 · batches + roster", () => {
     // Your page (live) in Hindi: "Edit your page" + the one help sheet fit at 320 px.
     await p.goto("/host");
     await expect(p.getByTestId("edit-list")).toContainText("अपना पेज बदलें");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await p.getByTestId("need-help").click();
     await expect(p.getByTestId("help-whatsapp")).toContainText("Aditya को WhatsApp करें");
     expect(await noHorizontalOverflow(p)).toBe(true);

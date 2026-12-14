@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { emailCode, hasLocalSupabase, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { emailCode, hasLocalSupabase, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 import { totp } from "./totp";
 
 /**
@@ -326,7 +326,7 @@ test.describe("S3a · slow phones", () => {
     await r.page.goto("/profile/flat", { waitUntil: "domcontentloaded" });
     await r.page.getByLabel("Flat number").fill("707"); // React hasn't started yet
     release();
-    await r.page.waitForLoadState("networkidle");
+    await settled(r.page);
     await expect(r.page.getByLabel("Flat number")).toHaveValue("707");
     await expect(r.page.getByText("Your flat: B2-707")).toBeVisible();
     await r.page.unroute("**/_next/static/chunks/**");

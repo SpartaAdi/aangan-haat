@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { returning } from "./helpers";
+import { returning, settled } from "./helpers";
 
 // S2 added a first-open language screen and Welcome; these S1 checks run as a returning visitor.
 test.beforeEach(async ({ context, baseURL }) => {
@@ -48,7 +48,7 @@ test.describe("S1 · foundation", () => {
   // Aditya, 4 Dec: the switch flicked EN → हिं → EN → हिं. The tapped language must stay selected throughout.
   test("switching language never flicks back to the old one", async ({ page }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     // Slow the save down so a flick back would be visible.
     await page.route("**/*", async (route) => {
       if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 900));

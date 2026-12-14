@@ -1,7 +1,7 @@
 import fs, { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { BrowserContext, Page } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 /** Settings from .env.local (local Supabase). Sign-in tests are skipped when it isn't configured. */
 export function localEnv(): Record<string, string> {
@@ -66,9 +66,22 @@ export async function nameAndConsent(page: Page, first = "Asha", last = "K") {
   await page.getByRole("button", { name: "Agree and continue" }).click();
 }
 
+/**
+ * S10d · "the page has settled", web-first (replaces waitForLoadState("networkidle"), which never settles on CI WebKit
+ * while any request stays open): every file in the page's HTML has loaded, React has started on the page, its heading
+ * or main area (when it has one) is visible, and nothing on it is still busy ([aria-busy="true"]).
+ */
+export async function settled(page: Page, anchor?: import("@playwright/test").Locator) {
+  await page.waitForLoadState("load");
+  await untilLive(page.locator("body"));
+  const main = anchor ?? page.locator("main, h1").first();
+  if (anchor || (await page.locator("main, h1").count()) > 0) await expect(main).toBeVisible();
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
+}
+
 /** Waits for the page to settle (e.g. after a language switch re-renders it), then checks for sideways scroll. */
 export async function noHorizontalOverflow(page: Page): Promise<boolean> {
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 }
 

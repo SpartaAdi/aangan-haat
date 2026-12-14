@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, randomMobile, returning, signInWithMobile, untilLive } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, randomMobile, returning, settled as pageSettled, signInWithMobile, untilLive } from "./helpers";
 
 /**
  * S9d · Bundle diet. Nothing on screen changes; these prove the moved code still arrives in time.
@@ -132,7 +132,8 @@ test.describe("S9d · bundle diet", () => {
     for (const [ctx, path] of [[guestCtx, "/"], [host.context, "/host/today"], [host.context, sheetUrl()]] as const) {
       const page = await ctx.newPage();
       const got = scripts(page);
-      await page.goto(path, { waitUntil: "networkidle" });
+      await page.goto(path);
+      await pageSettled(page);
       if (path === sheetUrl()) {
         await page.getByRole("button", { name: /^Aarav:/ }).click(); // the first tap loads the Undo bar
         await expect(page.locator("[data-sonner-toast]")).toBeVisible();
@@ -150,7 +151,8 @@ test.describe("S9d · bundle diet", () => {
   test("S9d-2 · Mark attendance: pressing a sheet's button starts its download; batch, date and make-up sheets open on the 1st and 2nd tap", async () => {
     const p = host.page;
     const got = scripts(p);
-    await p.goto(sheetUrl(), { waitUntil: "networkidle" });
+    await p.goto(sheetUrl());
+    await pageSettled(p);
     await expect(p.getByTestId("att-row")).toHaveCount(2);
     const before = got.length;
     // Pointer-down alone (no tap yet) starts downloading the sheet's code.
@@ -179,7 +181,8 @@ test.describe("S9d · bundle diet", () => {
     await returning(ctx, baseURL!);
     const p = await ctx.newPage();
     const got = scripts(p);
-    await p.goto("/", { waitUntil: "networkidle" });
+    await p.goto("/");
+    await pageSettled(p);
     const help = p.getByTestId("need-help");
     await untilLive(help);
     const before = got.length;
@@ -198,7 +201,8 @@ test.describe("S9d · bundle diet", () => {
 
   test("S9d-3 · mark → Undo bar → Undo restores the row, also on a slow network", async ({ browserName }) => {
     const p = host.page;
-    await p.goto(sheetUrl(), { waitUntil: "networkidle" });
+    await p.goto(sheetUrl());
+    await pageSettled(p);
     let cdp: import("@playwright/test").CDPSession | undefined;
     if (browserName === "chromium") {
       cdp = await host.context.newCDPSession(p);
@@ -226,7 +230,8 @@ test.describe("S9d · bundle diet", () => {
     const cdp = await ctx.newCDPSession(p);
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 60, downloadThroughput: (9 * 1024 * 1024) / 8, uploadThroughput: (1.5 * 1024 * 1024) / 8 });
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await p.goto(sheetUrl(), { waitUntil: "networkidle" });
+    await p.goto(sheetUrl());
+    await pageSettled(p);
     const button = p.getByTestId("date-switch");
     await untilLive(button);
     const ms = await openMs(p, button);
@@ -256,7 +261,8 @@ test.describe("S9d · bundle diet", () => {
   test("S9d-6 · offline: Mark attendance's date sheet still opens; the offline page speaks Hindi", async ({ browserName, baseURL }) => {
     test.skip(browserName !== "chromium", "Playwright WebKit can't emulate offline for service workers");
     const p = host.page;
-    await p.goto(sheetUrl(), { waitUntil: "networkidle" });
+    await p.goto(sheetUrl());
+    await pageSettled(p);
     await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15_000 });
     await host.context.setOffline(true);
     try {

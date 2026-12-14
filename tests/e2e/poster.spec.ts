@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import QRCode from "qrcode";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S4b · QR code + printable poster + open counts — against the LOCAL Supabase.
@@ -237,7 +237,7 @@ test.describe("S4b · open counts", () => {
     await expect.poll(() => count("qr")).toBe(1);
     await v.goto(`/p/${code}?s=qr`); // same phone, same day
     await expect(v).toHaveURL(/\/sample-priyas-art-club$/);
-    await v.waitForLoadState("networkidle");
+    await settled(v);
     expect(count("qr")).toBe(1);
 
     const second = await browser.newContext();
@@ -260,7 +260,7 @@ test.describe("S4b · open counts", () => {
     const p = host.page;
     await p.goto(`/p/${code}?s=qr`);
     await expect(p).toHaveURL(/\/sample-priyas-art-club$/);
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     expect(count("qr")).toBe(2);
     await p.goto("/host");
     const opens = p.getByTestId("page-opens");

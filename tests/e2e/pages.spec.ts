@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S6c · Several pages per login (Aditya, 10 Dec) — against the LOCAL Supabase.
@@ -77,13 +77,13 @@ test.describe("S6c · Several pages per login", () => {
            values ('${B.id}', '${randomMobile()}', 'Ritu', 'Meera', '5-7') returning id)
          insert into public.enrollment (batch_id, student_id) select '${B.batch}', s.id from s`);
     sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
-    await host.page.waitForLoadState("networkidle"); // sign-in's last hand-off is done before the tests navigate
+    await settled(host.page); // sign-in's last hand-off is done before the tests navigate
   });
 
   test("1 · Your page says which page and how many; Your pages opens the other one; order: status → edit → batches → share", async () => {
     const p = host.page;
     await p.goto("/host");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await expect(p.getByTestId("page-switch-name")).toHaveText(A.name); // the live page first
     await expect(p.getByTestId("draft-delete")).toHaveCount(0); // S7c: never on a live page
     await expect(p.getByTestId("page-switch")).toContainText("you have 2");

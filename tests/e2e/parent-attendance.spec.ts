@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S6b · Parent side of attendance — against the LOCAL Supabase. Aditya's §6 list:
@@ -282,7 +282,7 @@ test.describe("S6b · Parent side of attendance", () => {
     });
     await page.goto(parentUrl("Aarav"));
     await expect(page.getByTestId("history-row").first()).toBeVisible();
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     bodies.push(await page.content());
     const all = bodies.join("\n");
     for (const s of ["Bina", "Chirag", "Ritu Kapoor", "Sunita Rao", others.Bina, others.Chirag, "Diya"]) expect(all).not.toContain(s);
@@ -349,7 +349,7 @@ test.describe("S6b · Parent side of attendance", () => {
     await expect(other.page.getByTestId("open-class")).toHaveCount(0);
     await other.page.goto(parentUrl("Aarav")); // notFound() (a streamed page keeps HTTP 200; the not-found screen shows)
     await expect(other.page.getByTestId("class-name")).toHaveCount(0);
-    await other.page.waitForLoadState("networkidle");
+    await settled(other.page);
     const html = await other.page.content();
     for (const s of ["Aarav", batchName, "Neha"]) expect(html).not.toContain(s);
     await other.context.close();

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
-import { nameAndConsent, randomMobile, returning, signInWithMobile } from "./helpers";
+import { nameAndConsent, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * Shared pieces for the phone-*.spec.ts files (TEST segment, 11 Dec 2026): each test title starts with the
@@ -58,7 +58,7 @@ export async function signedIn(browser: Browser, baseURL: string, first: string,
   await signInWithMobile(page, mobile);
   await nameAndConsent(page, first, last);
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
   return { context, page, mobile, id };
 }
@@ -82,7 +82,7 @@ export async function sameUser(browser: Browser, baseURL: string, who: Person, o
  * Links shown as text ("break-all", on purpose) are skipped.
  */
 export async function layoutProblems(page: Page, o: { narrow: boolean } = { narrow: false }): Promise<{ errors: string[]; notes: string[] }> {
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   return page.evaluate((narrow) => {
     const errors: string[] = [];
     const notes: string[] = [];

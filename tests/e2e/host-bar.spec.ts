@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile, untilLive } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
 
 /**
  * S7d · the host bar (Today · Your page · More) on every host screen (Aditya, 11 Dec: "No matter what page we go to,
@@ -38,7 +38,7 @@ async function person(browser: Browser, baseURL: string, first: string): Promise
   await signInWithMobile(page, mobile);
   await nameAndConsent(page, first, "K");
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
   return { context, page, id };
 }
@@ -175,7 +175,7 @@ test.describe("S7d · host bar on every host screen", () => {
         await p.goto(url);
         await expect(p.getByTestId("host-nav"), url).toBeVisible();
         await expect(p.locator("main").first(), url).toBeVisible();
-        await p.waitForLoadState("networkidle");
+        await settled(p);
         await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         const top = (await navTop(p))!;
         expect(await contentBottom(p), url).toBeLessThanOrEqual(top + 1);

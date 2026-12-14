@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S6a · Today + attendance (host side) — against the LOCAL Supabase. Aditya's §6 list:
@@ -268,7 +268,7 @@ test.describe("S6a · Today + attendance", () => {
     });
     await page.goto(`/p/${code}`);
     await expect(page.getByTestId("public-seats").first()).toHaveText("1 seat left");
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     bodies.push(await page.content());
     data.push(await page.content());
     const all = bodies.join("\n");

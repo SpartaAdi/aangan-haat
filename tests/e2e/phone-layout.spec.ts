@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { hasLocalSupabase } from "./helpers";
+import { hasLocalSupabase, settled } from "./helpers";
 import { addDays, expectFits, glance, istToday, layoutProblems, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -104,7 +104,7 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
         "/host/batches",
         `/host/batches/${batchId}`,
         [`/host/batches/${batchId}/edit`, async (p) => {
-          await p.waitForLoadState("networkidle");
+          await settled(p);
           // The batch already has a Thursday time, so the day rows open by themselves.
           if (!(await p.getByTestId("day-time-row").count())) await p.getByTestId("split-times").click();
           await expect(p.getByTestId("day-time-row").first()).toBeVisible();
@@ -184,7 +184,7 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
   test("U6 · Different time on some days? (हिं + Bigger text, 320 px): one day per row; every From / To shows its full time", async ({ browser, baseURL }) => {
     const { context, page } = await sameUser(browser, baseURL!, host, { width: 320, locale: "hi", large: true });
     await page.goto(`/host/batches/${batchId}/edit`);
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     if (!(await page.getByTestId("day-time-row").count())) await page.getByTestId("split-times").click();
     const rows = page.getByTestId("day-time-row");
     await expect(rows).toHaveCount(7);
@@ -210,7 +210,7 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
     const { context, page } = await sameUser(browser, baseURL!, host, { width: 320, locale: "hi", large: true });
     const day = addDays(TODAY, -1);
     await page.goto(`/host/attendance/${batchId}/${day}`);
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     await page.getByTestId("att-row").filter({ hasText: "Bina" }).getByRole("button", { name: /^Bina/ }).click();
     const toast = page.locator("[data-sonner-toast]").last();
     const undo = toast.getByRole("button", { name: "वापस लें" });

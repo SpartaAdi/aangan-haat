@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hasLocalSupabase } from "./helpers";
+import { hasLocalSupabase, settled } from "./helpers";
 import { expectFits, sameUser, signedIn, sql, type Person } from "./phone-helpers";
 
 /**
@@ -124,7 +124,7 @@ test.describe("S9c · Profile", () => {
     const r = resident.page;
     await r.goto("/profile");
     await expect(r.locator("main")).not.toContainText("aanganhaat.app@gmail.com");
-    await r.waitForLoadState("networkidle");
+    await settled(r);
     await r.getByTestId("need-help").click();
     await expect(r.getByTestId("help-whatsapp")).toHaveAttribute("href", /wa\.me\//);
     await expect(r.getByTestId("help-email")).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");
