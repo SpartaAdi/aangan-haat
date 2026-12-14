@@ -313,7 +313,7 @@
     "continue": "Continue",
     "continueSignIn": "Continue",
     "reassure": "Next: sign in to save your draft. It stays private until you publish.",
-    "advancedHint": "Later, more tools (discounts, fee types, a poster) are in Profile › Advanced features."
+    "advancedHint": "More tools later: Profile › Advanced features."
   },
   "hostCategories": {
     "dance": "Dance",
@@ -2392,7 +2392,7 @@
   },
   "advanced": {
     "title": "Advanced features",
-    "body": "Extra tools for busy classes. Turning one off hides it; nothing you saved is deleted.",
+    "body": "Extra tools for busy classes. Off hides a tool; nothing is deleted.",
     "discounts": {
       "title": "Discounts",
       "body": "Give a student a lower fee (sibling, early sign-up)."

@@ -313,7 +313,7 @@
     "continue": "आगे बढ़ें",
     "continueSignIn": "आगे बढ़ें",
     "reassure": "अगला: draft सेव करने के लिए sign in करें। Publish करने तक यह private रहता है।",
-    "advancedHint": "बाद में और tools (discount, fee के तरीके, poster) Profile › Advanced features में मिलेंगे."
+    "advancedHint": "और tools बाद में: Profile › Advanced features."
   },
   "hostCategories": {
     "dance": "Dance",
@@ -2392,7 +2392,7 @@
   },
   "advanced": {
     "title": "Advanced features",
-    "body": "बड़ी classes के लिए extra tools. बंद करने पर tool छिप जाता है; आपका save किया कुछ नहीं मिटता.",
+    "body": "बड़ी classes के लिए extra tools. बंद करने पर tool छिपता है, कुछ नहीं मिटता.",
     "discounts": {
       "title": "Discount",
       "body": "किसी student की fee कम करें (भाई-बहन, जल्दी join)."
