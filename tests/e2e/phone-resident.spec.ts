@@ -165,6 +165,7 @@ test.describe("Phone steps · residents and guests", () => {
     // Let every response (prefetches included) finish before leaving the page: a body cut off by the
     // navigation never settles in Playwright and hung this test (S9b CI). Every body is still read below.
     await settled(p);
+    await read(); // every response started on this screen has finished
     await p.getByTestId("legal-footer").getByRole("link", { name: /Privacy|प्राइवेसी/ }).click();
     await expect(p.getByTestId("legal-version")).toBeVisible();
     await expectNothingPrivate(read, [host.mobile, parent.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, PARENT_FLAT, "Sharma", "Gupta"]);
@@ -194,6 +195,7 @@ test.describe("Phone steps · residents and guests", () => {
     for (const path of paths) {
       await gp.goto(path);
       await settled(gp);
+      await readGuest(); // every response this screen started has finished before the next one
     }
     await gp.goto("/search?q=Kathak");
     await settled(gp);
@@ -210,6 +212,7 @@ test.describe("Phone steps · residents and guests", () => {
     for (const path of paths) {
       await np.goto(path);
       await settled(np);
+      await readN(); // every response this screen started has finished before the next one
     }
     await np.goto("/saved");
     await settled(np);

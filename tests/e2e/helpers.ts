@@ -73,6 +73,8 @@ export async function nameAndConsent(page: Page, first = "Asha", last = "K") {
  */
 export async function settled(page: Page, anchor?: import("@playwright/test").Locator) {
   await page.waitForLoadState("load");
+  // A JSON or text response (e.g. /api/feed-count) has no page to start: loaded is settled.
+  if ((await page.evaluate(() => document.contentType)) !== "text/html") return;
   await untilLive(page.locator("body"));
   const main = anchor ?? page.locator("main, h1").first();
   if (anchor || (await page.locator("main, h1").count()) > 0) await expect(main).toBeVisible();
