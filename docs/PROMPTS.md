@@ -77,7 +77,7 @@ Build the ready design in `docs/plans/S10c-fixes.md` › Part F: nullable `batch
 S10c instrumented the sender; no alert has ever been delivered and no phone was subscribed. Using Aditya's test-alert result plus `push_sent` / `push_failed` / `push_gone` counters, `push_subscription` rows (origin = Production?) and Sentry: **report the evidence**. Fix only what is proven and small; anything bigger → a note for S10e. **Do not rewrite the push system.** (Two similar switches exist, Profile › Your choices "Alerts" and the phone-alerts switch; merging them is S10e, just note what you see.)
 
 ### Part H · CI fixes
-- Before every `supabase start` in `.github/workflows/*`: `supabase stop --no-backup || true`, remove leftover `supabase_*` containers, check ports **54322 / 54324** (and 55322) are free; on start failure, clean up and **retry once**.
+- Before every `supabase start` in `.github/workflows/*`: `supabase stop --no-backup || true`, remove leftover `supabase_*` containers, check ports **54322 / 54324** (and 25322) are free; on start failure, clean up and **retry once**.
 - **IST-midnight window:** tests with the midnight guard time out 23:50–00:00 IST. Make them use the fake clock (or a fixed India-date helper) so they pass at any hour. No test weakened.
 - S9d-4 (first date sheet, 600 ms bound): if it failed again on S10c's merge run or fails here, apply the 45-min flaky rule.
 
