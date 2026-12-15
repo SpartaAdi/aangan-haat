@@ -176,7 +176,10 @@ test.describe("S9d · bundle diet", () => {
     for (const [id, [first]] of Object.entries(ms)) expect(first, `${id}: first open`).toBeLessThan(300);
   });
 
-  test("S9d-2 · Home: Need help opens on the 1st and 2nd tap; pressing it starts the download", async ({ browser, baseURL }) => {
+  test("S9d-2 · Home: Need help opens on the 1st and 2nd tap; pressing it starts the download", async ({ browser, baseURL, browserName }) => {
+    // Known flake (Aditya, 15 Dec 2026, rule 4; logged in docs/STATE.md): on CI's shared WebKit runner the first
+    // open took 635 ms against 300. Skipped there only; it still runs on CI's Pixel and on every local run.
+    test.skip(!!process.env.CI && browserName === "webkit", "known flake on CI WebKit: see docs/STATE.md › Known flakes");
     const ctx = await browser.newContext();
     await returning(ctx, baseURL!);
     const p = await ctx.newPage();
