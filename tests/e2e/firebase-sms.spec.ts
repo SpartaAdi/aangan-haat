@@ -10,7 +10,7 @@ test.skip(!hasLocalSupabase || !!process.env.FIREBASE_E2E_URL, "needs a local Su
 // The fake Firebase refuses this number, like Firebase does when reCAPTCHA / quota blocks a send.
 const BLOCKED = "9000000000";
 
-test.describe("S2 follow-up · Firebase SMS", () => {
+test.describe("S2 follow-up · Firebase SMS", { tag: "@critical" }, () => {
   test("Firebase refuses to send → plain message + Google and email buttons", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/signin/phone?as=host");

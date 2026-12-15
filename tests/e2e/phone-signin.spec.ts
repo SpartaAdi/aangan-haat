@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { FAKE_SMS_CODE, hasLocalSupabase, nameAndConsent, randomMobile, returning, settled } from "./helpers";
+import { FAKE_SMS_CODE, hasLocalSupabase, nameAndConsent, randomMobile, returning, settled, speedBound } from "./helpers";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
@@ -23,7 +23,7 @@ async function toCodeBox(page: Page, mobile: string) {
   await expect(page.getByText("We sent a code to")).toBeVisible();
 }
 
-test.describe("Phone steps · sign-in", () => {
+test.describe("Phone steps · sign-in", { tag: "@critical" }, () => {
   test("D2 · New account: Cancel on the name screen → signed out on Home, not stuck; Sign in works again", async ({
     page,
     context,
@@ -145,6 +145,6 @@ test.describe("Phone steps · sign-in", () => {
       contentType: "text/plain",
     });
     for (const t of times)
-      expect(t, "last digit → app").toBeLessThan(SIGN_IN_LIMIT_MS);
+      speedBound(t, SIGN_IN_LIMIT_MS, "D3 last digit → app");
   });
 });

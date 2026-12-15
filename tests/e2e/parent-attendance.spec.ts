@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
+import { notNearIstMidnight } from "./phone-helpers";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
@@ -82,9 +83,10 @@ async function toastAboveBar(p: Page, text: string) {
   expect(t.y + t.height).toBeLessThanOrEqual(bar.y + 1); // never over the two buttons
 }
 
-test.describe("S6b · Parent side of attendance", () => {
+test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
   test("setup: a live class running now (3 seats); a parent with Aarav + Diya; Bina; Chirag on another weekday only", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
+    await notNearIstMidnight(20); // S-INFRA: "today" / "this month" must not change half-way through this file
     host = await person(browser, baseURL!, "Priya", "Sharma", true);
     parent = await person(browser, baseURL!, "Neha", "Gupta", false);
     businessId = uuid(

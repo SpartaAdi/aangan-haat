@@ -121,7 +121,7 @@ test.describe("S7c · legal pages (guest)", () => {
   });
 });
 
-test.describe("S7c · links and consent pilot-1", () => {
+test.describe("S7c · links and consent pilot-1", { tag: "@critical" }, () => {
   test.skip(!hasLocalSupabase, "needs the local Supabase");
 
   test("consent screen links to the new pages; a new sign-up is stored as pilot-1", async ({ page, context, baseURL }) => {

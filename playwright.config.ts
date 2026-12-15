@@ -11,11 +11,19 @@ export default defineConfig({
   // No second tries, in CI too (Aditya, 11 Dec 2026): a test that only passes on a retry is fixed or removed, never
   // retried into green. To debug a failure, run it again with --trace on.
   retries: 0,
+  // S-INFRA: every test has 30 s unless it asks for more (setup steps do). On CI the whole run stops itself at 14 min,
+  // before the job's 20-min limit, so the report, traces and the open-requests list still get uploaded.
+  timeout: 30_000,
+  globalTimeout: process.env.CI ? 14 * 60_000 : undefined,
   // CI: the JSON report feeds the job summary that names failed phone steps (scripts/e2e-summary.mjs).
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }], ["json", { outputFile: "e2e-results/results.json" }]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
-    trace: "off",
+    // S-INFRA: on CI a failed test keeps its trace, screenshot and video (artifact "playwright-report-…"); passing
+    // tests keep nothing. Locally `pnpm e2e` passes --trace off; re-run one test with --trace on to debug it.
+    trace: process.env.CI ? "retain-on-failure" : "off",
+    screenshot: process.env.CI ? "only-on-failure" : "off",
+    video: process.env.CI ? "retain-on-failure" : "off",
     // S-INFRA: the offline helper (service worker) is off by default. Each fresh test session would otherwise install
     // it and pre-download ~235 files from the one test server while the test loads pages (a real phone does that once).
     // Specs that test the worker, offline or phone alerts turn it on with test.use({ serviceWorkers: "allow" }).
@@ -33,14 +41,15 @@ export default defineConfig({
   // (proves every passkey screen is hidden). PASSKEYS is read at run time, so no second build.
   webServer: process.env.FIREBASE_E2E_URL ? undefined : [
     {
-      command: process.env.E2E_SKIP_BUILD ? `pnpm start -p ${PORT}` : `pnpm build && pnpm start -p ${PORT}`,
+      // `next start` straight from node_modules: CI runs the tests inside the Playwright image, which has no pnpm.
+      command: process.env.E2E_SKIP_BUILD ? `node_modules/.bin/next start -p ${PORT}` : `pnpm build && node_modules/.bin/next start -p ${PORT}`,
       url: `http://localhost:${PORT}`,
       timeout: 300_000,
       reuseExistingServer: !process.env.CI,
       env: { PASSKEYS: "on" },
     },
     {
-      command: `node scripts/wait-url.mjs http://localhost:${PORT} && pnpm start -p ${OFF_PORT}`,
+      command: `node scripts/wait-url.mjs http://localhost:${PORT} && node_modules/.bin/next start -p ${OFF_PORT}`,
       url: `http://localhost:${OFF_PORT}`,
       timeout: 600_000,
       reuseExistingServer: !process.env.CI,

@@ -46,7 +46,7 @@ async function signOut(page: Page) {
 const OFFER = "Sign in with Face ID or fingerprint next time?";
 const PK_BUTTON = "Sign in with Face ID / fingerprint";
 
-test.describe("S2b · passkeys (flag on)", () => {
+test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
   test.skip(({ browserName }) => browserName !== "chromium", "virtual authenticator is Chromium-only");
 
   test("offer → turn on → sign out → one-touch sign-in → remove → falls back to codes", async ({ page, context, baseURL }) => {
@@ -234,7 +234,7 @@ test.describe("S2b · passkeys (flag on)", () => {
   });
 });
 
-test.describe("S2b · PASSKEYS=off hides everything", () => {
+test.describe("S2b · PASSKEYS=off hides everything", { tag: "@critical" }, () => {
   test("no button on /signin, no offer on Home, no Profile section", async ({ page, context, baseURL }) => {
     const off = offUrl(baseURL!);
     await returning(context, off);

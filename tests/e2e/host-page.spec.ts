@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { emailCode, hasLocalSupabase, holdLock, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { emailCode, hasLocalSupabase, holdLock, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
 import { totp } from "./totp";
 
 /**
@@ -271,7 +271,7 @@ test.describe("S4 · host page", () => {
     expect(res?.status()).toBe(200);
     expect(new URL(p.url()).pathname).toBe(`/p/${code}/${slug}`);
     await expect(p.getByRole("heading", { name: pageName, level: 1 })).toBeVisible();
-    expect(Date.now() - started).toBeLessThan(5_000); // local sanity bound; the 2 s goal is checked on the phone
+    speedBound(Date.now() - started, 5_000, "public page opens"); // local sanity bound; the 2 s goal is checked on the phone
     await expect(p.getByTestId("language-bar")).toBeVisible();
     await expect(p.getByText("Tower B2")).toBeVisible();
     await expect(p.getByText("by Priya")).toBeVisible();

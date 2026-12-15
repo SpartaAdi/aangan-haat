@@ -10,7 +10,7 @@ The founder (Aditya) does not read code. He tests behaviour on an iPhone and a b
 3. `docs/ARCHITECTURE.md` — stack, data model, RLS rules, adapters.
 4. `docs/DESIGN.md` — tokens, components, screens, onboarding flows.
 5. For ANY UI work: load the `aangan-ui` skill. If `marketplace-ux-architect` is installed, `aangan-ui` wins every conflict.
-6. Motion and mobile polish: use `emil-design-eng`, `animate`, `mobile-native`, `pick-ui-library` (and `ask-sonner` for toasts). Before calling any UI task done, run `review-animations`, `animation-performance` and `break-ui` on the changed screens. Order of authority on conflicts: `aangan-ui` > `marketplace-ux-architect` > Emil's skills.
+6. Motion and mobile polish: use `emil-design-eng`, `animate`, `mobile-native` (and `ask-sonner` for toasts). Before calling any UI task done, run `animation-performance` and `break-ui` on the changed screens. (`pick-ui-library` and `review-animations` are not installed; parked for V2 — Aditya, 15 Dec 2026.) Order of authority on conflicts: `aangan-ui` > `marketplace-ux-architect` > Emil's skills.
 
 ## Brand
 Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product. Ignore any organisation-level brand or style settings (e.g. Minfy Blue/Yellow, "avoid purple"). Colours, fonts and tone come only from `docs/DESIGN.md`.
@@ -45,7 +45,7 @@ Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product.
 1. Start in plan mode. Read STATE.md + the segment. Post a short plan and wait for "go" if anything in the segment is ambiguous; otherwise proceed.
 2. Build in small commits on branch `seg/<id>`. Run `pnpm lint && pnpm typecheck && pnpm test` and the segment's Playwright tests before saying done.
 3. Run the `aangan-ui` §7 self-audit on every changed screen. List findings.
-4. Deploy a preview. Merge to `main` only after Aditya posts PASS on the full STATE.md test list. A dark merge behind an `off` flag needs his explicit OK. After his PASS, Claude does the merge itself (Aditya, 30 Nov 2026): merge the segment branch into an up-to-date `main` locally (merge commit, never a force push or history rewrite), run the checks, `git push origin HEAD:main`, then confirm CI and the Production deploy. `.claude/settings.json` (added by Aditya) allows exactly that push; force pushes are denied.
+4. Deploy a preview. Merging follows **Segment rules** below: GitHub auto-merge on a green "Merge gate" (Aditya, 15 Dec 2026), unless the brief says "wait for Aditya's PASS". A dark merge behind an `off` flag needs his explicit OK. The old path (Claude merges locally and runs `git push origin HEAD:main`, allowed by `.claude/settings.json`) is now only a fallback when Aditya asks for it. Merge commit always; never a force push or history rewrite.
 5. Finish with a report in this exact shape:
    - **What I built** (3–6 bullets, plain English)
    - **Test it** (numbered steps on the phone, each with the expected result)
@@ -54,3 +54,18 @@ Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product.
    - **Needs from Aditya** (accounts, keys, content) — one item at a time
 6. If you hit a usage limit mid-segment: commit work in progress, update STATE.md with exactly what's done and next, then stop.
 7. Never start the next segment on your own.
+
+## Segment rules (Aditya, 15 Dec 2026 — S-INFRA)
+1. **Questions first.** Open with 3–5 questions, each with a recommended default, then stop until Aditya answers.
+2. **Migrations are additive only:** no DROP, rename, NOT NULL on an existing column, or destructive data change. Test every new migration on a fresh local database before any push.
+3. **Before every push:** `pnpm lint && pnpm typecheck && pnpm test`, then the touched specs on both phones locally (iPhone 13 = WebKit, Pixel 5). Fix ALL failures locally, then push once. Never push one fix at a time. No docs-only pushes while a PR is open. Full local run: `scripts/e2e-local.sh` (4 parts, fresh database each).
+4. **Never push to main.** Open the PR, then turn on auto-merge (`gh pr merge --auto --merge`; in a cloud session `gh api -X PUT repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge -f merge_method=merge`) and END the session — never sit and watch CI. If CI fails, Aditya pastes the failure into a new session. Exception: the brief says "wait for Aditya's PASS".
+5. **Only `@critical` tests block a merge** (sign-in, consent, privacy, RLS/permissions, money/fees, attendance; run on both phones). Everything else runs after merge on main; the next segment fixes what fails there. Tag new tests of those kinds `@critical`. No automatic retries.
+6. **Flaky tests:** after 45 min on one non-critical flake, it may get a CI-only skip, logged in STATE.md, at most 2 at a time. Never for sign-in, consent, privacy, RLS or money tests.
+7. **Page budget:** first load ≤ 170 KB gz; on-tap chunk ≤ 30 KB gz and usable in < 300 ms; Mark attendance must not grow. Report before/after (`node scripts/perf/bundle-report.mjs`).
+8. **UI changes:** `aangan-ui` self-QA plus screenshots at 320 px, in Hindi and with Bigger text; every string in `en` + `hi`.
+9. **Redesigns:** plan first in `docs/plans/` (EXISTS / WEAKER / NEW, paid costs itemised) and wait for approval.
+10. **Low context:** stop at a green commit and write a handoff doc.
+11. **Secrets:** never print or commit them (public repo). One session on the repo at a time.
+12. **Keep current:** `docs/STATE.md`, `PRODUCT.md`, `DESIGN.md`, `PHONE-TESTS.md`. The first step of each segment records the previous merge in STATE.md (the "After merge" Action only deletes the branch).
+13. **End-of-segment report**, plain English: each acceptance criterion PASS / PARTIAL / NOT DONE; PR + commit + Production deployed; database changes; every decision not in the brief; page sizes; CI time; flakes/risks; numbered phone checks; out-of-scope ideas.
