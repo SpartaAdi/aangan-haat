@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase, holdLock, returning, signInWithMobile, untilLive } from "./helpers";
 import { expectFits, q, recordResponses, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";

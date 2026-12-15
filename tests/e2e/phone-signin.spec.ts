@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { FAKE_SMS_CODE, hasLocalSupabase, nameAndConsent, randomMobile, returning, settled } from "./helpers";
 
 /**

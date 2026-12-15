@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /** Tap Continue and wait until the screen has actually changed (avoids double-taps mid-navigation). */
 async function next(page: Page) {

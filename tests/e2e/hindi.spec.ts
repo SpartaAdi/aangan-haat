@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /**
  * Hindi typography (Aditya's S1 feedback): Devanagari needs more vertical room.

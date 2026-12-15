@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, randomMobile, returning, settled as pageSettled, signInWithMobile, untilLive } from "./helpers";
 
 /**

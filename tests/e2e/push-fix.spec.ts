@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { hasLocalSupabase } from "./helpers";
 import { signedIn, type Person } from "./phone-helpers";
 

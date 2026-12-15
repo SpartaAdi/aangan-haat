@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled } from "./helpers";
 
 /**

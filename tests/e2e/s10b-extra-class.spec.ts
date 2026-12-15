@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, localEnv, noHorizontalOverflow, settled, untilLive } from "./helpers";
 import { addDays, digits, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { returning, settled } from "./helpers";
 
 // S2 added a first-open language screen and Welcome; these S1 checks run as a returning visitor.

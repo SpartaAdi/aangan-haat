@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import ExcelJS from "exceljs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
 
 /**

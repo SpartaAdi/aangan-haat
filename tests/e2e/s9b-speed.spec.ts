@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "./fixtures";
 import { hasLocalSupabase, randomMobile, returning, settled } from "./helpers";
 import { expectFits, q, recordResponses, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 

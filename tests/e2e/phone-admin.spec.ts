@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase, settled } from "./helpers";
 import { q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";

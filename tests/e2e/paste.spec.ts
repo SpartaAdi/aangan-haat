@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { hasLocalSupabase, randomMobile, returning } from "./helpers";
 
 /** Aditya's iPhone test: pasting the code (copied from the email/SMS) must work. */
