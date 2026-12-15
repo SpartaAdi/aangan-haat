@@ -220,6 +220,8 @@ test.describe("S2 · sign-in + consent", () => {
     // The language switch saves + refreshes in the background; let it finish before navigating away
     // (WebKit raced here: the refresh landed on top of the next page.goto).
     await expect(p2.locator('[role="group"][aria-busy="true"]')).toHaveCount(0);
+    // The refresh has landed only when the server-drawn page is in Hindi: the switch's own label reads "भाषा".
+    await expect(p2.getByRole("group", { name: "भाषा" })).toBeVisible();
     await settled(p2);
     for (const path of ["/", "/profile", "/signin/consent", "/onboarding/host?s=1"]) {
       await p2.goto(`${baseURL}${path}`);
