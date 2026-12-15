@@ -225,6 +225,9 @@ test.describe("S2 · sign-in + consent", () => {
     await settled(p2);
     for (const path of ["/", "/profile", "/signin/consent", "/onboarding/host?s=1"]) {
       await p2.goto(`${baseURL}${path}`);
+      // Already agreed: Consent sends the person on to Home after its loading screen. Wait for it, so it can't
+      // land on top of the next page.
+      if (path === "/signin/consent") await p2.waitForURL(`${baseURL}/`);
       expect(await noHorizontalOverflow(p2), `hi ${path}`).toBe(true);
     }
     await p2.goto(`${baseURL}/profile`);
