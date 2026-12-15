@@ -3,7 +3,7 @@ name: CI
 # S-INFRA (Aditya, 15 Dec 2026):
 # - Pull request: lint, typecheck, unit, database rules (pgTAP) and the @critical phone tests (sign-in, consent,
 #   privacy, permissions, money, attendance) in 4 parallel parts. Only these block a merge ("Merge gate").
-# - Push to main (after a merge): the same checks plus the FULL phone suite in 4 parts. A failure there is reported
+# - Push to main (after a merge): the same checks plus the FULL phone suite in 6 parts. A failure there is reported
 #   (red run on main) and fixed by the next segment; it never blocks a merge.
 # - Docs-only changes (docs/**, *.md, prompts/**) run no tests at all.
 # - Phone tests run inside the official Playwright image (browsers + system packages included: no install step).
@@ -41,6 +41,8 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
       suite: ${{ steps.diff.outputs.suite }}
+      parts: ${{ steps.diff.outputs.parts }}
+      total: ${{ steps.diff.outputs.total }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,6 +61,10 @@ jobs:
             *) suite="${INPUT_SUITE:-full}"; range="" ;;
           esac
           echo "suite=$suite" >> "$GITHUB_OUTPUT"
+          # The full suite (~2.5x the merge-blocking one) runs in 6 parts so each stays well inside the 14-min limit.
+          if [ "$suite" = full ]; then total=6; else total=4; fi
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          echo "parts=$(seq -s, 1 $total | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
           code=true
           if [ -n "$range" ] && files=$(git diff --name-only "$range" 2>/dev/null) && [ -n "$files" ]; then
             if ! echo "$files" | grep -Ev '^docs/|^prompts/|\.md$' >/dev/null; then code=false; fi
@@ -109,7 +115,7 @@ jobs:
         run: supabase test db
 
   e2e:
-    name: Phone tests (${{ needs.gate.outputs.suite }}) · part ${{ matrix.shard }} of 4
+    name: Phone tests (${{ needs.gate.outputs.suite }}) · part ${{ matrix.shard }} of ${{ needs.gate.outputs.total }}
     needs: gate
     if: needs.gate.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -117,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.gate.outputs.parts) }}
     env:
       SUITE: ${{ needs.gate.outputs.suite }}
     steps:
@@ -162,10 +168,10 @@ jobs:
             -e CI=1 -e HOME=/tmp -e E2E_SKIP_BUILD=1 -e GITHUB_ACTIONS \
             -e PATH=/work/tests/e2e/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
             -v "$PWD:/work" -w /work "$PW_IMAGE" \
-            node_modules/.bin/playwright test $grep --shard=${{ matrix.shard }}/4
+            node_modules/.bin/playwright test $grep --shard=${{ matrix.shard }}/${{ needs.gate.outputs.total }}
       - name: Which phone steps failed
         if: always()
-        run: node scripts/e2e-summary.mjs e2e-results/results.json "· $SUITE · part ${{ matrix.shard }} of 4"
+        run: node scripts/e2e-summary.mjs e2e-results/results.json "· $SUITE · part ${{ matrix.shard }} of ${{ needs.gate.outputs.total }}"
       # Also after a timeout or cancel: the HTML report, traces/videos of failed tests and the open-requests list.
       - uses: actions/upload-artifact@v4
         if: failure() || cancelled()
