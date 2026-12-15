@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
+
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
 
 /**
  * S6b · Parent side of attendance — against the LOCAL Supabase. Aditya's §6 list:
@@ -252,7 +255,7 @@ test.describe("S6b · Parent side of attendance", () => {
     const rows = p.getByTestId("history-row");
     await expect(rows).toHaveCount(90);
     const ms = await p.evaluate(() => performance.now() - (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).responseStart);
-    expect(ms).toBeLessThan(1000);
+    speedBound(ms, 1000, "90 days on screen");
     await expect(rows.first()).toHaveAttribute("data-date", TODAY);
     await expect(rows.nth(1)).toHaveAttribute("data-date", addDays(TODAY, -1));
     await expect(p.getByTestId("month-summary")).toHaveText(/^(Came to \d+ of \d+ marked classes|No classes marked yet)/);

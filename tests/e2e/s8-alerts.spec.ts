@@ -5,6 +5,9 @@ import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
 
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
+
 /**
  * S8 Part A · phone alerts, the updates corner and "Yes, that's us" — against the LOCAL Supabase with the FAKE push
  * sender (alerts land in a JSON-lines file instead of a phone). Flows: a parent the host added sees "Yes, that's us"

@@ -16,7 +16,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "off",
-    serviceWorkers: "allow",
+    // S-INFRA: the offline helper (service worker) is off by default. Each fresh test session would otherwise install
+    // it and pre-download ~235 files from the one test server while the test loads pages (a real phone does that once).
+    // Specs that test the worker, offline or phone alerts turn it on with test.use({ serviceWorkers: "allow" }).
+    serviceWorkers: "block",
   },
   projects: [
     // S-INFRA (Aditya, 15 Dec 2026): the iPhone project runs on WebKit everywhere, locally too: the same engine as CI

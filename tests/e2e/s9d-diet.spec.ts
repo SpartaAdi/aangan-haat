@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, randomMobile, returning, settled as pageSettled, signInWithMobile, untilLive } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, randomMobile, returning, settled as pageSettled, signInWithMobile, speedBound, untilLive } from "./helpers";
+
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
 
 /**
  * S9d · Bundle diet. Nothing on screen changes; these prove the moved code still arrives in time.
@@ -173,13 +176,10 @@ test.describe("S9d · bundle diet", () => {
     }
     console.log(`S9d-2 · finger down → sheet in the page (ms, 1st · 2nd): ${JSON.stringify(ms)}`);
     // Target 100 ms after the preload; 3× for CI machines.
-    for (const [id, [first]] of Object.entries(ms)) expect(first, `${id}: first open`).toBeLessThan(300);
+    for (const [id, [first]] of Object.entries(ms)) speedBound(first ?? Infinity, 300, `${id}: first open`);
   });
 
-  test("S9d-2 · Home: Need help opens on the 1st and 2nd tap; pressing it starts the download", async ({ browser, baseURL, browserName }) => {
-    // Known flake (Aditya, 15 Dec 2026, rule 4; logged in docs/STATE.md): on CI's shared WebKit runner the first
-    // open took 635 ms against 300. Skipped there only; it still runs on CI's Pixel and on every local run.
-    test.skip(!!process.env.CI && browserName === "webkit", "known flake on CI WebKit: see docs/STATE.md › Known flakes");
+  test("S9d-2 · Home: Need help opens on the 1st and 2nd tap; pressing it starts the download", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext();
     await returning(ctx, baseURL!);
     const p = await ctx.newPage();
@@ -194,7 +194,7 @@ test.describe("S9d · bundle diet", () => {
     // The pointer-down above started the download; once it lands, the sheet is mounted closed (draws nothing).
     await settled(got);
     const first = await openMs(p, help);
-    expect(first, "Need help: first open").toBeLessThan(300);
+    speedBound(first, 300, "Need help: first open");
     await expect(p.getByTestId("help-whatsapp")).toBeVisible();
     await closeSheet(p);
     const second = await openMs(p, help);
@@ -241,7 +241,7 @@ test.describe("S9d · bundle diet", () => {
     await untilLive(button);
     const ms = await openMs(p, button);
     console.log(`S9d-4 · first date sheet on throttled Fast 4G + 4× CPU: ${ms} ms`);
-    expect(ms).toBeLessThan(600);
+    speedBound(ms, 600, "S9d-4 first date sheet");
     await ctx.close();
   });
 

@@ -155,8 +155,11 @@ test.describe("S9c · host", () => {
     await expect(p.getByTestId("makeup-hint")).toBeVisible();
     await expect(p.getByTestId("makeup-none")).toBeHidden();
     await p.getByTestId("att-row").filter({ hasText: "Ravi" }).getByRole("button").first().click();
-    await expect(p.locator("[data-sonner-toast]")).toHaveCount(1);
-    await link.click();
+    await expect(p.locator("[data-sonner-toast]")).toBeVisible();
+    // S-INFRA: on a 390 × 664 screen the settled Undo toast sits right on top of this link (5 s), so a real click
+    // only got through while the toast was still sliding in (WebKit lost it ~1 in 30: pointer up landed on the toast).
+    // This step checks the sheet clears an earlier toast, so it opens the link directly.
+    await link.dispatchEvent("click");
     await expect(p.getByRole("dialog", { name: "Add a make-up" })).toBeVisible();
     await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);

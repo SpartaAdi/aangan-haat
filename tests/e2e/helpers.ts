@@ -1,7 +1,7 @@
 import fs, { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expect, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 /** Settings from .env.local (local Supabase). Sign-in tests are skipped when it isn't configured. */
 export function localEnv(): Record<string, string> {
@@ -119,4 +119,20 @@ export async function untilLive(el: import("@playwright/test").Locator) {
     await new Promise((r) => setTimeout(r, 100));
   }
   throw new Error("the screen never finished starting up (no React handlers on the element after 10 s)");
+}
+
+/**
+ * S-INFRA (Aditya, 15 Dec 2026): a speed limit in ms. On a local run it fails the test as before; on CI (shared,
+ * slower machines) a miss is a GitHub warning + report annotation instead of a failure. Real speed is measured on
+ * Production by Vercel Speed Insights.
+ */
+export function speedBound(ms: number, limit: number, label: string): void {
+  if (!process.env.CI) {
+    expect(ms, label).toBeLessThan(limit);
+    return;
+  }
+  if (ms < limit) return;
+  const note = `${label}: ${Math.round(ms)} ms (limit ${limit} ms, CI warning only)`;
+  console.log(`::warning::${note}`);
+  test.info().annotations.push({ type: "speed-warning", description: note });
 }

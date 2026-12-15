@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "./fixtures";
 import { returning, settled } from "./helpers";
 
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
+
 // S2 added a first-open language screen and Welcome; these S1 checks run as a returning visitor.
 test.beforeEach(async ({ context, baseURL }) => {
   await returning(context, baseURL!);

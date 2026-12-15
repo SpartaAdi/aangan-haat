@@ -51,10 +51,7 @@ test.describe("S9c · Profile", () => {
     await expect(p.locator("main")).not.toContainText("B2-102");
   });
 
-  test("S9c-5 · Profile order: you · switch (hosts) · your page · tower · Bigger text · Settings · Help; no Language row; one alerts row (in Settings)", async ({ browser, baseURL, browserName }, info) => {
-    // Known flake 2 of 2 (Aditya, 15 Dec 2026, rule 4; logged in docs/STATE.md): on CI's WebKit runner the 320 px
-    // Profile page twice never reached "load" in 30 s. Skipped there only; runs on CI's Pixel and every local run.
-    test.skip(!!process.env.CI && browserName === "webkit", "known flake on CI WebKit: see docs/STATE.md › Known flakes");
+  test("S9c-5 · Profile order: you · switch (hosts) · your page · tower · Bigger text · Settings · Help; no Language row; one alerts row (in Settings)", async ({ browser, baseURL }, info) => {
     const ROWS = ["profile-you", "switch-view", "page-card", "ideas-card", "tower-row", "settings-row", "help-row", "need-help"];
     const h = host.page;
     await h.goto("/profile");

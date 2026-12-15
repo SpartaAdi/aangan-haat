@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
+
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
 
 /**
  * S6a · Today + attendance (host side) — against the LOCAL Supabase. Aditya's §6 list:
@@ -344,6 +347,6 @@ test.describe("S6a · Today + attendance", () => {
     await expect(p.getByTestId("att-row")).toHaveCount(30);
     // From the first byte of the page to 30 rows on screen (the phone's own work).
     const ms = await p.evaluate(() => performance.now() - (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).responseStart);
-    expect(ms).toBeLessThan(1000);
+    speedBound(ms, 1000, "30 rows on screen");
   });
 });

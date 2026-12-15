@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "./fixtures";
 import { FAKE_SMS_CODE, hasLocalSupabase, nameAndConsent, randomMobile, returning, settled } from "./helpers";
 
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
+
 /**
  * Phone steps D2–D5 and R11 (sign-in) on the local stack: fake Firebase in the browser (code 123456), real Supabase +
  * Send SMS Hook. Real SMS, real airplane mode and the real time on a phone network stay in the manual walk.
