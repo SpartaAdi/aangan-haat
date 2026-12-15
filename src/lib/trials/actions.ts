@@ -71,8 +71,9 @@ export async function decideTrial(id: string, accept: boolean): Promise<DecideRe
   const r = data as { ok: boolean; state?: string; problem?: string };
   if (!r.ok) return { ok: false, problem: r.problem ?? "failed" };
   pushTrialLater(account.profile.id, id);
-  revalidatePath("/host/today");
-  revalidatePath("/host/trials");
+  // S-INFRA: no revalidatePath for the host's own screens. Redrawing them dropped this row (it leaves its group) a
+  // moment after its "Accepted / Declined" note showed, so the host saw the row vanish. The row keeps its note; the
+  // next visit to Today / Trial requests reads fresh data (dynamic pages are never served from the router cache).
   return { ok: true, state: r.state };
 }
 
@@ -86,8 +87,7 @@ export async function finishTrial(id: string, enrol: boolean, allowOver = false)
   if (error || !data) return { ok: false, problem: "failed" };
   const r = data as { ok: boolean; enrollment?: string; problem?: string; live?: number; capacity?: number };
   if (!r.ok) return { ok: false, problem: r.problem ?? "failed", live: r.live, capacity: r.capacity };
-  revalidatePath("/host/today");
-  revalidatePath("/host/trials");
+  // S-INFRA: no revalidatePath here either (see decideTrial): the row keeps "Enrolled / Not this time" on screen.
   return { ok: true, enrollment: r.enrollment };
 }
 

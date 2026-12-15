@@ -63,7 +63,8 @@ function Row({ r, locale }: { r: HostTrial; locale: "en" | "hi" }) {
 
   return (
     <li className="rounded-card bg-surface p-4 shadow-card" data-testid="trial-request" data-state={r.state} data-decide={r.decide ? "1" : "0"}>
-      <p className="break-words text-body-strong text-ink" data-testid="trial-request-who">{who}</p>
+      {/* Declined / Not this time deletes the child's details: the row keeps its note but no longer shows the name. */}
+      {done !== "declined" && done !== "closed" && <p className="break-words text-body-strong text-ink" data-testid="trial-request-who">{who}</p>}
       {/* S10d Part F: a child outside the class's range: her age group beside the class's, so the host can decide. */}
       {!r.for_self && r.batch_band && !inRange(r.age_band, r.batch_band, r.batch_band_to) && (
         <p className="break-words text-small font-semibold text-warn-ink" data-testid="trial-request-ages">
