@@ -1,0 +1,53 @@
+name: After merge
+
+# S-INFRA (Aditya, 15 Dec 2026): the tidy-up after a merge happens here, not in a Claude session that waits for CI.
+# - A merged pull request from a seg/* branch: the branch is deleted.
+# - Run by hand (Actions → After merge → Run workflow): deletes every seg/* branch that is fully merged into main
+#   and has no open pull request. Branches with commits main doesn't have are never touched.
+# The STATE.md update after a merge is the next segment's first step (docs/STATE.md stays a human-reviewed file).
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  delete-merged-branch:
+    name: Delete the merged seg/* branch
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'seg/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$REF" && echo "Deleted $REF" >> "$GITHUB_STEP_SUMMARY"
+
+  tidy:
+    name: Delete every merged seg/* branch
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].head.ref')
+          for b in $(git for-each-ref --format='%(refname:lstrip=3)' 'refs/remotes/origin/seg/*'); do
+            if echo "$open" | grep -qx "$b"; then echo "Kept $b (open pull request)"; continue; fi
+            if git merge-base --is-ancestor "origin/$b" origin/main; then
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$b" && echo "Deleted $b" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Kept $b (has commits main doesn't have)" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          done

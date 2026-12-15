@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "./fixtures";
-import { hasLocalSupabase, randomMobile, returning, settled } from "./helpers";
+import { hasLocalSupabase, randomMobile, returning, settled, speedBound } from "./helpers";
 import { expectFits, q, recordResponses, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -118,7 +118,7 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     }
     console.log("S9b-5 tap → first answer (ms):", JSON.stringify(Object.fromEntries(Object.entries(times).map(([k, v]) => [k, Math.round(v)]))));
     // Target on a phone: < 100 ms. CI runners are slow and shared: generous limit, real numbers in the log above.
-    for (const [k, v] of Object.entries(times)) expect(v, k).toBeLessThan(1000);
+    for (const [k, v] of Object.entries(times)) speedBound(v, 1000, `S9b-5 ${k}`);
   });
 
   test("S9b-6 · Home, Saved and Profile ask the database in at most 2 waves (Home ≤ 10 calls)", async () => {

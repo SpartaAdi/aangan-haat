@@ -23,7 +23,7 @@ const total = (p: Page, label: "Collected" | "Not paid yet") => p.getByText(labe
 const row = (p: Page, name: string) => p.getByTestId("fee-row").filter({ hasText: name });
 const dueOf = (child: string, col: string) => sql(`select coalesce(${col}::text, '-') from public.due where enrollment_id = '${ids[child]}' and period = '${MONTH}-01'`);
 
-test.describe("Phone steps · Fees", () => {
+test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
   test.beforeAll(async () => {
     await notNearIstMidnight(); // "this month" must not change half-way (31st, 23:59 IST)
     TODAY = istToday();

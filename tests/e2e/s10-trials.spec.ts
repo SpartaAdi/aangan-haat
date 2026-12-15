@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { notNearIstMidnight } from "./phone-helpers";
 
 /**
  * S10 · free trials + parental consent, against the LOCAL Supabase. A guest taps "Book free trial" → signs in → comes
@@ -67,9 +68,10 @@ async function bodiesDuring(page: Page, work: () => Promise<void>): Promise<stri
   return (await Promise.all(seen)).join("\n");
 }
 
-test.describe("S10 · free trials + parental consent", () => {
+test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () => {
   test("setup: a live class page offering free trials (host flat on file, a note); a class later today", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
+    await notNearIstMidnight(20); // S-INFRA: "today" / "this month" must not change half-way through this file
     host = await person(browser, baseURL!, "Priya", "Sharma", true);
     sql(`update public.profile set flat_no = '${FLAT}', flat_status = 'verified', roles = '{resident,host}', last_mode = 'host' where id = '${host.id}'`);
     businessId = uuid(

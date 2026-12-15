@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+// S-INFRA: a stand-in for `psql` inside the official Playwright image on CI, which has no PostgreSQL client (CI
+// installs no system packages). It supports exactly what the e2e tests use:
+//   psql <url> -X -q -t -A -v ON_ERROR_STOP=1 -c "<sql>"
+// and prints what psql prints for that: every row of every statement that returns rows (psql 15+ shows all results),
+// fields joined by "|", NULL as an empty string, values exactly as the server sends them as text. On an error:
+// "ERROR:  <message>" on stderr and exit code 1. Locally the real psql is used (this folder is only on CI's PATH).
+const { Client } = require("pg");
+
+const args = process.argv.slice(2);
+const url = args.find((a) => /^postgres(ql)?:\/\//.test(a));
+const c = args.indexOf("-c");
+if (!url || c < 0 || c + 1 >= args.length) {
+  process.stderr.write("psql stand-in: expected <url> ... -c <sql>\n");
+  process.exit(2);
+}
+const query = args[c + 1];
+
+(async () => {
+  const client = new Client({ connectionString: url, types: { getTypeParser: () => (v) => v } });
+  await client.connect();
+  try {
+    const out = await client.query({ text: query, rowMode: "array" });
+    const results = Array.isArray(out) ? out : [out];
+    const lines = [];
+    for (const r of results) {
+      if (!r.fields || r.fields.length === 0) continue;
+      for (const row of r.rows) lines.push(row.map((v) => (v === null ? "" : String(v))).join("|"));
+    }
+    if (lines.length) process.stdout.write(lines.join("\n") + "\n");
+  } catch (e) {
+    process.stderr.write(`ERROR:  ${e.message}\n`);
+    process.exitCode = 1;
+  } finally {
+    await client.end();
+  }
+})().catch((e) => {
+  process.stderr.write(`psql stand-in: ${e.message}\n`);
+  process.exit(2);
+});

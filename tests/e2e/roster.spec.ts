@@ -74,7 +74,7 @@ async function openStudent(page: Page, phoneTail: string) {
   await page.getByTestId("roster").getByRole("button").filter({ hasText: phoneTail }).first().click();
 }
 
-test.describe("S5 · batches + roster", () => {
+test.describe("S5 · batches + roster", { tag: "@critical" }, () => {
   test("setup: a live class page + a parent + a stranger", async ({ browser, baseURL }) => {
     test.setTimeout(150_000);
     host = await newPerson(browser, baseURL!, "Priya", "host");

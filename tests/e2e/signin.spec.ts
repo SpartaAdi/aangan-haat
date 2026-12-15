@@ -28,7 +28,7 @@ async function buildDanceDraft(page: import("@playwright/test").Page) {
   await page.getByRole("link", { name: "Continue with mobile number" }).click();
 }
 
-test.describe("S2 · sign-in + consent", () => {
+test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
   test("3 · host: Class → Dance → preview → mobile code → consent → draft checklist 3 of 9", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await buildDanceDraft(page);

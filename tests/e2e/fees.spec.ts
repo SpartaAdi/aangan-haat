@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import ExcelJS from "exceljs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
+import { notNearIstMidnight } from "./phone-helpers";
 
 /**
  * S7 · Fees + UPI + ledger — against the LOCAL Supabase.
@@ -69,9 +70,10 @@ async function person(browser: Browser, baseURL: string, first: string, last: st
   return { context, page, mobile, id };
 }
 
-test.describe("S7 · Fees + UPI + ledger", () => {
+test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {
   test("setup: a class page, a monthly ₹1,500 batch, Aarav (parent linked, 10% sibling) and Bina", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
+    await notNearIstMidnight(20); // S-INFRA: "today" / "this month" must not change half-way through this file
     host = await person(browser, baseURL!, "Priya", "Sharma", true);
     parent = await person(browser, baseURL!, "Neha", "Gupta", false);
     businessId = uuid(

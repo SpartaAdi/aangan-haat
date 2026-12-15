@@ -70,7 +70,7 @@ let adminSecret = "";
 let adminMobile = "";
 let adminSignedInAt = 0;
 
-test.describe("S3a · admin + flat verification", () => {
+test.describe("S3a · admin + flat verification", { tag: "@critical" }, () => {
 
   test("admin sets up the authenticator; resident uploads; admin approves; file gone; resident sees Flat confirmed", async ({ browser, baseURL }) => {
     test.setTimeout(90_000);
@@ -212,7 +212,7 @@ test.describe("S3a · admin + flat verification", () => {
   });
 });
 
-test.describe("S3a · 30-day expiry job", () => {
+test.describe("S3a · 30-day expiry job", { tag: "@critical" }, () => {
   test("the cron route needs the secret; a request pending > 30 days loses its file and shows Expired", async ({ browser, baseURL, request }) => {
     expect((await request.get("/api/cron/verification-expiry")).status()).toBe(404);
     expect((await request.get("/api/cron/verification-expiry", { headers: { authorization: "Bearer wrong-secret-wrong-secret" } })).status()).toBe(404);
@@ -258,7 +258,7 @@ test.describe("S3a · Confirm your flat fits in Hindi + Bigger text", () => {
   });
 });
 
-test.describe("S3a · Face ID on an account with an authenticator app", () => {
+test.describe("S3a · Face ID on an account with an authenticator app", { tag: "@critical" }, () => {
   test.skip(({ browserName }) => browserName !== "chromium", "virtual authenticator is Chromium-only");
 
   test("remove asks for the authenticator code first, then removes; no offer sheet at aal1", async ({ browser, baseURL }) => {
@@ -338,7 +338,7 @@ test.describe("S3a · slow phones", () => {
   });
 });
 
-test.describe("S3a · /admin is hidden", () => {
+test.describe("S3a · /admin is hidden", { tag: "@critical" }, () => {
   test("guests and residents get a plain 404; no admin link anywhere in the resident app", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     expect((await page.goto("/admin"))?.status()).toBe(404);

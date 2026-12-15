@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
+import { notNearIstMidnight } from "./phone-helpers";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
@@ -88,9 +89,10 @@ function runningTimes(): { start: string; end: string } {
   return { start: hm(m), end: hm(e) };
 }
 
-test.describe("S6a · Today + attendance", () => {
+test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
   test("setup: a live class page in host view, a batch every day (10 seats), 9 students", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     test.setTimeout(150_000);
+    await notNearIstMidnight(20); // S-INFRA: "today" / "this month" must not change half-way through this file
     host = await newHost(browser, baseURL!);
     businessId = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note)
