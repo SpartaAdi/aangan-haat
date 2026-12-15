@@ -4,7 +4,7 @@
 # Usage: scripts/supabase-start-clean.sh <comma-separated services to exclude>
 set -uo pipefail
 EXCLUDE="${1:?services to exclude}"
-PORTS=(54322 54324 55322)
+PORTS=(54322 54324 25322)
 
 clean() {
   supabase stop --no-backup >/dev/null 2>&1 || true

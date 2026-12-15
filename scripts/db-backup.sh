@@ -17,7 +17,7 @@
 # BACKUP_PASSPHRASE environment variable and is passed to gpg on stdin, never on a command line.
 #
 # Subcommands:
-#   prepare <dir> <major>             make a throwaway Supabase project in <dir> (Postgres <major>, ports 553xx)
+#   prepare <dir> <major>             make a throwaway Supabase project in <dir> (Postgres <major>, ports 253xx)
 #   major <db-url>                    print the server's Postgres major version (e.g. 17)
 #   dump <project-dir> <db-url> <out> roles.sql + schema.sql + data.sql + counts.tsv (rows per table in the dump)
 #   encrypt <in-dir> <out.tar.gz.gpg> tar + gzip + gpg --symmetric AES256; deletes <in-dir> afterwards
@@ -44,8 +44,9 @@ case "$cmd" in
     cfg="$dir/supabase/config.toml"
     sed -i -E "s/^project_id = .*/project_id = \"$RESTORE_ID\"/" "$cfg"
     sed -i -E "s/^major_version = .*/major_version = $major/" "$cfg"
-    # Own ports (553xx), so it can run next to the repo's local Supabase in CI.
-    sed -i -E 's/= 543([0-9]{2})$/= 553\1/' "$cfg"
+    # Own ports (253xx): next to the repo's local Supabase in CI, and below Linux's 32768–60999 range of
+    # temporary ports, which a busy runner may already be using (nightly backup 15 Dec: 55322 "already in use").
+    sed -i -E 's/= 543([0-9]{2})$/= 253\1/' "$cfg"
     echo "Throwaway project ready (Postgres $major)."
     ;;
 

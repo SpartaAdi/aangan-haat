@@ -151,7 +151,7 @@ Needs Docker, the Supabase CLI and this repo on your computer. Ask me to do it w
    scripts/db-backup.sh restore-check /tmp/restore-proj /tmp/restore
    ```
    It prints a table of every table's row count, matching the backup.
-4. Look at the data with any Postgres tool at `postgresql://postgres:postgres@127.0.0.1:55322/postgres`.
+4. Look at the data with any Postgres tool at `postgresql://postgres:postgres@127.0.0.1:25322/postgres`.
 5. When done: `scripts/db-backup.sh stop /tmp/restore-proj`, then delete `/tmp/restore` (it holds unencrypted data).
 
 **Restoring into Production** replaces the live data and loses everything since the backup. It is **never automated** and only happens with your explicit go, typed in a session. When it's needed, I write the exact steps for that day first (which backup, what is lost, put the app in maintenance, restore, check counts, re-open) and you approve them before anything runs.

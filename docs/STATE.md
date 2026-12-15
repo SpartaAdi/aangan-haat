@@ -28,7 +28,11 @@
 - **After-merge Action** deletes the merged `seg/*` branch; "Run workflow" on it tidies every merged `seg/*` branch (this session cannot delete branches).
 - **CLAUDE.md:** Segment rules added; pick-ui-library / review-animations removed (parked for V2). aangan-ui: repo copy is newer (rule 9 "Copy is lean"), nothing to merge in.
 
-**Waiting for Aditya's approval:** `docs/plans/TEST-pyramid.md` (A2 audit + plan to move tests down the pyramid). Old pre-11-Dec branches (S1…S7b, `claude/funny-hamilton-jlcle8`) kept: they hold the only copy of the pre-restart history.
+**Test-pyramid plan** (`docs/plans/TEST-pyramid.md`): **approved as direction, NOT for now** (Aditya, 15 Dec 2026). Its own segment, after the core V1 segments and before the pre-launch audit. Any part that moves or weakens a privacy, RLS, money, sign-in or consent test waits for Aditya's explicit OK.
+
+**Two red runs fixed after the merge (15 Dec, PR "S-INFRA fix"):**
+- *Database backup #4 (nightly, main):* the throwaway restore database couldn't start: port 55322 was already taken on GitHub's machine (it is inside Linux's 32768–60999 range of temporary ports, so a busy runner can grab it; same clash as S9d's backup-path run). Not caused by S-INFRA's secrets or workflows. Fix: the restore database now uses ports 253xx.
+- *After merge #1:* GitHub's own "Automatically delete head branches" (now on) had already deleted `seg/s-infra`, so the delete call got "Reference does not exist" and failed. Fix: a branch already gone counts as done, and every merged seg/* PR now also deletes all other merged seg/* branches (no hand-run needed). Old pre-11-Dec branches (S1…S7b, `claude/funny-hamilton-jlcle8`) kept: they hold the only copy of the pre-restart history.
 
 **Decisions I made:** `psql` stand-in for the Docker image (`tests/e2e/bin/psql`, dev-only `pg`); one "Merge gate" check instead of listing jobs; the CI waits when within 25 min of IST midnight; @critical tagged per describe block; D3 sign-in speed is now a warning; service workers blocked in tests except 10 specs that need them.
 
