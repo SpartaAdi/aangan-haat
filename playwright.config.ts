@@ -3,8 +3,6 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.PORT ?? 3100);
 /** Same build, PASSKEYS=off (tests/e2e/passkeys.spec.ts). */
 const OFF_PORT = PORT + 1;
-// CI installs WebKit so the iPhone project runs real Safari's engine. Locally only Chromium may exist.
-const iphoneEngine = process.env.PW_WEBKIT ? "webkit" : "chromium";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -21,7 +19,9 @@ export default defineConfig({
     serviceWorkers: "allow",
   },
   projects: [
-    { name: "iPhone 13", use: { ...devices["iPhone 13"], browserName: iphoneEngine } },
+    // S-INFRA (Aditya, 15 Dec 2026): the iPhone project runs on WebKit everywhere, locally too: the same engine as CI
+    // and real iPhones. Install it with `pnpm exec playwright install webkit`.
+    { name: "iPhone 13", use: { ...devices["iPhone 13"], browserName: "webkit" } },
     { name: "Pixel 5", use: { ...devices["Pixel 5"] } },
   ],
   // Production build: the service worker only exists there.
