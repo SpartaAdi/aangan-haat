@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
 
 /**
  * S7d · the host bar (Today · Your page · More) on every host screen (Aditya, 11 Dec: "No matter what page we go to,
@@ -38,7 +38,7 @@ async function person(browser: Browser, baseURL: string, first: string): Promise
   await signInWithMobile(page, mobile);
   await nameAndConsent(page, first, "K");
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
   return { context, page, id };
 }
@@ -106,17 +106,26 @@ test.describe("S7d · host bar on every host screen", () => {
       await expect(nav.getByTestId(`host-tab-${tab}`), url).toHaveAttribute("aria-current", "page");
       await expect(nav.locator('[aria-current="page"]'), url).toHaveCount(1);
     }
-    const hidden = [`/host/attendance/${batchId}/${TODAY}`, `/host/batches/${batchId}/add`, `/host/batches/${batchId}/edit`, "/host/batches/new", `/host/batches/${batchId}/time`];
-    for (const url of hidden) {
+    // S10d (replaces X11): the task screens keep the bar too; it steps aside only while the keyboard is open.
+    const tasks = [`/host/attendance/${batchId}/${TODAY}`, `/host/batches/${batchId}/add`, `/host/batches/${batchId}/edit`, "/host/batches/new", `/host/batches/${batchId}/time`];
+    for (const url of tasks) {
       await p.goto(url);
       await expect(p.locator("main"), url).toBeVisible();
-      await expect(p.getByTestId("host-nav"), url).toHaveCount(0);
+      await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await expect(p.getByTestId("host-nav"), url).toBeVisible();
       // Their own ← back is still there.
       await expect(p.getByRole("banner").getByRole("link").or(p.getByRole("banner").getByRole("button")).first(), url).toBeVisible();
     }
-    // Soft navigation: from a task screen back to the batch, the bar comes back; Today → Fees keeps it.
+    // Typing: the bar steps aside, and comes back when the field lets go.
     await p.goto(`/host/batches/${batchId}/edit`);
-    await expect(p.getByTestId("host-nav")).toHaveCount(0);
+    // A phone can't type before the screen has started (hydrated), so wait for that, as a tap would.
+    await untilLive(p.getByTestId("host-nav"));
+    const field = p.locator("main input[type=text], main input:not([type])").first();
+    await untilLive(field);
+    await field.focus();
+    await expect(p.getByTestId("host-nav")).toBeHidden();
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await expect(p.getByTestId("host-nav")).toBeVisible();
     await p.goto(`/host/batches/${batchId}`);
     await expect(p.getByTestId("host-nav")).toBeVisible();
     await p.getByTestId("host-tab-today").click();
@@ -166,16 +175,16 @@ test.describe("S7d · host bar on every host screen", () => {
         await p.goto(url);
         await expect(p.getByTestId("host-nav"), url).toBeVisible();
         await expect(p.locator("main").first(), url).toBeVisible();
-        await p.waitForLoadState("networkidle");
+        await settled(p);
         await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         const top = (await navTop(p))!;
         expect(await contentBottom(p), url).toBeLessThanOrEqual(top + 1);
         expect(await noHorizontalOverflow(p), url).toBe(true);
       }
 
-      // Task screens: no host bar, so their own pinned bars keep the bottom edge.
+      // S10d: task screens show the bar too; their own pinned Save bar sits right above it, never under it.
       await p.goto(`/host/batches/${batchId}/add`);
-      await expect(p.getByTestId("host-nav")).toHaveCount(0);
+      await expect(p.getByTestId("host-nav")).toBeVisible();
       expect(await noHorizontalOverflow(p)).toBe(true);
     });
   }

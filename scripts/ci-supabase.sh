@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # CI: start the local Supabase (Postgres + Auth + Storage + Mailpit) and write .env.local for the app and tests.
 set -euo pipefail
+# S10d: the CLI also reads an old .env.local, whose hook secret would win over the new one below. Start clean.
+rm -f .env.local
 {
   echo "SEND_SMS_HOOK_SECRET=\"v1,whsec_$(openssl rand -base64 32)\""
   echo 'SEND_SMS_HOOK_URI="http://host.docker.internal:3100/api/auth/sms-hook"'
   echo 'SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN="local-placeholder-unused"'
 } > supabase/.env
-supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
+scripts/supabase-start-clean.sh studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta,supavisor
 eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
 {
   echo "SUPABASE_URL=$API_URL"

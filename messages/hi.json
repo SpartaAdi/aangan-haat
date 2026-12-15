@@ -312,7 +312,8 @@
     },
     "continue": "आगे बढ़ें",
     "continueSignIn": "आगे बढ़ें",
-    "reassure": "अगला: draft सेव करने के लिए sign in करें। Publish करने तक यह private रहता है।"
+    "reassure": "अगला: draft सेव करने के लिए sign in करें। Publish करने तक यह private रहता है।",
+    "advancedHint": "और tools बाद में: Profile › Advanced features."
   },
   "hostCategories": {
     "dance": "Dance",
@@ -1415,7 +1416,10 @@
     "longYes": "हाँ, save करें",
     "longFix": "समय ठीक करें",
     "dayAdded": "आज की class के लिए {day} टिक कर दिया है। जोड़ने के लिए “बैच सेव करें” दबाएं।",
-    "cardCountN": "{batches} बैच · {students, plural, one {# स्टूडेंट} other {# स्टूडेंट्स}}"
+    "cardCountN": "{batches} बैच · {students, plural, one {# स्टूडेंट} other {# स्टूडेंट्स}}",
+    "extraClass": "किसी और दिन एक्स्ट्रा क्लास",
+    "ageToTitle": "कितनी उम्र तक (अगर चाहें)",
+    "ageToNone": "सिर्फ यही group"
   },
   "join": {
     "bar": "क्लास का invite",
@@ -1509,7 +1513,19 @@
     "addTodayBody": "उस बैच में {day} टिक हो जाएगा। बाद में कभी भी बदल सकते हैं।",
     "extraToday": "आज एक्स्ट्रा क्लास",
     "everyWeekInstead": "इसकी जगह हर हफ़्ते {day} जोड़ें",
-    "extraChip": "एक्स्ट्रा क्लास"
+    "extraChip": "एक्स्ट्रा क्लास",
+    "yourClasses": "आपकी क्लासें",
+    "classToday": "आज",
+    "classTomorrow": "कल",
+    "classNothingSoon": "अगले 60 दिन में कोई क्लास नहीं",
+    "classStudents": "स्टूडेंट्स",
+    "classEdit": "बदलें",
+    "classExtra": "एक्स्ट्रा क्लास",
+    "seeAllClasses": "सभी {n} क्लासें देखें",
+    "seeFewerClasses": "कम दिखाएं",
+    "nudgeTitle": "आप Aangan बहुत use कर रहे हैं. और tools चाहिए?",
+    "nudgeOpen": "Tools देखें",
+    "nudgeDismiss": "नहीं, धन्यवाद"
   },
   "attendance": {
     "title": "Attendance लगाएं",
@@ -1599,7 +1615,8 @@
     "addFromOtherHint": "छूटी हुई class पूरी करने वाले बच्चे के लिए।",
     "extraLine": "एक्स्ट्रा क्लास",
     "extraOther": "एक्स्ट्रा क्लास · {date}",
-    "toastCleared": "{name} · मार्क हटाया"
+    "toastCleared": "{name} · मार्क हटाया",
+    "markOther": "बाकी {n} की ‘आए’ लगाएं"
   },
   "parentClass": {
     "title": "क्लास",
@@ -1992,7 +2009,8 @@
       "cancel": "क्लास कैंसल",
       "time": "समय बदला",
       "holiday": "छुट्टी",
-      "custom": "अपना मैसेज"
+      "custom": "अपना मैसेज",
+      "extra": "एक्स्ट्रा क्लास"
     },
     "holidayTitle": "छुट्टी",
     "allClasses": "मेरी सारी क्लास",
@@ -2339,7 +2357,8 @@
     "saved": "सेव हो गया",
     "trialToday": "आज फ़्री ट्रायल: {names}",
     "trialChip": "ट्रायल",
-    "noteCount": "{count}/{max}"
+    "noteCount": "{count}/{max}",
+    "ageVsClass": "उम्र {child} · class {range} की है"
   },
   "extraClass": {
     "title": "एक्स्ट्रा क्लास",
@@ -2361,6 +2380,31 @@
       "invalid": "आज से 14 दिन तक का कोई दिन चुनें।",
       "times": "क्लास शुरू होने के बाद ही ख़त्म हो सकती है।",
       "failed": "सेव नहीं हुआ। इंटरनेट देखें और फिर कोशिश करें।"
-    }
+    },
+    "laterDate": "या बाद की कोई तारीख़",
+    "laterHint": "{date} तक।"
+  },
+  "modePill": {
+    "host": "होस्ट",
+    "parent": "पैरेंट",
+    "labelHost": "आप होस्ट व्यू में हैं। व्यू बदलें",
+    "labelParent": "आप पैरेंट व्यू में हैं। व्यू बदलें"
+  },
+  "advanced": {
+    "title": "Advanced features",
+    "body": "बड़ी classes के लिए extra tools. बंद करने पर tool छिपता है, कुछ नहीं मिटता.",
+    "discounts": {
+      "title": "Discount",
+      "body": "किसी student की fee कम करें (भाई-बहन, जल्दी join)."
+    },
+    "fee_types": {
+      "title": "हर class या एक बार की fee",
+      "body": "महीने की जगह हर class के हिसाब से, या एक बार fee लें."
+    },
+    "poster": {
+      "title": "Poster और QR code",
+      "body": "आपके page के QR code वाला A5 poster print करें."
+    },
+    "failed": "Save नहीं हुआ. फिर से try करें."
   }
 }

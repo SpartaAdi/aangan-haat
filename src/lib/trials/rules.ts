@@ -12,7 +12,8 @@ export type AgeBand = "2-4" | "5-7" | "8-10" | "11-13" | "adults";
 export const CHILD_BANDS: AgeBand[] = ["2-4", "5-7", "8-10", "11-13"];
 
 export type Slot = { date: string; start: string; end: string };
-export type TrialBatch = { id: string; name: string; age_band: AgeBand; slots: Slot[] };
+/** S10d Part F: age_band_to = upper end of the class's age range (null/absent = one band). */
+export type TrialBatch = { id: string; name: string; age_band: AgeBand; age_band_to?: AgeBand | null; slots: Slot[] };
 export type TrialSlots = { offers: boolean; batches: TrialBatch[] };
 
 export type TrialState = "requested" | "accepted" | "declined" | "expired" | "cancelled" | "enrolled" | "ended";
@@ -42,6 +43,9 @@ export type HostTrial = {
   page: string;
   batch: string;
   batch_id: string;
+  /** S10d Part F: the class's range, beside the child's age group (absent from an older database function). */
+  batch_band?: AgeBand;
+  batch_band_to?: AgeBand | null;
   date: string;
   start: string;
   end: string;

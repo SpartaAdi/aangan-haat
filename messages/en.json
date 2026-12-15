@@ -312,7 +312,8 @@
     },
     "continue": "Continue",
     "continueSignIn": "Continue",
-    "reassure": "Next: sign in to save your draft. It stays private until you publish."
+    "reassure": "Next: sign in to save your draft. It stays private until you publish.",
+    "advancedHint": "More tools later: Profile › Advanced features."
   },
   "hostCategories": {
     "dance": "Dance",
@@ -1415,7 +1416,10 @@
     "longYes": "Yes, save",
     "longFix": "Fix the time",
     "dayAdded": "{day} is ticked for today's class. Tap Save batch to add it.",
-    "cardCountN": "{batches, plural, one {# batch} other {# batches}} · {students, plural, one {# student} other {# students}}"
+    "cardCountN": "{batches, plural, one {# batch} other {# batches}} · {students, plural, one {# student} other {# students}}",
+    "extraClass": "Extra class on another day",
+    "ageToTitle": "Up to (optional)",
+    "ageToNone": "Just this group"
   },
   "join": {
     "bar": "Class invite",
@@ -1509,7 +1513,19 @@
     "addTodayBody": "We'll tick {day} on that batch. You can change it any time.",
     "extraToday": "Extra class today",
     "everyWeekInstead": "Add {day} every week instead",
-    "extraChip": "Extra class"
+    "extraChip": "Extra class",
+    "yourClasses": "Your classes",
+    "classToday": "Today",
+    "classTomorrow": "Tomorrow",
+    "classNothingSoon": "No class in the next 60 days",
+    "classStudents": "Students",
+    "classEdit": "Edit",
+    "classExtra": "Extra class",
+    "seeAllClasses": "See all {n} classes",
+    "seeFewerClasses": "Show fewer",
+    "nudgeTitle": "You're using Aangan a lot. Want more tools?",
+    "nudgeOpen": "See tools",
+    "nudgeDismiss": "No thanks"
   },
   "attendance": {
     "title": "Mark attendance",
@@ -1599,7 +1615,8 @@
     "addFromOtherHint": "For a child making up a missed class.",
     "extraLine": "Extra class",
     "extraOther": "Extra class · {date}",
-    "toastCleared": "{name} · not marked"
+    "toastCleared": "{name} · not marked",
+    "markOther": "Mark other {n} present"
   },
   "parentClass": {
     "title": "Class",
@@ -1992,7 +2009,8 @@
       "cancel": "Class cancelled",
       "time": "Time changed",
       "holiday": "Holiday",
-      "custom": "Custom"
+      "custom": "Custom",
+      "extra": "Extra class"
     },
     "holidayTitle": "Holiday",
     "allClasses": "All my classes",
@@ -2339,7 +2357,8 @@
     "saved": "Saved",
     "trialToday": "Free trial today: {names}",
     "trialChip": "Trial",
-    "noteCount": "{count}/{max}"
+    "noteCount": "{count}/{max}",
+    "ageVsClass": "Age group {child} · class is {range}"
   },
   "extraClass": {
     "title": "Extra class",
@@ -2361,6 +2380,31 @@
       "invalid": "Pick a day from today up to 14 days ahead.",
       "times": "The class has to end after it starts.",
       "failed": "Couldn't save. Check your internet and try again."
-    }
+    },
+    "laterDate": "Or a later date",
+    "laterHint": "Up to {date}."
+  },
+  "modePill": {
+    "host": "Host",
+    "parent": "Parent",
+    "labelHost": "You're in host view. Switch view",
+    "labelParent": "You're in parent view. Switch view"
+  },
+  "advanced": {
+    "title": "Advanced features",
+    "body": "Extra tools for busy classes. Off hides a tool; nothing is deleted.",
+    "discounts": {
+      "title": "Discounts",
+      "body": "Give a student a lower fee (sibling, early sign-up)."
+    },
+    "fee_types": {
+      "title": "Per-class and one-time fees",
+      "body": "Charge per class attended, or once, instead of monthly."
+    },
+    "poster": {
+      "title": "Poster and QR code",
+      "body": "Print an A5 poster with a QR code to your page."
+    },
+    "failed": "Couldn't save. Try again."
   }
 }

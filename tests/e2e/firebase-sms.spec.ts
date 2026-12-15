@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { hasLocalSupabase, noHorizontalOverflow, randomMobile, returning } from "./helpers";
+import { expect, test } from "./fixtures";
+import { hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled } from "./helpers";
 
 /**
  * Firebase phone sign-in, local half (fake Firebase in the browser, real Supabase + Send SMS Hook).
@@ -41,11 +41,11 @@ test.describe("S2 follow-up · Firebase SMS", () => {
       if (r.request().resourceType() === "script") bodies.push(await r.text().catch(() => ""));
     });
     await page.goto("/signin");
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     // Neither Firebase nor its local stand-in are part of the sign-in menu.
     expect(bodies.some((b) => b.includes("identitytoolkit") || b.includes("919000000000"))).toBe(false);
     await page.goto("/signin/phone");
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     // …nor of the phone screen's first load: it starts when the person taps into the number box.
     expect(bodies.some((b) => b.includes("919000000000"))).toBe(false);
     await page.getByLabel("Mobile number").focus();

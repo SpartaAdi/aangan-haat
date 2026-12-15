@@ -1,0 +1,257 @@
+import { expect, test } from "./fixtures";
+import { hasLocalSupabase, untilLive } from "./helpers";
+import { addDays, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+/**
+ * S10d · host home "two taps" (docs/PHONE-TESTS-MAP.md S10d-1 … 10), against the LOCAL Supabase. Every test waits for
+ * the real screen (a testid only the loaded screen has). Rules in the database: pgTAP s10d_advanced, s10d_age_range.
+ * Trial Enrol on Today: s10-trials S10-6 (edited in S10d). Bar + keyboard on every task screen: host-bar.spec.
+ */
+test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
+test.describe.configure({ mode: "serial" });
+
+const RUN = tag();
+const TODAY = istToday();
+const dow = (date: string) => {
+  const js = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return js === 0 ? 7 : js;
+};
+const TODAY_DOW = dow(TODAY);
+const OTHER = (TODAY_DOW % 7) + 1;
+const pageA = `Meena's Kathak ${RUN}`;
+const pageB = `Meena's Chess ${RUN}`;
+
+let host: Person;
+let parent: Person;
+let pageAId = "";
+let pageBId = "";
+let kathak = "";
+let chess = "";
+let eAarav = "";
+
+function enrol(business: string, batch: string, child: string, phone: string, linkTo?: string): string {
+  const s = uuid(
+    sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band ${linkTo ? ", parent_profile_id, consent_state" : ""})
+         values ('${business}', '${phone}', 'Parent ${child}', ${q(child)}, '5-7' ${linkTo ? `, '${linkTo}', 'parent_confirmed'` : ""}) returning id`),
+  );
+  return uuid(sql(`insert into public.enrollment (batch_id, student_id, joined_on) values ('${batch}', '${s}', '${addDays(TODAY, -80)}') returning id`));
+}
+const rnd = () => `98${Math.floor(1e7 + Math.random() * 9e7)}`;
+
+test.describe("S10d · host home two taps", () => {
+  test("setup: a host with 2 class pages (Kathak today, Chess tomorrow), 3 children; the host is also a parent elsewhere", async ({ browser, baseURL }) => {
+    test.setTimeout(240_000);
+    await notNearIstMidnight(20);
+    host = await signedIn(browser, baseURL!, "Meena", "Iyer", true);
+    parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
+    sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id = '${host.id}'`);
+    const page = (name: string, cat: string) =>
+      uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio)
+                values ('${host.id}', 'class', '${cat}', ${q(name)}, 'tower', (select id from public.tower where code = 'B2'), '{5-7}', 'Classes for children, every week.') returning id`));
+    pageAId = page(pageA, "dance");
+    pageBId = page(pageB, "chess");
+    sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id in ('${pageAId}', '${pageBId}')`);
+    kathak = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+                       values ('${pageAId}', ${q(`Kathak ${RUN}`)}, '{${TODAY_DOW}}', '23:55', '23:59', '5-7', 10, 1500, 'monthly') returning id`));
+    chess = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+                      values ('${pageBId}', ${q(`Chess ${RUN}`)}, '{${OTHER}}', '07:00', '08:30', '5-7', 10, 1000, 'monthly') returning id`));
+    eAarav = enrol(pageAId, kathak, "Aarav", digits(parent.mobile), parent.id);
+    enrol(pageAId, kathak, "Diya", rnd());
+    const eKabir = enrol(pageAId, kathak, "Kabir", rnd());
+    sql(`insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to)
+         select '${pageAId}', '${kathak}', e.id, e.student_id, 'absent', '${TODAY}', '${TODAY}' from public.enrollment e where e.id = '${eKabir}'`);
+    // Aarav's history, on class days (the parent's list shows class days): a week ago, and 7 weeks ago (always an earlier month than 14 days back).
+    for (const d of [addDays(TODAY, -7), addDays(TODAY, -49)]) {
+      sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status)
+           select '${kathak}', e.id, e.student_id, '${d}', 'present' from public.enrollment e where e.id = '${eAarav}'`);
+    }
+    // The host is also a parent: her son in another host's class (a third person's, so Neha stays a parent only).
+    const artHost = await signedIn(browser, baseURL!, "Ravi", "Menon");
+    await artHost.context.close();
+    const other = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id) values ('${artHost.id}', 'class', 'art_craft', ${q(`Art ${RUN}`)}, 'tower', (select id from public.tower where code = 'A1')) returning id`));
+    sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
+         values ('${other}', '${digits(host.mobile)}', 'Meena', 'Ishaan', '5-7', '${host.id}', 'parent_confirmed')`);
+  });
+
+  test("S10d-1 · Your classes on Today: every page's batches, time first, page name shown; Students / Edit in 1 tap; still 3 tiles", async () => {
+    const p = host.page;
+    await p.goto("/host/today");
+    await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
+    const list = p.getByTestId("your-classes");
+    await expect(list.getByTestId("your-class")).toHaveCount(2);
+    await expect(list.locator(`[data-batch="${chess}"]`).getByTestId("your-class-title")).toHaveText(`7–8:30 AM · Chess ${RUN}`);
+    await expect(list.locator(`[data-batch="${chess}"]`).getByTestId("your-class-when")).toContainText(pageB);
+    // 1 tap from Today: the Chess batch's students, though Kathak's page was in use.
+    await list.locator(`[data-batch="${chess}"]`).getByTestId("your-class-students").click();
+    await p.waitForURL(`**/host/batches/${chess}`);
+    await expect(p.getByTestId("extra-class-link")).toBeVisible();
+    await p.goto("/host/today");
+    await p.getByTestId("your-classes").locator(`[data-batch="${kathak}"]`).getByTestId("your-class-edit").click();
+    await p.waitForURL(`**/host/batches/${kathak}/edit`);
+    await expect(p.getByTestId("save-batch")).toBeVisible();
+  });
+
+  test("S10d-2 · Extra class from a batch card: 60 days ahead saves; 61 is refused", async () => {
+    const p = host.page;
+    await p.goto("/host/today");
+    await p.getByTestId("your-classes").locator(`[data-batch="${chess}"]`).getByTestId("your-class-extra").click();
+    await p.waitForURL((u) => u.pathname === "/host/today/extra" && u.searchParams.get("batch") === chess);
+    const later = p.getByTestId("extra-later");
+    await expect(later).toHaveAttribute("max", addDays(TODAY, 60));
+    await later.fill(addDays(TODAY, 60));
+    await p.getByTestId("extra-save").click();
+    await p.waitForURL((u) => u.pathname === "/host/message");
+    expect(sql(`select count(*) from public.batch_extra_session where batch_id = '${chess}' and session_date = '${addDays(TODAY, 60)}'`)).toBe("1");
+    await p.goto(`/host/today/extra?batch=${chess}&more=1`);
+    await p.getByTestId("extra-later").evaluate((el, v) => ((el as HTMLInputElement).max = v), addDays(TODAY, 61));
+    await p.getByTestId("extra-later").fill(addDays(TODAY, 61));
+    await p.getByTestId("extra-save").click();
+    await expect(p.getByTestId("extra-problem")).toBeVisible();
+    expect(sql(`select count(*) from public.batch_extra_session where batch_id = '${chess}' and session_date = '${addDays(TODAY, 61)}'`)).toBe("0");
+  });
+
+  test("S10d-3 · Message has Extra class too; the batch screen links to it", async () => {
+    const p = host.page;
+    await p.goto("/host/message");
+    await p.getByTestId("msg-kind-extra").click();
+    await p.waitForURL((u) => u.pathname === "/host/today/extra");
+    // Kathak is on the host's other page: go the way a host does (Your classes › Students), which picks that page.
+    await p.goto("/host/today");
+    await p.locator(`[data-testid="your-class"][data-batch="${kathak}"]`).getByTestId("your-class-students").click();
+    await p.waitForURL((u) => u.pathname === `/host/batches/${kathak}`);
+    await expect(p.getByTestId("extra-class-link")).toHaveAttribute("href", `/host/today/extra?batch=${kathak}&more=1`);
+  });
+
+  test("S10d-4 · the bar stays on Mark attendance and steps aside while typing (Add students)", async () => {
+    const p = host.page;
+    await p.goto(`/host/attendance/${kathak}/${TODAY}`);
+    await expect(p.getByTestId("att-list")).toBeVisible();
+    await expect(p.getByTestId("host-nav")).toBeVisible();
+    await p.goto(`/host/batches/${kathak}/add`);
+    await untilLive(p.getByTestId("host-nav"));
+    const field = p.locator("main textarea, main input[type=text], main input:not([type])").first();
+    await untilLive(field);
+    await field.focus();
+    await expect(p.getByTestId("host-nav")).toBeHidden();
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await expect(p.getByTestId("host-nav")).toBeVisible();
+  });
+
+  test("S10d-5 · Host / Parent pill: shows the view; tap opens the switch in Profile", async () => {
+    const p = host.page;
+    await p.goto("/host/today");
+    const pill = p.getByTestId("mode-pill");
+    await expect(pill).toHaveAttribute("data-mode", "host");
+    await pill.click();
+    await p.waitForURL((u) => u.pathname === "/profile");
+    await expect(p.getByTestId("switch-view")).toBeVisible();
+    // A parent who isn't a host: no pill.
+    await parent.page.goto("/activities");
+    await expect(parent.page.getByTestId("open-class").or(parent.page.getByTestId("my-classes")).first()).toBeVisible();
+    await expect(parent.page.getByTestId("mode-pill")).toHaveCount(0);
+  });
+
+  test("S10d-6 · Mark attendance: the child with a parent's note is on top, not marked; “Mark other 2 present”", async () => {
+    const p = host.page;
+    await p.goto(`/host/attendance/${kathak}/${TODAY}`);
+    const rows = p.getByTestId("att-row");
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toContainText("Kabir");
+    await expect(rows.first()).toHaveAttribute("data-status", "none");
+    await expect(p.getByTestId("all-present")).toHaveText("Mark other 2 present");
+    await p.getByTestId("all-present").click();
+    await expect(rows.filter({ hasText: "Aarav" })).toHaveAttribute("data-status", "present");
+    await expect(rows.filter({ hasText: "Kabir" })).toHaveAttribute("data-status", "absent");
+  });
+
+  test("S10d-7 · parent's 90 days: by month, this month open, an older month folded", async () => {
+    const pp = parent.page;
+    await pp.goto(`/activities/${eAarav}`);
+    await expect(pp.getByTestId("history")).toBeVisible();
+    const old = addDays(TODAY, -49);
+    // Every month before the one 14 days back is folded (each class day is listed, so there can be more than one).
+    const oldRow = pp.locator(`[data-testid="history-row"][data-date="${old}"]`);
+    const folded = pp.getByTestId("history-month-folded").filter({ has: oldRow });
+    await expect(folded).toHaveCount(1);
+    await expect(oldRow).toBeHidden();
+    await folded.locator("summary").click();
+    await expect(oldRow).toBeVisible();
+    await expect(pp.locator(`[data-testid="history-row"][data-date="${addDays(TODAY, -7)}"]`)).toBeVisible();
+  });
+
+  test("S10d-8 · Advanced features: Off for a new host (no poster, no fee types, no discount); On shows them; Off deletes nothing", async () => {
+    const p = host.page;
+    await p.goto("/profile");
+    const card = p.getByTestId("advanced-card");
+    for (const k of ["discounts", "fee_types", "poster"]) await expect(card.getByTestId(`advanced-${k}`)).toHaveAttribute("data-on", "false");
+    await p.goto("/host");
+    await expect(p.getByTestId("share-row")).toBeVisible();
+    await expect(p.getByTestId("poster-link")).toHaveCount(0);
+    await p.goto("/host/batches/new");
+    await expect(p.getByTestId("save-batch")).toBeVisible();
+    await expect(p.getByTestId("fee-cycle")).toHaveCount(0);
+    await p.goto(`/host/batches/${kathak}`);
+    await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Diya" }).click();
+    await expect(p.getByTestId("save-student").or(p.getByRole("dialog")).first()).toBeVisible();
+    await expect(p.getByTestId("discount-part")).toHaveCount(0);
+    // Turn Discounts and Poster on.
+    await p.goto("/profile");
+    await untilLive(card.getByTestId("advanced-discounts").getByRole("switch"));
+    await card.getByTestId("advanced-discounts").getByRole("switch").click();
+    await card.getByTestId("advanced-poster").getByRole("switch").click();
+    await expect.poll(() => sql(`select count(*) from public.profile_feature where profile_id = '${host.id}' and enabled`)).toBe("2");
+    await p.goto(`/host/batches/${kathak}`);
+    await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Diya" }).click();
+    await expect(p.getByTestId("discount-part")).toBeVisible();
+    await p.goto("/host");
+    await expect(p.getByTestId("poster-link")).toBeVisible();
+    // Existing users keep their tools: a per-class batch means fee types are On without any choice saved.
+    sql(`update public.batch set fee_cycle = 'per_session' where id = '${chess}'`);
+    await p.goto("/profile");
+    await expect(p.getByTestId("advanced-fee_types")).toHaveAttribute("data-on", "true");
+    // Off never deletes: turning fee types Off keeps the batch's per-class fee.
+    await untilLive(p.getByTestId("advanced-fee_types").getByRole("switch"));
+    await p.getByTestId("advanced-fee_types").getByRole("switch").click();
+    await expect.poll(() => sql(`select enabled::text from public.profile_feature where profile_id = '${host.id}' and feature = 'fee_types'`)).toBe("false");
+    expect(sql(`select fee_cycle from public.batch where id = '${chess}'`)).toBe("per_session");
+    sql(`update public.batch set fee_cycle = 'monthly' where id = '${chess}'`);
+  });
+
+  test("S10d-9 · age range: Edit batch “Up to 8–10” → saved; Your page's Batches and the public page say Ages 5–10", async () => {
+    const p = host.page;
+    await p.goto(`/host/batches/${kathak}/edit`);
+    const to = p.getByTestId("age-to");
+    await untilLive(to.getByRole("radio", { name: "5–10" }));
+    await to.getByRole("radio", { name: "5–10" }).click();
+    await p.getByTestId("save-batch").click();
+    await expect.poll(() => sql(`select coalesce(age_band_to, '-') from public.batch where id = '${kathak}'`)).toBe("8-10");
+    // Save goes back to the batch screen; wait for that before moving on, or the two page loads collide.
+    await p.waitForURL((u) => u.pathname === `/host/batches/${kathak}`);
+    await p.goto("/host/batches");
+    await expect(p.getByText(/Ages 5–10/).first()).toBeVisible();
+    const code = sql(`select page_code from public.business where id = '${pageAId}'`);
+    await parent.page.goto(`/p/${code}`);
+    await expect(parent.page.getByText(/Ages 5–10/).first()).toBeVisible();
+  });
+
+  test("S10d-10 · Hindi + Bigger text at 320 px: Today, Profile (Advanced), Edit batch, Mark attendance, the parent's class page", async ({ browser, baseURL }, info) => {
+    test.setTimeout(150_000);
+    const h = await sameUser(browser, baseURL!, host, { width: 320, height: 640, locale: "hi", large: true });
+    for (const [url, ready] of [
+      ["/host/today", "your-classes"],
+      ["/profile", "advanced-card"],
+      [`/host/batches/${kathak}/edit`, "age-to"],
+      [`/host/attendance/${kathak}/${TODAY}`, "att-list"],
+    ] as const) {
+      await h.page.goto(url);
+      await expect(h.page.getByTestId(ready)).toBeVisible();
+      await expectFits(h.page, info, `S10d-10 hi large 320 ${url}`);
+    }
+    const pp = await sameUser(browser, baseURL!, parent, { width: 320, height: 640, locale: "hi", large: true });
+    await pp.page.goto(`/activities/${eAarav}`);
+    await expect(pp.page.getByTestId("history")).toBeVisible();
+    await expectFits(pp.page, info, "S10d-10 hi large 320 parent class");
+    await h.context.close();
+    await pp.context.close();
+  });
+});

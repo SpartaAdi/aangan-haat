@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { hasLocalSupabase, localEnv, noHorizontalOverflow } from "./helpers";
+import { expect, test, type Page } from "./fixtures";
+import { hasLocalSupabase, localEnv, noHorizontalOverflow, settled, untilLive } from "./helpers";
 import { addDays, digits, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -204,6 +204,8 @@ test.describe("S10b · extra class today", () => {
     await p.goto(`/host/batches/${batchId}/time?cancel=1`);
     await expect(p.getByTestId("time-save")).toBeVisible();
     await expect(p.getByTestId("time-item").and(p.locator('[data-extra="1"]'))).toHaveCount(2); // today + later, in Coming up
+    // Type only once the screen is live: a date typed before React starts is lost and Save stays off (seen once on iPhone).
+    await untilLive(p.getByTestId("time-date"));
     await p.getByTestId("time-date").fill(later);
     await p.getByTestId("time-save").click();
     await p.waitForURL((u) => u.pathname === "/host/message" && u.searchParams.get("kind") === "cancel");
@@ -212,6 +214,7 @@ test.describe("S10b · extra class today", () => {
     // Today's extra class has a mark (S10b-4): refused.
     await p.goto(`/host/batches/${batchId}/time?cancel=1`);
     await expect(p.getByTestId("time-save")).toBeVisible();
+    await untilLive(p.getByTestId("time-date"));
     await p.getByTestId("time-date").fill(TODAY);
     await p.getByTestId("time-save").click();
     await expect(p.getByTestId("time-problem")).toHaveText("Someone is already marked for that day, so it can't be cancelled.");
@@ -239,7 +242,7 @@ test.describe("S10b · extra class today", () => {
     const ohRead = recordBodies(oh);
     await oh.goto("/host/today");
     await expect(oh.getByTestId("today-date")).toBeVisible();
-    await oh.waitForLoadState("networkidle");
+    await settled(oh);
     // Mark attendance for this batch (fetched with their sign-in, redirects not followed): no batch in the answer.
     const ohSheet = await oh.request.get(`/host/attendance/${batchId}/${TODAY}`, { maxRedirects: 0 });
     expect((await ohSheet.text()).includes(batchName), "another host got the batch on Mark attendance").toBe(false);
@@ -267,7 +270,7 @@ test.describe("S10b · extra class today", () => {
     const g = await guest.newPage();
     const gRead = recordBodies(g);
     await g.goto(`/p/${pageCode}`);
-    await g.waitForLoadState("networkidle");
+    await settled(g);
     for (const { url, body } of await gRead()) {
       // The text catalogue holds "Extra class · {date}" templates; a filled-in line would mean data reached a guest.
       expect(/Extra class · [^{]/.test(body), `the public page shows an extra class (${url})`).toBe(false);
@@ -296,7 +299,7 @@ test.describe("S10b · extra class today", () => {
     await p.goto("/activities");
     const card = p.getByTestId("match-card");
     await expect(card).toHaveCount(1);
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await card.getByTestId("match-consent-box").check();
     await card.getByTestId("match-yes").click();
     await expect(p.getByTestId("match-card")).toHaveCount(0);

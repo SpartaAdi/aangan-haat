@@ -1,6 +1,7 @@
 import { CalendarCheck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
+import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -97,7 +98,15 @@ export default async function ActivitiesPage() {
   }
   return (
     <>
-      <TopBar title={t("title")} action={<UpdatesBell count={unread} />} />
+      <TopBar
+        title={t("title")}
+        action={
+          <>
+            <ModePill account={account} />
+            <UpdatesBell count={unread} />
+          </>
+        }
+      />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         {cards.length > 0 && <MatchCards cards={cards} />}
         {trials.length > 0 && <MyTrials trials={trials} locale={loc} />}

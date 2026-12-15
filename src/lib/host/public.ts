@@ -14,6 +14,8 @@ export type PublicBatch = {
   /** S6d: a different time on some weekdays. */
   day_times?: DayTimes | null;
   age_band: string;
+  /** S10d Part F: upper end of the age range, or null/absent. */
+  age_band_to?: string | null;
   fee: number;
   cycle: "monthly" | "per_session" | "one_time";
   seats_left: number;

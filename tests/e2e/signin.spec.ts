@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /** Tap Continue and wait until the screen has actually changed (avoids double-taps mid-navigation). */
 async function next(page: Page) {
@@ -6,7 +6,7 @@ async function next(page: Page) {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL((u) => u.toString() !== before);
 }
-import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S2 sign-in against the LOCAL Supabase (supabase start): real Supabase Auth, the real Send SMS
@@ -48,7 +48,7 @@ test.describe("S2 · sign-in + consent", () => {
     await expect(page.getByTestId("batches-card")).toContainText("Add your first batch");
     await expect(page.getByTestId("batches-card")).toContainText("Optional");
     // One way into help (Aditya, 4 Dec): "Need help?" → WhatsApp Aditya · Write to Aangan · Email.
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     await page.getByTestId("need-help").click();
     await expect(page.getByTestId("help-whatsapp")).toHaveAttribute("href", /wa\.me\/.*text=Hi%20Aditya/);
     await expect(page.getByTestId("ask-aangan")).toHaveAttribute("href", "/profile/help#ask");
@@ -119,7 +119,7 @@ test.describe("S2 · sign-in + consent", () => {
     await page.getByLabel("Mobile number").fill(randomMobile()); // React hasn't started yet
     release();
     await page.waitForFunction(() => document.querySelector("button[type=submit]") && !(document.querySelector("button[type=submit]") as HTMLButtonElement).disabled);
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     await page.getByRole("button", { name: "Send code by SMS" }).click();
     await expect(page.getByText("We sent a code to")).toBeVisible();
   });
@@ -220,9 +220,14 @@ test.describe("S2 · sign-in + consent", () => {
     // The language switch saves + refreshes in the background; let it finish before navigating away
     // (WebKit raced here: the refresh landed on top of the next page.goto).
     await expect(p2.locator('[role="group"][aria-busy="true"]')).toHaveCount(0);
-    await p2.waitForLoadState("networkidle");
+    // The refresh has landed only when the server-drawn page is in Hindi: the switch's own label reads "भाषा".
+    await expect(p2.getByRole("group", { name: "भाषा" })).toBeVisible();
+    await settled(p2);
     for (const path of ["/", "/profile", "/signin/consent", "/onboarding/host?s=1"]) {
       await p2.goto(`${baseURL}${path}`);
+      // Already agreed: Consent sends the person on to Home after its loading screen. Wait for it, so it can't
+      // land on top of the next page.
+      if (path === "/signin/consent") await p2.waitForURL(`${baseURL}/`);
       expect(await noHorizontalOverflow(p2), `hi ${path}`).toBe(true);
     }
     await p2.goto(`${baseURL}/profile`);

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import ExcelJS from "exceljs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S5 · batches + roster — against the LOCAL Supabase. Aditya's 12-step list, in order:
@@ -64,7 +64,7 @@ async function publicSeats(browser: Browser, baseURL: string): Promise<{ seats: 
   });
   await page.goto(`/p/${code}`);
   const seats = (await page.getByTestId("public-seats").first().innerText()).trim();
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   bodies.push(await page.content());
   await context.close();
   return { seats, bodies: bodies.join("\n") };
@@ -86,6 +86,8 @@ test.describe("S5 · batches + roster", () => {
     code = sql(`select page_code from public.business where id = '${businessId}'`);
     sql(`update public.profile set flat_status = 'verified', flat_no = 'B2-102', tower_id = (select id from public.tower where code = 'B2') where id = '${host.id}'`);
     sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id = '${businessId}'`);
+    // S10d Part E: discounts / poster now sit behind Profile › Advanced features (Off for a new host); this test uses it.
+    sql(`insert into public.profile_feature (profile_id, feature, enabled) values ('${host.id}', 'discounts', true) on conflict do nothing`);
     parent = await newPerson(browser, baseURL!, "Asha");
     stranger = await newPerson(browser, baseURL!, "Ravi");
   });
@@ -108,7 +110,9 @@ test.describe("S5 · batches + roster", () => {
     await p.getByRole("radiogroup", { name: "Age group" }).getByRole("radio", { name: "5–7" }).click();
     await p.getByRole("radiogroup", { name: "How many seats?" }).getByRole("radio", { name: "10", exact: true }).click();
     await p.getByRole("radiogroup", { name: "Fee" }).getByRole("radio", { name: "₹1,500" }).click();
-    await p.getByRole("radiogroup", { name: "How is it paid?" }).getByRole("radio", { name: "Monthly" }).click();
+    // S10d Part E: other fee types are behind Advanced features (Off for a new host), so "How is it paid?" isn't shown
+    // and every new batch is monthly (the default).
+    await expect(p.getByTestId("fee-cycle")).toHaveCount(0);
     await expect(p.getByTestId("batch-name")).toHaveValue("Kathak");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.getByTestId("save-batch").click();
@@ -234,7 +238,7 @@ test.describe("S5 · batches + roster", () => {
 
     // A different number → nothing linked.
     await stranger.page.goto(`/join/${token}`);
-    await stranger.page.waitForLoadState("networkidle"); // hydrated: the button's handler is attached
+    await settled(stranger.page); // hydrated: the button's handler is attached
     await stranger.page.getByTestId("join-consent-box").check(); // S10: the consent box comes first
     await stranger.page.getByTestId("join-confirm").click();
     await expect(stranger.page.getByTestId("join-mismatch")).toBeVisible();
@@ -242,7 +246,7 @@ test.describe("S5 · batches + roster", () => {
 
     // The matching number → linked, parent_confirmed.
     await parent.page.goto(`/join/${token}`);
-    await parent.page.waitForLoadState("networkidle"); // hydrated: the button's handler is attached
+    await settled(parent.page); // hydrated: the button's handler is attached
     await parent.page.getByTestId("join-consent-box").check(); // S10: the consent box comes first
     await parent.page.getByTestId("join-confirm").click();
     await expect(parent.page.getByTestId("join-linked")).toBeVisible();
@@ -370,7 +374,7 @@ test.describe("S5 · batches + roster", () => {
     // Your page (live) in Hindi: "Edit your page" + the one help sheet fit at 320 px.
     await p.goto("/host");
     await expect(p.getByTestId("edit-list")).toContainText("अपना पेज बदलें");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await p.getByTestId("need-help").click();
     await expect(p.getByTestId("help-whatsapp")).toContainText("Aditya को WhatsApp करें");
     expect(await noHorizontalOverflow(p)).toBe(true);

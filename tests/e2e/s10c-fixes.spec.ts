@@ -1,10 +1,13 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "./fixtures";
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { emailCode, hasLocalSupabase, returning, untilLive } from "./helpers";
 import { addDays, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
+
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
 
 /**
  * S10c · fixes from Aditya's 13 Dec phone test (docs/PHONE-TESTS-MAP.md S10c-1 … 11), against the LOCAL Supabase.

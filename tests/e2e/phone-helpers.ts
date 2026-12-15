@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { expect, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
-import { nameAndConsent, randomMobile, returning, signInWithMobile } from "./helpers";
+import { expect, test, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import { nameAndConsent, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * Shared pieces for the phone-*.spec.ts files (TEST segment, 11 Dec 2026): each test title starts with the
@@ -38,7 +38,12 @@ export const addDays = (date: string, n: number) => {
 export async function notNearIstMidnight(minutes = 5) {
   const ist = new Date(Date.now() + 330 * 60_000);
   const left = 24 * 60 - (ist.getUTCHours() * 60 + ist.getUTCMinutes());
-  if (left <= minutes) await new Promise((r) => setTimeout(r, (left * 60 + 5) * 1000));
+  if (left > minutes) return;
+  // S10d Part H: the wait used to outlast the hook's own time limit (runs started 23:40–00:00 IST timed out). Give
+  // this hook / test the wait plus its usual time, then start on the new India day. Nothing is skipped or weakened.
+  const waitMs = (left * 60 + 5) * 1000;
+  test.setTimeout(test.info().timeout + waitMs);
+  await new Promise((r) => setTimeout(r, waitMs));
 }
 
 export type Person = { context: BrowserContext; page: Page; mobile: string; id: string };
@@ -53,7 +58,7 @@ export async function signedIn(browser: Browser, baseURL: string, first: string,
   await signInWithMobile(page, mobile);
   await nameAndConsent(page, first, last);
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
   return { context, page, mobile, id };
 }
@@ -77,7 +82,7 @@ export async function sameUser(browser: Browser, baseURL: string, who: Person, o
  * Links shown as text ("break-all", on purpose) are skipped.
  */
 export async function layoutProblems(page: Page, o: { narrow: boolean } = { narrow: false }): Promise<{ errors: string[]; notes: string[] }> {
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   return page.evaluate((narrow) => {
     const errors: string[] = [];
     const notes: string[] = [];
@@ -152,10 +157,24 @@ export function recordResponses(page: Page) {
     const type = r.request().resourceType();
     if (!["document", "fetch", "xhr"].includes(type)) return;
     pending.push(
-      r
-        .text()
-        .then((body) => void bodies.push({ url: r.url(), body }))
-        .catch(() => undefined),
+      (async () => {
+        const body = await Promise.race([
+          r.text().catch(() => null),
+          new Promise<"open">((done) => setTimeout(() => done("open"), 10_000)),
+        ]);
+        if (body !== "open") {
+          if (body !== null) bodies.push({ url: r.url(), body });
+          return;
+        }
+        // The browser never finished (or cancelled) this body, e.g. a link's background pre-load cut off by
+        // the next screen. Ask the server for the same address with the same headers and cookies, and check
+        // that copy instead, so nothing the server sends goes unread. The address is printed for the log.
+        console.log(`[open request after 10 s, checked by a second fetch] ${r.request().method()} ${r.url()}`);
+        if (r.request().method() !== "GET") throw new Error(`a ${r.request().method()} body never finished: ${r.url()}`);
+        const headers = await r.request().allHeaders();
+        const again = await page.context().request.fetch(r.url(), { method: r.request().method(), headers, maxRedirects: 0 });
+        bodies.push({ url: r.url(), body: await again.text() });
+      })(),
     );
   });
   return async () => {

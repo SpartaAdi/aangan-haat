@@ -1,5 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { emailCode, hasLocalSupabase } from "./helpers";
+import { expect, test, type Locator, type Page } from "./fixtures";
+import { emailCode, hasLocalSupabase, settled } from "./helpers";
 import { q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -20,7 +20,7 @@ let grievanceId = "";
 
 /** No sideways scroll on the page, and none inside the console's card list either. */
 async function noSidewaysScroll(page: Page) {
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   const r = await page.evaluate(() => ({
     page: document.documentElement.scrollWidth - window.innerWidth,
     regions: [...document.querySelectorAll<HTMLElement>("main [role=region]")].map((e) => e.scrollWidth - e.clientWidth),

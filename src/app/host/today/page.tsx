@@ -1,11 +1,17 @@
 import { CalendarCheck, CalendarPlus, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX } from "lucide-react";
-import { loadHostTrialWaiting } from "@/lib/trials/load";
+import dynamic_ from "next/dynamic";
+import { loadHostTrials, loadHostTrialWaiting } from "@/lib/trials/load";
+import { loadYourClasses } from "@/lib/host/classes-load";
+import { YourClasses } from "./YourClasses";
+import { loadFeatures } from "@/lib/host/features";
+import { dismissNudge } from "../features/actions";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { TopBar } from "@/components/aangan/TopBar";
+import { ModePill } from "@/components/aangan/ModePill";
 import type { Locale } from "@/i18n/config";
 import { dateRange, dayDate, weekdayName } from "@/lib/attendance/format";
 import { loadDayBatches, loadHostNotices, type HostNotice } from "@/lib/attendance/load";
@@ -19,6 +25,9 @@ import { cn } from "@/lib/utils";
 import { SeenMarker } from "../attendance/SeenMarker";
 import { AlertsSlot } from "@/components/aangan/alerts/AlertsSlot";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
+
+// S10d: the after-the-class Enrol rows load as their own chunk, only when there are some.
+const TrialRequests = dynamic_(() => import("../trials/TrialRequests").then((m) => m.TrialRequests));
 
 export const metadata = { title: "Today" };
 export const dynamic = "force-dynamic";
@@ -41,7 +50,7 @@ export default async function TodayPage() {
   const several = classPages.length > 1;
   const today = indiaToday();
   // S6b: parents' notices for today and the next 7 days (cancelled ones never come back).
-  const [t, ta, locale, batches, notices, trialsWaiting, tt] = await Promise.all([
+  const [t, ta, locale, batches, notices, trialsWaiting, tt, classes, features] = await Promise.all([
     getTranslations("today"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
@@ -52,7 +61,15 @@ export default async function TodayPage() {
     // S10: requests waiting for an answer (or for Enrol / Not this time after the class).
     loadHostTrialWaiting(supabase),
     getTranslations("hostTrials"),
+    // S10d Part A: every batch of every class page, by next class.
+    loadYourClasses(supabase, classPages.map((p) => p.id), today),
+    // S10d Part E: only for the one-time "Want more tools?" card.
+    loadFeatures(),
   ]);
+  // S10d: requests still waiting (card) and trials whose class is over (Enrol / Not this time right here).
+  const trialRows = trialsWaiting > 0 ? await loadHostTrials(supabase) : [];
+  const requested = trialRows.filter((r) => r.state === "requested").length;
+  const afterClass = trialRows.filter((r) => r.state === "accepted" && r.decide);
   const todays = batches.filter((b) => b.on_day);
   // S10b: no class today → "Extra class today" (one date only, /host/today/extra). Under it, the S9c way stays as a quiet
   // link "Add {day} every week instead": the page in use's batches; one batch: straight to Edit batch with today
@@ -74,7 +91,7 @@ export default async function TodayPage() {
 
   return (
     <>
-      <TopBar title={t("title")} />
+      <TopBar title={t("title")} action={<ModePill account={account} />} />
       <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12">
         <header>
           <h1 className="break-words font-display text-h1 text-ink">{name ? t("greeting", { name }) : t("greetingNoName")}</h1>
@@ -82,18 +99,20 @@ export default async function TodayPage() {
         </header>
 
         {/* S10: only while trial requests wait. A card above the tiles, never a 4th tile. */}
-        {trialsWaiting > 0 && (
+        {requested > 0 && (
           <Link href="/host/trials" prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="today-trials">
             <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
               <CalendarPlus className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block break-words text-body-strong text-ink">{tt("todayCard", { n: trialsWaiting })}</span>
+              <span className="block break-words text-body-strong text-ink">{tt("todayCard", { n: requested })}</span>
               <span className="block break-words text-small text-ink-2">{tt("todayCardBody")}</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
           </Link>
         )}
+
+        {afterClass.length > 0 && <TrialRequests rows={afterClass} locale={locale === "hi" ? "hi" : "en"} only="after" />}
 
         <section className="grid grid-cols-2 gap-3" aria-label={t("title")}>
           <Link href="/host/attendance" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 bg-brand text-white shadow-card")} data-testid="tile-attendance">
@@ -184,10 +203,13 @@ export default async function TodayPage() {
                       data-testid="today-batch"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block break-words text-body-strong text-ink">{b.name}</span>
-                        <span className="block break-words text-small text-ink-2" data-testid="today-batch-when">
-                          {several ? `${b.page} · ${timeRange(b.start, b.end)}` : timeRange(b.start, b.end)}
-                        </span>
+                        {/* S10d: the time leads ("7–8:30 AM · Chess"). */}
+                        <span className="block break-words text-body-strong text-ink" data-testid="today-batch-title">{[timeRange(b.start, b.end), b.name].join(" · ")}</span>
+                        {several && (
+                          <span className="block break-words text-small text-ink-2" data-testid="today-batch-when">
+                            {b.page}
+                          </span>
+                        )}
                         {b.extra && (
                           <span className="mt-1 mr-1 inline-block rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="today-extra">
                             {t("extraChip")}
@@ -220,6 +242,25 @@ export default async function TodayPage() {
           </section>
         )}
 
+        <YourClasses classes={classes} pages={new Map(classPages.map((p) => [p.id, p.name]))} today={today} locale={locale} />
+
+        {features.nudge && (
+          // S10d Part E: 4+ weeks AND attendance on 8+ days → one card, once. Dismiss = gone for good (feature_set nudge).
+          <section className="rounded-card bg-brand-tint p-4" data-testid="advanced-nudge">
+            <p className="text-body-strong text-ink">{t("nudgeTitle")}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4">
+              <Link href="/profile#advanced" prefetch={false} className="pressable inline-flex min-h-11 items-center gap-1 text-body font-semibold text-brand" data-testid="advanced-nudge-open">
+                {t("nudgeOpen")}
+                <ChevronRight className="size-5" aria-hidden />
+              </Link>
+              <form action={dismissNudge}>
+                <button type="submit" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-ink-2 underline underline-offset-4" data-testid="advanced-nudge-dismiss">
+                  {t("nudgeDismiss")}
+                </button>
+              </form>
+            </div>
+          </section>
+        )}
         <HelpButton className="w-full" />
       </main>
     </>

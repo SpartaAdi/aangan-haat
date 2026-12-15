@@ -1,4 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
+
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
 
 /**
  * Hindi typography (Aditya's S1 feedback): Devanagari needs more vertical room.

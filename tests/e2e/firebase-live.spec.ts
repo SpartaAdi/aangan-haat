@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /**
  * LIVE Firebase run against a deployed preview (real Firebase, real Supabase, Firebase fictional number:

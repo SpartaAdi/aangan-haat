@@ -51,7 +51,7 @@ async function copyLater(make: () => Promise<string | null>): Promise<boolean> {
   }
 }
 
-export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open: boolean; onOpenChange: (o: boolean) => void; row: RosterRow; batch: RosterBatch; locale: Locale }) {
+export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts = true }: { open: boolean; onOpenChange: (o: boolean) => void; row: RosterRow; batch: RosterBatch; locale: Locale; discounts?: boolean }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
   const appLocale = useLocale() as Locale;
@@ -250,7 +250,8 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
             </section>
           )}
 
-          <section>
+          {discounts && (
+          <section data-testid="discount-part">
             <h3 className="text-body font-semibold text-ink">{t("discountTitle")}</h3>
             <p className="mb-2 text-small text-ink-3">{t("discountNote")}</p>
             <div className="flex flex-wrap gap-2">
@@ -297,6 +298,7 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale }: { open:
               {reasonWords && <span className="ml-2 text-small font-semibold text-ink-2">· {reasonWords}</span>}
             </p>
           </section>
+          )}
 
           <section>
             <h3 className="text-body font-semibold text-ink">{t("inviteTitle")}</h3>

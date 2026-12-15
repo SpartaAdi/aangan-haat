@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { hasLocalSupabase, returning } from "./helpers";
+import { expect, test } from "./fixtures";
+import { hasLocalSupabase, returning, settled } from "./helpers";
 import { expectNothingPrivate, istToday, addDays, q, recordResponses, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -103,7 +103,7 @@ test.describe("Phone steps · residents and guests", () => {
   test("U9 · Help → “+ The host didn't turn up…” fills the box with that sentence, and it can be edited (not sent)", async () => {
     const p = parent.page;
     await p.goto("/profile/help");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     const box = p.locator("textarea").last();
     await p.getByTestId("complaint-example-noShow").click();
     await expect(box).toHaveValue("The host didn't turn up for the class.");
@@ -164,7 +164,8 @@ test.describe("Phone steps · residents and guests", () => {
     await expect(p.getByTestId("signin-to-message")).toContainText("Sign in करके");
     // Let every response (prefetches included) finish before leaving the page: a body cut off by the
     // navigation never settles in Playwright and hung this test (S9b CI). Every body is still read below.
-    await p.waitForLoadState("networkidle");
+    await settled(p);
+    await read(); // every response started on this screen has finished
     await p.getByTestId("legal-footer").getByRole("link", { name: /Privacy|प्राइवेसी/ }).click();
     await expect(p.getByTestId("legal-version")).toBeVisible();
     await expectNothingPrivate(read, [host.mobile, parent.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, PARENT_FLAT, "Sharma", "Gupta"]);
@@ -191,8 +192,13 @@ test.describe("Phone steps · residents and guests", () => {
     const gp = await g.newPage();
     const readGuest = recordResponses(gp);
     // Each screen settles (its prefetches finish) before the next, so every response body can be read and checked.
-    for (const path of paths) await gp.goto(path, { waitUntil: "networkidle" });
-    await gp.goto("/search?q=Kathak", { waitUntil: "networkidle" });
+    for (const path of paths) {
+      await gp.goto(path);
+      await settled(gp);
+      await readGuest(); // every response this screen started has finished before the next one
+    }
+    await gp.goto("/search?q=Kathak");
+    await settled(gp);
     await expect(gp.getByTestId("search-results")).toContainText(PAGE);
     await expectNothingPrivate(readGuest, [host.mobile, parent.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, PARENT_FLAT, "Sharma", "Gupta"]);
     await g.close();
@@ -203,8 +209,13 @@ test.describe("Phone steps · residents and guests", () => {
     await returning(n, baseURL!);
     const np = await n.newPage();
     const readN = recordResponses(np);
-    for (const path of paths) await np.goto(path, { waitUntil: "networkidle" });
-    await np.goto("/saved", { waitUntil: "networkidle" });
+    for (const path of paths) {
+      await np.goto(path);
+      await settled(np);
+      await readN(); // every response this screen started has finished before the next one
+    }
+    await np.goto("/saved");
+    await settled(np);
     await expect(np.getByTestId("saved-list")).toContainText(PAGE);
     await expectNothingPrivate(readN, [host.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, "Sharma"]);
     await n.close();

@@ -1,6 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { hasLocalSupabase } from "./helpers";
 import { signedIn, type Person } from "./phone-helpers";
+
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
 
 /**
  * Push fix (14 Dec, before S10d): when the phone's push service refuses the test alert, the card shows the service's

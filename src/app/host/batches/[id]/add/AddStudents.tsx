@@ -308,7 +308,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
           )}
         </section>
       </div>
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+      <div className="above-host-nav fixed inset-x-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
         <div className="mx-auto max-w-lg pb-3">
           <p className="mb-2 text-small font-semibold text-ink-2" aria-live="polite" data-testid="seats-counter">
             {adding === 0

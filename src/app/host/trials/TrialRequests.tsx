@@ -1,5 +1,6 @@
 "use client";
 
+import { inRange, rangeText } from "@/lib/rules/age-range";
 import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -13,7 +14,8 @@ type Done = "accepted" | "declined" | "enrolled" | "closed";
 const primary = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white shadow-card disabled:opacity-60";
 const secondary = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card border-[1.5px] border-ink-3/40 bg-surface px-4 text-body font-semibold text-ink disabled:opacity-60";
 
-export function TrialRequests({ rows, locale }: { rows: HostTrial[]; locale: "en" | "hi" }) {
+/** S10d: `only="after"` shows just "After the class → Enrol / Not this time" (host Today, until done). */
+export function TrialRequests({ rows, locale, only }: { rows: HostTrial[]; locale: "en" | "hi"; only?: "after" }) {
   const t = useTranslations("hostTrials");
   const waiting = rows.filter((r) => r.state === "requested");
   const after = rows.filter((r) => r.state === "accepted" && r.decide);
@@ -29,6 +31,7 @@ export function TrialRequests({ rows, locale }: { rows: HostTrial[]; locale: "en
         </ul>
       </section>
     );
+  if (only === "after") return <div data-testid="today-trials-after">{group(t("afterTitle"), after, "tr-after-today")}</div>;
   return (
     <div className="space-y-6" data-testid="trial-requests">
       {group(t("waitingTitle"), waiting, "tr-waiting")}
@@ -60,7 +63,14 @@ function Row({ r, locale }: { r: HostTrial; locale: "en" | "hi" }) {
 
   return (
     <li className="rounded-card bg-surface p-4 shadow-card" data-testid="trial-request" data-state={r.state} data-decide={r.decide ? "1" : "0"}>
-      <p className="break-words text-body-strong text-ink" data-testid="trial-request-who">{who}</p>
+      {/* Declined / Not this time deletes the child's details: the row keeps its note but no longer shows the name. */}
+      {done !== "declined" && done !== "closed" && <p className="break-words text-body-strong text-ink" data-testid="trial-request-who">{who}</p>}
+      {/* S10d Part F: a child outside the class's range: her age group beside the class's, so the host can decide. */}
+      {!r.for_self && r.batch_band && !inRange(r.age_band, r.batch_band, r.batch_band_to) && (
+        <p className="break-words text-small font-semibold text-warn-ink" data-testid="trial-request-ages">
+          {t("ageVsClass", { child: bandText(r.age_band), range: rangeText(r.batch_band, r.batch_band_to) })}
+        </p>
+      )}
       <p className="break-words text-small text-ink-2">{r.parent ? t("parent", { parent: r.parent }) : t("parentNoName")}</p>
       <p className="break-words text-small text-ink-2">{t("when", { batch: r.batch, date: dayDate(r.date, locale), time: timeRange(r.start, r.end) })}</p>
 

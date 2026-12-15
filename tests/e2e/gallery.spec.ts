@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const SECTIONS = [
   "colours",
@@ -81,8 +81,9 @@ test.describe("/dev/ui gallery", () => {
     const close = toast.getByRole("button", { name: "Close message" });
     await expect(close).toBeVisible();
     const box = await close.boundingBox();
-    expect(box!.width).toBeGreaterThanOrEqual(44);
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    // 0.01 px allowed for the browser's sub-pixel rounding (iPhone reported 43.9998); anything really under 44 fails.
+    expect(box!.width).toBeGreaterThanOrEqual(44 - 0.01);
+    expect(box!.height).toBeGreaterThanOrEqual(44 - 0.01);
     await close.click();
     await expect(toast).toHaveCount(0);
   });

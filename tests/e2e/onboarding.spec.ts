@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /** Tap Continue and wait until the screen has actually changed (avoids double-taps mid-navigation). */
 async function next(page: Page) {
@@ -6,7 +6,7 @@ async function next(page: Page) {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL((u) => u.toString() !== before);
 }
-import { noHorizontalOverflow, returning } from "./helpers";
+import { noHorizontalOverflow, returning, settled } from "./helpers";
 
 /** S2 onboarding — no sign-in needed (SEGMENTS.md S2 tests 1 and 2). */
 test.describe("S2 · first open + onboarding", () => {
@@ -24,7 +24,7 @@ test.describe("S2 · first open + onboarding", () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     // S9c V-3: one "Need help?" → WhatsApp Aditya · Email us (no email line on Home).
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     await page.getByTestId("need-help").click();
     await expect(page.getByTestId("help-whatsapp")).toHaveAttribute("href", /wa\.me\/.*text=Hi%20Aditya/);
     await expect(page.getByTestId("help-email")).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");

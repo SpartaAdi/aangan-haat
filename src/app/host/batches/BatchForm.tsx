@@ -1,5 +1,6 @@
 "use client";
 
+import { CHILD_ORDER, normaliseTo, rangeText } from "@/lib/rules/age-range";
 import { Check, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -20,6 +21,7 @@ import {
   START_CHIPS,
   oldAutoName,
   suggestName,
+  type AgeBand,
   type BatchDraft,
 } from "@/lib/roster/batch-name";
 import { notify } from "@/lib/toast";
@@ -66,6 +68,7 @@ export function BatchForm({
   styles,
   fallbackStyle,
   addDay = null,
+  feeTypes = true,
 }: {
   id: string | null;
   initial: BatchDraft | null;
@@ -77,6 +80,9 @@ export function BatchForm({
   fallbackStyle: string;
   /** S9c V-9: "Add a class today" from Today ticks today's weekday (1 = Mon … 7 = Sun); the host still taps Save. */
   addDay?: number | null;
+  /** S10d Part E: Advanced › fee types. Off: only monthly, so the "how often" chips are not shown (a batch that
+   *  already has another fee type keeps the chips, so it can still be changed back). */
+  feeTypes?: boolean;
 }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
@@ -337,11 +343,34 @@ export function BatchForm({
         <h2 className="mb-2 text-body font-semibold text-ink">{t("ageTitle")}</h2>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("ageTitle")}>
           {AGE_BANDS.map((a) => (
-            <button key={a} type="button" role="radio" aria-checked={v.age_band === a} onClick={() => update({ age_band: a })} className={chip(v.age_band === a)}>
+            <button
+              key={a}
+              type="button"
+              role="radio"
+              aria-checked={v.age_band === a}
+              onClick={() => update({ age_band: a, age_band_to: normaliseTo(a, v.age_band_to) as AgeBand | null })}
+              className={chip(v.age_band === a)}
+            >
               {a === "adults" ? t("adults") : a.replace("-", "–")}
             </button>
           ))}
         </div>
+        {/* S10d Part F: optional "up to" for a range ("Ages 5–10"); only child bands above the start. */}
+        {v.age_band && v.age_band !== "adults" && v.age_band !== "11-13" && (
+          <>
+            <h3 className="mt-3 mb-2 text-small font-semibold text-ink-2">{t("ageToTitle")}</h3>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("ageToTitle")} data-testid="age-to">
+              <button type="button" role="radio" aria-checked={!v.age_band_to} onClick={() => update({ age_band_to: null })} className={chip(!v.age_band_to)}>
+                {t("ageToNone")}
+              </button>
+              {CHILD_ORDER.filter((b) => normaliseTo(v.age_band, b)).map((b) => (
+                <button key={b} type="button" role="radio" aria-checked={v.age_band_to === b} onClick={() => update({ age_band_to: b })} className={chip(v.age_band_to === b)}>
+                  {rangeText(v.age_band, b)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       <section>
@@ -399,19 +428,23 @@ export function BatchForm({
             )}
           </div>
         )}
-        <h3 className="mt-4 mb-2 text-body font-semibold text-ink">{t("cycleTitle")}</h3>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("cycleTitle")}>
-          {FEE_CYCLES.map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={v.cycle === c} onClick={() => update({ cycle: c })} className={chip(v.cycle === c)}>
-              {t(`cycle.${c}`)}
-            </button>
-          ))}
-        </div>
+        {(feeTypes || (!!initial && initial.cycle !== "monthly")) && (
+          <>
+            <h3 className="mt-4 mb-2 text-body font-semibold text-ink">{t("cycleTitle")}</h3>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("cycleTitle")} data-testid="fee-cycle">
+              {FEE_CYCLES.map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={v.cycle === c} onClick={() => update({ cycle: c })} className={chip(v.cycle === c)}>
+                  {t(`cycle.${c}`)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       {/* Save stays in reach on this long form (2–3 screens at Bigger text), like "Add students" (S7b audit).
           The problem line sits in the same bar, so tapping Save mid-form shows why it didn't save. */}
-      <div className="pb-safe sticky bottom-0 z-20 -mx-4 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
+      <div className="above-host-nav sticky z-20 -mx-4 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm">
         {problem && (
           <p role="alert" className="mb-3 text-body font-semibold text-danger">
             {problem}

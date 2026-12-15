@@ -113,7 +113,7 @@ A failed CI run's summary names the failed steps ("F7 failed"): new tests start 
 | X8 | One Save: greyed → on; Trial + 10% Sibling + date → one Saved | roster › 6; NEW phone-pages › X8 | auto | |
 | X9 | Discard changes? Keep editing / Discard; attendance refusal saves nothing | roster › 6, › 10b; NEW phone-pages › X9 (×2) | auto | (Invite acts at once: roster › 7) |
 | X10 | Host bar on every host screen, right tab, Add students above it | host-bar › the bar shows on every host screen; › 320 px pinned bars | partial | Clearing the iPhone home bar: iPhone visual sweep |
-| X11 | No bar on task screens; food/service host no bar; हिं labels fit | host-bar › hides on the 5 task screens; › non-class page; › 320 px हिं | auto | |
+| X11 | (S10d) Bar on task screens too, hidden only while typing; food/service host no bar; हिं labels fit | host-bar › bar on task screens, hidden while typing; › non-class page; › 320 px हिं | auto | |
 | X12 | Host bar on Android | — | manual | Android day |
 
 ## S7c · Ready for real hosts
@@ -298,3 +298,18 @@ None. No test id was added to the app; every test finds its button or text witho
 | Push check | A present alert is only "used up" when the parent can receive it; refusals counted + reported with the push service's status | pgTAP s10c_push_check | auto | Part G |
 | S10c-M1…M5 | Real phones: mic twice (Home Screen app), test alert locked + other account, Message ← , clear a mark (Hindi + Bigger text), Chess tower fix | — | manual | docs/PHONE-TESTS.md › W12 |
 | PF-1 | Push fix (14 Dec): a refused test alert shows "code 403, BadJwtToken" (the push service's reason word) and "Server keys: match."; no key on the page | push-fix › PF-1; unit push-fix.test.ts (key pair check, reason words, sender address) | auto | Real phone: tap "Send me a test alert" on the Home Screen app, read the card |
+
+## S10d · Host home "two taps" (added 14 Dec 2026)
+| Step | What | Test | Kind | Notes |
+|---|---|---|---|---|
+| S10d-1 | Today › Your classes: batches from 2 pages, sorted by next class, time first; Students and Edit in 1 tap each (tap-count table) | s10d-host-home › S10d-1 | auto | Real phone: S10d-M1 |
+| S10d-2 | Extra class from a batch card: a date 60 days ahead saves; 61 days is refused | s10d-host-home › S10d-2; pgTAP s10b_extra_class | auto | Real phone: S10d-M2 |
+| S10d-3 | Message offers "Extra class"; the batch page has the Extra class link | s10d-host-home › S10d-3 | auto | Real phone: S10d-M2 |
+| S10d-4 | Host bar shows on Mark attendance; hides while typing on Add students, comes back after | s10d-host-home › S10d-4; host-bar.spec; unit HostNavLinks | auto | Real phone: S10d-M3 |
+| S10d-5 | Host + parent sees the Host/Parent pill; tap → Profile view switch | s10d-host-home › S10d-5 | auto | |
+| S10d-6 | Mark attendance: child with a parent's note on top (not pre-marked); "Mark other 2 present" | s10d-host-home › S10d-6 | auto | |
+| S10d-7 | Parent class page: attendance grouped by month, older months folded | s10d-host-home › S10d-7 | auto | |
+| S10d-8 | Advanced: Off hides Discounts / fee types / Poster; On shows them; a host who used a tool keeps it; Off keeps the data | s10d-host-home › S10d-8; pgTAP s10d_advanced | auto | Real phone: S10d-M4 |
+| S10d-9 | Age range: "Up to" saves "Ages 5–10" on batches and the public page; feed matches any overlap; warning only outside; host sees the child's age group | s10d-host-home › S10d-9; s10-trials; pgTAP s10d_age_range; unit age-range | auto | Real phone: S10d-M5 |
+| S10d-10 | Hindi + Bigger text at 320 px: Today, Mark attendance, Profile Advanced, parent class page, batch form; no sideways scroll | s10d-host-home › S10d-10 | auto | |
+| S10d-M1…M6 | Real phones: 12 tasks tap count, extra class from card + Message, bar with keyboard, Advanced On/Off, age-range trial, a real class alert | — | manual | docs/PHONE-TESTS.md › W13 |

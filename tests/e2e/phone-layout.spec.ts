@@ -1,5 +1,5 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { hasLocalSupabase } from "./helpers";
+import { expect, test, type Page, type TestInfo } from "./fixtures";
+import { hasLocalSupabase, settled } from "./helpers";
 import { addDays, expectFits, glance, istToday, layoutProblems, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -104,7 +104,7 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
         "/host/batches",
         `/host/batches/${batchId}`,
         [`/host/batches/${batchId}/edit`, async (p) => {
-          await p.waitForLoadState("networkidle");
+          await settled(p);
           // The batch already has a Thursday time, so the day rows open by themselves.
           if (!(await p.getByTestId("day-time-row").count())) await p.getByTestId("split-times").click();
           await expect(p.getByTestId("day-time-row").first()).toBeVisible();
@@ -152,7 +152,10 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
       await page.goto(`/host/batches/${batchId}/edit`);
       const save = page.getByTestId("save-batch");
       await expect(save).toBeInViewport();
-      const vh = page.viewportSize()!.height;
+      // S10d (replaces X11): the host bar stays on screen, so Save is pinned just above the bar's top edge, not the screen's.
+      const nav = page.getByTestId("host-nav");
+      await expect(nav).toBeInViewport();
+      const vh = (await nav.boundingBox())!.y;
       const bottomGap = async () => vh - ((await save.boundingBox())!.y + (await save.boundingBox())!.height);
       const atTop = await bottomGap();
       expect(atTop).toBeLessThan(40);
@@ -181,7 +184,7 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
   test("U6 · Different time on some days? (हिं + Bigger text, 320 px): one day per row; every From / To shows its full time", async ({ browser, baseURL }) => {
     const { context, page } = await sameUser(browser, baseURL!, host, { width: 320, locale: "hi", large: true });
     await page.goto(`/host/batches/${batchId}/edit`);
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     if (!(await page.getByTestId("day-time-row").count())) await page.getByTestId("split-times").click();
     const rows = page.getByTestId("day-time-row");
     await expect(rows).toHaveCount(7);
@@ -207,7 +210,7 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
     const { context, page } = await sameUser(browser, baseURL!, host, { width: 320, locale: "hi", large: true });
     const day = addDays(TODAY, -1);
     await page.goto(`/host/attendance/${batchId}/${day}`);
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     await page.getByTestId("att-row").filter({ hasText: "Bina" }).getByRole("button", { name: /^Bina/ }).click();
     const toast = page.locator("[data-sonner-toast]").last();
     const undo = toast.getByRole("button", { name: "वापस लें" });

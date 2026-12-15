@@ -14,7 +14,9 @@ import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { TextSizeSwitch, TowerEdit } from "./ProfileControls";
 import { loadFlatView } from "@/lib/verification/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { loadMyPageOnce } from "@/lib/host/load";
+import { loadMyPageOnce, loadMyPagesOnce } from "@/lib/host/load";
+import { loadFeatures } from "@/lib/host/features";
+import { AdvancedCard } from "./AdvancedCard";
 import { passkeysAllowedFor } from "@/lib/auth/passkey";
 
 export const metadata = { title: "Profile" };
@@ -33,15 +35,20 @@ export default async function ProfilePage() {
   const tf = await getTranslations("flat");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // S9b: one round trip. isAdmin only changes the Settings row's second line here; the console itself is one tap down.
-  const [flat, isAdmin, myPage] = account
+  const [flat, isAdmin, myPage, hostFeatures] = account
     ? await Promise.all([
         loadFlatView(account),
         createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
         loadMyPageOnce(),
+        // S10d Part E: in the same wave (S9b: ≤ 2 waves on Profile).
+        account.profile.roles.includes("host") ? loadFeatures() : null,
       ])
-    : [null, false, null];
+    : [null, false, null, null];
 
   const isHost = !!account?.profile.roles.includes("host");
+  // S10d Part E: Advanced features, for hosts with a class page (the three tools are class tools). Same cached page list.
+  const classHost = isHost && (await loadMyPagesOnce()).some((pg) => pg.type === "class");
+  const features = classHost ? hostFeatures : null;
   const confirmed = flat?.state === "confirmed";
   // The Settings row names only what is inside it (no "Face ID" while passkeys are off for this person).
   const pk = passkeysAllowedFor(account?.session.userId);
@@ -86,7 +93,7 @@ export default async function ProfilePage() {
         )}
 
         {isHost && (
-          <form action={switchMode.bind(null, account?.profile.last_mode === "host" ? "resident" : "host")}>
+          <form id="switch-view" className="scroll-mt-20" action={switchMode.bind(null, account?.profile.last_mode === "host" ? "resident" : "host")}>
             <Button type="submit" variant="secondary" data-testid="switch-view">
               <Repeat aria-hidden />
               {account?.profile.last_mode === "host" ? t("toResident") : t("toHost")}
@@ -137,6 +144,9 @@ export default async function ProfilePage() {
         </section>
 
         <NeedHelp className="w-full" />
+
+        {/* S10d: rarely used, so it sits below Need help (Profile stays within 1.6 screens to Need help). */}
+        {features && <AdvancedCard initial={{ discounts: features.discounts, fee_types: features.fee_types, poster: features.poster }} />}
 
         {/* Guests have no Settings screen: the welcome screens stay here for them. */}
         {!account && (

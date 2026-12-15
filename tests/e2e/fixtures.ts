@@ -1,0 +1,65 @@
+/**
+ * S-INFRA · every spec imports `test` from here (everything else is re-exported from @playwright/test).
+ *
+ * Open-request printout: every browser context a test opens (the built-in `context`/`page` and any made with
+ * `browser.newContext()`) is watched. When a test times out, the requests still in flight (method + URL + how long)
+ * are printed to the log and attached to the report, so a page that never finishes loading names what it waits for.
+ */
+import { test as base, type BrowserContext, type Request } from "@playwright/test";
+
+export * from "@playwright/test";
+
+type Open = Map<Request, number>;
+const watched = new WeakMap<BrowserContext, Open>();
+/** Contexts opened by the test now running in this worker (one test at a time per worker). */
+let current: BrowserContext[] = [];
+
+function watch(ctx: BrowserContext) {
+  if (watched.has(ctx)) return;
+  const open: Open = new Map();
+  watched.set(ctx, open);
+  current.push(ctx);
+  ctx.on("request", (r) => open.set(r, Date.now()));
+  ctx.on("requestfinished", (r) => open.delete(r));
+  ctx.on("requestfailed", (r) => open.delete(r));
+}
+
+/** Requests still open in the given contexts, oldest first. */
+export function openRequests(contexts: BrowserContext[] = current): string[] {
+  const now = Date.now();
+  const rows: [number, string][] = [];
+  for (const ctx of contexts) {
+    for (const [r, t] of watched.get(ctx) ?? []) rows.push([t, `${r.method()} ${r.url()} (${now - t} ms, ${r.resourceType()})`]);
+  }
+  return rows.sort((a, b) => a[0] - b[0]).map(([, s]) => s);
+}
+
+export const test = base.extend<{ _openRequests: void }, { _watchContexts: void }>({
+  _watchContexts: [
+    async ({ browser }, use) => {
+      const newContext = browser.newContext.bind(browser);
+      browser.newContext = async (...args: Parameters<typeof browser.newContext>) => {
+        const ctx = await newContext(...args);
+        watch(ctx);
+        return ctx;
+      };
+      await use();
+    },
+    { scope: "worker", auto: true },
+  ],
+  _openRequests: [
+    async ({ context }, use, testInfo) => {
+      current = [];
+      watch(context);
+      await use();
+      if (testInfo.status === "timedOut" || /Timeout \d+ms exceeded|timed out/i.test(testInfo.error?.message ?? "")) {
+        const rows = openRequests();
+        const text = rows.length ? rows.join("\n") : "(none: every request had finished)";
+        console.log(`\n[open requests at timeout] ${testInfo.titlePath.join(" › ")}\n${text}\n`);
+        await testInfo.attach("open-requests-at-timeout.txt", { body: text, contentType: "text/plain" });
+      }
+      current = [];
+    },
+    { auto: true },
+  ],
+});

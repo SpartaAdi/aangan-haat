@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { expect, test, type Browser, type Page } from "./fixtures";
+import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 import { totp } from "./totp";
 
 /**
@@ -213,7 +213,7 @@ test.describe("S3b · concierge tools", () => {
 
   test("host: Ask Aangan for help → inbox → mark done → host sees Done", async () => {
     await hostPage.goto("/host");
-    await hostPage.waitForLoadState("networkidle"); // hydrated: the help button opens its sheet
+    await settled(hostPage); // hydrated: the help button opens its sheet
     await hostPage.getByTestId("need-help").click();
     await hostPage.getByTestId("ask-aangan").click();
     await hostPage.waitForURL("**/profile/help#ask");
@@ -272,7 +272,7 @@ test.describe("S3b · concierge tools", () => {
     // Regression (slow phones): text typed before the page finishes loading must survive.
     await late.page.goto("/profile/help", { waitUntil: "domcontentloaded" });
     await late.page.getByLabel("What went wrong?").fill(`No reply yet ${RUN}`);
-    await late.page.waitForLoadState("networkidle");
+    await settled(late.page);
     await expect(late.page.getByLabel("What went wrong?")).toHaveValue(`No reply yet ${RUN}`);
     await late.page.getByTestId("complaint-send").click();
     const lateRef = (await late.page.getByTestId("complaint-ref").innerText()).match(/G-(\d{4,})/)![1]!;

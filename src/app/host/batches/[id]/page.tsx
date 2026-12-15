@@ -1,4 +1,4 @@
-import { CalendarX2, ChevronRight, Clock, Pencil } from "lucide-react";
+import { CalendarPlus, CalendarX2, ChevronRight, Clock, Pencil } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -13,6 +13,7 @@ import { formatINR } from "@/lib/rules/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToBatches } from "../BackToBatches";
 import { RosterView } from "./RosterView";
+import { loadFeatures } from "@/lib/host/features";
 
 export const metadata = { title: "Batch" };
 export const dynamic = "force-dynamic";
@@ -28,11 +29,12 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
-  const [t, tw, locale, rows] = await Promise.all([
+  const [t, tw, locale, rows, features] = await Promise.all([
     getTranslations("roster"),
     getTranslations("when"),
     getLocale() as Promise<Locale>,
     loadRoster(supabase, page.id, batch.id, batch.days),
+    loadFeatures(),
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
 
@@ -63,6 +65,8 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
               { href: `/host/batches/${batch.id}/edit`, icon: Pencil, label: t("edit"), testId: "edit-batch-link" },
               { href: `/host/batches/${batch.id}/time`, icon: Clock, label: t("changeTimeOnce"), testId: "change-time-link" },
               { href: `/host/batches/${batch.id}/time?cancel=1`, icon: CalendarX2, label: t("cancelOnce"), testId: "cancel-day-link" },
+              // S10d Part B: an extra class on any date up to 60 days.
+              { href: `/host/today/extra?batch=${batch.id}&more=1`, icon: CalendarPlus, label: t("extraClass"), testId: "extra-class-link" },
             ].map(({ href, icon: I, label, testId }) => (
               <li key={testId} className="border-b border-line last:border-b-0">
                 <Link href={href} prefetch={false} className="pressable flex min-h-12 items-center gap-3 py-2 text-body font-semibold text-brand" data-testid={testId}>
@@ -78,6 +82,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
           batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}
           rows={rows}
           locale={locale}
+          discounts={features.discounts}
         />
       </main>
     </>

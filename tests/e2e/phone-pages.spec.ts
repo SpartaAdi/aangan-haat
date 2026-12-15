@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
-import { expect, test, type Page } from "@playwright/test";
-import { hasLocalSupabase, noHorizontalOverflow } from "./helpers";
+import { expect, test, type Page } from "./fixtures";
+import { hasLocalSupabase, noHorizontalOverflow, settled } from "./helpers";
 import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -47,6 +47,8 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
     sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio)
          values ('${host.id}', 'class', 'art_craft', ${q(LONG)}, 'tower', (select id from public.tower where code = 'B2'), '{5-7}', 'Drawing and craft.')`);
     sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
+    // S10d Part E: discounts / poster now sit behind Profile › Advanced features (Off for a new host); this test uses it.
+    sql(`insert into public.profile_feature (profile_id, feature, enabled) values ('${host.id}', 'discounts', true) on conflict do nothing`);
     batchId = uuid(
       sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
            values ('${liveId}', 'Kathak ${RUN}', '{1,2,3,4,5,6,7}', '17:00', '18:00', '5-7', 10, 1500, 'monthly') returning id`),
@@ -83,7 +85,7 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
   test("U2 · Your pages: each card shows the full page name, with “You're on this page” or “Open ›” under it", async () => {
     const p = host.page;
     await p.goto("/host/pages");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     const cards = p.getByTestId("pages-item");
     await expect(cards).toHaveCount(2);
     for (const [name, label] of [[LIVE, "You're on this page"], [LONG, "Open"]] as const) {

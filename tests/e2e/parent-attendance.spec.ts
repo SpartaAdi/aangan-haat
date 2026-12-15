@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
+
+// S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
+test.use({ serviceWorkers: "allow" });
 
 /**
  * S6b · Parent side of attendance — against the LOCAL Supabase. Aditya's §6 list:
@@ -252,7 +255,7 @@ test.describe("S6b · Parent side of attendance", () => {
     const rows = p.getByTestId("history-row");
     await expect(rows).toHaveCount(90);
     const ms = await p.evaluate(() => performance.now() - (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).responseStart);
-    expect(ms).toBeLessThan(1000);
+    speedBound(ms, 1000, "90 days on screen");
     await expect(rows.first()).toHaveAttribute("data-date", TODAY);
     await expect(rows.nth(1)).toHaveAttribute("data-date", addDays(TODAY, -1));
     await expect(p.getByTestId("month-summary")).toHaveText(/^(Came to \d+ of \d+ marked classes|No classes marked yet)/);
@@ -282,7 +285,7 @@ test.describe("S6b · Parent side of attendance", () => {
     });
     await page.goto(parentUrl("Aarav"));
     await expect(page.getByTestId("history-row").first()).toBeVisible();
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     bodies.push(await page.content());
     const all = bodies.join("\n");
     for (const s of ["Bina", "Chirag", "Ritu Kapoor", "Sunita Rao", others.Bina, others.Chirag, "Diya"]) expect(all).not.toContain(s);
@@ -349,7 +352,7 @@ test.describe("S6b · Parent side of attendance", () => {
     await expect(other.page.getByTestId("open-class")).toHaveCount(0);
     await other.page.goto(parentUrl("Aarav")); // notFound() (a streamed page keeps HTTP 200; the not-found screen shows)
     await expect(other.page.getByTestId("class-name")).toHaveCount(0);
-    await other.page.waitForLoadState("networkidle");
+    await settled(other.page);
     const html = await other.page.content();
     for (const s of ["Aarav", batchName, "Neha"]) expect(html).not.toContain(s);
     await other.context.close();

@@ -248,6 +248,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 
 ## S10d · Host home "two taps" (+ age range per batch from S10c)
 **In:** host home "two taps" redesign, "Your classes" list, extra class from anywhere + same-day second session, bottom bar always visible, Host/Parent mode pill, current-page highlight + Close from Your page, Advanced-features switch; age range per batch (design in `docs/plans/S10c-fixes.md` › Part F; decided 14 Dec 2026: outside the range keeps the "Book anyway?" warning, never a refusal).
+**As built (14 Dec 2026):** 3 additive migrations (`profile_feature` + `features_mine` / `feature_set`; `batch.age_band_to`; extra class ≤ 60 days). Advanced hides Discounts, per-class / one-time fee types and the Poster (Aditya's Q3). **Not built:** a second session on a class day (would need two unique constraints dropped). Plan: `docs/plans/S10d-host-home.md`.
 
 ## S10e · Resident pass + V2 polish
 **In:** resident-side pass and V2 polish (incl. the Hindi leftovers listed in the S10c PR: category names and a few labels still in English letters).

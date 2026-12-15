@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase } from "./helpers";
 import { addDays, istToday, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
@@ -126,10 +126,11 @@ test.describe("S9c · host", () => {
     await p.getByTestId("long-yes").click();
     await p.waitForURL((u) => /^\/host\/batches\/[0-9a-f-]{36}$/.test(u.pathname));
     expect(sql(`select start_time || '-' || end_time from public.batch where name = ${q(`Long class ${RUN}`)}`)).toBe("10:30-20:30");
-    // E-4: the batch page's three links are rows; Archive is last.
+    // E-4: the batch page's links are rows (S10d Part B added a 4th: Extra class); Archive is last.
     const rows = p.getByTestId("batch-actions").getByRole("link");
-    await expect(rows).toHaveCount(3);
-    for (let i = 0; i < 3; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(3)).toHaveAttribute("data-testid", "extra-class-link");
+    for (let i = 0; i < 4; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
   });
 
@@ -154,8 +155,11 @@ test.describe("S9c · host", () => {
     await expect(p.getByTestId("makeup-hint")).toBeVisible();
     await expect(p.getByTestId("makeup-none")).toBeHidden();
     await p.getByTestId("att-row").filter({ hasText: "Ravi" }).getByRole("button").first().click();
-    await expect(p.locator("[data-sonner-toast]")).toHaveCount(1);
-    await link.click();
+    await expect(p.locator("[data-sonner-toast]")).toBeVisible();
+    // S-INFRA: on a 390 × 664 screen the settled Undo toast sits right on top of this link (5 s), so a real click
+    // only got through while the toast was still sliding in (WebKit lost it ~1 in 30: pointer up landed on the toast).
+    // This step checks the sheet clears an earlier toast, so it opens the link directly.
+    await link.dispatchEvent("click");
     await expect(p.getByRole("dialog", { name: "Add a make-up" })).toBeVisible();
     await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);

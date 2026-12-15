@@ -1,4 +1,5 @@
 import { ChevronRight, Download, Plus, Users } from "lucide-react";
+import { rangeText } from "@/lib/rules/age-range";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -58,7 +59,7 @@ export default async function BatchesPage() {
                       <div className="min-w-0 flex-1">
                         <p className="break-words text-body-strong text-ink">{b.name}</p>
                         <p className="mt-0.5 break-words text-small text-ink-2">
-                          {batchWhen(b.days, b.start_time, b.end_time, L, b.day_times)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: b.age_band })}
+                          {batchWhen(b.days, b.start_time, b.end_time, L, b.day_times)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: rangeText(b.age_band, b.age_band_to) })}
                         </p>
                         <p className="mt-1 text-small text-ink-2">
                           {b.fee_amount === 0 ? <span className="font-display text-body-strong text-ink">{t("free")}</span> : <><span className="font-display text-body-strong text-ink">{formatINR(b.fee_amount, locale)}</span> {t(`perCycle.${b.fee_cycle}`)}</>}

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile, untilLive } from "./helpers";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
 
 /**
  * S6d · Class time changes — against the LOCAL Supabase.
@@ -54,7 +54,7 @@ async function person(browser: Browser, baseURL: string, first: string, last: st
   await signInWithMobile(page, mobile);
   await nameAndConsent(page, first, last);
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
   return { context, page, mobile, id };
 }
@@ -141,7 +141,8 @@ test.describe("S6d · Class time changes", () => {
     await expect(p.getByTestId("time-item")).toHaveCount(2);
     await p.goto("/host/today");
     await expect(p.getByTestId("today-time-changed")).toHaveText("Time changed today");
-    await expect(p.getByTestId("today-batch-when")).toHaveText("8–9 PM");
+    // S10d: the time now leads the title ("8–9 PM · Batch"); the old second line is gone with one page.
+    await expect(p.getByTestId("today-batch-title")).toHaveText(/^8–9 PM · /);
     await p.goto(`/host/attendance/${batchId}/${TODAY}`);
     await expect(p.locator("body")).toContainText("8–9 PM · time changed");
   });

@@ -22,7 +22,9 @@ import {
   type NoticeTemplates,
   type ParentRow,
 } from "@/lib/attendance/notices";
-import { indiaMinutes, REASONS, type Reason } from "@/lib/attendance/rules";
+import { addDays, indiaMinutes, REASONS, type Reason } from "@/lib/attendance/rules";
+import { monthName } from "@/lib/fees/format";
+import { SeeMore } from "@/components/aangan/SeeMore";
 import { waLink } from "@/lib/rules/links";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -217,6 +219,49 @@ export function ParentClass(p: {
     void notify(t(next ? "reasonSaved" : "reasonCleared"), { duration: 2000 });
   };
 
+  // One day in the 90-day list (S10d: rendered inside its month group).
+  const historyRow = (r: ParentRow) => {
+    const word =
+      r.status === "present"
+        ? t("present")
+        : r.status === "absent"
+          ? t("absent")
+          : r.leave
+            ? t("onLeave")
+            : t("notMarked");
+    const canReason = parentCanReason(r, p.today);
+    return (
+      <li key={r.date} className="px-4 py-3" data-testid="history-row" data-date={r.date} data-status={r.status ?? (r.leave ? "leave" : "none")}>
+        <div className="flex items-center gap-2">
+          <span className="min-w-0 flex-1 text-body text-ink">{dayDate(r.date, p.locale)}</span>
+          {r.makeup && <span className="rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="history-makeup">{t("makeup")}</span>}
+          <span
+            className={cn(
+              "shrink-0 rounded-chip px-2 py-0.5 text-small font-semibold",
+              r.status === "present" ? "bg-success/10 text-success-ink" : r.status === "absent" ? "bg-danger/10 text-danger" : "bg-chip-neutral text-ink-3",
+            )}
+            data-testid="history-word"
+          >
+            {word}
+            {r.status === "absent" && r.reason && !canReason ? ` · ${ta(`reasons.${r.reason}`)}` : ""}
+          </span>
+        </div>
+        {r.status === "absent" && r.reason && r.reason_by === "host" && (
+          <p className="mt-1 text-small text-ink-3" data-testid="reason-by-host">{hostWord("reasonByHost", "reasonByHostNoName")}</p>
+        )}
+        {canReason && (
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`${dayDate(r.date, p.locale)}: ${t("reasonLabel")}`}>
+            {REASONS.map((k) => (
+              <button key={k} type="button" aria-pressed={r.reason === k} onClick={() => void setRowReason(r, k)} className={chip(r.reason === k)} data-testid={`row-reason-${k}`}>
+                {ta(`reasons.${k}`)}
+              </button>
+            ))}
+          </div>
+        )}
+      </li>
+    );
+  };
+
   const m = monthSummary(rows, p.today);
   const monthLine = [
     m.marked ? t("month", { present: m.present, marked: m.marked }) : t("monthNone"),
@@ -349,49 +394,27 @@ export function ParentClass(p: {
             </ul>
           </div>
         ) : (
-          <ul className="divide-y divide-line rounded-card bg-surface shadow-card" data-testid="history">
-            {rows.map((r) => {
-              const word =
-                r.status === "present"
-                  ? t("present")
-                  : r.status === "absent"
-                    ? t("absent")
-                    : r.leave
-                      ? t("onLeave")
-                      : t("notMarked");
-              const canReason = parentCanReason(r, p.today);
-              return (
-                <li key={r.date} className="px-4 py-3" data-testid="history-row" data-date={r.date} data-status={r.status ?? (r.leave ? "leave" : "none")}>
-                  <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 text-body text-ink">{dayDate(r.date, p.locale)}</span>
-                    {r.makeup && <span className="rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="history-makeup">{t("makeup")}</span>}
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-chip px-2 py-0.5 text-small font-semibold",
-                        r.status === "present" ? "bg-success/10 text-success-ink" : r.status === "absent" ? "bg-danger/10 text-danger" : "bg-chip-neutral text-ink-3",
-                      )}
-                      data-testid="history-word"
-                    >
-                      {word}
-                      {r.status === "absent" && r.reason && !canReason ? ` · ${ta(`reasons.${r.reason}`)}` : ""}
-                    </span>
-                  </div>
-                  {r.status === "absent" && r.reason && r.reason_by === "host" && (
-                    <p className="mt-1 text-small text-ink-3" data-testid="reason-by-host">{hostWord("reasonByHost", "reasonByHostNoName")}</p>
-                  )}
-                  {canReason && (
-                    <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`${dayDate(r.date, p.locale)}: ${t("reasonLabel")}`}>
-                      {REASONS.map((k) => (
-                        <button key={k} type="button" aria-pressed={r.reason === k} onClick={() => void setRowReason(r, k)} className={chip(r.reason === k)} data-testid={`row-reason-${k}`}>
-                          {ta(`reasons.${k}`)}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </li>
+          // S10d 3.10: grouped by month (newest first). A month with a day in the last 14 days stays open; older ones fold.
+          <div className="space-y-3" data-testid="history">
+            {byMonth(rows).map(([month, list]) => {
+              const items = (
+                <ul className="divide-y divide-line rounded-card bg-surface shadow-card" data-testid="history-month-list">
+                  {list.map(historyRow)}
+                </ul>
+              );
+              const name = monthName(month, p.locale);
+              return list.some((r) => r.date >= addDays(p.today, -14)) ? (
+                <div key={month} className="space-y-1" data-testid="history-month" data-month={month}>
+                  <h3 className="text-body-strong text-ink-2">{name}</h3>
+                  {items}
+                </div>
+              ) : (
+                <SeeMore key={month} label={name} testId="history-month-folded">
+                  {items}
+                </SeeMore>
               );
             })}
-          </ul>
+          </div>
         )}
       </section>
 
@@ -414,4 +437,16 @@ export function ParentClass(p: {
       {p.footer}
     </main>
   );
+}
+
+/** S10d: rows (newest first) grouped by calendar month, newest month first. */
+function byMonth(rows: ParentRow[]): [string, ParentRow[]][] {
+  const out: [string, ParentRow[]][] = [];
+  for (const r of rows) {
+    const m = r.date.slice(0, 7);
+    const last = out[out.length - 1];
+    if (last && last[0] === m) last[1].push(r);
+    else out.push([m, [r]]);
+  }
+  return out;
 }

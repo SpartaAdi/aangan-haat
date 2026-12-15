@@ -60,7 +60,7 @@ export async function saveBatch(
     const { data, error } = await me.supabase.rpc("batch_save_v2", {
       p_business: me.page.id,
       p_id: id,
-      p: { name: draft.name.trim(), days: draft.days, start: draft.start, end: draft.end, age_band: draft.age_band, capacity: draft.capacity, fee: draft.fee, cycle: draft.cycle, allow_over: allowOver === true },
+      p: { name: draft.name.trim(), days: draft.days, start: draft.start, end: draft.end, age_band: draft.age_band, age_band_to: draft.age_band_to ?? null, capacity: draft.capacity, fee: draft.fee, cycle: draft.cycle, allow_over: allowOver === true },
     });
     if (error) return { ok: false, problem: error.code === "54000" ? "too_many" : error.code === "22023" || error.code === "23514" ? "invalid" : "failed" };
     const r = data as { ok: boolean; id?: string; reset?: number; problem?: string; live?: number; capacity?: number };

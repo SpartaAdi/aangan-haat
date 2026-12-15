@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S10 · free trials + parental consent, against the LOCAL Supabase. A guest taps "Book free trial" → signs in → comes
@@ -62,7 +62,7 @@ async function bodiesDuring(page: Page, work: () => Promise<void>): Promise<stri
   };
   page.on("response", on);
   await work();
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   page.off("response", on);
   return (await Promise.all(seen)).join("\n");
 }
@@ -94,7 +94,7 @@ test.describe("S10 · free trials + parental consent", () => {
     await expect(p.getByTestId("edit-trial")).toContainText("Off");
     await p.getByTestId("edit-trial").click();
     await expect(p.getByTestId("trial-on")).toBeVisible();
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await p.getByTestId("trial-note").fill("Call me on 9876543210");
     await p.getByTestId("trial-on").click();
     await p.getByTestId("trial-save").click();
@@ -156,7 +156,7 @@ test.describe("S10 · free trials + parental consent", () => {
     await expect(p.getByTestId("today-trials")).toContainText("Trial requests (1)");
     // Above the 3 tiles, never a 4th tile.
     await expect(p.getByTestId("today-trials")).toBeVisible();
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     const above = await p.evaluate(() => {
       const card = document.querySelector('[data-testid="today-trials"]');
       const tile = document.querySelector('[data-testid="tile-attendance"]');
@@ -171,7 +171,7 @@ test.describe("S10 · free trials + parental consent", () => {
     await expect(row).toContainText("Parent: Neha");
     await expect(row).not.toContainText("Gupta");
     expect(await p.content()).not.toContain(digits(parent.mobile));
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await row.getByTestId("trial-accept").click();
     await expect(row.getByTestId("trial-request-done")).toHaveAttribute("data-done", "accepted");
     await p.goto("/host/today");
@@ -222,9 +222,14 @@ test.describe("S10 · free trials + parental consent", () => {
     const p = host.page;
     await p.goto("/host/trials");
     const row = p.getByTestId("trial-request").filter({ hasText: "Kabir" });
-    await p.waitForLoadState("networkidle");
+    await settled(p);
+    // Declining wipes the name, so the row can't be found by "Kabir" afterwards: count the declined rows instead,
+    // and check the name has left the host's screen too.
+    const declined = p.locator('[data-testid="trial-request-done"][data-done="declined"]');
+    const before = await declined.count();
     await row.getByTestId("trial-decline").click();
-    await expect(row.getByTestId("trial-request-done")).toHaveAttribute("data-done", "declined");
+    await expect(declined).toHaveCount(before + 1);
+    await expect(p.getByTestId("trial-request").filter({ hasText: "Kabir" })).toHaveCount(0);
     expect(sql(`select status || '|' || coalesce(child_first_name, '-') from public.trial_request where id = '${kabir}'`)).toBe("declined|-");
     await q.goto("/activities");
     await expect(q.locator('[data-testid="my-trial"][data-state="declined"]').getByTestId("my-trial-line")).toHaveText("Priya can't take a trial this time");
@@ -249,11 +254,12 @@ test.describe("S10 · free trials + parental consent", () => {
     sql(`update public.trial_request set slot_date = '${TODAY}', slot_start = '00:00', slot_end = '00:30' where requester_id = '${parent.id}' and child_first_name = 'Riya'`);
     const p = host.page;
     await p.goto("/host/today");
-    await expect(p.getByTestId("today-trials")).toContainText("Trial requests (1)"); // Enrol? waits for her
+    // S10d Part A: after the class, "Enrol Riya? / Not this time" sits right on Today (no "Trial requests" card for it).
+    await expect(p.getByTestId("today-trials-after")).toContainText("Enrol Riya?");
     await p.goto("/host/trials");
     const row = p.locator('[data-testid="trial-request"][data-decide="1"]');
     await expect(row).toContainText("Enrol Riya?");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await row.getByTestId("trial-enrol").click();
     await expect(row.getByTestId("trial-request-done")).toHaveAttribute("data-done", "enrolled");
     expect(
@@ -320,7 +326,7 @@ test.describe("S10 · free trials + parental consent", () => {
     const card = p.getByTestId("match-card");
     await expect(card).toHaveCount(1);
     await expect(card.getByTestId("match-consent")).toContainText("I'm Ira's parent or guardian.");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await card.getByTestId("match-yes").click();
     await expect(card.getByTestId("match-consent-needed")).toBeVisible();
     expect(sql(`select coalesce(parent_profile_id::text, 'none') from public.student where id = '${ira}'`)).toBe("none");
@@ -339,7 +345,7 @@ test.describe("S10 · free trials + parental consent", () => {
     const cc = p.getByTestId("consent-card");
     await expect(cc).toHaveCount(1);
     await expect(cc).toContainText("Please confirm what we keep about Om");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     await cc.getByTestId("consent-card-not-now").click();
     await expect(p.getByTestId("consent-card")).toHaveCount(0);
     expect(sql(`select granted::text from public.consent where profile_id = '${other.id}' and subject_ref = '${old}'`)).toBe("false");

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { hasLocalSupabase, randomMobile, returning } from "./helpers";
+import { expect, test, type Browser, type Page } from "./fixtures";
+import { hasLocalSupabase, randomMobile, returning, settled } from "./helpers";
 import { expectFits, q, recordResponses, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -89,7 +89,7 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     }
     const r = neha.page;
     await r.goto("/");
-    await r.waitForLoadState("networkidle");
+    await settled(r);
     const times: Record<string, number> = {};
     for (const [label, path] of [
       ["Saved", "/saved"],
@@ -100,12 +100,12 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
       await r.waitForTimeout(300);
       times[`resident ${label}`] = await tapAnswer(r, `nav[aria-label="Main"] a[href="${path}"]`, path);
       await r.waitForURL((u) => u.pathname === path);
-      await r.waitForLoadState("networkidle");
+      await settled(r);
     }
     const h = host.page;
     sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
     await h.goto("/host/today");
-    await h.waitForLoadState("networkidle");
+    await settled(h);
     for (const [key, path] of [
       ["page", "/host"],
       ["more", "/profile"],
@@ -114,7 +114,7 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
       await h.waitForTimeout(300);
       times[`host ${key}`] = await tapAnswer(h, `[data-testid="host-tab-${key}"]`, path);
       await h.waitForURL((u) => u.pathname === path);
-      await h.waitForLoadState("networkidle");
+      await settled(h);
     }
     console.log("S9b-5 tap → first answer (ms):", JSON.stringify(Object.fromEntries(Object.entries(times).map(([k, v]) => [k, Math.round(v)]))));
     // Target on a phone: < 100 ms. CI runners are slow and shared: generous limit, real numbers in the log above.
@@ -177,9 +177,10 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     await g.page.goto("/");
     await expect(card(g.page).getByTestId("save-heart")).toHaveAttribute("aria-pressed", "false");
     // Let Home's tab prefetches finish first: a response cut off by the next navigation never ends its body.
-    await g.page.waitForLoadState("networkidle");
+    await settled(g.page);
+    await read(); // every response Home started has finished (web-first: no wait on network silence)
     await g.page.goto("/saved");
-    await g.page.waitForLoadState("networkidle");
+    await settled(g.page);
     // The message template ships with the app; a count for this page never does (as in S9-8).
     for (const r of await read()) expect(r.body, r.url).not.toContain("3 children from your tower");
     await g.context.close();

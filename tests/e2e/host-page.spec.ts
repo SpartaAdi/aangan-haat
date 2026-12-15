@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { emailCode, hasLocalSupabase, holdLock, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { emailCode, hasLocalSupabase, holdLock, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 import { totp } from "./totp";
 
 /**
@@ -44,7 +44,7 @@ async function newPerson(browser: Browser, baseURL: string, first: string, as: "
 
 /** A different file each time (bytes after the PNG end are ignored by decoders): the same photo twice is refused (S5). */
 async function uploadPhoto(page: Page): Promise<Buffer> {
-  await page.waitForLoadState("networkidle"); // hydrated: the picker's change handler is attached
+  await settled(page); // hydrated: the picker's change handler is attached
   const before = await page.getByTestId("photo-item").count();
   const buffer = Buffer.concat([PNG, Buffer.from(`#${Math.random()}`)]);
   await page.getByTestId("photo-input").setInputFiles({ name: "room.png", mimeType: "image/png", buffer });
@@ -138,7 +138,7 @@ test.describe("S4 · host page", () => {
 
     // When: tap an example.
     await p.goto("/host/when");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     // Nothing picked → a clear line, not an error later.
     await p.getByRole("button", { name: "Save" }).click();
     await expect(p.locator("main").getByRole("alert")).toContainText("Pick at least one day and a start time");
@@ -158,7 +158,7 @@ test.describe("S4 · host page", () => {
 
     // Host states: Yes / No for every item (seven for a class); nothing missing allowed.
     await p.goto("/host/states");
-    await p.waitForLoadState("networkidle");
+    await settled(p);
     const answer = (item: string, v: "Yes" | "No") => p.getByRole("radiogroup", { name: item }).getByRole("radio", { name: v }).click();
     await answer("Smoke-free home", "Yes");
     await p.getByRole("button", { name: "Save" }).click();
@@ -198,7 +198,7 @@ test.describe("S4 · host page", () => {
 
   test("admin approves both photos → files move to the public bucket", async () => {
     await admin.goto("/admin/photos");
-    await admin.waitForLoadState("networkidle");
+    await settled(admin);
     await expect(admin.getByTestId("photo-mode")).toContainText("Now: before going live");
     const cards = admin.getByTestId("photo-waiting").filter({ hasText: pageName });
     await expect(cards).toHaveCount(2);

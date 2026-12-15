@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, CalendarX2, Check, Clock, Copy, MessageCircle, Pencil, Send } from "lucide-react";
+import { CalendarPlus, CalendarRange, CalendarX2, Check, Clock, Copy, MessageCircle, Pencil, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -91,8 +91,10 @@ export function MessageFlow({
     );
   }
 
-  const openFlow = (k: "cancel" | "time") => {
+  const openFlow = (k: "cancel" | "time" | "extra") => {
     const one = batches.length === 1 ? batches[0]!.id : batch && batch !== ALL ? batch : "";
+    // S10d Part B: Extra class picks the class on its own screen when none is picked here.
+    if (k === "extra") return router.push(one ? `/host/today/extra?batch=${one}&more=1` : "/host/today/extra");
     if (!one) return setProblem(t("pickClassFirst"));
     // S10c: opened from Message, ← comes back to Message (the page reads "from" against an allow-list).
     router.push(`/host/batches/${one}/time?${k === "cancel" ? "cancel=1&" : ""}from=message`);
@@ -180,11 +182,15 @@ export function MessageFlow({
               <Clock className="size-7" aria-hidden />
               <span className="text-body-strong leading-tight text-ink">{t("kinds.time")}</span>
             </button>
+            <button type="button" className={tile} onClick={() => openFlow("extra")} data-testid="msg-kind-extra">
+              <CalendarPlus className="size-7" aria-hidden />
+              <span className="text-body-strong leading-tight text-ink">{t("kinds.extra")}</span>
+            </button>
             <button type="button" className={tile} onClick={() => (setProblem(null), setStep("holiday"))} data-testid="msg-kind-holiday">
               <CalendarRange className="size-7" aria-hidden />
               <span className="text-body-strong leading-tight text-ink">{t("kinds.holiday")}</span>
             </button>
-            <button type="button" className={tile} onClick={() => (setKind("custom"), setText(""), setProblem(null), setStep("compose"))} data-testid="msg-kind-custom">
+            <button type="button" className={`${tile} col-span-2`} onClick={() => (setKind("custom"), setText(""), setProblem(null), setStep("compose"))} data-testid="msg-kind-custom">
               <Pencil className="size-7" aria-hidden />
               <span className="text-body-strong leading-tight text-ink">{t("kinds.custom")}</span>
             </button>

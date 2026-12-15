@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { expect, test, type BrowserContext, type Page } from "./fixtures";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
  * S7c · Terms of Use, Privacy Notice, Complaints & contact (version pilot-1), their links, and consent pilot-1.
@@ -101,7 +101,7 @@ test.describe("S7c · legal pages (guest)", () => {
     await returning(context, baseURL!);
     // S9c V-3: Profile's "Need help?" opens a sheet: WhatsApp Aditya (same link) · Email us.
     await page.goto("/profile");
-    await page.waitForLoadState("networkidle");
+    await settled(page);
     await page.getByTestId("need-help").click();
     expect(await page.getByTestId("help-whatsapp").getAttribute("href")).toBe(contactHref);
   });
@@ -111,7 +111,8 @@ test.describe("S7c · legal pages (guest)", () => {
     page.on("response", async (r) => {
       if (r.request().resourceType() === "script") bodies.push(await r.text().catch(() => ""));
     });
-    await page.goto("/terms", { waitUntil: "networkidle" });
+    await page.goto("/terms");
+    await settled(page);
     expect(bodies.length).toBeGreaterThan(0);
     for (const b of bodies) {
       expect(b).not.toContain("Who runs Aangan");

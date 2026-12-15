@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { switchMode } from "@/app/onboarding/actions";
+import { ModePill } from "@/components/aangan/ModePill";
+import { loadFeatures } from "@/lib/host/features";
 import { EditList, type EditRow } from "@/components/aangan/EditList";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
 import { HelpSheetButton } from "@/components/aangan/HelpSheetButton";
@@ -53,8 +55,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   if (!page) redirect("/onboarding/host");
   // S7d: a closed page shows only that it's closed, when it goes for good, and Open again.
   if (page.closed_at) return <ClosedPage page={page} several={pages.length > 1} />;
-  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages] = await Promise.all([
-
+  const [t, tp, tf, th, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages, features] = await Promise.all([
     getTranslations("draft"),
     getTranslations("page"),
     getTranslations("flat"),
@@ -72,12 +73,16 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // S7c: a never-published draft with no students can be deleted from here too (the database decides).
     // Fail soft: this only decides whether the optional delete link shows, so it must never take the screen down.
     page.status === "draft" ? loadHostPages(supabase).catch((): HostPageItem[] => []) : Promise.resolve([]),
+    // S10d Part E: Advanced › Poster (class pages only; the switch lives with the class tools).
+    page.type === "class" ? loadFeatures() : Promise.resolve(null),
   ]);
   const thT = await getTranslations("hostTrials");
   const flatTower = account.profile.flat_status === "verified" ? account.profile.tower?.code : undefined;
   const towerFix =
     flatTower && page.location_kind === "tower" && page.tower?.code && page.tower.code !== flatTower ? { page: page.tower.code, flat: flatTower } : null;
   const canDelete = hostPages.some((p) => p.id === page.id && p.can_delete);
+  // S10d: the same rule as Your pages (S7d): not a deletable draft, not paused by Aangan, not closed.
+  const canClose = hostPages.some((p) => p.id === page.id && !p.closed_at && !p.can_delete && p.status !== "paused");
   // S6b round 1 (Aditya): a class page's times live only on its batches. With a batch, "When" shows the batches'
   // times and opens Batches and students; the page's own When text is no longer used.
   const whenLabels = labelsFrom((k, v) => tw(k as never, v as never));
@@ -161,7 +166,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <TopBar title={t("bar")} />
+      <TopBar title={t("bar")} action={<ModePill account={account} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         {pages.length > 1 && (
           // S6c: which page these settings belong to, and one tap to the others.
@@ -296,10 +301,12 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           <section className="space-y-2" data-testid="share-row">
             <h2 className="text-body-strong text-ink">{tp("share")}</h2>
             <ShareButtons url={url} name={page.name} source="wa" />
+            {(!features || features.poster) && (
             <Link href="/host/poster" prefetch={false} data-testid="poster-link" className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4">
               <QrCode className="size-5" aria-hidden />
               {tp("poster")}
             </Link>
+            )}
           </section>
         )}
         {opens && (
@@ -336,6 +343,18 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             {t("profile")}
           </Link>
         </p>
+        {/* S10d: Close this page at the foot of Your page; it opens the same 90-day confirm box on Your pages. */}
+        {canClose && (
+          <Link
+            href={`/host/pages?close=${page.id}#close-confirm`}
+            prefetch={false}
+            className="pressable inline-flex min-h-11 w-full items-center justify-center gap-2 text-body font-semibold text-danger underline underline-offset-4"
+            data-testid="page-close-link"
+          >
+            <XCircle className="size-4 shrink-0" aria-hidden />
+            {tm("close")}
+          </Link>
+        )}
         <PasskeyOfferSlot userId={account.session.userId} />
       </main>
     </>
