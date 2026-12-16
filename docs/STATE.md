@@ -34,6 +34,10 @@
 - *Database backup #4 (nightly, main):* the throwaway restore database couldn't start: port 55322 was already taken on GitHub's machine (it is inside Linux's 32768–60999 range of temporary ports, so a busy runner can grab it; same clash as S9d's backup-path run). Not caused by S-INFRA's secrets or workflows. Fix: the restore database now uses ports 253xx.
 - *After merge #1:* GitHub's own "Automatically delete head branches" (now on) had already deleted `seg/s-infra`, so the delete call got "Reference does not exist" and failed. Fix: a branch already gone counts as done, and every merged seg/* PR now also deletes all other merged seg/* branches (no hand-run needed). Old pre-11-Dec branches (S1…S7b, `claude/funny-hamilton-jlcle8`) kept: they hold the only copy of the pre-restart history.
 
+**Post-merge suite red twice on `main` (15 Dec, fixed in PR "S-INFRA CI"):**
+- *Part 2 ran out of time:* the full suite in 4 parts hit the 14-min test limit (14 tests not run). The full suite now runs in **6 parts** after a merge; the merge-blocking run stays at 4.
+- *S9c-4 (Profile, iPhone only):* the uploaded trace showed Profile still on its loading screen after 5 s. Cause: test windows were never closed, so one iPhone browser had 36 signed-in pages open and WebKit stopped painting in time. Not an app bug (a real phone has one tab). Fix: before a test runs, windows left open by an earlier test file are closed (`tests/e2e/fixtures.ts`). No skip.
+
 **Decisions I made:** `psql` stand-in for the Docker image (`tests/e2e/bin/psql`, dev-only `pg`); one "Merge gate" check instead of listing jobs; the CI waits when within 25 min of IST midnight; @critical tagged per describe block; D3 sign-in speed is now a warning; service workers blocked in tests except 10 specs that need them.
 
 ## S10d · Host home "two taps" (14 Dec 2026, branch `seg/s10d`, PR #17)

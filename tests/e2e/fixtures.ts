@@ -13,6 +13,13 @@ type Open = Map<Request, number>;
 const watched = new WeakMap<BrowserContext, Open>();
 /** Contexts opened by the test now running in this worker (one test at a time per worker). */
 let current: BrowserContext[] = [];
+/**
+ * Every context made with `browser.newContext()` (signedIn, sameUser…) and the spec file that made it. Specs keep
+ * signed-in people open across their own tests, but nothing closed them afterwards: a worker reached 36 open pages and
+ * WebKit on CI stopped painting Profile in time (S9c-4, 15 Dec). They are now closed when the worker moves to another file.
+ */
+const ownedBy = new Map<BrowserContext, string>();
+let currentFile = "";
 
 function watch(ctx: BrowserContext) {
   if (watched.has(ctx)) return;
@@ -41,6 +48,11 @@ export const test = base.extend<{ _openRequests: void }, { _watchContexts: void 
       browser.newContext = async (...args: Parameters<typeof browser.newContext>) => {
         const ctx = await newContext(...args);
         watch(ctx);
+        // The file making it (also from a beforeAll hook, which runs before this file's first test).
+        let file = currentFile;
+        try { file = base.info().file; } catch { /* outside a test or hook */ }
+        ownedBy.set(ctx, file);
+        ctx.on("close", () => ownedBy.delete(ctx));
         return ctx;
       };
       await use();
@@ -49,6 +61,11 @@ export const test = base.extend<{ _openRequests: void }, { _watchContexts: void 
   ],
   _openRequests: [
     async ({ context }, use, testInfo) => {
+      if (testInfo.file !== currentFile) {
+        const stale = [...ownedBy].filter(([, file]) => file !== testInfo.file).map(([ctx]) => ctx);
+        await Promise.all(stale.map((ctx) => ctx.close().catch(() => undefined)));
+        currentFile = testInfo.file;
+      }
       current = [];
       watch(context);
       await use();
