@@ -2414,5 +2414,9 @@
       "body": "Print an A5 poster with a QR code to your page."
     },
     "failed": "Couldn't save. Try again."
+  },
+  "safariHint": {
+    "line": "Have Aangan on your Home Screen? Open it there, links open in Safari.",
+    "hide": "Hide this, don't show it again"
   }
 }

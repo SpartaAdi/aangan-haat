@@ -29,7 +29,7 @@ const nowMin = () => istNow().getUTCHours() * 60 + istNow().getUTCMinutes();
 type Person = { context: BrowserContext; page: Page; mobile: string; id: string };
 let host: Person;
 let parent: Person;
-const ids = { kathak: "", tabla: "", eKathak: "", eTabla: "" };
+const ids = { kathak: "", tabla: "", eKathak: "", eTabla: "", code: "" };
 
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean): Promise<Person> {
   const context = await browser.newContext();
@@ -58,6 +58,7 @@ test.describe("S10e · Absent today on the card", { tag: "@critical" }, () => {
                    'Small groups, every week of the year.', 'Every day') returning id`),
     );
     sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id = '${biz}'`);
+    ids.code = sql(`select page_code from public.business where id = '${biz}'`);
     const m = Math.max(nowMin() - 10, 0);
     const end = hm(Math.min(m + 90, 23 * 60 + 59));
     const batch = (name: string) =>
@@ -208,5 +209,50 @@ test.describe("S10e · one alerts row (Settings)", { tag: "@critical" }, () => {
     await expect.poll(phones).toBe("0");
     await p.waitForLoadState("load");
     await expect(p.getByTestId("alerts-card").getByTestId("alerts-switch")).toHaveAttribute("data-state", "off");
+  });
+});
+
+// S10e Part D (Q5): the Home Screen hint on invite and class links — iPhone Safari only, never in the installed app,
+// never on Android; dismissed once = gone for good on that phone.
+test.describe("S10e · Safari Home Screen hint", () => {
+  const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+
+  test("S10e-6 · iPhone Safari shows it once (dismiss = never again); the installed app and Android never do", async ({ browser, baseURL }) => {
+    const open = async (ua: string, standalone = false) => {
+      const context = await browser.newContext({ userAgent: ua, viewport: { width: 390, height: 844 } });
+      await returning(context, baseURL!);
+      if (standalone) await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
+      const page = await context.newPage();
+      return { context, page };
+    };
+    const safari = await open(IPHONE);
+    await safari.page.goto(`/p/${ids.code}`);
+    await settled(safari.page);
+    const hint = safari.page.getByTestId("safari-hint");
+    await expect(hint).toHaveText("Have Aangan on your Home Screen? Open it there, links open in Safari.");
+    await hint.getByTestId("safari-hint-hide").click();
+    await expect(hint).toHaveCount(0);
+    await safari.page.goto("/join/not-a-real-key-000000000000000000");
+    await settled(safari.page);
+    await expect(safari.page.getByTestId("join-state")).toBeVisible();
+    await expect(safari.page.getByTestId("safari-hint")).toHaveCount(0); // dismissed on this phone
+    await safari.context.close();
+
+    // A fresh iPhone: the invite page shows it too.
+    const fresh = await open(IPHONE);
+    await fresh.page.goto("/join/not-a-real-key-000000000000000000");
+    await settled(fresh.page);
+    await expect(fresh.page.getByTestId("safari-hint")).toBeVisible();
+    await fresh.context.close();
+
+    for (const [ua, standalone] of [[IPHONE, true], [ANDROID, false]] as const) {
+      const c = await open(ua, standalone);
+      await c.page.goto(`/p/${ids.code}`);
+      await settled(c.page);
+      await expect(c.page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(c.page.getByTestId("safari-hint")).toHaveCount(0);
+      await c.context.close();
+    }
   });
 });

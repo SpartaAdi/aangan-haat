@@ -2414,5 +2414,9 @@
       "body": "आपके page के QR code वाला A5 poster print करें."
     },
     "failed": "Save नहीं हुआ. फिर से try करें."
+  },
+  "safariHint": {
+    "line": "Aangan आपकी Home Screen पर है? वहीं से खोलें, links Safari में खुलते हैं।",
+    "hide": "इसे छिपाएं, फिर न दिखाएं"
   }
 }
