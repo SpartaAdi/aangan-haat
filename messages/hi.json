@@ -1467,7 +1467,9 @@
     "open": "{batch} खोलें: सूचना और attendance",
     "childBand": "आपके बच्चे के लिए · उम्र {band}",
     "forYou": "आपके लिए",
-    "extraNext": "एक्स्ट्रा क्लास · {date}, {time}"
+    "extraNext": "एक्स्ट्रा क्लास · {date}, {time}",
+    "absentSent": "आज नहीं आएंगे · {host} को भेज दिया",
+    "absentSentNoName": "आज नहीं आएंगे · Host को भेज दिया"
   },
   "pubBatches": {
     "title": "बैच",

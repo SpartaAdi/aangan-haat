@@ -30,6 +30,7 @@ import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { cancelNotice, sendNotice, setAbsenceReason } from "../actions";
 import { AlertsSlot } from "@/components/aangan/alerts/AlertsSlot";
+import { ContactButton } from "@/app/p/[code]/[[...slug]]/ContactButton";
 import type { AlertsMode } from "@/components/aangan/alerts/AlertsCard";
 
 // The leave sheet (Vaul + date fields) loads on first tap.
@@ -77,6 +78,7 @@ export function ParentClass(p: {
 }) {
   const t = useTranslations("parentClass");
   const ta = useTranslations("attendance");
+  const tp = useTranslations("pub");
   const [notices, setNotices] = useState<Notice[]>(p.notices);
   const [askAlerts, setAskAlerts] = useState(false);
   const [rows, setRows] = useState<ParentRow[]>(p.rows);
@@ -309,6 +311,8 @@ export function ParentClass(p: {
           <CalendarRange aria-hidden />
           {t("btnLeave")}
         </Button>
+        {/* S10e Part A: message the host from the class (number fetched on tap, never in the page). */}
+        {p.pageCode && <ContactButton code={p.pageCode} label={p.host ? tp("whatsapp", { name: p.host }) : tp("whatsappNoName")} quiet />}
         {askAlerts && p.alerts && <AlertsSlot mode={p.alerts.mode} publicKey={p.alerts.publicKey} who="parent" host={p.host} child={p.child} />}
 
         {failed && (

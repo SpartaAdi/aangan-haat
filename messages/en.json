@@ -1467,7 +1467,9 @@
     "open": "Open {batch}: notices and attendance",
     "childBand": "For your child · Ages {band}",
     "forYou": "For you",
-    "extraNext": "Extra class · {date}, {time}"
+    "extraNext": "Extra class · {date}, {time}",
+    "absentSent": "Absent today · sent to {host}",
+    "absentSentNoName": "Absent today · sent to the host"
   },
   "pubBatches": {
     "title": "Batches",

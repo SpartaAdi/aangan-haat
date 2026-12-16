@@ -9,6 +9,8 @@ import { leaveIfHostView } from "@/lib/auth/mode";
 import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { batchWhen, shortDate, type DayTimes } from "@/lib/roster/format";
 import { dayDate } from "@/lib/attendance/format";
+import { indiaMinutes, indiaToday, weekday } from "@/lib/attendance/rules";
+import type { TodayInfo } from "./TodayAbsent";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { MatchCards } from "@/components/aangan/updates/MatchCards";
 import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
@@ -35,6 +37,17 @@ type Raw = {
   batch_active: boolean;
   business_name: string;
   host_first_name: string | null;
+};
+
+/** The part of `my_attendance` the card needs (S10e). */
+type TodayRead = {
+  batch: { end: string };
+  today: string;
+  days: number[];
+  joined_on: string;
+  cancelled_today?: boolean;
+  extra_today?: boolean;
+  notices?: { id: string; kind: string; from: string }[];
 };
 
 /** My activities. S5: the classes a host added her child to, once she confirmed the invite (linked rows only). */
@@ -72,6 +85,25 @@ export default async function ActivitiesPage() {
     for (const x of (xr.data ?? []) as { enrollment_id: string; session_date: string; start_time: string; end_time: string }[]) {
       if (!nextExtra.has(x.enrollment_id)) nextExtra.set(x.enrollment_id, x);
     }
+    // S10e Part A: "Absent today" on the card. For a class that may run today (its weekday, or an extra class today),
+    // the class screen's own read says whether it really does (not cancelled, joined, today's end time) and whether an
+    // Absent today was already sent. Usually 0–2 classes; they run in parallel.
+    const today = indiaToday();
+    const maybeToday = ((data ?? []) as Raw[]).filter(
+      (c) => c.status !== "left" && c.batch_active && (c.days.includes(weekday(today)) || nextExtra.get(c.enrollment_id)?.session_date === today),
+    );
+    const todayInfo = new Map<string, TodayInfo>();
+    const nowMin = indiaMinutes();
+    await Promise.all(
+      maybeToday.map(async (c) => {
+        const r = await supabase.rpc("my_attendance", { p_enrollment: c.enrollment_id });
+        const a = r.data as TodayRead | null;
+        if (r.error || !a || a.today !== today || a.cancelled_today === true || a.joined_on > today) return;
+        if (!(a.days.includes(weekday(today)) || a.extra_today === true)) return;
+        const sent = (a.notices ?? []).find((n) => n.kind === "absent" && n.from === today);
+        todayInfo.set(c.enrollment_id, { end: a.batch.end, nowMin, today, notice: sent?.id ?? null, host: c.host_first_name });
+      }),
+    );
     trials = tr;
     consentCards = (cc.data ?? []) as ConsentCard[];
     loc = locale;
@@ -94,6 +126,7 @@ export default async function ActivitiesPage() {
       extra: nextExtra.has(c.enrollment_id)
         ? tm("extraNext", { date: dayDate(nextExtra.get(c.enrollment_id)!.session_date, locale), time: timeRange(nextExtra.get(c.enrollment_id)!.start_time, nextExtra.get(c.enrollment_id)!.end_time) })
         : null,
+      today: todayInfo.get(c.enrollment_id) ?? null,
     }));
   }
   return (
