@@ -161,7 +161,7 @@ test.describe("Phone steps · residents and guests", () => {
     await expect(p.getByTestId("legal-footer")).toBeVisible();
     // Hindi via the language bar re-fetches the page: those responses are checked too.
     await p.getByTestId("language-bar").getByRole("button", { name: "हिंदी" }).click();
-    await expect(p.getByTestId("signin-to-message")).toContainText("Sign in करके");
+    await expect(p.getByTestId("signin-to-message")).toContainText("साइन इन करके");
     // Let every response (prefetches included) finish before leaving the page: a body cut off by the
     // navigation never settles in Playwright and hung this test (S9b CI). Every body is still read below.
     await settled(p);
