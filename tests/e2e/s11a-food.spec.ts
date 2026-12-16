@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, settled } from "./helpers";
 import { istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -260,5 +260,50 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
     await p.goto("/host/today");
     await expect(p.getByTestId("tile-orders")).toBeVisible();
     await expect(p.getByTestId("tile-attendance")).toHaveCount(0);
+  });
+
+  test("S11a-fit · every food screen at 320 px, Hindi, Bigger text: nothing cut off", async ({ baseURL }, info) => {
+    const set = (who: Person, text: string, lang: string) =>
+      who.context.addCookies([
+        { name: "aangan_text", value: text, url: baseURL! },
+        { name: "NEXT_LOCALE", value: lang, url: baseURL! },
+      ]);
+    const shots: [Person, string, string, ((p: Page) => Promise<void>)?][] = [
+      [host, "today", "/host/today"],
+      [host, "menu", "/host/food/menu"],
+      [host, "item", "/host/food/menu/item"],
+      [host, "fssai", "/host/food/fssai", async (p) => void (await p.getByTestId("fssai-guide").locator("summary").click())],
+      [host, "declaration", "/host/food/declaration"],
+      [host, "orders", "/host/food/orders"],
+      [host, "order-new", "/host/food/orders/new"],
+      [host, "payments", "/host/food/payments"],
+      [host, "message", "/host/food/message"],
+      [resident, "public", `/p/${ids.code}`],
+      [resident, "sheet", `/p/${ids.code}`, async (p) => {
+        await p.getByTestId("food-order").click();
+        await expect(p.getByTestId("food-send")).toBeVisible();
+      }],
+    ];
+    for (const who of [host, resident]) {
+      await who.page.setViewportSize({ width: 320, height: 720 });
+      await set(who, "large", "hi");
+    }
+    try {
+      for (const [who, name, path, then] of shots) {
+        const p = who.page;
+        await p.goto(path);
+        await settled(p);
+        if (then) await then(p);
+        expect(await noHorizontalOverflow(p), `${name} at 320 px, Hindi, Bigger text`).toBe(true);
+        if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name}.png`, fullPage: true });
+      }
+      await host.page.goto("/host/today");
+      await expect(host.page.getByTestId("tile-orders")).toContainText(/[\u0900-\u097F]/);
+    } finally {
+      for (const who of [host, resident]) {
+        await set(who, "normal", "en");
+        await who.page.setViewportSize({ width: 390, height: 844 });
+      }
+    }
   });
 });

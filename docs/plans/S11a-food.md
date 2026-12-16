@@ -41,3 +41,6 @@ Hindi compensation tick (not in the approved text), drafted in the same register
 - Size: larger than S9 (two sessions). Part F likely lands in session 2, same branch, one push at the end.
 - Page budget: food Today and the public food page are new routes/sections; the menu editor and order log go in on-tap chunks. Mark attendance and class Today must stay +0 KB.
 - Follow alerts reuse the S8 push path, which has delivered only test alerts so far (S10c Part G).
+
+## As built (16 Dec 2026)
+Aditya: "Defaults Q1–Q6a, go. Merge A–E as its own PR, then build Part F as a second PR." PR 1 = Part 0 + A–E in **two** migrations (`20261223100000_s11a_food.sql` additive; `20261223110000_s11a_live_food.sql` = the approved `live_has_basics` drop + re-add). Part F (tiffin, follow, drops) is PR 2, in a new session on a new branch from `main` after PR 1 merges. Extra, not in the brief: `business_set_upi` now also accepts food pages (sellers need a UPI ID for Payments), `food_upi` reads it back to the seller.
