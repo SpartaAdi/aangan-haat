@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 import { notNearIstMidnight } from "./phone-helpers";
 
 /**
@@ -253,6 +253,39 @@ test.describe("S10e · Safari Home Screen hint", () => {
       await expect(c.page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(c.page.getByTestId("safari-hint")).toHaveCount(0);
       await c.context.close();
+    }
+  });
+});
+
+// aangan-ui self-QA (S10e Segment rule 8): every changed resident screen at 320 px, in Hindi, with Bigger text —
+// no sideways scroll. SHOTS=<dir> also saves the screenshots for the end-of-segment report.
+test.describe("S10e · 320 px · Hindi · Bigger text", () => {
+  test("S10e-7 · My activities card, class page, Settings alerts row, class link: nothing cut off", async ({}, info) => {
+    const p = parent.page;
+    const origin = new URL(p.url()).origin;
+    const set = (text: string, lang: string) =>
+      parent.context.addCookies([{ name: "aangan_text", value: text, url: origin }, { name: "NEXT_LOCALE", value: lang, url: origin }]);
+    await p.setViewportSize({ width: 320, height: 720 });
+    await set("large", "hi");
+    try {
+      const shots: [string, string, (() => Promise<void>)?][] = [
+        ["activities", "/activities"],
+        ["class", `/activities/${ids.eKathak}`],
+        ["settings", "/profile/settings", async () => void (await p.getByTestId("alerts-more").locator("summary").click())],
+        ["page", `/p/${ids.code}`],
+      ];
+      for (const [name, path, then] of shots) {
+        await p.goto(path);
+        await settled(p);
+        if (then) await then();
+        expect(await noHorizontalOverflow(p), `${name} at 320 px, Hindi, Bigger text`).toBe(true);
+        if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name}.png`, fullPage: true });
+      }
+      await p.goto("/activities");
+      await expect(card(p, `Kathak ${RUN}`).getByTestId("card-absent")).toContainText(/[ऀ-ॿ]/);
+    } finally {
+      await set("normal", "en");
+      await p.setViewportSize({ width: 390, height: 844 });
     }
   });
 });
