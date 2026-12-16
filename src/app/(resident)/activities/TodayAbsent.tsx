@@ -36,10 +36,15 @@ export function TodayAbsent({ enrollment, info }: { enrollment: string; info: To
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  // The button follows the clock (it goes when the class ends); first tick at once (a page kept open overnight).
   useEffect(() => {
-    setNowMin(indiaMinutes());
-    const id = window.setInterval(() => setNowMin(indiaMinutes()), 30_000);
-    return () => window.clearInterval(id);
+    const tick = () => setNowMin(indiaMinutes());
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 30_000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
   }, []);
 
   if (nowMin >= toMinutes(info.end)) return null;

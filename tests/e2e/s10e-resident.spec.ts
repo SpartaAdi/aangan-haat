@@ -29,7 +29,6 @@ const nowMin = () => istNow().getUTCHours() * 60 + istNow().getUTCMinutes();
 type Person = { context: BrowserContext; page: Page; mobile: string; id: string };
 let host: Person;
 let parent: Person;
-let code = "";
 const ids = { kathak: "", tabla: "", eKathak: "", eTabla: "" };
 
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean): Promise<Person> {
@@ -58,7 +57,6 @@ test.describe("S10e · Absent today on the card", { tag: "@critical" }, () => {
            values ('${host.id}', 'class', 'dance', 'Priya''s Studio ${RUN}', 'tower', (select id from public.tower where code = 'B2'), '{5-7}',
                    'Small groups, every week of the year.', 'Every day') returning id`),
     );
-    code = sql(`select page_code from public.business where id = '${biz}'`);
     sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id = '${biz}'`);
     const m = Math.max(nowMin() - 10, 0);
     const end = hm(Math.min(m + 90, 23 * 60 + 59));
@@ -121,8 +119,11 @@ test.describe("S10e · Taking longer than usual (8 s)", () => {
       await new Promise((r) => setTimeout(r, 20_000));
       await route.fulfill({ response: answer }).catch(() => {});
     });
+    // The tab's prefetch brings the loading screen; tap only once it has arrived (a phone has had it for seconds).
+    const prefetched = p.waitForResponse((r) => /\/profile(\?|$)/.test(r.url()) && !!r.request().headers()["next-router-prefetch"]);
     await p.goto("/activities");
     await settled(p);
+    await prefetched;
     await p.getByRole("link", { name: /Profile/ }).click();
     await expect(p.locator("[data-skeleton]")).toBeVisible();
     await expect(p.getByTestId("slow-line")).toBeHidden(); // not before 8 s
@@ -165,5 +166,47 @@ test.describe("S10e · Taking longer than usual (8 s)", () => {
     await k.getByTestId("card-absent").click();
     await expect(k.getByTestId("card-absent-retry")).toBeVisible();
     await parent.context.setOffline(false);
+  });
+});
+
+// S10e Part C4 (Aditya, Q4): one alerts row in Settings. On = the Alerts choice is recorded + this phone;
+// Off = this phone only (the choice stays); "Stop all alerts" under More = the choice is withdrawn.
+test.describe("S10e · one alerts row (Settings)", { tag: "@critical" }, () => {
+  const latest = () =>
+    sql(`select coalesce((select granted::text from public.consent where profile_id = '${parent.id}' and purpose = 'alerts' order by decided_at desc, id desc limit 1), 'none')`);
+  const phones = () => sql(`select count(*) from public.push_subscription where profile_id = '${parent.id}'`);
+
+  test("S10e-5 · on records the choice + this phone; off = this phone only; Stop all alerts withdraws the choice", async ({}, info) => {
+    test.setTimeout(60_000);
+    const p = parent.page;
+    if (info.project.name.startsWith("iPhone")) {
+      // Web push on iPhone works only from the Home Screen icon.
+      await parent.context.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
+    }
+    await p.goto("/profile/settings");
+    const card = p.getByTestId("alerts-card");
+    const box = card.getByTestId("alerts-switch");
+    await expect(box).toHaveAttribute("data-state", "off");
+    await expect(card.getByRole("switch")).toHaveCount(1); // one row, one switch
+    await box.getByRole("switch").click();
+    await expect(box).toHaveAttribute("data-state", "on");
+    await expect.poll(latest).toBe("true");
+    await expect.poll(phones).toBe("1");
+    // Off: this phone only; the choice stays.
+    await box.getByRole("switch").click();
+    await expect(box).toHaveAttribute("data-state", "off");
+    await expect.poll(phones).toBe("0");
+    expect(latest()).toBe("true");
+    // On again, then More → Stop all alerts: the choice is withdrawn and this phone forgotten.
+    await box.getByRole("switch").click();
+    await expect(box).toHaveAttribute("data-state", "on");
+    await expect.poll(phones).toBe("1");
+    await card.getByTestId("alerts-more").locator("summary").click();
+    await card.getByTestId("alerts-stop-all").click();
+    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "All alerts stopped" })).toBeVisible();
+    await expect.poll(latest).toBe("false");
+    await expect.poll(phones).toBe("0");
+    await p.waitForLoadState("load");
+    await expect(p.getByTestId("alerts-card").getByTestId("alerts-switch")).toHaveAttribute("data-state", "off");
   });
 });

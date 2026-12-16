@@ -1975,7 +1975,11 @@
     "testSubjectReplaced": "Sender address was wrong, so the support email was used.",
     "testRenewed": "This phone's alert sign-up was old, so we renewed it.",
     "testArrived": "Test alert arrived on this phone.",
-    "otherAccount": "This phone's alerts go to another account on it. Turn on to move them here."
+    "otherAccount": "This phone's alerts go to another account on it. Turn on to move them here.",
+    "stopAll": "Stop all alerts",
+    "stopAllBody": "Off on every phone. Turn the switch on again anytime.",
+    "stoppedAll": "All alerts stopped",
+    "more": "More"
   },
   "updates": {
     "title": "Updates",
