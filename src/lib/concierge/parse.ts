@@ -231,10 +231,9 @@ export function mapCategory(type: BusinessType, v: Cell): { category: string; ca
 }
 
 // V1: no meat, fish or infant food (CLAUDE.md rule 9). Checked on the name + category of food rows.
-const FOOD_BLOCKED = /\b(chicken|mutton|meat|keema|fish|prawns?|shrimp|crab|non[\s-]?veg|nonveg|pork|beef|lamb|seafood|baby food|infant|cerelac|weaning)\b/i;
-export function isBlockedFood(...texts: string[]): boolean {
-  return texts.some((t) => FOOD_BLOCKED.test(t));
-}
+// S11a: one list for the import, the app and the server (src/lib/food/rules.ts).
+import { isBlockedFood } from "@/lib/food/rules";
+export { isBlockedFood };
 
 export const nameKey = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 

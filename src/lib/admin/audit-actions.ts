@@ -25,6 +25,8 @@ export const AUDIT_ACTIONS = [
   // S10 trials
   "trial.offered", "trial.stopped", "trial.requested", "trial.accepted", "trial.declined", "trial.cancelled",
   "trial.expired", "trial.ended", "trial.enrolled", "trial.closed", "trial.wiped",
+  // S11a food (counts and reason codes only; never a customer's name or flat)
+  "fssai.submitted", "fssai.checked", "fssai.rejected", "food.declared", "food.exported", "food_order.purged",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
