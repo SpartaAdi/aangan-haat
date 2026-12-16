@@ -228,9 +228,14 @@ test.describe("S9 · resident discovery", () => {
     await expect(p.getByTestId("bucket-growing")).toHaveCount(0); // no public speaking page is live
     for (const b of await p.getByTestId("buckets").getByRole("link").all()) {
       const href = (await b.getAttribute("href"))!;
+      // Each page load must agree with itself: its bucket chip is there ⇔ its list has a card. (Other test files make
+      // pages live in parallel, e.g. S10d's Chess page, so the set of buckets can change between two loads.)
       const q2 = await g.context.newPage();
       await q2.goto(href);
-      await expect(q2.getByTestId("feed-card").first(), href).toBeVisible();
+      const bucket = new URL(href, baseURL).searchParams.get("b");
+      const chipStill = (await q2.getByTestId(`bucket-${bucket}`).count()) > 0;
+      if (chipStill) await expect(q2.getByTestId("feed-card").first(), href).toBeVisible();
+      else await expect(q2.getByTestId("feed-card"), href).toHaveCount(0);
       await q2.close();
     }
     await p.getByTestId("bucket-movement").click();
