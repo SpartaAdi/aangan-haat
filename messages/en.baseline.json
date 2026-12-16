@@ -2175,8 +2175,8 @@
   "food.rowFssai": "FSSAI reg. no.",
   "food.rowFssaiPending": "Being checked",
   "food.rowDecl": "Food Seller Declaration",
-  "food.rowMenu": "Your menu (optional)",
-  "food.publishFood": "Food pages go live once the FSSAI number is checked and the declaration is agreed.",
+  "food.rowMenu": "Add at least one menu item",
+  "food.publishFood": "Food pages go live once a menu item is switched on, the FSSAI number is checked and the declaration is agreed.",
   "food.ordersTitle": "Orders",
   "food.dayToday": "Today",
   "food.dayTomorrow": "Tomorrow",
@@ -2272,5 +2272,6 @@
   "food.statusOpen": "Not ready",
   "food.copyOrder": "Copy the message",
   "food.copied": "Copied",
-  "food.keepsFor": "Keeps: {note}"
+  "food.keepsFor": "Keeps: {note}",
+  "food.menuSoon": "Menu coming soon"
 }

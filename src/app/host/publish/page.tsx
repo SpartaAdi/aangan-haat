@@ -23,6 +23,7 @@ const ITEM_HREF = {
   host_states: "/host/states",
   flat: "/profile/flat",
   mobile: "/host/mobile",
+  menu: "/host/food/menu",
   fssai: "/host/food/fssai",
   declaration: "/host/food/declaration",
 } as const;
@@ -67,7 +68,7 @@ export default async function PublishPage() {
                 <li key={k}>
                   <Link href={ITEM_HREF[k]} prefetch={false} className="pressable flex min-h-12 items-center justify-between gap-2 py-2 text-body font-semibold text-brand">
                     <span className="break-words">
-                      {k === "flat" ? td("flat") : k === "fssai" ? tf("rowFssai") : k === "declaration" ? tf("rowDecl") : tp(ITEM_LABEL[k])}
+                      {k === "flat" ? td("flat") : k === "menu" ? tf("rowMenu") : k === "fssai" ? tf("rowFssai") : k === "declaration" ? tf("rowDecl") : tp(ITEM_LABEL[k])}
                     </span>
                     <ChevronRight className="size-5 shrink-0" aria-hidden />
                   </Link>

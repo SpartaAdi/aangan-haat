@@ -63,8 +63,13 @@ describe("checklist helpers", () => {
     expect(openItems({ ...base, photos: false, flat: false })).toEqual(["photos", "flat"]);
   });
   it("S11a: a food page also waits for the FSSAI check and the declaration", () => {
-    expect(openItems({ ...base, food: true, fssai: false, declaration: false })).toEqual(["fssai", "declaration"]);
-    expect(openItems({ ...base, food: true, fssai: true, declaration: true })).toEqual([]);
+    expect(openItems({ ...base, food: true, menu: true, fssai: false, declaration: false })).toEqual(["fssai", "declaration"]);
+    expect(openItems({ ...base, food: true, menu: true, fssai: true, declaration: true })).toEqual([]);
+  });
+
+  it("S11a Part F: a food page with no menu item on can't go live", () => {
+    expect(openItems({ ...base, food: true, menu: false, fssai: true, declaration: true })).toEqual(["menu"]);
+    expect(openItems({ ...base, food: false, menu: false })).toEqual([]);
     expect(openItems({ ...base, fssai: false })).toEqual([]);
   });
   it("last 4 digits only", () => {

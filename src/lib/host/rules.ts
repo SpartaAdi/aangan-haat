@@ -131,17 +131,19 @@ export type Checklist = {
   fssai_status?: "none" | "pending" | "checked" | "rejected";
   declaration?: boolean;
   menu_on?: number;
+  /** S11a Part F: at least one menu item switched on (business_publish re-checks it). */
+  menu?: boolean;
   status: "draft" | "live" | "paused";
   can_publish: boolean;
 };
 
-export type OpenItem = "photos" | "bio" | "when" | "host_states" | "flat" | "mobile" | "fssai" | "declaration";
+export type OpenItem = "photos" | "bio" | "when" | "host_states" | "flat" | "mobile" | "menu" | "fssai" | "declaration";
 
-/** Items still open, in checklist order (for "Still to do" on the publish screen). Food pages add FSSAI + declaration. */
+/** Items still open, in checklist order (for "Still to do" on the publish screen). Food pages add menu, FSSAI + declaration. */
 export function openItems(c: Checklist): OpenItem[] {
   const base = (["photos", "bio", "when", "host_states", "flat", "mobile"] as const).filter((k) => !c[k]);
   if (!c.food) return base;
-  return [...base, ...(["fssai", "declaration"] as const).filter((k) => !c[k])];
+  return [...base, ...(["menu", "fssai", "declaration"] as const).filter((k) => !c[k])];
 }
 
 /**

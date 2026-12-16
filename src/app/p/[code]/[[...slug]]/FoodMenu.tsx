@@ -22,7 +22,7 @@ export async function FoodMenu({ items, fssaiNo }: { items: MenuItem[]; fssaiNo:
       )}
       <h2 className="font-display text-h2 text-ink">{t("pubMenu")}</h2>
       {items.length === 0 ? (
-        <p className="text-body text-ink-2">{t("menuEmpty")}</p>
+        <p className="text-body text-ink-2" data-testid="menu-soon">{t("menuSoon")}</p>
       ) : (
         <ul className="space-y-2">
           {items.map((m) => (
