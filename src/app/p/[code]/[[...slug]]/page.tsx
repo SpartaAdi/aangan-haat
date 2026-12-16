@@ -160,7 +160,8 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const menu = page.type === "food" && supabaseConfig() ? await loadPublicMenu(await createSupabaseServer(), page.code) : null;
   const tf = menu ? await getTranslations("food") : null;
   const me = menu && user ? (viewer ?? (await accountOrGuest().catch(() => null))) : null;
-  const myFlat = me?.profile.tower?.code && me.profile.flat_no ? `${me.profile.tower.code}-${me.profile.flat_no}` : (me?.profile.tower?.code ?? "");
+  // profile.flat_no is already "B2-102"; without it, the tower alone (they add the flat in the sheet).
+  const myFlat = me?.profile.flat_no ?? me?.profile.tower?.code ?? "";
   const orderable = menu ? menu.items.filter((i) => i.left !== 0) : [];
 
   return (

@@ -2,7 +2,7 @@
 
 import { Copy, Minus, Plus, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { foodOrderLink } from "@/app/p/actions";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
 import { copyText } from "@/lib/clipboard";
@@ -26,6 +26,16 @@ export type FoodOrderSheetProps = {
 const KEY = "aangan_food_last";
 type Last = { code: string; qty: Record<string, number>; pickup: string };
 
+function readLast(code: string): Last | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Last | null;
+    return v && v.code === code && typeof v.qty === "object" ? v : null;
+  } catch {
+    // Storage blocked (private mode): no "Order again", nothing else changes.
+    return null;
+  }
+}
+
 const field = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 const step = "pressable grid size-11 shrink-0 place-items-center rounded-pill border-[1.5px] border-brand/40 text-brand disabled:opacity-40";
 
@@ -42,17 +52,9 @@ export function FoodOrderSheet(p: FoodOrderSheetProps) {
   const [custom, setCustom] = useState({ date: "", size: "", flavour: "", note: "" });
   const [problem, setProblem] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [last, setLast] = useState<Last | null>(null);
+  // The sheet only ever renders in the browser (loaded with ssr: false), so this phone's last order is read once here.
+  const [last] = useState<Last | null>(() => readLast(p.code));
   const [pending, start] = useTransition();
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Last | null;
-      if (v && v.code === p.code && typeof v.qty === "object") setLast(v);
-    } catch {
-      // Storage blocked (private mode): no "Order again", nothing else changes.
-    }
-  }, [p.code]);
 
   const lines = useMemo(() => p.items.map((i) => ({ name: i.name, unit: i.unit, price: i.price, qty: qty[i.id] ?? 0 })).filter((l) => l.qty > 0), [p.items, qty]);
 

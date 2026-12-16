@@ -7,7 +7,7 @@
 -- the prep list sums a day; "left today" follows the logged orders; unpaid / paid; 180-day retention.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(73);
+select plan(76);
 
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
   ('a0000000-0000-0000-0000-00000000f001', '919990011001', now(), 'authenticated', 'authenticated'),  -- S: food seller
@@ -178,6 +178,10 @@ select is((select count(*)::int from public.food_order_line), 0, 'another host c
 select throws_ok($$ select public.food_day('11a00000-0000-0000-0000-000000000001', ((now() at time zone 'Asia/Kolkata')::date)) $$, '42501', null, 'another host can''t open her day');
 select throws_ok($$ select public.food_order_set_paid((select id from public.food_order limit 1), 'cash') $$, null, null, 'another host can''t mark her orders');
 select is((select count(*)::int from public.food_declaration), 0, 'another host can''t read her declaration');
+select throws_ok($$ select public.business_set_upi('11a00000-0000-0000-0000-000000000001', 'x@okaxis') $$, '42501', null, 'another host can''t set her UPI ID');
+select pg_temp.as_user('a0000000-0000-0000-0000-00000000f001');
+select lives_ok($$ select public.business_set_upi('11a00000-0000-0000-0000-000000000001', 'asha@okicici') $$, 'a food seller saves her own UPI ID');
+select is(public.food_upi('11a00000-0000-0000-0000-000000000001'), 'asha@okicici', 'and reads it back for Payments');
 reset role;
 
 -- ---------- Retention: 180 days after pickup ----------
