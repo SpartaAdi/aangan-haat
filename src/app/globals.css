@@ -561,3 +561,12 @@ html[lang="hi"] .time-pair-row > :first-child {
   }
 }
 
+
+/*
+ * S10e Part C3 · Mark attendance: the Undo message sits just above the button bar (--toast-above). Scrolled to the
+ * end, the page leaves room for that message too, so "Add a child from another day" is never under it. CSS only
+ * (+0 KB on Mark attendance). Unlayered, so it wins over the screen's pb-48.
+ */
+main:has(~ [data-testid="att-bar"]) {
+  padding-bottom: calc(var(--toast-above, 13rem) + 6rem);
+}

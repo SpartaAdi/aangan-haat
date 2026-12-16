@@ -165,6 +165,37 @@ test.describe("S9c · host", () => {
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
   });
 
+  test("S9c-7 (S10e) · the Undo toast never covers “Add a child from another day”: short list, and long list scrolled to the end", async () => {
+    const p = host.page;
+    const clear = async (bid: string) => {
+      await p.goto(`/host/attendance/${bid}/${TODAY}`);
+      const link = p.getByTestId("add-makeup");
+      await expect(link).toBeEnabled();
+      await p.getByTestId("att-row").first().getByRole("button").first().click();
+      const toast = p.locator("[data-sonner-toast]");
+      await expect(toast).toBeVisible();
+      await p.waitForTimeout(450); // the toast's entry animation
+      await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await p.waitForTimeout(100);
+      const l = (await link.boundingBox())!;
+      const t = (await toast.boundingBox())!;
+      expect(l.y + l.height).toBeLessThanOrEqual(t.y); // the link is fully above the toast
+    };
+    const short = batch(`Kathak short ${RUN}`, [1, 2, 3, 4, 5, 6, 7]);
+    student(short, "Ravi");
+    student(short, "Mira", [OTHER]);
+    await clear(short);
+    const long = batch(`Kathak long ${RUN}`, [1, 2, 3, 4, 5, 6, 7]);
+    for (const c of ["Aarav", "Bina", "Chirag", "Diya", "Esha", "Farhan", "Gita", "Hari", "Isha"]) student(long, c);
+    student(long, "Mira", [OTHER]);
+    await clear(long);
+    // Bigger text + Hindi: taller rows, a taller toast and bar.
+    await host.context.addCookies([{ name: "aangan_text", value: "large", url: new URL(p.url()).origin }, { name: "NEXT_LOCALE", value: "hi", url: new URL(p.url()).origin }]);
+    await clear(long);
+    await host.context.addCookies([{ name: "aangan_text", value: "normal", url: new URL(p.url()).origin }, { name: "NEXT_LOCALE", value: "en", url: new URL(p.url()).origin }]);
+    sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
+  });
+
   test("S9c-15 · the make-up link reads “Add a child from another day” in English and Hindi", async ({ browser, baseURL }) => {
     const bid = batch(`Kathak hi ${RUN}`, [1, 2, 3, 4, 5, 6, 7]);
     student(bid, "Ravi");
