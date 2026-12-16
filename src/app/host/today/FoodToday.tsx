@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
 import { firstName, indiaToday } from "@/lib/attendance/rules";
 import type { Account } from "@/lib/auth/account";
-import { loadFoodDay, loadFoodUnpaid } from "@/lib/food/load";
+import { loadFoodDay, loadFoodUnpaid, loadTiffinDues } from "@/lib/food/load";
 import type { MyPage } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -22,12 +22,14 @@ const tile = "flex min-h-24 flex-col justify-between gap-2 rounded-card p-4 text
 export async function FoodToday({ page, account }: { page: MyPage; account: Account }) {
   const supabase = await createSupabaseServer();
   const today = indiaToday();
-  const [t, tt, locale, day, unpaid] = await Promise.all([
+  const [t, tt, locale, day, unpaid, dues] = await Promise.all([
     getTranslations("food"),
     getTranslations("today"),
     getLocale() as Promise<Locale>,
     loadFoodDay(supabase, page.id, today),
     loadFoodUnpaid(supabase, page.id),
+    // S11a Part F: unpaid tiffin dues count on the Payments tile too.
+    loadTiffinDues(supabase, page.id),
   ]);
   const name = firstName(account.profile.full_name);
   return (
@@ -63,7 +65,7 @@ export async function FoodToday({ page, account }: { page: MyPage; account: Acco
             <IndianRupee className="size-7" aria-hidden />
             <span>
               <span className="block text-body-strong leading-tight text-ink">{t("tilePayments")}</span>
-              <span className="block text-small text-ink-2">{t("tilePaymentsNote", { n: unpaid.length })}</span>
+              <span className="block text-small text-ink-2">{t("tilePaymentsNote", { n: unpaid.length + dues.length })}</span>
             </span>
           </Link>
           <Link href="/host/food/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-food-message">
@@ -77,7 +79,7 @@ export async function FoodToday({ page, account }: { page: MyPage; account: Acco
 
         <section className="space-y-2" aria-labelledby="prep-today">
           <h2 id="prep-today" className="font-display text-h2 text-ink">{t("todayPrep")}</h2>
-          {day.prep.length === 0 ? (
+          {day.prep.length === 0 && day.tiffin.length === 0 ? (
             <p className="rounded-card bg-surface p-4 text-body text-ink-2 shadow-card">{t("todayNone")}</p>
           ) : (
             <ul className="divide-y divide-line rounded-card bg-surface px-4 shadow-card" data-testid="today-prep">
@@ -85,6 +87,16 @@ export async function FoodToday({ page, account }: { page: MyPage; account: Acco
                 <li key={p.name} className="flex items-baseline justify-between gap-3 py-3">
                   <span className="min-w-0 break-words text-body text-ink">{p.name}</span>
                   <span className="shrink-0 font-display text-h2 text-ink tabular-nums">{p.qty}</span>
+                </li>
+              ))}
+              {/* S11a Part F: tiffins to make today, per plan; skips and pauses already taken off. */}
+              {day.tiffin.map((p) => (
+                <li key={`tiffin-${p.plan}`} className="flex items-baseline justify-between gap-3 py-3" data-testid="prep-tiffin" data-n={p.count} data-off={p.off}>
+                  <span className="min-w-0 break-words text-body text-ink">
+                    {t("tiffinPrep", { plan: p.plan })}
+                    {p.off > 0 && <span className="block text-small text-ink-2">{t("tiffinOff", { n: p.off })}</span>}
+                  </span>
+                  <span className="shrink-0 font-display text-h2 text-ink tabular-nums">{p.count}</span>
                 </li>
               ))}
             </ul>

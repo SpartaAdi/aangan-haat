@@ -32,7 +32,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const day = sp.d && DAY.test(sp.d) ? sp.d : today;
   const [t, locale, data, menu] = await Promise.all([getTranslations("food"), getLocale() as Promise<Locale>, loadFoodDay(supabase, page.id, day), loadMenu(supabase, page.id)]);
   const date = dayDate(day, locale);
-  const prepText = t("prepShare", { date, items: data.prep.map((p) => `• ${p.qty} × ${p.name}`).join("\n") });
+  // S11a Part F: tiffins for that day (skips and pauses taken off) sit under the items, in the share text too.
+  const lines = [...data.prep.map((p) => `• ${p.qty} × ${p.name}`), ...data.tiffin.filter((x) => x.count > 0).map((x) => `• ${x.count} × ${t("tiffinPrep", { plan: x.plan })}`)];
+  const prepText = t("prepShare", { date, items: lines.join("\n") });
   const days = [
     { d: today, label: t("dayToday") },
     { d: addDays(today, 1), label: t("dayTomorrow") },
@@ -72,7 +74,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
         <section className={cn(card, "space-y-3")} data-testid="prep-list" aria-labelledby="prep-h">
           <h2 id="prep-h" className="break-words font-display text-h2 text-ink">{t("prepTitle", { date })}</h2>
-          {data.prep.length === 0 ? (
+          {data.prep.length === 0 && data.tiffin.length === 0 ? (
             <p className="text-body text-ink-2">{t("prepEmpty")}</p>
           ) : (
             <>
@@ -81,6 +83,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <li key={p.name} className="flex items-baseline justify-between gap-3 py-2" data-testid="prep-row">
                     <span className="min-w-0 break-words text-body text-ink">{p.name}</span>
                     <span className="shrink-0 font-display text-h2 text-ink tabular-nums" data-testid="prep-qty">{p.qty}</span>
+                  </li>
+                ))}
+                {data.tiffin.map((x) => (
+                  <li key={`tiffin-${x.plan}`} className="flex items-baseline justify-between gap-3 py-2" data-testid="prep-tiffin" data-n={x.count} data-off={x.off}>
+                    <span className="min-w-0 break-words text-body text-ink">
+                      {t("tiffinPrep", { plan: x.plan })}
+                      {x.off > 0 && <span className="block text-small text-ink-2">{t("tiffinOff", { n: x.off })}</span>}
+                    </span>
+                    <span className="shrink-0 font-display text-h2 text-ink tabular-nums">{x.count}</span>
                   </li>
                 ))}
               </ul>

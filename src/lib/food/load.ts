@@ -106,3 +106,31 @@ export async function loadFollowCount(supabase: SupabaseClient, businessId: stri
   const { data, error } = await supabase.rpc("follow_count", { p_business: businessId });
   return error || typeof data !== "number" ? 0 : data;
 }
+
+/* ---------------- S11a Part F · tiffin roster ---------------- */
+
+export type TiffinPlan = { id: string; name: string; meals: number; days: number[]; price: number; active: boolean };
+export type TiffinSub = { id: string; plan: string; name: string; tower: string; flat: string | null; start_on: string; ends_on: string | null; linked: boolean; invited: boolean };
+export type TiffinNotice = { id: string; sub?: string; kind: "skip" | "pause"; from: string; to: string; by_seller?: boolean };
+export type TiffinRoster = { plans: TiffinPlan[]; subs: TiffinSub[]; notices: TiffinNotice[] };
+export type TiffinMine = { id: string; kitchen: string; code: string; plan: string; meals: number; days: number[]; price: number; start_on: string; ends_on: string | null; notices: TiffinNotice[] };
+export type TiffinDue = { id: string; month: string; amount: number; name: string; tower: string; plan: string; paid_method: string | null };
+
+/** Seller: plans, subscribers (with the flat, seller-only) and notices from today on. */
+export async function loadTiffinRoster(supabase: SupabaseClient, businessId: string): Promise<TiffinRoster> {
+  const { data, error } = await supabase.rpc("tiffin_roster", { p_business: businessId });
+  if (error || !data) return { plans: [], subs: [], notices: [] };
+  return data as TiffinRoster;
+}
+
+/** Resident: their own tiffins (never the flat), for My activities. */
+export async function loadTiffinMine(supabase: SupabaseClient): Promise<TiffinMine[]> {
+  const { data, error } = await supabase.rpc("tiffin_mine");
+  return error || !Array.isArray(data) ? [] : (data as TiffinMine[]);
+}
+
+/** Seller › Payments: unpaid tiffin dues of this month and last (this month's rows are made on first look, Q2). */
+export async function loadTiffinDues(supabase: SupabaseClient, businessId: string): Promise<TiffinDue[]> {
+  const { data, error } = await supabase.rpc("tiffin_dues", { p_business: businessId });
+  return error || !Array.isArray(data) ? [] : (data as TiffinDue[]);
+}

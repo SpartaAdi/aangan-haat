@@ -4,12 +4,13 @@ import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { dayMonth } from "@/lib/attendance/format";
-import { loadFoodUnpaid } from "@/lib/food/load";
+import { loadFoodUnpaid, loadTiffinDues } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { rupees } from "@/lib/food/rules";
 import { cn } from "@/lib/utils";
 import { UpiCard } from "../../fees/UpiCard";
 import { setFoodOrderPaid } from "../actions";
+import { setDuePaid } from "../tiffin-actions";
 import { CopyShare } from "../CopyShare";
 import { Back, card } from "../ui";
 
@@ -24,12 +25,14 @@ const pill = "pressable inline-flex min-h-11 items-center rounded-chip border-[1
  */
 export default async function FoodPaymentsPage() {
   const { supabase, page } = await chosenFoodPage("/host/food/payments");
-  const [t, locale, rows, upi] = await Promise.all([
+  const [t, locale, rows, upi, dues] = await Promise.all([
     getTranslations("food"),
     getLocale() as Promise<Locale>,
     loadFoodUnpaid(supabase, page.id),
     supabase.rpc("food_upi", { p_business: page.id }).then((r) => (typeof r.data === "string" ? r.data : null)),
+    loadTiffinDues(supabase, page.id),
   ]);
+  const monthName = (m: string) => new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}T00:00:00Z`));
   return (
     <>
       <TopBar title={t("payTitle")} start={<Back href="/host/today" />} />
@@ -37,7 +40,44 @@ export default async function FoodPaymentsPage() {
         <h1 className="break-words font-display text-h1 text-ink">{t("payTitle")}</h1>
         <p className="text-body text-ink-2">{t("payIntro")}</p>
         <UpiCard pageId={page.id} upi={upi} />
-        {rows.length === 0 ? (
+        {/* S11a Part F: tiffin dues, one row per subscriber per month (Q2), marked paid like orders and class fees. */}
+        {dues.length > 0 && (
+          <section className="space-y-2" aria-labelledby="dues-h" data-testid="dues">
+            <h2 id="dues-h" className="font-display text-h2 text-ink">{t("duesTitle")}</h2>
+            <p className="text-small text-ink-2">{t("duesNote")}</p>
+            <ul className="space-y-2">
+              {dues.map((d) => {
+                const month = monthName(d.month);
+                const vars = { name: d.name, page: page.name, month, total: rupees(d.amount) };
+                return (
+                  <li key={d.id} className={cn(card, "space-y-2")} data-testid="due-row">
+                    <p className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 break-words text-body-strong text-ink">
+                        {d.name} · {d.tower}
+                      </span>
+                      <span className="shrink-0 font-display text-h2 text-ink">{rupees(d.amount)}</span>
+                    </p>
+                    <p className="break-words text-small text-ink-2">{t("dueLine", { plan: d.plan, month })}</p>
+                    <CopyShare text={upi ? t("dueAskText", { ...vars, upi }) : t("dueAskTextNoUpi", vars)} testId="due-ask" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-small font-semibold text-ink-2">{t("paid")}:</span>
+                      {(["upi", "cash", "other"] as const).map((m) => (
+                        <form key={m} action={setDuePaid}>
+                          <input type="hidden" name="due" value={d.id} />
+                          <input type="hidden" name="method" value={m} />
+                          <button type="submit" className={pill} data-testid={`due-paid-${m}`}>
+                            {t(`method.${m}`)}
+                          </button>
+                        </form>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {rows.length === 0 && dues.length > 0 ? null : rows.length === 0 ? (
           <EmptyState icon={<IndianRupee />} title={t("payEmpty")} tips={[t("payEmptyTip")]} cta={{ label: t("ordersTitle"), href: "/host/food/orders" }} />
         ) : (
           <ul className="space-y-2" data-testid="unpaid-list">

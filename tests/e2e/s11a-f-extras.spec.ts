@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "./fixtures";
-import { hasLocalSupabase, localEnv } from "./helpers";
+import { hasLocalSupabase, localEnv, settled } from "./helpers";
 import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -11,6 +11,8 @@ import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, typ
  * festive menu sends ONE alert to followers with alerts on (none with alerts off), a second trigger the same day sends
  * nothing, "Orders closed" after the order-by time, the nightly job switches the items off, unfollow from Profile.
  * Logged-out API reads of every new table return nothing (RLS; pgTAP s11a_f_food_extras covers host-vs-host).
+ * Tiffin: plan → subscribers (flat seller-only) → invite link → the resident links it and sends a skip → the prep list
+ * for that date drops by one; a pause covers every date in its range; "Also tell on WhatsApp"; dues marked paid.
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
 test.describe.configure({ mode: "serial" });
@@ -193,5 +195,103 @@ test.describe("S11a-F · follow a kitchen + festive menu", { tag: "@critical" },
     const rows = r.ok() ? ((await r.json()) as { published_at: string | null; ended_at: string | null }[]) : [];
     for (const row of rows) expect(row.published_at && !row.ended_at).toBeTruthy();
     await api.dispose();
+  });
+});
+
+test.describe("S11a-F · tiffin roster", { tag: "@critical" }, () => {
+  const tomorrow = () => addDays(istToday(), 1);
+  const tiffinOn = async (d: string) => {
+    await host.page.goto(`/host/food/orders?d=${d}`);
+    const row = host.page.getByTestId("prep-tiffin");
+    return (await row.count()) ? Number(await row.getAttribute("data-n")) : 0;
+  };
+
+  test("seller: a plan and two subscribers (first name + tower, flat only for her); tomorrow's prep list says 2", async () => {
+    await notNearIstMidnight(10);
+    const p = host.page;
+    await p.goto("/host");
+    await p.getByTestId("edit-tiffin").click();
+    await p.waitForURL(/\/host\/food\/tiffin/);
+    await settled(p);
+    await p.getByTestId("plan-name").fill("Lunch tiffin");
+    await p.getByTestId("plan-day-7").check();
+    await p.getByTestId("plan-price").fill("3000");
+    await p.getByTestId("plan-save").click();
+    await expect(p.getByTestId("tiffin-plan")).toContainText("Lunch tiffin");
+    for (const [first, tower, flat] of [
+      ["Farah", "B2", "102"],
+      ["Ravi", "A1", ""],
+    ] as const) {
+      if (!(await p.getByTestId("sub-form").isVisible())) await p.getByText("Add a subscriber").click();
+      await p.getByTestId("sub-first").fill(first);
+      await p.getByTestId("sub-tower").fill(tower);
+      if (flat) await p.getByTestId("sub-flat").fill(flat);
+      await p.getByTestId("sub-save").click();
+      await expect(p.getByTestId("tiffin-sub").filter({ hasText: first })).toBeVisible();
+    }
+    await expect(p.getByTestId("tiffin-sub").filter({ hasText: "Farah" })).toContainText("B2-102");
+    expect(await tiffinOn(tomorrow())).toBe(2);
+  });
+
+  test("invite: the resident opens the link once, sees only their own plan (never the flat), sends a skip → prep −1", async () => {
+    const p = host.page;
+    await p.goto("/host/food/tiffin");
+    await p.getByTestId("tiffin-sub").filter({ hasText: "Farah" }).getByTestId("sub-invite").click();
+    await expect(p.getByTestId("invite-ready")).toContainText("Farah");
+    const token = new URL(p.url()).searchParams.get("invite")!;
+    expect(token).toMatch(/^[A-Za-z0-9_-]{32}$/);
+    await expect(p.getByTestId("invite-share-wa")).toHaveAttribute("href", new RegExp(`tiffin%2F${token}`));
+
+    const r = fan.page;
+    await r.goto(`/tiffin/${token}`);
+    await r.getByTestId("join-go").click();
+    await r.waitForURL(/\/activities/);
+    const card = r.getByTestId("tiffin-card");
+    await expect(card).toContainText(`Lunch tiffin from ${KITCHEN}`);
+    expect(await r.getByTestId("my-tiffin").innerText()).not.toContain("102");
+    expect(await r.getByTestId("my-tiffin").innerText()).not.toContain("Ravi");
+    // The link works once.
+    await quiet.page.goto(`/tiffin/${token}`);
+    await quiet.page.getByTestId("join-go").click();
+    await expect(quiet.page.getByTestId("join-problem")).toHaveAttribute("data-r", "invalid");
+
+    await card.getByTestId("tiffin-notice-open").click();
+    await card.getByTestId("notice-from").fill(tomorrow());
+    await card.getByTestId("notice-save").click();
+    await expect(r.getByTestId("tiffin-sent")).toContainText("It's a notice, not an order");
+    const wa = r.getByTestId("tiffin-wa-wa");
+    await expect(wa).toHaveAttribute("href", /wa\.me\/\d+\?text=/);
+    await expect(wa).toHaveAttribute("href", /skip/);
+    await expect(r.getByTestId("my-notice")).toHaveAttribute("data-kind", "skip");
+
+    expect(await tiffinOn(tomorrow())).toBe(1);
+    await expect(host.page.getByTestId("prep-tiffin")).toHaveAttribute("data-off", "1");
+  });
+
+  test("pause: the seller adds a pause for Ravi (not on Aangan); every date in the range drops, the day after doesn't", async () => {
+    const p = host.page;
+    await p.goto("/host/food/tiffin");
+    await p.getByText("Add a skip or pause").click();
+    await p.getByTestId("notice-sub").selectOption({ label: "Ravi · A1" });
+    await p.getByTestId("notice-pause").check();
+    await p.getByTestId("notice-from").fill(tomorrow());
+    await p.getByTestId("notice-to").fill(addDays(istToday(), 3));
+    await p.getByTestId("notice-save").click();
+    await expect(p.getByTestId("tiffin-notice").filter({ hasText: "Ravi" })).toHaveAttribute("data-kind", "pause");
+    expect(await tiffinOn(tomorrow())).toBe(0);
+    expect(await tiffinOn(addDays(istToday(), 2))).toBe(1);
+    expect(await tiffinOn(addDays(istToday(), 3))).toBe(1);
+    expect(await tiffinOn(addDays(istToday(), 4))).toBe(2);
+  });
+
+  test("dues: one row per subscriber this month in Payments; mark paid by UPI like orders", async () => {
+    const p = host.page;
+    await p.goto("/host/food/payments");
+    await expect(p.getByTestId("due-row")).toHaveCount(2);
+    await expect(p.getByTestId("due-row").filter({ hasText: "Farah" })).toContainText("₹3,000");
+    await p.getByTestId("due-row").filter({ hasText: "Farah" }).getByTestId("due-paid-upi").click();
+    await expect(p.getByTestId("due-row")).toHaveCount(1);
+    expect(sql(`select d.paid_method from public.tiffin_due d join public.tiffin_subscriber s on s.id = d.subscriber_id
+                where s.business_id = '${ids.biz}' and s.first_name = 'Farah'`)).toBe("upi");
   });
 });

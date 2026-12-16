@@ -16,6 +16,8 @@ import { MatchCards } from "@/components/aangan/updates/MatchCards";
 import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
 import { loadMatchCards, loadUnread, type MatchCard } from "@/lib/updates/load";
 import { MyClasses, type MyClass } from "./MyClasses";
+import { MyTiffin } from "./MyTiffin";
+import { loadTiffinMine, type TiffinMine } from "@/lib/food/load";
 import { ConsentCards, type ConsentCard } from "@/components/aangan/trials/ConsentCards";
 import { MyTrials } from "@/components/aangan/trials/MyTrials";
 import { loadMyTrials } from "@/lib/trials/load";
@@ -51,7 +53,8 @@ type TodayRead = {
 };
 
 /** My activities. S5: the classes a host added her child to, once she confirmed the invite (linked rows only). */
-export default async function ActivitiesPage() {
+export default async function ActivitiesPage({ searchParams }: { searchParams: Promise<{ ts?: string; tk?: string; tf?: string; tt?: string; te?: string }> }) {
+  const sp = await searchParams;
   const account = await accountOrGuest();
   // S9b: in host view this tab isn't on the bar; a stale link lands on Today. (An alert's /activities/<id> still opens.)
   await leaveIfHostView();
@@ -61,6 +64,7 @@ export default async function ActivitiesPage() {
   let unread: number | null = null;
   let trials: MyTrial[] = [];
   let consentCards: ConsentCard[] = [];
+  let tiffins: TiffinMine[] = [];
   let loc: Locale = "en";
   if (account) {
     const supabase = await createSupabaseServer();
@@ -68,7 +72,7 @@ export default async function ActivitiesPage() {
     // S10: trials on top, and the one-time consent card, in the same round trip.
     // S10b: started with the rest (same round trip); read below.
     const extrasP = supabase.rpc("my_extra_classes");
-    const [{ data }, tw, tm, locale, c, u, tr, cc] = await Promise.all([
+    const [{ data }, tw, tm, locale, c, u, tr, cc, tf] = await Promise.all([
       supabase.rpc("my_classes"),
       getTranslations("when"),
       getTranslations("myClasses"),
@@ -77,7 +81,10 @@ export default async function ActivitiesPage() {
       loadUnread(supabase),
       loadMyTrials(supabase),
       supabase.rpc("my_consent_cards"),
+      // S11a Part F: Your tiffin (a linked subscriber's own plan and notices). Same round trip.
+      loadTiffinMine(supabase),
     ]);
+    tiffins = tf;
     // S10b: the next extra class per enrolment ("Extra class · Sat 14 Dec, 5–6 PM"). A missing function (Production
     // between migration and merge) just shows nothing.
     const xr = await extrasP;
@@ -144,9 +151,10 @@ export default async function ActivitiesPage() {
         {cards.length > 0 && <MatchCards cards={cards} />}
         {trials.length > 0 && <MyTrials trials={trials} locale={loc} />}
         {consentCards.length > 0 && <ConsentCards cards={consentCards} locale={loc} />}
+        {tiffins.length > 0 && <MyTiffin tiffins={tiffins} locale={loc} sent={{ sub: sp.ts, kind: sp.tk, from: sp.tf, to: sp.tt, error: sp.te }} />}
         {classes.length > 0 ? (
           <MyClasses classes={classes} />
-        ) : trials.length > 0 ? null : (
+        ) : trials.length > 0 || tiffins.length > 0 ? null : (
           <EmptyState icon={<CalendarCheck />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
         )}
       </main>
