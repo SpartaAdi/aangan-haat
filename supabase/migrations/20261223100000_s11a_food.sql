@@ -807,3 +807,36 @@ end;
 $$;
 revoke execute on function public.system_purge_food_orders() from public, anon, authenticated;
 grant execute on function public.system_purge_food_orders() to service_role;
+
+-- 12. UPI ID on a food page too (Payments asks for money on WhatsApp with her own UPI ID; platform never touches money).
+--     Same body as S7's business_set_upi, with "class or food" in place of "class only". Signature unchanged.
+create or replace function public.business_set_upi(p_business uuid, p_upi text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  b public.business := private.my_business(p_business);
+  v text := nullif(btrim(coalesce(p_upi, '')), '');
+begin
+  if b.type not in ('class', 'food') then raise exception 'class or food pages only' using errcode = '22023'; end if;
+  if v is not null and (char_length(v) > 320 or v !~ '^[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{1,63}$') then
+    raise exception 'bad upi' using errcode = '22023';
+  end if;
+  update public.business set upi_id = v where id = b.id;
+end;
+$$;
+revoke execute on function public.business_set_upi(uuid, text) from public, anon;
+grant execute on function public.business_set_upi(uuid, text) to authenticated;
+
+-- Her UPI ID for the Payments screen (owner only).
+create or replace function public.food_upi(p_business uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$ select b.upi_id from public.business b where b.id = (private.my_business(p_business)).id $$;
+revoke execute on function public.food_upi(uuid) from public, anon;
+grant execute on function public.food_upi(uuid) to authenticated;

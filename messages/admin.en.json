@@ -13,7 +13,8 @@
       "audit": "Audit log",
       "back": "Back to the app",
       "demand": "Asked for",
-      "ideas": "Ideas"
+      "ideas": "Ideas",
+      "fssai": "FSSAI"
     },
     "signedInAs": "Signed in as {name}",
     "setup": {
@@ -569,6 +570,40 @@
       },
       "oneLine": "One line per item.",
       "save": "Save"
+    },
+    "fssai": {
+      "title": "FSSAI numbers",
+      "intro": "Look each number up on FoSCoS (foscos.fssai.gov.in → FBO search) by hand. Approve only if the number is found and the name matches.",
+      "open": "Waiting",
+      "done": "Decided (last 50)",
+      "empty": "Nothing waiting.",
+      "check": "Look up on FoSCoS",
+      "approve": "Found on FoSCoS",
+      "reject": "Not accepted",
+      "reason": "Reason",
+      "note": "Note (needed for “Another reason”)",
+      "reasons": {
+        "not_found": "Not found on FoSCoS",
+        "name_mismatch": "Name doesn't match",
+        "expired": "Expired",
+        "other": "Another reason"
+      },
+      "col": {
+        "when": "Sent",
+        "page": "Page",
+        "owner": "Host",
+        "number": "FSSAI no.",
+        "actions": "Decide",
+        "decision": "Decision"
+      },
+      "status": {
+        "checked": "Checked",
+        "rejected": "Not accepted",
+        "pending": "Waiting"
+      },
+      "saved": "Saved.",
+      "failed": "Couldn't save. Try again.",
+      "needNote": "Add a note for “Another reason”."
     }
   }
 }

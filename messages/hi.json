@@ -2577,7 +2577,6 @@
     "payAsk": "WhatsApp पर याद दिलाएँ",
     "payAskText": "नमस्ते {name}, {page} से आपके ऑर्डर ({date}) के {total}। UPI से {upi} पर भेज सकते हैं। धन्यवाद!",
     "payAskTextNoUpi": "नमस्ते {name}, {page} से आपके ऑर्डर ({date}) के {total}। धन्यवाद!",
-    "payUpiMissing": "इस मैसेज में UPI ID डालने के लिए Fees में अपनी UPI ID जोड़ें।",
     "msgTitle": "मैसेज",
     "msgIntro": "आज का मेन्यू अपने WhatsApp ग्रुप में भेजें।",
     "msgText": "आज {page} से:\n{items}\nमेरे पेज से WhatsApp पर ऑर्डर करें: {url}",
@@ -2615,16 +2614,23 @@
     "flavourL": "फ़्लेवर",
     "noteL": "नोट",
     "notStored": "आंगन कुछ सेव नहीं करता। “फिर से ऑर्डर” सिर्फ़ इसी फ़ोन पर रहता है।",
-    "adminTitle": "FSSAI नंबर",
-    "adminOpen": "बाकी",
-    "adminDone": "तय हुए",
-    "adminEmpty": "कुछ बाकी नहीं",
-    "adminCheck": "FoSCoS पर देखें",
-    "adminApprove": "FoSCoS पर मिला",
-    "adminReject": "नहीं माना",
-    "adminReason": "वजह",
-    "adminNote": "नोट (“कोई और वजह” के लिए)",
-    "adminSubmitted": "{date} को भेजा",
-    "adminDecided": "{status} · {date}"
+    "showDay": "दिखाएँ",
+    "exportHead": {
+      "pickup": "पिकअप की तारीख",
+      "customer": "ग्राहक",
+      "tower": "टावर",
+      "flat": "फ़्लैट",
+      "item": "आइटम",
+      "qty": "कितने",
+      "price": "दाम (₹)",
+      "status": "स्थिति",
+      "paid": "पेमेंट"
+    },
+    "exportWarning": "इस फ़ाइल में ग्राहकों के नाम और फ़्लैट हैं। इसे आगे न भेजें।",
+    "exportWarningHi": "इस फ़ाइल में ग्राहकों के नाम और फ़्लैट हैं — इसे आगे न भेजें।",
+    "statusOpen": "अभी तैयार नहीं",
+    "copyOrder": "मैसेज कॉपी करें",
+    "copied": "कॉपी हो गया",
+    "keepsFor": "चलता है: {note}"
   }
 }

@@ -28,6 +28,7 @@ import { normalizeIndianMobile } from "@/lib/rules/links";
 import { SUPPORT_EMAIL } from "@/lib/society";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadFoodStatus, loadMenu } from "@/lib/food/load";
 import { loadFlatView } from "@/lib/verification/load";
 import { HidePage } from "./HidePage";
 import { reopenPage } from "./pages/actions";
@@ -77,6 +78,13 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     page.type === "class" ? loadFeatures() : Promise.resolve(null),
   ]);
   const thT = await getTranslations("hostTrials");
+  // S11a: a food page's FSSAI number, declaration and menu (Part B). Other pages skip these calls.
+  const [food, menu, tfood] = await Promise.all([
+    page.type === "food" ? loadFoodStatus(supabase, page.id) : Promise.resolve(null),
+    page.type === "food" ? loadMenu(supabase, page.id) : Promise.resolve([]),
+    getTranslations("food"),
+  ]);
+  const menuOn = menu.filter((m) => m.on).length;
   const flatTower = account.profile.flat_status === "verified" ? account.profile.tower?.code : undefined;
   const towerFix =
     flatTower && page.location_kind === "tower" && page.tower?.code && page.tower.code !== flatTower ? { page: page.tower.code, flat: flatTower } : null;
@@ -108,7 +116,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     : page.timings
       ? timingsLine(page.timings, whenLabels)
       : (page.timings_note ?? "");
-  const notAdded = tp("notAdded");
+
   const bioLine = page.bio?.trim().split(/\n/)[0]?.trim() ?? "";
   const statesLine = page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : "";
   // S10: "Free first class: On/Off" (class pages only).
@@ -116,7 +124,15 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     page.type === "class"
       ? ((await supabase.from("business").select("offers_trial").eq("id", page.id).maybeSingle()).data as { offers_trial: boolean } | null)
       : null;
+  const notAdded = tp("notAdded");
   const editRows: EditRow[] = [
+    // S11a: a food page's menu sits first; its FSSAI number is fixed once live (changes go through Need help).
+    ...(page.type === "food"
+      ? [
+          { label: tfood("menuCard"), value: menu.length ? tfood("menuCount", { on: menuOn, off: menu.length - menuOn }) : notAdded, empty: !menu.length, href: "/host/food/menu", testId: "edit-menu" },
+          { label: tfood("rowFssai"), value: food?.fssai_no ? tfood("chipNo", { no: food.fssai_no }) : notAdded, empty: !food?.fssai_no, href: "/host/food/fssai", testId: "edit-fssai" },
+        ]
+      : []),
     { label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },
     { label: tp("editBio"), value: bioLine || notAdded, empty: !bioLine, href: "/host/bio", testId: "edit-bio" },
     // S9c V-12: on a class page, class times live in one place only: this row opens Batches (no second editor).
@@ -155,10 +171,32 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // Live since S3a: opens Profile → Confirm your flat and shows its status.
     { label: t("flat"), done: flat.state === "confirmed", href: flat.state === "confirmed" ? undefined : "/profile/flat", note: flatNote },
     { label: tp("mobile"), done: !!check?.mobile, href: check?.mobile ? undefined : "/host/mobile" },
-    ...(page.type === "food" ? [{ label: t("fssai"), done: false, comingSoon: t("nextUpdate") }] : []),
-    page.type === "food"
-      ? { label: t("publish"), done: false, comingSoon: tp("food") }
-      : published
+    // S11a Part B: the FSSAI number (checked by Aangan on FoSCoS) and the Food Seller Declaration, then Publish.
+    ...(page.type === "food"
+      ? [
+          {
+            label: tfood("rowFssai"),
+            done: food?.fssai_status === "checked",
+            href: "/host/food/fssai",
+            note:
+              food?.fssai_status === "pending"
+                ? tfood("rowFssaiPending")
+                : food?.fssai_status === "rejected" && food.reason
+                  ? tfood("statusRejected", { reason: tfood(`reason.${food.reason}`) })
+                  : food?.fssai_status === "checked"
+                    ? tfood("chip")
+                    : undefined,
+            editLabel: change,
+          },
+          {
+            label: tfood("rowDecl"),
+            done: !!food?.declared_at,
+            href: food?.declared_at ? undefined : "/host/food/declaration",
+            note: food?.declared_at ? tfood("declDone", { date: dateFmt.format(new Date(food.declared_at)) }) : undefined,
+          },
+        ]
+      : []),
+    published
         ? { label: tp("published"), done: true }
         : { label: t("publish"), done: false, href: "/host/publish" },
   ];
@@ -267,6 +305,16 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         ) : (
           <>
             <ProgressSteps steps={steps} />
+            {page.type === "food" && (
+              // S11a: the menu is a nudge, never a blocker (same as the S4 checklist's optional rows).
+              <Link href="/host/food/menu" prefetch={false} className={`${card} pressable flex min-h-14 items-center gap-3 py-3`} data-testid="food-menu-row">
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words text-body-strong text-ink">{menu.length ? tfood("menuCard") : tfood("menuNudge")}</span>
+                  {menu.length > 0 && <span className="block text-small text-ink-2">{tfood("menuCount", { on: menuOn, off: menu.length - menuOn })}</span>}
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+              </Link>
+            )}
             <p className="text-small text-ink-3">{t("saved")}</p>
             {canDelete && (
               <Link

@@ -2577,7 +2577,6 @@
     "payAsk": "Ask on WhatsApp",
     "payAskText": "Hi {name}, for your order from {page} ({date}): {total}. You can pay by UPI to {upi}. Thank you!",
     "payAskTextNoUpi": "Hi {name}, for your order from {page} ({date}): {total}. Thank you!",
-    "payUpiMissing": "Add your UPI ID under Fees to put it in this message.",
     "msgTitle": "Message",
     "msgIntro": "Share today's menu on your WhatsApp groups.",
     "msgText": "Today from {page}:\n{items}\nOrder on WhatsApp from my page: {url}",
@@ -2615,16 +2614,23 @@
     "flavourL": "Flavour",
     "noteL": "Note",
     "notStored": "Nothing is saved by Aangan. “Order again” is kept on this phone only.",
-    "adminTitle": "FSSAI numbers",
-    "adminOpen": "Waiting",
-    "adminDone": "Decided",
-    "adminEmpty": "Nothing waiting",
-    "adminCheck": "Look up on FoSCoS",
-    "adminApprove": "Found on FoSCoS",
-    "adminReject": "Not accepted",
-    "adminReason": "Reason",
-    "adminNote": "Note (for “another reason”)",
-    "adminSubmitted": "Sent {date}",
-    "adminDecided": "{status} · {date}"
+    "showDay": "Show",
+    "exportHead": {
+      "pickup": "Pickup date",
+      "customer": "Customer",
+      "tower": "Tower",
+      "flat": "Flat",
+      "item": "Item",
+      "qty": "Qty",
+      "price": "Price (₹)",
+      "status": "Status",
+      "paid": "Paid"
+    },
+    "exportWarning": "This file has your customers' names and flats. Don't forward it.",
+    "exportWarningHi": "इस फ़ाइल में ग्राहकों के नाम और फ़्लैट हैं — इसे आगे न भेजें।",
+    "statusOpen": "Not ready",
+    "copyOrder": "Copy the message",
+    "copied": "Copied",
+    "keepsFor": "Keeps: {note}"
   }
 }

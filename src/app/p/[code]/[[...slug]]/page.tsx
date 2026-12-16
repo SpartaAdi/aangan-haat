@@ -28,6 +28,9 @@ import { TrialButton } from "@/components/aangan/trials/TrialButton";
 import { loadMyChildren, loadTrialSlots } from "@/lib/trials/load";
 import { slotShort, soonest, type SavedChild } from "@/lib/trials/rules";
 import { ContactButton } from "./ContactButton";
+import { FoodMenu } from "./FoodMenu";
+import { FoodOrderButton } from "@/components/aangan/food/FoodOrderButton";
+import { loadPublicMenu } from "@/lib/food/load";
 import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
 import { Gallery } from "./Gallery";
 import { LanguageBar } from "./LanguageBar";
@@ -153,6 +156,12 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const viewer = !fromHost && user ? await accountOrGuest().catch(() => null) : null;
   const backTo = viewer ? (viewer.profile.last_mode === "host" ? ((await isClassHostView("host")) ? "/host/today" : "/host") : "/") : null;
   const tcBack = backTo ? await getTranslations("common") : null;
+  // S11a Part C: a live food page shows its menu (anyone) and "Order on WhatsApp" (signed-in residents).
+  const menu = page.type === "food" && supabaseConfig() ? await loadPublicMenu(await createSupabaseServer(), page.code) : null;
+  const tf = menu ? await getTranslations("food") : null;
+  const me = menu && user ? (viewer ?? (await accountOrGuest().catch(() => null))) : null;
+  const myFlat = me?.profile.tower?.code && me.profile.flat_no ? `${me.profile.tower.code}-${me.profile.flat_no}` : (me?.profile.tower?.code ?? "");
+  const orderable = menu ? menu.items.filter((i) => i.left !== 0) : [];
 
   return (
     <>
@@ -225,6 +234,8 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </section>
           )}
 
+          {menu && <FoodMenu items={menu.items} fssaiNo={menu.fssai_no} />}
+
           {page.bio && (
             <section>
               <h2 className="font-display text-h2 text-ink">{t("about")}</h2>
@@ -266,7 +277,29 @@ export default async function PublicPageView({ params, searchParams }: Params) {
       </main>
       <StickyCTA
         action={
-          first ? (
+          menu && tf && orderable.length > 0 ? (
+            user ? (
+              <FoodOrderButton
+                label={tf("pubOrder")}
+                sheet={{
+                  code: page.code,
+                  page: page.name,
+                  host: host ?? "",
+                  items: orderable.map((i) => ({ id: i.id, name: i.name, price: i.price, unit: i.unit, left: i.left })),
+                  flat: myFlat,
+                  customLabel: tf("custom"),
+                }}
+              />
+            ) : (
+              <Link
+                href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
+                data-testid="signin-to-order"
+                className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card"
+              >
+                <span className="break-words">{tf("pubSignIn")}</span>
+              </Link>
+            )
+          ) : first ? (
             <div className="space-y-1">
               <TrialButton
                 label={tr2("cta", { when: slotShort(first, locale) })}
@@ -296,7 +329,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </Link>
           )
         }
-        reassurance={first ? tr2("reassure") : user ? t("whatsappReassure") : t("signInReassure")}
+        reassurance={menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? tr2("reassure") : user ? t("whatsappReassure") : t("signInReassure")}
       />
     </>
   );

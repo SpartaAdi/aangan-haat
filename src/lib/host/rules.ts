@@ -126,13 +126,22 @@ export type Checklist = {
   flat: boolean;
   mobile: boolean;
   food: boolean;
+  /** S11a: food pages only. The number is checked by Aangan on FoSCoS; the declaration is the version in force. */
+  fssai?: boolean;
+  fssai_status?: "none" | "pending" | "checked" | "rejected";
+  declaration?: boolean;
+  menu_on?: number;
   status: "draft" | "live" | "paused";
   can_publish: boolean;
 };
 
-/** Items still open, in checklist order (for "Still to do" on the publish screen). */
-export function openItems(c: Checklist): Array<"photos" | "bio" | "when" | "host_states" | "flat" | "mobile"> {
-  return (["photos", "bio", "when", "host_states", "flat", "mobile"] as const).filter((k) => !c[k]);
+export type OpenItem = "photos" | "bio" | "when" | "host_states" | "flat" | "mobile" | "fssai" | "declaration";
+
+/** Items still open, in checklist order (for "Still to do" on the publish screen). Food pages add FSSAI + declaration. */
+export function openItems(c: Checklist): OpenItem[] {
+  const base = (["photos", "bio", "when", "host_states", "flat", "mobile"] as const).filter((k) => !c[k]);
+  if (!c.food) return base;
+  return [...base, ...(["fssai", "declaration"] as const).filter((k) => !c[k])];
 }
 
 /**

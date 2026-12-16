@@ -43,3 +43,21 @@ export async function countPageOpen(code: string, source: string): Promise<void>
     // Counting must never get in the way of seeing the page.
   }
 }
+
+/**
+ * S11a · "Order on WhatsApp": the same signed-in, counted number lookup as "WhatsApp <name>" (page_contact), with the
+ * order text the resident built on the phone. The text is only passed through into the link, never stored.
+ */
+export async function foodOrderLink(code: string, text: string): Promise<ContactResult> {
+  if (!isPageCode(code) || typeof text !== "string" || !text.trim() || text.length > 2000) return { ok: false, problem: "unavailable" };
+  const account = await loadAccountFresh().catch(() => null);
+  if (!account) return { ok: false, problem: "signed_out" };
+  try {
+    const supabase = await createSupabaseServer();
+    const { data, error } = await supabase.rpc("page_contact", { p_code: code });
+    if (error || typeof data !== "string") return { ok: false, problem: error?.code === "54000" ? "busy" : "unavailable" };
+    return { ok: true, href: whatsappMessaging.whatsappLink(text, data) };
+  } catch {
+    return { ok: false, problem: "unavailable" };
+  }
+}
