@@ -145,8 +145,11 @@ export const loadMyPagesOnce = cache(async (): Promise<MyPage[]> => {
   return loadMyPages(await createSupabaseServer()).catch(() => []);
 });
 
-/** Host view + any class page = the host bar and Today (S6a; S6c: Today covers every class page). */
+/**
+ * Host view + any class page = the host bar and Today (S6a; S6c: Today covers every class page).
+ * S11a: a food page has a Today too (Log orders · Payments · Message), so it counts as well. Name kept (many callers).
+ */
 export async function isClassHostView(lastMode: string | null | undefined): Promise<boolean> {
   if (lastMode !== "host") return false;
-  return (await loadMyPagesOnce()).some((p) => p.type === "class" && !p.closed_at);
+  return (await loadMyPagesOnce()).some((p) => (p.type === "class" || p.type === "food") && !p.closed_at);
 }

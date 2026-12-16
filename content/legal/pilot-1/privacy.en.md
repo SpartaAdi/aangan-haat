@@ -19,6 +19,8 @@ This notice explains what personal data Aangan holds, why, who sees it, how long
 | Attendance (present or absent, and a reason: Sick, Travel or Other), make-up classes | The host, and the parent for reasons | Knowing who came; the parent sees their own child's record |
 | Parent notices: "Running late", "Absent today", "On leave" with dates and an optional reason (Sick, Travel or Other) | The parent | Letting the host know |
 | Fees: amount due each month, discount, "I've paid", "Mark paid" with the way it was paid (UPI, cash or other) | The host and the parent | Each side's record of fees. No money passes through Aangan |
+| If you sell food: your FSSAI registration number, our check of it on FoSCoS (result, reason, date), your Food Seller Declaration (wording version, date, time), your menu | You | To meet the food rules for selling on Aangan. The number shows on your live page |
+| A food seller's order log: the customer's first name, tower and flat (optional), items, pickup date, Ready / Collected / Paid | The food seller (typed in by her) | Her own record of orders she got on WhatsApp. Never public; nobody else sees it. Orders are placed on WhatsApp, not in Aangan |
 | Complaints and help requests (your text, a category, our reply) | You | To answer and act on them |
 | Pages drafted from the society noticeboard: business name, type, category, tower, timings, the owner's mobile number and first name, the date seen, language, a private note | Society noticeboard flyers, typed in by {{OPERATOR}} | To offer the owner a ready-made page. Nothing is public unless she claims and publishes it |
 | Usage: pages opened, a few actions (attendance marked, notice sent, make-up added, app installed), device and browser type | Your phone | To fix problems and see whether hosts use the app. No advertising IDs |
@@ -62,6 +64,8 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 | A child on a host's list, with attendance, notices and days | While the child is in that host's classes. 90 days after the child has left all of that host's classes, the names and phone number are erased and the attendance and notices are deleted. The host can also remove a record at any time |
 | Parent notices | Deleted 30 days after their last day |
 | Fee records | While the student is on the list. After the 90-day clean-up above, the amounts and dates stay in the host's records without any name or phone number |
+| A food seller's order log | Deleted 180 days after the pickup date. She can download it as Excel at any time |
+| FSSAI checks and Food Seller Declarations | Until the page is deleted |
 | Noticeboard drafts | Deleted after 60 days if nobody claims them. When the owner claims her page, her phone number and first name in the draft are deleted at once |
 | Complaints and help requests | Until your account is deleted |
 | Admin log | For as long as Aangan runs (see section 7) |

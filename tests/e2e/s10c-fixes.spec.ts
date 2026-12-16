@@ -345,6 +345,11 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
     await row.getByRole("button").first().click(); // unmarked → Absent: the reason row opens
     await expect(row.getByTestId("reason-none")).toBeVisible();
     await expectFits(h.page, info, "s10c mark attendance not marked hi 320");
+    // S11a Part 0 (main red after S10e): the Undo message stays while the pointer rests on it (Sonner pauses on
+    // hover), and at 320 px + Bigger text it and the pinned bars (~265 px) cover the chip, so the click looped until
+    // the 180 s limit. Move the pointer off and scroll the chip to the middle, as a person would.
+    await h.page.mouse.move(2, 120);
+    await row.getByTestId("reason-none").evaluate((e) => e.scrollIntoView({ block: "center" }));
     await row.getByTestId("reason-none").click();
     await h.page.goto("/onboarding/host?s=3");
     await expectFits(h.page, info, "s10c where hi 320");

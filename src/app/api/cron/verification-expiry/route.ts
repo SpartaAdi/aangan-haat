@@ -58,8 +58,11 @@ export async function GET(req: NextRequest) {
     // S10: trial requests settle (expired / ended), children's names are wiped, old rows go after 400 days.
     const trials = await db.rpc("system_purge_trials");
     const trialsSettled = trials.error ? null : (trials.data as Record<string, number> | null);
-    const failed = report.failed || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S11a: a food seller's order log is kept 180 days after pickup, then deleted (she can export it any time).
+    const food = await db.rpc("system_purge_food_orders");
+    const foodOrdersPurged = food.error ? null : Number(food.data ?? 0);
+    const failed = report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

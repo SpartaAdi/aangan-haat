@@ -224,6 +224,18 @@ first), `attendance_batches` / `attendance_sheet` (+`extra`), `my_attendance` (+
 - **Extra class:** `host_extra_session_create` now takes dates up to today + **60** (was 14). One session per batch per day: a second same-day session would need `unique (batch_id, session_date)` and `unique (enrollment_id, session_date)` dropped, so it is not built.
 - **Your classes:** `/host/go/[batch]?to=students|edit|extra` (see change log) + next-class time computed from batch days and extra sessions; no column.
 
+### 3g. S11a food tables and functions (16 Dec 2026)
+Migrations `20261223100000_s11a_food.sql` (all additive) and `20261223110000_s11a_live_food.sql` (the one approved non-additive step: `live_has_basics` dropped and re-added so a **checked** food page may be live; Aditya, Q1, 16 Dec).
+- **`menu_item`** (business_id, name, price_paise, unit, veg_mark veg|egg, allergens text[] with `none` alone, shelf_note, max_per_day, is_on, sort, photo_path). Writes only through `menu_item_save` / `menu_item_set_on` / `menu_item_delete` (owner). Guard trigger refuses a missing mark, an empty allergen list, "none" mixed with allergens, and any banned food word.
+- **Banned food (one list):** `private.food_blocked(text)` (meat, fish, egg-free infant/baby food words) used by the business guard and the menu guard; `src/lib/food/rules.ts` mirrors it and a unit test fails if the two lists differ.
+- **FSSAI:** `business.fssai_no` / `fssai_status` (existing columns). `fssai_submit` (owner, draft only) → `pending`. **`fssai_check`** (append-only log: business, number, decision checked|rejected, reason, note, admin, at); no grants. `admin_fssai_list` / `admin_fssai_decide` (is_admin, writes `audit_log` `fssai.checked|rejected`). Chosen over reusing `verification_request` (Q6a): that table is a flat check by document, one open request per person.
+- **`food_declaration`** (business_id, text_version, accepted_at, accepted_by), append-only (trigger refuses update/delete). `food_declaration_accept(business, version)` only for the current version (`food-1`). A new wording version → `private.food_declared` is false → publish blocked until ticked again.
+- **Publish gate:** `private.checklist` adds `fssai`, `fssai_status`, `declaration`, `menu_on`; `business_publish` refuses a food page unless the number is `checked` and the current declaration exists (`menu_on` is shown, not required).
+- **Order log:** **`food_order`** (business_id, customer_name, customer_tower, customer_flat null, pickup_on, pickup_note, status open|ready|collected, paid_method, paid_at) + **`food_order_line`** (order, item, name and price copied, qty). Owner reads only; writes only through `food_order_add` / `_set_status` / `_set_paid` / `_delete`. `food_day(business, date)` = orders + prep list sums; `food_unpaid` (30 days); `food_export`. `system_purge_food_orders` (service role, nightly job) deletes orders 180 days after pickup.
+- **Public:** `public_menu(code)` (anon + signed in): live pages, items that are on, with "left today" computed from logged orders. Orders are never public and never reach another resident.
+- **UPI:** `business_set_upi` now accepts class **and** food pages; `food_upi(business)` returns the seller's own ID to the seller only.
+- **RLS (pgTAP `s11a_food`, 76):** logged-out sees no order, line, declaration or check; another host can't read or change a seller's items, orders, declarations or UPI; a resident reads only on-items of live pages.
+
 ## 4. RLS principles (enforced in SQL, tested in pgTAP)
 1. Default deny on every table.
 2. `profile`: owner reads/writes own row; others read only `full_name` + `tower code` via a security-definer view.

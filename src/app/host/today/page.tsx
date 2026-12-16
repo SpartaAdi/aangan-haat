@@ -3,6 +3,7 @@ import dynamic_ from "next/dynamic";
 import { loadHostTrials, loadHostTrialWaiting } from "@/lib/trials/load";
 import { loadYourClasses } from "@/lib/host/classes-load";
 import { YourClasses } from "./YourClasses";
+import { FoodToday } from "./FoodToday";
 import { loadFeatures } from "@/lib/host/features";
 import { dismissNudge } from "../features/actions";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -45,6 +46,9 @@ export default async function TodayPage() {
   // S6c: Today covers every class page of this login (Aditya, 10 Dec).
   const pages = await loadMyPages(supabase);
   if (!pages.length) redirect("/onboarding/host");
+  // S11a: tiles follow the chosen page (S6c switcher). A food page gets its own Today, never merged with classes.
+  const chosen = pickPage(pages.filter((p) => !p.closed_at), (await cookies()).get(PAGE_COOKIE)?.value);
+  if (chosen?.type === "food") return <FoodToday page={chosen} account={account} />;
   const classPages = pages.filter((p) => p.type === "class");
   if (!classPages.length) redirect("/host");
   const several = classPages.length > 1;

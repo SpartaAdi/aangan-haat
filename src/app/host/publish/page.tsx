@@ -16,7 +16,16 @@ import { PublishButton } from "./PublishButton";
 export const metadata = { title: "Publish" };
 export const dynamic = "force-dynamic";
 
-const ITEM_HREF = { photos: "/host/photos", bio: "/host/bio", when: "/host/when", host_states: "/host/states", flat: "/profile/flat", mobile: "/host/mobile" } as const;
+const ITEM_HREF = {
+  photos: "/host/photos",
+  bio: "/host/bio",
+  when: "/host/when",
+  host_states: "/host/states",
+  flat: "/profile/flat",
+  mobile: "/host/mobile",
+  fssai: "/host/food/fssai",
+  declaration: "/host/food/declaration",
+} as const;
 const ITEM_LABEL = { photos: "photos", bio: "bio", when: "when", host_states: "states", flat: "flat", mobile: "mobile" } as const;
 
 /**
@@ -30,7 +39,14 @@ export default async function PublishPage() {
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
   if (page.status === "live") redirect("/host");
-  const [t, tp, td, check, origin] = await Promise.all([getTranslations("publish"), getTranslations("page"), getTranslations("draft"), loadChecklist(supabase, page.id), appOrigin()]);
+  const [t, tp, td, tf, check, origin] = await Promise.all([
+    getTranslations("publish"),
+    getTranslations("page"),
+    getTranslations("draft"),
+    getTranslations("food"),
+    loadChecklist(supabase, page.id),
+    appOrigin(),
+  ]);
   const open = check ? openItems(check) : [];
   const digits = last4(account.phone);
 
@@ -41,16 +57,18 @@ export default async function PublishPage() {
         <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         {page.status === "paused" ? (
           <p className="rounded-card bg-surface p-4 text-body text-warn shadow-card">{t("paused")}</p>
-        ) : page.type === "food" ? (
-          <p className="rounded-card bg-surface p-4 text-body text-ink-2 shadow-card">{tp("food")}</p>
         ) : open.length > 0 || !check ? (
           <section className="rounded-card bg-surface p-4 shadow-card" data-testid="publish-open">
             <p className="text-body font-semibold text-ink">{t("notReady")}</p>
+            {/* S11a: a food page also waits for the FSSAI check and the declaration (business_publish re-checks both). */}
+            {page.type === "food" && <p className="mt-1 text-small text-ink-2">{tf("publishFood")}</p>}
             <ul className="mt-2 divide-y divide-line">
               {open.map((k) => (
                 <li key={k}>
                   <Link href={ITEM_HREF[k]} prefetch={false} className="pressable flex min-h-12 items-center justify-between gap-2 py-2 text-body font-semibold text-brand">
-                    <span className="break-words">{k === "flat" ? td("flat") : tp(ITEM_LABEL[k])}</span>
+                    <span className="break-words">
+                      {k === "flat" ? td("flat") : k === "fssai" ? tf("rowFssai") : k === "declaration" ? tf("rowDecl") : tp(ITEM_LABEL[k])}
+                    </span>
                     <ChevronRight className="size-5 shrink-0" aria-hidden />
                   </Link>
                 </li>

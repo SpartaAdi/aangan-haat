@@ -62,6 +62,11 @@ describe("checklist helpers", () => {
     expect(openItems(base)).toEqual([]);
     expect(openItems({ ...base, photos: false, flat: false })).toEqual(["photos", "flat"]);
   });
+  it("S11a: a food page also waits for the FSSAI check and the declaration", () => {
+    expect(openItems({ ...base, food: true, fssai: false, declaration: false })).toEqual(["fssai", "declaration"]);
+    expect(openItems({ ...base, food: true, fssai: true, declaration: true })).toEqual([]);
+    expect(openItems({ ...base, fssai: false })).toEqual([]);
+  });
   it("last 4 digits only", () => {
     expect(last4("919999900011")).toBe("0011");
     expect(last4(null)).toBeNull();

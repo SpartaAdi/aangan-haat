@@ -310,7 +310,7 @@ test.describe("S4 · host page", () => {
     expect(new URL(p.url()).pathname).toBe(`/p/${code}/${slug}`);
     // Language bar → Hindi, then the page reads in Hindi without sideways scroll.
     await p.getByTestId("language-bar").getByRole("button", { name: "हिंदी" }).click();
-    await expect(p.getByTestId("signin-to-message")).toContainText("Sign in करके");
+    await expect(p.getByTestId("signin-to-message")).toContainText("साइन इन करके");
     // "When" is read in the viewer's language (days from the picks); the host's own note stays as she wrote it.
     await expect(p.getByText("सोम, बुध, शुक्र · 4:30–5:30 PM · Closed on festival days")).toBeVisible();
     expect(await noHorizontalOverflow(p)).toBe(true);
