@@ -28,7 +28,7 @@ test.describe("S2 follow-up · Firebase SMS", { tag: "@critical" }, () => {
     await page.goto("/signin/phone");
     await page.getByLabel("मोबाइल नंबर").fill(BLOCKED);
     await page.getByRole("button", { name: "SMS से कोड भेजें" }).click();
-    await expect(page.getByText("कोड नहीं भेज पाए। इसकी जगह Google या email से sign in करें।")).toBeVisible();
+    await expect(page.getByText("कोड नहीं भेज पाए। इसकी जगह Google या email से साइन इन करें।")).toBeVisible();
     await expect(page.getByRole("link", { name: "Google से आगे बढ़ें" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Email से आगे बढ़ें" })).toBeVisible();
     expect(await noHorizontalOverflow(page)).toBe(true);

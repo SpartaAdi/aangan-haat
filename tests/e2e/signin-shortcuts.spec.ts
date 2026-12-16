@@ -21,7 +21,7 @@ test("first open: language → Welcome → Already on Aangan? Sign in → sign-i
 test("Hindi Welcome: the sign-in link reads in Hindi and nothing scrolls sideways", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
   await page.goto("/welcome");
-  await expect(page.getByTestId("welcome-signin")).toHaveText("पहले से Aangan पर हैं? Sign in करें");
+  await expect(page.getByTestId("welcome-signin")).toHaveText("पहले से Aangan पर हैं? साइन इन करें");
   expect(await noHorizontalOverflow(page)).toBe(true);
 });
 
