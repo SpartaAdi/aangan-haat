@@ -244,14 +244,19 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Test:** S10c-1 … S10c-11 (`docs/PHONE-TESTS-MAP.md`); real phones S10c-M1 … M5 (`docs/PHONE-TESTS.md` › W12).
 **As built (13 Dec 2026):** 3 additive migrations (tower guard trigger + `host_page_location_fix`; push check: a present alert is only used up when the parent can receive it, refusals counted with the push service's status, test-alert functions; `admin_demand_delete`). **Part F (age range per batch) moved to S10d**: refusing a trial outside the range changes the S10 rule ("Book anyway?") and needs Aditya's call; the ready design is in `docs/plans/S10c-fixes.md`.
 
-**Order after S10c (Aditya, 13 Dec, middle path):** S10d host home "two taps" (+ age range per batch) → S10e resident pass + V2 polish → S11a food → S11b services → S13a host helpers → RLS clean-up → S12 → full phone test → audit → launch.
+**Order after S10c (Aditya, 13 Dec, middle path):** S10d host home "two taps" (+ age range per batch) → S10e resident pass + V2 polish → S11a food → S11b services → S13a host helpers → RLS clean-up → S12 → full phone test → audit → launch. *(Superseded 16 Dec: V2 polish moved after S13a, see S10e.)*
 
 ## S10d · Host home "two taps" (+ age range per batch from S10c)
 **In:** host home "two taps" redesign, "Your classes" list, extra class from anywhere + same-day second session, bottom bar always visible, Host/Parent mode pill, current-page highlight + Close from Your page, Advanced-features switch; age range per batch (design in `docs/plans/S10c-fixes.md` › Part F; decided 14 Dec 2026: outside the range keeps the "Book anyway?" warning, never a refusal).
 **As built (14 Dec 2026):** 3 additive migrations (`profile_feature` + `features_mine` / `feature_set`; `batch.age_band_to`; extra class ≤ 60 days). Advanced hides Discounts, per-class / one-time fee types and the Poster (Aditya's Q3). **Not built:** a second session on a class day (would need two unique constraints dropped). Plan: `docs/plans/S10d-host-home.md`.
 
-## S10e · Resident pass + V2 polish
-**In:** resident-side pass and V2 polish (incl. the Hindi leftovers listed in the S10c PR: category names and a few labels still in English letters).
+## S10e · Resident pass + loose ends
+**In:** resident-side pass (weekly tasks ≤ 2 taps from Home, monthly ≤ 3), lean copy, 8 s "Taking longer than usual · Try again", how speed is measured, Undo toast offset, one alerts row, Hindi leftovers, iPhone Safari Home Screen hint. V2 visual polish is planned only (`docs/plans/V2-polish.md`).
+**Order (Aditya, 16 Dec 2026):** S10e → S11a → S11b → S13a → **V2 polish** → RLS clean-up → S12 → full phone test → audit → launch. V2 polish comes after S13a so every screen (food and services included) is polished once.
+**As built (16 Dec 2026):** plan `docs/plans/S10e-resident-pass.md`. No database change.
+
+## V2 polish (after S13a)
+**In:** colour, type and motion per screen, from `docs/plans/V2-polish.md` (EXISTS / WEAKER / NEW). Expected cost ₹0.
 
 ## S13a · Host helpers
 **In:** same UPI across pages, insights, price helper.

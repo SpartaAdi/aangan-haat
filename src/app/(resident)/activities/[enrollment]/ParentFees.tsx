@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { copyText } from "@/lib/clipboard";
 import type { DueStatus, PaidMethod } from "@/lib/fees/format";
+import { slowGuard, useSlowWords } from "@/lib/slow";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { saidPaid } from "../actions";
@@ -22,6 +23,7 @@ const btn = "pressable inline-flex min-h-[52px] w-full items-center justify-cent
  */
 export function ParentFees({ host, items }: { host: string | null; items: Item[] }) {
   const t = useTranslations("fees");
+  const slow = useSlowWords();
   const router = useRouter();
   const [said, setSaid] = useState<Record<string, boolean>>(() => Object.fromEntries(items.map((i) => [i.id, i.said])));
   const [pending, start] = useTransition();
@@ -30,7 +32,7 @@ export function ParentFees({ host, items }: { host: string | null; items: Item[]
   const tell = (id: string, next: boolean) =>
     start(async () => {
       setSaid((s) => ({ ...s, [id]: next }));
-      const ok = await saidPaid(id, next);
+      const ok = await slowGuard(saidPaid(id, next), slow);
       if (!ok) {
         setSaid((s) => ({ ...s, [id]: !next }));
         return void notify(t("failed"));

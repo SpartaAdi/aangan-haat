@@ -15,7 +15,9 @@
     "undo": "Undo",
     "back": "Back",
     "sample": "Sample",
-    "dismissMessage": "Close message"
+    "dismissMessage": "Close message",
+    "slow": "Taking longer than usual.",
+    "tryAgain": "Try again"
   },
   "lang": {
     "groupLabel": "Language",
@@ -1467,7 +1469,9 @@
     "open": "Open {batch}: notices and attendance",
     "childBand": "For your child · Ages {band}",
     "forYou": "For you",
-    "extraNext": "Extra class · {date}, {time}"
+    "extraNext": "Extra class · {date}, {time}",
+    "absentSent": "Absent today · sent to {host}",
+    "absentSentNoName": "Absent today · sent to the host"
   },
   "pubBatches": {
     "title": "Batches",
@@ -1971,7 +1975,11 @@
     "testSubjectReplaced": "Sender address was wrong, so the support email was used.",
     "testRenewed": "This phone's alert sign-up was old, so we renewed it.",
     "testArrived": "Test alert arrived on this phone.",
-    "otherAccount": "This phone's alerts go to another account on it. Turn on to move them here."
+    "otherAccount": "This phone's alerts go to another account on it. Turn on to move them here.",
+    "stopAll": "Stop all alerts",
+    "stopAllBody": "Off on every phone. Turn the switch on again anytime.",
+    "stoppedAll": "All alerts stopped",
+    "more": "More"
   },
   "updates": {
     "title": "Updates",
@@ -2406,5 +2414,9 @@
       "body": "Print an A5 poster with a QR code to your page."
     },
     "failed": "Couldn't save. Try again."
+  },
+  "safariHint": {
+    "line": "Have Aangan on your Home Screen? Open it there, links open in Safari.",
+    "hide": "Hide this, don't show it again"
   }
 }

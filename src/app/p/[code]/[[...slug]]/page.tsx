@@ -12,6 +12,7 @@ import { isClassHostView } from "@/lib/host/load";
 import { CategoryIcon } from "@/components/aangan/CategoryIcon";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StickyCTA } from "@/components/aangan/StickyCTA";
+import { SafariHint } from "@/components/aangan/SafariHint";
 import { TopBar } from "@/components/aangan/TopBar";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { loadPublicPage } from "@/lib/host/public";
@@ -161,6 +162,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
       <main className="mx-auto max-w-lg pb-44">
         <Gallery photos={photos} title={page.name} />
         <div className="space-y-5 px-4 pt-4">
+          {!tc && <SafariHint />}
           <header>
             <p className="inline-flex items-center gap-1.5 text-small font-semibold text-ink-3">
               <CategoryIcon category={TYPE_TO_CARD_CATEGORY[page.type]} className="size-4" />

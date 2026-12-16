@@ -313,3 +313,16 @@ None. No test id was added to the app; every test finds its button or text witho
 | S10d-9 | Age range: "Up to" saves "Ages 5–10" on batches and the public page; feed matches any overlap; warning only outside; host sees the child's age group | s10d-host-home › S10d-9; s10-trials; pgTAP s10d_age_range; unit age-range | auto | Real phone: S10d-M5 |
 | S10d-10 | Hindi + Bigger text at 320 px: Today, Mark attendance, Profile Advanced, parent class page, batch form; no sideways scroll | s10d-host-home › S10d-10 | auto | |
 | S10d-M1…M6 | Real phones: 12 tasks tap count, extra class from card + Message, bar with keyboard, Advanced On/Off, age-range trial, a real class alert | — | manual | docs/PHONE-TESTS.md › W13 |
+
+## S10e · Resident pass + loose ends (added 16 Dec 2026)
+| Step | What | Test | Kind | Notes |
+|---|---|---|---|---|
+| S10e-1 | My activities: Absent today on today's card (not on a cancelled day) → sent + Undo on the card | s10e-resident › S10e-1; pgTAP s8b_messages_cancel (server refuses a cancelled day) | auto | Real phone: S10e-M1 |
+| S10e-2 | Class page: WhatsApp {host}; the number is never in the page | s10e-resident › S10e-2 | auto | |
+| S10e-3 | A page that hangs: "Taking longer than usual." after 8 s + Try again opens it | s10e-resident › S10e-3 | auto | Real phone: S10e-M2 |
+| S10e-4 | An action that hangs: toast + Try again reloads, never re-sends; offline keeps "Not sent · Retry" | s10e-resident › S10e-4 | auto | Real phone: S10e-M2 |
+| S10e-5 | One alerts row: on records the choice + this phone; off = this phone only; Stop all withdraws the choice | s10e-resident › S10e-5 (@critical) | auto | Real phone: S10e-M4 |
+| S10e-6 | Safari hint: iPhone Safari only, dismissed for good; never in the installed app or on Android | s10e-resident › S10e-6 | auto | Real phone: S10e-M5 |
+| S10e-7 | Undo toast never covers "Add a child from another day" (short / long list, Bigger text + Hindi) | s9c-host › S9c-7 (S10e) | auto | Real phone: S10e-M3 |
+| S10e-8 | Hindi leftovers in Devanagari | unit messages.test (S10c leftovers) | auto | Real phone: S10e-M6 |
+| S10e-M1…M6 | Real phones: tap counts, slow/offline, toast vs link, alerts row locked phone, Safari hint, Hindi words | — | manual | docs/PHONE-TESTS.md › W14 |

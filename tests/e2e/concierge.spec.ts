@@ -319,7 +319,7 @@ test.describe("S3b · concierge tools", () => {
     const g = await person(browser, baseURL!, "Guest", "hi");
     await g.page.goto("/profile/help");
     await expect(g.page.getByRole("heading", { name: "मदद", level: 1 })).toBeVisible();
-    await expect(g.page.getByText("शिकायत दर्ज करने के लिए sign in करें")).toBeVisible();
+    await expect(g.page.getByText("शिकायत दर्ज करने के लिए साइन इन करें")).toBeVisible();
     expect(await noHorizontalOverflow(g.page)).toBe(true);
     await g.page.goto("/claim/not-a-real-link-at-all");
     await expect(g.page.getByRole("heading", { name: "आपका पेज तैयार है" })).toBeVisible();

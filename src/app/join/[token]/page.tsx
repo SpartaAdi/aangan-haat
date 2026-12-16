@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
+import { SafariHint } from "@/components/aangan/SafariHint";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -42,6 +43,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
     <>
       <TopBar title={t("bar")} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+        <SafariHint />
         {body}
         <HelpButton className="w-full" />
       </main>

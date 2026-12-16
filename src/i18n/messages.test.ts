@@ -49,6 +49,16 @@ describe("messages/en.json and messages/hi.json", () => {
     expect(latinOnly.length).toBeLessThan(Object.keys(HI).length * 0.15);
   });
 
+  // S10e Part C5: the S10c leftovers read in Hindi (Devanagari). Brand words (WhatsApp, UPI, FSSAI…) stay as they are;
+  // consent and legal texts are versioned documents and are not touched here.
+  it("S10c leftovers: category names, Sign in, Free, Saved, Make-up, Cover, Live, Clubhouse are in Devanagari", () => {
+    const leftovers = /(?<!-)\b(sign in|free|saved|make-up|cover|live|clubhouse)\b/i; // not "Smoke-free"
+    const keys = Object.keys(HI).filter((k) => !/^(consent|legalDoc|concierge|devui|admin)\./.test(k));
+    for (const k of keys) expect((HI[k] ?? "").replace(/\{[^}]*\}/g, ""), k).not.toMatch(leftovers);
+    for (const k of Object.keys(HI).filter((k) => k.startsWith("categories.") || k.startsWith("hostCategories.")))
+      expect(HI[k], k).toMatch(/[ऀ-ॿ]/);
+  });
+
   it("never mention paywalls, upgrades or 'free for now' (CLAUDE.md rule 2)", () => {
     const banned = /upgrade|premium|free for now|subscription|trial ends|pro plan/i;
     for (const [key, v] of Object.entries({ ...EN, ...HI })) expect(v, key).not.toMatch(banned);

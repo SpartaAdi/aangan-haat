@@ -51,7 +51,7 @@ test.describe("S9c · Profile", () => {
     await expect(p.locator("main")).not.toContainText("B2-102");
   });
 
-  test("S9c-5 · Profile order: you · switch (hosts) · your page · tower · Bigger text · Settings · Help; no Language row; one alerts row (in Settings)", async ({ browser, baseURL }, info) => {
+  test("S9c-5 · Profile order: you · switch (hosts) · your page · tower · Bigger text · Settings · Help; no Language row; one alerts row (in Settings, S10e: one switch)", async ({ browser, baseURL }, info) => {
     const ROWS = ["profile-you", "switch-view", "page-card", "ideas-card", "tower-row", "settings-row", "help-row", "need-help"];
     const h = host.page;
     await h.goto("/profile");
@@ -65,14 +65,16 @@ test.describe("S9c · Profile", () => {
     await expect(h.getByRole("switch", { name: "Bigger text" })).toBeVisible();
     // Phone and email are inside Edit profile, not on Profile.
     await expect(h.locator("main")).not.toContainText(`+91 ${host.mobile}`);
-    // Alerts: nothing on Profile; one card in Settings with the switch and this phone's row.
-    await expect(h.getByTestId("alerts-row")).toHaveCount(0);
+    // Alerts: nothing on Profile; in Settings one alerts row (S10e Part C4): this phone's switch, details + Stop all under More.
+    await expect(h.getByTestId("alerts-switch")).toHaveCount(0);
     await expect(h.getByRole("switch", { name: /Send me alerts/ })).toHaveCount(0);
     await h.getByTestId("settings-row").click();
     await h.waitForURL("**/profile/settings");
     const alerts = h.getByTestId("alerts-card");
-    await expect(alerts.getByRole("switch", { name: /Send me alerts/ })).toBeVisible();
-    await expect(alerts.getByTestId("alerts-row")).toBeVisible();
+    await expect(alerts.getByTestId("alerts-switch")).toHaveCount(1);
+    await expect(alerts.getByRole("switch", { name: /Send me alerts/ })).toHaveCount(0);
+    await expect(alerts.getByTestId("alerts-row")).toHaveCount(0);
+    await expect(alerts.getByTestId("alerts-more")).toBeVisible();
     await expect(h.getByRole("button", { name: "See the welcome screens again" })).toBeVisible();
     await h.getByTestId("back").click();
     await h.waitForURL((u) => u.pathname === "/profile");

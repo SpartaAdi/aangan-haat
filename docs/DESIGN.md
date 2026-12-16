@@ -56,6 +56,13 @@ Press scale 0.97 / 120 ms · Chip select 160 ms ease-out · Sheet 300 ms ease-ou
 ### Performance budget
 **Performance budget (adopted by Aditya, 13 Dec 2026, S9d Q1):** measured the S7/S9 way (Pixel 5 profile, gzip). (1) **First load** (until idle, before any tap) **≤ 170 KB gz per route.** (2) **Each on-tap chunk ≤ 30 KB gz**, and what it opens is **usable in < 300 ms** on throttled 4G (Pixel 5, Fast 4G + 4× CPU). (3) **Soft target ≤ 155 KB first load for Mark attendance and host Today**, so the daily host screens keep room. Check with `node scripts/perf/bundle-report.mjs` (flags all three) and `S9d-4` (the < 300 ms open). On 13 Dec: Mark attendance 160.4 KB, host Today 156.0 KB (both above the soft target, under the hard rule); Mark attendance after first tap 170.4 KB is now read as 160.4 first load + ~10 KB on tap, inside the rule.
 
+**How speed is measured (S10e, Aditya, 16 Dec 2026, Q3).**
+- **Hard rule = the KB budget.** `node scripts/perf/bundle-report.mjs` decides: first load ≤ 170 KB gz per route, each on-tap chunk ≤ 30 KB gz, Mark attendance must not grow. A route over it does not merge.
+- **CI millisecond checks are warnings only, forever** (S9d-2, S9d-4 and the like). CI machines are too noisy to fail a merge on a few ms; they flag a trend, nothing more.
+- **Real speed = Vercel Speed Insights, p75, on Production.** Read once at the pre-launch audit (and when Aditya asks), not per segment.
+- **Touched on-tap screens are timed locally** (Pixel 5, Fast 4G + 4× CPU) and the numbers go in the end-of-segment report.
+- **No endless waits (S10e Part C1).** After 8 s with no answer, a page shows "Taking longer than usual." + **Try again** (re-opens the page), and a resident action shows the same line as a toast whose Try again reloads the screen. It never sends the action twice. Offline keeps the screen's own offline message.
+
 ## 3. Components (shadcn/ui base, restyled with tokens)
 Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; brand #25D366 fails AA with white)) · Chip (single / multi, with check) · ChoiceCard (icon tile + title + 1-line example, for onboarding) · ListingCard · CategoryTile · StatTile (value big, label small) · ProgressSteps (starts with step 1 ticked) · BottomSheet (Vaul) · Toast (Sonner) · EmptyState (icon + headline + 2–3 tips + 1 CTA) · FactChip (neutral grey, factual text only) · LangToggle (EN / हिं) · OTPInput (6 boxes, autofill `one-time-code`) · TowerPicker (block A/B, then number grid) · StickyCTA (price + specific action + reassurance line).
 

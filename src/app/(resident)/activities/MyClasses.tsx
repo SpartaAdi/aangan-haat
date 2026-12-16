@@ -3,8 +3,9 @@
 import { ChevronRight, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { TodayAbsent, type TodayInfo } from "./TodayAbsent";
 
-export type MyClass = { id: string; batch: string; when: string; by: string; child: string; left: string | null; /** S10b */ extra?: string | null };
+export type MyClass = { id: string; batch: string; when: string; by: string; child: string; left: string | null; /** S10b */ extra?: string | null; /** S10e: a class today, not cancelled → "Absent today" on the card. */ today?: TodayInfo | null };
 
 function ClassLines({ c }: { c: MyClass }) {
   return (
@@ -48,6 +49,8 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
             )}
             {/* S9c C-1: "Remove us from this class" moved to the bottom of the class page, behind a confirm. */}
             {c.left && <p className="mt-2 text-small font-semibold text-ink-3">{c.left}</p>}
+            {/* S10e Part A: outside the link (no button inside a link). */}
+            {!c.left && c.today && <TodayAbsent enrollment={c.id} info={c.today} />}
           </li>
         ))}
       </ul>

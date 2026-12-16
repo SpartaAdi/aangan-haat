@@ -8,6 +8,8 @@ type ToastOptions = {
   /** Default top-centre. "bottom-center" only on Mark attendance (Aditya, 10 Dec): it sits just above the screen's
    *  button bar, whose height the screen puts in the CSS variable --toast-above (never covering the buttons). */
   position?: "bottom-center";
+  /** S10e: a fixed id, so the toast can be closed with dismissToast(). */
+  id?: string;
 };
 
 export const TOAST_HOST_EVENT = "aangan-toast-host";
@@ -32,5 +34,15 @@ export async function notify(message: string, options: ToastOptions = {}): Promi
     toast(message, { ...options, closeButton: Boolean(options.action) });
   } catch {
     // Offline before the toast code ever loaded: the screen itself still shows what happened (e.g. "Not saved · Retry").
+  }
+}
+
+/** S10e: close a toast shown with an id (e.g. "Taking longer than usual" once the answer arrives). */
+export async function dismissToast(id: string): Promise<void> {
+  try {
+    const { toast } = await import("sonner");
+    toast.dismiss(id);
+  } catch {
+    // Nothing to close.
   }
 }
