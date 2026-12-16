@@ -4,11 +4,12 @@ import Link from "next/link";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
-import { loadMenu } from "@/lib/food/load";
+import { loadFollowCount, loadMenu } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { rupees } from "@/lib/food/rules";
 import { cn } from "@/lib/utils";
 import { setMenuItemOn } from "../actions";
+import { TellFollowers } from "../drop/TellFollowers";
 import { Back, ItemFacts, card } from "../ui";
 
 export const metadata = { title: "Your menu" };
@@ -18,9 +19,9 @@ export const dynamic = "force-dynamic";
  * S11a Part A · Your menu. One standing menu (Q3): each item On / Off, an optional most-per-day, veg/egg mark and
  * allergens always shown. Meat, fish and baby food are refused by the database (private.food_blocked).
  */
-export default async function MenuPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function MenuPage({ searchParams }: { searchParams: Promise<{ saved?: string; told?: string; e?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/menu");
-  const [t, items, sp] = await Promise.all([getTranslations("food"), loadMenu(supabase, page.id), searchParams]);
+  const [t, items, followers, sp] = await Promise.all([getTranslations("food"), loadMenu(supabase, page.id), loadFollowCount(supabase, page.id), searchParams]);
   return (
     <>
       <TopBar title={t("menuTitle")} start={<Back href="/host" />} />
@@ -29,6 +30,11 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
         {sp.saved === "1" && (
           <p role="status" className="text-body font-semibold text-success" data-testid="item-saved">
             {t("saveItem")} ✓
+          </p>
+        )}
+        {sp.told === "1" && (
+          <p role="status" className="text-body font-semibold text-success" data-testid="told">
+            {t("told")}
           </p>
         )}
         {items.length === 0 ? (
@@ -70,6 +76,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                 {t("addItem")}
               </Link>
             </Button>
+            {page.status === "live" && <TellFollowers page={page.id} from="menu" count={followers} />}
           </>
         )}
       </main>

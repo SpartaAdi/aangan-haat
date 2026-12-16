@@ -1935,7 +1935,9 @@
     "trialDeclined": "{host} can't take a trial this time · {class}",
     "theHost": "The host",
     "testTitle": "Aangan test",
-    "testBody": "Alerts work on this phone"
+    "testBody": "Alerts work on this phone",
+    "followDrop": "{drop} · order by {date}",
+    "followMenu": "New on the menu · tap to see"
   },
   "alerts": {
     "askParent": "Get a phone alert when {host} marks {child} present?",
@@ -2632,6 +2634,46 @@
     "copyOrder": "Copy the message",
     "copied": "Copied",
     "keepsFor": "Keeps: {note}",
-    "menuSoon": "Menu coming soon"
+    "menuSoon": "Menu coming soon",
+    "dropOrderBy": "order by {date}",
+    "dropClosed": "Orders closed",
+    "follow": "Follow",
+    "following": "Following",
+    "unfollow": "Unfollow",
+    "followNote": "One alert when {name} posts a festive or weekly menu. Nobody sees who follows.",
+    "followsTitle": "Kitchens you follow",
+    "followsNote": "One alert a day at most, only with phone alerts on.",
+    "dropCard": "Festive or weekly menu",
+    "dropCardNote": "Christmas, Diwali, weekend specials",
+    "dropTitle": "Festive or weekly menu",
+    "dropIntro": "Pick items from your menu, give it a name and an order-by time. It switches off by itself after the end date.",
+    "dropName": "Name (for example, Christmas menu)",
+    "dropOrderDate": "Order by: date",
+    "dropOrderTime": "Order by: time",
+    "dropEnds": "Menu ends on",
+    "dropItems": "Items in this menu",
+    "dropItemsNote": "Picked items stay hidden until you publish.",
+    "dropNeedItems": "Add items to your menu first.",
+    "dropSave": "Save",
+    "dropSaved": "Saved. Publish when you're ready.",
+    "dropPublish": "Publish and tell followers",
+    "dropLive": "On your page now. Followers with alerts on get one alert.",
+    "dropEnd": "End it now",
+    "dropEnded": "Ended. Its items are off and back in your menu.",
+    "dropDraft": "Draft · not on your page yet",
+    "dropOn": "On your page · order by {date}",
+    "dropOver": "Orders closed · ends {date}",
+    "dropErr": {
+      "name": "Give it a name (up to 40 letters).",
+      "dates": "Check the dates: the menu can't end in the past or more than 60 days from today.",
+      "order": "The end date must be on or after the order-by date.",
+      "items": "Pick at least one item.",
+      "save": "Couldn't save. Check your internet and try again.",
+      "notlive": "Publish your page first."
+    },
+    "followers": "{n, plural, =0 {No neighbours follow yet} one {1 neighbour follows} other {# neighbours follow}}",
+    "tellFollowers": "Tell followers",
+    "tellNote": "One alert a day at most. Only people who turned alerts on get it.",
+    "told": "Sent to followers who can get an alert today."
   }
 }

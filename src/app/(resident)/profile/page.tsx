@@ -1,8 +1,9 @@
-import { BadgeCheck, ChevronRight, LifeBuoy, LogOut, Repeat, Settings, UserRound } from "lucide-react";
+import { BadgeCheck, Bell, ChevronRight, LifeBuoy, LogOut, Repeat, Settings, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { showWelcomeAgain, switchMode } from "@/app/onboarding/actions";
+import { setFollow } from "@/app/p/follow-actions";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
 import { MyPageRow } from "@/components/aangan/MyPageRow";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
@@ -21,6 +22,8 @@ import { passkeysAllowedFor } from "@/lib/auth/passkey";
 
 export const metadata = { title: "Profile" };
 
+type Follow = { id: string; name: string; code: string };
+
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 const row = "pressable flex min-h-14 items-center gap-3 py-3";
 
@@ -35,15 +38,18 @@ export default async function ProfilePage() {
   const tf = await getTranslations("flat");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // S9b: one round trip. isAdmin only changes the Settings row's second line here; the console itself is one tap down.
-  const [flat, isAdmin, myPage, hostFeatures] = account
+  const [flat, isAdmin, myPage, hostFeatures, follows, tfood] = account
     ? await Promise.all([
         loadFlatView(account),
         createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
         loadMyPageOnce(),
         // S10d Part E: in the same wave (S9b: ≤ 2 waves on Profile).
         account.profile.roles.includes("host") ? loadFeatures() : null,
+        // S11a Part F: kitchens you follow (only you ever see this list). Same wave.
+        createSupabaseServer().then(async (s) => ((await s.rpc("follow_mine")).data ?? []) as Follow[]),
+        getTranslations("food"),
       ])
-    : [null, false, null, null];
+    : [null, false, null, null, [] as Follow[], null];
 
   const isHost = !!account?.profile.roles.includes("host");
   // S10d Part E: Advanced features, for hosts with a class page (the three tools are class tools). Same cached page list.
@@ -103,6 +109,34 @@ export default async function ProfilePage() {
 
         {/* V-6: one page card (switch / make another inside). No page yet: the ideas card, with "set up your page" (V-8). */}
         {myPage ? <MyPageRow withPages /> : <IdeasCard startLink={!!account} />}
+
+        {tfood && follows.length > 0 && (
+          <section className={`${card} py-3`} data-testid="my-follows">
+            <h2 className="flex items-center gap-2 pt-1 text-body-strong text-ink">
+              <Bell className="size-5 shrink-0 text-ink-2" aria-hidden />
+              {tfood("followsTitle")}
+            </h2>
+            <p className="text-small text-ink-2">{tfood("followsNote")}</p>
+            <ul>
+              {follows.map((f) => (
+                <li key={f.id} className="flex min-h-14 items-center gap-3 border-t border-line py-2 first:border-t-0" data-testid="my-follow">
+                  <Link href={`/p/${f.code}`} prefetch={false} className="pressable min-w-0 flex-1 break-words text-body font-semibold text-brand underline underline-offset-4">
+                    {f.name}
+                  </Link>
+                  <form action={setFollow}>
+                    <input type="hidden" name="business" value={f.id} />
+                    <input type="hidden" name="code" value={f.code} />
+                    <input type="hidden" name="on" value="0" />
+                    <input type="hidden" name="from" value="profile" />
+                    <Button type="submit" variant="secondary" size="md" data-testid="profile-unfollow">
+                      {tfood("unfollow")}
+                    </Button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className={card}>
           <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />

@@ -131,6 +131,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       ? [
           { label: tfood("menuCard"), value: menu.length ? tfood("menuCount", { on: menuOn, off: menu.length - menuOn }) : notAdded, empty: !menu.length, href: "/host/food/menu", testId: "edit-menu" },
           { label: tfood("rowFssai"), value: food?.fssai_no ? tfood("chipNo", { no: food.fssai_no }) : notAdded, empty: !food?.fssai_no, href: "/host/food/fssai", testId: "edit-fssai" },
+          // S11a Part F (Q6): festive / weekly menus live here, on Your page; the host home keeps its 3 tiles.
+          ...(page.status === "live" ? [{ label: tfood("dropCard"), value: tfood("dropCardNote"), empty: false, href: "/host/food/drop", testId: "edit-drop" }] : []),
         ]
       : []),
     { label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },

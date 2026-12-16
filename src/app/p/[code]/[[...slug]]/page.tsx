@@ -28,6 +28,7 @@ import { TrialButton } from "@/components/aangan/trials/TrialButton";
 import { loadMyChildren, loadTrialSlots } from "@/lib/trials/load";
 import { slotShort, soonest, type SavedChild } from "@/lib/trials/rules";
 import { ContactButton } from "./ContactButton";
+import { FollowButton } from "./FollowButton";
 import { FoodMenu } from "./FoodMenu";
 import { FoodOrderButton } from "@/components/aangan/food/FoodOrderButton";
 import { loadPublicMenu } from "@/lib/food/load";
@@ -162,7 +163,19 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const me = menu && user ? (viewer ?? (await accountOrGuest().catch(() => null))) : null;
   // profile.flat_no is already "B2-102"; without it, the tower alone (they add the flat in the sheet).
   const myFlat = me?.profile.flat_no ?? me?.profile.tower?.code ?? "";
-  const orderable = menu ? menu.items.filter((i) => i.left !== 0) : [];
+  // S11a Part F: after a drop's "order by", its items can't be ordered here (the seller can still log one herself).
+  const orderable = menu ? menu.items.filter((i) => i.left !== 0 && !i.closed) : [];
+  // Follow (signed-in, not her own page): is this person following, and is the page theirs? Only their own row is readable.
+  const followState =
+    menu && me
+      ? await createSupabaseServer().then(async (s) => {
+          const [f, own] = await Promise.all([
+            s.from("kitchen_follow").select("business_id").eq("business_id", page.id).maybeSingle(),
+            s.from("business").select("id").eq("id", page.id).eq("owner_id", me.session.userId).maybeSingle(),
+          ]);
+          return own.data ? null : { following: !!f.data };
+        })
+      : null;
 
   return (
     <>
@@ -235,7 +248,14 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </section>
           )}
 
-          {menu && <FoodMenu items={menu.items} fssaiNo={menu.fssai_no} />}
+          {menu && (
+            <FoodMenu
+              items={menu.items}
+              fssaiNo={menu.fssai_no}
+              drop={menu.drop}
+              follow={followState && tf ? <FollowButton business={page.id} code={page.code} following={followState.following} labels={{ follow: tf("follow"), following: tf("following"), unfollow: tf("unfollow"), note: tf("followNote", { name: host ?? page.name }) }} /> : null}
+            />
+          )}
 
           {page.bio && (
             <section>

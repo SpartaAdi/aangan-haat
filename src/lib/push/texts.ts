@@ -97,3 +97,11 @@ export function trialAlert(
 export function testAlert(t: { testTitle: string; testBody: string }): PushPayload {
   return { title: t.testTitle, body: t.testBody, tag: "aangan-test", url: "/profile/alerts" };
 }
+
+/** S11a Part F · a followed kitchen: a new drop ("Christmas menu · order by 22 Dec") or "Tell followers". No people. */
+export type FollowAlertTexts = { followDrop: string; followMenu: string };
+
+export function followAlert(t: FollowAlertTexts, f: { kitchen: string; code: string; drop: string | null; orderBy: string | null }): PushPayload {
+  const body = f.drop && f.orderBy ? fill(t.followDrop, { kitchen: f.kitchen, drop: f.drop, date: f.orderBy }) : fill(t.followMenu, { kitchen: f.kitchen });
+  return { title: f.kitchen.slice(0, 60), body: clip(body), tag: `follow-${f.code}`, url: `/p/${f.code}` };
+}
