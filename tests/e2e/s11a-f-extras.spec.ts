@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test } from "./fixtures";
+import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, localEnv, settled } from "./helpers";
-import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, expectFits, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
  * S11a Part F · Follow a kitchen + festive / weekly menus — against the LOCAL Supabase with the FAKE push sender
@@ -293,5 +293,53 @@ test.describe("S11a-F · tiffin roster", { tag: "@critical" }, () => {
     await expect(p.getByTestId("due-row")).toHaveCount(1);
     expect(sql(`select d.paid_method from public.tiffin_due d join public.tiffin_subscriber s on s.id = d.subscriber_id
                 where s.business_id = '${ids.biz}' and s.first_name = 'Farah'`)).toBe("upi");
+  });
+  test("S11a-F-fit · every new screen at 320 px, Hindi, Bigger text: nothing cut off", async ({ baseURL }, info) => {
+    // A running festive menu and a follow, so the banner, the Follow button and Kitchens you follow are on screen.
+    sql(`insert into public.menu_drop (business_id, name, order_by, ends_on, published_at)
+         values ('${ids.biz}', 'क्रिसमस स्पेशल मेन्यू', now() + interval '2 days', (now() at time zone 'Asia/Kolkata')::date + 3, now())`);
+    sql(`update public.menu_item set drop_id = (select id from public.menu_drop where business_id = '${ids.biz}' and ended_at is null), is_on = true
+         where id = '${ids.kulfi}'`);
+    sql(`insert into public.kitchen_follow (profile_id, business_id) values ('${fan.id}', '${ids.biz}') on conflict do nothing`);
+    const set = (who: Person, text: string, lang: string) =>
+      who.context.addCookies([
+        { name: "aangan_text", value: text, url: baseURL! },
+        { name: "NEXT_LOCALE", value: lang, url: baseURL! },
+      ]);
+    const openAll = async (p: Page) => void (await p.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true))));
+    const shots: [Person, string, string, ((p: Page) => Promise<void>)?][] = [
+      [host, "drop", "/host/food/drop"],
+      [host, "menu-followers", "/host/food/menu"],
+      [host, "tiffin", "/host/food/tiffin", openAll],
+      [host, "orders-tiffin", `/host/food/orders?d=${tomorrow()}`],
+      [host, "payments-dues", "/host/food/payments"],
+      [host, "today", "/host/today"],
+      [host, "your-page", "/host"],
+      [fan, "public-drop-follow", `/p/${ids.code}`],
+      [fan, "activities-tiffin", "/activities", openAll],
+      [fan, "profile-follows", "/profile"],
+      [fan, "join-problem", "/tiffin/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?r=expired"],
+    ];
+    for (const who of [host, fan]) {
+      await who.page.setViewportSize({ width: 320, height: 720 });
+      await set(who, "large", "hi");
+    }
+    try {
+      for (const [who, name, path, then] of shots) {
+        const p = who.page;
+        await p.goto(path);
+        await settled(p);
+        if (then) await then(p);
+        await expectFits(p, info, `S11a-F ${name}`);
+        if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name}.png`, fullPage: true });
+      }
+      await fan.page.goto(`/p/${ids.code}`);
+      await expect(fan.page.getByTestId("drop-banner")).toContainText(/[\u0900-\u097F]/);
+    } finally {
+      for (const who of [host, fan]) {
+        await set(who, "normal", "en");
+        await who.page.setViewportSize({ width: 390, height: 844 });
+      }
+    }
   });
 });
