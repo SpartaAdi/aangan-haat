@@ -2,12 +2,41 @@
  * Shown the instant a tap navigates (Next.js loading.tsx), until the page arrives: grey blocks in the page's shape, no spinner (aangan-ui §6). Decorative only, so hidden from screen
  * readers. S9b: one shape per tab screen, so nothing jumps when the real screen replaces it.
  */
+import { getTranslations } from "next-intl/server";
+
 export type SkeletonShape = "feed" | "list" | "profile" | "today" | "page";
 
 const bar = "rounded-chip bg-chip-neutral";
 const card = "rounded-card bg-surface shadow-card";
 
-export function PageSkeleton({ shape = "list", blocks = 3 }: { shape?: SkeletonShape; blocks?: number }) {
+export async function PageSkeleton({ shape = "list", blocks = 3 }: { shape?: SkeletonShape; blocks?: number }) {
+  return (
+    <>
+      <Skeleton shape={shape} blocks={blocks} />
+      <SlowLine />
+    </>
+  );
+}
+
+/**
+ * S10e Part C1 · No screen waits forever. If the page still hasn't arrived after 8 s, one line + "Try again" appear
+ * (CSS reveals them: no JavaScript, so no screen's first load grows). "Try again" is a plain link to /again, which
+ * sends the phone back to the page it was opening (read from the Referer header): a fresh, full load. Offline, the
+ * offline helper answers that load with the usual offline screen, never "Try again".
+ */
+async function SlowLine() {
+  const t = await getTranslations("common");
+  return (
+    <div role="status" className="slow-line fixed inset-x-4 top-[calc(env(safe-area-inset-top)+4.5rem)] z-30 mx-auto flex max-w-md flex-wrap items-center gap-x-3 rounded-card bg-surface px-4 py-2 shadow-card" data-testid="slow-line">
+      <p className="min-w-0 flex-1 break-words text-body text-ink">{t("slow")}</p>
+      <a href="/again" className="pressable inline-flex min-h-11 shrink-0 items-center px-1 text-body font-semibold text-brand underline underline-offset-4" data-testid="slow-retry">
+        {t("tryAgain")}
+      </a>
+    </div>
+  );
+}
+
+function Skeleton({ shape, blocks }: { shape: SkeletonShape; blocks: number }) {
   return (
     <div aria-hidden data-skeleton={shape} className="skeleton mx-auto max-w-lg px-4 pt-safe pb-32">
       {/* The top bar: title on the left, the language switch on the right (TopBar is min-h-14). */}

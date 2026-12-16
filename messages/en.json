@@ -15,7 +15,9 @@
     "undo": "Undo",
     "back": "Back",
     "sample": "Sample",
-    "dismissMessage": "Close message"
+    "dismissMessage": "Close message",
+    "slow": "Taking longer than usual.",
+    "tryAgain": "Try again"
   },
   "lang": {
     "groupLabel": "Language",

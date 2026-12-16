@@ -15,7 +15,9 @@
     "undo": "वापस लें",
     "back": "पीछे",
     "sample": "नमूना",
-    "dismissMessage": "मैसेज बंद करें"
+    "dismissMessage": "मैसेज बंद करें",
+    "slow": "उम्मीद से ज़्यादा समय लग रहा है।",
+    "tryAgain": "फिर कोशिश करें"
   },
   "lang": {
     "groupLabel": "भाषा",

@@ -426,6 +426,17 @@ html[data-text="large"] {
   }
 }
 
+/* S10e Part C1: "Taking longer than usual · Try again" appears only after 8 s of loading (no JavaScript). */
+@keyframes aangan-slow-show {
+  to {
+    visibility: visible;
+  }
+}
+.slow-line {
+  visibility: hidden;
+  animation: aangan-slow-show 0s linear 8s forwards;
+}
+
 /* Firebase phone sign-in: the invisible reCAPTCHA needs a holder in the page but never shows.
    Its badge is hidden; the required notice is shown under the Send button instead (RecaptchaNote). */
 .recaptcha-holder {

@@ -104,3 +104,66 @@ test.describe("S10e · Absent today on the card", { tag: "@critical" }, () => {
     expect(await p.content()).not.toContain(digits(host.mobile).slice(-10));
   });
 });
+
+// The server is held 20 s (the brief says 10): the line shows at 8 s, and with 10 s the late answer can replace it
+// before a slow test browser taps it. On a phone, an answer at 10 s simply replaces the line; nothing to tap.
+test.describe("S10e · Taking longer than usual (8 s)", () => {
+  test("S10e-3 · a page load that hangs 20 s → the line + Try again → the page opens", async () => {
+    test.setTimeout(60_000);
+    const p = parent.page;
+    let hold = true;
+    // Only the real tap's request is held; the tab's prefetch (which brings the loading screen) answers at once.
+    await p.route(/\/profile(\?|$)/, async (route) => {
+      const h = route.request().headers();
+      if (!(hold && h["rsc"] && !h["next-router-prefetch"])) return route.continue().catch(() => {});
+      // The server gets the request at once; only its answer is late (a slow server, not a lost request).
+      const answer = await route.fetch();
+      await new Promise((r) => setTimeout(r, 20_000));
+      await route.fulfill({ response: answer }).catch(() => {});
+    });
+    await p.goto("/activities");
+    await settled(p);
+    await p.getByRole("link", { name: /Profile/ }).click();
+    await expect(p.locator("[data-skeleton]")).toBeVisible();
+    await expect(p.getByTestId("slow-line")).toBeHidden(); // not before 8 s
+    await expect(p.getByTestId("slow-line")).toBeVisible({ timeout: 9_500 });
+    await expect(p.getByTestId("slow-line")).toContainText("Taking longer than usual.");
+    hold = false; // the fresh load "Try again" starts is answered at once
+    await p.getByTestId("slow-retry").click();
+    await p.waitForURL("**/profile");
+    await expect(p.getByTestId("profile-you")).toBeVisible();
+    await p.unroute(/\/profile(\?|$)/);
+  });
+
+  test("S10e-4 · an action that hangs 20 s → toast + Try again reloads (never re-sends); offline → Not sent · Retry", async () => {
+    test.setTimeout(60_000);
+    const p = parent.page;
+    await p.goto("/activities");
+    await settled(p);
+    const k = card(p, `Kathak ${RUN}`);
+    await p.route("**/activities", async (route) => {
+      if (route.request().method() !== "POST") return route.continue().catch(() => {});
+      const answer = await route.fetch(); // the send reaches the server; only the answer is late
+      await new Promise((r) => setTimeout(r, 20_000));
+      await route.fulfill({ response: answer }).catch(() => {});
+    });
+    await k.getByTestId("card-absent").click();
+    const toast = p.locator("[data-sonner-toast]").filter({ hasText: "Taking longer than usual." });
+    await expect(toast).toBeVisible({ timeout: 9_500 });
+    await p.waitForTimeout(450); // the toast's entry animation
+    await toast.getByRole("button", { name: "Try again" }).click();
+    await p.waitForLoadState("load");
+    await settled(p);
+    // The first send still landed (the server answered late): the card shows the truth, sent once.
+    await expect(k.getByTestId("card-absent-sent")).toBeVisible();
+    expect(sql(`select count(*) from public.attendance_notice where enrollment_id = '${ids.eKathak}' and kind = 'absent' and date_from = '${TODAY}' and cancelled_at is null`)).toBe("1");
+    await p.unroute("**/activities");
+    await k.getByTestId("card-absent-undo").click();
+    await expect(k.getByTestId("card-absent")).toBeVisible();
+    // Offline: the screen's own message, not "Taking longer than usual".
+    await parent.context.setOffline(true);
+    await k.getByTestId("card-absent").click();
+    await expect(k.getByTestId("card-absent-retry")).toBeVisible();
+    await parent.context.setOffline(false);
+  });
+});

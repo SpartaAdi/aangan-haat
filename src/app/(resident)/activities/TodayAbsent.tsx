@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/adapters/analytics/track";
 import { indiaMinutes, toMinutes } from "@/lib/attendance/rules";
+import { slowGuard, useSlowWords } from "@/lib/slow";
 import { notify } from "@/lib/toast";
 import { cancelNotice, sendNotice } from "./actions";
 
@@ -29,6 +30,7 @@ export type TodayInfo = {
 export function TodayAbsent({ enrollment, info }: { enrollment: string; info: TodayInfo }) {
   const t = useTranslations("parentClass");
   const tm = useTranslations("myClasses");
+  const slow = useSlowWords();
   const [nowMin, setNowMin] = useState(info.nowMin);
   const [notice, setNotice] = useState<string | null>(info.notice);
   const [busy, setBusy] = useState(false);
@@ -44,7 +46,7 @@ export function TodayAbsent({ enrollment, info }: { enrollment: string; info: To
 
   const undo = async (id: string) => {
     setBusy(true);
-    const ok = await cancelNotice(id).catch(() => false);
+    const ok = await slowGuard(cancelNotice(id), slow).catch(() => false);
     setBusy(false);
     if (!ok) return void notify(t("failed"));
     setNotice(null);
@@ -54,7 +56,7 @@ export function TodayAbsent({ enrollment, info }: { enrollment: string; info: To
   const send = async () => {
     setBusy(true);
     setFailed(false);
-    const r = await sendNotice(enrollment, "absent", info.today, null, null, null).catch(() => ({ ok: false as const }));
+    const r = await slowGuard(sendNotice(enrollment, "absent", info.today, null, null, null), slow).catch(() => ({ ok: false as const }));
     setBusy(false);
     if (!r.ok) return void setFailed(true);
     track("notice_sent", { kind: "absent" });

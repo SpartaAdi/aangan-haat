@@ -26,6 +26,7 @@ import { addDays, indiaMinutes, REASONS, type Reason } from "@/lib/attendance/ru
 import { monthName } from "@/lib/fees/format";
 import { SeeMore } from "@/components/aangan/SeeMore";
 import { waLink } from "@/lib/rules/links";
+import { slowGuard, useSlowWords } from "@/lib/slow";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { cancelNotice, sendNotice, setAbsenceReason } from "../actions";
@@ -79,6 +80,7 @@ export function ParentClass(p: {
   const t = useTranslations("parentClass");
   const ta = useTranslations("attendance");
   const tp = useTranslations("pub");
+  const slow = useSlowWords();
   const [notices, setNotices] = useState<Notice[]>(p.notices);
   const [askAlerts, setAskAlerts] = useState(false);
   const [rows, setRows] = useState<ParentRow[]>(p.rows);
@@ -171,7 +173,7 @@ export function ParentClass(p: {
     setBusy(f.kind);
     setFailed(null);
     const wantPhone = p.pageCode && !opts.quiet ? p.pageCode : null;
-    const r = await sendNotice(p.enrollment, f.kind, f.from, f.to, f.reason, wantPhone).catch(() => ({ ok: false as const }));
+    const r = await slowGuard(sendNotice(p.enrollment, f.kind, f.from, f.to, f.reason, wantPhone), slow).catch(() => ({ ok: false as const }));
     setBusy(null);
     if (!r.ok) {
       setFailed(f);
@@ -193,7 +195,7 @@ export function ParentClass(p: {
 
   const cancel = async (id: string, offerUndo: boolean) => {
     const n = notices.find((x) => x.id === id);
-    if (!(await cancelNotice(id).catch(() => false))) return void notify(t("failed"));
+    if (!(await slowGuard(cancelNotice(id), slow).catch(() => false))) return void notify(t("failed"));
     drop(id);
     void notify(offerUndo ? t("cancelled") : t("undone"), {
       duration: offerUndo ? 5000 : 2000,
