@@ -4,7 +4,7 @@ import { getErrorReporter } from "@/lib/adapters/errors";
 import { pushSender, type PushSender } from "@/lib/adapters/push/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { pushDelayMs, pushOrigin } from "./config";
-import { attendanceAlert, messageAlert, noticeAlert, trialAlert, type AlertTexts, type PushPayload, type TrialAlertTexts } from "./texts";
+import { attendanceAlert, followAlert, messageAlert, noticeAlert, trialAlert, type AlertTexts, type FollowAlertTexts, type PushPayload, type TrialAlertTexts } from "./texts";
 import { slotShort } from "@/lib/trials/rules";
 
 /**
@@ -15,17 +15,17 @@ import { slotShort } from "@/lib/trials/rules";
  */
 
 type Locale = "en" | "hi";
-const textsCache = new Map<Locale, AlertTexts & TrialAlertTexts>();
+const textsCache = new Map<Locale, AlertTexts & TrialAlertTexts & FollowAlertTexts>();
 
-async function alertTexts(locale: Locale): Promise<AlertTexts & TrialAlertTexts> {
+async function alertTexts(locale: Locale): Promise<AlertTexts & TrialAlertTexts & FollowAlertTexts> {
   const hit = textsCache.get(locale);
   if (hit) return hit;
-  const messages = (await import(`../../../messages/${locale}.json`)).default as { push: AlertTexts & TrialAlertTexts };
+  const messages = (await import(`../../../messages/${locale}.json`)).default as { push: AlertTexts & TrialAlertTexts & FollowAlertTexts };
   textsCache.set(locale, messages.push);
   return messages.push;
 }
 
-type Intent = { profile: string; build: (t: AlertTexts & TrialAlertTexts, locale: Locale) => PushPayload };
+type Intent = { profile: string; build: (t: AlertTexts & TrialAlertTexts & FollowAlertTexts, locale: Locale) => PushPayload };
 
 async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.ProcessEnv): Promise<void> {
   if (!intents.length) return;
@@ -151,4 +151,30 @@ export function pushTrialLater(actor: string, trial: string): void {
       env,
     );
   });
+}
+
+/**
+ * S11a Part F · a followed kitchen published a drop (drop = its id) or tapped "Tell followers" (drop = null). The
+ * database picks followers whose alerts are on and who haven't had one from this kitchen today (≤ 1 a day).
+ */
+export function pushFollowLater(actor: string, business: string, drop: string | null): void {
+  pushLater(async (sender, env) => {
+    const db = createSupabaseAdmin(env);
+    const { data, error } = await db.rpc("system_push_follow", { p_actor: actor, p_business: business, p_drop: drop });
+    if (error) throw new Error(`push follow: ${error.code}`);
+    const rows = (data ?? []) as Array<{ profile_id: string; kitchen: string; code: string; drop_name: string | null; order_by: string | null }>;
+    await deliver(
+      rows.map((r) => ({
+        profile: r.profile_id,
+        build: (t, loc) => followAlert(t, { kitchen: r.kitchen, code: r.code, drop: r.drop_name, orderBy: r.order_by ? dayMonthTime(r.order_by, loc) : null }),
+      })),
+      sender,
+      env,
+    );
+  });
+}
+
+/** "22 Dec, 6 PM" in India time (en) / Hindi month names (hi). */
+function dayMonthTime(at: string, loc: Locale): string {
+  return new Intl.DateTimeFormat(loc === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(at));
 }

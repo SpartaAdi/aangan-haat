@@ -258,6 +258,6 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
     await expect(page.getByRole("button", { name: "Skip for now" })).toHaveCount(0);
     await signInWithMobile(page, randomMobile());
     await expect(page).toHaveURL(/\/host$/);
-    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 of 11 done"); // S11a: food adds FSSAI + the declaration; publish waits for both
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 of 12 done"); // S11a: food adds FSSAI + the declaration; Part F: + one menu item on; publish waits for all three
   });
 });

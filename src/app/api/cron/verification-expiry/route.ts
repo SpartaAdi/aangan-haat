@@ -61,8 +61,11 @@ export async function GET(req: NextRequest) {
     // S11a: a food seller's order log is kept 180 days after pickup, then deleted (she can export it any time).
     const food = await db.rpc("system_purge_food_orders");
     const foodOrdersPurged = food.error ? null : Number(food.data ?? 0);
-    const failed = report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S11a Part F: festive menus past "drop ends" switch their items off; old tiffin notices and dues are deleted.
+    const extras = await db.rpc("system_food_extras_nightly");
+    const foodExtras = extras.error ? null : (extras.data as Record<string, number> | null);
+    const failed = report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

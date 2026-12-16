@@ -131,6 +131,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       ? [
           { label: tfood("menuCard"), value: menu.length ? tfood("menuCount", { on: menuOn, off: menu.length - menuOn }) : notAdded, empty: !menu.length, href: "/host/food/menu", testId: "edit-menu" },
           { label: tfood("rowFssai"), value: food?.fssai_no ? tfood("chipNo", { no: food.fssai_no }) : notAdded, empty: !food?.fssai_no, href: "/host/food/fssai", testId: "edit-fssai" },
+          // S11a Part F (Q6): festive / weekly menus live here, on Your page; the host home keeps its 3 tiles.
+          ...(page.status === "live" ? [{ label: tfood("dropCard"), value: tfood("dropCardNote"), empty: false, href: "/host/food/drop", testId: "edit-drop" }] : []),
+          { label: tfood("tiffinCard"), value: tfood("tiffinCardNote"), empty: false, href: "/host/food/tiffin", testId: "edit-tiffin" },
         ]
       : []),
     { label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },
@@ -174,6 +177,14 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // S11a Part B: the FSSAI number (checked by Aangan on FoSCoS) and the Food Seller Declaration, then Publish.
     ...(page.type === "food"
       ? [
+          // S11a Part F: at least one item switched on (business_publish refuses an empty menu too).
+          {
+            label: tfood("rowMenu"),
+            done: menuOn > 0,
+            href: "/host/food/menu",
+            note: menu.length ? tfood("menuCount", { on: menuOn, off: menu.length - menuOn }) : undefined,
+            editLabel: change,
+          },
           {
             label: tfood("rowFssai"),
             done: food?.fssai_status === "checked",
@@ -305,16 +316,6 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         ) : (
           <>
             <ProgressSteps steps={steps} />
-            {page.type === "food" && (
-              // S11a: the menu is a nudge, never a blocker (same as the S4 checklist's optional rows).
-              <Link href="/host/food/menu" prefetch={false} className={`${card} pressable flex min-h-14 items-center gap-3 py-3`} data-testid="food-menu-row">
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-body-strong text-ink">{menu.length ? tfood("menuCard") : tfood("menuNudge")}</span>
-                  {menu.length > 0 && <span className="block text-small text-ink-2">{tfood("menuCount", { on: menuOn, off: menu.length - menuOn })}</span>}
-                </span>
-                <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
-              </Link>
-            )}
             <p className="text-small text-ink-3">{t("saved")}</p>
             {canDelete && (
               <Link

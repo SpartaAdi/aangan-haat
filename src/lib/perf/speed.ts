@@ -35,6 +35,7 @@ var R=[
 [/^\\/p\\/[^/]+(\\/.*)?$/,"/p/[code]/[[...slug]]"],
 [/^\\/join\\/[^/]+$/,"/join/[token]"],
 [/^\\/claim\\/[^/]+$/,"/claim/[token]"],
+[/^\\/tiffin\\/[^/]+$/,"/tiffin/[token]"],
 [/^\\/activities\\/[^/]+$/,"/activities/[enrollment]"],
 [/^\\/ideas\\/[^/]+$/,"/ideas/[slug]"],
 [/^\\/admin\\/ideas\\/[^/]+$/,"/admin/ideas/[slug]"],

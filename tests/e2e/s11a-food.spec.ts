@@ -4,7 +4,7 @@ import { istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person 
 
 /**
  * S11a · Food bridge — against the LOCAL Supabase.
- * Gate (@critical): a food page can't go live without a checked FSSAI number AND every declaration line; with both
+ * Gate (@critical): a food page can't go live without a checked FSSAI number, every declaration line AND (S11a Part F) one menu item on; with all three
  * it publishes and shows "FSSAI reg. no. on file". Menu rules (veg/egg + allergens required, no meat/fish).
  * Order on WhatsApp (the link, not a send), the seller's order log → prep list → paid, Food Today tiles.
  * The admin's Approve is simulated in SQL here (the admin screen needs TOTP; pgTAP s11a_food covers the function).
@@ -98,6 +98,13 @@ test.describe("S11a · food page gate", { tag: "@critical" }, () => {
     const p = host.page;
     await p.goto("/host/food/fssai");
     await expect(p.getByTestId("fssai-status")).toHaveAttribute("data-status", "checked");
+    // S11a Part F (S11a-M10): FSSAI checked + declaration ticked, but no menu item on → still blocked, server too.
+    await p.goto("/host/publish");
+    await expect(p.getByTestId("publish-open")).toContainText("Add at least one menu item");
+    await expect(p.getByTestId("publish-go")).toHaveCount(0);
+    expect(sql(`select (private.checklist(b) ->> 'can_publish') from public.business b where id = '${ids.biz}'`)).toBe("false");
+    await addItem(p, { name: "Nankhatai", price: "250", unit: "500 g", mark: "veg", allergens: ["milk", "gluten"] });
+    await expect(p.getByTestId("item-saved")).toBeVisible();
     await p.goto("/host/publish");
     await p.getByTestId("publish-go").click();
     await expect(p.getByTestId("publish-done")).toBeVisible();
@@ -106,6 +113,13 @@ test.describe("S11a · food page gate", { tag: "@critical" }, () => {
     await expect(resident.page.getByTestId("fssai-chip")).toContainText(`FSSAI reg. no. on file`);
     await expect(resident.page.getByTestId("fssai-chip")).toContainText(FSSAI);
     expect(await resident.page.locator("main").innerText()).not.toMatch(banned);
+    // Q4: her last item switched off → the page stays live and says "Menu coming soon" (never auto-unpublished).
+    await p.goto("/host/food/menu");
+    await p.getByTestId("menu-item").filter({ hasText: "Nankhatai" }).getByTestId("item-toggle").click();
+    await expect(p.getByTestId("menu-item").filter({ hasText: "Nankhatai" })).toHaveAttribute("data-on", "0");
+    expect(sql(`select status from public.business where id = '${ids.biz}'`)).toBe("live");
+    await resident.page.goto(`/p/${ids.code}`);
+    await expect(resident.page.getByTestId("menu-soon")).toHaveText("Menu coming soon");
   });
 
   test("logged out: no order log, no declarations, no FSSAI checks through the API", async ({ playwright }) => {
