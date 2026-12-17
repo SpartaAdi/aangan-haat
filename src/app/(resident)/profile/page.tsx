@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, ChevronRight, LifeBuoy, LogOut, Repeat, Settings, UserRound } from "lucide-react";
+import { BadgeCheck, BarChart3, Bell, ChevronRight, LifeBuoy, Lightbulb, LogOut, Repeat, Settings, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -38,7 +38,7 @@ export default async function ProfilePage() {
   const tf = await getTranslations("flat");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // S9b: one round trip. isAdmin only changes the Settings row's second line here; the console itself is one tap down.
-  const [flat, isAdmin, myPage, hostFeatures, follows, tfood] = account
+  const [flat, isAdmin, myPage, hostFeatures, follows, tfood, ti] = account
     ? await Promise.all([
         loadFlatView(account),
         createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
@@ -48,8 +48,9 @@ export default async function ProfilePage() {
         // S11a Part F: kitchens you follow (only you ever see this list). Same wave.
         createSupabaseServer().then(async (s) => ((await s.rpc("follow_mine")).data ?? []) as Follow[]),
         getTranslations("food"),
+        getTranslations("insights"),
       ])
-    : [null, false, null, null, [] as Follow[], null];
+    : [null, false, null, null, [] as Follow[], null, null];
 
   const isHost = !!account?.profile.roles.includes("host");
   // S10d Part E: Advanced features, for hosts with a class page (the three tools are class tools). Same cached page list.
@@ -109,6 +110,30 @@ export default async function ProfilePage() {
 
         {/* V-6: one page card (switch / make another inside). No page yet: the ideas card, with "set up your page" (V-8). */}
         {myPage ? <MyPageRow withPages /> : <IdeasCard startLink={!!account} />}
+
+        {/* S13a (Q2): "How it's going" and tips live under More too; the host home keeps its 3 tiles. */}
+        {isHost && myPage && ti && (
+          <section className={card} data-testid="more-helpers">
+            {myPage.type !== "event" && (
+              <Link href="/host/insights" prefetch={false} className={row} data-testid="more-insights">
+                <BarChart3 className="size-5 shrink-0 text-brand" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-ink">{ti("title")}</span>
+                  <span className="block break-words text-small text-ink-2">{ti("rowNote")}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+              </Link>
+            )}
+            <Link href="/host/tips" prefetch={false} className={`${row} ${myPage.type !== "event" ? "border-t border-line" : ""}`} data-testid="more-tips">
+              <Lightbulb className="size-5 shrink-0 text-brand" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-semibold text-ink">{ti("moreTips")}</span>
+                <span className="block break-words text-small text-ink-2">{ti("moreTipsNote")}</span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+            </Link>
+          </section>
+        )}
 
         {tfood && follows.length > 0 && (
           <section className={`${card} py-3`} data-testid="my-follows">

@@ -14,7 +14,8 @@
       "back": "Back to the app",
       "demand": "Asked for",
       "ideas": "Ideas",
-      "fssai": "FSSAI"
+      "fssai": "FSSAI",
+      "tips": "Tips"
     },
     "signedInAs": "Signed in as {name}",
     "setup": {
@@ -604,6 +605,37 @@
       "saved": "Saved.",
       "failed": "Couldn't save. Try again.",
       "needNote": "Add a note for “Another reason”."
+    },
+    "tips": {
+      "title": "Tips for hosts",
+      "intro": "Short tips shown to hosts on \"How it's going\" and under More. They start as drafts: hosts see a tip only after you publish it. No statistics, no earnings claims, no quotes.",
+      "tip": "Tip",
+      "status": "Status",
+      "updated": "Updated",
+      "actions": "Actions",
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "edit": "Edit",
+      "ok": {
+        "published": "Published. Hosts can see it now.",
+        "unpublished": "Unpublished. Hosts can't see it now.",
+        "saved": "Saved."
+      },
+      "failed": "That didn't work. Check your admin code and try again.",
+      "back": "← All tips",
+      "editTitle": "Edit the words",
+      "editIntro": "Up to 80 characters for a title and 400 for the text, in English and in Hindi (everyday Hinglish, Devanagari).",
+      "fields": {
+        "title_en": "Title (English)",
+        "body_en": "Text (English)",
+        "title_hi": "Title (Hindi)",
+        "body_hi": "Text (Hindi)"
+      },
+      "save": "Save"
     }
   }
 }
