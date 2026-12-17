@@ -29,7 +29,7 @@ This notice explains what personal data Aangan holds, why, who sees it, how long
 
 We do **not** collect: a child's surname, date of birth, school, gender or photo; Aadhaar or PAN numbers; your bank or card details; your location from GPS. A host who picks parents from her phone's contacts shares only the names and numbers she chooses; Aangan never reads her contact list.
 
-**Alerts.** The consent screen and Profile have a switch for alerts about your classes and orders. Aangan does not send any alerts yet. When we add them, we'll use only what that switch says.
+**Alerts.** The consent screen and Profile have a switch for alerts about your classes and orders. Aangan sends alerts only with that switch on, and only these: updates about your linked child's class (attendance for the day), messages from the host, including a cancelled class, a changed time or a holiday; for hosts, a parent's absence or leave note; trial requests (to the host when someone asks, to you when the host accepts or declines); news from food kitchens you follow (at most one a day per kitchen); and the alert you ask for with "Send me a test alert".
 
 ## 3. What we never do
 
