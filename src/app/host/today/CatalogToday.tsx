@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 const tile = "flex min-h-24 flex-col justify-between gap-2 rounded-card p-4 text-left";
 
 /**
- * S11b · Today for a service / made-at-home page (DESIGN S-07h): Log jobs (orders) · Payments · Share my page, then
+ * S11b · Today for a service / made-at-home page (DESIGN S-07k): Log jobs (orders) · Payments · Share my page, then
  * today's and upcoming jobs. Only this page's numbers, never merged with class or food tiles. No client JS.
  */
 export async function CatalogToday({ page, account }: { page: MyPage; account: Account }) {

@@ -133,15 +133,20 @@ export type Checklist = {
   menu_on?: number;
   /** S11a Part F: at least one menu item switched on (business_publish re-checks it). */
   menu?: boolean;
+  /** S11b: service / made-at-home pages only. At least one item switched on (business_publish re-checks it). */
+  catalog_on?: number;
+  items?: boolean;
   status: "draft" | "live" | "paused";
   can_publish: boolean;
 };
 
-export type OpenItem = "photos" | "bio" | "when" | "host_states" | "flat" | "mobile" | "menu" | "fssai" | "declaration";
+export type OpenItem = "photos" | "bio" | "when" | "host_states" | "flat" | "mobile" | "menu" | "fssai" | "declaration" | "items";
 
 /** Items still open, in checklist order (for "Still to do" on the publish screen). Food pages add menu, FSSAI + declaration. */
 export function openItems(c: Checklist): OpenItem[] {
   const base = (["photos", "bio", "when", "host_states", "flat", "mobile"] as const).filter((k) => !c[k]);
+  // S11b: the key is there only on service / made-at-home pages.
+  if (c.items === false) return [...base, "items"];
   if (!c.food) return base;
   return [...base, ...(["menu", "fssai", "declaration"] as const).filter((k) => !c[k])];
 }
