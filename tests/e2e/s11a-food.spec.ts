@@ -207,6 +207,9 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
   });
 
   test("host: Food Today tiles; log 3 orders → prep list sums; '2 left'; Ready, Collected, Paid; Payments lists the rest", async () => {
+    // S11b Part 0: 15 page loads + 3 saves. 8.7 s locally, but it ran past the 30 s default on a busy CI WebKit
+    // (main, run 49919453868, no request left open: the time simply ran out). The S-INFRA rule lets a long test ask.
+    test.setTimeout(60_000);
     const p = host.page;
     await p.goto("/host/today");
     await expect(p.getByTestId("food-today")).toBeVisible();
