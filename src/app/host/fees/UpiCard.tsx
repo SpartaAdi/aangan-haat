@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { copyText } from "@/lib/clipboard";
 import { isValidVpa, upiLink } from "@/lib/rules/links";
 import { notify } from "@/lib/toast";
+import type { SameUpi } from "@/lib/host/upi";
 import { saveUpi } from "./actions";
 
 const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
@@ -17,8 +18,10 @@ const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 b
  * opens her UPI app with her own ID, so she can see it works before parents use it. "Copy" puts the ID on the
  * clipboard (S7c: iPhone opens whichever app claimed upi://, so she may want to paste it elsewhere).
  * S7c: one card per class page; `label` (the page name) is set only when she has more than one.
+ * S13a Part 1: when this page has no UPI ID and another of her own pages has one, a chip "Use the same as {page}"
+ * fills the box. It never saves by itself: she still taps Save.
  */
-export function UpiCard({ pageId, upi, label }: { pageId: string; upi: string | null; label?: string }) {
+export function UpiCard({ pageId, upi, label, same }: { pageId: string; upi: string | null; label?: string; /** S13a: her other page's UPI ID, offered when this page has none. */ same?: SameUpi | null }) {
   const t = useTranslations("fees");
   const router = useRouter();
   const id = useId();
@@ -87,6 +90,19 @@ export function UpiCard({ pageId, upi, label }: { pageId: string; upi: string | 
         className={input}
         data-testid="upi-input"
       />
+      {same && !upi && value.trim() !== same.upi && (
+        <button
+          type="button"
+          onClick={() => {
+            setProblem(null);
+            setValue(same.upi);
+          }}
+          className="pressable inline-flex min-h-11 max-w-full items-center rounded-chip border-[1.5px] border-brand/40 bg-surface px-3 text-left text-body font-semibold text-brand"
+          data-testid="upi-same"
+        >
+          <span className="min-w-0 break-words">{t("upiSame", { page: same.page })}</span>
+        </button>
+      )}
       {problem && <p role="alert" className="text-small text-danger" data-testid="upi-problem">{problem}</p>}
       <Button type="button" onClick={save} disabled={pending} aria-busy={pending} data-testid="upi-save">
         {t("upiSave")}

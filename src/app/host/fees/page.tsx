@@ -9,6 +9,7 @@ import { firstName, indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { dueLine, fillTemplate, monthName, monthShort, monthStart, owed, shiftMonth, type FeesMonth } from "@/lib/fees/format";
 import { loadMyPages } from "@/lib/host/load";
+import { loadMyUpis, sameUpiFor } from "@/lib/host/upi";
 import { formatINR } from "@/lib/rules/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
@@ -39,11 +40,12 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const asked = monthStart(m);
   const month = asked && asked <= thisMonth && asked >= first ? asked : thisMonth;
   // fees_month checks each page is hers (and brings its dues up to date); one call per page, in parallel.
-  const [months, t, tr, locale] = await Promise.all([
+  const [months, t, tr, locale, upis] = await Promise.all([
     Promise.all(pages.map((p) => supabase.rpc("fees_month", { p_business: p.id, p_month: month }))),
     getTranslations("fees"),
     getTranslations("roster"),
     getLocale() as Promise<Locale>,
+    loadMyUpis(supabase),
   ]);
   const hostFirst = firstName(account.profile.full_name);
   const words = {
@@ -136,13 +138,13 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
               <h2 id={`fees-page-${i}`} className="break-words font-display text-h2 text-ink" data-testid="fees-page-name">
                 {g.page.name}
               </h2>
-              <UpiCard pageId={g.page.id} upi={g.data.upi} label={g.page.name} />
+              <UpiCard pageId={g.page.id} upi={g.data.upi} label={g.page.name} same={sameUpiFor(upis, g.page.id)} />
               <FeesList rows={g.rows} scope={`p${i}-`} />
             </section>
           ))
         ) : groups[0] ? (
           <>
-            <UpiCard pageId={groups[0].page.id} upi={groups[0].data.upi} />
+            <UpiCard pageId={groups[0].page.id} upi={groups[0].data.upi} same={sameUpiFor(upis, groups[0].page.id)} />
             <FeesList rows={groups[0].rows} />
           </>
         ) : null}

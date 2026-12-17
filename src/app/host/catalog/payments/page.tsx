@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { dayMonth } from "@/lib/attendance/format";
 import { loadCatalogUnpaid } from "@/lib/catalog/load";
 import { chosenCatalogPage } from "@/lib/catalog/page";
+import { loadMyUpis, sameUpiFor } from "@/lib/host/upi";
 import { rupees } from "@/lib/food/rules";
 import { cn } from "@/lib/utils";
 import { UpiCard } from "../../fees/UpiCard";
@@ -24,12 +25,13 @@ const pill = "pressable inline-flex min-h-11 items-center rounded-chip border-[1
  */
 export default async function CatalogPaymentsPage() {
   const { supabase, page, kind } = await chosenCatalogPage("/host/catalog/payments");
-  const [t, tf, locale, rows, upi] = await Promise.all([
+  const [t, tf, locale, rows, upi, upis] = await Promise.all([
     getTranslations("catalog"),
     getTranslations("food"),
     getLocale() as Promise<Locale>,
     loadCatalogUnpaid(supabase, page.id),
     supabase.rpc("food_upi", { p_business: page.id }).then((r) => (typeof r.data === "string" ? r.data : null)),
+    loadMyUpis(supabase),
   ]);
   return (
     <>
@@ -37,7 +39,7 @@ export default async function CatalogPaymentsPage() {
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="break-words font-display text-h1 text-ink">{tf("payTitle")}</h1>
         <p className="text-body text-ink-2">{t("payIntro", { kind })}</p>
-        <UpiCard pageId={page.id} upi={upi} />
+        <UpiCard pageId={page.id} upi={upi} same={sameUpiFor(upis, page.id)} />
         {rows.length === 0 ? (
           <EmptyState icon={<IndianRupee />} title={tf("payEmpty")} tips={[t("payEmptyTip", { kind })]} cta={{ label: t("logTitle", { kind }), href: "/host/catalog/jobs" }} />
         ) : (
