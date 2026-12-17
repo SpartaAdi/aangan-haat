@@ -26,6 +26,7 @@ const ITEM_HREF = {
   menu: "/host/food/menu",
   fssai: "/host/food/fssai",
   declaration: "/host/food/declaration",
+  items: "/host/catalog",
 } as const;
 const ITEM_LABEL = { photos: "photos", bio: "bio", when: "when", host_states: "states", flat: "flat", mobile: "mobile" } as const;
 
@@ -40,11 +41,12 @@ export default async function PublishPage() {
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
   if (page.status === "live") redirect("/host");
-  const [t, tp, td, tf, check, origin] = await Promise.all([
+  const [t, tp, td, tf, tcat, check, origin] = await Promise.all([
     getTranslations("publish"),
     getTranslations("page"),
     getTranslations("draft"),
     getTranslations("food"),
+    getTranslations("catalog"),
     loadChecklist(supabase, page.id),
     appOrigin(),
   ]);
@@ -68,7 +70,7 @@ export default async function PublishPage() {
                 <li key={k}>
                   <Link href={ITEM_HREF[k]} prefetch={false} className="pressable flex min-h-12 items-center justify-between gap-2 py-2 text-body font-semibold text-brand">
                     <span className="break-words">
-                      {k === "flat" ? td("flat") : k === "menu" ? tf("rowMenu") : k === "fssai" ? tf("rowFssai") : k === "declaration" ? tf("rowDecl") : tp(ITEM_LABEL[k])}
+                      {k === "flat" ? td("flat") : k === "menu" ? tf("rowMenu") : k === "fssai" ? tf("rowFssai") : k === "declaration" ? tf("rowDecl") : k === "items" ? tcat("rowItems", { kind: page.type === "made" ? "made" : "service" }) : tp(ITEM_LABEL[k])}
                     </span>
                     <ChevronRight className="size-5 shrink-0" aria-hidden />
                   </Link>

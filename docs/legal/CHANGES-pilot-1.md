@@ -49,3 +49,9 @@ Source files: `content/legal/pilot-1/{terms,privacy,contact}.en.md`. The version
 
 ## When this version takes effect
 `LEGAL_EFFECTIVE_FROM` is `2026-12-11`. If S7c merges on another day, Claude updates it in the merge commit, so the page date is the day the text went live.
+
+## 17 Dec 2026 (S11b) · Alerts paragraph corrected
+Privacy §2 "Alerts" said "Aangan does not send any alerts yet", false since S8 (Dec 2026). It now lists the alerts the code sends (`system_push_attendance`, `_message`, `_notice`, `_trial`, `_follow` and the test alert). Nothing else changed: consent wording, consent screen, terms and contact are the same; version stays `pilot-1`; `LEGAL_EFFECTIVE_FROM` unchanged; no re-consent. Lawyer item 26.
+
+## 17 Dec 2026 (S11b) · Job / order log line
+Privacy §2 and the retention table each gain one line for the job / order log of service and made-at-home hosts (first name, tower, optional flat, items, date, Done / Paid; deleted 180 days after the date). Same rule as the S11a food order log: version stays `pilot-1`, no re-consent, lawyer item 27.

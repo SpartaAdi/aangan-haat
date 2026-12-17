@@ -214,15 +214,20 @@ test.describe("S3a · admin + flat verification", { tag: "@critical" }, () => {
 
 test.describe("S3a · 30-day expiry job", { tag: "@critical" }, () => {
   test("the cron route needs the secret; a request pending > 30 days loses its file and shows Expired", async ({ browser, baseURL, request }) => {
-    expect((await request.get("/api/cron/verification-expiry")).status()).toBe(404);
-    expect((await request.get("/api/cron/verification-expiry", { headers: { authorization: "Bearer wrong-secret-wrong-secret" } })).status()).toBe(404);
+    // S11b Part 0: "Connection: close" on every call. Without it the first two calls leave a kept-alive socket in the
+    // pool; the sign-up below takes longer than the server's 5 s keep-alive, and on a busy CI machine (main, run
+    // 49919453868) the third call was sent on that socket just as the server closed it → "socket hang up". A test
+    // harness race, not the app (Vercel's cron makes one fresh request a day).
+    const close = { connection: "close" };
+    expect((await request.get("/api/cron/verification-expiry", { headers: close })).status()).toBe(404);
+    expect((await request.get("/api/cron/verification-expiry", { headers: { ...close, authorization: "Bearer wrong-secret-wrong-secret" } })).status()).toBe(404);
 
     const r = await newPerson(browser, baseURL!, `Old${tag()}`);
     await upload(r.page, { number: "303", method: "MyGate screenshot", file: { name: "gate.png", mimeType: "image/png", buffer: PNG } });
     expect(await filesFor(r.id)).toHaveLength(1);
     sql(`update public.verification_request set submitted_at = now() - interval '31 days' where profile_id = '${uuid(r.id)}' and status = 'pending'`);
 
-    const run = await request.get("/api/cron/verification-expiry", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+    const run = await request.get("/api/cron/verification-expiry", { headers: { ...close, authorization: `Bearer ${env.CRON_SECRET}` } });
     expect(run.status()).toBe(200);
     expect(((await run.json()) as { expired: number }).expired).toBeGreaterThanOrEqual(1);
     expect(await filesFor(r.id)).toHaveLength(0);

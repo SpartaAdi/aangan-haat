@@ -92,6 +92,16 @@ test.describe("S7c · legal pages (guest)", () => {
     expect(await page.locator(".legal-table td").first().evaluate((el) => getComputedStyle(el).display)).toBe("block");
   });
 
+  test("S11b · Privacy 'Alerts' lists the alerts Aangan sends (no more 'does not send any alerts')", async ({ page }) => {
+    await page.goto("/privacy");
+    const alerts = page.locator("p").filter({ hasText: /^Alerts\./ });
+    await expect(alerts).toHaveCount(1);
+    for (const bit of ["only with that switch on", "attendance", "cancelled class", "absence or leave note", "trial requests", "kitchens you follow", "at most one a day per kitchen", "Send me a test alert"]) {
+      await expect(alerts).toContainText(bit);
+    }
+    await expect(page.getByText("does not send any alerts")).toHaveCount(0);
+  });
+
   test("/contact: the WhatsApp button uses the same number as Profile's 'WhatsApp Aditya' button; email and emergency numbers", async ({ page, context, baseURL }) => {
     await page.goto("/contact");
     const contactHref = await page.getByRole("link", { name: "Need help? WhatsApp Aditya" }).getAttribute("href");

@@ -104,7 +104,7 @@ export async function photoReorder(ids: string[]): Promise<{ ok: boolean }> {
   }
 }
 
-type SaveResult = { ok: true } | { ok: false; problem: "short" | "long" | "empty" | "flat" | "phone" | "failed" };
+type SaveResult = { ok: true } | { ok: false; problem: "short" | "long" | "empty" | "flat" | "phone" | "nogo" | "made_food" | "failed" };
 
 export async function saveBio(text: string): Promise<SaveResult> {
   const bio = String(text ?? "").replace(/\s+\n/g, "\n").trim();
@@ -148,7 +148,8 @@ async function updatePage(fields: { bio?: string }): Promise<SaveResult> {
     const page = await loadMyPage(supabase);
     if (!page) return { ok: false, problem: "failed" };
     const { error } = await supabase.from("business").update(fields).eq("id", page.id);
-    if (error) return { ok: false, problem: "failed" };
+    // S11b: service / made pages refuse no-go words (and food words on made pages) with a clear sentence.
+    if (error) return { ok: false, problem: error.hint === "nogo" ? "nogo" : error.hint === "made_food" ? "made_food" : "failed" };
     refresh(page.page_code);
     return { ok: true };
   } catch {
