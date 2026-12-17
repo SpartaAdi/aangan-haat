@@ -21,6 +21,7 @@ This notice explains what personal data Aangan holds, why, who sees it, how long
 | Fees: amount due each month, discount, "I've paid", "Mark paid" with the way it was paid (UPI, cash or other) | The host and the parent | Each side's record of fees. No money passes through Aangan |
 | If you sell food: your FSSAI registration number, our check of it on FoSCoS (result, reason, date), your Food Seller Declaration (wording version, date, time), your menu | You | To meet the food rules for selling on Aangan. The number shows on your live page |
 | A food seller's order log: the customer's first name, tower and flat (optional), items, pickup date, Ready / Collected / Paid | The food seller (typed in by her) | Her own record of orders she got on WhatsApp. Never public; nobody else sees it. Orders are placed on WhatsApp, not in Aangan |
+| A service or made-at-home host's job / order log: the customer's first name, tower and flat (optional), items, date, Done, Paid and how | The host (typed in by her) | Her own record of requests she got on WhatsApp. Never public; nobody else sees it. Requests are sent on WhatsApp, not in Aangan |
 | A food seller's tiffin roster: each subscriber's first name, tower and flat (optional), plan, start and end dates, monthly dues (amount, Paid and how), and skip / pause notices | The food seller (typed in by her), and the subscriber if they open her invite link and send a skip or pause | Her own record of tiffin customers and what to cook each day. The flat is seen only by her. Never public. A linked subscriber sees only their own plan and notices |
 | Which food kitchens you follow | You | Only to send you an alert (at most one a day per kitchen, and only with alerts on) when that kitchen posts a festive or weekly menu or tells followers about its menu. The seller sees only how many people follow, never who |
 | Complaints and help requests (your text, a category, our reply) | You | To answer and act on them |
@@ -67,6 +68,7 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 | Parent notices | Deleted 30 days after their last day |
 | Fee records | While the student is on the list. After the 90-day clean-up above, the amounts and dates stay in the host's records without any name or phone number |
 | A food seller's order log | Deleted 180 days after the pickup date. She can download it as Excel at any time |
+| A service or made-at-home host's job / order log | Deleted 180 days after the job date. She can download it as Excel at any time |
 | Tiffin skip / pause notices · tiffin dues | Notices deleted 180 days after they end; dues deleted after 13 months. The rest of the roster stays until the seller deletes it or her page is deleted |
 | Kitchens you follow | Until you unfollow, or the page closes |
 | FSSAI checks and Food Seller Declarations | Until the page is deleted |
