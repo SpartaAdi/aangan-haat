@@ -1,5 +1,6 @@
 "use client";
 
+import { PriceHelp } from "@/components/aangan/price/PriceHelp";
 import { CHILD_ORDER, normaliseTo, rangeText } from "@/lib/rules/age-range";
 import { Check, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -395,6 +396,8 @@ export function BatchForm({
           ))}
         </div>
         {numberField(v.fee, (n) => update({ fee: n }), t("feeOther"), FEE_MAX, "fee")}
+        {/* S13a Part 4: her own arithmetic; "Use" fills the fee, she still saves. */}
+        <PriceHelp per="class" times={v.cycle === "monthly"} onUse={(n) => update({ fee: Math.min(n, FEE_MAX) })} />
         {v.cycle === "monthly" && v.days.length > 1 && v.fee !== null && v.fee > 0 && (
           <div className="mt-3">
             <button type="button" aria-expanded={feePlans} onClick={() => setFeePlans((o) => !o)} className={cn(chip(false), "text-small")} data-testid="fee-plans">
