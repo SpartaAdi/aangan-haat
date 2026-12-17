@@ -4,6 +4,7 @@ import { loadHostTrials, loadHostTrialWaiting } from "@/lib/trials/load";
 import { loadYourClasses } from "@/lib/host/classes-load";
 import { YourClasses } from "./YourClasses";
 import { FoodToday } from "./FoodToday";
+import { CatalogToday } from "./CatalogToday";
 import { loadFeatures } from "@/lib/host/features";
 import { dismissNudge } from "../features/actions";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -49,6 +50,8 @@ export default async function TodayPage() {
   // S11a: tiles follow the chosen page (S6c switcher). A food page gets its own Today, never merged with classes.
   const chosen = pickPage(pages.filter((p) => !p.closed_at), (await cookies()).get(PAGE_COOKIE)?.value);
   if (chosen?.type === "food") return <FoodToday page={chosen} account={account} />;
+  // S11b: service / made-at-home pages get their own Today (Log · Payments · Share), never merged either.
+  if (chosen?.type === "service" || chosen?.type === "made") return <CatalogToday page={chosen} account={account} />;
   const classPages = pages.filter((p) => p.type === "class");
   if (!classPages.length) redirect("/host");
   const several = classPages.length > 1;

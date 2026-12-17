@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { AUDIENCE, BUSINESS_TYPES, CATEGORIES, INTERESTS, TYPE_TO_CARD_CATEGORY, asksAudience, type AudienceBand, type BusinessType, type Category } from "@/lib/onboarding/catalog";
 import { HOST_KEY, RESIDENT_KEY, isDraftComplete, loadResident, newHostDraft, parseHostDraft, parseResident, saveHostDraft, saveResident, type HostDraft } from "@/lib/onboarding/local";
 import { useStored } from "@/lib/onboarding/useStored";
+import { isMadeFood, isNoGo } from "@/lib/catalog/rules";
 
 // The preview card is only needed on step 4: load it then, not with the first screen.
 const ListingCard = dynamic(() => import("@/components/aangan/ListingCard").then((m) => m.ListingCard), {
@@ -55,6 +56,7 @@ export function HostJourney({
 }) {
   const t = useTranslations("host");
   const tCat = useTranslations("hostCategories");
+  const tCatalog = useTranslations("catalog");
   const tInt = useTranslations("categories");
   const router = useRouter();
   const nameId = useId();
@@ -93,8 +95,19 @@ export function HostJourney({
 
   const q = (n: number) => `/onboarding/host?s=${n}${both ? "&both=1" : ""}`;
   const total = both ? 5 : 4;
+  // S11b: the server refuses no-go words on service / made pages (and food words on made pages); say so here first.
+  const refuse = (text: string) =>
+    (d.type === "service" || d.type === "made") && isNoGo(text) ? tCatalog("errNoGo") : d.type === "made" && isMadeFood(text) ? tCatalog("errFood") : null;
+  const otherProblem = d.category === "other" ? refuse(d.categoryOther) : null;
+  const nameProblem = refuse(d.name);
   const canContinue =
-    step === 1 ? !!d.type : step === 2 ? !!d.category && (d.category !== "other" || !!d.categoryOther.trim()) : step === 3 ? isDraftComplete(d) : true;
+    step === 1
+      ? !!d.type
+      : step === 2
+        ? !!d.category && (d.category !== "other" || (!!d.categoryOther.trim() && !otherProblem))
+        : step === 3
+          ? isDraftComplete(d) && !nameProblem && !otherProblem
+          : true;
 
   function withSuggestedName(draft: HostDraft): HostDraft {
     if (!draft.nameIsSuggested || !draft.type) return draft;
@@ -160,8 +173,14 @@ export function HostJourney({
                 autoComplete="off"
                 onChange={(e) => update(withSuggestedName({ ...d, categoryOther: e.target.value }))}
                 placeholder={t("category.otherPlaceholder")}
+                aria-invalid={!!otherProblem}
                 className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand"
               />
+              {otherProblem && (
+                <p role="alert" className="mt-1.5 text-small font-semibold text-danger" data-testid="nogo-other">
+                  {otherProblem}
+                </p>
+              )}
             </div>
           )}
         </section>
@@ -183,7 +202,13 @@ export function HostJourney({
               onChange={(e) => update({ name: e.target.value, nameIsSuggested: false })}
               className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand"
             />
-            <p className="mt-1.5 text-small text-ink-3">{t("basics.nameHint")}</p>
+            {nameProblem ? (
+              <p role="alert" className="mt-1.5 text-small font-semibold text-danger" data-testid="nogo-name">
+                {nameProblem}
+              </p>
+            ) : (
+              <p className="mt-1.5 text-small text-ink-3">{t("basics.nameHint")}</p>
+            )}
           </div>
 
           <fieldset className="mt-6">

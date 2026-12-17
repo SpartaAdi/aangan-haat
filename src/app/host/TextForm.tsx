@@ -16,6 +16,7 @@ import { saveBio } from "./actions";
 export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"; initial: string; suggestions: string[]; min: number; max: number }) {
   const t = useTranslations(kind);
   const tp = useTranslations("page");
+  const tc = useTranslations("catalog");
   const router = useRouter();
   const ids = useId();
   const box = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
@@ -50,7 +51,7 @@ export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"
         router.refresh();
         return;
       }
-      setProblem(r.problem === "short" ? t("short", { min }) : r.problem === "long" ? t("long", { max }) : r.problem === "flat" ? tp("noFlat") : r.problem === "phone" ? tp("noPhone") : tp("failed"));
+      setProblem(r.problem === "short" ? t("short", { min }) : r.problem === "long" ? t("long", { max }) : r.problem === "flat" ? tp("noFlat") : r.problem === "phone" ? tp("noPhone") : r.problem === "nogo" ? tc("errNoGo") : r.problem === "made_food" ? tc("errFood") : tp("failed"));
     });
 
   const boxClass = "w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-3 text-body text-ink outline-none focus:border-brand";

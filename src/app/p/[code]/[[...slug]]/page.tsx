@@ -32,6 +32,11 @@ import { FollowButton } from "./FollowButton";
 import { FoodMenu } from "./FoodMenu";
 import { FoodOrderButton } from "@/components/aangan/food/FoodOrderButton";
 import { loadPublicMenu } from "@/lib/food/load";
+import { CatalogSection } from "./CatalogSection";
+import { CatalogRequestButton } from "@/components/aangan/catalog/CatalogRequestButton";
+import { loadPublicCatalog } from "@/lib/catalog/load";
+import { isAway } from "@/lib/catalog/rules";
+import { indiaToday } from "@/lib/attendance/rules";
 import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
 import { Gallery } from "./Gallery";
 import { LanguageBar } from "./LanguageBar";
@@ -160,7 +165,19 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   // S11a Part C: a live food page shows its menu (anyone) and "Order on WhatsApp" (signed-in residents).
   const menu = page.type === "food" && supabaseConfig() ? await loadPublicMenu(await createSupabaseServer(), page.code) : null;
   const tf = menu ? await getTranslations("food") : null;
-  const me = menu && user ? (viewer ?? (await accountOrGuest().catch(() => null))) : null;
+  // S11b: a live service / made-at-home page shows what she offers and "Request / Order on WhatsApp".
+  const catKind = page.type === "service" || page.type === "made" ? page.type : null;
+  const catalog = catKind && supabaseConfig() ? await loadPublicCatalog(await createSupabaseServer(), page.code) : null;
+  const tcat = catalog ? await getTranslations("catalog") : null;
+  const today = indiaToday();
+  const away = catalog ? isAway(catalog.away_until, today) : false;
+  const awayText =
+    catalog && away && tcat && catalog.away_until
+      ? tcat("pubAway", { date: new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${catalog.away_until}T00:00:00Z`)) })
+      : null;
+  // Sold-out items can't be asked for here (she can still log one herself).
+  const requestable = catalog ? catalog.items.filter((i) => i.kind !== "made" || i.lead !== null || (i.stock ?? 0) > 0) : [];
+  const me = (menu || catalog) && user ? (viewer ?? (await accountOrGuest().catch(() => null))) : null;
   // profile.flat_no is already "B2-102"; without it, the tower alone (they add the flat in the sheet).
   const myFlat = me?.profile.flat_no ?? me?.profile.tower?.code ?? "";
   // S11a Part F: after a drop's "order by", its items can't be ordered here (the seller can still log one herself).
@@ -257,6 +274,10 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             />
           )}
 
+          {catalog && catKind && (
+            <CatalogSection catalog={catalog} kind={catKind} host={host ?? page.name} tower={page.location_kind === "tower" ? page.tower : null} awayText={awayText} photoBase={supabaseConfig()?.url ?? null} pageId={page.id} />
+          )}
+
           {page.bio && (
             <section>
               <h2 className="font-display text-h2 text-ink">{t("about")}</h2>
@@ -298,7 +319,36 @@ export default async function PublicPageView({ params, searchParams }: Params) {
       </main>
       <StickyCTA
         action={
-          menu && tf && orderable.length > 0 ? (
+          catalog && tcat && catKind && requestable.length > 0 ? (
+            away ? (
+              <button type="button" disabled className="inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-ink-3/20 px-5 py-3 text-center text-body font-semibold text-ink-2" data-testid="catalog-request-away">
+                <span className="break-words">{awayText}</span>
+              </button>
+            ) : user ? (
+              <CatalogRequestButton
+                label={tcat("pubCta", { kind: catKind })}
+                sheet={{
+                  kind: catKind,
+                  code: page.code,
+                  page: page.name,
+                  host: host ?? "",
+                  items: requestable.map((i) => ({ id: i.id, name: i.name, price: i.price, unit: i.unit, stock: i.stock, lead: i.lead })),
+                  serves: catKind === "service" ? (catalog.serves_at ?? []) : [],
+                  tower: page.location_kind === "tower" ? page.tower : null,
+                  flat: myFlat,
+                  today,
+                }}
+              />
+            ) : (
+              <Link
+                href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
+                data-testid="signin-to-request"
+                className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card"
+              >
+                <span className="break-words">{tcat("pubSignIn", { kind: catKind })}</span>
+              </Link>
+            )
+          ) : menu && tf && orderable.length > 0 ? (
             user ? (
               <FoodOrderButton
                 label={tf("pubOrder")}
@@ -350,7 +400,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </Link>
           )
         }
-        reassurance={menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? tr2("reassure") : user ? t("whatsappReassure") : t("signInReassure")}
+        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote") : tcat("pubNote", { name: host ?? "" })) : menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? tr2("reassure") : user ? t("whatsappReassure") : t("signInReassure")}
       />
     </>
   );

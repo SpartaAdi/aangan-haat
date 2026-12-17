@@ -64,8 +64,11 @@ export async function GET(req: NextRequest) {
     // S11a Part F: festive menus past "drop ends" switch their items off; old tiffin notices and dues are deleted.
     const extras = await db.rpc("system_food_extras_nightly");
     const foodExtras = extras.error ? null : (extras.data as Record<string, number> | null);
-    const failed = report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S11b: service jobs / made-at-home orders are kept 180 days after their date, then deleted.
+    const catalog = await db.rpc("system_purge_catalog_jobs");
+    const catalogJobsPurged = catalog.error ? null : Number(catalog.data ?? 0);
+    const failed = report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

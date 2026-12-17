@@ -29,6 +29,7 @@ import { SUPPORT_EMAIL } from "@/lib/society";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFoodStatus, loadMenu } from "@/lib/food/load";
+import { loadCatalogMine } from "@/lib/catalog/load";
 import { loadFlatView } from "@/lib/verification/load";
 import { HidePage } from "./HidePage";
 import { reopenPage } from "./pages/actions";
@@ -84,6 +85,11 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     page.type === "food" ? loadMenu(supabase, page.id) : Promise.resolve([]),
     getTranslations("food"),
   ]);
+  // S11b: a service / made-at-home page's items (and Away). Other pages skip the call.
+  const catKind = page.type === "service" || page.type === "made" ? page.type : null;
+  const [cat, tcat] = await Promise.all([catKind ? loadCatalogMine(supabase, page.id) : Promise.resolve(null), getTranslations("catalog")]);
+  const catOn = cat ? cat.items.filter((i) => i.on).length : 0;
+  const catCount = cat?.items.length ? tcat("itemsCount", { on: catOn, off: cat.items.length - catOn }) : undefined;
   const menuOn = menu.filter((m) => m.on).length;
   const flatTower = account.profile.flat_status === "verified" ? account.profile.tower?.code : undefined;
   const towerFix =
@@ -134,6 +140,19 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           // S11a Part F (Q6): festive / weekly menus live here, on Your page; the host home keeps its 3 tiles.
           ...(page.status === "live" ? [{ label: tfood("dropCard"), value: tfood("dropCardNote"), empty: false, href: "/host/food/drop", testId: "edit-drop" }] : []),
           { label: tfood("tiffinCard"), value: tfood("tiffinCardNote"), empty: false, href: "/host/food/tiffin", testId: "edit-tiffin" },
+        ]
+      : []),
+    // S11b: what she offers (and where, for services) sits first; Away under it.
+    ...(catKind
+      ? [
+          { label: tcat("listTitle", { kind: catKind }), value: catCount ?? notAdded, empty: !catOn, href: "/host/catalog", testId: "edit-catalog" },
+          {
+            label: tcat("awayTitle"),
+            value: cat?.away_until ? tcat("awayOn", { date: dateFmt.format(new Date(`${cat.away_until}T12:00:00+05:30`)) }) : tcat("awayOff"),
+            empty: false,
+            href: "/host/catalog/away",
+            testId: "edit-away",
+          },
         ]
       : []),
     { label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },
@@ -207,6 +226,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           },
         ]
       : []),
+    // S11b: at least one item switched on (business_publish refuses an empty list too).
+    ...(catKind ? [{ label: tcat("rowItems", { kind: catKind }), done: catOn > 0, href: "/host/catalog", note: catCount, editLabel: change }] : []),
     published
         ? { label: tp("published"), done: true }
         : { label: t("publish"), done: false, href: "/host/publish" },
