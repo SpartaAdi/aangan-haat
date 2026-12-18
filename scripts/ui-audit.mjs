@@ -316,6 +316,7 @@ const SCREENS = [
   ["food-message", foodHost, "/host/food/message"],
   ["food-drop", foodHost, "/host/food/drop"],
   ["food-tiffin", foodHost, "/host/food/tiffin"],
+  ["food-tiffin-plan", foodHost, "/host/food/tiffin", { click: "details summary", show: '[data-testid="plan-day-7"]' }],
   ["food-insights", foodHost, "/host/insights"],
   ["svc-today", svcHost, "/host/today"],
   ["svc-your-page", svcHost, "/host"],
@@ -381,8 +382,8 @@ async function checks(page) {
     for (const el of document.querySelectorAll('a[href], button, select, input:not([type=hidden]), textarea, [role=button], [role=radio], [role=tab], [role=switch], [role=checkbox], summary')) {
       if (!vis(el) || el.closest("[aria-hidden=true]")) continue;
       let r = el.getBoundingClientRect();
-      // A visually hidden input inside a label: measure the label.
-      if ((el.tagName === "INPUT" && (r.width < 2 || r.height < 2)) && el.closest("label")) r = el.closest("label").getBoundingClientRect();
+      // V2b: any input inside its label (tiffin day chips) is tapped through the whole label, so measure that.
+      if (el.tagName === "INPUT" && el.closest("label")) r = el.closest("label").getBoundingClientRect();
       if (r.width < 2 && r.height < 2) continue;
       const inline = el.tagName === "A" && getComputedStyle(el).display === "inline" && el.parentElement && ["P", "LI", "SPAN"].includes(el.parentElement.tagName);
       if (r.width < 44 || r.height < 44) (inline ? res.tiny : res.small).push(`${el.tagName.toLowerCase()} "${label(el)}" ${Math.round(r.width)}×${Math.round(r.height)}`);
@@ -414,6 +415,8 @@ for (const env of ENVS) {
       if (opts?.click) {
         await page.locator(opts.click).first().click();
         await page.waitForTimeout(800);
+        // V2b: bring a part of the opened screen into view before the shot (e.g. the tiffin day boxes).
+        if (opts.show) await page.locator(opts.show).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
       }
       await page.waitForTimeout(400);
       r.checks = await checks(page);

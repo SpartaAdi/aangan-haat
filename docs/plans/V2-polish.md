@@ -128,3 +128,15 @@ Approved by Aditya ("Go with defaults"). Built as planned, with these difference
 - **EmptyState category:** CSS class `empty-cat-<key>` on the section instead of a prop, so EmptyState (also loaded on Mark attendance) gains 0 bytes. Used on the 5 food host screens now; catalogue screens in V2b (their category depends on the page).
 - **Fees "Paid" tick:** no spring. The chip shows on every page load, so a spring would be decoration, not a confirmation.
 - **Found, not fixed:** `text-body-strong` (≈ 98 uses) has no CSS rule (it exists only in `src/design/tokens.ts`), so those texts fall back to Body. V2b: add the utility or swap the class.
+
+## V2b as built (18 Dec 2026)
+Aditya: "Go with defaults" (Q1–Q5 and the V2b delta). Built as planned, with these differences:
+- **`text-body-strong`** (Q2): the rule is in `globals.css` `@theme` (16 / 24 / 600; Hindi line height 1.7). The ~100 uses are semi-bold now; none looked wrong at 320 px / Hindi / Bigger text, so none was switched to `text-body`. A grep of every `text-*` class in `src/` found one more class with no rule: `text-h3` (Fees amount) → `.num-value text-h2`. Admin's `font-mono` has none either (admin = V1.1).
+- **"Unpaid"** (Q1): How it's going's current card reads `food_unpaid` + `tiffin_dues` / `catalog_unpaid` (what Payments lists, last 30 days, upcoming pre-orders included) → "Not marked paid, last 30 days · N on Payments". The Today tile already counted those rows. Monthly summary keeps the month's own figure. No SQL change.
+- **Prep-list quantities and food Payments / menu prices** were already Baloo (S11a): EXISTS, not WEAKER. They now use `.num-value` (adds tabular figures). Newly Baloo: tile-note counts (food / service / made Today), batch fee on Batches + one batch ("Free" in `success-ink`), job totals, food order totals, festive-menu prices, Fees amount.
+- **Mark attendance counts** (Q4): left in Mukta. The counter is one translated sentence inside a client component; numbers in Baloo would need `t.rich` there, which adds JavaScript to a frozen screen. It is semi-bold now through `text-body-strong` (CSS only).
+- **"Your page is live" tick:** no spring. That card shows on every visit; the moment right after publishing already pops (`PublishButton`). Same reasoning as V2a's Fees "Paid".
+- **Fees:** the "Paid" chip of the row just marked springs (`.tick-in`) once; a reload shows it still.
+- **Hand-made chips:** also Extra class (day + time chips) and food orders day pills. Mark attendance's date picker and the Poster language switch stay solid (a "current" marker and a segmented switch, not pick chips). Checks that appear only when a chip is on pop in with `.chip-pop` (`@starting-style`); on an edit form a pre-picked chip's check also pops once as the page opens.
+- **Tiffin plan days** (Q3): the native checkbox is drawn as the Chip's check circle (`appearance-none`, `:checked + .chip-check`); the whole chip (label) is the ≥ 44 px tap area. `ui-audit.mjs` now measures the label for an input inside one.
+- **Your page "You're on this page · you have 2":** `text-wrap: balance`, no wording change.
