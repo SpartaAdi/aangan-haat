@@ -55,6 +55,9 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | Route | Screen | Who | Notes |
 |---|---|---|---|
 | `/` | Home (S-08) | guest, resident | search, chips, feed; guest gets Sign in button |
+| `/host/insights` | How it's going (S13a) | host | per chosen page: ≤ 4 cards from her own records; 1st–7th: last month's summary (Copy / Share / Excel); one published tip. From Your page and More; not for event pages |
+| `/host/tips` | Tips (S13a) | host | published growth tips only (admin publishes); from More and How it's going |
+| `/admin/tips` | Tips (S13a) | admin | 8 drafts → Publish / Unpublish / Edit (en + hi), audit-logged |
 | `/search` | Search results | guest, resident | |
 | `/saved` | Saved | resident | |
 | `/activities` | My activities | resident / parent | |
@@ -95,5 +98,5 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 Mark attendance: Undo bar (its code is fetched on the first touch of the screen), date / batch pickers and "Add a child
 from another day" (fetched when their button is pressed, then mounted closed so the tap only opens them). Home, Profile and
 Your page: Need help sheet (same). Home: filters sheet (fetched on press; mounted on first open). Listing page (S10): trial
-sheet (fetched on press of "Book free trial", mounted closed). S11b: the Request / Order on WhatsApp sheet on service and made-at-home pages (fetched on press, then mounted). See ARCHITECTURE.md
+sheet (fetched on press of "Book free trial", mounted closed). S11b: the Request / Order on WhatsApp sheet on service and made-at-home pages (fetched on press, then mounted). S13a: the "Help me set a price" sheet next to the batch fee, menu item and catalogue item price (fetched on press, warmed on touch). See ARCHITECTURE.md
 decision log, 12 Dec 2026.

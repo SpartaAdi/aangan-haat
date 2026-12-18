@@ -15,6 +15,13 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { BackToPage } from "../BackToPage";
 import { SavePoster } from "./SavePoster";
+import { PromptCopy } from "./PromptCopy";
+import { posterPrompts, PROMPT_KINDS } from "@/lib/host/prompts";
+import { labelsFrom, timingsLine } from "@/lib/host/timings";
+import { batchWhen } from "@/lib/roster/format";
+import { loadBatchTimes } from "@/lib/roster/load";
+import { loadMenu } from "@/lib/food/load";
+import { loadCatalogMine } from "@/lib/catalog/load";
 import "./poster.css";
 
 export const metadata = { title: "Poster" };
@@ -83,6 +90,27 @@ export default async function PosterPage({ searchParams }: Props) {
     qrBits: bits.bits,
     qrSize: bits.size,
   };
+  // S13a Part 5 · "Create with AI": three prompts in the poster's language, filled from her page. Tower, never the flat.
+  const tq = createTranslator({ locale: lang, messages, namespace: "prompts" });
+  const tw = createTranslator({ locale: lang, messages, namespace: "when" });
+  const L = labelsFrom((k, v) => tw(k as never, v as never));
+  const [batches, menu, cat, fees] = await Promise.all([
+    page.type === "class" ? loadBatchTimes(supabase, page.id) : Promise.resolve([]),
+    page.type === "food" ? loadMenu(supabase, page.id) : Promise.resolve([]),
+    page.type === "service" || page.type === "made" ? loadCatalogMine(supabase, page.id) : Promise.resolve(null),
+    page.type === "class"
+      ? supabase.from("batch").select("fee_amount").eq("business_id", page.id).eq("active", true).then((r) => ((r.data ?? []) as { fee_amount: number }[]).map((b) => b.fee_amount))
+      : Promise.resolve([] as number[]),
+  ]);
+  const b0 = batches[0];
+  const when = b0 ? batchWhen(b0.days, b0.start_time, b0.end_time, L, b0.day_times) : page.timings ? timingsLine(page.timings, L) : page.timings_note;
+  // Lowest price she charges (₹), from her own batches / menu / items; none → the line is left out.
+  const paise = [...menu.filter((m) => m.on).map((m) => m.price), ...(cat?.items ?? []).filter((i) => i.on).map((i) => i.price)].filter((n) => n > 0);
+  const rupeesFrom = fees.filter((n) => n > 0).length ? Math.min(...fees.filter((n) => n > 0)) : paise.length ? Math.round(Math.min(...paise) / 100) : null;
+  const prompts = posterPrompts(
+    { name: page.name, category, place, when: when || null, price: rupeesFrom ? `₹${rupeesFrom.toLocaleString("en-IN")}` : null },
+    { t: (k, v) => tq(k as never, v as never) },
+  );
   const langLink = (l: Locale) =>
     cn(
       "pressable inline-flex min-h-11 flex-1 items-center justify-center rounded-chip px-3 text-body font-semibold",
@@ -150,6 +178,18 @@ export default async function PosterPage({ searchParams }: Props) {
           <p className="text-small text-ink-3">{ts("iphone")}</p>
           <p className="text-small text-ink-3">{ts("android")}</p>
           <p className="text-small text-ink-3">{ts("paper")}</p>
+          <section className="space-y-3 pt-2" aria-labelledby="prompts-h" data-testid="ai-prompts">
+            <h2 id="prompts-h" className="font-display text-h2 text-ink">{tq("title")}</h2>
+            <p className="text-body text-ink-2">{tq("intro")}</p>
+            <p className="text-small text-ink-3">{tq("privacy")}</p>
+            {PROMPT_KINDS.map((k) => (
+              <div key={k} className="space-y-2 rounded-card bg-surface p-4 shadow-card" data-testid={`prompt-${k}`}>
+                <h3 className="text-body-strong text-ink">{tq(k)}</h3>
+                <p className="break-words text-small text-ink-2" lang={lang} data-testid="prompt-text">{prompts[k]}</p>
+                <PromptCopy text={prompts[k]} label={tq("copy")} done={tq("copied")} testId={`prompt-copy-${k}`} />
+              </div>
+            ))}
+          </section>
           <h2 className="pt-2 font-display text-h2 text-ink">{ts("qrTitle")}</h2>
           <Button asChild variant="secondary">
             <a href="/host/qr?format=png" download data-testid="qr-png">

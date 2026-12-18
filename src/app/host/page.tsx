@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, RotateCcw, Trash2, Users, XCircle } from "lucide-react";
+import { ArrowRight, BarChart3, CheckCircle2, ChevronRight, ExternalLink, LifeBuoy, PauseCircle, QrCode, RotateCcw, Trash2, Users, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -78,7 +78,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // S10d Part E: Advanced › Poster (class pages only; the switch lives with the class tools).
     page.type === "class" ? loadFeatures() : Promise.resolve(null),
   ]);
-  const thT = await getTranslations("hostTrials");
+  const [thT, ti] = await Promise.all([getTranslations("hostTrials"), getTranslations("insights")]);
   // S11a: a food page's FSSAI number, declaration and menu (Part B). Other pages skip these calls.
   const [food, menu, tfood] = await Promise.all([
     page.type === "food" ? loadFoodStatus(supabase, page.id) : Promise.resolve(null),
@@ -362,6 +362,20 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
               <span className="block break-words text-small text-ink-2">
                 {roster.batches === 0 ? tr("nudgeNote") : tr("cardCountN", { batches: roster.batches, students: roster.students })}
               </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+        )}
+
+        {/* S13a (Q2): "How it's going" for this page, once published (the host home keeps its 3 tiles). */}
+        {published && page.type !== "event" && (
+          <Link href="/host/insights" prefetch={false} className={`${card} pressable flex items-center gap-3`} data-testid="insights-card">
+            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
+              <BarChart3 className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-body-strong text-ink">{ti("title")}</span>
+              <span className="block break-words text-small text-ink-2">{ti("rowNote")}</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
           </Link>

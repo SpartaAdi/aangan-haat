@@ -260,6 +260,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 
 ## S13a · Host helpers
 **In:** same UPI across pages, insights, price helper.
+**As built (17 Dec 2026, branch `seg/s13a`; Aditya "Defaults go" for Q1–Q5: no AI · "How it's going" on Your page + More · per-type cards · no Advanced switch · session drafts 8 tips):** one additive migration (`20261226100000_s13a_host_helpers`): `public.host_insights(page, month)` (host-only, definer, owner check, computed on read, nothing stored) and a `growth_tip` table (8 drafts, en + hi; public reads published only; admin publishes / edits through audited functions). Screens: **Same UPI chip** on the Fees, food Payments and catalogue Payments UPI field ("Use the same as {page}", fills only; reads her own pages through `business` RLS); **How it's going** `/host/insights` (≤ 4 cards per page type, base < 5 → count not %, empty → "after your first week", monthly summary card on the 1st–7th with Copy / Share / Excel, one tip); **Tips** `/host/tips` + More rows; **Help me set a price** sheet next to batch fee, menu item and catalogue item price (on-tap chunk, arithmetic only, no preset numbers); **Create with AI** prompts on the Poster screen (poster, WhatsApp status, Instagram; tower, never flat; copy only); admin `/admin/tips`. Host home (Today) keeps its 3 tiles; the link sits on Your page. pgTAP `s13a_host_helpers` (63) + e2e `s13a-helpers.spec.ts` (`@critical` for UPI, insights privacy, prompts).
 
 ## RLS clean-up
 **In:** review every table's policies and grants before S12.

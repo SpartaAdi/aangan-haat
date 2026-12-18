@@ -39,6 +39,7 @@ var R=[
 [/^\\/activities\\/[^/]+$/,"/activities/[enrollment]"],
 [/^\\/ideas\\/[^/]+$/,"/ideas/[slug]"],
 [/^\\/admin\\/ideas\\/[^/]+$/,"/admin/ideas/[slug]"],
+[/^\\/admin\\/tips\\/[^/]+$/,"/admin/tips/[slug]"],
 [/^\\/admin\\/drafts\\/(?!new$)[^/]+$/,"/admin/drafts/[id]"],
 [/^\\/host\\/batches\\/(?!new$)[^/]+$/,"/host/batches/[id]"],
 [/^\\/host\\/batches\\/(?!new\\/)[^/]+\\/(add|edit|time)$/,"/host/batches/[id]/$1"],

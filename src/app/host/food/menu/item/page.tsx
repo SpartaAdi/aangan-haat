@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { PriceHelp } from "@/components/aangan/price/PriceHelp";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export default async function MenuItemPage({ searchParams }: { searchParams: Pro
             <div className="space-y-1.5">
               <label htmlFor="price" className={label}>{t("price")}</label>
               <input id="price" name="price" className={input} inputMode="decimal" defaultValue={v.price} required />
+              <PriceHelp per="item" target="price" />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="unit" className={label}>{t("unit")}</label>

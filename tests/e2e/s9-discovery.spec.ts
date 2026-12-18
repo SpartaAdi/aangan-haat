@@ -350,14 +350,16 @@ test.describe("S9 · resident discovery", () => {
     test.setTimeout(90_000);
     const g = await guest(browser, baseURL!);
     const p = g.page;
-    await p.goto("/search?q=Kurta%20stitching");
+    // Words no live page or category matches. "Kurta stitching" stopped working once S11b's test (same database)
+    // left a live tailoring page: the search then found it and the "Didn't find it?" box was never shown.
+    await p.goto("/search?q=Kite%20making");
     await p.getByTestId("demand-send").click();
     await p.waitForURL("**/signin**");
     await codeGap(neha.mobile);
     if (!new URL(p.url()).pathname.startsWith("/signin/phone")) await p.locator('a[href^="/signin/phone"]').first().click();
     await signInWithMobile(p, neha.mobile);
-    await p.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("ask") === "Kurta stitching");
-    await expect(p.getByTestId("demand-text")).toHaveValue("Kurta stitching");
+    await p.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("ask") === "Kite making");
+    await expect(p.getByTestId("demand-text")).toHaveValue("Kite making");
     await p.getByTestId("demand-send").click();
     await expect(p.getByTestId("demand-thanks")).toBeVisible();
     await g.context.close();

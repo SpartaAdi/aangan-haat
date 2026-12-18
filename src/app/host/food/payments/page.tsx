@@ -8,6 +8,7 @@ import { loadFoodUnpaid, loadTiffinDues } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { rupees } from "@/lib/food/rules";
 import { cn } from "@/lib/utils";
+import { loadMyUpis, sameUpiFor } from "@/lib/host/upi";
 import { UpiCard } from "../../fees/UpiCard";
 import { setFoodOrderPaid } from "../actions";
 import { setDuePaid } from "../tiffin-actions";
@@ -25,12 +26,13 @@ const pill = "pressable inline-flex min-h-11 items-center rounded-chip border-[1
  */
 export default async function FoodPaymentsPage() {
   const { supabase, page } = await chosenFoodPage("/host/food/payments");
-  const [t, locale, rows, upi, dues] = await Promise.all([
+  const [t, locale, rows, upi, dues, upis] = await Promise.all([
     getTranslations("food"),
     getLocale() as Promise<Locale>,
     loadFoodUnpaid(supabase, page.id),
     supabase.rpc("food_upi", { p_business: page.id }).then((r) => (typeof r.data === "string" ? r.data : null)),
     loadTiffinDues(supabase, page.id),
+    loadMyUpis(supabase),
   ]);
   const monthName = (m: string) => new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}T00:00:00Z`));
   return (
@@ -39,7 +41,7 @@ export default async function FoodPaymentsPage() {
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="break-words font-display text-h1 text-ink">{t("payTitle")}</h1>
         <p className="text-body text-ink-2">{t("payIntro")}</p>
-        <UpiCard pageId={page.id} upi={upi} />
+        <UpiCard pageId={page.id} upi={upi} same={sameUpiFor(upis, page.id)} />
         {/* S11a Part F: tiffin dues, one row per subscriber per month (Q2), marked paid like orders and class fees. */}
         {dues.length > 0 && (
           <section className="space-y-2" aria-labelledby="dues-h" data-testid="dues">
