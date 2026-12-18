@@ -154,7 +154,7 @@ const food = sql(`insert into public.business (owner_id, type, category, name, l
   values ('${foodOwner}', 'food', 'cakes_bakes', 'Annapoorna''s Home Kitchen — Tiffin, Cakes & Festive Sweets', 'tower', (select id from public.tower where code = 'A5'), '{everyone}',
           ${q(BIO.slice(0, 200))}, 'Pickup after 5 PM', '{"smoke_free": true, "pets": false, "air_purifier": false, "camera": false}', now(), '12345678901234', 'checked', 'live', now()) returning id`);
 sql(`insert into public.menu_item (business_id, name, price_paise, veg_mark, allergens) values
-  ('${food}', 'Eggless whole-wheat jaggery plum cake (500 g)', 60000, 'veg', '{gluten,milk,nuts}'),
+  ('${food}', 'Eggless whole-wheat jaggery plum cake (500 g)', 60000, 'veg', '{gluten,milk,tree_nuts}'),
   ('${food}', 'Kesar kulfi', 8000, 'veg', '{milk}'),
   ('${food}', 'Egg puffs', 2500, 'egg', '{egg,gluten}')`);
 const plan = sql(`insert into public.tiffin_plan (business_id, name, meals_per_day, days, price_paise) values ('${food}', 'Lunch tiffin', 1, '{1,2,3,4,5,6}', 300000) returning id`);
