@@ -135,7 +135,7 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
         />
       )}
       {canAdd && onThisPhone && !stepUp && (
-        <p className="border-t border-line py-3 text-body font-semibold text-success" data-testid="passkey-here">
+        <p className="border-t border-line py-3 text-body font-semibold text-success-ink" data-testid="passkey-here">
           {t("hereSet")}
         </p>
       )}

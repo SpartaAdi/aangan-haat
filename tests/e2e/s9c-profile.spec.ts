@@ -52,11 +52,12 @@ test.describe("S9c · Profile", () => {
   });
 
   test("S9c-5 · Profile order: you · switch (hosts) · your page · tower · Bigger text · Settings · Help; no Language row; one alerts row (in Settings, S10e: one switch)", async ({ browser, baseURL }, info) => {
-    const ROWS = ["profile-you", "switch-view", "page-card", "ideas-card", "tower-row", "settings-row", "help-row", "need-help"];
+    const ROWS = ["profile-you", "switch-view", "page-card", "more-helpers", "ideas-card", "tower-row", "settings-row", "help-row", "need-help"];
     const h = host.page;
     await h.goto("/profile");
     await expect(h.getByTestId("page-card")).toBeVisible();
-    expect(await order(h, ROWS)).toEqual(["profile-you", "switch-view", "page-card", "tower-row", "settings-row", "help-row", "need-help"]);
+    // S13a (Q2): "How it's going" + Tips card for hosts with a page, right under the page card.
+    expect(await order(h, ROWS)).toEqual(["profile-you", "switch-view", "page-card", "more-helpers", "tower-row", "settings-row", "help-row", "need-help"]);
     // One page card: "Switch page · Make another (up to 3)" sits inside it.
     await expect(h.getByTestId("page-card").getByTestId("profile-my-pages")).toHaveText("Switch page · Make another (up to 3)");
     await expect(h.getByTestId("page-card").getByTestId("my-page-row")).toBeVisible();
@@ -90,7 +91,7 @@ test.describe("S9c · Profile", () => {
     await expect(r.getByRole("radio", { name: "Block B" })).toHaveCount(0);
     await expect.poll(() => sql(`select t.code from public.profile p join public.tower t on t.id = p.tower_id where p.id = '${resident.id}'`)).toBe("B7");
 
-    // About 1.5 screens at 320 px (Bigger text off), and it fits in Hindi + Bigger text.
+    // About 1.5 screens at 320 px (Bigger text off) plus the S13a helpers card (hosts only), and it fits in Hindi + Bigger text.
     for (const o of [
       { locale: "en" as const, large: false },
       { locale: "hi" as const, large: true },
@@ -100,7 +101,8 @@ test.describe("S9c · Profile", () => {
       await expect(s.page.getByTestId("need-help")).toBeVisible();
       if (!o.large) {
         const end = await s.page.getByTestId("need-help").boundingBox();
-        expect(end!.y + end!.height).toBeLessThanOrEqual(568 * 1.6);
+        const helpers = (await s.page.getByTestId("more-helpers").boundingBox())?.height ?? 0;
+        expect(end!.y + end!.height - helpers).toBeLessThanOrEqual(568 * 1.6);
       }
       await expectFits(s.page, info, `profile-${o.locale}${o.large ? "-large" : ""}`);
       await s.context.close();

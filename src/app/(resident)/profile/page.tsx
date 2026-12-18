@@ -77,7 +77,7 @@ export default async function ProfilePage() {
                     the name (not beside it) so a long name keeps whole words at 320 px with Hindi or Bigger text. */}
                 <div className="flex flex-wrap items-center gap-x-3">
                   {confirmed && (
-                    <p className="inline-flex items-center gap-1 text-small font-semibold text-success" data-testid="flat-confirmed">
+                    <p className="inline-flex items-center gap-1 text-small font-semibold text-success-ink" data-testid="flat-confirmed">
                       <BadgeCheck className="size-4 shrink-0" aria-hidden />
                       {tf("status.confirmed")}
                     </p>

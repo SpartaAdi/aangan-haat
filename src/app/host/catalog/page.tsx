@@ -37,7 +37,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         <h1 className="break-words font-display text-h1 text-ink">{title}</h1>
         <Problem text={sp.e ? t("errGeneric") : null} />
         {(sp.saved === "1" || sp.where === "1" || sp.away) && (
-          <p role="status" className="text-body font-semibold text-success" data-testid="catalog-saved">
+          <p role="status" className="text-body font-semibold text-success-ink" data-testid="catalog-saved">
             {sp.away === "1" ? t("awaySaved") : sp.away === "0" ? t("backSaved") : `${tf("saveItem")} ✓`}
           </p>
         )}

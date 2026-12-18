@@ -64,7 +64,7 @@ export default async function BatchesPage() {
                         <p className="mt-1 text-small text-ink-2">
                           {b.fee_amount === 0 ? <span className="font-display text-body-strong text-ink">{t("free")}</span> : <><span className="font-display text-body-strong text-ink">{formatINR(b.fee_amount, locale)}</span> {t(`perCycle.${b.fee_cycle}`)}</>}
                         </p>
-                        <p className={cn("mt-1 text-small font-semibold", full ? "text-warn" : "text-success")} data-testid="batch-seats">
+                        <p className={cn("mt-1 text-small font-semibold", full ? "text-warn-ink" : "text-success-ink")} data-testid="batch-seats">
                           {full ? t("full", { live: b.live, capacity: b.capacity }) : t("seats", { live: b.live, capacity: b.capacity, left: b.seats_left })}
                         </p>
                       </div>

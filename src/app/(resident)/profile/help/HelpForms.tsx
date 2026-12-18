@@ -55,7 +55,7 @@ export function AskForm() {
         {busy ? t("sending") : t("send")}
       </Button>
       {state === "sent" && (
-        <p role="status" className="pop-in flex items-center gap-2 text-body font-semibold text-success">
+        <p role="status" className="pop-in flex items-center gap-2 text-body font-semibold text-success-ink">
           <CircleCheck className="size-5 shrink-0" aria-hidden />
           {t("sent")}
         </p>
@@ -96,7 +96,7 @@ export function ComplaintForm() {
   if (ref) {
     return (
       <div role="status" className="pop-in space-y-2 rounded-card bg-success/10 p-4" data-testid="complaint-sent">
-        <p className="flex items-center gap-2 font-display text-h2 text-success">
+        <p className="flex items-center gap-2 font-display text-h2 text-success-ink">
           <CircleCheck className="size-6 shrink-0" aria-hidden />
           {t("sentTitle")}
         </p>

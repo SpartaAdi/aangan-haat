@@ -246,7 +246,7 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
                   </button>
                 ))}
               </div>
-              {!days.length && <p className="mt-2 text-small font-semibold text-warn" role="alert">{t("daysNeedOne")}</p>}
+              {!days.length && <p className="mt-2 text-small font-semibold text-warn-ink" role="alert">{t("daysNeedOne")}</p>}
             </section>
           )}
 
@@ -303,7 +303,7 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
           <section>
             <h3 className="text-body font-semibold text-ink">{t("inviteTitle")}</h3>
             {s.consent_state === "parent_confirmed" ? (
-              <p className="mt-1 text-body text-success" data-testid="confirmed-note">{t("confirmedNote")}</p>
+              <p className="mt-1 text-body text-success-ink" data-testid="confirmed-note">{t("confirmedNote")}</p>
             ) : (
               <>
                 <p className="mt-1 text-small text-ink-2">{t("inviteBody")}</p>

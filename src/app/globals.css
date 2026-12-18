@@ -401,6 +401,74 @@ html[data-text="large"] {
   }
 }
 
+/* ---------- V2a (DESIGN.md §2) ---------- */
+
+/* Big number / price: Baloo 2 + tabular figures; the caller sets the size (H2 in cards, Display for a hero). */
+.num-value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* List stagger: the first 6 feed cards fade + rise 8px, 30ms apart (max 150ms), 220ms each. Cards 7+ appear at once. */
+.stagger-in > :nth-child(-n + 6) {
+  animation: aangan-step-in 220ms var(--ease-out) backwards;
+}
+.stagger-in > :nth-child(2) { animation-delay: 30ms; }
+.stagger-in > :nth-child(3) { animation-delay: 60ms; }
+.stagger-in > :nth-child(4) { animation-delay: 90ms; }
+.stagger-in > :nth-child(5) { animation-delay: 120ms; }
+.stagger-in > :nth-child(6) { animation-delay: 150ms; }
+
+/* Success tick: a CSS spring (overshoots like stiffness 500 / damping 30), 380ms, transform + opacity only. */
+@keyframes aangan-tick-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  45% { opacity: 1; transform: scale(1.08); }
+  70% { transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.tick-in {
+  animation: aangan-tick-in 380ms var(--ease-out) both;
+}
+
+/* Swap two states in place (Sent ↔ Undo): the new one fades in, 160ms. */
+.swap-in {
+  animation: aangan-fade-in 160ms var(--ease-out) both;
+}
+
+/* Gallery / welcome dots: the active dot grows sideways (scaleX), 200ms. */
+.dot-grow {
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.dot-grow[data-active="true"] {
+  transform: scaleX(3);
+}
+
+/* EmptyState in a category (Q4): pass className="empty-cat-food" etc.; the icon circle takes that tint + ink.
+   CSS only, so EmptyState itself (also on Mark attendance) does not grow. */
+.empty-cat-learn > [aria-hidden]:first-child { background: var(--color-cat-learn-tint); color: var(--color-cat-learn-ink); }
+.empty-cat-food > [aria-hidden]:first-child { background: var(--color-cat-food-tint); color: var(--color-cat-food-ink); }
+.empty-cat-services > [aria-hidden]:first-child { background: var(--color-cat-services-tint); color: var(--color-cat-services-ink); }
+.empty-cat-made > [aria-hidden]:first-child { background: var(--color-cat-made-tint); color: var(--color-cat-made-ink); }
+.empty-cat-events > [aria-hidden]:first-child { background: var(--color-cat-events-tint); color: var(--color-cat-events-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-in > :nth-child(-n + 6) {
+    animation: aangan-fade-in 160ms linear backwards;
+    animation-delay: 0ms;
+  }
+  .tick-in,
+  .swap-in {
+    animation: aangan-fade-in 160ms linear both;
+  }
+  .dot-grow {
+    transition: opacity 160ms linear;
+  }
+  .dot-grow[data-active="true"] {
+    transform: none;
+  }
+}
+
 /* Active bottom-nav tab: filled icon, bolder stroke (DESIGN.md §4). */
 .nav-tab[aria-current="page"] svg {
   fill: var(--color-brand-tint);

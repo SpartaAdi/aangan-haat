@@ -197,7 +197,7 @@ export function AlertsSwitch({
         </button>
       )}
       {testLine && (
-        <p role="status" className={`mt-1 break-words text-small ${test?.ok ? "text-success" : "text-danger"}`} data-testid="alerts-test-result">
+        <p role="status" className={`mt-1 break-words text-small ${test?.ok ? "text-success-ink" : "text-danger"}`} data-testid="alerts-test-result">
           {testLine}
         </p>
       )}

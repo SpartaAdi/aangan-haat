@@ -17,7 +17,7 @@ export async function DemandBox({ back, text, asked }: { back: string; /** The s
       <h2 className="font-display text-h2 text-ink">{t("noMatchTitle")}</h2>
       <p className="mt-1 text-body text-ink-2">{t("noMatchBody")}</p>
       {asked === "1" ? (
-        <p role="status" className="mt-3 text-body font-semibold text-success" data-testid="demand-thanks">
+        <p role="status" className="mt-3 text-body font-semibold text-success-ink" data-testid="demand-thanks">
           {t("askThanks")}
         </p>
       ) : (
@@ -36,7 +36,7 @@ export async function DemandBox({ back, text, asked }: { back: string; /** The s
             {t("noMatchSend")}
           </button>
           {asked === "limit" ? (
-            <p role="status" className="mt-2 text-small text-warn">{t("askLimit")}</p>
+            <p role="status" className="mt-2 text-small text-warn-ink">{t("askLimit")}</p>
           ) : asked === "empty" ? (
             <p role="alert" className="mt-2 text-small text-danger">{t("askEmpty")}</p>
           ) : asked === "error" ? (

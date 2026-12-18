@@ -1,8 +1,7 @@
 "use client";
 
-import { ImageOff } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 type Photo = { small: string; large: string; w: number | null; h: number | null };
 
@@ -10,22 +9,12 @@ type Photo = { small: string; large: string; w: number | null; h: number | null 
  * Hero gallery (aangan-ui §3): photos of the space at ~45% of the screen, native swipe with snap
  * points (no gesture JS), counter pill "1 / 6" in a contrast pill. First photo loads first.
  */
-export function Gallery({ photos, title }: { photos: Photo[]; title: string }) {
+export function Gallery({ photos, title, empty }: { photos: Photo[]; title: string; /** V2a: the "No photo yet" hero, rendered by the page (category tint + icon). */ empty: ReactNode }) {
   const t = useTranslations("pub");
-  const tl = useTranslations("listing");
   const row = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
-  if (photos.length === 0) {
-    return (
-      <div className="grid h-[30dvh] place-items-center bg-chip-neutral text-ink-3">
-        <span className="inline-flex items-center gap-2 text-small">
-          <ImageOff className="size-5" aria-hidden />
-          {tl("noPhoto")}
-        </span>
-      </div>
-    );
-  }
+  if (photos.length === 0) return empty;
 
   const onScroll = () => {
     const el = row.current;

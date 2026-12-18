@@ -20,7 +20,7 @@ export function JoinFlow({ token, host, done = false }: { token: string; host: s
   if (out === "linked" || done)
     return (
       <section className="rounded-card bg-surface p-5 shadow-card" data-testid="join-linked" aria-live="polite">
-        <p className="flex items-center gap-2 font-display text-h2 text-success">
+        <p className="flex items-center gap-2 font-display text-h2 text-success-ink">
           <CheckCircle2 className="size-6 shrink-0" aria-hidden />
           {t("linkedTitle")}
         </p>

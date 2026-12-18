@@ -70,7 +70,7 @@ export function TodayAbsent({ enrollment, info }: { enrollment: string; info: To
 
   if (notice)
     return (
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 border-t border-line pt-2" data-testid="card-absent-sent" aria-live="polite">
+      <div className="swap-in mt-3 flex flex-wrap items-center gap-x-3 border-t border-line pt-2" data-testid="card-absent-sent" aria-live="polite">
         <p className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{info.host ? tm("absentSent", { host: info.host }) : tm("absentSentNoName")}</p>
         <button
           type="button"

@@ -34,7 +34,7 @@ export default async function FlatPage() {
 
         {view.state === "review" && (
           <section className={card} aria-live="polite">
-            <p className="flex items-center gap-2 text-body font-semibold text-warn">
+            <p className="flex items-center gap-2 text-body font-semibold text-warn-ink">
               <Clock className="size-5 shrink-0" aria-hidden />
               {t("status.review")}
             </p>
@@ -44,7 +44,7 @@ export default async function FlatPage() {
 
         {view.state === "confirmed" && (
           <section className={card} aria-live="polite">
-            <p className="flex items-center gap-2 text-body font-semibold text-success">
+            <p className="flex items-center gap-2 text-body font-semibold text-success-ink">
               <CheckCircle2 className="size-5 shrink-0" aria-hidden />
               {t("status.confirmed")}
             </p>

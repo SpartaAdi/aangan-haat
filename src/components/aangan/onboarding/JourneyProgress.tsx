@@ -11,7 +11,7 @@ export function JourneyProgress({ firstLabel, current, total, label }: { firstLa
   const done = current;
   return (
     <div className="mt-2">
-      <div className="flex items-center gap-2 text-small font-semibold text-success">
+      <div className="flex items-center gap-2 text-small font-semibold text-success-ink">
         <span className="grid size-5 place-items-center rounded-pill bg-success text-white">
           <Check className="size-3.5" strokeWidth={3} aria-hidden />
         </span>

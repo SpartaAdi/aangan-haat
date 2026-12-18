@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const chip = (on: boolean) =>
   cn(
     "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink",
+    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
   );
 // 16px+ so iPhone doesn't zoom into the field.
 const field = "min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink";
@@ -114,7 +114,7 @@ export function LeaveSheet({
             {t("covers", { n })}
           </p>
         ) : (
-          <p className="text-body font-semibold text-warn" role="alert">
+          <p className="text-body font-semibold text-warn-ink" role="alert">
             {t("leaveBad")}
           </p>
         )}

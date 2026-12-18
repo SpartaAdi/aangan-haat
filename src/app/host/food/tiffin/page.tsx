@@ -45,7 +45,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
         <h1 className="break-words font-display text-h1 text-ink">{t("tiffinTitle")}</h1>
         <p className="text-body text-ink-2">{t("tiffinIntro")}</p>
         {sp.ok === "1" && !invited && (
-          <p role="status" className="text-body font-semibold text-success" data-testid="tiffin-ok">
+          <p role="status" className="text-body font-semibold text-success-ink" data-testid="tiffin-ok">
             {t("tiffinSaved")}
           </p>
         )}

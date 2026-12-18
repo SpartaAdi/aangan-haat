@@ -47,7 +47,7 @@ export async function MyPageRow({ className, testId, startIfNone = false, withPa
       <span className="min-w-0 flex-1">
         <span className="block text-body font-semibold text-ink">{t("rowTitle")}</span>
         <span className="block break-words text-small text-ink-2">{page.name}</span>
-        <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success" : page.status === "paused" ? "text-warn" : "text-ink-3")}>{status}</span>
+        <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success-ink" : page.status === "paused" ? "text-warn-ink" : "text-ink-3")}>{status}</span>
       </span>
       <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
     </Link>
@@ -69,7 +69,7 @@ export async function MyPageRow({ className, testId, startIfNone = false, withPa
         <span className="min-w-0 flex-1">
           <span className="block text-body font-semibold text-ink">{t("rowTitle")}</span>
           <span className="block break-words text-small text-ink-2">{page.name}</span>
-          <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success" : page.status === "paused" ? "text-warn" : "text-ink-3")}>{status}</span>
+          <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success-ink" : page.status === "paused" ? "text-warn-ink" : "text-ink-3")}>{status}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
       </Link>

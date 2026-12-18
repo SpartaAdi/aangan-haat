@@ -33,7 +33,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="break-words font-display text-h1 text-ink">{title}</h1>
         {sp.added === "1" && (
-          <p role="status" className="text-body font-semibold text-success" data-testid="job-added">
+          <p role="status" className="text-body font-semibold text-success-ink" data-testid="job-added">
             {t("logged", { kind })}
           </p>
         )}

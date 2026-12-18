@@ -28,17 +28,17 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="break-words font-display text-h1 text-ink">{t("menuTitle")}</h1>
         {sp.saved === "1" && (
-          <p role="status" className="text-body font-semibold text-success" data-testid="item-saved">
+          <p role="status" className="text-body font-semibold text-success-ink" data-testid="item-saved">
             {t("saveItem")} ✓
           </p>
         )}
         {sp.told === "1" && (
-          <p role="status" className="text-body font-semibold text-success" data-testid="told">
+          <p role="status" className="text-body font-semibold text-success-ink" data-testid="told">
             {t("told")}
           </p>
         )}
         {items.length === 0 ? (
-          <EmptyState icon={<UtensilsCrossed />} title={t("menuEmpty")} tips={[t("menuEmptyTip1"), t("menuEmptyTip2")]} cta={{ label: t("addItem"), href: "/host/food/menu/item" }} />
+          <EmptyState className="empty-cat-food" icon={<UtensilsCrossed />} title={t("menuEmpty")} tips={[t("menuEmptyTip1"), t("menuEmptyTip2")]} cta={{ label: t("addItem"), href: "/host/food/menu/item" }} />
         ) : (
           <>
             <ul className="space-y-2" data-testid="menu-list">

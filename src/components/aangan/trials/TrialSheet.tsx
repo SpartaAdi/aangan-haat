@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const chip = (on: boolean) =>
   cn(
     "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] px-3 py-1.5 text-body font-semibold break-words",
-    on ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink",
+    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
   );
 
 export type TrialSheetProps = {
@@ -91,7 +91,7 @@ export function TrialSheet(p: TrialSheetProps) {
       <BottomSheet open={p.open} onOpenChange={p.onOpenChange} title={t("sentTitle")}>
         <div className="pb-safe space-y-4" data-testid="trial-sent" aria-live="polite">
           <p className="flex items-start gap-2 text-body text-ink">
-            <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-success" aria-hidden />
+            <CheckCircle2 className="tick-in mt-0.5 size-6 shrink-0 text-success" aria-hidden />
             <span className="break-words">{p.host ? t("sentBody", { host: p.host }) : t("sentBodyNoHost")}</span>
           </p>
           <Link href="/activities" prefetch={false} className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white shadow-card">
