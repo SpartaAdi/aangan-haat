@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/i18n/config";
 import type { Insights, Words } from "./cards";
+import { loadCatalogUnpaid } from "@/lib/catalog/load";
+import { loadFoodUnpaid, loadTiffinDues } from "@/lib/food/load";
 
 /** host_insights for one of her pages (the function checks she owns it). null on any error: the screen says so. */
 export async function loadInsights(supabase: SupabaseClient, pageId: string, month?: string): Promise<Insights | null> {
@@ -31,4 +33,17 @@ export function insightWords(t: (key: string, vars?: Record<string, string | num
     inr: (r) => `₹${r.toLocaleString("en-IN")}`,
     month: (iso) => fmt.format(new Date(`${iso}T00:00:00Z`)),
   };
+}
+
+/**
+ * V2b (Q1): the amounts (paise) the Payments screen lists for this page right now: unpaid orders / jobs of the last
+ * 30 days, plus unpaid tiffin dues for food. Same reads as Payments and the Today tile, so all three agree.
+ */
+export async function loadPaymentsUnpaid(supabase: SupabaseClient, page: { id: string; type: string }): Promise<number[]> {
+  if (page.type === "food") {
+    const [rows, dues] = await Promise.all([loadFoodUnpaid(supabase, page.id), loadTiffinDues(supabase, page.id)]);
+    return [...rows.map((r) => r.total), ...dues.map((d) => d.amount)];
+  }
+  if (page.type === "service" || page.type === "made") return (await loadCatalogUnpaid(supabase, page.id)).map((r) => r.total);
+  return [];
 }

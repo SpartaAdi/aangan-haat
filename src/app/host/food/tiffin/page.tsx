@@ -1,4 +1,4 @@
-import { Soup } from "lucide-react";
+import { Check, Soup } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
@@ -91,8 +91,12 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
                 <legend className={label}>{t("planDays")}</legend>
                 <div className="flex flex-wrap gap-2">
                   {DAYS.map((d) => (
-                    <label key={d} className="pressable inline-flex min-h-11 items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 px-3 text-body text-ink">
-                      <input type="checkbox" name="day" value={d} defaultChecked={d <= 6} className="size-5 accent-brand" data-testid={`plan-day-${d}`} />
+                    // V2b (Q3): Chip look on the same native checkbox (tests, screen readers and the form post see one box).
+                    <label key={d} className="pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-medium text-ink-2 has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand">
+                      <span className="relative grid size-5 shrink-0 place-items-center">
+                        <input type="checkbox" name="day" value={d} defaultChecked={d <= 6} className="absolute inset-0 m-0 size-5 cursor-pointer appearance-none rounded-pill border-[1.5px] border-ink-3/50 bg-surface checked:border-brand checked:bg-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none" data-testid={`plan-day-${d}`} />
+                        <Check className="chip-check pointer-events-none relative size-3.5 text-white" strokeWidth={3} aria-hidden />
+                      </span>
                       {t(`day.${d}`)}
                     </label>
                   ))}

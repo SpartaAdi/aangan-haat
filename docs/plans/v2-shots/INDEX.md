@@ -363,3 +363,339 @@ What to look for: prices and counts in the rounder Baloo font · category colour
 | Before | After · English | After · Hindi | After · Bigger text |
 |---|---|---|---|
 | <img src="before/host-profile.jpg" width="160"> | <img src="after/host-profile-en-320.jpg" width="160"> | — | — |
+
+
+# V2b · host screens, before / after (320 px)
+
+Made 18 Dec 2026 with the same tool (`scripts/ui-audit.mjs … --flat`), which now also signs in a food, a service and a made-at-home host and logs orders / jobs (unpaid today, 20 and 40 days ago, and a pre-order in 3 days). **Before** = `main` at V2a (`178211b`), English. **After** = this PR in English, Hindi and Bigger text. 0 screens wider than the phone, no sideways scroll; accessibility findings = the same two as before (Home quick filters, Mark attendance).
+
+What to look for: counts under the Today tiles and prices / totals in the rounder Baloo font · picked chips pale violet with a violet border (When, Host states, Message, batches, trial setting, extra class, food order days, tiffin plan days) · empty catalogue screens in the Services / Made tint · How it's going "Not marked paid, last 30 days · N on Payments" = the Payments tile · semi-bold titles (Body Strong now works).
+
+### today
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/today-en-320.jpg" width="160"> | <img src="after-v2b/today-en-320.jpg" width="160"> | <img src="after-v2b/today-hi-320.jpg" width="160"> | <img src="after-v2b/today-en-big-320.jpg" width="160"> |
+
+### attendance
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/attendance-en-320.jpg" width="160"> | <img src="after-v2b/attendance-en-320.jpg" width="160"> | <img src="after-v2b/attendance-hi-320.jpg" width="160"> | <img src="after-v2b/attendance-en-big-320.jpg" width="160"> |
+
+### attendance-tell
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/attendance-tell-en-320.jpg" width="160"> | <img src="after-v2b/attendance-tell-en-320.jpg" width="160"> | <img src="after-v2b/attendance-tell-hi-320.jpg" width="160"> | <img src="after-v2b/attendance-tell-en-big-320.jpg" width="160"> |
+
+### your-page
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/your-page-en-320.jpg" width="160"> | <img src="after-v2b/your-page-en-320.jpg" width="160"> | <img src="after-v2b/your-page-hi-320.jpg" width="160"> | <img src="after-v2b/your-page-en-big-320.jpg" width="160"> |
+
+### pages
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/pages-en-320.jpg" width="160"> | <img src="after-v2b/pages-en-320.jpg" width="160"> | <img src="after-v2b/pages-hi-320.jpg" width="160"> | <img src="after-v2b/pages-en-big-320.jpg" width="160"> |
+
+### host-states
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-states-en-320.jpg" width="160"> | <img src="after-v2b/host-states-en-320.jpg" width="160"> | <img src="after-v2b/host-states-hi-320.jpg" width="160"> | <img src="after-v2b/host-states-en-big-320.jpg" width="160"> |
+
+### host-when
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-when-en-320.jpg" width="160"> | <img src="after-v2b/host-when-en-320.jpg" width="160"> | <img src="after-v2b/host-when-hi-320.jpg" width="160"> | <img src="after-v2b/host-when-en-big-320.jpg" width="160"> |
+
+### host-bio
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-bio-en-320.jpg" width="160"> | <img src="after-v2b/host-bio-en-320.jpg" width="160"> | <img src="after-v2b/host-bio-hi-320.jpg" width="160"> | <img src="after-v2b/host-bio-en-big-320.jpg" width="160"> |
+
+### host-photos
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-photos-en-320.jpg" width="160"> | <img src="after-v2b/host-photos-en-320.jpg" width="160"> | <img src="after-v2b/host-photos-hi-320.jpg" width="160"> | <img src="after-v2b/host-photos-en-big-320.jpg" width="160"> |
+
+### host-poster
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-poster-en-320.jpg" width="160"> | <img src="after-v2b/host-poster-en-320.jpg" width="160"> | <img src="after-v2b/host-poster-hi-320.jpg" width="160"> | <img src="after-v2b/host-poster-en-big-320.jpg" width="160"> |
+
+### host-profile
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| — | <img src="after-v2b/host-profile-en-320.jpg" width="160"> | <img src="after-v2b/host-profile-hi-320.jpg" width="160"> | <img src="after-v2b/host-profile-en-big-320.jpg" width="160"> |
+
+### batches
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/batches-en-320.jpg" width="160"> | <img src="after-v2b/batches-en-320.jpg" width="160"> | <img src="after-v2b/batches-hi-320.jpg" width="160"> | <img src="after-v2b/batches-en-big-320.jpg" width="160"> |
+
+### batch
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/batch-en-320.jpg" width="160"> | <img src="after-v2b/batch-en-320.jpg" width="160"> | <img src="after-v2b/batch-hi-320.jpg" width="160"> | <img src="after-v2b/batch-en-big-320.jpg" width="160"> |
+
+### batch-add
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/batch-add-en-320.jpg" width="160"> | <img src="after-v2b/batch-add-en-320.jpg" width="160"> | <img src="after-v2b/batch-add-hi-320.jpg" width="160"> | <img src="after-v2b/batch-add-en-big-320.jpg" width="160"> |
+
+### batch-edit
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/batch-edit-en-320.jpg" width="160"> | <img src="after-v2b/batch-edit-en-320.jpg" width="160"> | <img src="after-v2b/batch-edit-hi-320.jpg" width="160"> | <img src="after-v2b/batch-edit-en-big-320.jpg" width="160"> |
+
+### batch-new
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/batch-new-en-320.jpg" width="160"> | <img src="after-v2b/batch-new-en-320.jpg" width="160"> | <img src="after-v2b/batch-new-hi-320.jpg" width="160"> | <img src="after-v2b/batch-new-en-big-320.jpg" width="160"> |
+
+### batch-time
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/batch-time-en-320.jpg" width="160"> | <img src="after-v2b/batch-time-en-320.jpg" width="160"> | <img src="after-v2b/batch-time-hi-320.jpg" width="160"> | <img src="after-v2b/batch-time-en-big-320.jpg" width="160"> |
+
+### fees
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/fees-en-320.jpg" width="160"> | <img src="after-v2b/fees-en-320.jpg" width="160"> | <img src="after-v2b/fees-hi-320.jpg" width="160"> | <img src="after-v2b/fees-en-big-320.jpg" width="160"> |
+
+### host-message
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-message-en-320.jpg" width="160"> | <img src="after-v2b/host-message-en-320.jpg" width="160"> | <img src="after-v2b/host-message-hi-320.jpg" width="160"> | <img src="after-v2b/host-message-en-big-320.jpg" width="160"> |
+
+### host-trials
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-trials-en-320.jpg" width="160"> | <img src="after-v2b/host-trials-en-320.jpg" width="160"> | <img src="after-v2b/host-trials-hi-320.jpg" width="160"> | <img src="after-v2b/host-trials-en-big-320.jpg" width="160"> |
+
+### host-trial
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-trial-en-320.jpg" width="160"> | <img src="after-v2b/host-trial-en-320.jpg" width="160"> | <img src="after-v2b/host-trial-hi-320.jpg" width="160"> | <img src="after-v2b/host-trial-en-big-320.jpg" width="160"> |
+
+### today-add
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/today-add-en-320.jpg" width="160"> | <img src="after-v2b/today-add-en-320.jpg" width="160"> | <img src="after-v2b/today-add-hi-320.jpg" width="160"> | <img src="after-v2b/today-add-en-big-320.jpg" width="160"> |
+
+### today-extra
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/today-extra-en-320.jpg" width="160"> | <img src="after-v2b/today-extra-en-320.jpg" width="160"> | <img src="after-v2b/today-extra-hi-320.jpg" width="160"> | <img src="after-v2b/today-extra-en-big-320.jpg" width="160"> |
+
+### host-insights
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-insights-en-320.jpg" width="160"> | <img src="after-v2b/host-insights-en-320.jpg" width="160"> | <img src="after-v2b/host-insights-hi-320.jpg" width="160"> | <img src="after-v2b/host-insights-en-big-320.jpg" width="160"> |
+
+### host-tips
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/host-tips-en-320.jpg" width="160"> | <img src="after-v2b/host-tips-en-320.jpg" width="160"> | <img src="after-v2b/host-tips-hi-320.jpg" width="160"> | <img src="after-v2b/host-tips-en-big-320.jpg" width="160"> |
+
+### food-today
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-today-en-320.jpg" width="160"> | <img src="after-v2b/food-today-en-320.jpg" width="160"> | <img src="after-v2b/food-today-hi-320.jpg" width="160"> | <img src="after-v2b/food-today-en-big-320.jpg" width="160"> |
+
+### food-your-page
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-your-page-en-320.jpg" width="160"> | <img src="after-v2b/food-your-page-en-320.jpg" width="160"> | <img src="after-v2b/food-your-page-hi-320.jpg" width="160"> | <img src="after-v2b/food-your-page-en-big-320.jpg" width="160"> |
+
+### food-menu
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-menu-en-320.jpg" width="160"> | <img src="after-v2b/food-menu-en-320.jpg" width="160"> | <img src="after-v2b/food-menu-hi-320.jpg" width="160"> | <img src="after-v2b/food-menu-en-big-320.jpg" width="160"> |
+
+### food-menu-item
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-menu-item-en-320.jpg" width="160"> | <img src="after-v2b/food-menu-item-en-320.jpg" width="160"> | <img src="after-v2b/food-menu-item-hi-320.jpg" width="160"> | <img src="after-v2b/food-menu-item-en-big-320.jpg" width="160"> |
+
+### food-fssai
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-fssai-en-320.jpg" width="160"> | <img src="after-v2b/food-fssai-en-320.jpg" width="160"> | <img src="after-v2b/food-fssai-hi-320.jpg" width="160"> | <img src="after-v2b/food-fssai-en-big-320.jpg" width="160"> |
+
+### food-declaration
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-declaration-en-320.jpg" width="160"> | <img src="after-v2b/food-declaration-en-320.jpg" width="160"> | <img src="after-v2b/food-declaration-hi-320.jpg" width="160"> | <img src="after-v2b/food-declaration-en-big-320.jpg" width="160"> |
+
+### food-orders
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-orders-en-320.jpg" width="160"> | <img src="after-v2b/food-orders-en-320.jpg" width="160"> | <img src="after-v2b/food-orders-hi-320.jpg" width="160"> | <img src="after-v2b/food-orders-en-big-320.jpg" width="160"> |
+
+### food-orders-new
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-orders-new-en-320.jpg" width="160"> | <img src="after-v2b/food-orders-new-en-320.jpg" width="160"> | <img src="after-v2b/food-orders-new-hi-320.jpg" width="160"> | <img src="after-v2b/food-orders-new-en-big-320.jpg" width="160"> |
+
+### food-payments
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-payments-en-320.jpg" width="160"> | <img src="after-v2b/food-payments-en-320.jpg" width="160"> | <img src="after-v2b/food-payments-hi-320.jpg" width="160"> | <img src="after-v2b/food-payments-en-big-320.jpg" width="160"> |
+
+### food-message
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-message-en-320.jpg" width="160"> | <img src="after-v2b/food-message-en-320.jpg" width="160"> | <img src="after-v2b/food-message-hi-320.jpg" width="160"> | <img src="after-v2b/food-message-en-big-320.jpg" width="160"> |
+
+### food-drop
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-drop-en-320.jpg" width="160"> | <img src="after-v2b/food-drop-en-320.jpg" width="160"> | <img src="after-v2b/food-drop-hi-320.jpg" width="160"> | <img src="after-v2b/food-drop-en-big-320.jpg" width="160"> |
+
+### food-tiffin
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-tiffin-en-320.jpg" width="160"> | <img src="after-v2b/food-tiffin-en-320.jpg" width="160"> | <img src="after-v2b/food-tiffin-hi-320.jpg" width="160"> | <img src="after-v2b/food-tiffin-en-big-320.jpg" width="160"> |
+
+### food-tiffin-plan
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| — | <img src="after-v2b/food-tiffin-plan-en-320.jpg" width="160"> | <img src="after-v2b/food-tiffin-plan-hi-320.jpg" width="160"> | <img src="after-v2b/food-tiffin-plan-en-big-320.jpg" width="160"> |
+
+### food-insights
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/food-insights-en-320.jpg" width="160"> | <img src="after-v2b/food-insights-en-320.jpg" width="160"> | <img src="after-v2b/food-insights-hi-320.jpg" width="160"> | <img src="after-v2b/food-insights-en-big-320.jpg" width="160"> |
+
+### svc-today
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-today-en-320.jpg" width="160"> | <img src="after-v2b/svc-today-en-320.jpg" width="160"> | <img src="after-v2b/svc-today-hi-320.jpg" width="160"> | <img src="after-v2b/svc-today-en-big-320.jpg" width="160"> |
+
+### svc-your-page
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-your-page-en-320.jpg" width="160"> | <img src="after-v2b/svc-your-page-en-320.jpg" width="160"> | <img src="after-v2b/svc-your-page-hi-320.jpg" width="160"> | <img src="after-v2b/svc-your-page-en-big-320.jpg" width="160"> |
+
+### svc-catalog
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-catalog-en-320.jpg" width="160"> | <img src="after-v2b/svc-catalog-en-320.jpg" width="160"> | <img src="after-v2b/svc-catalog-hi-320.jpg" width="160"> | <img src="after-v2b/svc-catalog-en-big-320.jpg" width="160"> |
+
+### svc-item
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-item-en-320.jpg" width="160"> | <img src="after-v2b/svc-item-en-320.jpg" width="160"> | <img src="after-v2b/svc-item-hi-320.jpg" width="160"> | <img src="after-v2b/svc-item-en-big-320.jpg" width="160"> |
+
+### svc-away
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-away-en-320.jpg" width="160"> | <img src="after-v2b/svc-away-en-320.jpg" width="160"> | <img src="after-v2b/svc-away-hi-320.jpg" width="160"> | <img src="after-v2b/svc-away-en-big-320.jpg" width="160"> |
+
+### svc-jobs
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-jobs-en-320.jpg" width="160"> | <img src="after-v2b/svc-jobs-en-320.jpg" width="160"> | <img src="after-v2b/svc-jobs-hi-320.jpg" width="160"> | <img src="after-v2b/svc-jobs-en-big-320.jpg" width="160"> |
+
+### svc-jobs-new
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-jobs-new-en-320.jpg" width="160"> | <img src="after-v2b/svc-jobs-new-en-320.jpg" width="160"> | <img src="after-v2b/svc-jobs-new-hi-320.jpg" width="160"> | <img src="after-v2b/svc-jobs-new-en-big-320.jpg" width="160"> |
+
+### svc-payments
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-payments-en-320.jpg" width="160"> | <img src="after-v2b/svc-payments-en-320.jpg" width="160"> | <img src="after-v2b/svc-payments-hi-320.jpg" width="160"> | <img src="after-v2b/svc-payments-en-big-320.jpg" width="160"> |
+
+### svc-share
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-share-en-320.jpg" width="160"> | <img src="after-v2b/svc-share-en-320.jpg" width="160"> | <img src="after-v2b/svc-share-hi-320.jpg" width="160"> | <img src="after-v2b/svc-share-en-big-320.jpg" width="160"> |
+
+### svc-insights
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/svc-insights-en-320.jpg" width="160"> | <img src="after-v2b/svc-insights-en-320.jpg" width="160"> | <img src="after-v2b/svc-insights-hi-320.jpg" width="160"> | <img src="after-v2b/svc-insights-en-big-320.jpg" width="160"> |
+
+### made-today
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/made-today-en-320.jpg" width="160"> | <img src="after-v2b/made-today-en-320.jpg" width="160"> | <img src="after-v2b/made-today-hi-320.jpg" width="160"> | <img src="after-v2b/made-today-en-big-320.jpg" width="160"> |
+
+### made-catalog
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/made-catalog-en-320.jpg" width="160"> | <img src="after-v2b/made-catalog-en-320.jpg" width="160"> | <img src="after-v2b/made-catalog-hi-320.jpg" width="160"> | <img src="after-v2b/made-catalog-en-big-320.jpg" width="160"> |
+
+### made-jobs
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/made-jobs-en-320.jpg" width="160"> | <img src="after-v2b/made-jobs-en-320.jpg" width="160"> | <img src="after-v2b/made-jobs-hi-320.jpg" width="160"> | <img src="after-v2b/made-jobs-en-big-320.jpg" width="160"> |
+
+### made-payments
+
+| Before | After · English | After · Hindi | After · Bigger text |
+|---|---|---|---|
+| <img src="before-v2b/made-payments-en-320.jpg" width="160"> | <img src="after-v2b/made-payments-en-320.jpg" width="160"> | <img src="after-v2b/made-payments-hi-320.jpg" width="160"> | <img src="after-v2b/made-payments-en-big-320.jpg" width="160"> |
+
+## Now bold (resident screens, Q2: `text-body-strong` has a rule now)
+
+Before = V2a after shot; After = V2b. Card titles, names and section labels become semi-bold, nothing else moves.
+
+| Screen | Before (V2a) | After (V2b) |
+|---|---|---|
+| home | <img src="after/home-en-320.jpg" width="160"> | <img src="after-v2b/home-en-320.jpg" width="160"> |
+| activities | <img src="after/activities-en-320.jpg" width="160"> | <img src="after-v2b/activities-en-320.jpg" width="160"> |
+| class | <img src="after/class-en-320.jpg" width="160"> | <img src="after-v2b/class-en-320.jpg" width="160"> |
+| profile | <img src="after/profile-en-320.jpg" width="160"> | <img src="after-v2b/profile-en-320.jpg" width="160"> |

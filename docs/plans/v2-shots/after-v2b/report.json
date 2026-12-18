@@ -1,0 +1,5257 @@
+{
+  "code": "ja7mdj",
+  "batch": "17f39c4d-8478-43b5-a775-a72c962e2517",
+  "enr": "e8b162dc-170e-473b-95e3-02bcc50e635f",
+  "biz": "0d54eef4-d93c-46d0-9eb9-b8014f092b78",
+  "report": {
+    "en-320/welcome": {
+      "path": "/welcome",
+      "status": 200,
+      "landed": "/welcome",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/onboarding": {
+      "path": "/onboarding",
+      "status": 200,
+      "landed": "/onboarding",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/onboarding-resident": {
+      "path": "/onboarding/resident",
+      "status": 200,
+      "landed": "/onboarding/resident",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/onboarding-host": {
+      "path": "/onboarding/host",
+      "status": 200,
+      "landed": "/onboarding/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/language": {
+      "path": "/language",
+      "status": 200,
+      "landed": "/language",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/signin": {
+      "path": "/signin",
+      "status": 200,
+      "landed": "/signin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/signin-phone": {
+      "path": "/signin/phone",
+      "status": 200,
+      "landed": "/signin/phone",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/signin-email": {
+      "path": "/signin/email",
+      "status": 200,
+      "landed": "/signin/email",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/home-guest": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 37×27"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "en-320/public-page": {
+      "path": "/p/ja7mdj",
+      "status": 200,
+      "landed": "/p/ja7mdj/venkatalakshmis-bharatanatyam-carnatic",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Terms\" 44×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"For\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/privacy": {
+      "path": "/privacy",
+      "status": 200,
+      "landed": "/privacy",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Complaints & contact\" 129×23"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"In short\"",
+          "12px \"On this page\"",
+          "12px \"Also read\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/terms": {
+      "path": "/terms",
+      "status": 200,
+      "landed": "/terms",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Complaints & contact\" 148×27",
+          "a \"Privacy Notice\" 99×27"
+        ],
+        "text": [
+          "12px \"In short\"",
+          "12px \"On this page\"",
+          "12px \"Also read\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/contact": {
+      "path": "/contact",
+      "status": 200,
+      "landed": "/contact",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"aanganhaat.app@gmail.com\" 173×23",
+          "a \"Terms of Use\" 78×23"
+        ],
+        "tiny": [
+          "a \"Terms of Use\" 89×27",
+          "a \"Privacy Notice\" 99×27"
+        ],
+        "text": [
+          "12px \"In short\"",
+          "12px \"Also read\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/offline": {
+      "path": "/~offline",
+      "status": 200,
+      "landed": "/~offline",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/search": {
+      "path": "/search?q=dance",
+      "status": 200,
+      "landed": "/search",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 37×27"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/filters": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "button \"sf-day-5\" 42×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\"",
+          "12px \"Age\"",
+          "12px \"Day\"",
+          "12px \"Time\"",
+          "12px \"Price\"",
+          "12px \"Seats\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/trial-sheet": {
+      "path": "/p/ja7mdj",
+      "status": 200,
+      "landed": "/p/ja7mdj/venkatalakshmis-bharatanatyam-carnatic",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"trial-consent-box\" 24×24"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"For\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-page": {
+      "path": "/p/t57hv9",
+      "status": 200,
+      "landed": "/p/t57hv9/annapoornas-home-kitchen-tiffin-cakes",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Terms\" 44×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"When\"",
+          "12px \"For\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-order-sheet": {
+      "path": "/p/t57hv9",
+      "status": 200,
+      "landed": "/p/t57hv9/annapoornas-home-kitchen-tiffin-cakes",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"When\"",
+          "12px \"For\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/service-page": {
+      "path": "/p/jawgfs",
+      "status": 200,
+      "landed": "/p/jawgfs/blouse-stitching-alterations-and-fall",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Terms\" 44×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"When\"",
+          "12px \"For\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/made-page": {
+      "path": "/p/tz8w2s",
+      "status": 200,
+      "landed": "/p/tz8w2s/hand-painted-clay-diyas-and-soy-candles",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Terms\" 44×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"When\"",
+          "12px \"For\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/catalog-request-sheet": {
+      "path": "/p/jawgfs",
+      "status": 200,
+      "landed": "/p/jawgfs/blouse-stitching-alterations-and-fall",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"When\"",
+          "12px \"For\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/tiffin-invite": {
+      "path": "/tiffin/v2aShotsTiffinInviteToken0000001",
+      "status": 200,
+      "landed": "/tiffin/v2aShotsTiffinInviteToken0000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/join": {
+      "path": "/join/v2aShotsJoinInviteToken000000001",
+      "status": 200,
+      "landed": "/join/v2aShotsJoinInviteToken000000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/claim": {
+      "path": "/claim/v2aShotsClaimToken00000000000001",
+      "status": 200,
+      "landed": "/claim/v2aShotsClaimToken00000000000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/ideas": {
+      "path": "/ideas",
+      "status": 200,
+      "landed": "/ideas",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/idea": {
+      "path": "/ideas/dance-class",
+      "status": 200,
+      "landed": "/ideas/dance-class",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Privacy Notice\" 86×23",
+          "a \"Read the Terms\" 93×23"
+        ],
+        "text": [
+          "12px \"What you need\"",
+          "12px \"How to start\"",
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/updates": {
+      "path": "/updates",
+      "status": 200,
+      "landed": "/updates",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/profile-settings": {
+      "path": "/profile/settings",
+      "status": 200,
+      "landed": "/profile/settings",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Alerts\"",
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/profile-alerts": {
+      "path": "/profile/alerts",
+      "status": 200,
+      "landed": "/profile/alerts",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/home": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 37×27"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "en-320/saved": {
+      "path": "/saved",
+      "status": 200,
+      "landed": "/saved",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/activities": {
+      "path": "/activities",
+      "status": 200,
+      "landed": "/activities",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"consent-card-box\" 24×24"
+        ],
+        "tiny": [
+          "a \"How we keep it (Privacy)\" 169×27"
+        ],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/class": {
+      "path": "/activities/e8b162dc-170e-473b-95e3-02bcc50e635f",
+      "status": 200,
+      "landed": "/activities/e8b162dc-170e-473b-95e3-02bcc50e635f",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/profile-flat": {
+      "path": "/profile/flat",
+      "status": 200,
+      "landed": "/profile/flat",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/profile-help": {
+      "path": "/profile/help",
+      "status": 200,
+      "landed": "/profile/help",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Your complaints\"",
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/profile-legal": {
+      "path": "/profile/legal",
+      "status": 200,
+      "landed": "/profile/legal",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/terms-from-legal": {
+      "path": "/terms?from=legal",
+      "status": 200,
+      "landed": "/terms",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Complaints & contact\" 148×27",
+          "a \"Privacy Notice\" 99×27"
+        ],
+        "text": [
+          "12px \"In short\"",
+          "12px \"On this page\"",
+          "12px \"Also read\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/profile-name": {
+      "path": "/profile/name",
+      "status": 200,
+      "landed": "/profile/name",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"How you sign in\"",
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/pages": {
+      "path": "/host/pages",
+      "status": 200,
+      "landed": "/host/pages",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/batches": {
+      "path": "/host/batches",
+      "status": 200,
+      "landed": "/host/batches",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/batch": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/batch-add": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/add",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/add",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/batch-edit": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/edit",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/edit",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/batch-new": {
+      "path": "/host/batches/new",
+      "status": 200,
+      "landed": "/host/batches/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/batch-time": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/time",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/time",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/attendance": {
+      "path": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "label-content-name-mismatch (serious) ×30: button[aria-label=\"Om: Not marked\"] | .rounded-card[data-status=\"present\"][data-testid=\"att-row\"]:nth-child(2) > .min-h-16.gap-3.p-3 | button[aria-label=\"Aadhya: Present\"]"
+      ]
+    },
+    "en-320/attendance-tell": {
+      "path": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18/tell",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18/tell",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/fees": {
+      "path": "/host/fees",
+      "status": 200,
+      "landed": "/host/fees",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-bio": {
+      "path": "/host/bio",
+      "status": 200,
+      "landed": "/host/bio",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-photos": {
+      "path": "/host/photos",
+      "status": 200,
+      "landed": "/host/photos",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-poster": {
+      "path": "/host/poster",
+      "status": 200,
+      "landed": "/host/poster",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Poster language\"",
+          "9.504px \"Tulip Violet · Sector 69\"",
+          "11.52px \"Dance\"",
+          "12.672px \"Tower B24\"",
+          "10.08px \"Photos, timings and a WhatsApp button are on the p\"",
+          "8.64px \"Or type: localhost:3100/p/ja7mdj\"",
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-publish": {
+      "path": "/host/publish",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-states": {
+      "path": "/host/states",
+      "status": 200,
+      "landed": "/host/states",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-when": {
+      "path": "/host/when",
+      "status": 200,
+      "landed": "/host/when",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-message": {
+      "path": "/host/message",
+      "status": 200,
+      "landed": "/host/message",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-trials": {
+      "path": "/host/trials",
+      "status": 200,
+      "landed": "/host/trials",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-trial": {
+      "path": "/host/trial",
+      "status": 200,
+      "landed": "/host/trial",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/today-add": {
+      "path": "/host/today/add",
+      "status": 200,
+      "landed": "/host/today/add",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/today-extra": {
+      "path": "/host/today/extra",
+      "status": 200,
+      "landed": "/host/today/extra",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/attendance-list": {
+      "path": "/host/attendance",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "label-content-name-mismatch (serious) ×30: button[aria-label=\"Om: Not marked\"] | .rounded-card[data-status=\"present\"][data-testid=\"att-row\"]:nth-child(2) > .min-h-16.gap-3.p-3 | button[aria-label=\"Aadhya: Present\"]"
+      ]
+    },
+    "en-320/host-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-tips": {
+      "path": "/host/tips",
+      "status": 200,
+      "landed": "/host/tips",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-menu": {
+      "path": "/host/food/menu",
+      "status": 200,
+      "landed": "/host/food/menu",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-menu-item": {
+      "path": "/host/food/menu/item",
+      "status": 200,
+      "landed": "/host/food/menu/item",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"mark-veg\" 20×20",
+          "input \"mark-egg\" 20×20",
+          "input \"allergen-milk\" 20×20",
+          "input \"allergen-egg\" 20×20",
+          "input \"allergen-gluten\" 20×20",
+          "input \"allergen-peanuts\" 20×20",
+          "input \"allergen-tree_nuts\" 20×20",
+          "input \"allergen-soy\" 20×20",
+          "input \"allergen-sesame\" 20×20",
+          "input \"allergen-mustard\" 20×20",
+          "input \"allergen-none\" 20×20",
+          "input \"shelf\" 20×20",
+          "input \"shelf-keeps\" 20×20"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-fssai": {
+      "path": "/host/food/fssai",
+      "status": 200,
+      "landed": "/host/food/fssai",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-declaration": {
+      "path": "/host/food/declaration",
+      "status": 200,
+      "landed": "/host/food/declaration",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"decl-1\" 24×24",
+          "input \"decl-2\" 24×24",
+          "input \"decl-3\" 24×24",
+          "input \"decl-4\" 24×24",
+          "input \"decl-5\" 24×24",
+          "input \"decl-6\" 24×24"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-orders": {
+      "path": "/host/food/orders",
+      "status": 200,
+      "landed": "/host/food/orders",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-orders-new": {
+      "path": "/host/food/orders/new",
+      "status": 200,
+      "landed": "/host/food/orders/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-payments": {
+      "path": "/host/food/payments",
+      "status": 200,
+      "landed": "/host/food/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-message": {
+      "path": "/host/food/message",
+      "status": 200,
+      "landed": "/host/food/message",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-drop": {
+      "path": "/host/food/drop",
+      "status": 200,
+      "landed": "/host/food/drop",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"drop-item\" 24×24"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-tiffin": {
+      "path": "/host/food/tiffin",
+      "status": 200,
+      "landed": "/host/food/tiffin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"plan-day-1\" 20×20",
+          "input \"plan-day-2\" 20×20",
+          "input \"plan-day-3\" 20×20",
+          "input \"plan-day-4\" 20×20",
+          "input \"plan-day-5\" 20×20",
+          "input \"plan-day-6\" 20×20",
+          "input \"plan-day-7\" 20×20",
+          "input \"notice-skip\" 20×20",
+          "input \"notice-pause\" 20×20"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-catalog": {
+      "path": "/host/catalog",
+      "status": 200,
+      "landed": "/host/catalog",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"where-home\" 20×20",
+          "input \"where-visit\" 20×20"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-item": {
+      "path": "/host/catalog/item",
+      "status": 200,
+      "landed": "/host/catalog/item",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-away": {
+      "path": "/host/catalog/away",
+      "status": 200,
+      "landed": "/host/catalog/away",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-jobs": {
+      "path": "/host/catalog/jobs",
+      "status": 200,
+      "landed": "/host/catalog/jobs",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-jobs-new": {
+      "path": "/host/catalog/jobs/new",
+      "status": 200,
+      "landed": "/host/catalog/jobs/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-payments": {
+      "path": "/host/catalog/payments",
+      "status": 200,
+      "landed": "/host/catalog/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-share": {
+      "path": "/host/catalog/share",
+      "status": 200,
+      "landed": "/host/catalog/share",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/made-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/made-catalog": {
+      "path": "/host/catalog",
+      "status": 200,
+      "landed": "/host/catalog",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/made-jobs": {
+      "path": "/host/catalog/jobs",
+      "status": 200,
+      "landed": "/host/catalog/jobs",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/made-payments": {
+      "path": "/host/catalog/payments",
+      "status": 200,
+      "landed": "/host/catalog/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin": {
+      "path": "/admin",
+      "status": 200,
+      "landed": "/admin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-flats": {
+      "path": "/admin/flats",
+      "status": 200,
+      "landed": "/admin/flats",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-pages": {
+      "path": "/admin/pages",
+      "status": 200,
+      "landed": "/admin/pages",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Page\"",
+          "12px \"Host\"",
+          "12px \"Status\"",
+          "12px \"Photos\"",
+          "12px \"Actions\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-photos": {
+      "path": "/admin/photos",
+      "status": 200,
+      "landed": "/admin/photos",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-drafts": {
+      "path": "/admin/drafts",
+      "status": 200,
+      "landed": "/admin/drafts",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-drafts-new": {
+      "path": "/admin/drafts/new",
+      "status": 200,
+      "landed": "/admin/drafts/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Coming later\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-grievances": {
+      "path": "/admin/grievances",
+      "status": 200,
+      "landed": "/admin/grievances",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Ref\"",
+          "12px \"Who\"",
+          "12px \"Complaint\"",
+          "12px \"Timer\"",
+          "12px \"Actions\"",
+          "12px \"Opening a phone number is written to the audit log\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-requests": {
+      "path": "/admin/requests",
+      "status": 200,
+      "landed": "/admin/requests",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-audit": {
+      "path": "/admin/audit",
+      "status": 200,
+      "landed": "/admin/audit",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"When\"",
+          "12px \"Who\"",
+          "12px \"Action\"",
+          "12px \"Target\"",
+          "12px \"Reason\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/admin-import": {
+      "path": "/admin/import",
+      "status": 200,
+      "landed": "/admin/import",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/welcome": {
+      "path": "/welcome",
+      "status": 200,
+      "landed": "/welcome",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/onboarding": {
+      "path": "/onboarding",
+      "status": 200,
+      "landed": "/onboarding",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/onboarding-resident": {
+      "path": "/onboarding/resident",
+      "status": 200,
+      "landed": "/onboarding/resident",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/onboarding-host": {
+      "path": "/onboarding/host",
+      "status": 200,
+      "landed": "/onboarding/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/language": {
+      "path": "/language",
+      "status": 200,
+      "landed": "/language",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/signin": {
+      "path": "/signin",
+      "status": 200,
+      "landed": "/signin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/signin-phone": {
+      "path": "/signin/phone",
+      "status": 200,
+      "landed": "/signin/phone",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/signin-email": {
+      "path": "/signin/email",
+      "status": 200,
+      "landed": "/signin/email",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/home-guest": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"qf-price-free\" 40×44",
+          "a \"Diyas\" 37×27"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "hi-320/public-page": {
+      "path": "/p/ja7mdj",
+      "status": 200,
+      "landed": "/p/ja7mdj/venkatalakshmis-bharatanatyam-carnatic",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Terms\" 44×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"किसके लिए\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/privacy": {
+      "path": "/privacy",
+      "status": 200,
+      "landed": "/privacy",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Complaints & contact\" 129×23"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"छोटे में\"",
+          "12px \"इस पेज पर\"",
+          "12px \"ये भी पढ़ें\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/terms": {
+      "path": "/terms",
+      "status": 200,
+      "landed": "/terms",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Complaints & contact\" 148×27",
+          "a \"Privacy Notice\" 99×27"
+        ],
+        "text": [
+          "12px \"छोटे में\"",
+          "12px \"इस पेज पर\"",
+          "12px \"ये भी पढ़ें\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/contact": {
+      "path": "/contact",
+      "status": 200,
+      "landed": "/contact",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"aanganhaat.app@gmail.com\" 173×23",
+          "a \"Terms of Use\" 78×23"
+        ],
+        "tiny": [
+          "a \"Terms of Use\" 89×27",
+          "a \"Privacy Notice\" 99×27"
+        ],
+        "text": [
+          "12px \"छोटे में\"",
+          "12px \"ये भी पढ़ें\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/offline": {
+      "path": "/~offline",
+      "status": 200,
+      "landed": "/~offline",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/search": {
+      "path": "/search?q=dance",
+      "status": 200,
+      "landed": "/search",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 37×27"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/filters": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "button \"sf-day-3\" 42×44",
+          "button \"sf-day-4\" 44×44",
+          "button \"sf-day-7\" 43×44",
+          "button \"sf-price-free\" 40×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\"",
+          "12px \"उम्र\"",
+          "12px \"दिन\"",
+          "12px \"समय\"",
+          "12px \"फ़ीस\"",
+          "12px \"सीट\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/trial-sheet": {
+      "path": "/p/ja7mdj",
+      "status": 200,
+      "landed": "/p/ja7mdj/venkatalakshmis-bharatanatyam-carnatic",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"trial-consent-box\" 24×24"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"किसके लिए\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-page": {
+      "path": "/p/t57hv9",
+      "status": 200,
+      "landed": "/p/t57hv9/annapoornas-home-kitchen-tiffin-cakes",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Terms\" 44×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"कब\"",
+          "12px \"किसके लिए\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-order-sheet": {
+      "path": "/p/t57hv9",
+      "status": 200,
+      "landed": "/p/t57hv9/annapoornas-home-kitchen-tiffin-cakes",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"कब\"",
+          "12px \"किसके लिए\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/service-page": {
+      "path": "/p/jawgfs",
+      "status": 200,
+      "landed": "/p/jawgfs/blouse-stitching-alterations-and-fall",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Terms\" 44×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"कब\"",
+          "12px \"किसके लिए\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/made-page": {
+      "path": "/p/tz8w2s",
+      "status": 200,
+      "landed": "/p/tz8w2s/hand-painted-clay-diyas-and-soy-candles",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Terms\" 44×44"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"कब\"",
+          "12px \"किसके लिए\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/catalog-request-sheet": {
+      "path": "/p/jawgfs",
+      "status": 200,
+      "landed": "/p/jawgfs/blouse-stitching-alterations-and-fall",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"कब\"",
+          "12px \"किसके लिए\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/tiffin-invite": {
+      "path": "/tiffin/v2aShotsTiffinInviteToken0000001",
+      "status": 200,
+      "landed": "/tiffin/v2aShotsTiffinInviteToken0000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/join": {
+      "path": "/join/v2aShotsJoinInviteToken000000001",
+      "status": 200,
+      "landed": "/join/v2aShotsJoinInviteToken000000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/claim": {
+      "path": "/claim/v2aShotsClaimToken00000000000001",
+      "status": 200,
+      "landed": "/claim/v2aShotsClaimToken00000000000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/ideas": {
+      "path": "/ideas",
+      "status": 200,
+      "landed": "/ideas",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/idea": {
+      "path": "/ideas/dance-class",
+      "status": 200,
+      "landed": "/ideas/dance-class",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Privacy Notice\" 86×23",
+          "a \"Terms पढ़ें\" 55×23"
+        ],
+        "text": [
+          "12px \"क्या चाहिए\"",
+          "12px \"कैसे शुरू करें\"",
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/updates": {
+      "path": "/updates",
+      "status": 200,
+      "landed": "/updates",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/profile-settings": {
+      "path": "/profile/settings",
+      "status": 200,
+      "landed": "/profile/settings",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"अलर्ट\"",
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/profile-alerts": {
+      "path": "/profile/alerts",
+      "status": 200,
+      "landed": "/profile/alerts",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/home": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"qf-price-free\" 40×44",
+          "a \"Diyas\" 37×27"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "hi-320/saved": {
+      "path": "/saved",
+      "status": 200,
+      "landed": "/saved",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/activities": {
+      "path": "/activities",
+      "status": 200,
+      "landed": "/activities",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"consent-card-box\" 24×24"
+        ],
+        "tiny": [
+          "a \"हम इसे कैसे रखते हैं (प्राइवेसी)\" 168×27"
+        ],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/class": {
+      "path": "/activities/e8b162dc-170e-473b-95e3-02bcc50e635f",
+      "status": 200,
+      "landed": "/activities/e8b162dc-170e-473b-95e3-02bcc50e635f",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/profile-flat": {
+      "path": "/profile/flat",
+      "status": 200,
+      "landed": "/profile/flat",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/profile-help": {
+      "path": "/profile/help",
+      "status": 200,
+      "landed": "/profile/help",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आपकी शिकायतें\"",
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/profile-legal": {
+      "path": "/profile/legal",
+      "status": 200,
+      "landed": "/profile/legal",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/terms-from-legal": {
+      "path": "/terms?from=legal",
+      "status": 200,
+      "landed": "/terms",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Complaints & contact\" 148×27",
+          "a \"Privacy Notice\" 99×27"
+        ],
+        "text": [
+          "12px \"छोटे में\"",
+          "12px \"इस पेज पर\"",
+          "12px \"ये भी पढ़ें\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/profile-name": {
+      "path": "/profile/name",
+      "status": 200,
+      "landed": "/profile/name",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आप कैसे साइन इन करते हैं\"",
+          "12px \"Home\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी activities\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/pages": {
+      "path": "/host/pages",
+      "status": 200,
+      "landed": "/host/pages",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/batches": {
+      "path": "/host/batches",
+      "status": 200,
+      "landed": "/host/batches",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/batch": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/batch-add": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/add",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/add",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/batch-edit": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/edit",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/edit",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/batch-new": {
+      "path": "/host/batches/new",
+      "status": 200,
+      "landed": "/host/batches/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/batch-time": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/time",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/time",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/attendance": {
+      "path": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "label-content-name-mismatch (serious) ×30: button[aria-label=\"Om: बाकी\"] | .rounded-card[data-status=\"present\"][data-testid=\"att-row\"]:nth-child(2) > .min-h-16.gap-3.p-3 | button[aria-label=\"Aadhya: आए\"]"
+      ]
+    },
+    "hi-320/attendance-tell": {
+      "path": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18/tell",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18/tell",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/fees": {
+      "path": "/host/fees",
+      "status": 200,
+      "landed": "/host/fees",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-bio": {
+      "path": "/host/bio",
+      "status": 200,
+      "landed": "/host/bio",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-photos": {
+      "path": "/host/photos",
+      "status": 200,
+      "landed": "/host/photos",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-poster": {
+      "path": "/host/poster",
+      "status": 200,
+      "landed": "/host/poster",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Poster की भाषा\"",
+          "9.504px \"Tulip Violet · सेक्टर 69\"",
+          "11.52px \"डांस\"",
+          "12.672px \"Tower B24\"",
+          "10.08px \"Photos, समय और WhatsApp button page पर हैं।\"",
+          "8.64px \"या लिखें: localhost:3100/p/ja7mdj\"",
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-publish": {
+      "path": "/host/publish",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-states": {
+      "path": "/host/states",
+      "status": 200,
+      "landed": "/host/states",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-when": {
+      "path": "/host/when",
+      "status": 200,
+      "landed": "/host/when",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-message": {
+      "path": "/host/message",
+      "status": 200,
+      "landed": "/host/message",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-trials": {
+      "path": "/host/trials",
+      "status": 200,
+      "landed": "/host/trials",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-trial": {
+      "path": "/host/trial",
+      "status": 200,
+      "landed": "/host/trial",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/today-add": {
+      "path": "/host/today/add",
+      "status": 200,
+      "landed": "/host/today/add",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/today-extra": {
+      "path": "/host/today/extra",
+      "status": 200,
+      "landed": "/host/today/extra",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/attendance-list": {
+      "path": "/host/attendance",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "label-content-name-mismatch (serious) ×30: button[aria-label=\"Om: बाकी\"] | .rounded-card[data-status=\"present\"][data-testid=\"att-row\"]:nth-child(2) > .min-h-16.gap-3.p-3 | button[aria-label=\"Aadhya: आए\"]"
+      ]
+    },
+    "hi-320/host-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-tips": {
+      "path": "/host/tips",
+      "status": 200,
+      "landed": "/host/tips",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-menu": {
+      "path": "/host/food/menu",
+      "status": 200,
+      "landed": "/host/food/menu",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-menu-item": {
+      "path": "/host/food/menu/item",
+      "status": 200,
+      "landed": "/host/food/menu/item",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"mark-veg\" 20×20",
+          "input \"mark-egg\" 20×20",
+          "input \"allergen-milk\" 20×20",
+          "input \"allergen-egg\" 20×20",
+          "input \"allergen-gluten\" 20×20",
+          "input \"allergen-peanuts\" 20×20",
+          "input \"allergen-tree_nuts\" 20×20",
+          "input \"allergen-soy\" 20×20",
+          "input \"allergen-sesame\" 20×20",
+          "input \"allergen-mustard\" 20×20",
+          "input \"allergen-none\" 20×20",
+          "input \"shelf\" 20×20",
+          "input \"shelf-keeps\" 20×20"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-fssai": {
+      "path": "/host/food/fssai",
+      "status": 200,
+      "landed": "/host/food/fssai",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-declaration": {
+      "path": "/host/food/declaration",
+      "status": 200,
+      "landed": "/host/food/declaration",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"decl-1\" 24×24",
+          "input \"decl-2\" 24×24",
+          "input \"decl-3\" 24×24",
+          "input \"decl-4\" 24×24",
+          "input \"decl-5\" 24×24",
+          "input \"decl-6\" 24×24"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-orders": {
+      "path": "/host/food/orders",
+      "status": 200,
+      "landed": "/host/food/orders",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-orders-new": {
+      "path": "/host/food/orders/new",
+      "status": 200,
+      "landed": "/host/food/orders/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-payments": {
+      "path": "/host/food/payments",
+      "status": 200,
+      "landed": "/host/food/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-message": {
+      "path": "/host/food/message",
+      "status": 200,
+      "landed": "/host/food/message",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-drop": {
+      "path": "/host/food/drop",
+      "status": 200,
+      "landed": "/host/food/drop",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"drop-item\" 24×24"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-tiffin": {
+      "path": "/host/food/tiffin",
+      "status": 200,
+      "landed": "/host/food/tiffin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"plan-day-1\" 20×20",
+          "input \"plan-day-2\" 20×20",
+          "input \"plan-day-3\" 20×20",
+          "input \"plan-day-4\" 20×20",
+          "input \"plan-day-5\" 20×20",
+          "input \"plan-day-6\" 20×20",
+          "input \"plan-day-7\" 20×20",
+          "input \"notice-skip\" 20×20",
+          "input \"notice-pause\" 20×20"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-catalog": {
+      "path": "/host/catalog",
+      "status": 200,
+      "landed": "/host/catalog",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"where-home\" 20×20",
+          "input \"where-visit\" 20×20"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-item": {
+      "path": "/host/catalog/item",
+      "status": 200,
+      "landed": "/host/catalog/item",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-away": {
+      "path": "/host/catalog/away",
+      "status": 200,
+      "landed": "/host/catalog/away",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-jobs": {
+      "path": "/host/catalog/jobs",
+      "status": 200,
+      "landed": "/host/catalog/jobs",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-jobs-new": {
+      "path": "/host/catalog/jobs/new",
+      "status": 200,
+      "landed": "/host/catalog/jobs/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-payments": {
+      "path": "/host/catalog/payments",
+      "status": 200,
+      "landed": "/host/catalog/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-share": {
+      "path": "/host/catalog/share",
+      "status": 200,
+      "landed": "/host/catalog/share",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/made-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/made-catalog": {
+      "path": "/host/catalog",
+      "status": 200,
+      "landed": "/host/catalog",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/made-jobs": {
+      "path": "/host/catalog/jobs",
+      "status": 200,
+      "landed": "/host/catalog/jobs",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/made-payments": {
+      "path": "/host/catalog/payments",
+      "status": 200,
+      "landed": "/host/catalog/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin": {
+      "path": "/admin",
+      "status": 200,
+      "landed": "/admin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-flats": {
+      "path": "/admin/flats",
+      "status": 200,
+      "landed": "/admin/flats",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-pages": {
+      "path": "/admin/pages",
+      "status": 200,
+      "landed": "/admin/pages",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Page\"",
+          "12px \"Host\"",
+          "12px \"Status\"",
+          "12px \"Photos\"",
+          "12px \"Actions\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-photos": {
+      "path": "/admin/photos",
+      "status": 200,
+      "landed": "/admin/photos",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-drafts": {
+      "path": "/admin/drafts",
+      "status": 200,
+      "landed": "/admin/drafts",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-drafts-new": {
+      "path": "/admin/drafts/new",
+      "status": 200,
+      "landed": "/admin/drafts/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Coming later\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-grievances": {
+      "path": "/admin/grievances",
+      "status": 200,
+      "landed": "/admin/grievances",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Ref\"",
+          "12px \"Who\"",
+          "12px \"Complaint\"",
+          "12px \"Timer\"",
+          "12px \"Actions\"",
+          "12px \"Opening a phone number is written to the audit log\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-requests": {
+      "path": "/admin/requests",
+      "status": 200,
+      "landed": "/admin/requests",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-audit": {
+      "path": "/admin/audit",
+      "status": 200,
+      "landed": "/admin/audit",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"When\"",
+          "12px \"Who\"",
+          "12px \"Action\"",
+          "12px \"Target\"",
+          "12px \"Reason\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/admin-import": {
+      "path": "/admin/import",
+      "status": 200,
+      "landed": "/admin/import",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/welcome": {
+      "path": "/welcome",
+      "status": 200,
+      "landed": "/welcome",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/onboarding": {
+      "path": "/onboarding",
+      "status": 200,
+      "landed": "/onboarding",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/onboarding-resident": {
+      "path": "/onboarding/resident",
+      "status": 200,
+      "landed": "/onboarding/resident",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/onboarding-host": {
+      "path": "/onboarding/host",
+      "status": 200,
+      "landed": "/onboarding/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/language": {
+      "path": "/language",
+      "status": 200,
+      "landed": "/language",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/signin": {
+      "path": "/signin",
+      "status": 200,
+      "landed": "/signin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/signin-phone": {
+      "path": "/signin/phone",
+      "status": 200,
+      "landed": "/signin/phone",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/signin-email": {
+      "path": "/signin/email",
+      "status": 200,
+      "landed": "/signin/email",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/home-guest": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 45×32"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "en-big-320/public-page": {
+      "path": "/p/ja7mdj",
+      "status": 200,
+      "landed": "/p/ja7mdj/venkatalakshmis-bharatanatyam-carnatic",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/privacy": {
+      "path": "/privacy",
+      "status": 200,
+      "landed": "/privacy",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Complaints & contact\" 155×28"
+        ],
+        "tiny": [
+          "a \"Complaints & contact\" 177×32"
+        ],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/terms": {
+      "path": "/terms",
+      "status": 200,
+      "landed": "/terms",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Complaints & contact\" 177×32",
+          "a \"Privacy Notice\" 118×32"
+        ],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/contact": {
+      "path": "/contact",
+      "status": 200,
+      "landed": "/contact",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"aanganhaat.app@gmail.com\" 208×28",
+          "a \"Terms of Use\" 94×28"
+        ],
+        "tiny": [
+          "a \"Privacy Notice\" 118×32"
+        ],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/offline": {
+      "path": "/~offline",
+      "status": 200,
+      "landed": "/~offline",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/search": {
+      "path": "/search?q=dance",
+      "status": 200,
+      "landed": "/search",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 45×32"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/filters": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/trial-sheet": {
+      "path": "/p/ja7mdj",
+      "status": 200,
+      "landed": "/p/ja7mdj/venkatalakshmis-bharatanatyam-carnatic",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"trial-consent-box\" 29×29"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-page": {
+      "path": "/p/t57hv9",
+      "status": 200,
+      "landed": "/p/t57hv9/annapoornas-home-kitchen-tiffin-cakes",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-order-sheet": {
+      "path": "/p/t57hv9",
+      "status": 200,
+      "landed": "/p/t57hv9/annapoornas-home-kitchen-tiffin-cakes",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/service-page": {
+      "path": "/p/jawgfs",
+      "status": 200,
+      "landed": "/p/jawgfs/blouse-stitching-alterations-and-fall",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/made-page": {
+      "path": "/p/tz8w2s",
+      "status": 200,
+      "landed": "/p/tz8w2s/hand-painted-clay-diyas-and-soy-candles",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/catalog-request-sheet": {
+      "path": "/p/jawgfs",
+      "status": 200,
+      "landed": "/p/jawgfs/blouse-stitching-alterations-and-fall",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/tiffin-invite": {
+      "path": "/tiffin/v2aShotsTiffinInviteToken0000001",
+      "status": 200,
+      "landed": "/tiffin/v2aShotsTiffinInviteToken0000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/join": {
+      "path": "/join/v2aShotsJoinInviteToken000000001",
+      "status": 200,
+      "landed": "/join/v2aShotsJoinInviteToken000000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/claim": {
+      "path": "/claim/v2aShotsClaimToken00000000000001",
+      "status": 200,
+      "landed": "/claim/v2aShotsClaimToken00000000000001",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/ideas": {
+      "path": "/ideas",
+      "status": 200,
+      "landed": "/ideas",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/idea": {
+      "path": "/ideas/dance-class",
+      "status": 200,
+      "landed": "/ideas/dance-class",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Privacy Notice\" 104×28",
+          "a \"Read the Terms\" 112×28"
+        ],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/updates": {
+      "path": "/updates",
+      "status": 200,
+      "landed": "/updates",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/profile-settings": {
+      "path": "/profile/settings",
+      "status": 200,
+      "landed": "/profile/settings",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/profile-alerts": {
+      "path": "/profile/alerts",
+      "status": 200,
+      "landed": "/profile/alerts",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/home": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 45×32"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "en-big-320/saved": {
+      "path": "/saved",
+      "status": 200,
+      "landed": "/saved",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/activities": {
+      "path": "/activities",
+      "status": 200,
+      "landed": "/activities",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"consent-card-box\" 29×29"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/class": {
+      "path": "/activities/e8b162dc-170e-473b-95e3-02bcc50e635f",
+      "status": 200,
+      "landed": "/activities/e8b162dc-170e-473b-95e3-02bcc50e635f",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/profile-flat": {
+      "path": "/profile/flat",
+      "status": 200,
+      "landed": "/profile/flat",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/profile-help": {
+      "path": "/profile/help",
+      "status": 200,
+      "landed": "/profile/help",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/profile-legal": {
+      "path": "/profile/legal",
+      "status": 200,
+      "landed": "/profile/legal",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/terms-from-legal": {
+      "path": "/terms?from=legal",
+      "status": 200,
+      "landed": "/terms",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"Complaints & contact\" 177×32",
+          "a \"Privacy Notice\" 118×32"
+        ],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/profile-name": {
+      "path": "/profile/name",
+      "status": 200,
+      "landed": "/profile/name",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/pages": {
+      "path": "/host/pages",
+      "status": 200,
+      "landed": "/host/pages",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/batches": {
+      "path": "/host/batches",
+      "status": 200,
+      "landed": "/host/batches",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/batch": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/batch-add": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/add",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/add",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/batch-edit": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/edit",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/edit",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/batch-new": {
+      "path": "/host/batches/new",
+      "status": 200,
+      "landed": "/host/batches/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/batch-time": {
+      "path": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/time",
+      "status": 200,
+      "landed": "/host/batches/17f39c4d-8478-43b5-a775-a72c962e2517/time",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/attendance": {
+      "path": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": [
+        "label-content-name-mismatch (serious) ×30: button[aria-label=\"Om: Not marked\"] | .rounded-card[data-status=\"present\"][data-testid=\"att-row\"]:nth-child(2) > .min-h-16.gap-3.p-3 | button[aria-label=\"Aadhya: Present\"]"
+      ]
+    },
+    "en-big-320/attendance-tell": {
+      "path": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18/tell",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18/tell",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/fees": {
+      "path": "/host/fees",
+      "status": 200,
+      "landed": "/host/fees",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-bio": {
+      "path": "/host/bio",
+      "status": 200,
+      "landed": "/host/bio",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-photos": {
+      "path": "/host/photos",
+      "status": 200,
+      "landed": "/host/photos",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-poster": {
+      "path": "/host/poster",
+      "status": 200,
+      "landed": "/host/poster",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "9.29362px \"Tulip Violet · Sector 69\"",
+          "11.265px \"Dance\"",
+          "12.3915px \"Tower B24\"",
+          "9.85688px \"Photos, timings and a WhatsApp button are on the p\"",
+          "8.44875px \"Or type: localhost:3100/p/ja7mdj\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-publish": {
+      "path": "/host/publish",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-states": {
+      "path": "/host/states",
+      "status": 200,
+      "landed": "/host/states",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-when": {
+      "path": "/host/when",
+      "status": 200,
+      "landed": "/host/when",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-message": {
+      "path": "/host/message",
+      "status": 200,
+      "landed": "/host/message",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-trials": {
+      "path": "/host/trials",
+      "status": 200,
+      "landed": "/host/trials",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-trial": {
+      "path": "/host/trial",
+      "status": 200,
+      "landed": "/host/trial",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/today-add": {
+      "path": "/host/today/add",
+      "status": 200,
+      "landed": "/host/today/add",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/today-extra": {
+      "path": "/host/today/extra",
+      "status": 200,
+      "landed": "/host/today/extra",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/attendance-list": {
+      "path": "/host/attendance",
+      "status": 200,
+      "landed": "/host/attendance/17f39c4d-8478-43b5-a775-a72c962e2517/2026-12-18",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": [
+        "label-content-name-mismatch (serious) ×30: button[aria-label=\"Om: Not marked\"] | .rounded-card[data-status=\"present\"][data-testid=\"att-row\"]:nth-child(2) > .min-h-16.gap-3.p-3 | button[aria-label=\"Aadhya: Present\"]"
+      ]
+    },
+    "en-big-320/host-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-tips": {
+      "path": "/host/tips",
+      "status": 200,
+      "landed": "/host/tips",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-menu": {
+      "path": "/host/food/menu",
+      "status": 200,
+      "landed": "/host/food/menu",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-menu-item": {
+      "path": "/host/food/menu/item",
+      "status": 200,
+      "landed": "/host/food/menu/item",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"mark-veg\" 24×24",
+          "input \"mark-egg\" 24×24",
+          "input \"allergen-milk\" 24×24",
+          "input \"allergen-egg\" 24×24",
+          "input \"allergen-gluten\" 24×24",
+          "input \"allergen-peanuts\" 24×24",
+          "input \"allergen-tree_nuts\" 24×24",
+          "input \"allergen-soy\" 24×24",
+          "input \"allergen-sesame\" 24×24",
+          "input \"allergen-mustard\" 24×24",
+          "input \"allergen-none\" 24×24",
+          "input \"shelf\" 24×24",
+          "input \"shelf-keeps\" 24×24"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-fssai": {
+      "path": "/host/food/fssai",
+      "status": 200,
+      "landed": "/host/food/fssai",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-declaration": {
+      "path": "/host/food/declaration",
+      "status": 200,
+      "landed": "/host/food/declaration",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"decl-1\" 29×29",
+          "input \"decl-2\" 29×29",
+          "input \"decl-3\" 29×29",
+          "input \"decl-4\" 29×29",
+          "input \"decl-5\" 29×29",
+          "input \"decl-6\" 29×29"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-orders": {
+      "path": "/host/food/orders",
+      "status": 200,
+      "landed": "/host/food/orders",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-orders-new": {
+      "path": "/host/food/orders/new",
+      "status": 200,
+      "landed": "/host/food/orders/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-payments": {
+      "path": "/host/food/payments",
+      "status": 200,
+      "landed": "/host/food/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-message": {
+      "path": "/host/food/message",
+      "status": 200,
+      "landed": "/host/food/message",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-drop": {
+      "path": "/host/food/drop",
+      "status": 200,
+      "landed": "/host/food/drop",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"drop-item\" 29×29"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-tiffin": {
+      "path": "/host/food/tiffin",
+      "status": 200,
+      "landed": "/host/food/tiffin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"plan-day-1\" 24×24",
+          "input \"plan-day-2\" 24×24",
+          "input \"plan-day-3\" 24×24",
+          "input \"plan-day-4\" 24×24",
+          "input \"plan-day-5\" 24×24",
+          "input \"plan-day-6\" 24×24",
+          "input \"plan-day-7\" 24×24",
+          "input \"notice-skip\" 24×24",
+          "input \"notice-pause\" 24×24"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-catalog": {
+      "path": "/host/catalog",
+      "status": 200,
+      "landed": "/host/catalog",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "input \"where-home\" 23×24",
+          "input \"where-visit\" 24×24"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-item": {
+      "path": "/host/catalog/item",
+      "status": 200,
+      "landed": "/host/catalog/item",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-away": {
+      "path": "/host/catalog/away",
+      "status": 200,
+      "landed": "/host/catalog/away",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-jobs": {
+      "path": "/host/catalog/jobs",
+      "status": 200,
+      "landed": "/host/catalog/jobs",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-jobs-new": {
+      "path": "/host/catalog/jobs/new",
+      "status": 200,
+      "landed": "/host/catalog/jobs/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-payments": {
+      "path": "/host/catalog/payments",
+      "status": 200,
+      "landed": "/host/catalog/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-share": {
+      "path": "/host/catalog/share",
+      "status": 200,
+      "landed": "/host/catalog/share",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-insights": {
+      "path": "/host/insights",
+      "status": 200,
+      "landed": "/host/insights",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/made-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/made-catalog": {
+      "path": "/host/catalog",
+      "status": 200,
+      "landed": "/host/catalog",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/made-jobs": {
+      "path": "/host/catalog/jobs",
+      "status": 200,
+      "landed": "/host/catalog/jobs",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/made-payments": {
+      "path": "/host/catalog/payments",
+      "status": 200,
+      "landed": "/host/catalog/payments",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin": {
+      "path": "/admin",
+      "status": 200,
+      "landed": "/admin",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-flats": {
+      "path": "/admin/flats",
+      "status": 200,
+      "landed": "/admin/flats",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-pages": {
+      "path": "/admin/pages",
+      "status": 200,
+      "landed": "/admin/pages",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-photos": {
+      "path": "/admin/photos",
+      "status": 200,
+      "landed": "/admin/photos",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-drafts": {
+      "path": "/admin/drafts",
+      "status": 200,
+      "landed": "/admin/drafts",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-drafts-new": {
+      "path": "/admin/drafts/new",
+      "status": 200,
+      "landed": "/admin/drafts/new",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-grievances": {
+      "path": "/admin/grievances",
+      "status": 200,
+      "landed": "/admin/grievances",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-requests": {
+      "path": "/admin/requests",
+      "status": 200,
+      "landed": "/admin/requests",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-audit": {
+      "path": "/admin/audit",
+      "status": 200,
+      "landed": "/admin/audit",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/admin-import": {
+      "path": "/admin/import",
+      "status": 200,
+      "landed": "/admin/import",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    }
+  }
+}

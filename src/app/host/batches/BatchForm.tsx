@@ -36,7 +36,7 @@ const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").th
 const chip = (on: boolean) =>
   cn(
     "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink",
+    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
   );
 const example = "pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 py-2 text-left text-body font-medium text-brand";
 const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
@@ -236,7 +236,7 @@ export function BatchForm({
                   }}
                   className={cn(on ? chip(true) : example, "text-small")}
                 >
-                  {on && <Check className="size-4 shrink-0" aria-hidden />}
+                  {on && <Check className="chip-pop size-4 shrink-0" aria-hidden />}
                   <span className="break-words">{s}</span>
                 </button>
               );

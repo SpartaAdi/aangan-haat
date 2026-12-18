@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase, noHorizontalOverflow, settled } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
 import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -146,6 +146,8 @@ test.describe("S11b · gate, privacy, RLS", { tag: "@critical" }, () => {
     expect(() => sql(`update public.business set name = 'Candle and cake corner' where id = '${ids.made}'`)).toThrow(/food goes on a food page/);
     // Bio screen: the sentence is shown, not a generic failure.
     await p.goto("/host/bio");
+    // V2b: wait until the box has started (hydrated); typed earlier, Save sent the old bio under load (flaked 3 in 4).
+    await untilLive(p.locator("textarea"));
     await p.locator("textarea").fill("I stitch blouses and also offer physiotherapy for back pain at home.");
     await p.getByRole("button", { name: "Save" }).click();
     await expect(p.getByText("isn't allowed on Aangan")).toBeVisible();

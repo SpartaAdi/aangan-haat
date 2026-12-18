@@ -140,6 +140,34 @@ test.describe("S13a · host helpers", () => {
     await guest.close();
   });
 
+  test("V2b · one meaning of 'Unpaid': Today tile, Payments and How it's going show the same count (and the same ₹)", { tag: "@critical" }, async ({ baseURL }) => {
+    // Not marked paid: today ₹300, 20 days ago ₹200, a pre-order in 2 days ₹100 (all on Payments: last 30 days);
+    // 40 days ago ₹500 (too old for Payments); one paid today ₹999. So 3 unpaid, ₹600, on every screen.
+    const order = (day: string, rupees: number, qty: number, paid: boolean) => {
+      const id = uuid(
+        sql(`insert into public.food_order (business_id, customer_name, tower_id, customer_flat, pickup_on${paid ? ", paid_method, paid_at" : ""})
+             values ('${ids.kitchen}', 'Bina', (select id from public.tower where code = 'A3'), '402', '${day}'${paid ? ", 'cash', now()" : ""}) returning id`),
+      );
+      sql(`insert into public.food_order_line (order_id, item_name, price_paise, qty) values ('${id}', 'Rajma chawal', ${rupees * 100}, ${qty})`);
+    };
+    const today = istToday();
+    order(today, 150, 2, false);
+    order(addDays(today, -20), 200, 1, false);
+    order(addDays(today, 2), 100, 1, false);
+    order(addDays(today, -40), 500, 1, false);
+    order(today, 999, 1, true);
+    const p = asha.page;
+    await choose(asha, baseURL!, ids.kitchen);
+    await p.goto("/host/food/payments");
+    await expect(p.getByTestId("unpaid-row")).toHaveCount(3);
+    await p.goto("/host/today");
+    await expect(p.getByTestId("tile-payments")).toContainText("3 not paid");
+    await p.goto("/host/insights");
+    const card = p.getByTestId("insight-unpaid");
+    await expect(card).toContainText("₹600");
+    await expect(card).toContainText("Not marked paid, last 30 days · 3 on Payments");
+  });
+
   test("price helper: 120 materials, 60 min at ₹200/hour, 0 other → cost ₹120, with time ₹320; 'Use' fills the price", async ({ baseURL }) => {
     const p = asha.page;
     await choose(asha, baseURL!, ids.kitchen);

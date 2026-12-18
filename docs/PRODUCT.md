@@ -57,7 +57,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | Route | Screen | Who | Notes |
 |---|---|---|---|
 | `/` | Home (S-08) | guest, resident | search, chips, feed; guest gets Sign in button |
-| `/host/insights` | How it's going (S13a) | host | per chosen page: ≤ 4 cards from her own records; 1st–7th: last month's summary (Copy / Share / Excel); one published tip. From Your page and More; not for event pages |
+| `/host/insights` | How it's going (S13a) | host | per chosen page: ≤ 4 cards from her own records; 1st–7th: last month's summary (Copy / Share / Excel); one published tip. From Your page and More; not for event pages. V2b: the "Not marked paid" card = what Payments lists (last 30 days), the month only in the monthly summary |
 | `/host/tips` | Tips (S13a) | host | published growth tips only (admin publishes); from More and How it's going |
 | `/admin/tips` | Tips (S13a) | admin | 8 drafts → Publish / Unpublish / Edit (en + hi), audit-logged |
 | `/search` | Search results | guest, resident | |
@@ -102,3 +102,12 @@ from another day" (fetched when their button is pressed, then mounted closed so 
 Your page: Need help sheet (same). Home: filters sheet (fetched on press; mounted on first open). Listing page (S10): trial
 sheet (fetched on press of "Book free trial", mounted closed). S11b: the Request / Order on WhatsApp sheet on service and made-at-home pages (fetched on press, then mounted). S13a: the "Help me set a price" sheet next to the batch fee, menu item and catalogue item price (fetched on press, warmed on touch). See ARCHITECTURE.md
 decision log, 12 Dec 2026.
+
+
+### "Unpaid" (V2b, Aditya 18 Dec 2026: one meaning everywhere it shows now)
+Unpaid = **what the Payments screen lists**: orders / jobs not marked paid with a date in the last 30 days (upcoming pre-orders included) and, for food, unpaid tiffin dues of this month and last. No database change: every screen reads the same functions (`food_unpaid`, `tiffin_dues`, `catalog_unpaid`).
+- Food / Catalogue **Payments**: lists them ("… last 30 days" in the intro).
+- Food / Service / Made **Today › Payments tile**: "N not paid" / "N unpaid" = the count of those rows.
+- **How it's going** (current month view): "Not marked paid, last 30 days · N on Payments" with the ₹ total of the same rows.
+- **Monthly summary** (1st–7th): keeps last month's own figure ("Not marked paid, from {month}"), labelled as that month.
+- **Fees** (class): monthly dues ("Not paid yet" for the month shown); a monthly bill, not part of this rule.

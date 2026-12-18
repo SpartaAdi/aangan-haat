@@ -18,7 +18,7 @@ import { cancelOnce, changeTimeOnce, removeCancel, removeExtraClass, removeTimeC
 const chip = (on: boolean) =>
   cn(
     "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink",
+    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
   );
 const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 const outline = "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-3 py-2 text-body font-semibold text-brand";

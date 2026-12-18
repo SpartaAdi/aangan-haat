@@ -144,12 +144,16 @@ sql(`insert into public.grievance (profile_id, body, status, reply_note, acknowl
 // V2a: trials on (the trial sheet), a food / service / made page with items, a tiffin invite, a parent invite, a claim
 // link, published ideas. Names at the database limits where it matters.
 sql(`update public.business set offers_trial = true where id = '${biz}'`);
-const owner = () => {
-  const oid = sql(`insert into auth.users (id, phone, phone_confirmed_at, aud, role) values (gen_random_uuid(), '91${mob()}', now(), 'authenticated', 'authenticated') returning id`);
-  sql(`update public.profile set full_name = 'Annapoorna Krishnamoorthy', roles = '{resident,host}' where id = '${oid}'`);
-  return oid;
+// V2b: the food / service / made owners sign in too, so their host screens get shots.
+const hostOf = async (first, last, tower) => {
+  const h = await signIn(mob(), first, last);
+  sql(`update public.profile set full_name = ${q(`${first} ${last}`)}, roles = '{resident,host}', last_mode = 'host', tower_id = (select id from public.tower where code = '${tower}'), flat_no = '${tower}-1203', flat_status = 'verified' where id = '${h.id}'`);
+  return h;
 };
-const foodOwner = owner();
+const foodHost = await hostOf("Annapoorna", "Krishnamoorthy", "A5");
+const svcHost = await hostOf("Rukmini", "Venkataraghavan", "B7");
+const madeHost = await hostOf("Meenakshi", "Sundaresan", "A2");
+const foodOwner = foodHost.id;
 const food = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_answers, host_states_at, fssai_no, fssai_status, status, published_at)
   values ('${foodOwner}', 'food', 'cakes_bakes', 'Annapoorna''s Home Kitchen — Tiffin, Cakes & Festive Sweets', 'tower', (select id from public.tower where code = 'A5'), '{everyone}',
           ${q(BIO.slice(0, 200))}, 'Pickup after 5 PM', '{"smoke_free": true, "pets": false, "air_purifier": false, "camera": false}', now(), '12345678901234', 'checked', 'live', now()) returning id`);
@@ -162,14 +166,28 @@ const TIFFIN_TOKEN = "v2aShotsTiffinInviteToken0000001";
 sql(`insert into public.tiffin_subscriber (plan_id, business_id, first_name, tower_id, start_on, invite_hash, invite_expires_at)
   values ('${plan}', '${food}', 'Thirumalai', (select id from public.tower where code = 'A6'), '${TODAY}', private.token_hash('${TIFFIN_TOKEN}'), now() + interval '30 days')`);
 const svc = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states_at, status, published_at)
-  values ('${owner()}', 'service', 'tailoring', 'Blouse stitching, alterations and fall-pico by Rukmini', 'tower', (select id from public.tower where code = 'B7'), '{everyone}', ${q(BIO.slice(0, 200))}, 'Every day', now(), 'live', now()) returning id`);
+  values ('${svcHost.id}', 'service', 'tailoring', 'Blouse stitching, alterations and fall-pico by Rukmini', 'tower', (select id from public.tower where code = 'B7'), '{everyone}', ${q(BIO.slice(0, 200))}, 'Every day', now(), 'live', now()) returning id`);
 sql(`insert into public.catalog_item (business_id, kind, name, price_paise, unit, note) values
   ('${svc}', 'service', 'Blouse stitching with lining and princess cut', 45000, 'per blouse', 'Bring your own fabric'),
   ('${svc}', 'service', 'Fall-pico', 6000, 'per saree', null)`);
 const made = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states_at, status, published_at)
-  values ('${owner()}', 'made', 'candles', 'Hand-painted clay diyas and soy candles', 'tower', (select id from public.tower where code = 'A2'), '{everyone}', ${q(BIO.slice(0, 200))}, 'Every day', now(), 'live', now()) returning id`);
+  values ('${madeHost.id}', 'made', 'candles', 'Hand-painted clay diyas and soy candles', 'tower', (select id from public.tower where code = 'A2'), '{everyone}', ${q(BIO.slice(0, 200))}, 'Every day', now(), 'live', now()) returning id`);
 sql(`insert into public.catalog_item (business_id, kind, name, price_paise, unit, stock) values ('${made}', 'made', 'Set of 12 hand-painted diyas', 24000, 'per set', 3)`);
 sql(`insert into public.catalog_item (business_id, kind, name, price_paise, unit, lead_days) values ('${made}', 'made', 'Soy candle in a brass urli', 99900, null, 5)`);
+// V2b: orders / jobs so prep list, payments, Today tile notes and How it's going show numbers. Unpaid on purpose in
+// three windows (today, 20 days ago, 40 days ago) plus an upcoming pre-order, so the "Unpaid" rules can be compared.
+const logOrder = (biz, table, dayCol, lineTable, fk, itemTable, itemFk, day, qty, name, paid) => {
+  const id = sql(`insert into public.${table} (business_id, customer_name, tower_id, customer_flat, ${dayCol}${paid ? ", paid_method, paid_at" : ""})
+    values ('${biz}', ${q(name)}, (select id from public.tower where code = 'B14'), '1203', '${day}'${paid ? ", 'upi', now()" : ""}) returning id`);
+  sql(`insert into public.${lineTable} (${fk}, ${itemFk}, item_name, price_paise, qty)
+    select '${id}', i.id, i.name, i.price_paise, ${qty} from public.${itemTable} i where i.business_id = '${biz}' order by i.created_at limit 1`);
+};
+const LONG = "Priyadarshini Chandrasekharan";
+for (const [day, qty, paid] of [[TODAY, 12, false], [TODAY, 3, true], [TODAY, 1, false], [addDays(TODAY, -20), 2, false], [addDays(TODAY, -40), 4, false], [addDays(TODAY, 3), 6, false]]) {
+  logOrder(food, "food_order", "pickup_on", "food_order_line", "order_id", "menu_item", "menu_item_id", day, qty, LONG, paid);
+  logOrder(svc, "catalog_job", "job_on", "catalog_job_line", "job_id", "catalog_item", "item_id", day, Math.min(qty, 9), LONG, paid);
+}
+logOrder(made, "catalog_job", "job_on", "catalog_job_line", "job_id", "catalog_item", "item_id", TODAY, 2, LONG, false);
 const codeOf = (id) => sql(`select page_code from public.business where id = '${id}'`);
 const foodCode = codeOf(food), svcCode = codeOf(svc), madeCode = codeOf(made);
 const JOIN_TOKEN = "v2aShotsJoinInviteToken000000001";
@@ -277,6 +295,43 @@ const SCREENS = [
   ["host-states", host, "/host/states"],
   ["host-when", host, "/host/when"],
   ["host-profile", host, "/profile"],
+  // V2b: the rest of the class host screens, then food, service and made-at-home host screens.
+  ["host-message", host, "/host/message"],
+  ["host-trials", host, "/host/trials"],
+  ["host-trial", host, "/host/trial"],
+  ["today-add", host, "/host/today/add"],
+  ["today-extra", host, "/host/today/extra"],
+  ["attendance-list", host, "/host/attendance"],
+  ["host-insights", host, "/host/insights"],
+  ["host-tips", host, "/host/tips"],
+  ["food-today", foodHost, "/host/today"],
+  ["food-your-page", foodHost, "/host"],
+  ["food-menu", foodHost, "/host/food/menu"],
+  ["food-menu-item", foodHost, "/host/food/menu/item"],
+  ["food-fssai", foodHost, "/host/food/fssai"],
+  ["food-declaration", foodHost, "/host/food/declaration"],
+  ["food-orders", foodHost, "/host/food/orders"],
+  ["food-orders-new", foodHost, "/host/food/orders/new"],
+  ["food-payments", foodHost, "/host/food/payments"],
+  ["food-message", foodHost, "/host/food/message"],
+  ["food-drop", foodHost, "/host/food/drop"],
+  ["food-tiffin", foodHost, "/host/food/tiffin"],
+  ["food-tiffin-plan", foodHost, "/host/food/tiffin", { click: "details summary", show: '[data-testid="plan-day-7"]' }],
+  ["food-insights", foodHost, "/host/insights"],
+  ["svc-today", svcHost, "/host/today"],
+  ["svc-your-page", svcHost, "/host"],
+  ["svc-catalog", svcHost, "/host/catalog"],
+  ["svc-item", svcHost, "/host/catalog/item"],
+  ["svc-away", svcHost, "/host/catalog/away"],
+  ["svc-jobs", svcHost, "/host/catalog/jobs"],
+  ["svc-jobs-new", svcHost, "/host/catalog/jobs/new"],
+  ["svc-payments", svcHost, "/host/catalog/payments"],
+  ["svc-share", svcHost, "/host/catalog/share"],
+  ["svc-insights", svcHost, "/host/insights"],
+  ["made-today", madeHost, "/host/today"],
+  ["made-catalog", madeHost, "/host/catalog"],
+  ["made-jobs", madeHost, "/host/catalog/jobs"],
+  ["made-payments", madeHost, "/host/catalog/payments"],
   ...(adminOk
     ? [
         ["admin", admin, "/admin"],
@@ -327,8 +382,8 @@ async function checks(page) {
     for (const el of document.querySelectorAll('a[href], button, select, input:not([type=hidden]), textarea, [role=button], [role=radio], [role=tab], [role=switch], [role=checkbox], summary')) {
       if (!vis(el) || el.closest("[aria-hidden=true]")) continue;
       let r = el.getBoundingClientRect();
-      // A visually hidden input inside a label: measure the label.
-      if ((el.tagName === "INPUT" && (r.width < 2 || r.height < 2)) && el.closest("label")) r = el.closest("label").getBoundingClientRect();
+      // V2b: any input inside its label (tiffin day chips) is tapped through the whole label, so measure that.
+      if (el.tagName === "INPUT" && el.closest("label")) r = el.closest("label").getBoundingClientRect();
       if (r.width < 2 && r.height < 2) continue;
       const inline = el.tagName === "A" && getComputedStyle(el).display === "inline" && el.parentElement && ["P", "LI", "SPAN"].includes(el.parentElement.tagName);
       if (r.width < 44 || r.height < 44) (inline ? res.tiny : res.small).push(`${el.tagName.toLowerCase()} "${label(el)}" ${Math.round(r.width)}×${Math.round(r.height)}`);
@@ -360,6 +415,8 @@ for (const env of ENVS) {
       if (opts?.click) {
         await page.locator(opts.click).first().click();
         await page.waitForTimeout(800);
+        // V2b: bring a part of the opened screen into view before the shot (e.g. the tiffin day boxes).
+        if (opts.show) await page.locator(opts.show).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
       }
       await page.waitForTimeout(400);
       r.checks = await checks(page);

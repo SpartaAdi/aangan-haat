@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const choice = (on: boolean) =>
   cn(
     "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-chip border-[1.5px] px-4 text-body font-semibold",
-    on ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink",
+    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
   );
 
 export function TrialSettingForm({ page, on, note }: { page: string; on: boolean; note: string }) {

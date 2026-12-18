@@ -8,8 +8,8 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { cardViews, lastMonth, summaryDue, summaryText, type CardView } from "@/lib/insights/cards";
-import { insightWords, loadInsights, loadTips, tipOfDay } from "@/lib/insights/load";
+import { cardViews, lastMonth, summaryDue, summaryText, withPaymentsUnpaid, type CardView } from "@/lib/insights/cards";
+import { insightWords, loadInsights, loadPaymentsUnpaid, loadTips, tipOfDay } from "@/lib/insights/load";
 import { loadMyPage } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToPage } from "../BackToPage";
@@ -52,13 +52,16 @@ export default async function InsightsPage() {
   if (!page) redirect("/onboarding/host");
   const today = indiaToday();
   const showSummary = summaryDue(today) && page.type !== "event";
-  const [t, locale, now, last, tips] = await Promise.all([
+  const [t, locale, month, last, tips, unpaid] = await Promise.all([
     getTranslations("insights"),
     getLocale() as Promise<Locale>,
     page.type === "event" ? Promise.resolve(null) : loadInsights(supabase, page.id),
     showSummary ? loadInsights(supabase, page.id, lastMonth(today)) : Promise.resolve(null),
     loadTips(supabase, (await getLocale()) as Locale),
+    loadPaymentsUnpaid(supabase, page),
   ]);
+  // V2b (Q1): the "unpaid" card shows what Payments lists (last 30 days), the same number as the Today tile.
+  const now = month && withPaymentsUnpaid(month, unpaid);
   const w = insightWords((k, v) => t(k as never, v as never), locale);
   const tip = tipOfDay(tips, today);
   const excel = EXCEL[page.type];

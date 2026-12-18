@@ -109,7 +109,7 @@ export default async function DropPage({
                     <label className={`${card} pressable flex min-h-[52px] items-center gap-3`}>
                       <input type="checkbox" name="item" value={m.id} defaultChecked={!!drop && m.drop === drop.id} className="size-6 shrink-0 accent-brand" data-testid="drop-item" />
                       <span className="min-w-0 flex-1 break-words text-body text-ink">{m.name}</span>
-                      <span className="shrink-0 text-body font-semibold text-ink">{rupees(m.price)}</span>
+                      <span className="shrink-0 num-value text-h2 text-ink">{rupees(m.price)}</span>
                     </label>
                   </li>
                 ))}

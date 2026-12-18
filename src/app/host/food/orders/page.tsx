@@ -52,7 +52,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               href={`/host/food/orders?d=${x.d}`}
               prefetch={false}
               aria-current={x.d === day ? "date" : undefined}
-              className={cn(pill, x.d === day ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink")}
+              className={cn(pill, x.d === day ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink")}
               data-testid={`day-${x.d === today ? "today" : "tomorrow"}`}
             >
               {x.label}
@@ -122,7 +122,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     {o.name} · {o.tower}
                     {o.flat ? `-${o.flat}` : ""}
                   </span>
-                  <span className="shrink-0 text-body-strong text-ink">{rupees(o.total)}</span>
+                  <span className="shrink-0 num-value text-h2 text-ink">{rupees(o.total)}</span>
                 </p>
                 <p className="mt-1 break-words text-body text-ink-2">{o.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}</p>
                 {o.pickup_note && <p className="text-small text-ink-2">{o.pickup_note}</p>}

@@ -22,7 +22,7 @@ export default async function CatalogSharePage() {
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="break-words font-display text-h1 text-ink">{t("shareTitle")}</h1>
         {page.status !== "live" ? (
-          <EmptyState icon={<Share2 />} title={t("shareNotLive")} cta={{ label: t("shareNotLiveCta"), href: "/host" }} />
+          <EmptyState className={kind === "made" ? "empty-cat-made" : "empty-cat-services"} icon={<Share2 />} title={t("shareNotLive")} cta={{ label: t("shareNotLiveCta"), href: "/host" }} />
         ) : (
           <>
             <p className="text-body text-ink-2">{t("shareIntro")}</p>

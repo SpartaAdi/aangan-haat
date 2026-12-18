@@ -28,6 +28,8 @@ const groupOf = (r: FeeItem) => (r.status === "due" ? (r.said ? "said" : "due") 
 export function FeesList({ rows, scope = "" }: { rows: FeeItem[]; scope?: string }) {
   const t = useTranslations("fees");
   const [open, setOpen] = useState<string | null>(null);
+  // V2b: the row she just acted on. Its "Paid" chip springs in once (.tick-in), never on a page load.
+  const [just, setJust] = useState<string | null>(null);
   // Under a page heading (several pages) the groups are one level down.
   const H = scope ? "h3" : "h2";
 
@@ -68,10 +70,11 @@ export function FeesList({ rows, scope = "" }: { rows: FeeItem[]; scope?: string
                       <span className="block truncate text-small text-ink-2" title={r.sub}>{r.sub}</span>
                       {r.line && <span className="block break-words text-small text-ink-3">{r.line}</span>}
                       <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="whitespace-nowrap font-display text-h3 tabular-nums text-ink">{r.amount}</span>
+                        <span className="whitespace-nowrap num-value text-h2 text-ink">{r.amount}</span>
                         <span
                           className={cn(
                             "inline-block whitespace-nowrap rounded-chip px-2 py-0.5 text-small font-semibold",
+                            g === "paid" && just === r.id && "tick-in",
                             g === "paid" ? "bg-success/10 text-success-ink" : g === "said" ? "bg-brand-tint text-brand" : g === "waived" ? "bg-chip-neutral text-ink-3" : "bg-warn/10 text-warn-ink",
                           )}
                           data-testid="fee-status"
@@ -82,7 +85,13 @@ export function FeesList({ rows, scope = "" }: { rows: FeeItem[]; scope?: string
                     </span>
                     <ChevronRight className={cn("mt-0.5 size-5 shrink-0 text-ink-3 transition-transform duration-200 ease-out", open === r.id && "rotate-90")} aria-hidden />
                   </button>
-                  {open === r.id && <FeeActions row={r} onDone={() => setOpen(null)} />}
+                  {open === r.id && <FeeActions
+                      row={r}
+                      onDone={() => {
+                        setOpen(null);
+                        setJust(r.id);
+                      }}
+                    />}
                 </li>
               ))}
             </ul>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ChevronRight, ClipboardList, IndianRupee, Share2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -12,6 +13,9 @@ import { loadCatalogJobs, loadCatalogUnpaid } from "@/lib/catalog/load";
 import type { MyPage } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+
+/** V2b: the count in a tile note in Baloo (`.num-value`); the words stay Small. Server-rendered, no JS. */
+const num = (chunks: ReactNode) => <span className="num-value text-h2 leading-none">{chunks}</span>;
 
 const tile = "flex min-h-24 flex-col justify-between gap-2 rounded-card p-4 text-left";
 
@@ -60,14 +64,14 @@ export async function CatalogToday({ page, account }: { page: MyPage; account: A
             <ClipboardList className="size-8" aria-hidden />
             <span>
               <span className="block font-display text-h2 leading-tight">{t("tileLog", { kind })}</span>
-              <span className="block text-small opacity-90">{t("tileLogNote", { kind, n: todays.length })}</span>
+              <span className="block text-small opacity-90">{t.rich("tileLogNote", { kind, n: todays.length, num })}</span>
             </span>
           </Link>
           <Link href="/host/catalog/payments" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-payments">
             <IndianRupee className="size-7" aria-hidden />
             <span>
               <span className="block text-body-strong leading-tight text-ink">{t("tilePayments")}</span>
-              <span className="block text-small text-ink-2">{t("tilePaymentsNote", { n: unpaid.length })}</span>
+              <span className="block text-small text-ink-2">{t.rich("tilePaymentsNote", { n: unpaid.length, num })}</span>
             </span>
           </Link>
           <Link href="/host/catalog/share" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-share">

@@ -44,6 +44,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
         {mine.items.length === 0 ? (
           <EmptyState
+            className={kind === "made" ? "empty-cat-made" : "empty-cat-services"}
             icon={kind === "made" ? <Package /> : <Scissors />}
             title={t("listEmpty", { kind })}
             tips={[t("listEmptyTip1", { kind }), t("listEmptyTip2")]}
@@ -57,7 +58,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                   <Link href={`/host/catalog/item?id=${m.id}`} prefetch={false} className="pressable block">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 break-words text-body-strong text-ink">{m.name}</span>
-                      <span className="shrink-0 font-display text-h2 text-ink">{rupees(m.price)}</span>
+                      <span className="shrink-0 num-value text-h2 text-ink">{rupees(m.price)}</span>
                     </span>
                     {m.unit && <span className="block text-small text-ink-2">{m.unit}</span>}
                     {m.note && <span className="block break-words text-small text-ink-2">{m.note}</span>}

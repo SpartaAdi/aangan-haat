@@ -73,7 +73,7 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
       const shape = await r.evaluate((el) => {
         const text = el.querySelector("span.min-w-0")!;
         const title = text.querySelector("span")!;
-        const amount = text.querySelector("span.font-display")!;
+        const amount = text.querySelector("span.num-value")!; // V2b: the amount is .num-value (Baloo) now
         const chip = el.querySelector('[data-testid="fee-status"]')!;
         const [t, a, c, block] = [title, amount, chip, text].map((x) => x.getBoundingClientRect());
         return { title: title.textContent, titleBottom: t!.bottom, titleWidth: t!.width, blockWidth: block!.width, amountTop: a!.top, amountBottom: a!.bottom, chipTop: c!.top, chipBottom: c!.bottom, all: el.textContent ?? "" };
@@ -141,7 +141,7 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
     await p.getByTestId("fee-waive").click();
     const waived = p.getByTestId("fees-waived").getByTestId("fee-row").filter({ hasText: "Esha" });
     await expect(waived).toBeVisible();
-    await expect(waived.locator("span.font-display")).toHaveText("₹0");
+    await expect(waived.locator("span.num-value")).toHaveText("₹0");
     await expect(waived).toContainText("₹1,500"); // the usual fee, in the small line
     await expect(p.getByTestId("fees-due").getByTestId("fee-row")).toHaveCount(0);
     await expect(total(p, "Not paid yet")).toContainText("₹0");

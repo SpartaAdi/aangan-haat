@@ -38,7 +38,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </p>
         )}
         {mine.items.length === 0 ? (
-          <EmptyState icon={<ClipboardList />} title={t("needItems", { kind })} cta={{ label: t("addItem", { kind }), href: "/host/catalog/item" }} />
+          <EmptyState className={kind === "made" ? "empty-cat-made" : "empty-cat-services"} icon={<ClipboardList />} title={t("needItems", { kind })} cta={{ label: t("addItem", { kind }), href: "/host/catalog/item" }} />
         ) : (
           <Button asChild>
             <Link href="/host/catalog/jobs/new" prefetch={false} data-testid="log-job">
@@ -48,7 +48,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </Button>
         )}
         {groups.length === 0
-          ? mine.items.length > 0 && <EmptyState icon={<ClipboardList />} title={t("logEmpty", { kind })} tips={[t("logEmptyTip1", { kind }), t("logEmptyTip2")]} />
+          ? mine.items.length > 0 && <EmptyState className={kind === "made" ? "empty-cat-made" : "empty-cat-services"} icon={<ClipboardList />} title={t("logEmpty", { kind })} tips={[t("logEmptyTip1", { kind }), t("logEmptyTip2")]} />
           : groups.map((g) => (
               <section key={g.key} className="space-y-2" aria-labelledby={`g-${g.key}`} data-testid={`jobs-${g.key}`}>
                 <h2 id={`g-${g.key}`} className="font-display text-h2 text-ink">{g.title}</h2>
