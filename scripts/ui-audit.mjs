@@ -3,6 +3,8 @@
 //   overflow (page wider than the screen) · tap targets under 44×44 · text under 14 px · transitions on properties other
 //   than transform/opacity · axe-core WCAG 2 A/AA problems · a full-page screenshot.
 // Usage (repo root, app built and running): node scripts/ui-audit.mjs http://localhost:3100 <out-dir> [--only=slug,slug]
+//        [--envs=en-320,hi-big-320,en-big-320]   (V2a: before/after shots; default en-320 + hi-big-320)
+//        [--flat]                                (V2a: screenshots as <out>/<slug>-<env>.png, no sub-folders)
 // The worst-case data is the regression fixture for the next polish pass: long but real names (DB limits), Hindi, 0/1/many.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -15,6 +17,8 @@ const { AxeBuilder } = require("@axe-core/playwright");
 const base = process.argv[2];
 const out = process.argv[3];
 const only = (process.argv.find((a) => a.startsWith("--only=")) ?? "").slice(7).split(",").filter(Boolean);
+const envsArg = (process.argv.find((a) => a.startsWith("--envs=")) ?? "").slice(7).split(",").filter(Boolean);
+const flat = process.argv.includes("--flat");
 if (!base || !out) throw new Error("usage: node scripts/ui-audit.mjs <base-url> <out-dir>");
 const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q) => execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", q], { encoding: "utf8" }).trim();
@@ -137,6 +141,46 @@ sql(`update public.due set status = 'waived', marked_at = now() where id in (sel
 // Parent: a grievance with a long reply.
 sql(`insert into public.grievance (profile_id, body, status, reply_note, acknowledged_at) values ('${parent.id}', 'The listing for the tiffin service says no onion and garlic but my order had both. Please check with the host.', 'acknowledged', 'Thank you. We have spoken to the host and asked them to mark every dish clearly. We will close this in two days.', now())`);
 
+// V2a: trials on (the trial sheet), a food / service / made page with items, a tiffin invite, a parent invite, a claim
+// link, published ideas. Names at the database limits where it matters.
+sql(`update public.business set offers_trial = true where id = '${biz}'`);
+const owner = () => {
+  const oid = sql(`insert into auth.users (id, phone, phone_confirmed_at, aud, role) values (gen_random_uuid(), '91${mob()}', now(), 'authenticated', 'authenticated') returning id`);
+  sql(`update public.profile set full_name = 'Annapoorna Krishnamoorthy', roles = '{resident,host}' where id = '${oid}'`);
+  return oid;
+};
+const foodOwner = owner();
+const food = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_answers, host_states_at, fssai_no, fssai_status, status, published_at)
+  values ('${foodOwner}', 'food', 'cakes_bakes', 'Annapoorna''s Home Kitchen — Tiffin, Cakes & Festive Sweets', 'tower', (select id from public.tower where code = 'A5'), '{everyone}',
+          ${q(BIO.slice(0, 200))}, 'Pickup after 5 PM', '{"smoke_free": true, "pets": false, "air_purifier": false, "camera": false}', now(), '12345678901234', 'checked', 'live', now()) returning id`);
+sql(`insert into public.menu_item (business_id, name, price_paise, veg_mark, allergens) values
+  ('${food}', 'Eggless whole-wheat jaggery plum cake (500 g)', 60000, 'veg', '{gluten,milk,nuts}'),
+  ('${food}', 'Kesar kulfi', 8000, 'veg', '{milk}'),
+  ('${food}', 'Egg puffs', 2500, 'egg', '{egg,gluten}')`);
+const plan = sql(`insert into public.tiffin_plan (business_id, name, meals_per_day, days, price_paise) values ('${food}', 'Lunch tiffin', 1, '{1,2,3,4,5,6}', 300000) returning id`);
+const TIFFIN_TOKEN = "v2aShotsTiffinInviteToken0000001";
+sql(`insert into public.tiffin_subscriber (plan_id, business_id, first_name, tower_id, start_on, invite_hash, invite_expires_at)
+  values ('${plan}', '${food}', 'Thirumalai', (select id from public.tower where code = 'A6'), '${TODAY}', private.token_hash('${TIFFIN_TOKEN}'), now() + interval '30 days')`);
+const svc = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states_at, status, published_at)
+  values ('${owner()}', 'service', 'tailoring', 'Blouse stitching, alterations and fall-pico by Rukmini', 'tower', (select id from public.tower where code = 'B7'), '{everyone}', ${q(BIO.slice(0, 200))}, 'Every day', now(), 'live', now()) returning id`);
+sql(`insert into public.catalog_item (business_id, kind, name, price_paise, unit, note) values
+  ('${svc}', 'service', 'Blouse stitching with lining and princess cut', 45000, 'per blouse', 'Bring your own fabric'),
+  ('${svc}', 'service', 'Fall-pico', 6000, 'per saree', null)`);
+const made = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states_at, status, published_at)
+  values ('${owner()}', 'made', 'candles', 'Hand-painted clay diyas and soy candles', 'tower', (select id from public.tower where code = 'A2'), '{everyone}', ${q(BIO.slice(0, 200))}, 'Every day', now(), 'live', now()) returning id`);
+sql(`insert into public.catalog_item (business_id, kind, name, price_paise, unit, stock) values ('${made}', 'made', 'Set of 12 hand-painted diyas', 24000, 'per set', 3)`);
+sql(`insert into public.catalog_item (business_id, kind, name, price_paise, unit, lead_days) values ('${made}', 'made', 'Soy candle in a brass urli', 99900, null, 5)`);
+const codeOf = (id) => sql(`select page_code from public.business where id = '${id}'`);
+const foodCode = codeOf(food), svcCode = codeOf(svc), madeCode = codeOf(made);
+const JOIN_TOKEN = "v2aShotsJoinInviteToken000000001";
+sql(`insert into public.roster_invite (student_id, token_hash, created_by, expires_at)
+  select s.id, private.token_hash('${JOIN_TOKEN}'), '${host.id}', now() + interval '30 days' from public.student s where s.business_id = '${biz}' and s.child_first_name = 'Aadhya'`);
+const CLAIM_TOKEN = "v2aShotsClaimToken00000000000001";
+const draft = sql(`select id from public.business where owner_id = '${host.id}' and name = 'Sanskrit Shlokas'`);
+sql(`insert into public.claim_token (business_id, token_hash, created_by, expires_at) values ('${draft}', private.token_hash('${CLAIM_TOKEN}'), '${host.id}', now() + interval '7 days')`);
+sql(`update public.idea set status = 'published', published_at = coalesce(published_at, now())`);
+const ideaSlug = sql(`select slug from public.idea order by slug limit 1`);
+
 // Admin (email + TOTP like admin.spec).
 const admin = await signIn(adminM, "Aditya", "Admin");
 sql(`update public.profile set roles = '{resident,admin}' where id = '${admin.id}'`);
@@ -188,6 +232,22 @@ const SCREENS = [
   ["terms", guest, "/terms"],
   ["contact", guest, "/contact"],
   ["offline", guest, "/~offline"],
+  ["search", guest, "/search?q=dance"],
+  ["filters", guest, "/", { click: '[data-testid="more-filters"]' }],
+  ["trial-sheet", null, `/p/${code}`, { as: "parent", click: '[data-testid="trial-book"]' }],
+  ["food-page", guest, `/p/${foodCode}`],
+  ["food-order-sheet", null, `/p/${foodCode}`, { as: "parent", click: '[data-testid="food-order"]' }],
+  ["service-page", guest, `/p/${svcCode}`],
+  ["made-page", guest, `/p/${madeCode}`],
+  ["catalog-request-sheet", null, `/p/${svcCode}`, { as: "parent", click: '[data-testid="catalog-request"]' }],
+  ["tiffin-invite", null, `/tiffin/${TIFFIN_TOKEN}`, { as: "parent" }],
+  ["join", guest, `/join/${JOIN_TOKEN}`],
+  ["claim", guest, `/claim/${CLAIM_TOKEN}`],
+  ["ideas", null, "/ideas", { as: "parent" }],
+  ["idea", null, `/ideas/${ideaSlug}`, { as: "parent" }],
+  ["updates", null, "/updates", { as: "parent" }],
+  ["profile-settings", null, "/profile/settings", { as: "parent" }],
+  ["profile-alerts", null, "/profile/alerts", { as: "parent" }],
   ["home", parent, "/"],
   ["saved", parent, "/saved"],
   ["activities", parent, "/activities"],
@@ -233,10 +293,13 @@ const SCREENS = [
     : []),
 ].filter(([slug]) => !only.length || only.includes(slug));
 
-const ENVS = [
+const ALL_ENVS = [
   { name: "en-320", locale: "en", text: null },
   { name: "hi-big-320", locale: "hi", text: "large" },
+  { name: "hi-320", locale: "hi", text: null },
+  { name: "en-big-320", locale: "en", text: "large" },
 ];
+const ENVS = envsArg.length ? ALL_ENVS.filter((e) => envsArg.includes(e.name)) : ALL_ENVS.slice(0, 2);
 
 async function checks(page) {
   return page.evaluate(() => {
@@ -278,8 +341,9 @@ async function checks(page) {
 mkdirSync(out, { recursive: true });
 const report = {};
 for (const env of ENVS) {
-  mkdirSync(`${out}/${env.name}`, { recursive: true });
-  for (const [slug, who, path, opts] of SCREENS) {
+  if (!flat) mkdirSync(`${out}/${env.name}`, { recursive: true });
+  for (const [slug, who0, path, opts] of SCREENS) {
+    const who = opts?.as === "parent" ? parent : who0;
     const ctx = who ? who.ctx : await browser.newContext({ hasTouch: true, isMobile: true });
     const cookies = [{ name: "NEXT_LOCALE", value: env.locale, url: base }];
     if (!opts?.fresh) cookies.push({ name: "aangan_onboarded", value: "1", url: base });
@@ -293,11 +357,15 @@ for (const env of ENVS) {
       const resp = await page.goto(base + path, { waitUntil: "networkidle", timeout: 30_000 });
       r.status = resp?.status();
       r.landed = new URL(page.url()).pathname;
+      if (opts?.click) {
+        await page.locator(opts.click).first().click();
+        await page.waitForTimeout(800);
+      }
       await page.waitForTimeout(400);
       r.checks = await checks(page);
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).exclude("[data-sonner-toaster]").analyze();
       r.axe = axe.violations.map((v) => `${v.id} (${v.impact}) ×${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
-      await page.screenshot({ path: `${out}/${env.name}/${slug}.png`, fullPage: true });
+      await page.screenshot({ path: flat ? `${out}/${slug}-${env.name}.png` : `${out}/${env.name}/${slug}.png`, fullPage: !opts?.click });
     } catch (e) {
       r.error = String(e).slice(0, 300);
     }

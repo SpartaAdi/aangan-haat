@@ -26,25 +26,33 @@ export function useKeyboardOpen(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const vv = window.visualViewport;
-    const check = () => {
-      const typing = document.activeElement instanceof Element && document.activeElement.matches(TYPING);
-      const shrunk = vv ? window.innerHeight - vv.height > 150 : false;
-      setOpen(typing || shrunk);
-    };
-    // Leaving a field: come back a moment later, so a tap on Save finishes before anything moves under the finger.
+    const d = document;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let down = false;
+    const typing = () => !!d.activeElement?.matches(TYPING);
+    // V2a Part 0: the bar never comes back while a finger is down (it would land under it and take the tap).
+    const check = () => {
+      const open = typing() || (vv ? innerHeight - vv.height > 150 : false);
+      if (open || !down) setOpen(open);
+    };
+    // Leaving a field, or tapping a checkbox after typing (which focuses it): come back 300 ms after the finger
+    // lifts, so the tap finishes on what it started on.
     const later = () => {
       clearTimeout(timer);
       timer = setTimeout(check, 300);
     };
+    const on = (e: Event) => {
+      if (e.type[0] == "p") down = e.type == "pointerdown";
+      if (e.type == "focusin" && typing()) check();
+      else if (!down) later();
+    };
+    const evs = ["focusin", "focusout", "pointerdown", "pointerup", "pointercancel"];
     check(); // a field already focused before this script ran
-    document.addEventListener("focusin", check);
-    document.addEventListener("focusout", later);
+    for (const ev of evs) d.addEventListener(ev, on, true);
     vv?.addEventListener("resize", later);
     return () => {
       clearTimeout(timer);
-      document.removeEventListener("focusin", check);
-      document.removeEventListener("focusout", later);
+      for (const ev of evs) d.removeEventListener(ev, on, true);
       vv?.removeEventListener("resize", later);
     };
   }, []);
