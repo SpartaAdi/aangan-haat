@@ -27,7 +27,7 @@ export default async function FoodMessagePage() {
         <h1 className="break-words font-display text-h1 text-ink">{t("msgTitle")}</h1>
         <p className="text-body text-ink-2">{t("msgIntro")}</p>
         {on.length === 0 ? (
-          <EmptyState icon={<MessageCircle />} title={t("msgNone")} cta={{ label: t("menuTitle"), href: "/host/food/menu" }} />
+          <EmptyState className="empty-cat-food" icon={<MessageCircle />} title={t("msgNone")} cta={{ label: t("menuTitle"), href: "/host/food/menu" }} />
         ) : (
           <>
             <pre className={`${card} whitespace-pre-wrap break-words font-sans text-body text-ink`} data-testid="food-msg-text">

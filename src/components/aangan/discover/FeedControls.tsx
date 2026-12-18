@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { CategoryIcon } from "@/components/aangan/CategoryIcon";
+import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
 import {
   AGE_FILTERS,
   CHIPS,
@@ -80,10 +80,11 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                   data-testid={`chip-${c}`}
                   className={cn(
                     "pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-pill border-[1.5px] px-3 py-1 text-left text-small font-semibold leading-tight",
-                    on ? "border-brand bg-brand-tint text-brand" : "border-line bg-surface text-ink-2",
+                    // V2a: the category's own colours: icon in its ink; picked = its tint + ink (border in ink too).
+                    on ? cn("border-current", categoryClasses[CHIP_ICON[c]].tint, categoryClasses[CHIP_ICON[c]].ink) : "border-line bg-surface text-ink-2",
                   )}
                 >
-                  <CategoryIcon category={CHIP_ICON[c]} className="size-5 shrink-0" />
+                  <CategoryIcon category={CHIP_ICON[c]} className={cn("size-5 shrink-0", !on && categoryClasses[CHIP_ICON[c]].ink)} />
                   <span>{chipLabel[c]}</span>
                 </Link>
               </li>

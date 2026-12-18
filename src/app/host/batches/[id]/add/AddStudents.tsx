@@ -238,10 +238,10 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
               </p>
             )}
             <div className="space-y-4" aria-live="polite">
-              {section(t("ready", { n: groups.ready.length }), groups.ready, "text-success", "preview-ready")}
+              {section(t("ready", { n: groups.ready.length }), groups.ready, "text-success-ink", "preview-ready")}
               {section(t("secondChild", { n: groups.second.length }), groups.second, "text-ink", "preview-second", true)}
               {section(t("known", { n: groups.known.length }), groups.known, "text-ink", "preview-known", true)}
-              {section(t("duplicates", { n: groups.dupes.length }), groups.dupes, "text-warn", "preview-duplicates")}
+              {section(t("duplicates", { n: groups.dupes.length }), groups.dupes, "text-warn-ink", "preview-duplicates")}
               {section(t("invalid", { n: groups.invalid.length }), groups.invalid, "text-danger", "preview-invalid")}
             </div>
           </div>
@@ -302,7 +302,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
           />
           <p className="text-small text-ink-3">{t("joinedHint")}</p>
           {!joinedOk && (
-            <p role="alert" className="text-small font-semibold text-warn">
+            <p role="alert" className="text-small font-semibold text-warn-ink">
               {t("joinedRange")}
             </p>
           )}

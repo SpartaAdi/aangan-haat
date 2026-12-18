@@ -195,7 +195,7 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }:
       )}
       {fallback}
       {done && (
-        <p className="pop-in mt-4 flex items-center gap-2 text-body font-semibold text-success" role="status">
+        <p className="pop-in mt-4 flex items-center gap-2 text-body font-semibold text-success-ink" role="status">
           <span className="grid size-7 place-items-center rounded-pill bg-success text-white">
             <Check className="size-4" strokeWidth={3} aria-hidden />
           </span>

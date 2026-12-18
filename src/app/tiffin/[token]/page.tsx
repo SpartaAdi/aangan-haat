@@ -25,7 +25,7 @@ export default async function TiffinJoinPage({ params, searchParams }: { params:
     <>
       <TopBar title={t("joinBar")} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <div aria-hidden className="grid size-16 place-items-center rounded-pill bg-brand-tint text-brand">
+        <div aria-hidden className="grid size-16 place-items-center rounded-pill bg-cat-food-tint text-cat-food-ink">
           <Soup className="size-8" />
         </div>
         <h1 className="font-display text-h1 text-ink">{t("joinTitle")}</h1>

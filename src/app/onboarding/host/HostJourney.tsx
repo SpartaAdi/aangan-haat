@@ -1,9 +1,9 @@
 "use client";
 
-import { Building2, CakeSlice, GraduationCap, PartyPopper, Scissors, ShieldCheck, Sparkles } from "lucide-react";
+import { Building2, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef } from "react";
 import { CategoryIcon } from "@/components/aangan/CategoryIcon";
 import { Chip } from "@/components/aangan/Chip";
 import { ChoiceCard } from "@/components/aangan/ChoiceCard";
@@ -21,13 +21,6 @@ const ListingCard = dynamic(() => import("@/components/aangan/ListingCard").then
   loading: () => <div className="mt-4 aspect-[16/10] w-full rounded-card bg-chip-neutral" aria-hidden />,
 });
 
-const TYPE_ICON: Record<BusinessType, ReactNode> = {
-  class: <GraduationCap />,
-  food: <CakeSlice />,
-  service: <Scissors />,
-  made: <Sparkles />,
-  event: <PartyPopper />,
-};
 const TYPE_TINT: Record<BusinessType, string> = {
   class: "bg-cat-learn-tint text-cat-learn-ink",
   food: "bg-cat-food-tint text-cat-food-ink",
@@ -132,7 +125,7 @@ export function HostJourney({
             {BUSINESS_TYPES.map((type) => (
               <ChoiceCard
                 key={type}
-                icon={TYPE_ICON[type]}
+                icon={<CategoryIcon category={TYPE_TO_CARD_CATEGORY[type]} />}
                 iconClassName={TYPE_TINT[type]}
                 title={t(`type.${type}.title`)}
                 example={t(`type.${type}.example`)}

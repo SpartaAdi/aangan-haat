@@ -59,7 +59,7 @@ export default async function PublishPage() {
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         {page.status === "paused" ? (
-          <p className="rounded-card bg-surface p-4 text-body text-warn shadow-card">{t("paused")}</p>
+          <p className="rounded-card bg-surface p-4 text-body text-warn-ink shadow-card">{t("paused")}</p>
         ) : open.length > 0 || !check ? (
           <section className="rounded-card bg-surface p-4 shadow-card" data-testid="publish-open">
             <p className="text-body font-semibold text-ink">{t("notReady")}</p>

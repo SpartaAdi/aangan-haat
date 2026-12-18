@@ -94,7 +94,7 @@ export function RosterView({ batch, rows, locale, discounts = true }: { batch: R
 
   return (
     <>
-      <p className={cn("text-body font-semibold", batch.live >= batch.capacity ? "text-warn" : "text-ink")} data-testid="roster-seats">
+      <p className={cn("text-body font-semibold", batch.live >= batch.capacity ? "text-warn-ink" : "text-ink")} data-testid="roster-seats">
         {t("rosterSeats", { live: batch.live, capacity: batch.capacity })}
       </p>
       {live.length === 0 && left.length === 0 ? (

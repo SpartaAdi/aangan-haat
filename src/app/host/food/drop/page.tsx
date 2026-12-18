@@ -62,7 +62,7 @@ export default async function DropPage({
         <h1 className="break-words font-display text-h1 text-ink">{t("dropTitle")}</h1>
         <p className="text-body text-ink-2">{t("dropIntro")}</p>
         {status && (
-          <p role="status" className="text-body font-semibold text-success" data-testid="drop-status">
+          <p role="status" className="text-body font-semibold text-success-ink" data-testid="drop-status">
             {status}
           </p>
         )}
@@ -78,7 +78,7 @@ export default async function DropPage({
         )}
 
         {items.length === 0 ? (
-          <EmptyState icon={<UtensilsCrossed />} title={t("dropNeedItems")} cta={{ label: t("addItem"), href: "/host/food/menu/item" }} />
+          <EmptyState className="empty-cat-food" icon={<UtensilsCrossed />} title={t("dropNeedItems")} cta={{ label: t("addItem"), href: "/host/food/menu/item" }} />
         ) : (
           <form action={saveDrop} className="space-y-4" data-testid="drop-form">
             <input type="hidden" name="page" value={page.id} />

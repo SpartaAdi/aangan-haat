@@ -9,7 +9,8 @@ import { BackLink } from "@/components/aangan/BackLink";
 import { HistoryBack } from "@/components/aangan/HistoryBack";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { isClassHostView } from "@/lib/host/load";
-import { CategoryIcon } from "@/components/aangan/CategoryIcon";
+import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
+import { cn } from "@/lib/utils";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StickyCTA } from "@/components/aangan/StickyCTA";
 import { SafariHint } from "@/components/aangan/SafariHint";
@@ -133,6 +134,8 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   }));
   const host = page.host_first_name;
   const category = await categoryText(page);
+  const cardCat = TYPE_TO_CARD_CATEGORY[page.type];
+  const tlist = await getTranslations("listing");
   const place = await placeText(page);
   const audience = page.audience.includes("everyone")
     ? t("everyone")
@@ -200,12 +203,22 @@ export default async function PublicPageView({ params, searchParams }: Params) {
       {firstVisit && <LanguageBar />}
       <TopBar start={tc ? <BackLink href="/host" label={tc("back")} /> : backTo && tcBack ? <HistoryBack fallback={backTo} label={tcBack("back")} /> : undefined} />
       <main className="mx-auto max-w-lg pb-44">
-        <Gallery photos={photos} title={page.name} />
+        <Gallery
+          photos={photos}
+          title={page.name}
+          empty={
+            // V2a: no photo yet → the category's tint + its icon in its ink (as on the card thumbnail); the words stay as a caption.
+            <div className={cn("grid h-[30dvh] place-content-center justify-items-center gap-2", categoryClasses[cardCat].tint, categoryClasses[cardCat].ink)} data-testid="no-photo-hero">
+              <CategoryIcon category={cardCat} className="size-14 opacity-80" strokeWidth={1.5} />
+              <span className="text-small font-semibold">{tlist("noPhoto")}</span>
+            </div>
+          }
+        />
         <div className="space-y-5 px-4 pt-4">
           {!tc && <SafariHint />}
           <header>
-            <p className="inline-flex items-center gap-1.5 text-small font-semibold text-ink-3">
-              <CategoryIcon category={TYPE_TO_CARD_CATEGORY[page.type]} className="size-4" />
+            <p className={cn("inline-flex items-center gap-1.5 text-small font-semibold", categoryClasses[cardCat].ink)}>
+              <CategoryIcon category={cardCat} className="size-4" />
               {category}
             </p>
             <div className="mt-1 flex items-start justify-between gap-3">
@@ -252,10 +265,10 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                       {batchWhen(b.days, b.start, b.end, whenLabels, b.day_times)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: rangeText(b.age_band, b.age_band_to) })}
                     </p>
                     <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                      <span className="text-small text-ink-2">
-                        {b.fee === 0 ? <span className="font-display text-body-strong text-ink">{tr("free")}</span> : <><span className="font-display text-body-strong text-ink">{formatINR(b.fee, locale)}</span> {tr(`perCycle.${b.cycle}`)}</>}
+                      <span className="text-small text-ink-3">
+                        {b.fee === 0 ? <span className="num-value text-h2 text-success-ink">{tr("free")}</span> : <><span className="num-value text-h2 text-ink">{formatINR(b.fee, locale)}</span> {tr(`perCycle.${b.cycle}`)}</>}
                       </span>
-                      <span className={b.full || b.seats_left === 0 ? "text-small font-semibold text-warn" : "text-small font-semibold text-success"} data-testid="public-seats">
+                      <span className={b.full || b.seats_left === 0 ? "text-small font-semibold text-warn-ink" : "text-small font-semibold text-success-ink"} data-testid="public-seats">
                         {b.full || b.seats_left === 0 ? tb("full") : tb("seatsLeft", { n: Math.max(b.seats_left, 0) })}
                       </span>
                     </p>

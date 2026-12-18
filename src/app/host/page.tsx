@@ -255,14 +255,14 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         )}
 
         {reopened === "1" && page.status === "draft" && (
-          <p className="text-body font-semibold text-success" role="status" data-testid="page-reopened">
+          <p className="text-body font-semibold text-success-ink" role="status" data-testid="page-reopened">
             {tm("reopened")}
           </p>
         )}
 
         {page.status === "paused" && (
           <section className={card} data-testid="page-paused" aria-live="polite">
-            <p className="flex items-center gap-2 text-body font-semibold text-warn">
+            <p className="flex items-center gap-2 text-body font-semibold text-warn-ink">
               <PauseCircle className="size-5 shrink-0" aria-hidden />
               {tp("pausedTitle")}
             </p>
@@ -305,7 +305,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         {/* S6c (Aditya, 10 Dec): status → Edit your page + Batches → one small Share row → opens (small) → help. */}
         {page.status === "live" ? (
           <section className={card} data-testid="page-live">
-            <p className="flex items-center gap-2 font-display text-h2 text-success">
+            <p className="flex items-center gap-2 font-display text-h2 text-success-ink">
               <CheckCircle2 className="size-6 shrink-0" aria-hidden />
               {tp("liveTitle")}
             </p>

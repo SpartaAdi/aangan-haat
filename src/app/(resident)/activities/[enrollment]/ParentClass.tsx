@@ -40,7 +40,7 @@ const LeaveSheet = dynamic(() => import("./LeaveSheet").then((m) => m.LeaveSheet
 const chip = (on: boolean) =>
   cn(
     "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink",
+    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
   );
 
 type Failed = { kind: NoticeKind; from: string; to: string | null; reason: Reason | null };
@@ -267,13 +267,8 @@ export function ParentClass(p: {
   };
 
   const m = monthSummary(rows, p.today);
-  const monthLine = [
-    m.marked ? t("month", { present: m.present, marked: m.marked }) : t("monthNone"),
-    m.makeups ? t("monthMakeups", { n: m.makeups }) : null,
-    m.unmarked ? t("monthUnmarked", { n: m.unmarked }) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const monthMain = m.marked ? t("month", { present: m.present, marked: m.marked }) : t("monthNone");
+  const monthRest = [m.makeups ? t("monthMakeups", { n: m.makeups }) : null, m.unmarked ? t("monthUnmarked", { n: m.unmarked }) : null].filter(Boolean).join(" · ");
 
   const big = "justify-start";
   return (
@@ -286,7 +281,7 @@ export function ParentClass(p: {
           {t("days", { days: p.daysText })}{p.when ? ` · ${p.when}` : ""}
         </p>
         {(p.changes ?? []).map((c) => (
-          <p key={c} className="mt-1 rounded-chip bg-cat-food-tint px-2 py-1 text-small text-cat-food-ink" data-testid="class-time-change">{c}</p>
+          <p key={c} className="mt-1 rounded-chip bg-warn/10 px-2 py-1 text-small text-warn-ink" data-testid="class-time-change">{c}</p>
         ))}
       </header>
 
@@ -340,7 +335,7 @@ export function ParentClass(p: {
                   <p className="mt-0.5 text-small text-ink-2" data-testid="notice-status">
                     {hostWord("sentTo", "sentToNoName")}
                     {n.seen && (
-                      <span className="ml-2 font-semibold text-success" data-testid="notice-seen">
+                      <span className="ml-2 font-semibold text-success-ink" data-testid="notice-seen">
                         {t("seen")}
                       </span>
                     )}
@@ -385,7 +380,11 @@ export function ParentClass(p: {
 
       <section className="space-y-2" aria-labelledby="this-month">
         <h2 id="this-month" className="font-display text-h2 text-ink">{t("monthTitle")}</h2>
-        <p className="text-body text-ink" data-testid="month-summary">{monthLine}</p>
+        <p className="text-body text-ink" data-testid="month-summary">
+          {/* V2a: value > label: the two counts in Baloo H2, same words in both languages. */}
+          {monthMain.split(/(\d+)/).map((part, i) => (i % 2 ? <span key={i} className="num-value text-h2">{part}</span> : part))}
+          {monthRest && <span className="text-small text-ink-3">{[" ", monthRest].join("· ")}</span>}
+        </p>
         {m.makeups > 0 && <p className="text-small text-ink-2" data-testid="makeups-month">{t("makeupsMonth", { n: m.makeups })}</p>}
       </section>
 

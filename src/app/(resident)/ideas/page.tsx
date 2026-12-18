@@ -2,9 +2,12 @@ import { ChevronRight, Lightbulb } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { BackLink } from "@/components/aangan/BackLink";
+import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
 import { loadIdeas, type IdeaListItem } from "@/lib/ideas/load";
+import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Ideas and kits" };
 
@@ -21,6 +24,10 @@ export default async function IdeasPage() {
       {rows.map((x) => (
         <li key={x.slug}>
           <Link href={`/ideas/${x.slug}`} className="pressable flex min-h-14 items-center gap-3 py-3" data-testid="idea-item">
+            {/* V2a: the idea's type as its category icon on that category's tint (no new words). */}
+            <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", categoryClasses[TYPE_TO_CARD_CATEGORY[x.type]].tint, categoryClasses[TYPE_TO_CARD_CATEGORY[x.type]].ink)}>
+              <CategoryIcon category={TYPE_TO_CARD_CATEGORY[x.type]} className="size-5" />
+            </span>
             <span className="min-w-0 flex-1">
               <span className="block break-words text-body font-semibold text-ink">{x.title}</span>
               <span className="mt-0.5 block break-words text-small text-ink-2">{x.summary}</span>

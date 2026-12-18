@@ -63,7 +63,7 @@ export default async function HelpPage() {
                   {requests.map((r) => (
                     <li key={r.id} className="flex flex-wrap justify-between gap-x-3 text-body">
                       <span className="min-w-0 break-words text-ink">{t(`kind.${r.kind}`)}</span>
-                      <span className={r.status === "open" ? "text-ink-2" : r.status === "refused" ? "text-danger" : "text-success"}>{t(`requestStatus.${r.status}`)}</span>
+                      <span className={r.status === "open" ? "text-ink-2" : r.status === "refused" ? "text-danger" : "text-success-ink"}>{t(`requestStatus.${r.status}`)}</span>
                     </li>
                   ))}
                 </ul>
@@ -95,7 +95,7 @@ export default async function HelpPage() {
                   <li key={c.id} className="space-y-1">
                     <p className="flex flex-wrap justify-between gap-x-3 text-body">
                       <span className="font-semibold text-ink">{refText(c.ref)}</span>
-                      <span className={c.status === "resolved" ? "text-success" : "text-ink-2"}>{t(`status.${c.status}`)}</span>
+                      <span className={c.status === "resolved" ? "text-success-ink" : "text-ink-2"}>{t(`status.${c.status}`)}</span>
                     </p>
                     <p className="line-clamp-2 break-words text-small text-ink-2">{c.body}</p>
                     {c.status === "open" && <p className="text-small text-ink-3">{t("dueBy", { time: when(c.ack_due_at) })}</p>}

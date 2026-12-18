@@ -67,7 +67,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </nav>
 
         {sp.added === "1" && (
-          <p role="status" className="text-body font-semibold text-success" data-testid="order-added">
+          <p role="status" className="text-body font-semibold text-success-ink" data-testid="order-added">
             {t("saveOrder")} ✓
           </p>
         )}
@@ -101,7 +101,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </section>
 
         {menu.length === 0 ? (
-          <EmptyState icon={<ClipboardList />} title={t("errNoMenu")} cta={{ label: t("addItem"), href: "/host/food/menu/item" }} />
+          <EmptyState className="empty-cat-food" icon={<ClipboardList />} title={t("errNoMenu")} cta={{ label: t("addItem"), href: "/host/food/menu/item" }} />
         ) : (
           <Button asChild>
             <Link href={`/host/food/orders/new?d=${day}`} prefetch={false} data-testid="log-order">
@@ -112,7 +112,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         )}
 
         {data.orders.length === 0 ? (
-          menu.length > 0 && <EmptyState icon={<ClipboardList />} title={t("ordersEmpty")} tips={[t("ordersEmptyTip1"), t("ordersEmptyTip2")]} />
+          menu.length > 0 && <EmptyState className="empty-cat-food" icon={<ClipboardList />} title={t("ordersEmpty")} tips={[t("ordersEmptyTip1"), t("ordersEmptyTip2")]} />
         ) : (
           <ul className="space-y-2" data-testid="order-list">
             {data.orders.map((o) => (

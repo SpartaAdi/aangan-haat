@@ -13,7 +13,7 @@ export function RetentionTest() {
   const [done, setDone] = useState<string | null>(null);
   return (
     <section className="rounded-card border-[1.5px] border-dashed border-warn bg-surface p-4" data-testid="retention-test">
-      <p className="text-body font-semibold text-warn">{t("testTitle")}</p>
+      <p className="text-body font-semibold text-warn-ink">{t("testTitle")}</p>
       <p className="mt-1 text-small text-ink-2">{t("testBody")}</p>
       <Button
         type="button"

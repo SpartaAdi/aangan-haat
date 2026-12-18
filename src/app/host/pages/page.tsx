@@ -69,12 +69,12 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
         </header>
 
         {full === "1" && (
-          <p className={cn(card, "text-body text-warn")} role="status" data-testid="pages-full">
+          <p className={cn(card, "text-body text-warn-ink")} role="status" data-testid="pages-full">
             {t("full", { max: MAX_PAGES })}
           </p>
         )}
         {deleted === "1" && (
-          <p className="text-body font-semibold text-success" role="status" data-testid="pages-deleted">
+          <p className="text-body font-semibold text-success-ink" role="status" data-testid="pages-deleted">
             {t("deleted")}
           </p>
         )}
@@ -84,7 +84,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
           </p>
         )}
         {closed === "1" && (
-          <p className="text-body font-semibold text-success" role="status" data-testid="pages-closed">
+          <p className="text-body font-semibold text-success-ink" role="status" data-testid="pages-closed">
             {t("closed")}
           </p>
         )}
@@ -94,7 +94,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
           </p>
         )}
         {reopenFull === "1" && (
-          <p className={cn(card, "text-body text-warn")} role="status" data-testid="pages-reopen-full">
+          <p className={cn(card, "text-body text-warn-ink")} role="status" data-testid="pages-reopen-full">
             {t("reopenFull", { max: MAX_PAGES })}
           </p>
         )}
@@ -111,7 +111,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
               {p.id === current ? (
                 <Link href="/host" prefetch={false} className="pressable flex min-h-14 items-start gap-3 px-4 py-3">
                   <PageLine page={p} status={status(p)} type={th(`${p.type}.title`)}>
-                    <span className="mt-1 inline-flex items-center gap-1 text-small font-semibold text-success">
+                    <span className="mt-1 inline-flex items-center gap-1 text-small font-semibold text-success-ink">
                       <CheckCircle2 className="size-4 shrink-0" aria-hidden />
                       {t("current")}
                     </span>
@@ -259,7 +259,7 @@ function PageLine({ page, status, type, children }: { page: HostPageItem; status
       <span className="min-w-0 flex-1">
         <span className="block break-words text-body-strong text-ink">{page.name}</span>
         <span className="block break-words text-small text-ink-2">{type}</span>
-        <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success" : page.status === "paused" ? "text-warn" : "text-ink-3")}>{status}</span>
+        <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success-ink" : page.status === "paused" ? "text-warn-ink" : "text-ink-3")}>{status}</span>
         {children}
       </span>
     </>

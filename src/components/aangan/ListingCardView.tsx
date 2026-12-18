@@ -95,7 +95,7 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
           </span>
         </p>
 
-        {note && <p className="text-small font-semibold text-warn">{note}</p>}
+        {note && <p className="text-small font-semibold text-warn-ink">{note}</p>}
 
         {(ageBand || when) && (
           <p className="text-small text-ink-2 break-words">
@@ -122,15 +122,15 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
         {(price || seatsLeft !== undefined) && (
           <p className="flex flex-wrap items-baseline gap-x-2 pt-0.5">
             {price === "free" ? (
-              <span className="text-body font-bold text-success">{t("free")}</span>
+              <span className="num-value text-h2 leading-tight text-success-ink">{t("free")}</span>
             ) : price ? (
               <span className="min-w-0">
-                <span className="text-body font-bold text-ink tabular-nums">{price.value}</span>
+                <span className="num-value text-h2 leading-tight text-ink">{price.value}</span>
                 {price.unit && <span className="ml-1 text-small text-ink-3">{price.unit}</span>}
               </span>
             ) : null}
             {seatsLeft !== undefined && (
-              <span className={cn("text-small font-semibold", seatsLeft <= 2 ? "text-warn" : "text-ink-2")}>
+              <span className={cn("text-small font-semibold", seatsLeft <= 2 ? "text-warn-ink" : "text-ink-2")}>
                 {t("seatsLeft", { count: seatsLeft })}
               </span>
             )}

@@ -19,7 +19,7 @@ export function PublishButton({ url, name }: { url: string; name: string }) {
   if (done) {
     return (
       <section className="space-y-3" aria-live="polite" data-testid="publish-done">
-        <p className="pop-in flex items-center gap-2 font-display text-h1 text-success">
+        <p className="pop-in flex items-center gap-2 font-display text-h1 text-success-ink">
           <PartyPopper className="size-7 shrink-0" aria-hidden />
           {t("doneTitle")}
         </p>

@@ -62,7 +62,7 @@ export default async function UpdatesPage() {
   };
   const Icon = (k: UpdateItem["k"]) => (k === "present" ? CheckCircle2 : k === "time" ? CalendarClock : k === "cancel" ? Ban : MessageCircle);
   const tint = (k: UpdateItem["k"]) =>
-    k === "present" ? "bg-success/10 text-success-ink" : k === "cancel" ? "bg-danger/10 text-danger" : k === "time" ? "bg-cat-food-tint text-cat-food-ink" : "bg-brand-tint text-brand";
+    k === "present" ? "bg-success/10 text-success-ink" : k === "cancel" ? "bg-danger/10 text-danger" : k === "time" ? "bg-warn/10 text-warn-ink" : "bg-brand-tint text-brand";
 
   return (
     <>
@@ -120,7 +120,7 @@ export default async function UpdatesPage() {
                         {[i.k === "message" ? i.class : null, dayDate(istDay(i.at), locale)].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    {i.unread && <span className="mt-2 size-2.5 shrink-0 rounded-pill bg-danger" aria-label={t("new")} data-testid="update-dot" />}
+                    {i.unread && <span className="mt-2 size-2.5 shrink-0 rounded-pill bg-brand" aria-label={t("new")} data-testid="update-dot" />}
                     <ChevronRight className="mt-2 size-5 shrink-0 text-ink-3" aria-hidden />
                   </Link>
                 </li>

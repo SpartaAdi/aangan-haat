@@ -223,7 +223,7 @@ export default async function TodayPage() {
                           </span>
                         )}
                         {b.changed && (
-                          <span className="mt-1 mr-1 inline-block rounded-chip bg-cat-food-tint px-2 py-0.5 text-small font-semibold text-cat-food-ink" data-testid="today-time-changed">
+                          <span className="mt-1 mr-1 inline-block rounded-chip bg-warn/10 px-2 py-0.5 text-small font-semibold text-warn-ink" data-testid="today-time-changed">
                             {t("timeChanged")}
                           </span>
                         )}

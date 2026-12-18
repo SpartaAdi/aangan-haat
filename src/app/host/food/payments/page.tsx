@@ -80,7 +80,7 @@ export default async function FoodPaymentsPage() {
           </section>
         )}
         {rows.length === 0 && dues.length > 0 ? null : rows.length === 0 ? (
-          <EmptyState icon={<IndianRupee />} title={t("payEmpty")} tips={[t("payEmptyTip")]} cta={{ label: t("ordersTitle"), href: "/host/food/orders" }} />
+          <EmptyState className="empty-cat-food" icon={<IndianRupee />} title={t("payEmpty")} tips={[t("payEmptyTip")]} cta={{ label: t("ordersTitle"), href: "/host/food/orders" }} />
         ) : (
           <ul className="space-y-2" data-testid="unpaid-list">
             {rows.map((o) => {

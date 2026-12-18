@@ -20,7 +20,7 @@ export async function UpdatesBell({ count }: { count: number | null }) {
       data-unread={count}
     >
       <Bell className="size-6" aria-hidden />
-      {count > 0 && <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-pill bg-danger ring-2 ring-bg" data-testid="updates-dot" />}
+      {count > 0 && <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-pill bg-brand ring-2 ring-bg" data-testid="updates-dot" />}
     </Link>
   );
 }

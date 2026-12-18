@@ -61,7 +61,7 @@ export async function FeedList({
     };
   };
   return (
-    <ul className="space-y-4" data-testid={testId}>
+    <ul className="stagger-in space-y-4" data-testid={testId}>
       {cards.map((c) => {
         const isSaved = saved.has(c.id);
         return (

@@ -13,7 +13,7 @@ type Problem = "type" | "tooBig" | "image" | "six" | "same" | "sameRejected" | "
 type Phase = "idle" | "preparing" | "sending";
 
 const chip = {
-  pending: "bg-cat-food-tint text-cat-food-ink",
+  pending: "bg-warn/10 text-warn-ink",
   live: "bg-cat-services-tint text-cat-services-ink",
   rejected: "bg-danger/10 text-danger",
 } as const;
