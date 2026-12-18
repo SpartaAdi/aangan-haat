@@ -257,6 +257,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 
 ## V2 polish (after S13a)
 **In:** colour, type and motion per screen, from `docs/plans/V2-polish.md` (EXISTS / WEAKER / NEW). Expected cost ₹0.
+**V2a as built (18 Dec 2026, branch `claude/happy-cray-xv4qxi`; Aditya "Go with defaults"):** Part 0: host bar never returns under a finger (fixes the tiffin `@critical` on iPhone; +73 B on host screens), S9c-5 test follows S13a's helpers card. Plan extended (shared pieces first, every screen, ₹0). Shared pieces: `.num-value` (Baloo + tabular figures) on card prices, class-page batch fee and "Came to 15 of 17"; "Free" in `success-ink`; status text `text-success`/`text-warn` → `*-ink` (AA) in ~30 places; time-changed chips and photo "pending" → warn, never Food tint; unread dot → brand violet; trial / leave / absence chips → Chip look (brand-tint); Home category chips in their own tint + ink; `/p` category line in category ink; "No photo yet" hero = category tint + big icon; EmptyState `empty-cat-*` CSS (food screens use Food). Motion (CSS only, +0 KB JS): first-6 feed stagger, trial-sent tick spring, Sent ↔ Undo fade, welcome dots scaleX. Entry: host onboarding uses the category icon set; tiffin invite in Food tint. Mark attendance +0 B in V2a. No database change, no flow change. Host screens screen-by-screen = V2b.
 
 ## S13a · Host helpers
 **In:** same UPI across pages, insights, price helper.

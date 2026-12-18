@@ -117,3 +117,14 @@ Shared-piece changes above will already show on these after V2a (chips, category
 - After shots at 320 px in English, Hindi and Bigger text (`ui-audit.mjs --envs=en-320,hi-320,en-big-320 --flat`) into `docs/plans/v2-shots/after/`, with `INDEX.md` pairing before / after; Today and Mark attendance included.
 - `node scripts/perf/bundle-report.mjs` before / after on every route; Mark attendance +0.0 KB (Part 0 already added 73 B for the host-bar fix; V2a adds no JS there).
 - Tests keep every test id and accessible name; any test that asserts a class or colour is updated in the same commit and listed.
+
+## V2a as built (18 Dec 2026)
+Approved by Aditya ("Go with defaults"). Built as planned, with these differences:
+- **Gallery dots:** the `/p/…` gallery has a "1 / 6" counter pill, not dots, so nothing to animate there. The welcome screen's dots got the `scaleX` growth instead (`.dot-grow`).
+- **Welcome card tints:** already Learn / Food / Services tints (EXISTS, not WEAKER).
+- **Tiffin plan days:** native checkboxes on a host screen, not hand-made chips → V2b.
+- **Hand-made chips** fixed in V2a: trial sheet (class + day), parent leave sheet, absence reason on one activity. Host forms with the same solid-violet chip (When, Host states, Message, Add students, Student sheet, Time change, Batch form, Trial setting, food orders day pills) → V2b.
+- **Status `*-ink`:** every text use outside admin (~30 places, host screens included); icons keep plain `success` / `warn` (graphics need 3:1, not 4.5:1). StatTile keeps plain colours (large text).
+- **EmptyState category:** CSS class `empty-cat-<key>` on the section instead of a prop, so EmptyState (also loaded on Mark attendance) gains 0 bytes. Used on the 5 food host screens now; catalogue screens in V2b (their category depends on the page).
+- **Fees "Paid" tick:** no spring. The chip shows on every page load, so a spring would be decoration, not a confirmation.
+- **Found, not fixed:** `text-body-strong` (≈ 98 uses) has no CSS rule (it exists only in `src/design/tokens.ts`), so those texts fall back to Body. V2b: add the utility or swap the class.

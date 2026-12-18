@@ -50,6 +50,8 @@ adds, removes or renames a screen.
    S10c: demand rows can be deleted with a reason (child's name · flat or phone · other); the audit filter lists every action.
 
 ## Screen inventory
+
+_V2a (18 Dec 2026): look and feel only (colours, number style, CSS motion). No screen, flow, tap count or wording changed._
 Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab host bar. "Guest" = signed out.
 
 | Route | Screen | Who | Notes |
