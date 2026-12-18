@@ -29,7 +29,7 @@ const EXTRA_MAX_DAYS = 60;
 type Problem = (typeof PROBLEMS)[number];
 
 const chip =
-  "pressable inline-flex min-h-11 cursor-pointer items-center justify-center rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40";
+  "pressable inline-flex min-h-11 cursor-pointer items-center justify-center rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40";
 const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
 /** Save: a plain form post (works before any JS loads); on success, Message step 2 opens prefilled (Q2). */

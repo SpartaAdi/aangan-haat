@@ -14,7 +14,7 @@ import { saveTimings } from "../actions";
 const chip = (on: boolean) =>
   cn(
     "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink",
+    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
   );
 
 const SHORTCUTS = [
@@ -85,7 +85,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
         <div className="grid gap-2" role="radiogroup" aria-label={t("modeTitle")}>
           {(["times", "appointment", "message"] as const).map((m) => (
             <button key={m} type="button" role="radio" aria-checked={v.mode === m} onClick={() => update({ mode: m })} className={cn(chip(v.mode === m), "justify-start text-left")}>
-              {v.mode === m && <Check className="size-4 shrink-0" aria-hidden />}
+              {v.mode === m && <Check className="chip-pop size-4 shrink-0" aria-hidden />}
               <span className="break-words">{m === "times" ? t("modeTimes") : t(m)}</span>
             </button>
           ))}

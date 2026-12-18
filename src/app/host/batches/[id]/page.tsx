@@ -48,8 +48,8 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
           <p className="mt-1 break-words text-body text-ink-2">
             {batchWhen(batch.days, batch.start_time, batch.end_time, L, batch.day_times)} · {batch.age_band === "adults" ? t("adults") : t("ages", { band: batch.age_band })}
           </p>
-          <p className="mt-1 text-body text-ink-2">
-            {batch.fee_amount === 0 ? <span className="font-display text-h2 text-ink">{t("free")}</span> : <><span className="font-display text-h2 text-ink">{formatINR(batch.fee_amount, locale)}</span> {t(`perCycle.${batch.fee_cycle}`)}</>}
+          <p className="mt-1 text-small text-ink-3">
+            {batch.fee_amount === 0 ? <span className="num-value text-h2 text-success-ink">{t("free")}</span> : <><span className="num-value text-h2 text-ink">{formatINR(batch.fee_amount, locale)}</span> {t(`perCycle.${batch.fee_cycle}`)}</>}
           </p>
           {batch.fee_cycle === "monthly" && batch.fee_by_days && (
             <p className="text-small text-ink-2" data-testid="fee-plans-line">

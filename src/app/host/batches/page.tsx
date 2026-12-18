@@ -61,8 +61,8 @@ export default async function BatchesPage() {
                         <p className="mt-0.5 break-words text-small text-ink-2">
                           {batchWhen(b.days, b.start_time, b.end_time, L, b.day_times)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: rangeText(b.age_band, b.age_band_to) })}
                         </p>
-                        <p className="mt-1 text-small text-ink-2">
-                          {b.fee_amount === 0 ? <span className="font-display text-body-strong text-ink">{t("free")}</span> : <><span className="font-display text-body-strong text-ink">{formatINR(b.fee_amount, locale)}</span> {t(`perCycle.${b.fee_cycle}`)}</>}
+                        <p className="mt-1 text-small text-ink-3">
+                          {b.fee_amount === 0 ? <span className="num-value text-h2 text-success-ink">{t("free")}</span> : <><span className="num-value text-h2 text-ink">{formatINR(b.fee_amount, locale)}</span> {t(`perCycle.${b.fee_cycle}`)}</>}
                         </p>
                         <p className={cn("mt-1 text-small font-semibold", full ? "text-warn-ink" : "text-success-ink")} data-testid="batch-seats">
                           {full ? t("full", { live: b.live, capacity: b.capacity }) : t("seats", { live: b.live, capacity: b.capacity, left: b.seats_left })}

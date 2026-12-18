@@ -20,7 +20,7 @@ export async function JobRow({ job: j, kind }: { job: CatalogJob; kind: "service
           {j.name} · {j.tower}
           {j.flat ? `-${j.flat}` : ""}
         </span>
-        <span className="shrink-0 text-body-strong text-ink">{rupees(j.total)}</span>
+        <span className="shrink-0 num-value text-h2 text-ink">{rupees(j.total)}</span>
       </p>
       <p className="mt-1 break-words text-body text-ink-2">{j.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}</p>
       <p className="text-small text-ink-2">

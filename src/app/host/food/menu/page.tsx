@@ -47,7 +47,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                   <Link href={`/host/food/menu/item?id=${m.id}`} prefetch={false} className="pressable block">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 break-words text-body-strong text-ink">{m.name}</span>
-                      <span className="shrink-0 font-display text-h2 text-ink">{rupees(m.price)}</span>
+                      <span className="shrink-0 num-value text-h2 text-ink">{rupees(m.price)}</span>
                     </span>
                     {m.unit && <span className="block text-small text-ink-2">{m.unit}</span>}
                     <ItemFacts item={m} />

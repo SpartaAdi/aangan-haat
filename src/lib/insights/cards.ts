@@ -5,7 +5,17 @@
  * No ratings, no comparison with other hosts, no society-wide number, no earnings or tax wording.
  */
 export type InsightKey = "students" | "attendance" | "trials" | "fees" | "orders" | "jobs" | "top" | "unpaid" | "tiffin";
-export type InsightCard = { key: InsightKey; value: number; prev?: number; base?: number; joined?: number; count?: number; item?: string };
+export type InsightCard = {
+  key: InsightKey;
+  value: number;
+  prev?: number;
+  base?: number;
+  joined?: number;
+  count?: number;
+  item?: string;
+  /** V2b (Q1): this "unpaid" card counts what Payments lists (last 30 days), not the month. */
+  last30?: boolean;
+};
 export type Insights = {
   type: "class" | "food" | "service" | "made" | "event";
   /** First day of the month shown (YYYY-MM-DD), and of the month before. */
@@ -82,7 +92,11 @@ export function cardViews(d: Insights, w: Words, current: boolean): CardView[] {
         out.push({ key: c.key, number: c.item ?? "", sentence: t("top", { kind, when, month, n: c.value }) });
         break;
       case "unpaid":
-        out.push({ key: c.key, number: w.inr(Math.round(c.value / 100)), sentence: t("unpaid", { kind, n: c.count ?? 0, when, month }) });
+        out.push({
+          key: c.key,
+          number: w.inr(Math.round(c.value / 100)),
+          sentence: c.last30 ? t("unpaid30", { n: c.count ?? 0 }) : t("unpaid", { kind, n: c.count ?? 0, when, month }),
+        });
         break;
       case "tiffin":
         out.push({ key: c.key, number: String(c.value), sentence: t("tiffin", { when, month }) });
@@ -90,6 +104,19 @@ export function cardViews(d: Insights, w: Words, current: boolean): CardView[] {
     }
   }
   return out.slice(0, MAX_CARDS);
+}
+
+/**
+ * V2b (Q1, Aditya 18 Dec 2026): "Unpaid" means one thing on every screen that shows it now: what the Payments screen
+ * lists (food_unpaid / catalog_unpaid: not marked paid, last 30 days; for food also the unpaid tiffin dues). The Today
+ * tile already counts exactly those rows, so the current "How it's going" card takes them too (amounts in paise).
+ * The monthly summary keeps the month's own figure from host_insights, labelled as that month.
+ */
+export function withPaymentsUnpaid(d: Insights, paise: number[]): Insights {
+  return {
+    ...d,
+    cards: d.cards.map((c) => (c.key === "unpaid" ? { key: "unpaid", value: paise.reduce((a, b) => a + b, 0), count: paise.length, last30: true } : c)),
+  };
 }
 
 /** The monthly summary as one plain message (Copy / Share to WhatsApp). Same numbers as the cards, nothing added. */

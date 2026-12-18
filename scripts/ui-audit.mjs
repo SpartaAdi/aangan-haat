@@ -144,11 +144,6 @@ sql(`insert into public.grievance (profile_id, body, status, reply_note, acknowl
 // V2a: trials on (the trial sheet), a food / service / made page with items, a tiffin invite, a parent invite, a claim
 // link, published ideas. Names at the database limits where it matters.
 sql(`update public.business set offers_trial = true where id = '${biz}'`);
-const owner = () => {
-  const oid = sql(`insert into auth.users (id, phone, phone_confirmed_at, aud, role) values (gen_random_uuid(), '91${mob()}', now(), 'authenticated', 'authenticated') returning id`);
-  sql(`update public.profile set full_name = 'Annapoorna Krishnamoorthy', roles = '{resident,host}' where id = '${oid}'`);
-  return oid;
-};
 // V2b: the food / service / made owners sign in too, so their host screens get shots.
 const hostOf = async (first, last, tower) => {
   const h = await signIn(mob(), first, last);

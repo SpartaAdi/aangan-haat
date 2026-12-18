@@ -2,7 +2,7 @@ import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
 import hi from "../../../messages/hi.json";
-import { cardViews, lastMonth, pct, summaryDue, summaryText, type Insights, type Words } from "./cards";
+import { cardViews, lastMonth, pct, summaryDue, summaryText, withPaymentsUnpaid, type Insights, type Words } from "./cards";
 
 const words = (messages: typeof en, locale: "en" | "hi"): Words => {
   const t = createTranslator({ locale, messages, namespace: "insights" });
@@ -72,6 +72,19 @@ describe("S13a · insight cards", () => {
     expect(v[1]).toMatchObject({ number: "Rajma chawal", sentence: "Most ordered in November · 3" });
     expect(v[2]).toMatchObject({ number: "₹320", sentence: "Not marked paid, from November · 2 orders" });
     expect(v[3]).toMatchObject({ number: "1", sentence: "Tiffin subscribers at the end of November" });
+  });
+  it("V2b Q1: the current unpaid card takes what Payments lists (last 30 days); other cards and the summary stay", () => {
+    const food: Insights = { ...base, type: "food", cards: [{ key: "orders", value: 3, prev: 1 }, { key: "unpaid", value: 32000, count: 2 }] };
+    // Payments: two orders (₹300, ₹100) + one tiffin due (₹3,000), in paise.
+    const now = withPaymentsUnpaid(food, [30000, 10000, 300000]);
+    expect(now.cards[0]).toEqual(food.cards[0]);
+    expect(now.cards[1]).toEqual({ key: "unpaid", value: 340000, count: 3, last30: true });
+    expect(cardViews(now, W, true)[1]).toMatchObject({ number: "₹3,400", sentence: "Not marked paid, last 30 days · 3 on Payments" });
+    expect(cardViews(withPaymentsUnpaid(food, []), W, true)[1]).toMatchObject({ number: "₹0", sentence: "Not marked paid, last 30 days · 0 on Payments" });
+    // A page without an unpaid card (class) is left alone.
+    expect(withPaymentsUnpaid(classData, [100])).toEqual(classData);
+    // The monthly summary is built from host_insights as before: the month's own figure.
+    expect(cardViews(food, W, false)[1]!.sentence).toBe("Not marked paid, from November · 2 orders");
   });
   it("service: jobs wording", () => {
     const svc: Insights = { ...base, type: "service", cards: [{ key: "jobs", value: 2, prev: 0 }, { key: "top", item: "Blouse stitching", value: 2 }, { key: "unpaid", value: 90000, count: 1 }] };

@@ -41,7 +41,7 @@ export default async function CatalogPaymentsPage() {
         <p className="text-body text-ink-2">{t("payIntro", { kind })}</p>
         <UpiCard pageId={page.id} upi={upi} same={sameUpiFor(upis, page.id)} />
         {rows.length === 0 ? (
-          <EmptyState icon={<IndianRupee />} title={tf("payEmpty")} tips={[t("payEmptyTip", { kind })]} cta={{ label: t("logTitle", { kind }), href: "/host/catalog/jobs" }} />
+          <EmptyState className={kind === "made" ? "empty-cat-made" : "empty-cat-services"} icon={<IndianRupee />} title={tf("payEmpty")} tips={[t("payEmptyTip", { kind })]} cta={{ label: t("logTitle", { kind }), href: "/host/catalog/jobs" }} />
         ) : (
           <ul className="space-y-2" data-testid="catalog-unpaid">
             {rows.map((j) => {
@@ -52,7 +52,7 @@ export default async function CatalogPaymentsPage() {
                     <span className="min-w-0 break-words text-body-strong text-ink">
                       {j.name} · {j.tower}
                     </span>
-                    <span className="shrink-0 font-display text-h2 text-ink">{rupees(j.total)}</span>
+                    <span className="shrink-0 num-value text-h2 text-ink">{rupees(j.total)}</span>
                   </p>
                   <p className="break-words text-small text-ink-2">
                     {vars.date} · {j.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}

@@ -242,7 +242,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           // S6c: which page these settings belong to, and one tap to the others.
           <Link href="/host/pages" prefetch={false} className={`${card} pressable flex min-h-14 items-center gap-3 py-3`} data-testid="page-switch">
             <span className="min-w-0 flex-1">
-              <span className="block text-small text-ink-2">{tm("working", { n: pages.length })}</span>
+              <span className="block text-balance text-small text-ink-2">{tm("working", { n: pages.length })}</span>
               <span className="block break-words text-body-strong text-ink" data-testid="page-switch-name">
                 {page.name}
               </span>

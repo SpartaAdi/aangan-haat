@@ -57,7 +57,7 @@ export default async function FoodPaymentsPage() {
                       <span className="min-w-0 break-words text-body-strong text-ink">
                         {d.name} · {d.tower}
                       </span>
-                      <span className="shrink-0 font-display text-h2 text-ink">{rupees(d.amount)}</span>
+                      <span className="shrink-0 num-value text-h2 text-ink">{rupees(d.amount)}</span>
                     </p>
                     <p className="break-words text-small text-ink-2">{t("dueLine", { plan: d.plan, month })}</p>
                     <CopyShare text={upi ? t("dueAskText", { ...vars, upi }) : t("dueAskTextNoUpi", vars)} testId="due-ask" />
@@ -93,7 +93,7 @@ export default async function FoodPaymentsPage() {
                     <span className="min-w-0 break-words text-body-strong text-ink">
                       {o.name} · {o.tower}
                     </span>
-                    <span className="shrink-0 font-display text-h2 text-ink">{rupees(o.total)}</span>
+                    <span className="shrink-0 num-value text-h2 text-ink">{rupees(o.total)}</span>
                   </p>
                   <p className="break-words text-small text-ink-2">
                     {date} · {o.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}
