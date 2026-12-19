@@ -1,0 +1,69 @@
+# Retention: what Aangan keeps, for how long, and what deletes it
+
+S12a, 19 Dec 2026. One row per table that can hold something about a person. "Nightly" = the 03:00 IST Vercel cron
+`/api/cron/verification-expiry` (it calls each `system_*` function with the server key). "Account deletion" = the
+S12a flow: Profile → Delete my account → 7 days → the same nightly job deletes the sign-in user, and the database
+cascade removes everything that hangs off the profile. **"Privacy §5"** = `content/legal/pilot-1/privacy.en.md` § 5.
+
+No period below was changed in S12a (brief: the DPDP 1-year question is lawyer item §7 Q4). S12a added jobs only
+where a row had none: marked **NEW**.
+
+## People and accounts
+
+| Table | Personal data | Kept | Deleted by | Privacy §5 says |
+|---|---|---|---|---|
+| `auth.users` (+ passkeys, sessions) | phone, email | until account deletion | **NEW** nightly `runAccountDeletion` → `auth.admin.deleteUser` | "Your account … until your account is deleted" |
+| `profile` | name, phone, email, tower, flat | until account deletion | cascade from `auth.users` | same |
+| `account_deletion` | profile id, dates | while waiting (7 days); a cancelled request 30 days | cascade with the account; **NEW** `system_purge_closed_records` (cancelled > 30 days) | *new line needed (S12b)* |
+| `consent` | purpose, yes/no, version, date | until account deletion (history: take-back adds a row, never edits) | cascade | "consent records … until your account is deleted" |
+| `resident_prefs`, `saved_listing`, `kitchen_follow`, `profile_feature`, `private.updates_seen` | choices, saved pages, follows | until account deletion | cascade | (account row) |
+| `push_subscription` | device endpoint + keys | 60 days without a working alert; else until account deletion | nightly `system_purge_push`; cascade | Alerts paragraph |
+| `private.push_log` | alert de-duplication keys (ids) | 3 days | nightly `system_purge_push` | — (ids only) |
+| `verification_request` | flat number typed, document path, result | file: decided or 30 days (1 day if never finished); record until account deletion | nightly `runVerificationExpiry`; account deletion removes the files first, then the cascade | "Flat document", "Record of the flat check" |
+| `demand_request` | "What are you looking for?" text (scrubbed) | 180 days | nightly `system_purge_demand` | yes |
+| `help_request` | your request, reply | open: until account deletion; **closed: 1 year after closing** | cascade; **NEW** `system_purge_closed_records` | "Complaints and help requests: until your account is deleted" → **change (Q6)** |
+| `grievance` | complaint text, reply | open: until account deletion; **resolved: 1 year after resolution** | cascade; **NEW** `system_purge_closed_records` | same → **change (Q6)** |
+| `page_report` | reason, scrubbed words, which page; reporter id (never shown) | **closed: 1 year after closing**; reporter id cleared when the reporter's account goes | **NEW** `system_purge_closed_records`; `reporter_id` on delete set null | *new line needed (S12b)* |
+| `audit_log` | account ids, action, reason code, counts | as long as Aangan runs | never (by design) | "admin log … kept for as long as Aangan runs" |
+| `private.sms_challenge` | phone, encrypted code | until it expires | cron `aangan-sms-challenge-expiry`, **now every 5 min** (was every minute; sign-in already refuses an expired code, so 5 min only tidies) | — |
+| `private.used_phone_token` | hash of a used Firebase token | 2 hours | on the next sign-in | — |
+| `private.rate_hit` | hashed key, counts | 1 day | cron `aangan-auth-sweep` (hourly) | — |
+| `cron.job_run_details` | job history (no personal data, but grew past 25k rows) | **7 days** | **NEW** cron `aangan-cron-history` (daily 03:11 IST) → `private.purge_cron_history()` | — |
+
+## Hosts, pages and classes
+
+| Table | Personal data | Kept | Deleted by | Privacy §5 says |
+|---|---|---|---|---|
+| `business` (+ `business_photo`, `menu_item`, `catalog_item`, `menu_drop`, `batch`, `food_declaration`, `fssai_check`, `tiffin_plan`) | the host's page, photos, FSSAI no. | while the page exists; a closed page 90 days after closing (once no child's details are kept) | nightly `system_delete_closed_pages`; photo files via `runPhotoWork`; **account deletion closes every page at once**, then the cascade | "FSSAI checks … until the page is deleted" |
+| `student` | child first name, age band, parent name + phone (as the host typed) | while the child is in the host's classes; 90 days after leaving, names + phone erased (stub keeps counts) | nightly `system_purge_left_students`; **NEW** at once when the parent takes back `child_data` (Q3) | "A child on a host's list …" (+ take-back line, S12b) |
+| `enrollment`, `enrollment_days`, `attendance`, `roster_invite` | which child, which days, present/absent | as `student`; deleted with the 90-day purge | nightly `system_purge_left_students`; **NEW** at once on take-back | same |
+| `attendance_notice` | parent's leave note | 30 days after its last day | nightly `system_purge_notices`; at once on take-back | "Parent notices" |
+| `due` | fee amount, paid date, method | while the page exists (host's money records; a removed child's rows stay as "Removed student") | with the page / account | *(S12b: say fees stay as "Removed student")* |
+| `host_message`, `host_message_to` | class messages | 90 days | nightly `system_purge_messages` | yes |
+| `batch_cancel`, `batch_time_change`, `batch_extra_session` | dates only | 30 days after the date | nightly `system_purge_messages` / host actions | — |
+| `trial_request` | child first name, age band | name wiped when settled; row 400 days | nightly `system_purge_trials`; take-back wipes the name at once | yes |
+| `food_order`, `food_order_line` | customer name + tower/flat as the seller typed | 180 days after pickup | nightly `system_purge_food_orders` | yes |
+| `catalog_job`, `catalog_job_line` | customer as typed | 180 days after the job date | nightly `system_purge_catalog_jobs` | yes |
+| `tiffin_subscriber`, `tiffin_notice`, `tiffin_due` | subscriber, flat (seller-only) | notices 180 days after they end; dues 13 months; roster until the seller deletes it or the page goes | nightly `system_food_extras_nightly` | yes |
+| `import_batch`, `draft_contact`, `claim_token` | owner's phone + first name in a noticeboard draft | 60 days unclaimed; phone + name deleted at once on claim | nightly `system_expire_drafts` | "Noticeboard drafts" |
+| `page_open_count` | counts per page per day | with the page | with the page | — (no person) |
+| `private.photo_file_purge` | file paths queued for deletion | until the file is gone | `runPhotoWork` | — |
+
+## No personal data
+
+`society`, `tower`, `idea`, `growth_tip`, `private.app_setting`, `private.auth_event_count` (counts only).
+
+## Download, take back, delete (S12a)
+
+- **Download my data** (Profile → Privacy & data): one Excel file, built on the server, 3 a day (audit `data.exported`,
+  counts only). Never another adult's phone, email or flat.
+- **Take back** (What you agreed to): optional purposes (alerts) and each child's `child_data`. A child's take-back
+  deletes the name, attendance, notices, days and invites at once and ends the enrolment; fee rows stay as "Removed
+  student" (host's money records, Q3). Required terms can't be taken back alone: "To stop, delete your account".
+- **Delete my account**: 7-day wait (Q2), pages close at once, children unlinked; the nightly job deletes flat-proof
+  files, then the sign-in user (passkeys with it), then the cascade. Firebase keeps no copy (the phone bridge deletes the
+  Firebase user right after sign-in). PostHog holds no account id (`identified_only`, the app never identifies).
+  Encrypted backups roll off in 30 days.
+- **FKs**: `import_batch.uploaded_by` and `draft_contact.created_by` have no `on delete`; only admins write them, and an
+  admin account can't ask for deletion (it says "ask another admin to remove your admin role first"). If an admin ever
+  needs deleting, change those FKs to `set null` first (listed for Aditya).

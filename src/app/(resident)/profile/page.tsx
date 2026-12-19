@@ -247,7 +247,7 @@ export default async function ProfilePage() {
           )}
           <Link href="/profile/legal" prefetch={false} className={`${row} ${account ? "border-t border-line" : ""}`} data-testid="legal-profile-row">
             <FileText className="size-5 shrink-0 text-brand" aria-hidden />
-            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("legalRow")}</span>
+            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("legalRowShort")}</span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
           </Link>
         </section>

@@ -2967,7 +2967,6 @@
     "downloadRow": "Download my data",
     "agreedRow": "What you agreed to",
     "deleteRow": "Delete my account",
-    "legalRow": "Terms, privacy & complaints",
     "deletingOn": "Your account will be deleted on {date}.",
     "keep": "Keep my account",
     "kept": "Your account stays. Your pages stay closed: open them again from Your pages.",
@@ -3139,7 +3138,11 @@
     "signInFirst": "Sign in to see your data.",
     "signIn": "Sign in",
     "hostRemoved": "{count, plural, one {A parent removed a child's details} other {# parents removed children's details}} in the last 30 days. Their fee amounts stay as “Removed student”.",
-    "removedStudent": "Removed student"
+    "removedStudent": "Removed student",
+    "barData": "My data",
+    "barAgreed": "Your choices",
+    "barDelete": "Delete account",
+    "legalRowShort": "Terms & privacy notice"
   },
   "report": {
     "link": "Report this page",
