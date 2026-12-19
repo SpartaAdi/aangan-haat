@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           {nav && (
             <AdminNav
               label={t("title")}
-              links={(["home", "flats", "fssai", "photos", "pages", "import", "drafts", "requests", "grievances", "demand", "ideas", "tips", "audit"] as const).map((k) => ({
+              links={(["home", "flats", "fssai", "photos", "pages", "import", "drafts", "requests", "grievances", "reports", "demand", "ideas", "tips", "audit"] as const).map((k) => ({
                 href: k === "home" ? "/admin" : `/admin/${k}`,
                 text: t(`nav.${k}`),
               }))}

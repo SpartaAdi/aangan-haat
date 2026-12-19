@@ -165,6 +165,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const viewer = !fromHost && user ? await accountOrGuest().catch(() => null) : null;
   const backTo = viewer ? (viewer.profile.last_mode === "host" ? ((await isClassHostView("host")) ? "/host/today" : "/host") : "/") : null;
   const tcBack = backTo ? await getTranslations("common") : null;
+  const trep = fromHost ? null : await getTranslations("report");
   // S11a Part C: a live food page shows its menu (anyone) and "Order on WhatsApp" (signed-in residents).
   const menu = page.type === "food" && supabaseConfig() ? await loadPublicMenu(await createSupabaseServer(), page.code) : null;
   const tf = menu ? await getTranslations("food") : null;
@@ -327,6 +328,13 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <a href="/privacy" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerPrivacy")}</a>
             <span aria-hidden>·</span>
             <a href="/contact" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerContact")}</a>
+            {/* S12a Part 6: quiet, at the very foot, far from the WhatsApp button. Not on the host's own preview. */}
+            {!fromHost && trep && (
+              <>
+                <span aria-hidden>·</span>
+                <a href={`/report/${page.code}`} className="inline-flex min-h-11 items-center px-1 underline underline-offset-4" data-testid="report-link">{trep("link")}</a>
+              </>
+            )}
           </nav>
         </div>
       </main>

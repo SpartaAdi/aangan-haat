@@ -33,7 +33,11 @@ const n = (v: number | undefined) => new Intl.NumberFormat("en-IN").format(v ?? 
 export default async function AdminHome() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const supabase = await createSupabaseServer();
-  const [dash, griev] = await Promise.all([supabase.rpc("admin_dashboard"), supabase.rpc("admin_grievance_list")]);
+  const [dash, griev, reps] = await Promise.all([supabase.rpc("admin_dashboard"), supabase.rpc("admin_grievance_list"), supabase.rpc("admin_page_reports")]);
+  // S12a Part 6: open child-safety reports, red, with the 6-hour first-response clock.
+  const childReports = ((reps.data ?? []) as Array<{ id: string; ref: number; page_name: string; reason: string; status: string; respond_by: string }>).filter(
+    (r) => r.status === "open" && r.reason === "child_safety",
+  );
   const d = (dash.data ?? null) as Dash | null;
   const now = requestNow();
   const overdue = ((griev.data ?? []) as G[])
@@ -49,6 +53,25 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-8">
+      {childReports.length > 0 && (
+        <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4 shadow-card" data-testid="child-reports">
+          <h2 className="font-display text-h2 text-danger">{t("home.reportsTitle", { count: childReports.length })}</h2>
+          <ul className="space-y-1 text-body text-danger">
+            {childReports.map((r) => {
+              const left = Date.parse(r.respond_by) - now;
+              return (
+                <li key={r.id}>
+                  {t("home.reportLine", { ref: String(r.ref), page: r.page_name, left: left < 0 ? t("reports.late", { time: span(left) }) : t("reports.left", { time: span(left) }) })}
+                </li>
+              );
+            })}
+          </ul>
+          <Link href="/admin/reports" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
+            {t("home.openReports")}
+          </Link>
+        </section>
+      )}
+
       {overdue.length > 0 && (
         <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4 shadow-card" data-testid="overdue">
           <h2 className="font-display text-h2 text-danger">{t("home.overdueTitle", { count: overdue.length })}</h2>

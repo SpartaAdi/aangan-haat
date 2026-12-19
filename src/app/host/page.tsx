@@ -106,6 +106,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
   const url = pageUrl(origin, page.page_code, page.name);
   const reason = page.status_reason ? tp(`reason.${page.status_reason}`) : null;
+  // S12a Part 6: paused by a report → say so plainly; never who reported. Only asked when the page is paused.
+  const reportHold = page.status === "paused" ? (await supabase.rpc("page_report_hold", { p_business: page.id })).data === true : false;
+  const trep = reportHold ? await getTranslations("report") : null;
 
   const photosNote = check
     ? [check.photos_live || check.photos_pending ? tp("photosNote", { live: check.photos_live, pending: check.photos_pending }) : null, check.photos_rejected ? tp("photosRejected", { count: check.photos_rejected }) : null]
@@ -264,9 +267,16 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           <section className={card} data-testid="page-paused" aria-live="polite">
             <p className="flex items-center gap-2 text-body font-semibold text-warn-ink">
               <PauseCircle className="size-5 shrink-0" aria-hidden />
-              {tp("pausedTitle")}
+              {trep ? trep("hostPausedTitle") : tp("pausedTitle")}
             </p>
-            <p className="mt-1 text-body text-ink-2">{tp("pausedBody", { reason: reason ?? "" })}</p>
+            <p className="mt-1 text-body text-ink-2" data-testid={trep ? "page-paused-report" : undefined}>
+              {trep ? trep("hostPausedBody") : tp("pausedBody", { reason: reason ?? "" })}
+            </p>
+            {trep && (
+              <a href="/contact" className="pressable mt-1 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+                {trep("complaints")}
+              </a>
+            )}
             {page.status_note && <p className="mt-1 break-words text-body text-ink">{tp("note", { note: page.status_note })}</p>}
             <Link href="/profile/help#ask" prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="ask-about">
               <LifeBuoy className="size-4 shrink-0" aria-hidden />

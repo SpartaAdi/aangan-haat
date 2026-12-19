@@ -40,12 +40,13 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const asked = monthStart(m);
   const month = asked && asked <= thisMonth && asked >= first ? asked : thisMonth;
   // fees_month checks each page is hers (and brings its dues up to date); one call per page, in parallel.
-  const [months, t, tr, locale, upis] = await Promise.all([
+  const [months, t, tr, locale, upis, td] = await Promise.all([
     Promise.all(pages.map((p) => supabase.rpc("fees_month", { p_business: p.id, p_month: month }))),
     getTranslations("fees"),
     getTranslations("roster"),
     getLocale() as Promise<Locale>,
     loadMyUpis(supabase),
+    getTranslations("myData"),
   ]);
   const hostFirst = firstName(account.profile.full_name);
   const words = {
@@ -74,7 +75,8 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         .join("\n");
       return {
         id: r.id,
-        title: r.child ?? r.parent ?? t("noName", { tail: (r.phone ?? "").slice(-4) }),
+        // S12a (Q3): a parent took back the child's details → the fee row stays, with no name or phone.
+        title: r.child ?? r.parent ?? (r.phone ? t("noName", { tail: r.phone.slice(-4) }) : td("removedStudent")),
         sub: [r.child && r.parent ? t("parentOf", { name: r.parent }) : null, r.batch].filter(Boolean).join(" · "),
         // Only when it adds something (a discount or per-class sum): not the same amount twice (S7b audit).
         // A waived row shows ₹0, so there the line is the only place the usual fee still appears: keep it.
