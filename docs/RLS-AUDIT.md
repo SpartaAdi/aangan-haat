@@ -126,3 +126,6 @@ All 215 are security definer with `search_path = ''` (0 without). The 14 above a
 - **Tables:** anon has SELECT only on `society`, `tower`, `catalog_item`, `menu_item`, `menu_drop` and 7 columns of `growth_tip`. Signed-in users have SELECT on the tables in §1 plus: `business` INSERT/UPDATE (listed columns; status, owner, FSSAI and flat fields excluded), `consent` INSERT (4 columns), `profile` UPDATE (5 columns), `resident_prefs` INSERT/UPDATE/DELETE. Each grant has a matching rule. PASS.
 - **Default grants in `public`** (for objects the migrations create as `postgres`): app users get nothing; every grant is explicit. PASS.
 - **Storage:** `space-photos` is public (reviewed photos only); `photo-review` and `verification` are private (owner / admin rules). Full storage review stays in S12.
+
+## After Part 2 (same day)
+Migration `20261227100000_rls_merge_policies` merged the 11 pairs: one SELECT policy per table and role. `rls_merge_equivalence` (74 checks) passed before and, unchanged, after; the advisor's "multiple permissive policies" count is now 0. No other row in this audit changed.
