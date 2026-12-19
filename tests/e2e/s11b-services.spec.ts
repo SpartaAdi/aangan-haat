@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
-import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * S11b · Services + made-at-home — against the LOCAL Supabase.

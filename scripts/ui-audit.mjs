@@ -210,7 +210,7 @@ try {
   await p.getByLabel("Email").fill(address);
   await p.getByRole("button", { name: "Send a code to this email" }).click();
   await p.getByText(`We sent a 6-digit code to ${address}.`).waitFor();
-  const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+  const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54334";
   let codeText = "";
   for (let i = 0; i < 20 && !codeText; i++) {
     const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`).then((r) => r.json());

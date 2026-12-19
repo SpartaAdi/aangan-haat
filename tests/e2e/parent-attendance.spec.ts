@@ -1,7 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
-import { notNearIstMidnight } from "./phone-helpers";
+import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });

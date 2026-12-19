@@ -1,7 +1,10 @@
 import { expect, test, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled } from "./helpers";
-import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * S13a · Host helpers — against the LOCAL Supabase. Numbers per card: pgTAP s13a_host_helpers + src/lib/insights.

@@ -1,6 +1,9 @@
 import { expect, test, type Page, type TestInfo } from "./fixtures";
 import { hasLocalSupabase, settled } from "./helpers";
-import { addDays, expectFits, glance, istToday, layoutProblems, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, expectFits, glance, istToday, layoutProblems, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * "Nothing cut off or overlapping" steps (docs/PHONE-TESTS-MAP.md): C13 T12 F15 U1 R7 L2 X7, plus U4 U5 U6 (Edit batch)

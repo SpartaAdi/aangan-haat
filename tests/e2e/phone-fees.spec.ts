@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow } from "./helpers";
-import { addDays, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * Phone steps for Fees (docs/PHONE-TESTS-MAP.md): F1 (trial students not counted) F4 F5 (the UPI links, not the apps)

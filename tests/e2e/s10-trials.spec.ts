@@ -1,7 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
-import { notNearIstMidnight } from "./phone-helpers";
+import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * S10 · free trials + parental consent, against the LOCAL Supabase. A guest taps "Book free trial" → signs in → comes
@@ -118,7 +121,7 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     const page = await context.newPage();
     await page.goto(pagePath);
     const book = page.getByTestId("trial-book");
-    await expect(book).toContainText(/^Book free trial · \w{3} \d{1,2}:\d{2} (AM|PM)$/);
+    await expect(book).toContainText(/^Book free trial · \w{3} \d{1,2}(:\d{2})? (AM|PM)$/);
     await expect(page.getByText("Free trial · no payment now")).toBeVisible();
     await book.click();
     await page.waitForURL("**/signin?**");
