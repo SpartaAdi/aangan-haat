@@ -2,7 +2,10 @@ import { execFileSync } from "node:child_process";
 import ExcelJS from "exceljs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
-import { notNearIstMidnight } from "./phone-helpers";
+import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * S7 · Fees + UPI + ledger — against the LOCAL Supabase.

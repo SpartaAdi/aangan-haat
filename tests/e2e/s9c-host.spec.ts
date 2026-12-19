@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase } from "./helpers";
-import { addDays, istToday, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * S9c · UX simplify, host screens (docs/PHONE-TESTS-MAP.md S9c-7, 8, 13, 14, 15): make-up link in plain words and

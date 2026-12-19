@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 import { nameAndConsent, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { istDay, midnightProblem } from "./midnight";
 
 /**
  * Shared pieces for the phone-*.spec.ts files (TEST segment, 11 Dec 2026): each test title starts with the
@@ -38,12 +39,26 @@ export const addDays = (date: string, n: number) => {
 export async function notNearIstMidnight(minutes = 5) {
   const ist = new Date(Date.now() + 330 * 60_000);
   const left = 24 * 60 - (ist.getUTCHours() * 60 + ist.getUTCMinutes());
-  if (left > minutes) return;
-  // S10d Part H: the wait used to outlast the hook's own time limit (runs started 23:40–00:00 IST timed out). Give
-  // this hook / test the wait plus its usual time, then start on the new India day. Nothing is skipped or weakened.
-  const waitMs = (left * 60 + 5) * 1000;
-  test.setTimeout(test.info().timeout + waitMs);
-  await new Promise((r) => setTimeout(r, waitMs));
+  if (left <= minutes) {
+    // S10d Part H: the wait used to outlast the hook's own time limit (runs started 23:40–00:00 IST timed out). Give
+    // this hook / test the wait plus its usual time, then start on the new India day. Nothing is skipped or weakened.
+    const waitMs = (left * 60 + 5) * 1000;
+    test.setTimeout(test.info().timeout + waitMs);
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
+  setupDay.set(test.info().file, istDay()); // S-RLS Part 5: the day this file set up "today" on
+}
+
+/**
+ * S-RLS Part 5 · a date-sensitive file (one that calls notNearIstMidnight in its set-up) adds
+ * `test.afterEach(crossedMidnightCheck)`. When a test fails after India's date changed since set-up, it gets a second,
+ * plain error: "crossed midnight in India: re-run". The test still fails (never a skip); this only says why.
+ */
+const setupDay = new Map<string, string>();
+export async function crossedMidnightCheck({}, info: TestInfo) {
+  if (info.status === info.expectedStatus) return;
+  const problem = midnightProblem(setupDay.get(info.file) ?? null);
+  if (problem) throw new Error(problem);
 }
 
 export type Person = { context: BrowserContext; page: Page; mobile: string; id: string };

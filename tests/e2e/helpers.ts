@@ -21,7 +21,7 @@ export function localEnv(): Record<string, string> {
 }
 const env = localEnv();
 export const hasLocalSupabase = /127\.0\.0\.1|localhost/.test(env.SUPABASE_URL ?? "");
-export const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+export const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54334";
 
 /** A returning visitor: language chosen, welcome seen. */
 export async function returning(context: BrowserContext, baseURL: string, locale: "en" | "hi" = "en") {

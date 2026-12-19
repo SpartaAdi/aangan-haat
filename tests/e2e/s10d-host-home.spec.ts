@@ -1,6 +1,9 @@
 import { expect, test } from "./fixtures";
 import { hasLocalSupabase, untilLive } from "./helpers";
-import { addDays, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * S10d · host home "two taps" (docs/PHONE-TESTS-MAP.md S10d-1 … 10), against the LOCAL Supabase. Every test waits for

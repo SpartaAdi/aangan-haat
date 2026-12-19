@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, localEnv, noHorizontalOverflow, settled, untilLive } from "./helpers";
-import { addDays, digits, istToday, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, digits, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * S10b · Extra class today (one-off class) + the v1 roster functions retired (docs/PHONE-TESTS-MAP.md S10b-1 … 8),

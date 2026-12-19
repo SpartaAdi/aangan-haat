@@ -37,7 +37,7 @@ jobs:
   gate:
     name: What changed?
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     outputs:
       code: ${{ steps.diff.outputs.code }}
       suite: ${{ steps.diff.outputs.suite }}
@@ -75,16 +75,7 @@ jobs:
           else
             echo "Phone tests: $suite" >> "$GITHUB_STEP_SUMMARY"
           fi
-      # The server decides "today" in India time; a file that sets up "today" must not run across midnight IST.
-      # Waiting here (not inside the tests) keeps every test job well inside its 20-min limit.
-      - name: Not within 25 min of midnight in India
-        if: steps.diff.outputs.code == 'true'
-        run: |
-          left=$(( 1440 - ( ( $(date -u +%s) / 60 + 330 ) % 1440 ) ))
-          if [ "$left" -le 25 ]; then
-            echo "::notice::$left min to midnight in India: waiting, so 'today' doesn't change during the tests."
-            sleep $(( left * 60 + 30 ))
-          fi
+      # S-RLS Part 5: the midnight-in-India wait moved into each phone-test part, right before Playwright.
 
   checks:
     name: Lint · typecheck · unit · database rules
@@ -109,8 +100,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.2.0
-      - name: Start local Supabase
-        run: scripts/ci-supabase.sh
+      # Database rules only: no email is read here, so Mailpit (the email catcher) stays off (S-RLS Part 4).
+      - name: Start local Supabase (no Mailpit)
+        run: scripts/ci-supabase.sh mailpit
       - name: RLS tests (pgTAP)
         run: supabase test db
 
@@ -119,7 +111,9 @@ jobs:
     needs: gate
     if: needs.gate.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 20 min of work + at most 25.5 min waiting out midnight in India (S-RLS Part 5). The Playwright step keeps its
+    # own 15-min limit (inside the 20-min rule), so a stuck test still stops there.
+    timeout-minutes: 46
     strategy:
       fail-fast: false
       matrix:
@@ -157,6 +151,11 @@ jobs:
       - name: Playwright image ready
         timeout-minutes: 4
         run: docker pull -q "$PW_IMAGE"
+      # The server decides "today" in India time. Waiting here, right before Playwright (not in "What changed?"), also
+      # covers a part that sat in the runner queue: S10e-1 "Absent today" once started at 23:50 IST and crossed midnight.
+      - name: Not within 25 min of midnight in India
+        timeout-minutes: 27
+        run: scripts/ist-midnight-guard.sh 25
       # Host network: the app and tests inside the image reach the local Supabase on 127.0.0.1, and Supabase's
       # SMS hook reaches the app on :3100. Runs as the runner's user, so the report files stay uploadable.
       # tests/e2e/bin/psql stands in for the PostgreSQL client the image doesn't have.

@@ -1,6 +1,9 @@
 import { expect, test } from "./fixtures";
 import { hasLocalSupabase } from "./helpers";
-import { addDays, istToday, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+
+// S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
+test.afterEach(crossedMidnightCheck);
 
 /**
  * Phone steps T3–T6, T9, T10 (S6d · Class time changes) that class-times.spec.ts doesn't check in full.
