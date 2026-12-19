@@ -1,5 +1,5 @@
-import { BadgeCheck, BarChart3, Bell, ChevronRight, LifeBuoy, Lightbulb, LogOut, Repeat, Settings, UserRound } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { BadgeCheck, BarChart3, Bell, CalendarClock, ChevronRight, Download, FileText, LifeBuoy, Lightbulb, ListChecks, LogOut, Repeat, Settings, Trash2, UserRound } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { showWelcomeAgain, switchMode } from "@/app/onboarding/actions";
@@ -18,6 +18,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadMyPageOnce, loadMyPagesOnce } from "@/lib/host/load";
 import { loadFeatures } from "@/lib/host/features";
 import { AdvancedCard } from "./AdvancedCard";
+import { keepAccount } from "./delete/actions";
 import { passkeysAllowedFor } from "@/lib/auth/passkey";
 
 export const metadata = { title: "Profile" };
@@ -25,6 +26,7 @@ export const metadata = { title: "Profile" };
 type Follow = { id: string; name: string; code: string };
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
+const groupHead = "px-1 pt-3 text-small font-semibold tracking-[0.05em] text-ink-2 uppercase";
 const row = "pressable flex min-h-14 items-center gap-3 py-3";
 
 /**
@@ -38,7 +40,7 @@ export default async function ProfilePage() {
   const tf = await getTranslations("flat");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // S9b: one round trip. isAdmin only changes the Settings row's second line here; the console itself is one tap down.
-  const [flat, isAdmin, myPage, hostFeatures, follows, tfood, ti] = account
+  const [flat, isAdmin, myPage, hostFeatures, follows, tfood, ti, deletingOn] = account
     ? await Promise.all([
         loadFlatView(account),
         createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
@@ -49,8 +51,15 @@ export default async function ProfilePage() {
         createSupabaseServer().then(async (s) => ((await s.rpc("follow_mine")).data ?? []) as Follow[]),
         getTranslations("food"),
         getTranslations("insights"),
+        // S12a: a deletion waiting for its date (7-day grace) shows at the top with "Keep my account".
+        createSupabaseServer().then(async (s) => {
+          const d = (await s.rpc("account_delete_state")).data;
+          return typeof d === "string" ? d : null;
+        }),
       ])
-    : [null, false, null, null, [] as Follow[], null, null];
+    : [null, false, null, null, [] as Follow[], null, null, null];
+  const td = await getTranslations("myData");
+  const locale = await getLocale();
 
   const isHost = !!account?.profile.roles.includes("host");
   // S10d Part E: Advanced features, for hosts with a class page (the three tools are class tools). Same cached page list.
@@ -96,6 +105,22 @@ export default async function ProfilePage() {
             <Button asChild className="mt-4">
               <Link href="/signin">{t("signIn")}</Link>
             </Button>
+          </section>
+        )}
+
+        {deletingOn && (
+          <section className={`${card} space-y-2 border-[1.5px] border-danger py-3`} role="status" data-testid="profile-deleting">
+            <p className="flex items-start gap-2 text-body font-semibold text-danger">
+              <CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden />
+              {td("deletingOn", {
+                date: new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(new Date(deletingOn)),
+              })}
+            </p>
+            <form action={keepAccount}>
+              <Button type="submit" variant="secondary" data-testid="profile-keep-account">
+                {td("keep")}
+              </Button>
+            </form>
           </section>
         )}
 
@@ -163,6 +188,8 @@ export default async function ProfilePage() {
           </section>
         )}
 
+        {/* S12a: three groups (BUILD-SUMMARY §5.3): Account · Privacy & data · Help. */}
+        <h2 className={groupHead}>{td("groupAccount")}</h2>
         <section className={card}>
           <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />
         </section>
@@ -184,8 +211,8 @@ export default async function ProfilePage() {
           <TextSizeSwitch initial={large} />
         </section>
 
-        <section className={card}>
-          {account && (
+        {account && (
+          <section className={card}>
             <Link href="/profile/settings" prefetch={false} className={row} data-testid="settings-row">
               <Settings className="size-5 shrink-0 text-brand" aria-hidden />
               <span className="min-w-0 flex-1">
@@ -194,8 +221,49 @@ export default async function ProfilePage() {
               </span>
               <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
             </Link>
+          </section>
+        )}
+
+        <h2 className={groupHead}>{td("groupPrivacy")}</h2>
+        <section className={card} data-testid="privacy-group">
+          {account && (
+            <>
+              <Link href="/profile/data" prefetch={false} className={row} data-testid="data-row">
+                <Download className="size-5 shrink-0 text-brand" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-ink">{td("downloadRow")}</span>
+                  <span className="block break-words text-small text-ink-2">{td("downloadRowNote")}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+              </Link>
+              <Link href="/profile/consents" prefetch={false} className={`${row} border-t border-line`} data-testid="consents-row">
+                <ListChecks className="size-5 shrink-0 text-brand" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-ink">{td("agreedRow")}</span>
+                  <span className="block break-words text-small text-ink-2">{td("agreedRowNote")}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+              </Link>
+              <Link href="/profile/delete" prefetch={false} className={`${row} border-t border-line`} data-testid="delete-row">
+                <Trash2 className="size-5 shrink-0 text-danger" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-ink">{td("deleteRow")}</span>
+                  <span className="block break-words text-small text-ink-2">{td("deleteRowNote")}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+              </Link>
+            </>
           )}
-          <Link href="/profile/help" className={`${row} ${account ? "border-t border-line" : ""}`} data-testid="help-row">
+          <Link href="/profile/legal" prefetch={false} className={`${row} ${account ? "border-t border-line" : ""}`} data-testid="legal-profile-row">
+            <FileText className="size-5 shrink-0 text-brand" aria-hidden />
+            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("legalRow")}</span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+        </section>
+
+        <h2 className={groupHead}>{td("groupHelp")}</h2>
+        <section className={card}>
+          <Link href="/profile/help" className={row} data-testid="help-row">
             <LifeBuoy className="size-5 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{t("helpRow")}</span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />

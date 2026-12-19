@@ -39,6 +39,8 @@ begin
    where t.child_student_id = s.id;
   update public.enrollment e set status = 'left', left_on = private.india_today()
    where e.student_id = s.id and e.status <> 'left';
+  -- The stub stays (purged, no name or phone). Its fee rows stay on the host's Fees as "Removed student" (Q3):
+  -- fees_month lists a purged student's dues while the enrolment left in the last 90 days.
   update public.student x
      set parent_phone = null, parent_name = null, child_first_name = null, parent_profile_id = null, purged_at = now()
    where x.id = s.id;
@@ -654,3 +656,44 @@ revoke execute on function private.purge_cron_history() from public, anon, authe
 select cron.schedule('aangan-cron-history', '41 21 * * *', $$select private.purge_cron_history()$$);
 -- Both SMS-code functions already delete expired codes before they read one, so a 5-minute sweep is enough.
 select cron.schedule('aangan-sms-challenge-expiry', '*/5 * * * *', $$delete from private.sms_challenge where expires_at < now()$$);
+
+-- ---------------------------------------------------------------------------
+-- Q3: fees of a child whose parent took back their details stay on the host's list as "Removed student"
+-- (amounts and paid dates are the host's own money records). Same as S7 fees_month, one change: a purged
+-- student's dues still list while the enrolment left in the last 90 days. The usual 90-day leaver purge
+-- only purges students who left more than 90 days ago, so those stay hidden as before.
+-- ---------------------------------------------------------------------------
+create or replace function public.fees_month(p_business uuid, p_month date)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  b public.business := private.my_class_business(p_business);
+  m date := private.fee_month(p_month);
+begin
+  perform private.sync_dues(b.id, m);
+  return jsonb_build_object(
+    'month', m,
+    'upi', b.upi_id,
+    'collected', coalesce((select sum(d.amount) from public.due d where d.business_id = b.id and d.period = m and d.status = 'paid'), 0),
+    'pending', coalesce((select sum(d.amount) from public.due d where d.business_id = b.id and d.period = m and d.status = 'due'), 0),
+    'waived', coalesce((select sum(d.amount) from public.due d where d.business_id = b.id and d.period = m and d.status = 'waived'), 0),
+    'rows', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'id', d.id, 'enrollment', d.enrollment_id, 'batch', x.name, 'cycle', x.fee_cycle,
+               'child', s.child_first_name, 'parent', s.parent_name, 'phone', s.parent_phone, 'age_band', s.age_band,
+               'base', d.base, 'amount', d.amount, 'pct', d.discount_pct, 'off', d.discount_off, 'reason', d.discount_reason,
+               'sessions', d.sessions, 'status', d.status, 'method', d.paid_method, 'parent_said_at', d.parent_said_at,
+               'marked_at', d.marked_at, 'left', e.status = 'left')
+             order by (d.status = 'due' and d.parent_said_at is not null) desc, d.status = 'due' desc, x.start_time, x.name,
+                      s.child_first_name nulls last, s.parent_name nulls last)
+        from public.due d
+        join public.enrollment e on e.id = d.enrollment_id
+        join public.batch x on x.id = e.batch_id
+        join public.student s on s.id = e.student_id
+       where d.business_id = b.id and d.period = m
+         and (s.purged_at is null or e.left_on >= private.india_today() - 90)), '[]'::jsonb));
+end;
+$$;

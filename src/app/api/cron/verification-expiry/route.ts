@@ -4,6 +4,7 @@ import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { runPhotoWork } from "@/lib/host/photo-files";
 import { runVerificationExpiry } from "@/lib/verification/expiry";
+import { runAccountDeletion } from "@/lib/privacy/account-delete";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,9 @@ function authorized(req: NextRequest): boolean {
  *  5b. host messages (S8): deleted after 90 days with their recipient rows; cancelled dates 30 days after the date.
  *  6. closed pages (S7d): deleted for good 90 days after closing once no student's details are kept (step 4);
  *     audit 'page.closed_deleted' each. Runs before the photo work so their photo files go the same night.
+ *  7. S12a: accounts whose 7-day deletion wait ran out are deleted (flat-proof files, then the sign-in user;
+ *     the cascade removes the rest; audit 'account.deleted'). Before the photo work, for the same reason.
+ *  8. S12a: resolved complaints / closed help requests / closed page reports go 1 year after closing.
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return new NextResponse(null, { status: 404 });
@@ -43,6 +47,13 @@ export async function GET(req: NextRequest) {
     // work, so their photo files (queued by the delete) are removed in the same run.
     const closed = await db.rpc("system_delete_closed_pages");
     const closedPagesDeleted = closed.error ? null : Number(closed.data ?? 0);
+    // S12a: deletions whose 7-day wait has run out.
+    let accounts: Awaited<ReturnType<typeof runAccountDeletion>> | null = null;
+    try {
+      accounts = await runAccountDeletion(db, new SupabaseStorageAdapter(db));
+    } catch {
+      accounts = null;
+    }
     const photos = await runPhotoWork(db, new SupabaseStorageAdapter(db));
     // S6b: parents' notices are deleted 30 days after their last day.
     const notices = await db.rpc("system_purge_notices");
@@ -67,8 +78,11 @@ export async function GET(req: NextRequest) {
     // S11b: service jobs / made-at-home orders are kept 180 days after their date, then deleted.
     const catalog = await db.rpc("system_purge_catalog_jobs");
     const catalogJobsPurged = catalog.error ? null : Number(catalog.data ?? 0);
-    const failed = report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S12a: closed complaints, help requests and page reports are kept 1 year after closing.
+    const closedRecs = await db.rpc("system_purge_closed_records");
+    const closedRecordsPurged = closedRecs.error ? null : (closedRecs.data as Record<string, number> | null);
+    const failed = accounts === null || accounts.failed > 0 || closedRecordsPurged === null || report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged, accounts, closedRecordsPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

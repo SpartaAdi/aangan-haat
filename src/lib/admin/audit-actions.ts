@@ -29,6 +29,10 @@ export const AUDIT_ACTIONS = [
   "fssai.submitted", "fssai.checked", "fssai.rejected", "food.declared", "food.exported", "food_order.purged", "menu_drop.ended", "tiffin.purged", "catalog.exported", "catalog_job.purged",
   // S13a growth tips
   "tip.published", "tip.unpublished", "tip.edited",
+  // S12a your data, your choice (ids and counts only; never who reported a page)
+  "data.exported", "child.removed_by_parent", "trial.child_withdrawn",
+  "account.delete_requested", "account.delete_cancelled", "account.deleted", "page.closed_for_delete", "account_deletion.purged",
+  "page.reported", "page.report_paused", "page_report.closed", "grievance.purged", "help_request.purged", "page_report.purged",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

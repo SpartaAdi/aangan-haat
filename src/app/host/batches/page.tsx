@@ -32,12 +32,15 @@ export default async function BatchesPage() {
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
   if (page.type !== "class") redirect("/host");
-  const [t, tw, locale, batches, students] = await Promise.all([
+  const [t, tw, locale, batches, students, removed, td] = await Promise.all([
     getTranslations("roster"),
     getTranslations("when"),
     getLocale() as Promise<Locale>,
     loadBatches(supabase, page.id),
     loadStudentCount(supabase, page.id),
+    // S12a (Q3): a parent took back a child's details in the last 30 days: a count, never a name.
+    supabase.rpc("host_children_removed").then((r) => (r.error ? 0 : Number(r.data ?? 0))),
+    getTranslations("myData"),
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
 
@@ -46,6 +49,11 @@ export default async function BatchesPage() {
       <TopBar title={t("title")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
+        {removed > 0 && (
+          <p className="rounded-card bg-chip-neutral p-3 text-small text-ink-2" data-testid="children-removed">
+            {td("hostRemoved", { count: removed })}
+          </p>
+        )}
         {batches.length === 0 ? (
           <EmptyState icon={<Users />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2"), t("tip3")]} cta={{ label: t("addBatch"), href: "/host/batches/new" }} />
         ) : (

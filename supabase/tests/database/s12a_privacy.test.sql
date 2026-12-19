@@ -6,7 +6,7 @@
 -- Run: supabase test db.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(86);
+select plan(87);
 
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
   ('a0000000-0000-0000-0000-0000000012a1', '919990001201', now(), 'authenticated', 'authenticated'),  -- host
@@ -132,6 +132,13 @@ select is((select parent_profile_id from public.student where id = '12a50000-000
 select is((select count(*)::int from public.attendance where student_id = '12a50000-0000-0000-0000-000000000001'), 0, 'child''s attendance deleted');
 select is((select count(*)::int from public.attendance_notice where student_id = '12a50000-0000-0000-0000-000000000001'), 0, 'child''s notices deleted');
 select is((select count(*)::int from public.due where enrollment_id = '12ae0000-0000-0000-0000-000000000001' and amount = 1500 and status = 'paid'), 1, 'host''s fee row kept (amount + paid)');
+insert into t select 'feemonth', date_trunc('month', private.india_today() - 35)::date::text;
+select pg_temp.as_user('a0000000-0000-0000-0000-0000000012a1');
+set local role authenticated;
+select is((select count(*)::int from jsonb_array_elements(public.fees_month('12a00000-0000-0000-0000-000000000001', (select v from t where k = 'feemonth')::date) -> 'rows') r
+            where r ->> 'child' is null and r ->> 'phone' is null and (r ->> 'amount')::int = 1500 and r ->> 'status' = 'paid'), 1,
+          'host''s Fees still lists the row with no name or phone ("Removed student")');
+reset role;
 select is((select status from public.enrollment where id = '12ae0000-0000-0000-0000-000000000001'), 'left', 'enrolment ended');
 select is((select child_first_name from public.student where id = '12a50000-0000-0000-0000-000000000002'), 'Bina', 'the other family''s child untouched');
 select pg_temp.as_user('a0000000-0000-0000-0000-0000000012a1');

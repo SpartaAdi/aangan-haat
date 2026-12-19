@@ -15,7 +15,8 @@
       "demand": "Asked for",
       "ideas": "Ideas",
       "fssai": "FSSAI",
-      "tips": "Tips"
+      "tips": "Tips",
+      "reports": "Reports"
     },
     "signedInAs": "Signed in as {name}",
     "setup": {
@@ -201,7 +202,10 @@
       },
       "pages": "Host pages",
       "photosOverdue": "{count, plural, one {# photo has waited more than 24 hours} other {# photos have waited more than 24 hours}}",
-      "openPhotos": "Review photos"
+      "openPhotos": "Review photos",
+      "reportsTitle": "{count, plural, one {# child-safety report is open} other {# child-safety reports are open}}",
+      "reportLine": "R-{ref} · {page}: {left}",
+      "openReports": "Open reports"
     },
     "import": {
       "title": "Import the noticeboard",
@@ -636,6 +640,49 @@
         "body_hi": "Text (Hindi)"
       },
       "save": "Save"
+    },
+    "reports": {
+      "title": "Page reports",
+      "intro": "Residents report a page from its foot. Child safety pauses the page at once (first reply within 6 hours); the rest wait here with the page live (24 hours). The reporter is never shown, here or to the host.",
+      "empty": "No reports in the last 30 days.",
+      "reason": {
+        "child_safety": "Child safety",
+        "misleading": "Wrong or misleading",
+        "food_safety": "Food safety",
+        "other": "Something else"
+      },
+      "paused": "Paused by this report",
+      "held": "Not paused: auto-pause is on hold for this page (paused twice in 30 days with no finding). Decide yourself.",
+      "left": "{time} left",
+      "late": "{time} late",
+      "respondBy": "Reply by {time} ({left})",
+      "closed": "Closed {time}: {outcome}",
+      "outcome": {
+        "resumed": "resumed",
+        "kept_paused": "kept paused",
+        "unpublished": "unpublished",
+        "no_action": "no action"
+      },
+      "noNote": "No words added.",
+      "gone": "Page no longer on Aangan",
+      "open": "Open the page",
+      "act": {
+        "resume": "Resume page",
+        "keep": "Keep paused",
+        "unpublish": "Unpublish",
+        "no_action": "Close, no action",
+        "pause": "Pause page"
+      },
+      "done": "Done. Closed {count, plural, one {# report} other {# reports}} for this page.",
+      "failed": "That didn't work. Sign in again with your authenticator code and retry.",
+      "col": {
+        "ref": "Ref",
+        "page": "Page",
+        "report": "Report",
+        "clock": "Clock",
+        "actions": "Actions"
+      },
+      "ref": "R-{ref}"
     }
   }
 }

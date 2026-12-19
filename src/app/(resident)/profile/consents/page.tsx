@@ -1,0 +1,108 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { BackLink } from "@/components/aangan/BackLink";
+import { TopBar } from "@/components/aangan/TopBar";
+import { Confirm } from "@/components/aangan/Confirm";
+import { accountOrGuest } from "@/lib/auth/guard";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { takeBackAlerts, takeBackChild } from "./actions";
+
+export const metadata = { title: "What you agreed to" };
+
+type Row = { purpose: string; granted: boolean; version: string; at: string };
+type Child = { kind: "student" | "trial"; id: string; child: string | null; page: string; granted: boolean | null; version: string | null; at: string | null };
+
+const REQUIRED = new Set(["adult_declaration", "terms_privacy"]);
+const card = "rounded-card bg-surface px-4 py-1 shadow-card";
+
+/**
+ * S12a · Profile → Privacy & data → What you agreed to. Every choice with its date and wording version; each optional
+ * one and each child's details can be taken back with one tap + one confirm (no browser code: <details> + form).
+ */
+export default async function ConsentsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
+  const account = await accountOrGuest();
+  if (!account) redirect("/signin?next=/profile/consents");
+  const [t, tc, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("common"), getLocale(), searchParams, createSupabaseServer()]);
+  // Purposes come from the database; an unknown one shows its raw name rather than a missing-key error.
+  const purposeLabel = (p: string) => {
+    const key = `purpose.${p}` as Parameters<typeof t>[0];
+    return t.has(key) ? t(key) : p;
+  };
+  const { data } = await supabase.rpc("my_consents");
+  const mine = (data ?? { account: [], children: [] }) as { account: Row[]; children: Child[] };
+  const fmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  const when = (iso: string) => fmt.format(new Date(iso));
+
+  return (
+    <>
+      <TopBar title={t("agreedTitle")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+        <h1 className="font-display text-h1 text-ink">{t("agreedTitle")}</h1>
+        <p className="text-body text-ink-2">{t("agreedIntro")}</p>
+        {sp.done === "1" && (
+          <p role="status" className="text-body font-semibold text-success-ink" data-testid="consent-done">
+            {t("takenBack")}
+          </p>
+        )}
+        {sp.e === "1" && (
+          <p role="alert" className="text-body font-semibold text-danger">
+            {t("takeBackFailed")}
+          </p>
+        )}
+
+        <section className={card}>
+          <ul className="divide-y divide-line">
+            {mine.account.map((r) => (
+              <li key={r.purpose} className="space-y-1 py-3" data-testid={`consent-${r.purpose}`}>
+                <p className="text-body font-semibold text-ink">{purposeLabel(r.purpose)}</p>
+                <p className="text-small text-ink-2">{r.granted ? t("stateYes", { date: when(r.at), version: r.version }) : t("stateNo", { date: when(r.at) })}</p>
+                {REQUIRED.has(r.purpose) ? (
+                  <p className="text-small text-ink-3">{t("requiredNote")}</p>
+                ) : (
+                  r.granted &&
+                  r.purpose === "alerts" && (
+                    <Confirm label={t("takeBack")} question={t("alertsSure")} yes={t("alertsYes")} no={t("cancel")} action={takeBackAlerts} testId="take-back-alerts" />
+                  )
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-h2 text-ink">{t("childrenTitle")}</h2>
+          {mine.children.length === 0 ? (
+            <p className="text-body text-ink-2" data-testid="consent-no-children">
+              {t("childrenNone")}
+            </p>
+          ) : (
+            <ul className={`${card} divide-y divide-line`}>
+              {mine.children.map((c) => {
+                const child = c.child ?? "—";
+                return (
+                  <li key={c.id} className="space-y-1 py-3" data-testid="consent-child">
+                    <p className="break-words text-body font-semibold text-ink">{t("childLine", { child, page: c.page })}</p>
+                    <p className="text-small text-ink-2">
+                      {c.kind === "trial" ? `${t("childTrial")} · ` : ""}
+                      {c.at ? (c.granted ? t("stateYes", { date: when(c.at), version: c.version ?? "" }) : t("stateNo", { date: when(c.at) })) : t("childNoChoice")}
+                    </p>
+                    <Confirm
+                      label={t("takeBack")}
+                      question={t("childSure", { child })}
+                      body={t("childSureBody", { child, page: c.page })}
+                      yes={t("childYes")}
+                      no={t("cancel")}
+                      action={takeBackChild}
+                      hidden={{ id: c.id }}
+                      testId="take-back-child"
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </main>
+    </>
+  );
+}
