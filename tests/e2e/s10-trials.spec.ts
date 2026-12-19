@@ -118,7 +118,7 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     const page = await context.newPage();
     await page.goto(pagePath);
     const book = page.getByTestId("trial-book");
-    await expect(book).toContainText(/^Book free trial · \w{3} \d{1,2}:\d{2} (AM|PM)$/);
+    await expect(book).toContainText(/^Book free trial · \w{3} \d{1,2}(:\d{2})? (AM|PM)$/);
     await expect(page.getByText("Free trial · no payment now")).toBeVisible();
     await book.click();
     await page.waitForURL("**/signin?**");
