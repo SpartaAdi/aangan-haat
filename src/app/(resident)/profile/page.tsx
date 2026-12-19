@@ -230,26 +230,17 @@ export default async function ProfilePage() {
             <>
               <Link href="/profile/data" prefetch={false} className={row} data-testid="data-row">
                 <Download className="size-5 shrink-0 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold text-ink">{td("downloadRow")}</span>
-                  <span className="block break-words text-small text-ink-2">{td("downloadRowNote")}</span>
-                </span>
+                <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("downloadRow")}</span>
                 <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
               </Link>
               <Link href="/profile/consents" prefetch={false} className={`${row} border-t border-line`} data-testid="consents-row">
                 <ListChecks className="size-5 shrink-0 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold text-ink">{td("agreedRow")}</span>
-                  <span className="block break-words text-small text-ink-2">{td("agreedRowNote")}</span>
-                </span>
+                <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("agreedRow")}</span>
                 <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
               </Link>
               <Link href="/profile/delete" prefetch={false} className={`${row} border-t border-line`} data-testid="delete-row">
                 <Trash2 className="size-5 shrink-0 text-danger" aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold text-ink">{td("deleteRow")}</span>
-                  <span className="block break-words text-small text-ink-2">{td("deleteRowNote")}</span>
-                </span>
+                <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("deleteRow")}</span>
                 <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
               </Link>
             </>

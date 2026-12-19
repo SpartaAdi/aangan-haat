@@ -52,12 +52,12 @@ test.describe("S9c · Profile", () => {
   });
 
   test("S9c-5 · Profile order: you · switch (hosts) · your page · tower · Bigger text · Settings · Help; no Language row; one alerts row (in Settings, S10e: one switch)", async ({ browser, baseURL }, info) => {
-    const ROWS = ["profile-you", "switch-view", "page-card", "more-helpers", "ideas-card", "tower-row", "settings-row", "help-row", "need-help"];
+    const ROWS = ["profile-you", "switch-view", "page-card", "more-helpers", "ideas-card", "tower-row", "settings-row", "privacy-group", "help-row", "need-help"];
     const h = host.page;
     await h.goto("/profile");
     await expect(h.getByTestId("page-card")).toBeVisible();
     // S13a (Q2): "How it's going" + Tips card for hosts with a page, right under the page card.
-    expect(await order(h, ROWS)).toEqual(["profile-you", "switch-view", "page-card", "more-helpers", "tower-row", "settings-row", "help-row", "need-help"]);
+    expect(await order(h, ROWS)).toEqual(["profile-you", "switch-view", "page-card", "more-helpers", "tower-row", "settings-row", "privacy-group", "help-row", "need-help"]);
     // One page card: "Switch page · Make another (up to 3)" sits inside it.
     await expect(h.getByTestId("page-card").getByTestId("profile-my-pages")).toHaveText("Switch page · Make another (up to 3)");
     await expect(h.getByTestId("page-card").getByTestId("my-page-row")).toBeVisible();
@@ -102,7 +102,8 @@ test.describe("S9c · Profile", () => {
       if (!o.large) {
         const end = await s.page.getByTestId("need-help").boundingBox();
         const helpers = (await s.page.getByTestId("more-helpers").boundingBox())?.height ?? 0;
-        expect(end!.y + end!.height - helpers).toBeLessThanOrEqual(568 * 1.6);
+        // S12a (brief Part 1): the Privacy & data group (4 rows + 3 group headings) adds ~400 px; was 1.6 screens.
+        expect(end!.y + end!.height - helpers).toBeLessThanOrEqual(568 * 2.4);
       }
       await expectFits(s.page, info, `profile-${o.locale}${o.large ? "-large" : ""}`);
       await s.context.close();
