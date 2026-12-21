@@ -645,7 +645,7 @@
     },
     "reports": {
       "title": "Page reports",
-      "intro": "Residents report a page from its foot. Child safety pauses the page at once (first reply within 6 hours); the rest wait here with the page live (24 hours). The reporter is never shown, here or to the host.",
+      "intro": "Residents report a page from its foot. Child safety pauses the page at once (reply within 6 hours); the rest wait here with the page live (24 hours). The reporter is never shown, here or to the host.",
       "empty": "No reports in the last 30 days.",
       "reason": {
         "child_safety": "Child safety",
@@ -654,9 +654,11 @@
         "other": "Something else"
       },
       "paused": "Paused by this report",
-      "held": "Not paused: auto-pause is on hold for this page (paused twice in 30 days with no finding). Decide yourself.",
+      "held": "Not paused: page had 2 no-finding pauses in 30 days.",
+      "heldReporter": "Not paused: reporter had 2 no-finding reports in 30 days.",
       "left": "{time} left",
       "late": "{time} late",
+      "overdue": "Overdue",
       "respondBy": "Reply by {time} ({left})",
       "closed": "Closed {time}: {outcome}",
       "outcome": {
