@@ -132,7 +132,9 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
     }
     // Food ideas carry the Terms lines about food and excluded categories.
     await r.goto("/ideas/tiffin-service");
-    await expect(r.getByTestId("idea-permissions")).toContainText("Food pages can't go live yet.");
+    // S12c: launch-1 Terms (food pages go live since S11a, with FSSAI + the Food Seller Declaration).
+    await expect(r.getByTestId("idea-permissions")).toContainText("Food pages need an FSSAI number.");
+    await expect(r.getByTestId("idea-permissions")).not.toContainText("can't go live");
     await expect(r.getByTestId("idea-permissions")).toContainText("meat, fish or infant food");
     sql(`update public.idea set status = 'draft', published_at = null`);
   });
