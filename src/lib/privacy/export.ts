@@ -36,6 +36,7 @@ export const SHEETS = [
   "jobs",
   "tiffin_customers",
   "messages_sent",
+  "tools",
 ] as const;
 export type SheetKey = (typeof SHEETS)[number];
 

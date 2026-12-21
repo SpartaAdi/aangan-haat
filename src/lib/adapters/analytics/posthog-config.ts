@@ -9,7 +9,7 @@ import { sanitizePath } from "../privacy";
  * leaves the phone, whatever is switched on in the PostHog dashboard.
  */
 // S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
-export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved"]);
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved", "more_row_tap"]);
 const oneOf = (...a: string[]) => (v: unknown) => a.includes(v as string);
 const count = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1000;
 /**

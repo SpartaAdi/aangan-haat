@@ -35,6 +35,15 @@ async function newPerson(browser: Browser, baseURL: string, first: string, as: "
   return fastSignIn(browser, baseURL, first, "Sharma", as === "host");
 }
 
+/** S-IA build: the page card moved from Profile to host More, which is host view only. Open it in host view, then put her view back. */
+async function onMore(p: Page, id: string, check: () => Promise<void>) {
+  const mode = sql(`select last_mode from public.profile where id = '${id}'`);
+  sql(`update public.profile set last_mode = 'host' where id = '${id}'`);
+  await p.goto("/host/more");
+  await check();
+  sql(`update public.profile set last_mode = '${mode}' where id = '${id}'`);
+}
+
 /** A different file each time (bytes after the PNG end are ignored by decoders): the same photo twice is refused (S5). */
 async function uploadPhoto(page: Page): Promise<Buffer> {
   await settled(page); // hydrated: the picker's change handler is attached
@@ -173,13 +182,13 @@ test.describe("S4 · host page", () => {
     await p.waitForURL("**/host");
 
     // Leaving and coming back (Profile → Your page; Home → Your page) keeps every tick.
-    await p.goto("/profile");
-    await p.getByTestId("my-page-row").click();
-    await p.waitForURL("**/host");
+    await onMore(p, host.id, async () => {
+      await p.getByTestId("my-page-row").click();
+      await p.waitForURL("**/host");
+    });
     await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "7 of 9 done");
     // S9c H-3: the "Your page" card left Home; Profile's Your page card shows the same status.
-    await p.goto("/profile");
-    await expect(p.getByTestId("my-page-row")).toContainText("Draft");
+    await onMore(p, host.id, () => expect(p.getByTestId("my-page-row")).toContainText("Draft"));
 
     // Publish lists what's left: only the photos (still under review).
     await p.goto("/host/publish");
@@ -245,8 +254,7 @@ test.describe("S4 · host page", () => {
     await p.getByTestId("edit-bio").click();
     await p.waitForURL("**/host/bio");
     await p.goBack();
-    await p.goto("/profile");
-    await expect(p.getByTestId("my-page-row")).toContainText("Live");
+    await onMore(p, host.id, () => expect(p.getByTestId("my-page-row")).toContainText("Live"));
     expect(sql(`select count(*) from public.audit_log where action = 'page.published' and target = 'business:${businessId}'`)).toBe("1");
   });
 

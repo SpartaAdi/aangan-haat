@@ -201,6 +201,16 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 
 ---
 
+## S-IA build · Host More + More tools (steps 100–105; iPhone, then Android; run 1–2 Jan)
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| 100 | Host (host view) | Tap **More** in the host bar. | A grouped screen, 4 group headings or fewer; **Sign out** is last. |
+| 101 | Host | More › **More tools** → turn **Discounts** on → open a student. Then turn it off and open the student again. | 3 switches. On: the discount part shows. Off: it's gone. |
+| 102 | Host (page 4+ weeks old) | If Today shows **"Want more tools?"**, tap it. | More tools opens. |
+| 103 | Host | Your page → the **More** link at the bottom. | The More screen opens. |
+| 104 | Host | More → **Switch to resident view** → Profile. | No How it's going, Tips, Advanced or Your page card on Profile. |
+| 105 | Host | Same screens in हिं and with **Bigger text**, narrowest phone. | Nothing cut off, no sideways scroll. |
+
 ## Deferred tests from earlier segments (clear before M2)
 Each is already covered by an automated test; these are the real-phone checks you postponed.
 

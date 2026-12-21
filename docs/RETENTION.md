@@ -16,7 +16,7 @@ where a row had none: marked **NEW**.
 | `profile` | name, phone, email, tower, flat | until account deletion | cascade from `auth.users` | same |
 | `account_deletion` | profile id, dates | while waiting (7 days); a cancelled request 30 days | cascade with the account; **NEW** `system_purge_closed_records` (cancelled > 30 days) | *new line needed (S12b)* |
 | `consent` | purpose, yes/no, version, date | until account deletion (history: take-back adds a row, never edits) | cascade | "consent records … until your account is deleted" |
-| `resident_prefs`, `saved_listing`, `kitchen_follow`, `profile_feature`, `private.updates_seen` | choices, saved pages, follows | until account deletion | cascade | (account row) |
+| `resident_prefs`, `saved_listing`, `kitchen_follow`, `profile_feature`, `host_tool` (S-IA build), `private.updates_seen` | choices, saved pages, follows | until account deletion | cascade | (account row) |
 | `push_subscription` | device endpoint + keys | 60 days without a working alert; else until account deletion | nightly `system_purge_push`; cascade | Alerts paragraph |
 | `private.push_log` | alert de-duplication keys (ids) | 3 days | nightly `system_purge_push` | — (ids only) |
 | `verification_request` | flat number typed, document path, result | file: decided or 30 days (1 day if never finished); record until account deletion | nightly `runVerificationExpiry`; account deletion removes the files first, then the cascade | "Flat document", "Record of the flat check" |

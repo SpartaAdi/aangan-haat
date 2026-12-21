@@ -72,7 +72,7 @@ test.describe("S9b · mode switch", () => {
     await p.waitForURL((u) => u.pathname === "/host/today");
     await expectHostChrome(p);
     await p.getByTestId("host-tab-more").click();
-    await p.waitForURL((u) => u.pathname === "/profile");
+    await p.waitForURL((u) => u.pathname === "/host/more"); // S-IA build: More opens host More (was Profile)
     await expectHostChrome(p);
     await p.getByTestId("host-tab-today").click();
     await p.waitForURL((u) => u.pathname === "/host/today");
@@ -87,11 +87,11 @@ test.describe("S9b · mode switch", () => {
     await p.goto("/host/today");
     await expectHostChrome(p);
     await hostBar(p).getByTestId("host-tab-more").click();
-    await p.waitForURL((u) => u.pathname === "/profile");
+    await p.waitForURL((u) => u.pathname === "/host/more"); // S-IA build: More opens host More (was Profile)
     await p.getByRole("button", { name: "Switch to resident view" }).click();
     await expectResidentChrome(p);
     await p.goBack();
-    // Back returns to Profile. On WebKit that history step can still be loading after the page looks settled; typing the next
+    // Back returns to Profile (S-IA build: host More in resident view sends you to Profile). On WebKit that history step can still be loading after the page looks settled; typing the next
     // address then gets cut off by it (CI, PR #9). Wait for Profile itself before moving on.
     await p.waitForURL((u) => u.pathname === "/profile", { waitUntil: "load" });
     await expect(p.getByTestId("profile-you")).toBeVisible();

@@ -1,37 +1,30 @@
-import { BadgeCheck, BarChart3, Bell, CalendarClock, ChevronRight, Download, FileText, LifeBuoy, Lightbulb, ListChecks, LogOut, Repeat, Settings, Trash2, UserRound } from "lucide-react";
+import { BadgeCheck, Bell, CalendarClock, UserRound } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { showWelcomeAgain, switchMode } from "@/app/onboarding/actions";
+import { showWelcomeAgain } from "@/app/onboarding/actions";
 import { setFollow } from "@/app/p/follow-actions";
+import { AccountGroups, SwitchView } from "@/components/aangan/AccountGroups";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
-import { MyPageRow } from "@/components/aangan/MyPageRow";
-import { NeedHelp } from "@/components/aangan/NeedHelp";
-import { signOut } from "@/app/signin/actions";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
-import { TextSizeSwitch, TowerEdit } from "./ProfileControls";
 import { loadFlatView } from "@/lib/verification/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { loadMyPageOnce, loadMyPagesOnce } from "@/lib/host/load";
-import { loadFeatures } from "@/lib/host/features";
-import { AdvancedCard } from "./AdvancedCard";
+import { loadMyPageOnce } from "@/lib/host/load";
 import { keepAccount } from "./delete/actions";
-import { passkeysAllowedFor } from "@/lib/auth/passkey";
 
 export const metadata = { title: "Profile" };
 
 type Follow = { id: string; name: string; code: string };
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
-const groupHead = "px-1 pt-3 text-small font-semibold tracking-[0.05em] text-ink-2 uppercase";
-const row = "pressable flex min-h-14 items-center gap-3 py-3";
 
 /**
- * S9c Profile, short (V-5, P-8): you (name, ✓ flat) · switch view · your page (or ideas) · tower · Bigger text ·
+ * S9c Profile, short (V-5, P-8): you (name, ✓ flat) · switch view · ideas (no page yet) · tower · Bigger text ·
  * Settings › (alerts, Face ID, admin, welcome screens) · Help, complaints & terms › · Need help? · Sign out.
+ * S-IA build: a host's page card, How it's going, Tips and tool switches moved to host More (/host/more).
  * Language lives in the EN/हि toggle at the top of every screen (V-14).
  */
 export default async function ProfilePage() {
@@ -40,35 +33,26 @@ export default async function ProfilePage() {
   const tf = await getTranslations("flat");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // S9b: one round trip. isAdmin only changes the Settings row's second line here; the console itself is one tap down.
-  const [flat, isAdmin, myPage, hostFeatures, follows, tfood, ti, deletingOn] = account
+  const [flat, isAdmin, myPage, follows, tfood, deletingOn] = account
     ? await Promise.all([
         loadFlatView(account),
         createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
         loadMyPageOnce(),
-        // S10d Part E: in the same wave (S9b: ≤ 2 waves on Profile).
-        account.profile.roles.includes("host") ? loadFeatures() : null,
         // S11a Part F: kitchens you follow (only you ever see this list). Same wave.
         createSupabaseServer().then(async (s) => ((await s.rpc("follow_mine")).data ?? []) as Follow[]),
         getTranslations("food"),
-        getTranslations("insights"),
         // S12a: a deletion waiting for its date (7-day grace) shows at the top with "Keep my account".
         createSupabaseServer().then(async (s) => {
           const d = (await s.rpc("account_delete_state")).data;
           return typeof d === "string" ? d : null;
         }),
       ])
-    : [null, false, null, null, [] as Follow[], null, null, null];
+    : [null, false, null, [] as Follow[], null, null];
   const td = await getTranslations("myData");
   const locale = await getLocale();
 
   const isHost = !!account?.profile.roles.includes("host");
-  // S10d Part E: Advanced features, for hosts with a class page (the three tools are class tools). Same cached page list.
-  const classHost = isHost && (await loadMyPagesOnce()).some((pg) => pg.type === "class");
-  const features = classHost ? hostFeatures : null;
   const confirmed = flat?.state === "confirmed";
-  // The Settings row names only what is inside it (no "Face ID" while passkeys are off for this person).
-  const pk = passkeysAllowedFor(account?.session.userId);
-  const settingsBody = isAdmin ? (pk ? t("settingsBodyAdmin") : t("settingsBodyAdminBasicN")) : pk ? t("settingsBody") : t("settingsBodyBasicN");
 
   return (
     <>
@@ -124,41 +108,11 @@ export default async function ProfilePage() {
           </section>
         )}
 
-        {isHost && (
-          <form id="switch-view" className="scroll-mt-20" action={switchMode.bind(null, account?.profile.last_mode === "host" ? "resident" : "host")}>
-            <Button type="submit" variant="secondary" data-testid="switch-view">
-              <Repeat aria-hidden />
-              {account?.profile.last_mode === "host" ? t("toResident") : t("toHost")}
-            </Button>
-          </form>
-        )}
+        {isHost && account && <SwitchView account={account} />}
 
-        {/* V-6: one page card (switch / make another inside). No page yet: the ideas card, with "set up your page" (V-8). */}
-        {myPage ? <MyPageRow withPages /> : <IdeasCard startLink={!!account} />}
-
-        {/* S13a (Q2): "How it's going" and tips live under More too; the host home keeps its 3 tiles. */}
-        {isHost && myPage && ti && (
-          <section className={card} data-testid="more-helpers">
-            {myPage.type !== "event" && (
-              <Link href="/host/insights" prefetch={false} className={row} data-testid="more-insights">
-                <BarChart3 className="size-5 shrink-0 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold text-ink">{ti("title")}</span>
-                  <span className="block break-words text-small text-ink-2">{ti("rowNote")}</span>
-                </span>
-                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-              </Link>
-            )}
-            <Link href="/host/tips" prefetch={false} className={`${row} ${myPage.type !== "event" ? "border-t border-line" : ""}`} data-testid="more-tips">
-              <Lightbulb className="size-5 shrink-0 text-brand" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-ink">{ti("moreTips")}</span>
-                <span className="block break-words text-small text-ink-2">{ti("moreTipsNote")}</span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-            </Link>
-          </section>
-        )}
+        {/* S-IA build: a host's page card, How it's going, Tips and the tool switches live on host More (/host/more).
+            No page yet: the ideas card, with "set up your page" (V-8). */}
+        {!myPage && <IdeasCard startLink={!!account} />}
 
         {tfood && follows.length > 0 && (
           <section className={`${card} py-3`} data-testid="my-follows">
@@ -188,83 +142,8 @@ export default async function ProfilePage() {
           </section>
         )}
 
-        {/* S12a: three groups (BUILD-SUMMARY §5.3): Account · Privacy & data · Help. */}
-        <h2 className={groupHead}>{td("groupAccount")}</h2>
-        <section className={card}>
-          <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />
-        </section>
-
-        {/* Not confirmed yet (or asked, or turned down): the card stays, so people can act on it. */}
-        {account && flat && !confirmed && (
-          <section className={card}>
-            <Link href="/profile/flat" className={row}>
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-ink">{tf("title")}</span>
-                <span className={`block text-small ${flat.state === "rejected" || flat.state === "expired" ? "text-danger" : "text-ink-2"}`}>{tf(`status.${flat.state}`)}</span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-            </Link>
-          </section>
-        )}
-
-        <section className={card}>
-          <TextSizeSwitch initial={large} />
-        </section>
-
-        {account && (
-          <section className={card}>
-            <Link href="/profile/settings" prefetch={false} className={row} data-testid="settings-row">
-              <Settings className="size-5 shrink-0 text-brand" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-ink">{t("settingsN")}</span>
-                <span className="block break-words text-small text-ink-2">{settingsBody}</span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-            </Link>
-          </section>
-        )}
-
-        <h2 className={groupHead}>{td("groupPrivacy")}</h2>
-        <section className={card} data-testid="privacy-group">
-          {account && (
-            <>
-              <Link href="/profile/data" prefetch={false} className={row} data-testid="data-row">
-                <Download className="size-5 shrink-0 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("downloadRow")}</span>
-                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-              </Link>
-              <Link href="/profile/consents" prefetch={false} className={`${row} border-t border-line`} data-testid="consents-row">
-                <ListChecks className="size-5 shrink-0 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("agreedRow")}</span>
-                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-              </Link>
-              <Link href="/profile/delete" prefetch={false} className={`${row} border-t border-line`} data-testid="delete-row">
-                <Trash2 className="size-5 shrink-0 text-danger" aria-hidden />
-                <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("deleteRow")}</span>
-                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-              </Link>
-            </>
-          )}
-          <Link href="/profile/legal" prefetch={false} className={`${row} ${account ? "border-t border-line" : ""}`} data-testid="legal-profile-row">
-            <FileText className="size-5 shrink-0 text-brand" aria-hidden />
-            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("legalRowShort")}</span>
-            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-          </Link>
-        </section>
-
-        <h2 className={groupHead}>{td("groupHelp")}</h2>
-        <section className={card}>
-          <Link href="/profile/help" className={row} data-testid="help-row">
-            <LifeBuoy className="size-5 shrink-0 text-brand" aria-hidden />
-            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{t("helpRow")}</span>
-            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-          </Link>
-        </section>
-
-        <NeedHelp className="w-full" />
-
-        {/* S10d: rarely used, so it sits below Need help (Profile stays within 1.6 screens to Need help). */}
-        {features && <AdvancedCard initial={{ discounts: features.discounts, fee_types: features.fee_types, poster: features.poster }} />}
+        {/* S12a: three groups (BUILD-SUMMARY §5.3): Account · Privacy & data · Help. S-IA build: one component, shared with host More. */}
+        <AccountGroups account={account} flat={flat} isAdmin={isAdmin} large={large} />
 
         {/* Guests have no Settings screen: the welcome screens stay here for them. */}
         {!account && (
@@ -275,14 +154,6 @@ export default async function ProfilePage() {
           </form>
         )}
 
-        {account && (
-          <form action={signOut}>
-            <Button type="submit" variant="ghost" className="text-danger">
-              <LogOut aria-hidden />
-              {t("signOut")}
-            </Button>
-          </form>
-        )}
       </main>
     </>
   );

@@ -7,10 +7,13 @@ import { cn } from "@/lib/utils";
 
 export type HostTab = { key: "today" | "page" | "more"; href: string; label: string; icon: ReactNode };
 
-/** Which host tab a path belongs to. Today covers attendance, fees and messages (Today's three tiles); More is Profile for now (S6a, S7d, S8). */
+/**
+ * Which host tab a path belongs to. Today covers attendance, fees and messages (Today's three tiles). More = host More
+ * (S-IA build) and the account screens it opens (/profile/…); /profile itself is the resident Profile, no longer More.
+ */
 export function hostTabFor(path: string): HostTab["key"] | null {
   if (path.startsWith("/host/today") || path.startsWith("/host/attendance") || path.startsWith("/host/fees") || path.startsWith("/host/message")) return "today";
-  if (path === "/profile" || path.startsWith("/profile/")) return "more";
+  if (path === "/host/more" || path.startsWith("/host/more/") || path.startsWith("/profile/")) return "more";
   if (path === "/host" || path.startsWith("/host/")) return "page";
   return null;
 }

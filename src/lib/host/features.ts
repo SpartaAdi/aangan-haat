@@ -5,26 +5,46 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 /**
  * S10d Part E · "Advanced features" (Aditya, 14 Dec, Q3): three expert host tools a basic host doesn't need to see.
  * Read on the server (features_mine), so a hidden tool's screen parts are never sent. Off never deletes data.
- * Later segments add their tools here and to the database check (profile_feature.feature).
+ * New tool groups (S-IA build) live in host_tool: see TOOL_GROUPS below.
  */
 export const ADVANCED_TOOLS = ["discounts", "fee_types", "poster"] as const;
 export type AdvancedTool = (typeof ADVANCED_TOOLS)[number];
-export type Features = Record<AdvancedTool, boolean> & { nudge: boolean };
 
-/** If the database can't answer, show every tool (no one loses a tool they use) and no nudge. */
-const FALLBACK: Features = { discounts: true, fee_types: true, poster: true, nudge: false };
+/**
+ * S-IA build · the 4 new tool groups on More tools (plan B.3), stored in host_tool. A group's switch (and every row
+ * it shows) appears only once its segment ships: add it to TOOL_GROUPS_LIVE then, never before (Q1: no switch that
+ * does nothing).
+ */
+export const TOOL_GROUPS = ["levels_badges", "families_campaigns", "scheduling", "events"] as const;
+export type ToolGroup = (typeof TOOL_GROUPS)[number];
+export const TOOL_GROUPS_LIVE: readonly ToolGroup[] = [];
+
+export type Features = Record<AdvancedTool, boolean> & { nudge: boolean; tools: Record<ToolGroup, boolean> };
+
+const NO_TOOLS: Record<ToolGroup, boolean> = { levels_badges: false, families_campaigns: false, scheduling: false, events: false };
+
+/** If the database can't answer, show every tool (no one loses a tool they use) and no nudge. New groups: Off. */
+const FALLBACK: Features = { discounts: true, fee_types: true, poster: true, nudge: false, tools: NO_TOOLS };
 
 export function parseFeatures(data: unknown): Features {
   if (!data || typeof data !== "object") return FALLBACK;
   const d = data as Record<string, unknown>;
   const on = (k: string) => d[k] === true;
-  return { discounts: on("discounts"), fee_types: on("fee_types"), poster: on("poster"), nudge: on("nudge") };
+  const t = (d.tools && typeof d.tools === "object" ? d.tools : {}) as Record<string, unknown>;
+  const tools = Object.fromEntries(TOOL_GROUPS.map((k) => [k, t[k] === true])) as Record<ToolGroup, boolean>;
+  return { discounts: on("discounts"), fee_types: on("fee_types"), poster: on("poster"), nudge: on("nudge"), tools };
 }
 
-/** The signed-in person's switches, once per request. */
+/** How many switches on More tools are On (today's 3, for class hosts, + the live new groups). */
+export function toolsOn(f: Features, classHost: boolean): number {
+  const old = classHost ? ADVANCED_TOOLS.filter((k) => f[k]).length : 0;
+  return old + TOOL_GROUPS_LIVE.filter((k) => f.tools[k]).length;
+}
+
+/** The signed-in person's switches (profile_feature + host_tool), once per request, one round trip. */
 export const loadFeatures = cache(async (): Promise<Features> => {
   try {
-    const { data, error } = await (await createSupabaseServer()).rpc("features_mine");
+    const { data, error } = await (await createSupabaseServer()).rpc("features_all_mine");
     return error ? FALLBACK : parseFeatures(data);
   } catch {
     return FALLBACK;

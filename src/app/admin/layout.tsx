@@ -8,6 +8,14 @@ import { adminT as t } from "@/lib/admin/t";
 import { AdminNav } from "./AdminNav";
 import { CodeForm, EmailForm, SetupForm } from "./GateForms";
 
+/** S-IA build (Q3): today's 14 links in 4 labelled groups (plan B.2 ADMIN). Existing links only. */
+const ADMIN_NAV = [
+  { key: "inbox", links: ["home", "flats", "fssai", "photos", "reports", "grievances", "requests"] },
+  { key: "pages", links: ["pages"] },
+  { key: "content", links: ["drafts", "import", "ideas", "tips"] },
+  { key: "logs", links: ["demand", "audit"] },
+] as const;
+
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false, nocache: true } };
 // Never cached: the gate depends on this request's session.
 export const dynamic = "force-dynamic";
@@ -35,9 +43,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           {nav && (
             <AdminNav
               label={t("title")}
-              links={(["home", "flats", "fssai", "photos", "pages", "import", "drafts", "requests", "grievances", "reports", "demand", "ideas", "tips", "audit"] as const).map((k) => ({
-                href: k === "home" ? "/admin" : `/admin/${k}`,
-                text: t(`nav.${k}`),
+              groups={ADMIN_NAV.map((g) => ({
+                label: t(`navGroup.${g.key}`),
+                links: g.links.map((k) => ({ href: k === "home" ? "/admin" : `/admin/${k}`, text: t(`nav.${k}`) })),
               }))}
             />
           )}

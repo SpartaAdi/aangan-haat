@@ -207,7 +207,7 @@ test.describe("S6c · Several pages per login", () => {
 
   test("7 · Profile → Your pages", async () => {
     const p = host.page;
-    await p.goto("/profile");
+    await p.goto("/host/more"); // S-IA build: the page card (with Your pages) moved from Profile to host More
     await p.getByTestId("profile-my-pages").click();
     await expect(p).toHaveURL(/\/host\/pages$/);
     await expect(p.getByTestId("pages-item")).toHaveCount(2);

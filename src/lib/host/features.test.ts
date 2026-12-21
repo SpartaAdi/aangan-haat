@@ -1,0 +1,23 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseServer: vi.fn() }));
+const { parseFeatures, toolsOn, TOOL_GROUPS_LIVE } = await import("./features");
+
+describe("host tools (S10d + S-IA build)", () => {
+  it("reads today's switches and the new groups; a missing group is Off", () => {
+    const f = parseFeatures({ discounts: true, fee_types: false, poster: true, nudge: false, tools: { scheduling: true } });
+    expect(f.discounts && f.poster && !f.fee_types).toBe(true);
+    expect(f.tools).toEqual({ levels_badges: false, families_campaigns: false, scheduling: true, events: false });
+  });
+  it("no answer: every old tool shows (no one loses one), new groups Off, no nudge", () => {
+    const f = parseFeatures(null);
+    expect([f.discounts, f.fee_types, f.poster, f.nudge]).toEqual([true, true, true, false]);
+    expect(Object.values(f.tools).every((v) => v === false)).toBe(true);
+  });
+  it("More tools count: class tools only for class hosts; new groups only once live", () => {
+    const f = parseFeatures({ discounts: true, fee_types: true, poster: false, tools: { scheduling: true } });
+    expect(toolsOn(f, true)).toBe(2 + TOOL_GROUPS_LIVE.filter((k) => f.tools[k]).length);
+    expect(toolsOn(f, false)).toBe(TOOL_GROUPS_LIVE.filter((k) => f.tools[k]).length);
+  });
+});

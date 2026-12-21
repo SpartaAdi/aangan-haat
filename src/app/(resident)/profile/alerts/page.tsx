@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { AlertsPanel } from "@/components/aangan/alerts/AlertsPanel";
-import { BackLink } from "@/components/aangan/BackLink";
+import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
@@ -16,7 +16,7 @@ export default async function ProfileAlertsPage() {
   const host = account.profile.roles.includes("host");
   return (
     <>
-      <TopBar title={t("pageTitle")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={t("pageTitle")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{t("pageTitle")}</h1>
         <AlertsPanel mode={pushMode()} publicKey={vapidPublicKey()} who={host ? "host" : "parent"} />

@@ -63,6 +63,7 @@ Legend: **anon** = logged out, **auth** = signed in. "col:" = only some columns.
 | `host_message_to` | — | — | 0 | **server only** (no grant; definer functions / service role) | PASS |
 | `idea` | — | — | 0 | **server only** (no grant; definer functions / service role) | PASS |
 | `import_batch` | — | — | 0 | **server only** (no grant; definer functions / service role) | PASS |
+| `host_tool` (S-IA build) | — | SELECT | 1 | own rows · admin (read only); writes only via `host_tool_set` | PASS (pgTAP `s_ia_host_tool`) |
 | `kitchen_follow` | — | SELECT | 1 | own rows | PASS |
 | `menu_drop` | SELECT | SELECT | 2 | owner host · anyone: published, not ended, live page | PASS · 2 read rules → merge (Part 2) |
 | `menu_item` | SELECT | SELECT | 2 | owner host · anyone: items switched on, live pages | PASS · 2 read rules → merge (Part 2) |

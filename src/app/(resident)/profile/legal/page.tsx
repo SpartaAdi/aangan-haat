@@ -1,6 +1,6 @@
 import { ChevronRight, FileText, Handshake, Lightbulb, MessageSquareWarning, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { BackLink } from "@/components/aangan/BackLink";
+import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { LEGAL_PATH, LEGAL_VERSION, type LegalPage } from "@/lib/legal/config";
 
@@ -13,7 +13,7 @@ export default async function ProfileLegalPage() {
   const [t, tc] = await Promise.all([getTranslations("legalDoc"), getTranslations("common")]);
   return (
     <>
-      <TopBar title={t("profileRow")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={t("profileRow")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{t("profileRow")}</h1>
         <section className="rounded-card bg-surface px-4 py-1 shadow-card">

@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { addDays, indiaToday } from "@/lib/attendance/rules";
-import { BackLink } from "@/components/aangan/BackLink";
+import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { Confirm } from "@/components/aangan/Confirm";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ export default async function DeletePage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <TopBar title={t("barDelete")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={t("barDelete")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{t("deleteTitle")}</h1>
         {sp.kept === "1" && (

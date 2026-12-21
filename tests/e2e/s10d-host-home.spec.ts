@@ -185,7 +185,7 @@ test.describe("S10d · host home two taps", () => {
 
   test("S10d-8 · Advanced features: Off for a new host (no poster, no fee types, no discount); On shows them; Off deletes nothing", async () => {
     const p = host.page;
-    await p.goto("/profile");
+    await p.goto("/host/more/tools"); // S-IA build: the switches moved from Profile to More › More tools
     const card = p.getByTestId("advanced-card");
     for (const k of ["discounts", "fee_types", "poster"]) await expect(card.getByTestId(`advanced-${k}`)).toHaveAttribute("data-on", "false");
     await p.goto("/host");
@@ -199,7 +199,7 @@ test.describe("S10d · host home two taps", () => {
     await expect(p.getByTestId("save-student").or(p.getByRole("dialog")).first()).toBeVisible();
     await expect(p.getByTestId("discount-part")).toHaveCount(0);
     // Turn Discounts and Poster on.
-    await p.goto("/profile");
+    await p.goto("/host/more/tools"); // S-IA build: the switches moved from Profile to More › More tools
     await untilLive(card.getByTestId("advanced-discounts").getByRole("switch"));
     await card.getByTestId("advanced-discounts").getByRole("switch").click();
     await card.getByTestId("advanced-poster").getByRole("switch").click();
@@ -211,7 +211,7 @@ test.describe("S10d · host home two taps", () => {
     await expect(p.getByTestId("poster-link")).toBeVisible();
     // Existing users keep their tools: a per-class batch means fee types are On without any choice saved.
     sql(`update public.batch set fee_cycle = 'per_session' where id = '${chess}'`);
-    await p.goto("/profile");
+    await p.goto("/host/more/tools"); // S-IA build: the switches moved from Profile to More › More tools
     await expect(p.getByTestId("advanced-fee_types")).toHaveAttribute("data-on", "true");
     // Off never deletes: turning fee types Off keeps the batch's per-class fee.
     await untilLive(p.getByTestId("advanced-fee_types").getByRole("switch"));
@@ -243,7 +243,7 @@ test.describe("S10d · host home two taps", () => {
     const h = await sameUser(browser, baseURL!, host, { width: 320, height: 640, locale: "hi", large: true });
     for (const [url, ready] of [
       ["/host/today", "your-classes"],
-      ["/profile", "advanced-card"],
+      ["/host/more/tools", "advanced-card"], // S-IA build: moved from Profile
       [`/host/batches/${kathak}/edit`, "age-to"],
       [`/host/attendance/${kathak}/${TODAY}`, "att-list"],
     ] as const) {

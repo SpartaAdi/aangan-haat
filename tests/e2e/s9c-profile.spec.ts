@@ -56,12 +56,17 @@ test.describe("S9c · Profile", () => {
     const ROWS = ["profile-you", "switch-view", "page-card", "more-helpers", "ideas-card", "tower-row", "settings-row", "privacy-group", "help-row", "need-help"];
     const h = host.page;
     await h.goto("/profile");
-    await expect(h.getByTestId("page-card")).toBeVisible();
-    // S13a (Q2): "How it's going" + Tips card for hosts with a page, right under the page card.
-    expect(await order(h, ROWS)).toEqual(["profile-you", "switch-view", "page-card", "more-helpers", "tower-row", "settings-row", "privacy-group", "help-row", "need-help"]);
+    // S-IA build: a host's page card and "How it's going" + Tips moved from Profile to host More (/host/more).
+    expect(await order(h, ROWS)).toEqual(["profile-you", "switch-view", "tower-row", "settings-row", "privacy-group", "help-row", "need-help"]);
+    // host More is host view only: look there in host view, then put her view back.
+    const mode = sql(`select last_mode from public.profile where id = '${host.id}'`);
+    sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
+    await h.goto("/host/more");
     // One page card: "Switch page · Make another (up to 3)" sits inside it.
     await expect(h.getByTestId("page-card").getByTestId("profile-my-pages")).toHaveText("Switch page · Make another (up to 3)");
     await expect(h.getByTestId("page-card").getByTestId("my-page-row")).toBeVisible();
+    sql(`update public.profile set last_mode = ${mode ? `'${mode}'` : "null"} where id = '${host.id}'`);
+    await h.goto("/profile");
     // Language lives only in the EN/हि toggle at the top (V-14); Bigger text stays on Profile.
     await expect(h.locator("main").getByText("Language", { exact: true })).toHaveCount(0);
     await expect(h.getByRole("switch", { name: "Bigger text" })).toBeVisible();
@@ -102,9 +107,9 @@ test.describe("S9c · Profile", () => {
       await expect(s.page.getByTestId("need-help")).toBeVisible();
       if (!o.large) {
         const end = await s.page.getByTestId("need-help").boundingBox();
-        const helpers = (await s.page.getByTestId("more-helpers").boundingBox())?.height ?? 0;
         // S12a (brief Part 1): the Privacy & data group (4 rows + 3 group headings) adds ~400 px; was 1.6 screens.
-        expect(end!.y + end!.height - helpers).toBeLessThanOrEqual(568 * 2.4);
+        // S-IA build: no host helpers card on Profile any more, so nothing to leave out.
+        expect(end!.y + end!.height).toBeLessThanOrEqual(568 * 2.4);
       }
       await expectFits(s.page, info, `profile-${o.locale}${o.large ? "-large" : ""}`);
       await s.context.close();

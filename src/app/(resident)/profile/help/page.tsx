@@ -3,7 +3,7 @@ import { ChevronRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { SupportEmail } from "@/components/aangan/SupportEmail";
-import { BackLink } from "@/components/aangan/BackLink";
+import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -43,7 +43,7 @@ export default async function HelpPage() {
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={t("title")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         <p className="text-body text-ink-2">{t("intro")}</p>
