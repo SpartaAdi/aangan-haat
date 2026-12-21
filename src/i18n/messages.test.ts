@@ -44,7 +44,7 @@ function placeholders(s: string): string[] {
       return void i++;
     }
     for (;;) {
-      while (i < s.length && /\s/.test(s[i])) i++;
+      while (i < s.length && /\s/.test(s[i] ?? "")) i++;
       if (i >= s.length || s[i] === "}") return void i++;
       while (i < s.length && s[i] !== "{") i++; // option key (one, other, =0, offset:1 …)
       i++; // {
