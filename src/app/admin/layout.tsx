@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { loadAdminGate } from "@/lib/admin/session";
+import { blockOldWording } from "@/lib/auth/guard";
 import { adminT as t } from "@/lib/admin/t";
 import { AdminNav } from "./AdminNav";
 import { CodeForm, EmailForm, SetupForm } from "./GateForms";
@@ -18,6 +19,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await loadAdminGate();
   if (session.gate === "hidden") notFound();
+  // S12b: an admin who agreed only to an older wording re-accepts first, like everyone else.
+  await blockOldWording();
 
   const shell = (body: ReactNode, nav = false) => (
     <div lang="en" className="min-h-dvh bg-bg text-ink">

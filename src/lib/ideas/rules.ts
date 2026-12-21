@@ -14,7 +14,7 @@ const STARTS: Record<IdeaRule | "responsibility", string> = {
   parents: "Add only parents who agreed.",
   photos: "Photos show the space, never children.",
   number: "Your number reaches neighbours.",
-  food: "Food pages can't go live yet.",
+  food: "Food pages need an FSSAI number.",
   excluded: "offers an excluded category:",
 };
 

@@ -79,6 +79,10 @@ export default async function IdeaPage({ params }: { params: Promise<{ slug: str
             <span className="text-ink-2">{t("fromTerms")}</span>{" "}
             <Link href="/terms" className="font-semibold text-brand underline underline-offset-4">{t("readTerms")}</Link>
           </p>
+          <p className="mt-2 text-small text-ink-2" data-testid="idea-not-advice">
+            {t("notAdvice")}{" "}
+            <Link href="/ideas/disclaimer" prefetch={false} className="font-semibold text-brand underline underline-offset-4">{t("readDisclaimer")}</Link>
+          </p>
         </section>
         <section className="pt-2">
           <Button asChild className="w-full">

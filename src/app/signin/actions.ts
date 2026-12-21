@@ -204,6 +204,22 @@ export async function saveConsent(input: { adult: boolean; terms: boolean; alert
   return { ok: true, to: await nextPath(input.local) };
 }
 
+// ---------- S12b · "We've updated our terms" ----------
+/**
+ * I agree: logs adult_declaration + terms_privacy at the current wording (legal_accept, one transaction), then back to
+ * where the person was going. Optional consents are untouched. A plain form post: the screen ships no JS of its own.
+ */
+export async function acceptUpdatedTerms(form: FormData): Promise<void> {
+  const next = safeNext(form.get("next"));
+  const account = await loadAccountFresh();
+  if (!account) redirect("/signin");
+  const locale = (await getLocale()) === "hi" ? "hi" : "en";
+  const { error } = await (await createSupabaseServer()).rpc("legal_accept", { p_version: CONSENT_VERSION, p_locale: locale });
+  if (error) redirect(`/signin/updated?failed=1&next=${encodeURIComponent(next)}`);
+  revalidatePath("/", "layout");
+  redirect(next);
+}
+
 /** Profile → Your choices: each change is a new logged decision on the current wording. */
 export async function updateChoice(input: { purpose: string; granted: boolean }): Promise<ActionResult> {
   if (!(OPTIONAL_PURPOSES as readonly string[]).includes(input.purpose)) return { ok: false, reason: "invalid_input" };

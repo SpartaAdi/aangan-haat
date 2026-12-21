@@ -84,6 +84,16 @@ describe("sign-in flow", () => {
     expect(safeReturn("/api/auth/sms-hook")).toBe("/welcome");
     expect(parseIntent(JSON.stringify({ as: "host", next: "//x" }))).toEqual({ as: "host", next: "/" });
   });
+  it("S12b F1: a tab, newline or space after the first slash can't turn next= into another site", () => {
+    for (const bad of ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/ /evil.example", "/\u0000/evil.example", "/\\/evil.example"]) {
+      const s = bad;
+      expect(safeNext(s), JSON.stringify(s)).toBe("/");
+      expect(safeReturn(s), JSON.stringify(s)).toBe("/welcome");
+    }
+    // Encoded forms stay paths on this site (the browser never decodes them into a new host).
+    expect(new URL(safeNext("/%09/evil.example"), "https://aangan.example").origin).toBe("https://aangan.example");
+    expect(safeNext("/host/agreement?next=%2Fhost%2Fpublish")).toBe("/host/agreement?next=%2Fhost%2Fpublish");
+  });
 });
 
 describe("12-month sign-in rule", () => {

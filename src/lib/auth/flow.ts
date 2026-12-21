@@ -3,19 +3,37 @@
  * name → consent (18+ and choices) → mobile (hosts must, residents may skip) → finish (sync local answers).
  * Pure: unit-tested without a database.
  */
-import { hasRequiredConsent, type ConsentRow } from "@/lib/consent";
+import { hasRequiredConsent, needsReaccept, type ConsentRow } from "@/lib/consent";
 
 export type SignInIntent = { as: "host" | "resident"; next: string };
-export type FlowStep = "name" | "consent" | "mobile" | "finish";
+export type FlowStep = "name" | "consent" | "reaccept" | "mobile" | "finish";
 
 export const INTENT_COOKIE = "aangan_signin";
 export const MOBILE_SKIP_COOKIE = "aangan_mobile_skip";
 export const ONBOARDED_COOKIE = "aangan_onboarded";
 export const TEXT_SIZE_COOKIE = "aangan_text";
 
+const BASE = "https://aangan.invalid";
+
+/**
+ * S12b (security review F1): a path that stays on this site. Browsers drop tabs and new lines inside a URL, so
+ * "/<tab>/evil.com" would become "//evil.com"; and they read "\\" as "/". So: no control characters, spaces or
+ * backslashes anywhere, and the path, resolved as a browser would, must keep our origin.
+ */
+export function isSameSitePath(path: unknown): path is string {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) return false;
+  if (/[\u0000-\u0020\u007f\\]/.test(path)) return false;
+  try {
+    const u = new URL(path, BASE);
+    return u.origin === BASE && u.pathname.startsWith("/") && !u.pathname.startsWith("//");
+  } catch {
+    return false;
+  }
+}
+
 /** Only same-site paths, never back into the sign-in screens. */
 export function safeNext(path: unknown, fallback = "/"): string {
-  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return fallback;
+  if (!isSameSitePath(path)) return fallback;
   if (path.startsWith("/signin") || path.startsWith("/auth") || path.startsWith("/api")) return fallback;
   return path.slice(0, 300);
 }
@@ -25,7 +43,7 @@ export function safeNext(path: unknown, fallback = "/"): string {
  * (a shared sign-in link must land on sign-in). Never the API or auth callbacks.
  */
 export function safeReturn(path: unknown, fallback = "/welcome"): string {
-  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return fallback;
+  if (!isSameSitePath(path)) return fallback;
   if (path.startsWith("/api") || path.startsWith("/auth") || path.startsWith("/language")) return fallback;
   return path.slice(0, 300);
 }
@@ -47,6 +65,8 @@ export type AccountState = {
 
 export function nextStep(account: AccountState, intent: SignInIntent, mobileSkipped: boolean): FlowStep {
   if (!account.fullName?.trim()) return "name";
+  // S12b: agreed to an older wording (draft-1 / pilot-1) → one "We've updated our terms" screen, then on as before.
+  if (needsReaccept(account.consents)) return "reaccept";
   if (!hasRequiredConsent(account.consents)) return "consent";
   // Hosts need a verified mobile: parents reach them on WhatsApp.
   if (!account.phone && (intent.as === "host" || !mobileSkipped)) return "mobile";
@@ -56,6 +76,7 @@ export function nextStep(account: AccountState, intent: SignInIntent, mobileSkip
 export const STEP_PATH: Record<FlowStep, string> = {
   name: "/signin/name",
   consent: "/signin/consent",
+  reaccept: "/signin/updated",
   mobile: "/signin/mobile",
   finish: "/signin/finish",
 };

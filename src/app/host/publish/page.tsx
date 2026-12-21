@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ListingCard } from "@/components/aangan/ListingCard";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { hostAgreementDone } from "@/lib/host/agreement";
 import { loadChecklist, loadMyPage } from "@/lib/host/load";
 import { last4, openItems, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
@@ -41,6 +42,8 @@ export default async function PublishPage() {
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
   if (page.status === "live") redirect("/host");
+  // S12b (Q3): the one-time Host Agreement tick comes before a first publish (business_publish re-checks it).
+  if (page.status === "draft" && !(await hostAgreementDone(supabase))) redirect("/host/agreement?next=/host/publish");
   const [t, tp, td, tf, tcat, check, origin] = await Promise.all([
     getTranslations("publish"),
     getTranslations("page"),

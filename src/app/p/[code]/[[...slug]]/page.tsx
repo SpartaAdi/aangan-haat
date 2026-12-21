@@ -328,6 +328,8 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <a href="/privacy" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerPrivacy")}</a>
             <span aria-hidden>·</span>
             <a href="/contact" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerContact")}</a>
+            <span aria-hidden>·</span>
+            <a href="/host-agreement" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerHost")}</a>
             {/* S12a Part 6: quiet, at the very foot, far from the WhatsApp button. Not on the host's own preview. */}
             {!fromHost && trep && (
               <>

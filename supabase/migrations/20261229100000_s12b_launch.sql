@@ -23,6 +23,15 @@ set search_path = ''
 as $$ select 'launch-1'::text $$;
 revoke execute on function private.host_agreement_version() from public, anon, authenticated, service_role;
 
+-- Same for Terms + Privacy (LEGAL_VERSION in src/lib/legal/config.ts). legal_accept logs only this version.
+create or replace function private.legal_version()
+returns text
+language sql
+immutable
+set search_path = ''
+as $$ select 'launch-1'::text $$;
+revoke execute on function private.legal_version() from public, anon, authenticated, service_role;
+
 create table public.host_agreement_acceptance (
   id bigint generated always as identity primary key,
   profile_id uuid not null references public.profile (id) on delete cascade,
@@ -57,7 +66,8 @@ begin
   insert into public.host_agreement_acceptance (profile_id, version, locale)
   values (uid, p_version, p_locale)
   on conflict (profile_id, version) do nothing;
-  perform private.audit_user(uid, 'host_agreement.accepted', 'profile:' || uid::text);
+  -- Logged once per version: a second tap changes nothing and writes nothing.
+  if found then perform private.audit_user(uid, 'host_agreement.accepted', 'profile:' || uid::text); end if;
 end;
 $$;
 revoke execute on function public.host_agreement_accept(text, text) from public, anon;
@@ -78,6 +88,25 @@ as $$
 $$;
 revoke execute on function public.host_agreement_done() from public, anon;
 grant execute on function public.host_agreement_done() to authenticated;
+
+-- Host screens ask once per request: does this person run a live or paused page and still owe the current tick?
+create or replace function public.host_agreement_needed()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.business b
+     where b.owner_id = (select auth.uid()) and b.status in ('live', 'paused') and b.closed_at is null
+  ) and not exists (
+    select 1 from public.host_agreement_acceptance a
+     where a.profile_id = (select auth.uid()) and a.version = private.host_agreement_version()
+  );
+$$;
+revoke execute on function public.host_agreement_needed() from public, anon;
+grant execute on function public.host_agreement_needed() to authenticated;
 
 -- Same as S7d, plus: the current Host Agreement must be ticked (P0H01). Re-publishing a live page stays a no-op.
 create or replace function public.business_publish(p_business uuid)
@@ -129,8 +158,8 @@ declare
   uid uuid := (select auth.uid());
 begin
   if uid is null then raise exception 'sign in first' using errcode = '42501'; end if;
-  if p_version is null or p_version !~ '^[a-z0-9.-]{1,40}$' then raise exception 'bad version' using errcode = '22023'; end if;
-  if p_locale not in ('en', 'hi') then raise exception 'bad locale' using errcode = '22023'; end if;
+  if p_version is distinct from private.legal_version() then raise exception 'not the current wording' using errcode = '22023'; end if;
+  if p_locale is null or p_locale not in ('en', 'hi') then raise exception 'bad locale' using errcode = '22023'; end if;
   insert into public.consent (profile_id, purpose, granted, text_version, locale)
   values (uid, 'adult_declaration', true, p_version, p_locale),
          (uid, 'terms_privacy', true, p_version, p_locale);
