@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- S-IA low-fi sketches (plan only). Layout and order, not the app's real components. Open with
+     ?s=more|tools|offer|parent|event &lang=en|hi &big=1 . Screenshotted at 320 px by shoot.mjs. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>
+ body{margin:0;background:#FFF9F1;font:16px/24px system-ui,"Noto Sans Devanagari",sans-serif;color:#1E1A2B}
+ body.big{font-size:19px;line-height:28px}
+ .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-weight:700}
+ .pill{border:1px solid #ddd;border-radius:99px;padding:2px 10px;font-size:.8em}
+ main{padding:4px 16px 90px}
+ h3{font-size:.75em;letter-spacing:.05em;text-transform:uppercase;color:#55506A;margin:18px 4px 6px}
+ .card{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(91,46,224,.06),0 8px 24px rgba(91,46,224,.08);padding:2px 16px;margin-bottom:10px}
+ .row{display:flex;gap:10px;align-items:center;min-height:52px;border-top:1px solid rgba(30,26,43,.08);padding:6px 0}
+ .row:first-child{border-top:0}.row span{flex:1;overflow-wrap:break-word}.row small{display:block;color:#55506A;font-size:.85em;line-height:1.3}
+ .chev{color:#6E6985}.off{color:#6E6985;font-size:.85em}
+ .sw{width:44px;height:26px;border-radius:99px;background:#ccc;flex:none;position:relative}.sw.on{background:#5B2EE0}
+ .sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}.sw.on:after{left:21px}
+ .offer{background:#EFE9FF;border-radius:14px;padding:12px 16px;margin-bottom:10px}
+ .btn{display:inline-block;background:#5B2EE0;color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;margin-top:6px}
+ .link{color:#5B2EE0;font-weight:600;text-decoration:underline;margin-left:12px}
+ .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chip{border:1.5px solid #ddd;border-radius:8px;padding:6px 10px;min-height:32px;background:#fff}
+ .chip.sel{border-color:#5B2EE0;background:#EFE9FF;color:#5B2EE0}
+ .nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #eee}.nav div{flex:1;text-align:center;padding:10px 0;font-size:.75em;color:#6E6985}.nav .a{color:#5B2EE0;font-weight:700}
+ .note{font-size:.8em;color:#8F4307;background:#FFF0D4;border-radius:8px;padding:4px 8px;margin:6px 0}
+ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:#5B2EE0}
+ .evt{display:flex;gap:10px}.evt .d{flex:none;width:56px;text-align:center;background:#E1F0FF;color:#1D5FA8;border-radius:10px;padding:6px 0;font-weight:700}
+</style></head><body><div id="app"></div>
+<script>
+const q=new URLSearchParams(location.search),L=q.get('lang')||'en',S=q.get('s')||'more';
+if(q.get('big'))document.body.classList.add('big');document.documentElement.lang=L;
+const T=(en,hi)=>L==='hi'?hi:en;
+const row=(t,sub,end='›')=>`<div class="row"><span>${t}${sub?`<small>${sub}</small>`:''}</span>${end.startsWith('<')?end:`<b class="chev">${end}</b>`}</div>`;
+const sw=(on)=>`<i class="sw ${on?'on':''}"></i>`;
+const hostNav=(a)=>`<div class="nav"><div class="${a==0?'a':''}">${T('Today','आज')}</div><div class="${a==1?'a':''}">${T('Your page','आपका पेज')}</div><div class="${a==2?'a':''}">${T('More','और')}</div></div>`;
+const resNav=(a)=>`<div class="nav">${[T('Home','होम'),T('Saved','सेव'),T('My activities','मेरी एक्टिविटी'),T('Profile','प्रोफ़ाइल')].map((x,i)=>`<div class="${i==a?'a':''}">${x}</div>`).join('')}</div>`;
+const V={
+more:()=>`<div class="bar">${T('More','और')}<span class="pill">EN · हि</span></div><main>
+<h3>${T('Your business','आपका काम')}</h3><div class="card">${row(T('Your page','आपका पेज'),T("Priya's Kathak Class · Switch page","प्रिया की कथक क्लास · पेज बदलें"))}${row(T("How it's going",'काम कैसा चल रहा है'),T("This month's numbers","इस महीने के आँकड़े"))}</div>
+<h3>${T('Grow','काम बढ़ाएँ')}</h3><div class="card">${row(T('Tips','टिप्स'),T('Ideas that worked for hosts','होस्ट के काम आए आइडिया'))}</div>
+<h3>${T('Help & account','मदद और अकाउंट')}</h3><div class="card">${row(T('More tools','और टूल'),T('0 of 7 on','7 में से 0 चालू'))}${row(T('Edit profile','प्रोफ़ाइल बदलें'))}${row(T('Switch to resident view','रेज़िडेंट व्यू पर जाएँ'))}${row(T('Tower B2','टावर B2'),'',T('Change','बदलें'))}${row(T('Bigger text','बड़े अक्षर'),'',sw(false))}${row(T('Settings','सेटिंग'),T('Alerts, Face ID','अलर्ट, Face ID'))}</div>
+<div class="card">${row(T('Download my data','मेरा डेटा डाउनलोड करें'))}${row(T('What you agreed to','आपने किन बातों पर हाँ कहा'))}${row(T('Delete my account','मेरा अकाउंट डिलीट करें'))}${row(T('Terms & privacy','शर्तें और प्राइवेसी'))}</div>
+<div class="card">${row(T('Help, complaints & terms','मदद, शिकायत और शर्तें'))}${row(T('Need help?','मदद चाहिए?'),'','')}${row(T('Sign out','साइन आउट'),'','')}</div>
+<p class="off">${T('16 rows (today: 20). Account rows stay here so nothing gets a tap longer.','16 लाइन (आज: 20)।')}</p></main>${hostNav(2)}`,
+tools:()=>`<div class="bar">← ${T('More tools','और टूल')}<span class="pill">EN · हि</span></div><main>
+<p>${T('Turn on only what you need. Off hides a tool; nothing is deleted.','सिर्फ़ ज़रूरी टूल चालू करें। बंद करने से कुछ डिलीट नहीं होता।')}</p>
+<div class="card">${row(T('Discounts','छूट'),T('Lower fee for a sibling','भाई-बहन के लिए कम फ़ीस'),sw(false))}${row(T('Per-class and one-time fees','हर क्लास या एक बार की फ़ीस'),T('Instead of monthly','महीने की जगह'),sw(false))}${row(T('Poster and QR code','पोस्टर और QR कोड'),T('Print an A5 poster','A5 पोस्टर छापें'),sw(false))}</div>
+<h3>${T('New','नए')}</h3><div class="card">${row(T('Levels & badges','लेवल और बैज'),T('“Riya · Level 2”. Only her parent sees it.','“रिया · लेवल 2”। सिर्फ़ उसके माता-पिता देखते हैं।'),sw(false))}${row(T('Families list & campaigns','परिवारों की लिस्ट और मैसेज'),T('Notes on who asked; text to share','किसने पूछा, उसके नोट; शेयर करने का मैसेज'),sw(false))}${row(T('Scheduling','क्लास शेड्यूल'),T('Waitlist, pause a fee, a second class today','वेटलिस्ट, फ़ीस रोकें, आज दूसरी क्लास'),sw(false))}${row(T('Events','इवेंट'),T('Workshops, camps, competitions','वर्कशॉप, कैंप, कॉम्पिटिशन'),sw(false))}</div></main>${hostNav(2)}`,
+offer:()=>`<div class="bar">← ${T('Beginners · Sat & Sun','बिगिनर्स · शनि और रवि')}<span class="pill">EN · हि</span></div><main>
+<div class="offer"><b>${T('This batch is full. Keep a waitlist?','यह बैच भर गया है। वेटलिस्ट रखें?')}</b><br><small>${T('Families who ask next get a place in line. You choose who joins.','आगे पूछने वाले परिवार लाइन में आएँगे। कौन जुड़ेगा, यह आप तय करेंगी।')}</small><br><span class="btn">${T('Turn on waitlist','वेटलिस्ट चालू करें')}</span><span class="link">${T('Not now','अभी नहीं')}</span></div>
+<div class="card">${row(T('12 of 12 seats','12 में से 12 सीट'),T('Sat & Sun · 7–8:30 AM','शनि और रवि · सुबह 7–8:30'),'')}${row(T('Add a student','स्टूडेंट जोड़ें'))}${row(T('Edit','बदलें'))}${row(T('Extra class','एक्स्ट्रा क्लास'))}${row(T('Cancel one day','एक दिन कैंसल करें'))}</div>
+<p class="off">${T('One offer per screen. Never on Mark attendance. Not now = quiet for 30 days.','')}</p></main>${hostNav(0)}`,
+parent:()=>`<div class="bar">← ${T('Class','क्लास')}<span class="pill">EN · हि</span></div><main>
+<div class="card" style="padding:12px 16px"><b>${T('Kathak Beginners','कथक बिगिनर्स')}</b><br><small>${T('For Riya · Sat & Sun 7–8:30 AM','रिया के लिए · शनि और रवि सुबह 7–8:30')}</small></div>
+<div class="card">${row(T('Tell Priya','प्रिया को बताएँ'),T('Running late · Absent today · On leave','देर हो रही है · आज नहीं आएगी · छुट्टी'))}</div>
+<div class="card">${row(T('Fees · December','फ़ीस · दिसंबर'),T('₹1,500 · Paid','₹1,500 · दे दी'),'')}${row(T('This month','इस महीने'),T('Came to 7 of 8 classes','8 में से 7 क्लास में आई'),'')}</div>
+<div class="card"><details open><summary>${T('Progress','प्रोग्रेस')}</summary><p>${T('Level 2 since November','नवंबर से लेवल 2')}<br><small>${T('Badge: Learned the first tatkar · Dec 2026','बैज: पहला तत्कार सीखा · दिसंबर 2026')}</small><br><small>${T('Took part in the Diwali dance show · Dec 2026','दिवाली डांस शो में हिस्सा लिया · दिसंबर 2026')}</small></p><small class="off">${T('Only you see this.','यह सिर्फ़ आप देखते हैं।')}</small></details></div>
+<div class="card">${row(T('Rate this class','इस क्लास को रेटिंग दें'),T('Only the average shows, after 5 ratings','5 रेटिंग के बाद सिर्फ़ औसत दिखता है'))}</div>
+<div class="card"><details><summary>${T('Last 90 days','पिछले 90 दिन')}</summary></details></div></main>${resNav(2)}`,
+event:()=>`<div class="bar">${T('Hi Neha','नमस्ते नेहा')}<span class="pill">EN · हि</span></div><main>
+<div class="card" style="padding:10px 16px">${T('Search dance, tiffin, tuition…','डांस, टिफ़िन, ट्यूशन खोजें…')}</div>
+<div class="chips"><span class="chip">${T('Learn & Play','सीखें और खेलें')}</span><span class="chip">${T('Food','खाना')}</span><span class="chip">${T('Services & Made at home','सर्विस और घर का बना')}</span><span class="chip sel">${T('Events','इवेंट')}</span></div>
+<div class="card" style="padding:12px 16px"><div class="evt"><div class="d">${T('SAT','शनि')}<br>27</div><div><b>${T('Diwali rangoli workshop','दिवाली रंगोली वर्कशॉप')}</b><br><small>${T('Anita · Clubhouse · 4–6 PM · Ages 6–12','अनीता · क्लबहाउस · शाम 4–6 · उम्र 6–12')}</small><br><small>${T('₹200 · 9 going · 6 places left','₹200 · 9 जा रहे हैं · 6 जगह बाकी')}</small></div></div></div>
+<div class="card" style="padding:12px 16px"><b>${T('Find what suits you','आपको क्या पसंद है, जानें')}</b><br><small>${T('5 quick questions. Suggestions from neighbours’ live pages.','5 छोटे सवाल। पड़ोसियों के लाइव पेज से सुझाव।')}</small><br><span class="link" style="margin:0">${T('Start','शुरू करें')}</span> <span class="link">${T('Not now','अभी नहीं')}</span></div>
+<p class="off">${T('No 5th tab. Events = a chip + feed cards; RSVP is a sheet on the event page.','')}</p></main>${resNav(0)}`};
+document.getElementById('app').innerHTML=V[S]();
+</script></body></html>
