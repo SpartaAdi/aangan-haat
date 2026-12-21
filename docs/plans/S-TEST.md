@@ -1,6 +1,6 @@
 # S-TEST · Fewer UI sign-ins + no fixed sleeps (plan, 21 Dec 2026)
 
-Status: **waiting for Aditya's "go"** (questions in the session's first stop). Test-only. Paid cost: **₹0**.
+Status: **approved: Aditya "Go with defaults" (Q1–Q5) + Q6 option A, 21 Dec 2026; built.** Test-only. Paid cost: **₹0**. Results in `docs/STATE.md`.
 Branch: `claude/charming-volta-wu31kj` (this cloud session can push only its own `claude/*` branch, not `seg/s-test`).
 
 ## Step 0 · last merge (read, not yet written to STATE)

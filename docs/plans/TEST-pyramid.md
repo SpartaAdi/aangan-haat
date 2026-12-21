@@ -1,6 +1,6 @@
 # Test suite audit + pyramid plan (S-INFRA, 15 Dec 2026)
 
-Status: **audit done; the small fixes are in S-INFRA; the bigger moves below wait for Aditya's approval.**
+Status: **audit done; the small fixes are in S-INFRA; items 2 and 5 DONE in S-TEST (21 Dec 2026); items 1, 3 and 4 wait until after launch.**
 
 ## A2 · Audit against Playwright's best practices
 
@@ -30,6 +30,12 @@ Counts are for `tests/e2e` (46 spec files, ~372 tests per phone, 744 runs on two
 2. **Fewer UI sign-ins**: sign in once per role per worker through the API and reuse the saved session
    (`storageState`), keeping UI sign-in only in the sign-in tests. Cuts ~100 sign-ins per phone and most of the
    "SMS codes per hour" limits. Estimate: ½ segment.
+   **DONE in S-TEST (21 Dec 2026), changed on Aditya's Q1 default:** a fresh account per call, not one shared per
+   worker. `fastSignIn` (`tests/e2e/fast-signin.ts`, local Supabase only) creates the account through the auth admin
+   API and puts a real session in the browser, in the same state as an SMS sign-in (checked by `fast-signin.spec.ts`).
+   Real-screen sign-ins in a full run: **~128 → ~45 per phone** (counted from the auth log of a full local run, both
+   phones: SMS code requests 89 after; 176 fast sign-ins replaced screen ones). The ~45 left are the sign-in,
+   consent, passkey, onboarding, re-accept, CSP and admin tests, the "sign in, then land on X" steps and 2 smoke tests.
 3. **A real fake clock for the server**: a test-only `E2E_NOW` header the server honours only when
    `VERCEL_ENV` is not production (behind the adapter rule), so every date-sensitive test pins its own day and
    the midnight wait goes away. Touches app code, so it needs its own small segment. Estimate: ½ segment.
@@ -38,5 +44,13 @@ Counts are for `tests/e2e` (46 spec files, ~372 tests per phone, 744 runs on two
    Estimate: 1 segment.
 5. **Replace the 15 fixed sleeps**: passkeys → wait for the authenticator event; s8-alerts → `page.clock.runFor`;
    onboarding / parent-attendance → wait for the animation's end state. Estimate: 2 hours (can ride along with 1).
+   **DONE in S-TEST (21 Dec 2026): 19 → 2, both marked `// allowed:`.** By the time of S-TEST there were 19.
+   passkeys 6 → `watchRequests()` (the screen loaded its Face ID piece and answered its server calls) + `page.clock`
+   for the offer sheet's 700 ms browser timer; toasts / step animation 5 → `animationsDone()`; s9b-speed 2 →
+   `watchRequests()`; scroll 1 → `expect.poll`. Left, marked: the server's 6 s alert delay (5 "no alert was sent"
+   checks share `pushWindowPassed()`; Aditya Q6 option A) and Supabase's 30 s SMS resend rule (phone-signin). Both run
+   on the server, so a browser clock can't move them. `tests/unit/no-fixed-sleeps.test.ts` fails on any unmarked
+   one, or on a third. The s10c "clearing sends nothing" check used to wait only 1.5 s, less than the 6 s delay, so it
+   could not catch a wrong alert; it now waits out the whole window.
 
 Suggested order: 2 → 5 → 1 → 4 → 3.
