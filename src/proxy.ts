@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { ONBOARDED_COOKIE, signInTooOld } from "@/lib/auth/flow";
 import { PATH_HEADER } from "@/lib/perf/speed";
-import { buildCsp, cspEnvFromProcess, CSP_HEADER, CSP_REPORT_PATH, makeNonce, NONCE_HEADER, STATIC_PATHS } from "@/lib/security/csp";
+import { buildCsp, cspEnvFromProcess, cspHeaderName, CSP_REPORT_PATH, makeNonce, NONCE_HEADER, STATIC_PATHS } from "@/lib/security/csp";
 import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
 
 /**
@@ -34,7 +34,8 @@ const CSP_ENV = cspEnvFromProcess();
 
 /**
  * S9c: pass the page's path to the root layout (Speed Insights stays off the host daily screens). Query string never.
- * S12b: plus this request's CSP nonce (Next.js stamps its own scripts with it) and the Report-Only policy.
+ * S12b: plus this request's CSP nonce (Next.js stamps its own scripts with it) and the policy.
+ * S12c: Report-Only, or blocking when CSP_ENFORCE=1 (read here, per request; Next.js finds the nonce under either name).
  */
 function nextWithPath(req: NextRequest, nonce: string | null): NextResponse {
   const headers = new Headers(req.headers);
@@ -42,12 +43,13 @@ function nextWithPath(req: NextRequest, nonce: string | null): NextResponse {
   if (!nonce) return NextResponse.next({ request: { headers } });
   const isStatic = STATIC_PATHS.includes(req.nextUrl.pathname);
   const policy = buildCsp(isStatic ? null : nonce, CSP_ENV);
+  const header = cspHeaderName(process.env.CSP_ENFORCE);
   if (!isStatic) {
     headers.set(NONCE_HEADER, nonce);
-    headers.set(CSP_HEADER, policy);
+    headers.set(header, policy);
   }
   const res = NextResponse.next({ request: { headers } });
-  res.headers.set(CSP_HEADER, policy);
+  res.headers.set(header, policy);
   res.headers.set("Reporting-Endpoints", `csp="${CSP_REPORT_PATH}"`);
   return res;
 }

@@ -46,14 +46,16 @@ export default defineConfig({
       url: `http://localhost:${PORT}`,
       timeout: 300_000,
       reuseExistingServer: !process.env.CI,
-      env: { PASSKEYS: "on" },
+      // S12c: CI sets CSP_ENFORCE=1, so every test on :3100 runs under the blocking policy.
+      env: { PASSKEYS: "on", CSP_ENFORCE: process.env.CSP_ENFORCE ?? "" },
     },
     {
       command: `node scripts/wait-url.mjs http://localhost:${PORT} && node_modules/.bin/next start -p ${OFF_PORT}`,
       url: `http://localhost:${OFF_PORT}`,
       timeout: 600_000,
       reuseExistingServer: !process.env.CI,
-      env: { PASSKEYS: "off" },
+      // S12c: :3101 always runs Report-Only: the @critical check that an unset CSP_ENFORCE never blocks.
+      env: { PASSKEYS: "off", CSP_ENFORCE: "" },
     },
   ],
 });
