@@ -68,6 +68,7 @@ select throws_ok($$select public.business_close('7d000000-0000-0000-0000-0000000
 select is((select closed_at is not null from public.host_pages() where id = '7d000000-0000-0000-0000-000000000001'), true, 'host_pages shows it closed');
 select is((select id from public.host_pages() limit 1 offset 3), '7d000000-0000-0000-0000-000000000001'::uuid, 'closed pages come last');
 select is((select can_delete from public.host_pages() where id = '7d000000-0000-0000-0000-000000000001'), false, 'a closed page is not "delete this draft"');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$select public.business_publish('7d000000-0000-0000-0000-000000000001')$$, '55000', null, 'a closed page cannot be published');
 select throws_ok($$select public.batch_save('7d000000-0000-0000-0000-000000000001', null,
   '{"name":"New","days":[1],"start":"10:00","end":"11:00","age_band":"5-7","capacity":5,"fee":100,"cycle":"monthly"}'::jsonb)$$,

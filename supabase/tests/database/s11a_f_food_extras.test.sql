@@ -60,6 +60,7 @@ select is((select (private.checklist(b) ->> 'can_publish')::boolean from public.
           false, 'FSSAI checked + declaration, but no item on → can''t publish');
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-0000000ff001');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$ select public.business_publish('11af0000-0000-0000-0000-000000000001') $$, null, null, 'the server refuses Publish');
 select public.menu_item_save('11af0000-0000-0000-0000-000000000001', null, 'Kaju katli', 90000, '500 g', 'veg', '{tree_nuts,milk}', null, null, false) as off_item \gset
 reset role;
@@ -68,6 +69,7 @@ select is((select (private.checklist(b) ->> 'can_publish')::boolean from public.
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-0000000ff001');
 select public.menu_item_save('11af0000-0000-0000-0000-000000000001', null, 'Veg thali', 12000, '1 plate', 'veg', '{milk,gluten}', null, null) as thali \gset
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select lives_ok($$ select public.business_publish('11af0000-0000-0000-0000-000000000001') $$, 'one item on → Publish works');
 reset role;
 select is((select status from public.business where id = '11af0000-0000-0000-0000-000000000001'), 'live', 'page is live');

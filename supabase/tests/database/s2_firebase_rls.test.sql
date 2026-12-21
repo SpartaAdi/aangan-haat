@@ -43,8 +43,8 @@ select throws_ok($$select public.rate_limit_hit('x', '+919876543210', 1, 60)$$, 
 reset role;
 delete from private.auth_event_count; -- start from zero inside this rolled-back test
 set local role service_role;
-select public.phone_event_bump('send_blocked');
-select public.phone_event_bump('send_blocked');
+select public.auth_event_bump('send_blocked');
+select public.auth_event_bump('send_blocked');
 reset role;
 select is((select n from private.auth_event_count where event = 'send_blocked'), 2, 'blocked sends are counted per day');
 select is((select count(*)::int from information_schema.columns where table_schema = 'private' and table_name = 'auth_event_count'), 3, 'the count table has only day, event, n (no numbers, no IPs)');
