@@ -237,6 +237,11 @@ declare
   h text := lower(left(coalesce(p_host, ''), 120));
 begin
   if d !~ '^[a-z-]{1,40}$' or h = '' then return; end if;
+  -- A stranger can post junk: at most 500 different (directive, host) rows a day; existing rows still count up.
+  if not exists (select 1 from private.csp_report_count c where c.day = (now() at time zone 'Asia/Kolkata')::date and c.directive = d and c.blocked_host = h)
+     and (select count(*) from private.csp_report_count c where c.day = (now() at time zone 'Asia/Kolkata')::date) >= 500 then
+    return;
+  end if;
   insert into private.csp_report_count (directive, blocked_host) values (d, h)
   on conflict (day, directive, blocked_host) do update set n = least(private.csp_report_count.n + 1, 1000000000);
 end;
