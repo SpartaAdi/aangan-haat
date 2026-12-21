@@ -81,7 +81,7 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
     await next(page);
     await page.waitForURL("**/host", { timeout: 20_000 }); // already signed in: the draft is saved straight away
     await expect(page.getByText("Meera's Dance class")).toBeVisible();
-    await page.goto("/profile");
+    await page.goto("/host/more"); // S-IA build: the page card moved from Profile to host More
     await expect(page.getByTestId("start-page")).toHaveCount(0);
     await expect(page.getByTestId("my-page-row")).toContainText("Draft");
   });

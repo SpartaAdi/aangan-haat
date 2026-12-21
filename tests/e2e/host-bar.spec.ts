@@ -74,7 +74,7 @@ test.describe("S7d · host bar on every host screen", () => {
   test("the bar shows on every host screen, with the right tab lit, and hides on the 5 task screens", async () => {
     test.setTimeout(120_000);
     const p = host.page;
-    const shown: [string, "today" | "page"][] = [
+    const shown: [string, "today" | "page" | "more"][] = [
       ["/host/today", "today"],
       ["/host/fees", "today"],
       ["/host/attendance?pick=1", "today"],
@@ -89,6 +89,10 @@ test.describe("S7d · host bar on every host screen", () => {
       ["/host/publish", "page"],
       ["/host/states", "page"],
       ["/host/when", "page"],
+      // S-IA build: the More tab opens host More; its tools screen and the account screens light it too.
+      ["/host/more", "more"],
+      ["/host/more/tools", "more"],
+      ["/profile/settings", "more"],
     ];
     for (const [url, tab] of shown) {
       await p.goto(url);

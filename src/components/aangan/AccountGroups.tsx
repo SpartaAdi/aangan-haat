@@ -126,7 +126,9 @@ export async function AccountGroups({
         </Link>
       </section>
 
-      <NeedHelp className="w-full" />
+      <div data-more-row="need-help">
+        <NeedHelp className="w-full" />
+      </div>
 
       {account && (
         <form action={signOut}>

@@ -32,7 +32,7 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
    ("7–8:30 AM · Chess"); each card: Students · Edit · Extra class (any date ≤ 60 days). Message also offers "Extra class".
    Trials stay on Today until done ("After the class → Enrol / Not this time"). Mark attendance: children whose parent sent a
    note show on top; the button reads "Mark other {n} present". Host bar always visible (hidden only while typing).
-   Host + parent: a pill in the top bar shows the current view. **Advanced features (S10d)**: Profile card, On/Off for
+   Host + parent: a pill in the top bar shows the current view. **Advanced features (S10d)**: since S-IA build on More › More tools (was a Profile card), On/Off for
    Discounts, per-class / one-time fees, Poster; Off for new hosts, On for hosts who already used the tool; a one-time
    "Want more tools?" card on Today after 4 weeks and 8 days of attendance. **Age range (S10d)**: a batch can be
    "Ages 5–10"; the feed filter matches any overlap; a trial outside the range warns "Book anyway?" and the host sees the
@@ -67,7 +67,9 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/activities/[enrollment]` | Parent class page | parent | attendance + fees for one child's class |
 | `/ideas`, `/ideas/[slug]` | Ideas to host | resident | |
 | `/updates` | Updates | resident | |
-| `/profile` | Profile | resident, host | order: you · switch view · page card · How it's going + Tips (hosts with a page, S13a) · tower · Bigger text · Settings · Help · Need help; S10d: Advanced features card (class hosts) |
+| `/profile` | Profile | resident, host | order: you · switch view (hosts) · ideas card (no page yet) · kitchens you follow · tower · Bigger text · Settings · Privacy & data · Help · Need help · Sign out. S-IA build: page card, How it's going, Tips and Advanced features moved to `/host/more`; account + privacy rows are one component (`AccountGroups`) shared with `/host/more` |
+| `/host/more` | Host More (S-IA build) | host | the host bar's More tab; 4 groups in a fixed order, an empty group has no heading: **Your business** (page card · How it's going) · **Grow** (Tips · Poster and QR code when Poster is On) · **Families & events** (hidden until S13b / S13d1) · **Help & account** (More tools *(n on)* · Edit profile · Switch to resident view · the `AccountGroups` rows). Basic class host: 16 rows. One `more_row_tap` event per tap (row id only) |
+| `/host/more/tools` | More tools (S-IA build) | class host | one switch per group: Discounts · Per-class and one-time fees · Poster and QR code (`profile_feature`, unchanged). The 4 new groups (`host_tool`: Levels & badges · Families list & campaigns · Scheduling · Events) show only once their segment adds them to `TOOL_GROUPS_LIVE`. No class page → back to More |
 | `/profile/settings` | Settings | resident, host | alerts, Face ID (passkeys), admin row |
 | `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
 | `/profile/data` (+ `POST /profile/data/export`) · `/consents` · `/delete` | Download my data · What you agreed to · Delete my account (S12a) | resident, host | Privacy & data group on Profile; delete has a 7-day grace with "Keep my account" |
@@ -78,7 +80,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/signin/updated` | "We've updated our terms" (S12b) | resident, host | anyone whose terms consent is `draft-1` / `pilot-1` sees it once before any signed-in screen: 5 lines, links, **I agree** (logs `launch-1` adult + terms rows) or **Not now** (signs out) |
 | `/host/agreement` | Host Agreement tick (S12b) | host | once before the first publish, and once for hosts whose page was live before S12b; 6-line summary, full text at `/host-agreement`, one box; the database refuses a publish without it. Food keeps its own §7A declaration |
 | `/host-agreement` · `/ideas/disclaimer` | Host Agreement, Ideas disclaimer (S12b, `launch-1`) | guest | full English text + Hindi summary, as `/terms` |
-| `/host/today` | Host Today (S-07) | host | 3 big actions; S10d: Your classes, trials until done, Advanced nudge, mode pill |
+| `/host/today` | Host Today (S-07) | host | 3 big actions; S10d: Your classes, trials until done, Advanced nudge (→ More tools since S-IA build), mode pill |
 | `/host/go/[batch]` | Batch shortcut (S10d) | host | sets the right page, then opens Students / Edit / Extra class |
 | `/host/today/add` | Add to today | host | "Add {day} every week instead" (S9c path) |
 | `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d); then Message step 2 prefilled |

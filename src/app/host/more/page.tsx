@@ -43,7 +43,8 @@ function Row({ href, icon, title, note, id, first = true }: { href: string; icon
 export default async function HostMorePage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/more");
-  if (!account.profile.roles.includes("host")) redirect("/profile");
+  // Host view only: in resident view (or for a resident) Profile is the account screen.
+  if (!account.profile.roles.includes("host") || account.profile.last_mode !== "host") redirect("/profile");
   const icon = "size-5 shrink-0 text-brand";
   // One wave, like Profile (S9b).
   const [t, ti, tp, jar, flat, isAdmin, myPage, pages, features] = await Promise.all([

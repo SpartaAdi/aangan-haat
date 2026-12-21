@@ -295,6 +295,8 @@ const SCREENS = [
   ["host-states", host, "/host/states"],
   ["host-when", host, "/host/when"],
   ["host-profile", host, "/profile"],
+  ["host-more", host, "/host/more"],
+  ["host-more-tools", host, "/host/more/tools"],
   // V2b: the rest of the class host screens, then food, service and made-at-home host screens.
   ["host-message", host, "/host/message"],
   ["host-trials", host, "/host/trials"],
