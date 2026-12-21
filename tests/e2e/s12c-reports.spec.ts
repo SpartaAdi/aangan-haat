@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { expect, test, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 import { digits, expectFits, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -33,9 +34,9 @@ const status = (id: string) => sql(`select status from public.business where id 
 test.describe("S12c · child-safety report limits", { tag: "@critical" }, () => {
   test("setup: a host with 4 live pages, two reporters", async ({ browser, baseURL }) => {
     test.setTimeout(150_000);
-    host = await signedIn(browser, baseURL!, `Hema${RUN}`, "K", true);
-    reporter = await signedIn(browser, baseURL!, `Ravi${RUN}`, "M");
-    held = await signedIn(browser, baseURL!, `Zed${RUN}`, "Q");
+    host = await fastSignIn(browser, baseURL!, `Hema${RUN}`, "K", true);
+    reporter = await fastSignIn(browser, baseURL!, `Ravi${RUN}`, "M");
+    held = await fastSignIn(browser, baseURL!, `Zed${RUN}`, "Q");
     for (const i of [1, 2, 3, 4]) {
       const name = `Hema Dance ${i} ${RUN}`;
       const id = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, host_states_at, status, published_at)

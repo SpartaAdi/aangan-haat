@@ -1,6 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "./fixtures";
 import { hasLocalSupabase, settled } from "./helpers";
-import { addDays, expectFits, glance, istToday, layoutProblems, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { addDays, expectFits, glance, istToday, layoutProblems, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -52,8 +53,8 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
 
   test("setup: a long-named live class page with a lakh-sized fee, a weekday time split, a one-day change, 6 students with discounts; a second page; a parent", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    host = await signedIn(browser, baseURL!, "Priya", "Raghunathan", true);
-    parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
+    host = await fastSignIn(browser, baseURL!, "Priya", "Raghunathan", true);
+    parent = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
     pageId = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio)
            values ('${host.id}', 'class', 'dance', ${q(PAGE)}, 'tower', (select id from public.tower where code = 'B12'), '{5-7,8-10}',

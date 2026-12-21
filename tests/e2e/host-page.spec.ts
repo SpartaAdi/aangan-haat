@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { emailCode, hasLocalSupabase, holdLock, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
+import { emailCode, hasLocalSupabase, holdLock, localEnv, noHorizontalOverflow, settled, speedBound } from "./helpers";
 import { totp } from "./totp";
+import { fastSignIn } from "./fast-signin";
 
 /**
  * S4 · host page, photos, publish, share, admin controls — against the LOCAL Supabase.
@@ -30,16 +31,8 @@ const tag = () => Array.from({ length: 5 }, () => "bcdfghjklmnpqrstvwxz"[Math.fl
 const RUN = tag();
 
 async function newPerson(browser: Browser, baseURL: string, first: string, as: "host" | "resident" = "resident") {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  const mobile = randomMobile();
-  await page.goto(as === "host" ? "/signin/phone?as=host" : "/signin/phone");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, "Sharma");
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, "Sharma", as === "host");
 }
 
 /** A different file each time (bytes after the PNG end are ignored by decoders): the same photo twice is refused (S5). */

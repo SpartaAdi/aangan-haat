@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, randomMobile, settled } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 
 /**
  * S7d · Close this page (Aditya, 11 Dec) — against the LOCAL Supabase.
@@ -17,7 +18,6 @@ const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1
 function sql(query: string): string {
   return execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", query], { encoding: "utf8" }).trim();
 }
-const digits = (v: string) => v.replace(/\D/g, "");
 const uuid = (v: string) => {
   if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error(`bad uuid: ${v}`);
   return v;
@@ -36,15 +36,8 @@ const page = (name: string) => p.getByTestId("pages-item").filter({ hasText: nam
 test.describe("S7d · Close this page", () => {
   test("setup: a live class page with a batch and a student, a paused page, a never-published draft", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    context = await browser.newContext();
-    await returning(context, baseURL!);
-    p = await context.newPage();
-    const mobile = randomMobile();
-    await p.goto("/signin/phone?as=host");
-    await signInWithMobile(p, mobile);
-    await nameAndConsent(p, "Priya", "Sharma");
-    await p.waitForURL((u) => !u.pathname.startsWith("/signin"));
-    hostId = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
+    // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+    ({ context, page: p, id: hostId } = await fastSignIn(browser, baseURL!, "Priya", "Sharma", true));
     const insert = (name: string, type: string, category: string, extra: string) =>
       uuid(
         sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, host_states_at${extra ? ", status, published_at, status_reason" : ""})

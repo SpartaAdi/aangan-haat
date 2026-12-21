@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "./fixtures";
-import { hasLocalSupabase, randomMobile, returning, settled, speedBound } from "./helpers";
-import { expectFits, q, recordResponses, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { hasLocalSupabase, randomMobile, returning, settled, speedBound, watchRequests } from "./helpers";
+import { fastSignIn } from "./fast-signin";
+import { expectFits, q, recordResponses, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
  * S9b · Part B (speed) + Part C (privacy hint) — against the LOCAL Supabase.
@@ -59,9 +60,9 @@ async function guestPage(browser: Browser, baseURL: string) {
 test.describe("S9b · speed, freshness, privacy hint", () => {
   test("setup: a class host, Neha (B2) with 3 children in the class, Ritu (A3)", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
-    host = await signedIn(browser, baseURL!, "Meera", "Rao", true);
-    neha = await signedIn(browser, baseURL!, "Neha", "Rao");
-    ritu = await signedIn(browser, baseURL!, "Ritu", "Rao");
+    host = await fastSignIn(browser, baseURL!, "Meera", "Rao", true);
+    neha = await fastSignIn(browser, baseURL!, "Neha", "Rao");
+    ritu = await fastSignIn(browser, baseURL!, "Ritu", "Rao");
     sql(`update public.profile set tower_id = ${tower("B2")} where id in ('${host.id}', '${neha.id}')`);
     sql(`update public.profile set tower_id = ${tower("A3")} where id = '${ritu.id}'`);
     pageId = uuid(
@@ -91,19 +92,22 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     await r.goto("/");
     await settled(r);
     const times: Record<string, number> = {};
+    // S-TEST: each tap starts on a screen that has finished loading (was a 300 ms pause before each tap).
+    const rIdle = watchRequests(r);
     for (const [label, path] of [
       ["Saved", "/saved"],
       ["My activities", "/activities"],
       ["Profile", "/profile"],
       ["Home", "/"],
     ] as const) {
-      await r.waitForTimeout(300);
+      await rIdle();
       times[`resident ${label}`] = await tapAnswer(r, `nav[aria-label="Main"] a[href="${path}"]`, path);
       await r.waitForURL((u) => u.pathname === path);
       await settled(r);
     }
     const h = host.page;
     sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
+    const hIdle = watchRequests(h);
     await h.goto("/host/today");
     await settled(h);
     for (const [key, path] of [
@@ -111,7 +115,7 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
       ["more", "/profile"],
       ["today", "/host/today"],
     ] as const) {
-      await h.waitForTimeout(300);
+      await hIdle();
       times[`host ${key}`] = await tapAnswer(h, `[data-testid="host-tab-${key}"]`, path);
       await h.waitForURL((u) => u.pathname === path);
       await settled(h);

@@ -136,3 +136,79 @@ export function speedBound(ms: number, limit: number, label: string): void {
   console.log(`::warning::${note}`);
   test.info().annotations.push({ type: "speed-warning", description: note });
 }
+
+// ---------- S-TEST · waits for a real event instead of a fixed sleep ----------
+
+/**
+ * The element's own CSS animations and transitions have finished (a toast's entry slide, a step's 220 ms slide-in).
+ * Endless ones (spinners, skeleton pulse) are ignored. getAnimations() flushes styles, so a transition that a render
+ * just started is already counted.
+ */
+export async function animationsDone(el: import("@playwright/test").Locator, o: { subtree?: boolean } = {}) {
+  await el.waitFor();
+  await expect
+    .poll(() =>
+      el.evaluate(
+        (n, subtree) => n.getAnimations({ subtree }).filter((a) => (a.playState === "running" || a.pending) && a.effect?.getComputedTiming().endTime !== Infinity).length,
+        o.subtree ?? true,
+      ),
+    )
+    .toBe(0);
+}
+
+/** Lets the page run one macrotask (React commits in one); MessageChannel is not faked by page.clock. */
+const turn = () => new Promise<void>((r) => {
+  const c = new MessageChannel();
+  c.port1.onmessage = () => r();
+  c.port2.postMessage(0);
+});
+
+/**
+ * Starts counting the page's requests. The returned `idle()` resolves once no request is open and none started
+ * across two turns of the page: the screen has loaded every lazy piece and answered every server call it makes on
+ * its own. Use it before asserting that something did NOT appear (a button, a sheet): "decided", not "waited long".
+ * Call before the navigation or tap whose outcome you check. Requests that never end on purpose (none today) would
+ * keep it waiting until the poll's timeout.
+ */
+export function watchRequests(page: Page): (timeout?: number) => Promise<void> {
+  let open = 0;
+  let started = 0;
+  page.on("request", () => {
+    open++;
+    started++;
+  });
+  const done = () => {
+    open = Math.max(0, open - 1);
+  };
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+  return async (timeout = 15_000) => {
+    await expect
+      .poll(
+        async () => {
+          if (open) return false;
+          const before = started;
+          await page.evaluate(turn);
+          await page.evaluate(turn);
+          return open === 0 && started === before;
+        },
+        { timeout },
+      )
+      .toBe(true);
+  };
+}
+
+/**
+ * The server holds every alert for PUSH_DELAY_MS (6 s; src/lib/push/config.ts pushDelayMs, same default) so a host's
+ * Undo can cancel it, then decides in the background with nothing a test can wait for. A check that an alert was NOT
+ * sent has to let that window pass. The only fixed waits left in tests/e2e besides the 30 s SMS resend rule
+ * (Aditya, S-TEST Q6 option A, 21 Dec 2026). Margin: the background job's own database round trip.
+ */
+export const PUSH_DELAY_MS = (() => {
+  const n = Number(process.env.PUSH_DELAY_MS);
+  return Number.isFinite(n) && n >= 0 && n <= 20_000 ? n : 6_000;
+})();
+export async function pushWindowPassed(page: Page) {
+  // allowed: the server's alert delay has no event to wait for (see above).
+  await page.waitForTimeout(PUSH_DELAY_MS + 3_000);
+}

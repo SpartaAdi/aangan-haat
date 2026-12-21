@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -64,8 +65,8 @@ test.describe("S13a · host helpers", () => {
   test("setup: Asha (class page with a UPI ID + food page without), Farida (own UPI ID), Vik; this month's class records", { tag: "@critical" }, async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     await notNearIstMidnight(10);
-    asha = await signedIn(browser, baseURL!, "Asha", "Rao", true);
-    farida = await signedIn(browser, baseURL!, "Farida", "Khan", true);
+    asha = await fastSignIn(browser, baseURL!, "Asha", "Rao", true);
+    farida = await fastSignIn(browser, baseURL!, "Farida", "Khan", true);
     vik = await signedIn(browser, baseURL!, "Vik", "Bose");
     sql(`update public.growth_tip set status = 'draft', published_at = null`);
     sql(`update public.profile set flat_status = 'verified', flat_no = 'B2-102', tower_id = (select id from public.tower where code = 'B2') where id = '${asha.id}'`);

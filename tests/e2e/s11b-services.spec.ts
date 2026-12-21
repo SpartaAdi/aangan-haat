@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
-import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -62,9 +63,9 @@ test.describe("S11b · gate, privacy, RLS", { tag: "@critical" }, () => {
   test("setup: a tailor and a candle maker with ready drafts, a resident with a flat", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     await notNearIstMidnight(10);
-    host = await signedIn(browser, baseURL!, "Sunita", "Rao", true);
-    maker = await signedIn(browser, baseURL!, "Leela", "Iyer", true);
-    resident = await signedIn(browser, baseURL!, "Kavya", "Nair");
+    host = await fastSignIn(browser, baseURL!, "Sunita", "Rao", true);
+    maker = await fastSignIn(browser, baseURL!, "Leela", "Iyer", true);
+    resident = await fastSignIn(browser, baseURL!, "Kavya", "Nair");
     for (const who of [host, maker]) {
       sql(`update public.profile set flat_status = 'verified', flat_no = 'A3-401', tower_id = (select id from public.tower where code = 'A3') where id = '${who.id}'`);
     }

@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import { hasLocalSupabase, untilLive } from "./helpers";
-import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -45,8 +46,8 @@ test.describe("S10d · host home two taps", () => {
   test("setup: a host with 2 class pages (Kathak today, Chess tomorrow), 3 children; the host is also a parent elsewhere", async ({ browser, baseURL }) => {
     test.setTimeout(240_000);
     await notNearIstMidnight(20);
-    host = await signedIn(browser, baseURL!, "Meena", "Iyer", true);
-    parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
+    host = await fastSignIn(browser, baseURL!, "Meena", "Iyer", true);
+    parent = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
     sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id = '${host.id}'`);
     const page = (name: string, cat: string) =>
       uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio)
@@ -69,7 +70,7 @@ test.describe("S10d · host home two taps", () => {
            select '${kathak}', e.id, e.student_id, '${d}', 'present' from public.enrollment e where e.id = '${eAarav}'`);
     }
     // The host is also a parent: her son in another host's class (a third person's, so Neha stays a parent only).
-    const artHost = await signedIn(browser, baseURL!, "Ravi", "Menon");
+    const artHost = await fastSignIn(browser, baseURL!, "Ravi", "Menon");
     await artHost.context.close();
     const other = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id) values ('${artHost.id}', 'class', 'art_craft', ${q(`Art ${RUN}`)}, 'tower', (select id from public.tower where code = 'A1')) returning id`));
     sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)

@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import { emailCode, hasLocalSupabase, holdLock, returning } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 import { expectFits, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -42,8 +43,8 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
 
   test("setup: a host, a resident (Asha) and an admin (Vik); every idea and kit is a draft", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
-    host = await signedIn(browser, baseURL!, "Sunil", "Rao", true);
-    asha = await signedIn(browser, baseURL!, "Asha", "Menon");
+    host = await fastSignIn(browser, baseURL!, "Sunil", "Rao", true);
+    asha = await fastSignIn(browser, baseURL!, "Asha", "Menon");
     vik = await signedIn(browser, baseURL!, "Vik", "Bose");
     sql(`update public.idea set status = 'draft', published_at = null`);
     sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and category = 'chess'`);

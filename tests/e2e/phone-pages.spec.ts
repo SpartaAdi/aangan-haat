@@ -1,7 +1,8 @@
 import ExcelJS from "exceljs";
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled } from "./helpers";
-import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -38,8 +39,8 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
 
   test("setup: a live class page (batch, 3 students, one linked to a parent, one with attendance) and a long-named draft", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    host = await signedIn(browser, baseURL!, "Priya", "Sharma", true);
-    parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
+    host = await fastSignIn(browser, baseURL!, "Priya", "Sharma", true);
+    parent = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
     liveId = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio)
            values ('${host.id}', 'class', 'dance', ${q(LIVE)}, 'tower', (select id from public.tower where code = 'B2'), '{5-7}',

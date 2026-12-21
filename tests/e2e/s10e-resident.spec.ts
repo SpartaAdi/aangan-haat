@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { animationsDone, hasLocalSupabase, noHorizontalOverflow, returning, settled } from "./helpers";
 import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -35,16 +36,8 @@ let parent: Person;
 const ids = { kathak: "", tabla: "", eKathak: "", eTabla: "", code: "" };
 
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean): Promise<Person> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  const mobile = randomMobile();
-  await page.goto(asHost ? "/signin/phone?as=host" : "/signin/phone");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, last);
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, last, asHost);
 }
 
 const card = (p: Page, batch: string) => p.getByTestId("my-class").filter({ hasText: batch });
@@ -155,7 +148,8 @@ test.describe("S10e · Taking longer than usual (8 s)", () => {
     await k.getByTestId("card-absent").click();
     const toast = p.locator("[data-sonner-toast]").filter({ hasText: "Taking longer than usual." });
     await expect(toast).toBeVisible({ timeout: 9_500 });
-    await p.waitForTimeout(450); // the toast's entry animation
+    await expect(toast).toHaveAttribute("data-mounted", "true");
+    await animationsDone(toast, { subtree: false }); // S-TEST: the toast's entry animation has ended (was a 450 ms sleep)
     await toast.getByRole("button", { name: "Try again" }).click();
     await p.waitForLoadState("load");
     await settled(p);

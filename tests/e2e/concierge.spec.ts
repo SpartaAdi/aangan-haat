@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 import { totp } from "./totp";
+import { fastSignIn } from "./fast-signin";
 
 /**
  * S3b · concierge tools, against the LOCAL Supabase. Aditya's test list, end to end:
@@ -264,11 +265,8 @@ test.describe("S3b · concierge tools", () => {
     await expect(mine).toContainText("Thanks, fixing it today.");
 
     // A second complaint left unanswered past 24 h → red at the top of /admin.
-    const late = await person(browser, baseURL!, "Late");
-    await late.page.goto("/signin/phone");
-    await signInWithMobile(late.page, late.mobile);
-    await nameAndConsent(late.page, `Late${RUN}`, "K");
-    await late.page.waitForURL((u) => u.pathname === "/");
+    // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+    const late = await fastSignIn(browser, baseURL!, `Late${RUN}`, "K");
     // Regression (slow phones): text typed before the page finishes loading must survive.
     await late.page.goto("/profile/help", { waitUntil: "domcontentloaded" });
     await late.page.getByLabel("What went wrong?").fill(`No reply yet ${RUN}`);

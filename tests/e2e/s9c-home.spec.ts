@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "./fixtures";
 import { hasLocalSupabase, holdLock, returning, untilLive } from "./helpers";
-import { expectFits, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { expectFits, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
  * S9c · UX simplify, Home (docs/PHONE-TESTS-MAP.md S9c-1, 2, 3, 6, 10, 11): one search box, the "Showing …" line
@@ -51,8 +52,8 @@ test.describe("S9c · Home", () => {
 
   test("setup: a host with three class pages in B2 (one without a photo); Neha in B2", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    host = await signedIn(browser, baseURL!, "Ravi", "Menon", true);
-    neha = await signedIn(browser, baseURL!, "Neha", "Rao");
+    host = await fastSignIn(browser, baseURL!, "Ravi", "Menon", true);
+    neha = await fastSignIn(browser, baseURL!, "Neha", "Rao");
     sql(`update public.profile set tower_id = ${tower("B2")} where id in ('${host.id}', '${neha.id}')`);
     livePage(CHESS, "chess");
     livePage(ABACUS, "abacus");

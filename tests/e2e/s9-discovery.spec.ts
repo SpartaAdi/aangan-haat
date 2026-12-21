@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase, holdLock, returning, signInWithMobile, untilLive } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 import { expectFits, q, recordResponses, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -78,8 +79,8 @@ test.describe("S9 · resident discovery", () => {
   test("setup: a host with dance, yoga, zumba and an event page; Neha (B2) and Ritu (A3); 3 children from B2 in dance", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     lastCode = {};
-    host = await signedIn(browser, baseURL!, "Meera", "Kapoor", true);
-    neha = await signedIn(browser, baseURL!, "Neha", "Gupta");
+    host = await fastSignIn(browser, baseURL!, "Meera", "Kapoor", true);
+    neha = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
     ritu = await signedIn(browser, baseURL!, "Ritu", "Sharma");
     for (const p of [host, neha, ritu]) lastCode[p.mobile] = Date.now();
     sql(`update public.profile set tower_id = ${tower("B2")} where id in ('${host.id}', '${neha.id}')`);

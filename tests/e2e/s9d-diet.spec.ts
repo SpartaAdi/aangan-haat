@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, randomMobile, returning, settled as pageSettled, signInWithMobile, speedBound, untilLive } from "./helpers";
+import { hasLocalSupabase, randomMobile, returning, settled as pageSettled, speedBound, untilLive } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
@@ -48,16 +49,8 @@ function scripts(page: Page) {
 }
 
 async function newHost(browser: Browser, baseURL: string): Promise<Host> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  const mobile = randomMobile();
-  await page.goto("/signin/phone?as=host");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, "Priya", "Sharma");
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${mobile.replace(/\D/g, "")}'`));
-  return { context, page, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, "Priya", "Sharma", true);
 }
 
 /** Time from the tap until the sheet is on screen (Playwright's own overhead included: an upper bound). */

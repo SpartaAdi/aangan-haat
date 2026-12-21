@@ -2,8 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase, localEnv, settled } from "./helpers";
-import { addDays, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { hasLocalSupabase, localEnv, pushWindowPassed, settled } from "./helpers";
+import { fastSignIn } from "./fast-signin";
+import { addDays, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -42,9 +43,9 @@ test.describe("S11a-F · follow a kitchen + festive menu", { tag: "@critical" },
   test("setup: a live food page with two items; a follower with alerts on, one with alerts off", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     await notNearIstMidnight(15);
-    host = await signedIn(browser, baseURL!, "Sunita", "Rao", true);
-    fan = await signedIn(browser, baseURL!, "Farah", "Khan");
-    quiet = await signedIn(browser, baseURL!, "Gauri", "Sen");
+    host = await fastSignIn(browser, baseURL!, "Sunita", "Rao", true);
+    fan = await fastSignIn(browser, baseURL!, "Farah", "Khan");
+    quiet = await fastSignIn(browser, baseURL!, "Gauri", "Sen");
     ids.biz = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_answers, host_states_at,
                                         fssai_no, fssai_status, status, published_at)
@@ -150,7 +151,7 @@ test.describe("S11a-F · follow a kitchen + festive menu", { tag: "@critical" },
     await p.getByTestId("tell-followers").click();
     await expect(p.getByTestId("told")).toBeVisible();
     // The sender waits PUSH_DELAY_MS (6 s by default) before asking the database; give it time, then count again.
-    await p.waitForTimeout(10_000);
+    await pushWindowPassed(p);
     expect(sentTo(fan.id)).toHaveLength(1);
     expect(sentTo(quiet.id)).toHaveLength(0);
   });

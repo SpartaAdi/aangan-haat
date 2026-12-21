@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, pushWindowPassed, randomMobile } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
@@ -58,15 +59,8 @@ const enrol = (child: string) =>
   uuid(sql(`select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batchId}' and s.child_first_name = '${child}'`));
 
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean, mobile = randomMobile()): Promise<Person> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  await page.goto(asHost ? "/signin/phone?as=host" : "/signin/phone");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, last);
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, last, asHost, { mobile });
 }
 
 /** The iPhone now opens Aangan from its Home Screen icon (web push works only there). */
@@ -152,7 +146,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     // First tap = absent: no alert for absent alone.
     await aarav.getByRole("button").first().click();
     await expect(aarav).toHaveAttribute("data-status", "absent");
-    await p.waitForTimeout(8_000);
+    await pushWindowPassed(p);
     expect(sentTo(parent.id)).toHaveLength(0);
     await aarav.getByRole("button").first().click();
     await expect(aarav).toHaveAttribute("data-status", "present");
@@ -170,7 +164,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     // Back to present: no second arrival alert today.
     await aarav.getByRole("button").first().click();
     await expect(aarav).toHaveAttribute("data-status", "present");
-    await p.waitForTimeout(8_000);
+    await pushWindowPassed(p);
     expect(sentTo(parent.id)).toHaveLength(2);
   });
 
@@ -260,7 +254,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     await expect(aarav).toHaveAttribute("data-status", "absent");
     await aarav.getByRole("button").first().click();
     await expect(aarav).toHaveAttribute("data-status", "present");
-    await p.waitForTimeout(9_000); // past the 6 s Undo wait
+    await pushWindowPassed(p); // past the 6 s Undo wait
     expect(sentTo(parent.id)).toHaveLength(before);
   });
 

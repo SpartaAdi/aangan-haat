@@ -4,6 +4,13 @@ import { nameAndConsent, randomMobile, returning, settled, signInWithMobile } fr
 import { istDay, midnightProblem } from "./midnight";
 
 /**
+ * How to sign in a test person (S-TEST, 21 Dec 2026):
+ * 1. Sign-in is only set-up for your test → `fastSignIn(browser, baseURL!, first, last, asHost)` (tests/e2e/fast-signin.ts):
+ *    a fresh account + real session, no screens, local Supabase only. Same arguments and result as `signedIn`.
+ * 2. Your test is ABOUT sign-in, consent, onboarding, re-accept, passkeys or admin → `signedIn` below (the real screens).
+ * 3. Never reuse one person across files; never a fixed sleep (`waitForTimeout` needs an `// allowed:` reason).
+ */
+/**
  * Shared pieces for the phone-*.spec.ts files (TEST segment, 11 Dec 2026): each test title starts with the
  * docs/PHONE-TESTS.md step IDs it covers, and docs/PHONE-TESTS-MAP.md maps every step to its test.
  * Set-up goes straight into the LOCAL database, like the other specs.

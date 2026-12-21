@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled } from "./helpers";
-import { istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -39,8 +40,8 @@ test.describe("S11a · food page gate", { tag: "@critical" }, () => {
   test("setup: a food host with a ready draft (basics done), a resident with a flat", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     await notNearIstMidnight(10);
-    host = await signedIn(browser, baseURL!, "Meera", "Rao", true);
-    resident = await signedIn(browser, baseURL!, "Kavya", "Nair");
+    host = await fastSignIn(browser, baseURL!, "Meera", "Rao", true);
+    resident = await fastSignIn(browser, baseURL!, "Kavya", "Nair");
     ids.biz = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_answers, host_states_at)
            values ('${host.id}', 'food', 'cakes_bakes', ${q(NAME)}, 'tower', (select id from public.tower where code = 'A3'), '{everyone}',
