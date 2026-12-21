@@ -70,7 +70,7 @@ test.describe("Hindi typography", () => {
 
     for (const mode of ["नमूना", "सबसे बुरा case"]) {
       await page.getByRole("button", { name: mode, exact: true }).click();
-      await page.getByRole("radio", { name: "Block B" }).click(); // open the tower grid too
+      await page.getByRole("radio", { name: "ब्लॉक B" }).click(); // open the tower grid too
       expect(await findClipped(page), mode).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), mode).toBe(true);
       await page.getByRole("radio", { name: "B2", exact: true }).click();
@@ -94,7 +94,7 @@ test.describe("Hindi typography", () => {
 
   test("offline page in Hindi", async ({ page }) => {
     await page.goto("/~offline");
-    await expect(page.getByRole("heading", { name: "आप offline हैं" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "आप ऑफ़लाइन हैं" })).toBeVisible();
     expect(await findClipped(page)).toEqual([]);
   });
 });

@@ -233,8 +233,8 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     await parent.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: new URL(p.url()).origin }]);
     await p.goto("/updates");
     await expect(p.getByRole("banner").getByText("अपडेट", { exact: true })).toBeVisible();
-    await expect(p.getByTestId("update-text").first()).toContainText("present मार्क हुआ");
-    await expect(p.getByTestId("alerts-switch")).toContainText("इस फ़ोन पर alerts");
+    await expect(p.getByTestId("update-text").first()).toContainText("हाज़िर मार्क हुआ");
+    await expect(p.getByTestId("alerts-switch")).toContainText("इस फ़ोन पर अलर्ट");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await parent.context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: new URL(p.url()).origin }]);
   });

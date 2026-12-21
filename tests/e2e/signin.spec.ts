@@ -231,7 +231,7 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
       expect(await noHorizontalOverflow(p2), `hi ${path}`).toBe(true);
     }
     await p2.goto(`${baseURL}/profile`);
-    await p2.getByRole("button", { name: "Sign out करें" }).click();
+    await p2.getByRole("button", { name: "साइन आउट करें" }).click();
     await expect(p2).toHaveURL(/\/$/);
     await p2.goto(`${baseURL}/profile`);
     await expect(p2.getByRole("link", { name: "साइन इन करें" })).toBeVisible();

@@ -73,7 +73,7 @@ test.describe("S7c · legal pages (guest)", () => {
       await page.goto(p.path);
       await expect(page.getByTestId("legal-version")).toContainText("launch-1");
       await expect(page.getByTestId("legal-version")).toContainText("से लागू");
-      await expect(page.getByTestId("legal-english-applies")).toContainText("English text लागू होता है");
+      await expect(page.getByTestId("legal-english-applies")).toContainText("अंग्रेज़ी टेक्स्ट लागू होता है");
       expect(await noHorizontalOverflow(page), `${p.path} overflows at 320 px`).toBe(true);
     }
   });
