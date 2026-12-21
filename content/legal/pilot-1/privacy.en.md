@@ -25,6 +25,7 @@ This notice explains what personal data Aangan holds, why, who sees it, how long
 | A food seller's tiffin roster: each subscriber's first name, tower and flat (optional), plan, start and end dates, monthly dues (amount, Paid and how), and skip / pause notices | The food seller (typed in by her), and the subscriber if they open her invite link and send a skip or pause | Her own record of tiffin customers and what to cook each day. The flat is seen only by her. Never public. A linked subscriber sees only their own plan and notices |
 | Which food kitchens you follow | You | Only to send you an alert (at most one a day per kitchen, and only with alerts on) when that kitchen posts a festive or weekly menu or tells followers about its menu. The seller sees only how many people follow, never who |
 | Complaints and help requests (your text, a category, our reply) | You | To answer and act on them |
+| Page reports ("Report this page": the page, a reason, your optional note, what we decided) | You | To look into a page that may break the rules. The host is never told who reported |
 | Pages drafted from the society noticeboard: business name, type, category, tower, timings, the owner's mobile number and first name, the date seen, language, a private note | Society noticeboard flyers, typed in by {{OPERATOR}} | To offer the owner a ready-made page. Nothing is public unless she claims and publishes it |
 | Usage: pages opened, a few actions (attendance marked, notice sent, make-up added, app installed), device and browser type | Your phone | To fix problems and see whether hosts use the app. No advertising IDs |
 
@@ -63,8 +64,8 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 |---|---|
 | Flat document | Deleted when we decide on it. If nobody decides, deleted automatically 30 days after you sent it. An upload you never finished is deleted after 1 day |
 | Record of the flat check | The result, the kind of document, the flat number you typed, dates and any reason we gave: kept until your account is deleted |
-| Your account, profile and consent records | Until your account is deleted |
-| A child on a host's list, with attendance, notices and days | While the child is in that host's classes. 90 days after the child has left all of that host's classes, the names and phone number are erased and the attendance and notices are deleted. The host can also remove a record at any time |
+| Your account, profile and consent records | Until your account is deleted. When you tap **Delete my account**, there is a 7-day wait (changed your mind? sign in and tap **Keep my account**); your pages close at once. After 7 days the account and its data are deleted. The admin log keeps only account IDs (section 7), and encrypted backups roll off within 30 days. If the same number signs up later, it is a new account |
+| A child on a host's list, with attendance, notices and days | While the child is in that host's classes. 90 days after the child has left all of that host's classes, the names and phone number are erased and the attendance and notices are deleted. The host can also remove a record at any time. If a parent takes back a child's details (Profile → Privacy & data → What you agreed to), the child's name, attendance and notices are deleted at once; the host keeps only fee amounts and paid dates, shown as "Removed student" |
 | Parent notices | Deleted 30 days after their last day |
 | Fee records | While the student is on the list. After the 90-day clean-up above, the amounts and dates stay in the host's records without any name or phone number |
 | A food seller's order log | Deleted 180 days after the pickup date. She can download it as Excel at any time |
@@ -73,7 +74,8 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 | Kitchens you follow | Until you unfollow, or the page closes |
 | FSSAI checks and Food Seller Declarations | Until the page is deleted |
 | Noticeboard drafts | Deleted after 60 days if nobody claims them. When the owner claims her page, her phone number and first name in the draft are deleted at once |
-| Complaints and help requests | Until your account is deleted |
+| Complaints and help requests | Deleted with your account, or 1 year after they are resolved or closed, whichever comes first |
+| Page reports | 1 year after the report is closed. The host is never told who reported |
 | Admin log | For as long as Aangan runs (see section 7) |
 | Usage counts | Daily totals without names are kept up to 180 days |
 | Backups | Every night we make an encrypted copy of the database (section 7). Each copy is deleted after 30 days. So data we delete, or that a clean-up removes, can stay inside these encrypted copies for up to 30 days. After that it is gone for good |
@@ -111,15 +113,17 @@ The DPDP Act allows data to be processed outside India except in countries the G
 
 | Right | How, today |
 |---|---|
-| See what we hold about you | Ask through Profile → Help and complaints, email or WhatsApp. We reply within 15 days |
+| See what we hold about you | Profile → Privacy & data → **Download my data** (an Excel file, up to 3 times a day). Or ask through Profile → Help and complaints, email or WhatsApp, and we reply within 15 days |
 | Correct your data | Change your name and tower in Profile yourself. For anything else, ask us. A host can correct a parent or child name on her list |
-| Delete your data or your account, or a child's record | Ask through Profile → Help and complaints, email or WhatsApp. We do it within 15 days |
-| Withdraw consent | The alerts switch is in Profile → Your choices. To withdraw your agreement to these terms, ask us to close your account |
+| Delete your data or your account, or a child's record | Profile → Privacy & data → **Delete my account** (7-day wait; your pages close at once), or **What you agreed to** for a child's details. Or ask through Profile → Help and complaints, email or WhatsApp, and we do it within 15 days |
+| Withdraw consent | Profile → Privacy & data → **What you agreed to**: take back any choice there (alerts, a child's details). To withdraw your agreement to these terms, delete your account |
 | Raise a grievance | Profile → Help and complaints → "Raise a complaint", or the [Complaints & contact](/contact) page. We acknowledge within 24 hours and resolve within 15 days |
 | Nominate someone | Tell us who may use your rights if you die or cannot act |
 | Complain to the Data Protection Board of India | After using our grievance process |
 
-There are no download, delete or withdraw buttons in the app yet: these requests are done by us, by hand, within 15 days. Withdrawing consent stops future use of the data; it does not undo what was done lawfully before.
+**Download my data**, **What you agreed to** and **Delete my account** are in Profile → Privacy & data. If you can't use them, ask us and we do it by hand within 15 days. Withdrawing consent stops future use of the data; it does not undo what was done lawfully before.
+
+**Reports about a page.** Any signed-in resident can report a page with "Report this page". A report about a child's safety pauses the page at once while we look into it, and we send the first reply within 6 hours.
 
 ## 9. Changes
 
