@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, randomMobile } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
@@ -52,16 +53,8 @@ const enrol = (child: string) =>
   uuid(sql(`select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batchId}' and s.child_first_name = '${child}'`));
 
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean): Promise<Person> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  const mobile = randomMobile();
-  await page.goto(asHost ? "/signin/phone?as=host" : "/signin/phone");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, last);
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, last, asHost);
 }
 
 test.describe("S8 · Message tile, cancel one day, holidays", () => {

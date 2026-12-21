@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import ExcelJS from "exceljs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 
 /**
  * S5 · batches + roster — against the LOCAL Supabase. Aditya's 12-step list, in order:
@@ -18,7 +19,6 @@ const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1
 function sql(query: string): string {
   return execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", query], { encoding: "utf8" }).trim();
 }
-const digits = (v: string) => v.replace(/\D/g, "");
 const uuid = (v: string) => {
   if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error("bad uuid");
   return v;
@@ -28,16 +28,8 @@ const RUN = tag();
 
 type Person = { context: BrowserContext; page: Page; mobile: string; id: string };
 async function newPerson(browser: Browser, baseURL: string, first: string, as: "host" | "resident" = "resident"): Promise<Person> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  const mobile = randomMobile();
-  await page.goto(as === "host" ? "/signin/phone?as=host" : "/signin/phone");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, "Sharma");
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, "Sharma", as === "host");
 }
 
 let host: Person;

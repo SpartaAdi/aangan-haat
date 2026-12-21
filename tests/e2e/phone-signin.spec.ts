@@ -121,6 +121,7 @@ test.describe("Phone steps · sign-in", { tag: "@critical" }, () => {
     for (const round of [1, 2]) {
       // Supabase sends at most one code per number every 30 s (supabase/config.toml max_frequency, same as
       // Production), so a sign-in sooner says "Too many tries". R11 says "once more after 30 s" for this reason.
+      // allowed: Supabase's own 30 s rule on the server; a browser fake clock can't move it.
       await page.waitForTimeout(Math.max(0, lastCode + 31_000 - Date.now()));
       await context.clearCookies(); // signed out
       await returning(context, baseURL!);

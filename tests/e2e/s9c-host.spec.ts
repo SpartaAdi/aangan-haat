@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase } from "./helpers";
-import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { animationsDone, hasLocalSupabase } from "./helpers";
+import { fastSignIn } from "./fast-signin";
+import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -45,7 +46,7 @@ test.describe("S9c · host", () => {
   test("setup: a class host with a page (no batches yet)", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     await notNearIstMidnight();
-    host = await signedIn(browser, baseURL!, "Lata", "Rao", true);
+    host = await fastSignIn(browser, baseURL!, "Lata", "Rao", true);
     sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id = '${host.id}'`);
     businessId = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id)
@@ -177,9 +178,11 @@ test.describe("S9c · host", () => {
       await p.getByTestId("att-row").first().getByRole("button").first().click();
       const toast = p.locator("[data-sonner-toast]");
       await expect(toast).toBeVisible();
-      await p.waitForTimeout(450); // the toast's entry animation
+      await expect(toast).toHaveAttribute("data-mounted", "true");
+      await animationsDone(toast, { subtree: false }); // S-TEST: the toast's entry animation has ended (was a 450 ms sleep)
       await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await p.waitForTimeout(100);
+      // S-TEST: scrolled to the end (was a 100 ms sleep).
+      await expect.poll(() => p.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1)).toBe(true);
       const l = (await link.boundingBox())!;
       const t = (await toast.boundingBox())!;
       expect(l.y + l.height).toBeLessThanOrEqual(t.y); // the link is fully above the toast
@@ -215,8 +218,8 @@ test.describe("S9c · host", () => {
 test.describe("S9c · parent", () => {
   test("S9c-9 · class cards in My activities have no Remove link; the class page has it at the bottom, behind a confirm", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    const parent = await signedIn(browser, baseURL!, "Nisha", "Bose");
-    const owner = await signedIn(browser, baseURL!, "Gita", "Pal", true);
+    const parent = await fastSignIn(browser, baseURL!, "Nisha", "Bose");
+    const owner = await fastSignIn(browser, baseURL!, "Gita", "Pal", true);
     const page = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id)
            values ('${owner.id}', 'class', 'dance', ${q(`Gita kathak ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2')) returning id`),

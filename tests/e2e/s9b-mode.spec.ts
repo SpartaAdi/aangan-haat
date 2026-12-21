@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, settled } from "./helpers";
-import { signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
  * S9b · Part A — the bottom bar follows the Host/Resident switch at once, both ways, with no reload (Aditya's iPhone,
@@ -28,7 +29,7 @@ async function expectHostChrome(p: Page) {
 test.describe("S9b · mode switch", () => {
   test("setup: a class host in host view", async ({ browser, baseURL }) => {
     test.setTimeout(90_000);
-    host = await signedIn(browser, baseURL!, "Meera", "K", true);
+    host = await fastSignIn(browser, baseURL!, "Meera", "K", true);
     uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio)
            values ('${host.id}', 'class', 'dance', 'Mode Kathak ${RUN}', 'tower', (select id from public.tower where code = 'B2'), '{5-7}',

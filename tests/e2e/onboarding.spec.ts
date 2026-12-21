@@ -6,7 +6,7 @@ async function next(page: Page) {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL((u) => u.toString() !== before);
 }
-import { noHorizontalOverflow, returning, settled } from "./helpers";
+import { animationsDone, noHorizontalOverflow, returning, settled } from "./helpers";
 
 /** S2 onboarding — no sign-in needed (SEGMENTS.md S2 tests 1 and 2). */
 test.describe("S2 · first open + onboarding", () => {
@@ -84,7 +84,8 @@ test.describe("S2 · first open + onboarding", () => {
   test("the action bar stays pinned to the bottom of the screen on every journey step", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     const pinned = async () => {
-      await page.waitForTimeout(400); // after the 220 ms step animation
+      await settled(page);
+      await animationsDone(page.locator("main")); // S-TEST: the 220 ms step animation has ended (was a 400 ms sleep)
       const box = await page.locator("main > div.fixed").last().boundingBox();
       const vh = page.viewportSize()!.height;
       expect(box, "bar").not.toBeNull();

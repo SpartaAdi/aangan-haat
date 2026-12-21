@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import ExcelJS from "exceljs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, randomMobile, untilLive } from "./helpers";
 import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -23,7 +24,6 @@ const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1
 function sql(query: string): string {
   return execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", query], { encoding: "utf8" }).trim();
 }
-const digits = (v: string) => v.replace(/\D/g, "");
 const uuid = (v: string) => {
   if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error(`bad uuid: ${v}`);
   return v;
@@ -60,17 +60,8 @@ async function sheet(path: string): Promise<(string | number)[][]> {
 const due = (e: string, col: string) => sql(`select coalesce(${col}::text, '-') from public.due where enrollment_id = '${e}' and period = '${MONTH}-01'`);
 
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean): Promise<Person> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  const mobile = randomMobile();
-  await page.goto(asHost ? "/signin/phone?as=host" : "/signin/phone");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, last);
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  await settled(page);
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, last, asHost);
 }
 
 test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, localEnv, noHorizontalOverflow, settled, untilLive } from "./helpers";
-import { addDays, digits, istToday, crossedMidnightCheck, notNearIstMidnight, q, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { addDays, digits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -75,10 +76,10 @@ test.describe("S10b · extra class today", () => {
   test("setup: a live class page, a weekly batch that never runs today (2 children) and a per-class batch", async ({ browser, baseURL }) => {
     test.setTimeout(240_000);
     await notNearIstMidnight(20);
-    host = await signedIn(browser, baseURL!, "Meena", "Iyer", true);
-    parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
-    other = await signedIn(browser, baseURL!, "Sunita", "Rao");
-    otherHost = await signedIn(browser, baseURL!, "Anil", "Kapoor", true);
+    host = await fastSignIn(browser, baseURL!, "Meena", "Iyer", true);
+    parent = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
+    other = await fastSignIn(browser, baseURL!, "Sunita", "Rao");
+    otherHost = await fastSignIn(browser, baseURL!, "Anil", "Kapoor", true);
     sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id in ('${host.id}', '${otherHost.id}')`);
     businessId = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note)

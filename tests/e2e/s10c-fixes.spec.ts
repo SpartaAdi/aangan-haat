@@ -2,7 +2,8 @@ import { expect, test, type BrowserContext, type Page } from "./fixtures";
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { emailCode, hasLocalSupabase, returning, untilLive } from "./helpers";
+import { emailCode, hasLocalSupabase, pushWindowPassed, returning, untilLive } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -59,8 +60,8 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
   test("setup: a host whose page says A3 (flat confirmed in B2 afterwards), a batch running today, a linked parent", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     await notNearIstMidnight(15);
-    host = await signedIn(browser, baseURL!, "Aditya", "Singh", true);
-    parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
+    host = await fastSignIn(browser, baseURL!, "Aditya", "Singh", true);
+    parent = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
     sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id = '${host.id}'`);
     // The page was made in A3 before the flat was confirmed (today's bug: any tower could be picked).
     // Abacus, not chess: s9-ideas pauses every live chess page, which raced S9-5's bucket check.
@@ -185,7 +186,8 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
     await isha().getByTestId("reason-none").click();
     await expect.poll(() => statusOf("Isha")).toBe("none");
     // Clearing sends nothing (the present alert, if any, was the only one).
-    await p.waitForTimeout(1500);
+    // S-TEST: was 1.5 s, shorter than the server's 6 s alert delay; now the whole window passes before the count.
+    await pushWindowPassed(p);
     expect(sentTo(parent.id).filter((s) => s.body.includes("absent") || s.body.includes("not marked"))).toHaveLength(0);
     expect(sentTo(parent.id).length - before).toBeLessThanOrEqual(1);
   });

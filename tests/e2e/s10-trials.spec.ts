@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -45,15 +46,8 @@ const batchName = `Kathak ${RUN}`;
 const pageName = `Priya's Kathak ${RUN}`;
 
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean, mobile = randomMobile()): Promise<Person> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  await page.goto(asHost ? "/signin/phone?as=host" : "/signin/phone");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, last);
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, last, asHost, { mobile });
 }
 
 /** Every response body a page receives while `work` runs (HTML, RSC payloads, server-action replies). */

@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, speedBound } from "./helpers";
+import { animationsDone, hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled, speedBound } from "./helpers";
 import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -25,7 +26,6 @@ const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1
 function sql(query: string): string {
   return execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", query], { encoding: "utf8" }).trim();
 }
-const digits = (v: string) => v.replace(/\D/g, "");
 const uuid = (v: string) => {
   if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error(`bad uuid: ${v}`);
   return v;
@@ -62,23 +62,16 @@ const sheetUrl = (date = TODAY) => `/host/attendance/${batchId}/${date}`;
 const parentUrl = (child: string) => `/activities/${enrol(child)}`;
 
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean): Promise<Person> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  const mobile = randomMobile();
-  await page.goto(asHost ? "/signin/phone?as=host" : "/signin/phone");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, last);
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, last, asHost);
 }
 
 /** Bottom of a toast vs. the top of Mark attendance's button bar (the Undo message sits just above it). */
 async function toastAboveBar(p: Page, text: string) {
   const toast = p.locator("[data-sonner-toast]").filter({ hasText: text });
   await expect(toast).toBeVisible();
-  await p.waitForTimeout(450); // the toast's entry animation
+  await expect(toast).toHaveAttribute("data-mounted", "true");
+  await animationsDone(toast, { subtree: false }); // S-TEST: the toast's entry animation has ended (was a 450 ms sleep)
   const t = (await toast.boundingBox())!;
   const bar = (await p.getByTestId("att-bar").boundingBox())!;
   const vh = p.viewportSize()!.height;

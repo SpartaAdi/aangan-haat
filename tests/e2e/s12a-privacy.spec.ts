@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase, localEnv, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 import { totp } from "./totp";
+import { fastSignIn } from "./fast-signin";
 
 /**
  * S12a · your data, your choice — against the LOCAL Supabase. @critical (privacy, consent, RLS):
@@ -32,10 +33,18 @@ const RUN = Array.from({ length: 5 }, () => "bcdfghjklmnpqrstvwxz"[Math.floor(Ma
 
 type Person = { context: BrowserContext; page: Page; mobile: string; id: string };
 async function newPerson(browser: Browser, baseURL: string, first: string, as: "host" | "resident" = "resident", mobile = randomMobile()): Promise<Person> {
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  const who = await fastSignIn(browser, baseURL, first, "T", as === "host", { mobile });
+  sql(`update public.profile set tower_id = (select id from public.tower where code = 'B2') where id = '${who.id}'`);
+  return who;
+}
+
+/** The real sign-in screens (a host signing up with a number that was just deleted). */
+async function uiPerson(browser: Browser, baseURL: string, first: string, mobile: string): Promise<Person> {
   const context = await browser.newContext();
   await returning(context, baseURL);
   const page = await context.newPage();
-  await page.goto(as === "host" ? "/signin/phone?as=host" : "/signin/phone");
+  await page.goto("/signin/phone?as=host");
   await signInWithMobile(page, mobile);
   await nameAndConsent(page, first, "T");
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
@@ -245,7 +254,8 @@ test.describe("S12a · your data, your choice @critical", () => {
     await parent.context.close();
 
     // The same number again = a brand-new account.
-    const again = await newPerson(browser, baseURL!, `Hema${RUN}`, "host", host.mobile);
+    // Real SMS sign-in on purpose: this step proves the number can sign up again (S-TEST keeps it on the screens).
+    const again = await uiPerson(browser, baseURL!, `Hema${RUN}`, host.mobile);
     expect(again.id).not.toBe(host.id);
     await again.context.close();
     await other.context.close();

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, settled } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 import { expectFits, sameUser, signedIn, sql, type Person } from "./phone-helpers";
 
 /**
@@ -30,8 +31,8 @@ async function order(page: Page, ids: string[]): Promise<string[]> {
 test.describe("S9c · Profile", () => {
   test("setup: a resident and a host", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    resident = await signedIn(browser, baseURL!, "Kavya", "Iyer");
-    host = await signedIn(browser, baseURL!, "Meena", "Shah", true);
+    resident = await fastSignIn(browser, baseURL!, "Kavya", "Iyer");
+    host = await fastSignIn(browser, baseURL!, "Meena", "Shah", true);
     // A draft page of her own (no welcome steps needed for these checks).
     sql(`update public.profile set roles = '{resident,host}' where id = '${host.id}'`);
     sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id)

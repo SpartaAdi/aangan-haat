@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import { hasLocalSupabase } from "./helpers";
-import { signedIn, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { type Person } from "./phone-helpers";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
@@ -18,7 +19,7 @@ let parent: Person;
 test.describe("PF · push service refusals are readable on the phone", () => {
   test("PF-1 · a refused test alert shows code + reason word + 'Server keys: match.'", async ({ browser, baseURL }, info) => {
     test.setTimeout(120_000);
-    parent = await signedIn(browser, baseURL!, "Kavya", "Rao");
+    parent = await fastSignIn(browser, baseURL!, "Kavya", "Rao");
     const p = parent.page;
     if (info.project.name.startsWith("iPhone")) {
       await parent.context.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));

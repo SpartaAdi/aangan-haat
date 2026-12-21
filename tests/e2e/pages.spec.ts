@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, randomMobile, settled } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 
 /**
  * S6c · Several pages per login (Aditya, 10 Dec) — against the LOCAL Supabase.
@@ -17,7 +18,6 @@ const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1
 function sql(query: string): string {
   return execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", query], { encoding: "utf8" }).trim();
 }
-const digits = (v: string) => v.replace(/\D/g, "");
 const uuid = (v: string) => {
   if (!/^[0-9a-f-]{36}$/.test(v)) throw new Error(`bad uuid: ${v}`);
   return v;
@@ -38,16 +38,8 @@ const A = { name: `Priya's Kathak ${RUN}`, id: "", code: "", batch: "" };
 const B = { name: `Priya's Art ${RUN}`, id: "", code: "", batch: "" };
 
 async function person(browser: Browser, baseURL: string, first: string, last: string): Promise<Person> {
-  const context = await browser.newContext();
-  await returning(context, baseURL);
-  const page = await context.newPage();
-  const mobile = randomMobile();
-  await page.goto("/signin/phone?as=host");
-  await signInWithMobile(page, mobile);
-  await nameAndConsent(page, first, last);
-  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
-  const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-  return { context, page, mobile, id };
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  return fastSignIn(browser, baseURL, first, last, true);
 }
 
 async function next(page: Page) {

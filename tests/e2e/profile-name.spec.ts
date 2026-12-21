@@ -1,15 +1,13 @@
 import { expect, test } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow } from "./helpers";
+import { fastSignIn } from "./fast-signin";
 
 /** Profile → Edit name (S3a follow-up): change the name after sign-up; Hindi + Bigger text fit. */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
 
-test("Profile → Edit name → Save → Profile shows the new name", async ({ page, context, baseURL }) => {
-  await returning(context, baseURL!);
-  await page.goto("/signin/phone");
-  await signInWithMobile(page, randomMobile());
-  await nameAndConsent(page, "Test", "");
-  await page.waitForURL((u) => u.pathname === "/");
+test("Profile → Edit name → Save → Profile shows the new name", async ({ browser, baseURL }) => {
+  // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
+  const { context, page } = await fastSignIn(browser, baseURL!, "Test", "");
 
   await page.goto("/profile");
   await expect(page.getByRole("heading", { name: "Test", level: 1 })).toBeVisible();

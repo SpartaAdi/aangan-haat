@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import { hasLocalSupabase, returning, settled } from "./helpers";
-import { expectNothingPrivate, istToday, addDays, q, recordResponses, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { fastSignIn } from "./fast-signin";
+import { expectNothingPrivate, istToday, addDays, q, recordResponses, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
  * Phone steps for residents and guests (docs/PHONE-TESTS-MAP.md): U7 U8 U9 U10 U11 L3 L4, and the privacy guard on
@@ -26,8 +27,8 @@ let otherParentPhone = "";
 test.describe("Phone steps · residents and guests", () => {
   test("setup: a live class page by a host with a flat; a parent with a named child (10% sibling) and one without a name", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    host = await signedIn(browser, baseURL!, "Priya", "Sharma", true);
-    parent = await signedIn(browser, baseURL!, "Neha", "Gupta");
+    host = await fastSignIn(browser, baseURL!, "Priya", "Sharma", true);
+    parent = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
     sql(`update public.profile set flat_no = '${HOST_FLAT}', tower_id = (select id from public.tower where code = 'B2') where id = '${host.id}'`);
     sql(`update public.profile set flat_no = '${PARENT_FLAT}', tower_id = (select id from public.tower where code = 'A3') where id = '${parent.id}'`);
     businessId = uuid(
