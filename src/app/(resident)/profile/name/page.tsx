@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/aangan/BackLink";
+import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { NameForm } from "@/app/signin/name/NameForm";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -17,7 +17,7 @@ export default async function EditNamePage() {
   const [first = "", ...rest] = (account.fullName ?? "").trim().split(/\s+/);
   return (
     <>
-      <TopBar title={t("nameTitle")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={t("nameTitle")} start={<BackToAccount label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg px-4 pb-32">
         <h1 className="mt-2 font-display text-h1 text-ink">{tn("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{tn("body")}</p>

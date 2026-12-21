@@ -256,7 +256,7 @@ export default async function TodayPage() {
           <section className="rounded-card bg-brand-tint p-4" data-testid="advanced-nudge">
             <p className="text-body-strong text-ink">{t("nudgeTitle")}</p>
             <div className="mt-2 flex flex-wrap items-center gap-x-4">
-              <Link href="/profile#advanced" prefetch={false} className="pressable inline-flex min-h-11 items-center gap-1 text-body font-semibold text-brand" data-testid="advanced-nudge-open">
+              <Link href="/host/more/tools" prefetch={false} className="pressable inline-flex min-h-11 items-center gap-1 text-body font-semibold text-brand" data-testid="advanced-nudge-open">
                 {t("nudgeOpen")}
                 <ChevronRight className="size-5" aria-hidden />
               </Link>

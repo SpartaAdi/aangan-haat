@@ -433,7 +433,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           <Link href="/host/pages" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="my-pages-link">
             {tm("link")}
           </Link>
-          <Link href="/profile" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+          <Link href="/host/more" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="page-more-link">
             {t("profile")}
           </Link>
         </p>
@@ -483,7 +483,7 @@ async function ClosedPage({ page, several }: { page: MyPage; several: boolean })
           <Link href="/host/pages" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="my-pages-link">
             {several ? tm("profileRow") : tm("link")}
           </Link>
-          <Link href="/profile" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+          <Link href="/host/more" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="page-more-link">
             {t("profile")}
           </Link>
         </p>

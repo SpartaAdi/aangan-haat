@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/aangan/BackLink";
+import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Confirm } from "@/components/aangan/Confirm";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -35,7 +35,7 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <TopBar title={t("barAgreed")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={t("barAgreed")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{t("agreedTitle")}</h1>
         <p className="text-body text-ink-2">{t("agreedIntro")}</p>

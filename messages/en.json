@@ -551,7 +551,7 @@
     "publish": "Publish",
     "nextUpdate": "Coming in the next update",
     "toResident": "Switch to resident view",
-    "profile": "Profile and settings",
+    "profile": "More",
     "saved": "Everything is saved as you go."
   },
   "help": {
@@ -3045,7 +3045,8 @@
       "food_orders": "Food orders",
       "jobs": "Jobs & orders",
       "tiffin_customers": "Tiffin customers",
-      "messages_sent": "Messages you sent"
+      "messages_sent": "Messages you sent",
+      "tools": "Tool switches"
     },
     "col": {
       "name": "Name",
@@ -3117,7 +3118,9 @@
       "on": "On",
       "customer": "Customer",
       "pickup": "Pickup",
-      "total": "Total (₹)"
+      "total": "Total (₹)",
+      "tool": "Tool",
+      "changed": "Changed"
     },
     "yes": "Yes",
     "no": "No",
@@ -3232,5 +3235,17 @@
     "needTick": "Tick the box to continue.",
     "failed": "Couldn't save. Check your internet and try again.",
     "needed": "Accept the Host Agreement first (one tick)."
+  },
+  "hostMore": {
+    "title": "More",
+    "groupBusiness": "Your business",
+    "groupGrow": "Grow",
+    "groupFamilies": "Families & events",
+    "groupAccount": "Help & account",
+    "toolsTitle": "More tools",
+    "toolsOn": "{n, plural, =0 {All off} other {# on}}",
+    "toolsIntro": "Turn on only what you need. Off hides a tool; nothing is deleted.",
+    "posterRow": "Poster and QR code",
+    "posterNote": "Print an A5 poster with a QR code to your page."
   }
 }

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { showWelcomeAgain } from "@/app/onboarding/actions";
-import { BackLink } from "@/components/aangan/BackLink";
+import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -36,7 +36,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <TopBar title={t("settingsN")} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={t("settingsN")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{t("settingsN")}</h1>
 

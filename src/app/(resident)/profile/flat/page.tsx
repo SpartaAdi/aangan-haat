@@ -1,7 +1,7 @@
 import { CheckCircle2, Clock, FileX2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/aangan/BackLink";
+import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFlatView } from "@/lib/verification/load";
@@ -28,7 +28,7 @@ export default async function FlatPage() {
 
   return (
     <>
-      <TopBar title={title} start={<BackLink href="/profile" label={tc("back")} />} />
+      <TopBar title={title} start={<BackToAccount label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{title}</h1>
 

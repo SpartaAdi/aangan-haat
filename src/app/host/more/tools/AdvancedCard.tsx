@@ -8,8 +8,9 @@ import type { AdvancedTool } from "@/lib/host/features";
 import { notify } from "@/lib/toast";
 
 /**
- * S10d Part E · Profile › Advanced features: only tools that exist today, each one line + On/Off.
+ * S10d Part E · Advanced features: only tools that exist today, each one line + On/Off.
  * Off hides the tool from menus; it never deletes anything the host saved with it.
+ * S-IA build: moved from Profile to More › More tools, same switches and saving; the screen carries the title.
  */
 export function AdvancedCard({ initial }: { initial: Record<AdvancedTool, boolean> }) {
   const t = useTranslations("advanced");
@@ -18,9 +19,7 @@ export function AdvancedCard({ initial }: { initial: Record<AdvancedTool, boolea
   const tools: AdvancedTool[] = ["discounts", "fee_types", "poster"];
   return (
     <section id="advanced" className="scroll-mt-20 rounded-card bg-surface px-4 py-3 shadow-card" data-testid="advanced-card">
-      <h2 className="text-body-strong text-ink">{t("title")}</h2>
-      <p className="mt-0.5 text-small text-ink-2">{t("body")}</p>
-      <ul className="mt-1 divide-y divide-line">
+      <ul className="divide-y divide-line">
         {tools.map((k) => (
           <Tool
             key={k}

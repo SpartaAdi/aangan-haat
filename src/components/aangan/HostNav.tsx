@@ -4,7 +4,7 @@ import { HostNavLinks } from "./HostNavLinks";
 
 /**
  * Host bottom nav (DESIGN.md §4): Today · Your page · More. Class hosts only for now (S6a — Today exists only for
- * class pages). More opens Profile, which already holds Help, language, Bigger text and "Switch to resident view".
+ * class pages). More opens host More (/host/more, S-IA build): the host's grouped screen, with the account rows Profile also has.
  * S7d: drawn once by the host layout (spacer = room at the end of each host screen) and by the resident layout
  * (whose screens already leave that room).
  */
@@ -18,7 +18,7 @@ export async function HostNav({ spacer = false }: { spacer?: boolean } = {}) {
       tabs={[
         { key: "today", href: "/host/today", label: t("today"), icon: <CalendarCheck className={icon} aria-hidden /> },
         { key: "page", href: "/host", label: t("page"), icon: <Store className={icon} aria-hidden /> },
-        { key: "more", href: "/profile", label: t("more"), icon: <Menu className={icon} aria-hidden /> },
+        { key: "more", href: "/host/more", label: t("more"), icon: <Menu className={icon} aria-hidden /> },
       ]}
     />
   );
