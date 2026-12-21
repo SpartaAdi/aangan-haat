@@ -2,7 +2,7 @@
 
 **Nothing here has been done on Production.** Q4 (Aditya, 21 Dec 2026): keep the test data until the full phone test is finished, then remove it as a pre-launch audit step. Deleting an account has a **7-day wait**, so start by **29 Dec 2026** for a first-week-of-January launch.
 
-Order: (1) accounts → (2) pages → (3) test numbers → (4) preview-only settings → (5) old settings → (6) check with the count query.
+Order: (1) accounts → (2) pages → (3) test numbers → (4) preview-only settings → (5) old settings → (6) check with the count query. §7 (the blocking security header) has its own gate and can go before or after.
 
 ## 1 · Test accounts (the S12a "Delete my account" flow)
 For each account below: sign in on a phone → Profile → Privacy & data → **Delete my account** → confirm. Its pages close at once. The account goes after 7 days (nightly step), and backups roll off within 30 days.
@@ -59,3 +59,17 @@ select
 ```
 
 If `test_pages_open` is not 0 but the owner is a real account, close the page from that account (§2). If `deletions_overdue` is not 0, the nightly step hasn't run: check the "Database backup" and cron runs before anything else.
+
+## 7 · Turn on the blocking security header (CSP) on Production (S12c, security review F7)
+The switch is built and **off on Production**. CI and every Preview run it on (`CSP_ENFORCE=1`). Nothing in the code changes when you turn it on.
+
+**Gate, in this order:**
+1. **W22 passes on the phone**, with M6 = every sign-in way (SMS, email code, Google, Face ID / fingerprint), a photo upload, and turning alerts on.
+2. **7 days of 0:** after that, the CSP line on `/admin` shows **0** violations for 7 days. If it shows any, each one is explained in STATE and either allowed in the policy (`src/lib/security/csp.ts`, by a fix segment) or shown to be noise (for example a browser extension).
+3. **Switch on:** Vercel → Settings → Environment Variables → add `CSP_ENFORCE` = `1` for **Production** only → Deployments → Redeploy the latest Production deployment.
+4. **W23-M1 the same day** (docs/PHONE-TESTS.md): SMS sign-in on the iPhone and the Android, then email code and Google; `/admin` CSP line still 0.
+
+**Way back (about 2 minutes):** Vercel → Environment Variables → delete `CSP_ENFORCE` (Production) → Redeploy. The header goes back to Report-Only; nothing else changes.
+
+**Check it's on:** open any page on Production in a desktop browser → developer tools → Network → the page → Response headers show `content-security-policy` (not `…-report-only`).
+
