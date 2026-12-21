@@ -51,6 +51,8 @@ test.describe("S11a · food page gate", { tag: "@critical" }, () => {
     sql(`insert into public.business_photo (business_id, status, width, height, review_mode, submitted_at, moved_at)
          select '${ids.biz}', 'live', 800, 600, 'pre', now(), now() from generate_series(1, 2)`);
     sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
+    // S12b: these hosts have ticked the Host Agreement (its own screen is tested in host-page.spec).
+    sql(`insert into public.host_agreement_acceptance (profile_id, version, locale) values ('${host.id}', 'launch-1', 'en')`);
     sql(`update public.profile set flat_status = 'verified', flat_no = 'A3-401', tower_id = (select id from public.tower where code = 'A3') where id = '${host.id}'`);
     sql(`update public.profile set flat_status = 'verified', flat_no = 'B2-102', tower_id = (select id from public.tower where code = 'B2') where id = '${resident.id}'`);
   });

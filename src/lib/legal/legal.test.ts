@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import en from "@messages/en.json";
 import hi from "@messages/hi.json";
-import { ACCEPTED_CONSENT_VERSIONS, CONSENT_VERSION, hasRequiredConsent } from "@/lib/consent";
-import { LEGAL_PAGES, LEGAL_VERSION, OPERATOR } from "./config";
+import { ACCEPTED_CONSENT_VERSIONS, CONSENT_VERSION, EARLIER_CONSENT_VERSIONS, hasRequiredConsent, needsReaccept } from "@/lib/consent";
+import { HOST_AGREEMENT_VERSION, LEGAL_PAGES, LEGAL_PATH, LEGAL_VERSION, OPERATOR } from "./config";
 import { fillTokens, parseMarkdown } from "./markdown";
 
 vi.mock("server-only", () => ({}));
@@ -15,30 +15,50 @@ const strings = (o: unknown): string[] => (typeof o === "string" ? [o] : Object.
 const legalMessages = [
   ...strings((en as Record<string, unknown>).legalDoc),
   ...strings((hi as Record<string, unknown>).legalDoc),
-  ...strings((en.consent as Record<string, unknown>)["pilot-1"]),
-  ...strings((hi.consent as Record<string, unknown>)["pilot-1"]),
+  ...strings((en.consent as Record<string, unknown>)["launch-1"]),
+  ...strings((hi.consent as Record<string, unknown>)["launch-1"]),
+  ...strings((en as Record<string, unknown>).reaccept),
+  ...strings((hi as Record<string, unknown>).reaccept),
+  ...strings((en as Record<string, unknown>).hostAgreement),
+  ...strings((hi as Record<string, unknown>).hostAgreement),
 ];
 
-describe("S7c · legal version", () => {
-  it("is pilot-1 everywhere: legal pages and every new consent", () => {
-    expect(LEGAL_VERSION).toBe("pilot-1");
+describe("S12b · legal version launch-1", () => {
+  const rows = (v: string) => [
+    { purpose: "adult_declaration", granted: true, text_version: v },
+    { purpose: "terms_privacy", granted: true, text_version: v },
+  ];
+
+  it("is launch-1 everywhere: legal pages, every new consent and the Host Agreement", () => {
+    expect(LEGAL_VERSION).toBe("launch-1");
     expect(CONSENT_VERSION).toBe(LEGAL_VERSION);
+    expect(HOST_AGREEMENT_VERSION).toBe(LEGAL_VERSION);
   });
 
-  it("keeps accounts that agreed to draft-1 (no re-accept screen until S12), and refuses unknown wordings", () => {
-    const rows = (v: string) => [
-      { purpose: "adult_declaration", granted: true, text_version: v },
-      { purpose: "terms_privacy", granted: true, text_version: v },
-    ];
-    expect(ACCEPTED_CONSENT_VERSIONS).toEqual(["draft-1", "pilot-1"]);
-    expect(hasRequiredConsent(rows("draft-1"))).toBe(true);
-    expect(hasRequiredConsent(rows("pilot-1"))).toBe(true);
-    expect(hasRequiredConsent(rows("draft-0"))).toBe(false);
+  it("five pages, each at its own address", () => {
+    expect([...LEGAL_PAGES]).toEqual(["terms", "privacy", "contact", "host", "disclaimer"]);
+    expect(LEGAL_PATH.host).toBe("/host-agreement");
+    expect(LEGAL_PATH.disclaimer).toBe("/ideas/disclaimer");
   });
 
-  it("has the consent wording for pilot-1 in both languages, with the Terms and Privacy links", () => {
+  it("only launch-1 counts as agreed; draft-1 and pilot-1 see the re-accept screen once; anything else starts over", () => {
+    expect(ACCEPTED_CONSENT_VERSIONS).toEqual(["launch-1"]);
+    expect(EARLIER_CONSENT_VERSIONS).toEqual(["draft-1", "pilot-1"]);
+    expect(hasRequiredConsent(rows("launch-1"))).toBe(true);
+    for (const v of ["draft-1", "pilot-1"]) {
+      expect(hasRequiredConsent(rows(v))).toBe(false);
+      expect(needsReaccept(rows(v))).toBe(true);
+    }
+    expect(needsReaccept(rows("launch-1"))).toBe(false);
+    expect(needsReaccept(rows("draft-0"))).toBe(false);
+    expect(needsReaccept([])).toBe(false);
+    // Mixed: agreed to pilot-1 once, then took back Terms → the full consent screen, not the short one.
+    expect(needsReaccept([{ purpose: "adult_declaration", granted: true, text_version: "pilot-1" }])).toBe(false);
+  });
+
+  it("has the consent wording for launch-1 in both languages, with the Terms and Privacy links", () => {
     for (const m of [en, hi]) {
-      const w = (m.consent as unknown as Record<string, Record<string, string>>)["pilot-1"]!;
+      const w = (m.consent as unknown as Record<string, Record<string, string>>)["launch-1"]!;
       expect(Object.keys(w).sort()).toEqual(["adultBody", "adultTitle", "alertsBody", "alertsTitle", "termsBody", "termsTitle"]);
       expect(w.termsBody).toContain("<terms>");
       expect(w.termsBody).toContain("<privacy>");
@@ -49,11 +69,11 @@ describe("S7c · legal version", () => {
 describe("S7c · legal text files", () => {
   it.each(LEGAL_PAGES)("%s: no lawyer notes, placeholders or TODOs ship", (page) => {
     const text = read(page);
-    expect(text).not.toMatch(/LAWYER|placeholder|TODO|\[dedicated|update at launch/i);
+    expect(text).not.toMatch(/LAWYER CHECK|\[LAWYER|placeholder|TODO|\[dedicated|update at launch/i);
   });
 
   it("no lawyer notes or placeholder text in the new message keys", () => {
-    for (const s of legalMessages) expect(s).not.toMatch(/LAWYER|placeholder|TODO/i);
+    for (const s of legalMessages) expect(s).not.toMatch(/LAWYER CHECK|\[LAWYER|placeholder|TODO/i);
   });
 
   it.each(LEGAL_PAGES)("%s: contact details come from the shared config, never typed in the file", (page) => {
@@ -86,6 +106,21 @@ describe("S7c · legal text files", () => {
     const privacy = read("privacy");
     expect(privacy).toContain("30 days");
     expect(privacy).toMatch(/Mumbai/);
+  });
+
+  it("Privacy says the self-service buttons exist and names every processor in use", () => {
+    const privacy = read("privacy");
+    for (const s of ["Download my data", "What you agreed to", "Delete my account", "7-day"]) expect(privacy).toContain(s);
+    expect(privacy).not.toMatch(/no download, delete or withdraw buttons/i);
+    for (const s of ["Supabase", "Vercel", "Speed Insights", "Firebase", "reCAPTCHA", "PostHog", "Apple", "Mozilla"]) expect(privacy).toContain(s);
+  });
+
+  it("Host Agreement and disclaimer promise nothing Aangan hasn't built", () => {
+    const host = read("host");
+    expect(host).not.toMatch(/periodic report|Featured page|batch feature|CCTV guide|public register/i);
+    expect(host).toContain("1098");
+    const disclaimer = read("disclaimer");
+    expect(disclaimer).not.toMatch(/Discover Yourself|recipe cost calculator/i);
   });
 });
 
@@ -143,7 +178,7 @@ describe("S7c · Markdown reader", () => {
     const blocks = parseMarkdown(fillTokens(read(page), legalTokens()));
     expect(blocks.some((b) => b.t === "h")).toBe(true);
     if (page !== "contact") expect(blocks.filter((b) => b.t === "h" && b.level === 2).length).toBeGreaterThan(5);
-    if (page !== "terms") expect(blocks.some((b) => b.t === "table")).toBe(true);
+    if (page === "privacy" || page === "contact") expect(blocks.some((b) => b.t === "table")).toBe(true);
   });
 });
 

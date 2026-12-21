@@ -1,0 +1,78 @@
+# Hindi glossary (S12b, 21 Dec 2026)
+
+One word per idea, across every screen. Register: everyday Hinglish, written in Devanagari (CLAUDE.md).
+English (Latin script) stays only for brand and product names and words people really say in English and recognise written that way:
+**Aangan, WhatsApp, UPI, UPI ID, OTP, SMS, Excel, PDF, QR, FSSAI, FoSCoS, CCTV, Google, iPhone, Android, Safari, Chrome, MyGate, Instagram, RWA, CA, PAN, AI**, and people's names, tower codes (A1, B2-102), units (MB, min) and example data a person types in English (a UPI ID, an email address).
+
+Rules
+- Address the reader as **आप**, with verbs that are neither male nor female: *कर सकते हैं, चुनें, जोड़ें, देखें*. Never *करती हैं / करता है* for the reader. Where a host speaks in first person ("I make to order"), rephrase without a gendered verb (*ऑर्डर पर बनता है*) or give both forms (*बनाता/बनाती हूँ*), as S11a's food declaration does.
+- Buttons are short imperatives ending in *-ें*: *सेव करें, भेजें, कॉपी करें*.
+- Nukta always: *फ़ोटो, फ़ीस, फ़्लैट, फ़ोन, तारीख़, ज़रूरी, ग़लत*.
+- Numbers stay as digits; ₹ before the amount.
+- Never translate a fact label into a judgement (rule 8): no *सत्यापित, सुरक्षित, प्रमाणित, भरोसेमंद*.
+
+| English | Hindi used | Note |
+|---|---|---|
+| Aangan | Aangan (आंगन only in running Hindi prose that already uses it) | Brand stays Latin on buttons and titles |
+| host / hosts | होस्ट | Same singular and plural |
+| resident | निवासी | |
+| page (a host's page) | पेज | Not पन्ना |
+| your page | आपका पेज | |
+| class / classes | क्लास | Said in English, written in Devanagari |
+| batch | बैच | |
+| student | स्टूडेंट | बच्चा/बच्चे when it means the child |
+| parent | माता-पिता | Not पेरेंट |
+| attendance | हाज़िरी | |
+| present / absent | हाज़िर / नहीं आए | Counts read "{n} आए · {n} नहीं आए" (Mark attendance) |
+| fee / fees | फ़ीस | |
+| payment | पेमेंट | |
+| paid / mark paid | पेमेंट मिला / पेमेंट मिला मार्क करें | "पेड" only in tight chips |
+| cash | कैश | |
+| price | दाम | Not कीमत |
+| order | ऑर्डर | |
+| item | आइटम | |
+| service | सर्विस | |
+| job (service log) | काम | "Jobs" tab = काम |
+| request | रिक्वेस्ट | |
+| stock | स्टॉक | |
+| veg / eggless | वेज / बिना अंडे | |
+| trial | ट्रायल | |
+| photo | फ़ोटो | |
+| poster | पोस्टर | |
+| notice | नोटिस | |
+| draft | ड्राफ़्ट | |
+| publish / live | पब्लिश करें / लाइव | |
+| link | लिंक | |
+| code (sign-in code) | कोड | OTP only where the screen says OTP |
+| sign in / sign out | साइन इन / साइन आउट | |
+| account | अकाउंट | Not खाता |
+| profile | प्रोफ़ाइल | |
+| alerts | अलर्ट | Not सूचना |
+| message | मैसेज | |
+| save | सेव करें | |
+| copy | कॉपी करें | |
+| share | शेयर करें | "भेजें" when the action sends to a person |
+| download | डाउनलोड करें | |
+| delete / remove | डिलीट करें / हटाएँ | डिलीट for data and accounts; हटाएँ for an item from a list |
+| cancel | कैंसल करें | |
+| confirm | कन्फ़र्म करें | Already used 20+ times |
+| tick (a checkbox) | टिक करें | |
+| optional | (ज़रूरी नहीं) | Not वैकल्पिक |
+| date | तारीख़ | Always with nukta |
+| time | समय | |
+| phone / mobile number | फ़ोन / मोबाइल नंबर | |
+| email | ईमेल | |
+| app | ऐप | |
+| screen | स्क्रीन | |
+| tower | टावर | |
+| flat | फ़्लैट | |
+| complaint | शिकायत | |
+| report (a page) | रिपोर्ट करें | |
+| consent / agree | सहमति / मैं सहमत हूँ | |
+| Terms / Privacy | शर्तें / प्राइवेसी | Page titles: "शर्तें", "प्राइवेसी" |
+| Host Agreement | होस्ट एग्रीमेंट | |
+| "Host states…" | होस्ट के अनुसार… | Fact label, rule 8 |
+| welcome back | फिर से स्वागत है | |
+| try again | फिर से कोशिश करें | |
+| done | हो गया | |
+| on / off (a switch) | चालू / बंद | |

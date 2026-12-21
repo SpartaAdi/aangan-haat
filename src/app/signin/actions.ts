@@ -11,10 +11,9 @@ import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, ONBOARDED_COOKIE, STEP_PATH, TEXT_SI
 import { CONSENT_VERSION, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/consent";
 import { asksAudience } from "@/lib/onboarding/catalog";
 import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
-import { getTokenVerifier, phoneVerifyMode } from "@/lib/adapters/phone-verify";
+import { getTokenVerifier } from "@/lib/adapters/phone-verify";
 import { allow, claimToken, clientIp, countEvent, countEventLater } from "@/lib/auth/phone-guard";
 import { completeWithToken, type PhoneKind } from "@/lib/auth/phone-token";
-import { normalizeIndianMobile } from "@/lib/rules/links";
 import { passkeySignInOffered, type PasskeyFailure } from "@/lib/auth/passkey";
 import { isCredentialJSON, isChallengeId, setPasskeyHint } from "@/lib/auth/passkey-server";
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
@@ -64,11 +63,6 @@ async function nextPath(local?: LocalAnswers): Promise<string> {
 const CODE = /^\d{6}$/;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 
-/** The VerifyNow actions below run only in the rollback mode (PHONE_VERIFY_PROVIDER=verifynow). */
-function serverCodesOff(): ActionResult | null {
-  return phoneVerifyMode().mode === "server" ? null : { ok: false, reason: "not_configured" };
-}
-
 // ---------- mobile, Firebase (default) ----------
 async function finishWithToken(input: { idToken: string; phone: string }, kind: PhoneKind): Promise<ActionResult> {
   const nc = notConfigured();
@@ -110,25 +104,6 @@ export async function completeAddPhone(input: { idToken: string; phone: string; 
   if (!(await loadAccountFresh())) return { ok: false, reason: "unknown" };
   const res = await finishWithToken(input, "phone_change");
   return res.ok ? { ok: true, to: await nextPath(input.local) } : { ok: false, reason: res.reason };
-}
-
-// ---------- mobile, VerifyNow (rollback only; delete in S12) ----------
-export async function sendPhoneCode(input: { phone: string; as?: string; next?: string }): Promise<ActionResult> {
-  const nc = notConfigured() ?? serverCodesOff();
-  if (nc) return nc;
-  const phone = normalizeIndianMobile(input.phone);
-  if (!phone) return { ok: false, reason: "invalid_input" };
-  await rememberIntent(input.as, input.next);
-  return auth().sendPhoneCode(phone);
-}
-
-export async function verifyPhoneCode(input: { phone: string; code: string; local?: LocalAnswers }): Promise<ActionResult> {
-  const off = serverCodesOff();
-  if (off) return off;
-  const phone = normalizeIndianMobile(input.phone);
-  if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
-  const res = await auth().verifyPhoneCode(phone, input.code);
-  return res.ok ? { ok: true, to: await nextPath(input.local) } : res;
 }
 
 // ---------- passkey sign-in (S2b) ----------
@@ -229,6 +204,22 @@ export async function saveConsent(input: { adult: boolean; terms: boolean; alert
   return { ok: true, to: await nextPath(input.local) };
 }
 
+// ---------- S12b · "We've updated our terms" ----------
+/**
+ * I agree: logs adult_declaration + terms_privacy at the current wording (legal_accept, one transaction), then back to
+ * where the person was going. Optional consents are untouched. A plain form post: the screen ships no JS of its own.
+ */
+export async function acceptUpdatedTerms(form: FormData): Promise<void> {
+  const next = safeNext(form.get("next"));
+  const account = await loadAccountFresh();
+  if (!account) redirect("/signin");
+  const locale = (await getLocale()) === "hi" ? "hi" : "en";
+  const { error } = await (await createSupabaseServer()).rpc("legal_accept", { p_version: CONSENT_VERSION, p_locale: locale });
+  if (error) redirect(`/signin/updated?failed=1&next=${encodeURIComponent(next)}`);
+  revalidatePath("/", "layout");
+  redirect(next);
+}
+
 /** Profile → Your choices: each change is a new logged decision on the current wording. */
 export async function updateChoice(input: { purpose: string; granted: boolean }): Promise<ActionResult> {
   if (!(OPTIONAL_PURPOSES as readonly string[]).includes(input.purpose)) return { ok: false, reason: "invalid_input" };
@@ -240,24 +231,6 @@ export async function updateChoice(input: { purpose: string; granted: boolean })
     .from("consent")
     .insert({ purpose: input.purpose as OptionalPurpose, granted: input.granted === true, text_version: CONSENT_VERSION, locale });
   return error ? { ok: false, reason: "unknown" } : { ok: true };
-}
-
-// ---------- add mobile (Google / email accounts) ----------
-export async function sendAddPhoneCode(input: { phone: string }): Promise<ActionResult> {
-  const off = serverCodesOff();
-  if (off) return off;
-  const phone = normalizeIndianMobile(input.phone);
-  if (!phone) return { ok: false, reason: "invalid_input" };
-  return auth().sendAddPhoneCode(phone);
-}
-
-export async function verifyAddPhoneCode(input: { phone: string; code: string; local?: LocalAnswers }): Promise<ActionResult> {
-  const off = serverCodesOff();
-  if (off) return off;
-  const phone = normalizeIndianMobile(input.phone);
-  if (!phone || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
-  const res = await auth().verifyAddPhoneCode(phone, input.code);
-  return res.ok ? { ok: true, to: await nextPath(input.local) } : res;
 }
 
 export async function skipMobile(local?: LocalAnswers): Promise<ActionResult> {

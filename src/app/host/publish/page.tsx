@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ListingCard } from "@/components/aangan/ListingCard";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { hostAgreementDone } from "@/lib/host/agreement";
 import { loadChecklist, loadMyPage } from "@/lib/host/load";
 import { last4, openItems, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
@@ -51,6 +52,9 @@ export default async function PublishPage() {
     appOrigin(),
   ]);
   const open = check ? openItems(check) : [];
+  // S12b (Q3): once everything else is done, the one-time Host Agreement tick comes before the Publish button
+  // (business_publish re-checks it). While items are still open she sees the list as before.
+  if (page.status === "draft" && check && open.length === 0 && !(await hostAgreementDone(supabase))) redirect("/host/agreement?next=/host/publish");
   const digits = last4(account.phone);
 
   return (

@@ -49,7 +49,7 @@ select is(public.public_page((select v from t where k = 'code')) ->> 'state', 'g
 select is(public.public_page('not-a-code') ->> 'state', 'gone', 'a malformed code finds nothing');
 select throws_ok($$select public.page_contact('abcdef')$$, '42501', null, 'anon cannot get a host number');
 select throws_ok($$select public.timings_save('11111111-0000-0000-0000-000000000001', '{"mode":"message","days":[]}', 'x')$$, '42501', null, 'anon cannot set When');
-select throws_ok($$select * from public.photo_start('11111111-0000-0000-0000-000000000001')$$, '42501', null, 'anon cannot upload');
+select throws_ok($$select * from public.photo_start('11111111-0000-0000-0000-000000000001', encode(sha256('s4-photo-1'::bytea), 'hex'))$$, '42501', null, 'anon cannot upload');
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '42501', null, 'anon cannot publish');
 select throws_ok($$select * from public.admin_photo_queue()$$, '42501', null, 'anon cannot see the photo queue');
 reset role;
@@ -57,9 +57,10 @@ reset role;
 -- ---------- Someone else cannot touch H's page ----------
 set local role authenticated;
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-00000000000b', 'aal1', null);
-select throws_ok($$select * from public.photo_start('11111111-0000-0000-0000-000000000001')$$, '42501', null, 'another account cannot upload to her page');
+select throws_ok($$select * from public.photo_start('11111111-0000-0000-0000-000000000001', encode(sha256('s4-photo-2'::bytea), 'hex'))$$, '42501', null, 'another account cannot upload to her page');
 select throws_ok($$select public.business_checklist('11111111-0000-0000-0000-000000000001')$$, '42501', null, '…or read her checklist');
 select throws_ok($$select public.host_answers_save('11111111-0000-0000-0000-000000000001', '{"pets":true}')$$, '42501', null, '…or answer her host states');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '42501', null, '…or publish it');
 select throws_ok($$select * from public.admin_page_list()$$, '42501', null, 'a resident cannot list pages');
 select throws_ok($$select public.admin_page_status('11111111-0000-0000-0000-000000000001', 'pause', 'other')$$, '42501', null, 'a resident cannot pause a page');
@@ -69,7 +70,7 @@ reset role;
 -- ---------- Host: photos (pre review) ----------
 set local role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a', 'aal1', null);
-insert into t select 'p1', photo_id::text from public.photo_start('11111111-0000-0000-0000-000000000001');
+insert into t select 'p1', photo_id::text from public.photo_start('11111111-0000-0000-0000-000000000001', encode(sha256('s4-photo-3'::bytea), 'hex'));
 select ok(public.photo_upload_allowed('11111111-0000-0000-0000-000000000001/' || (select v from t where k = 'p1') || '.jpg'), 'the reserved large path is open for her upload');
 select ok(public.photo_upload_allowed('11111111-0000-0000-0000-000000000001/' || (select v from t where k = 'p1') || '_s.jpg'), '…and the small one');
 select ok(not public.photo_upload_allowed('11111111-0000-0000-0000-000000000001/other.jpg'), 'any other path is not');
@@ -84,7 +85,7 @@ select is(public.photo_submit((select v from t where k = 'p1')::uuid, 1200, 900)
 select is((select status from public.business_photo where id = (select v from t where k = 'p1')::uuid), 'pending', 'she sees it as under review');
 select ok(public.photo_owner_can_read('11111111-0000-0000-0000-000000000001/x.jpg'), 'she may read files of her own page');
 -- A second photo
-insert into t select 'p2', photo_id::text from public.photo_start('11111111-0000-0000-0000-000000000001');
+insert into t select 'p2', photo_id::text from public.photo_start('11111111-0000-0000-0000-000000000001', encode(sha256('s4-photo-4'::bytea), 'hex'));
 reset role;
 insert into storage.objects (bucket_id, name) select 'photo-review', unnest(array[
   '11111111-0000-0000-0000-000000000001/' || (select v from t where k = 'p2') || '.jpg',
@@ -96,6 +97,7 @@ select is(public.photo_submit((select v from t where k = 'p2')::uuid, 900, 1200)
 -- Checklist: nothing else done yet
 select is((public.business_checklist('11111111-0000-0000-0000-000000000001') ->> 'can_publish')::boolean, false, 'cannot publish yet');
 select is((public.business_checklist('11111111-0000-0000-0000-000000000001') ->> 'photos_pending')::int, 2, 'checklist counts 2 photos under review');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '23514', null, 'publish refused while the checklist is open');
 update public.business set bio = 'I teach Kathak to children aged 5 and up.' where id = '11111111-0000-0000-0000-000000000001';
 select throws_ok($$select public.timings_save('11111111-0000-0000-0000-000000000001', '{"mode":"times","days":[]}', 'x')$$, '22023', null, 'When: fixed times need a day and a start time');
@@ -147,12 +149,14 @@ reset role;
 set local role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a', 'aal1', null);
 select is((public.business_checklist('11111111-0000-0000-0000-000000000001') ->> 'flat')::boolean, false, 'flat not confirmed yet');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '23514', null, 'publish refused without a confirmed flat');
 reset role;
 update public.profile set flat_status = 'verified', flat_no = 'B2-102' where id = 'aaaaaaaa-0000-0000-0000-00000000000a';
 set local role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a', 'aal1', null);
 select is((public.business_checklist('11111111-0000-0000-0000-000000000001') ->> 'can_publish')::boolean, true, 'every item done → can publish');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select lives_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, 'published');
 select throws_ok(format('select public.photo_remove(%L)', (select v from t where k = 'p1')), '23514', null, 'a live page keeps at least 2 photos');
 reset role;
@@ -181,6 +185,7 @@ select pg_temp.as_user('eeeeeeee-0000-0000-0000-00000000000e', 'aal1', null);
 select throws_ok($$select public.host_answers_save('22222222-0000-0000-0000-000000000002', '{"smoke_free":true,"pets":false,"air_purifier":true,"camera":false,"parents_watch":true}')$$, '22023', null, 'food pages do not get the class-only items');
 select lives_ok($$select public.host_answers_save('22222222-0000-0000-0000-000000000002', '{"smoke_free":false,"pets":false,"air_purifier":false,"camera":false}')$$, 'food page: four answers, all No is fine');
 select is((public.business_checklist('22222222-0000-0000-0000-000000000002') ->> 'food')::boolean, true, 'checklist knows it is food');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$select public.business_publish('22222222-0000-0000-0000-000000000002')$$, '23514', null, 'a food page cannot be published in S4');
 reset role;
 
@@ -197,6 +202,7 @@ reset role;
 set local role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a', 'aal1', null);
 select is((select status_reason from public.business where id = '11111111-0000-0000-0000-000000000001'), 'wrong_details', 'the host sees the reason');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, '55000', null, 'the host cannot un-pause it herself');
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-00000000000b', 'aal1', null);
 select throws_ok(format('select public.page_contact(%L)', (select v from t where k = 'code')), 'P0002', null, 'no WhatsApp number while paused');
@@ -212,7 +218,7 @@ set local role authenticated;
 select pg_temp.as_user('cccccccc-0000-0000-0000-00000000000c', 'aal2', 60);
 select lives_ok($$select public.admin_set_photo_review('post')$$, 'switch to post');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a', 'aal1', null);
-insert into t select 'p3', photo_id::text from public.photo_start('11111111-0000-0000-0000-000000000001');
+insert into t select 'p3', photo_id::text from public.photo_start('11111111-0000-0000-0000-000000000001', encode(sha256('s4-photo-5'::bytea), 'hex'));
 reset role;
 insert into storage.objects (bucket_id, name) select 'photo-review', unnest(array[
   '11111111-0000-0000-0000-000000000001/' || (select v from t where k = 'p3') || '.jpg',

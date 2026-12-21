@@ -184,7 +184,7 @@ One row, about 3 visible at 320 px: text on the left (title, host · tower, age 
 ## 8. Copy rules
 - Sentence case. Specific CTAs ("Pay ₹1,500 to Priya by UPI", never "Submit").
 - Dates humanised: "Thu, 4 Dec · 4:30–5:30 PM · 1 hr".
-- Brand and marketing copy may use Hinglish in Roman script ("Apne aangan ka haat"); in-app UI strings in Hindi mode use Devanagari Hinglish ("Attendance लगाएं").
+- Brand and marketing copy may use Hinglish in Roman script ("Apne aangan ka haat"); in-app UI strings in Hindi mode use Devanagari Hinglish ("हाज़िरी लगाएं"). **One word per idea, neutral verbs (कर सकते हैं), nukta always: `docs/HINDI-GLOSSARY.md` (S12b) is the word list every Hindi string follows.**
 - **Examples to tap, everywhere** (Aditya, 2 Dec 2026): every place a person has to write or pick something offers 3–4 tap-to-start examples that are meaningful, realistic and practical for Tulip Violet (real class times, real tiffin habits, real wording) — tapping fills the field or the whole form, then they adjust. Prefer picking (chips, day/time pickers) over typing. Blank boxes with only a placeholder are a bug. S7b checks every screen built before S4 against this.
 - **Lean copy** (Aditya, 13 Dec 2026): every new line of copy is short. Detail goes behind a "More" link, never into the line itself. One idea per line.
 - Banned words on any badge/chip: verified, safe, certified, trusted, approved, compliant, top rated, bestseller, guaranteed.

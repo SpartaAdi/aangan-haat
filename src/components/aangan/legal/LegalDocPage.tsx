@@ -19,7 +19,7 @@ function PlainBack({ href, label }: { href: string; label: string }) {
 
 const SUMMARY_LINES = ["s1", "s2", "s3", "s4", "s5", "s6"] as const;
 /** Where the ← arrow goes when the page was opened from inside the app (?from=…). */
-const BACK: Record<string, string> = { legal: "/profile/legal", help: "/profile/help" };
+const BACK: Record<string, string> = { legal: "/profile/legal", help: "/profile/help", host: "/host/agreement", updated: "/signin/updated" };
 
 /**
  * S7c · Terms of Use, Privacy Notice, Complaints & contact. Rendered on the server only (no client JS beyond the

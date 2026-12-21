@@ -9,16 +9,25 @@
 import { SUPPORT_EMAIL } from "@/lib/society";
 
 /** The wording every legal page shows and every new consent is logged against. */
-export const LEGAL_VERSION = "pilot-1";
+export const LEGAL_VERSION = "launch-1";
 /**
  * "In effect from" (IST date). Set to the day the version reaches Production: Claude updates it in the merge
  * commit if the merge happens on another day (docs/STATE.md, S7c merge steps).
  */
-export const LEGAL_EFFECTIVE_FROM = "2026-12-11";
+export const LEGAL_EFFECTIVE_FROM = "2026-12-21";
 
-export const LEGAL_PAGES = ["terms", "privacy", "contact"] as const;
+/** S12b: + Host Agreement and the ideas disclaimer (launch-1). */
+export const LEGAL_PAGES = ["terms", "privacy", "contact", "host", "disclaimer"] as const;
 export type LegalPage = (typeof LEGAL_PAGES)[number];
-export const LEGAL_PATH: Record<LegalPage, string> = { terms: "/terms", privacy: "/privacy", contact: "/contact" };
+export const LEGAL_PATH: Record<LegalPage, string> = {
+  terms: "/terms",
+  privacy: "/privacy",
+  contact: "/contact",
+  host: "/host-agreement",
+  disclaimer: "/ideas/disclaimer",
+};
+/** The Host Agreement wording a host ticks (supabase private.host_agreement_version()). */
+export const HOST_AGREEMENT_VERSION = LEGAL_VERSION;
 
 export const OPERATOR = {
   name: "Aditya Singh",

@@ -16,7 +16,45 @@ function flatten(obj: Tree, prefix = ""): Record<string, string> {
 
 const EN = flatten(en);
 const HI = flatten(hi);
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)[,}]/g)].map((m) => m[1]).sort();
+// S12b: argument names only. A select/plural option body such as `service {Service}` is text, not an argument
+// (the old regex read it as one, so a correct Hindi option body failed).
+function placeholders(s: string): string[] {
+  const names: string[] = [];
+  let i = 0;
+  const message = (): void => {
+    while (i < s.length && s[i] !== "}") {
+      if (s[i] === "{") argument();
+      else i++;
+    }
+  };
+  const argument = (): void => {
+    i++; // {
+    const start = i;
+    while (i < s.length && s[i] !== "," && s[i] !== "}") i++;
+    names.push(s.slice(start, i).trim());
+    if (s[i] === "}") return void i++;
+    i++; // ,
+    const typeStart = i;
+    while (i < s.length && s[i] !== "," && s[i] !== "}") i++;
+    const type = s.slice(typeStart, i).trim();
+    if (s[i] === "}") return void i++;
+    i++; // ,
+    if (!["plural", "select", "selectordinal"].includes(type)) {
+      while (i < s.length && s[i] !== "}") i++;
+      return void i++;
+    }
+    for (;;) {
+      while (i < s.length && /\s/.test(s[i] ?? "")) i++;
+      if (i >= s.length || s[i] === "}") return void i++;
+      while (i < s.length && s[i] !== "{") i++; // option key (one, other, =0, offset:1 …)
+      i++; // {
+      message();
+      i++; // }
+    }
+  };
+  message();
+  return names.sort();
+}
 
 describe("messages/en.json and messages/hi.json", () => {
   it("have exactly the same keys", () => {

@@ -208,7 +208,7 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     await page.reload();
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     const notClipped = (l: import("@playwright/test").Locator) => l.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
-    const sheet = page.getByRole("dialog", { name: "अगली बार Face ID या फिंगरप्रिंट से साइन इन करें?" });
+    const sheet = page.getByRole("dialog", { name: "अगली बार Face ID या फ़िंगरप्रिंट से साइन इन करें?" });
     await expect(sheet).toBeVisible();
     for (const name of ["चालू करें", "अभी नहीं"]) expect(await notClipped(sheet.getByRole("button", { name }))).toBe(true);
     const box = await sheet.boundingBox();
@@ -217,17 +217,17 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     await expect(page.getByText("हो गया। अगली बार एक टच में साइन इन करें।")).toBeVisible();
 
     await page.goto("/profile/settings");
-    const section = page.getByRole("region", { name: "Face ID और फिंगरप्रिंट" });
+    const section = page.getByRole("region", { name: "Face ID और फ़िंगरप्रिंट" });
     await expect(section.getByText(/को जोड़ा$/)).toBeVisible();
     // S9c V-7: added on this phone → the "this phone is set up" line instead of the button.
     expect(await notClipped(section.getByTestId("passkey-here"))).toBe(true);
     expect(await fits()).toBe(true);
     await page.goto("/profile");
 
-    await page.getByRole("button", { name: "Sign out करें" }).click();
+    await page.getByRole("button", { name: "साइन आउट करें" }).click();
     await page.waitForURL((u) => u.pathname === "/");
     await page.goto("/signin");
-    const btn = page.getByRole("button", { name: "Face ID / फिंगरप्रिंट से साइन इन करें" });
+    const btn = page.getByRole("button", { name: "Face ID / फ़िंगरप्रिंट से साइन इन करें" });
     await expect(btn).toBeVisible();
     expect(await notClipped(btn)).toBe(true);
     expect(await fits()).toBe(true);

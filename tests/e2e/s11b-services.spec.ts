@@ -78,6 +78,8 @@ test.describe("S11b · gate, privacy, RLS", { tag: "@critical" }, () => {
     ids.oldCode = sql(`select page_code from public.business where id = '${ids.old}'`);
     // The host role comes with the first page (database trigger), so Host mode only after the drafts.
     for (const who of [host, maker]) sql(`update public.profile set last_mode = 'host' where id = '${who.id}'`);
+    // S12b: these hosts have ticked the Host Agreement (its own screen is tested in host-page.spec).
+    for (const who of [host, maker]) sql(`insert into public.host_agreement_acceptance (profile_id, version, locale) values ('${who.id}', 'launch-1', 'en')`);
     await choose(host, baseURL!, ids.svc);
     await choose(maker, baseURL!, ids.made);
   });

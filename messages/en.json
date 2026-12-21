@@ -439,6 +439,14 @@
       "termsBody": "Read the <terms>Terms of Use</terms> and the <privacy>Privacy Notice</privacy> (pilot version). Your flat number is never shown to neighbours or hosts.",
       "alertsTitle": "Send me alerts about my classes and orders",
       "alertsBody": "For example: class cancelled today, fee reminder, order ready. Off unless you turn it on."
+    },
+    "launch-1": {
+      "adultTitle": "I am 18 or older",
+      "adultBody": "Accounts are only for adults. Children never sign in.",
+      "termsTitle": "I accept the Terms of Use and Privacy Notice",
+      "termsBody": "Read the <terms>Terms of Use</terms> and the <privacy>Privacy Notice</privacy>. Your flat number is never shown to neighbours or hosts.",
+      "alertsTitle": "Send me alerts about my classes and orders",
+      "alertsBody": "For example: class cancelled today, a changed time, a reply to your trial request. Off unless you turn it on."
     }
   },
   "addMobile": {
@@ -1906,7 +1914,7 @@
       "s3": "Your flat number is never shown to neighbours or hosts. Your flat document is deleted after the check.",
       "s4": "Hosts see only their own students' details. Anyone signed in who taps WhatsApp on a live page gets that host's number.",
       "s5": "No selling, no ads. The database is in Mumbai, with encrypted backups kept 30 days.",
-      "s6": "To see, correct or delete your data, ask through Profile → Help and complaints, email or WhatsApp. We do it within 15 days."
+      "s6": "Download your data, take back a choice or delete your account in Profile → Privacy & data. Or ask us and we do it within 15 days."
     },
     "contact": {
       "title": "Complaints & contact",
@@ -1917,7 +1925,28 @@
       "s4": "We acknowledge within 24 hours and resolve within 15 days.",
       "s5": "Removal requests: acted on within 72 hours.",
       "s6": "A child's safety: first response within 6 hours during reply hours."
-    }
+    },
+    "host": {
+      "title": "Host Agreement",
+      "row": "What you promise when you run a page",
+      "s1": "It's your business: your prices, your customers, your tax, your responsibility.",
+      "s2": "Be truthful. \"Host states…\" means you said it, not Aangan.",
+      "s3": "Children: always looked after by an adult, no photos without each parent's written consent, never shared outside the class. Report any worry of abuse.",
+      "s4": "Money goes straight to you. Aangan never touches it. Use customers' details only for your business.",
+      "s5": "Food: FSSAI number, allergens on every item, orders on WhatsApp, tell us about any illness within 24 hours.",
+      "s6": "Aangan can pause a page with a reason; a child-safety report pauses it at once."
+    },
+    "disclaimer": {
+      "title": "About ideas and kits",
+      "row": "General information, not advice",
+      "s1": "Ideas, kits and the price sheet are general information, not legal, tax or financial advice.",
+      "s2": "Rules change. Check the current rule with the office that sets it before you act.",
+      "s3": "Aangan never says how much you could earn. The price sheet only adds up your own numbers.",
+      "s4": "Society permission is the society's decision, not a government licence.",
+      "s5": "It's your decision. For your situation, ask a lawyer or a CA.",
+      "s6": "Spot a mistake? Tell us in Profile → Help and complaints."
+    },
+    "footerHost": "Host Agreement"
   },
   "push": {
     "title": "Aangan",
@@ -2236,7 +2265,9 @@
     "cardTitle": "Want to start something from home?",
     "cardTitleHost": "Want to start something new?",
     "cardBody": "See ideas and starter kits",
-    "cardStart": "Or set up your page now"
+    "cardStart": "Or set up your page now",
+    "notAdvice": "General information, not legal, tax or financial advice. For your situation, ask a lawyer or a CA.",
+    "readDisclaimer": "Read more"
   },
   "homeView": {
     "showing": "Showing {what}",
@@ -3173,5 +3204,29 @@
     "complaints": "Complaints & contact",
     "hostPausedTitle": "Paused while we check a report",
     "hostPausedBody": "Aangan got a report about this page. We look within 6 hours. We never share who reported."
+  },
+  "reaccept": {
+    "title": "We've updated our terms",
+    "intro": "Please read what changed. Tap I agree to carry on.",
+    "l1": "The Privacy Notice now names the buttons in Profile → Privacy & data: Download my data, What you agreed to, Delete my account.",
+    "l2": "It also says how long we keep complaints and page reports (1 year after they close), and lists every service we use, including alerts.",
+    "l3": "Hosts now have their own Host Agreement. If you run a page, you tick it once.",
+    "l4": "New: \"Report this page\". A child-safety report pauses the page at once; the host is never told who reported.",
+    "l5": "Food pages can go live once their FSSAI number is checked.",
+    "read": "Read the full pages",
+    "agree": "I agree",
+    "later": "Not now (sign out)",
+    "laterNote": "You can't use your account until you agree. You can still browse pages without signing in.",
+    "failed": "Couldn't save. Check your internet and try again."
+  },
+  "hostAgreement": {
+    "title": "Before your page goes live",
+    "intro": "Aangan's Host Agreement, in short:",
+    "read": "Read the full Host Agreement",
+    "tick": "I have read the Host Agreement and I agree to it",
+    "continue": "Continue",
+    "needTick": "Tick the box to continue.",
+    "failed": "Couldn't save. Check your internet and try again.",
+    "needed": "Accept the Host Agreement first (one tick)."
   }
 }

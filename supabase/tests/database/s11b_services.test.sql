@@ -68,6 +68,7 @@ select is((select (private.checklist(b) ->> 'can_publish')::boolean from public.
           false, 'everything else done, no item → can''t publish');
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-0000000bb001');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$ select public.business_publish('11b00000-0000-0000-0000-000000000001') $$, '23514', null, 'business_publish refuses a service page with no item');
 select lives_ok($$ select public.catalog_item_save('11b00000-0000-0000-0000-000000000001', null, 'Blouse stitching', 45000, 'per blouse', 'Lining extra', null, null, null, false) $$,
                 'item saved switched off');
@@ -79,6 +80,7 @@ select pg_temp.as_user('a0000000-0000-0000-0000-0000000bb001');
 select lives_ok($$ select public.catalog_item_set_on((select id from public.catalog_item where name = 'Blouse stitching'), true) $$, 'switched on');
 select lives_ok($$ select public.catalog_item_save('11b00000-0000-0000-0000-000000000001', null, 'Hem alteration', 15000, '30 min', null, null, null, null) $$, 'second service');
 select lives_ok($$ select public.business_set_where('11b00000-0000-0000-0000-000000000001', false, true) $$, 'I come to your home');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select lives_ok($$ select public.business_publish('11b00000-0000-0000-0000-000000000001') $$, 'with an item on, it publishes');
 reset role;
 select is((select status from public.business where id = '11b00000-0000-0000-0000-000000000001'), 'live', 'service page is live');
@@ -135,6 +137,7 @@ select lives_ok(format($$ select public.catalog_item_save('11b00000-0000-0000-00
 select throws_ok($$ update public.business set name = 'Meera Cakes & Candles' where id = '11b00000-0000-0000-0000-000000000002' $$,
                  '23514', 'food goes on a food page', 'made page renamed with a food word refused');
 select throws_ok($$ select public.business_set_where('11b00000-0000-0000-0000-000000000002', true, false) $$, '22023', null, 'where is for service pages only');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select lives_ok($$ select public.business_publish('11b00000-0000-0000-0000-000000000002') $$, 'made page publishes');
 reset role;
 set local role anon;

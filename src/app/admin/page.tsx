@@ -33,7 +33,15 @@ const n = (v: number | undefined) => new Intl.NumberFormat("en-IN").format(v ?? 
 export default async function AdminHome() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const supabase = await createSupabaseServer();
-  const [dash, griev, reps] = await Promise.all([supabase.rpc("admin_dashboard"), supabase.rpc("admin_grievance_list"), supabase.rpc("admin_page_reports")]);
+  const [dash, griev, reps, csp] = await Promise.all([
+    supabase.rpc("admin_dashboard"),
+    supabase.rpc("admin_grievance_list"),
+    supabase.rpc("admin_page_reports"),
+    supabase.rpc("admin_csp_reports"),
+  ]);
+  // S12b Part 2: CSP (Report-Only) violations, last 7 days. Should stay 0 before the policy is enforced.
+  const cspRows = (csp.data ?? []) as Array<{ directive: string; blocked_host: string; n: number }>;
+  const cspTotal = cspRows.reduce((a, r) => a + Number(r.n), 0);
   // S12a Part 6: open child-safety reports, red, with the 6-hour first-response clock.
   const childReports = ((reps.data ?? []) as Array<{ id: string; ref: number; page_name: string; reason: string; status: string; respond_by: string }>).filter(
     (r) => r.status === "open" && r.reason === "child_safety",
@@ -102,6 +110,10 @@ export default async function AdminHome() {
       <div className="space-y-1">
         <h1 className="font-display text-h1 text-ink">{t("home.title")}</h1>
         <p className="text-small text-ink-3">{t("home.countsOnly")}</p>
+        <p className={`text-small ${cspTotal ? "text-warn-ink" : "text-ink-3"}`} data-testid="csp-count">
+          {t("home.csp", { count: cspTotal })}
+          {cspRows[0] ? ` · ${t("home.cspTop", { directive: cspRows[0].directive, host: cspRows[0].blocked_host, n: n(Number(cspRows[0].n)) })}` : ""}
+        </p>
       </div>
 
       <section className="space-y-3">

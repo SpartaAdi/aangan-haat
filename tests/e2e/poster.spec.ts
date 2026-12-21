@@ -216,8 +216,8 @@ test.describe("S4b · poster + QR", () => {
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
     const p = host.page;
     await p.goto("/host/poster?lang=hi");
-    await expect(p.getByTestId("poster-save")).toContainText("Poster save या share करें (PDF)", { timeout: 20_000 });
-    await expect(p.getByTestId("poster")).toContainText("Page देखने के लिए scan करें");
+    await expect(p.getByTestId("poster-save")).toContainText("पोस्टर सेव या शेयर करें (PDF)", { timeout: 20_000 });
+    await expect(p.getByTestId("poster")).toContainText("पेज देखने के लिए स्कैन करें");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
   });

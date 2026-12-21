@@ -16,7 +16,7 @@ describe("ideas · permissions card quotes the Terms (S9 Part B)", () => {
       expect(line.length, rule).toBeGreaterThan(20);
     }
     expect(plain(termsLine("excluded"))).toContain("daycare");
-    expect(plain(termsLine("food"))).toContain("cannot be published");
+    expect(plain(termsLine("food"))).toContain("stays a draft until");
   });
   it("always has the disclaimer (Terms §5)", () => {
     expect(plain(disclaimerLine())).toMatch(/^Your class, your responsibility\. You are responsible/);

@@ -205,7 +205,9 @@
       "openPhotos": "Review photos",
       "reportsTitle": "{count, plural, one {# child-safety report is open} other {# child-safety reports are open}}",
       "reportLine": "R-{ref} · {page}: {left}",
-      "openReports": "Open reports"
+      "openReports": "Open reports",
+      "csp": "Security header (report-only), last 7 days: {count, plural, =0 {no violations} one {# violation} other {# violations}}",
+      "cspTop": "Most: {directive} → {host} ({n})"
     },
     "import": {
       "title": "Import the noticeboard",

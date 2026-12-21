@@ -5,7 +5,6 @@ import { RecaptchaNote, SignInFallback, phoneScreen } from "@/components/aangan/
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
-import { PhoneFlow } from "./PhoneFlow";
 
 export const metadata = { title: "Mobile number" };
 
@@ -23,10 +22,7 @@ export default async function PhoneSignIn({ searchParams }: { searchParams: Prom
       <SignInBar backHref={`/signin?${q}`} />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
         <h1 className="mt-4 font-display text-h1 text-ink">{t("phoneTitle")}</h1>
-        {screen.server ? (
-          <PhoneFlow as={as} next={next} />
-        ) : (
-          <PhoneTokenFlow
+        <PhoneTokenFlow
             purpose="sign_in"
             provider={screen.provider}
             locale={screen.locale}
@@ -36,7 +32,6 @@ export default async function PhoneSignIn({ searchParams }: { searchParams: Prom
             sendFallback={<SignInFallback q={q} />}
             sendNote={screen.provider === "firebase" ? <RecaptchaNote /> : undefined}
           />
-        )}
       </main>
     </>
   );

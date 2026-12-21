@@ -3,7 +3,8 @@ import { expect, test, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 
 /**
- * S7c · Terms of Use, Privacy Notice, Complaints & contact (version pilot-1), their links, and consent pilot-1.
+ * S7c · Terms of Use, Privacy Notice, Complaints & contact, their links, and consent. S12b: version launch-1, plus the
+ * Host Agreement and Ideas disclaimer pages and the one-time "We've updated our terms" screen.
  * Both phone sizes (iPhone 13 on WebKit in CI).
  */
 const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
@@ -39,7 +40,7 @@ test.describe("S7c · legal pages (guest)", () => {
       await page.goto(p.path);
       await expect(page).toHaveURL(new RegExp(`${p.path}$`));
       await expect(page.getByRole("heading", { level: 1, name: p.title })).toBeVisible();
-      await expect(page.getByTestId("legal-version")).toHaveText(/^Version pilot-1 · in effect from \d{1,2} \w{3} 20\d\d$/);
+      await expect(page.getByTestId("legal-version")).toHaveText(/^Version launch-1 · in effect from \d{1,2} \w{3} 20\d\d$/);
       await expect(page.getByTestId("legal-summary")).toContainText(p.summary);
       await expect(page.locator("article[lang=en] h2").first()).toBeVisible();
       const text = await page.locator("main").innerText();
@@ -47,6 +48,20 @@ test.describe("S7c · legal pages (guest)", () => {
       await expect(page.getByTestId("legal-english-applies")).toHaveCount(0);
     });
   }
+
+  test("S12b · /host-agreement and /ideas/disclaimer open logged out at launch-1, with no lawyer notes", async ({ page }) => {
+    for (const [path, title, line] of [
+      ["/host-agreement", "Host Agreement", "It's your business"],
+      ["/ideas/disclaimer", "About ideas and kits", "not legal, tax or financial advice"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page).toHaveURL(new RegExp(`${path.replace(/[/]/g, "\\/")}$`));
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(page.getByTestId("legal-version")).toContainText("launch-1");
+      await expect(page.getByTestId("legal-summary")).toContainText(line);
+      expect(await page.locator("main").innerText()).not.toMatch(/LAWYER|\{\{/);
+    }
+  });
 
   test("Hindi + Bigger text at 320 px: Hindi summary, 'English applies' line, nothing wider than the screen", async ({ page, context, baseURL }) => {
     await page.setViewportSize({ width: 320, height: 700 });
@@ -56,9 +71,9 @@ test.describe("S7c · legal pages (guest)", () => {
     ]);
     for (const p of PAGES) {
       await page.goto(p.path);
-      await expect(page.getByTestId("legal-version")).toContainText("pilot-1");
+      await expect(page.getByTestId("legal-version")).toContainText("launch-1");
       await expect(page.getByTestId("legal-version")).toContainText("से लागू");
-      await expect(page.getByTestId("legal-english-applies")).toContainText("English text लागू होता है");
+      await expect(page.getByTestId("legal-english-applies")).toContainText("अंग्रेज़ी टेक्स्ट लागू होता है");
       expect(await noHorizontalOverflow(page), `${p.path} overflows at 320 px`).toBe(true);
     }
   });
@@ -131,10 +146,10 @@ test.describe("S7c · legal pages (guest)", () => {
   });
 });
 
-test.describe("S7c · links and consent pilot-1", { tag: "@critical" }, () => {
+test.describe("S7c · links and consent (launch-1)", { tag: "@critical" }, () => {
   test.skip(!hasLocalSupabase, "needs the local Supabase");
 
-  test("consent screen links to the new pages; a new sign-up is stored as pilot-1", async ({ page, context, baseURL }) => {
+  test("consent screen links to the new pages; a new sign-up is stored as launch-1", async ({ page, context, baseURL }) => {
     const mobile = await signedIn(context, page, baseURL!, { consent: false });
     await expect(page.getByRole("link", { name: "Terms of Use" })).toHaveAttribute("href", "/terms");
     await expect(page.getByRole("link", { name: "Privacy Notice" })).toHaveAttribute("href", "/privacy");
@@ -144,16 +159,47 @@ test.describe("S7c · links and consent pilot-1", { tag: "@critical" }, () => {
     await page.getByRole("button", { name: "Agree and continue" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
     const versions = sql(`select string_agg(distinct c.text_version, ',') from public.consent c join public.profile p on p.id = c.profile_id where p.phone = '91${mobile}'`);
-    expect(versions).toBe("pilot-1");
+    expect(versions).toBe("launch-1");
   });
 
-  test("an account that agreed to draft-1 is not asked again", async ({ page, context, baseURL }) => {
+  for (const old of ["draft-1", "pilot-1"]) {
+    test(`S12b · an account that agreed to ${old} sees "We've updated our terms" once; I agree logs exactly the two new rows`, async ({ page, context, baseURL }) => {
+      const mobile = await signedIn(context, page, baseURL!);
+      // Re-write this account's consent history as the older wording (an account from before S12b).
+      sql(`insert into public.consent (profile_id, purpose, granted, text_version, locale)
+           select id, p, true, '${old}', 'en' from public.profile, unnest(array['adult_declaration','terms_privacy']) p where phone = '91${mobile}'`);
+      const before = Number(sql(`select count(*) from public.consent c join public.profile p on p.id = c.profile_id where p.phone = '91${mobile}'`));
+      // Every signed-in screen sends them to the one screen first: resident, host and the sign-in finish alike.
+      for (const path of ["/profile", "/host", "/activities"]) {
+        await page.goto(path);
+        await expect(page).toHaveURL(new RegExp(`/signin/updated\\?next=${encodeURIComponent(path).replace(/[/]/g, "\\/")}$`));
+      }
+      await expect(page.getByRole("heading", { level: 1, name: "We've updated our terms" })).toBeVisible();
+      await expect(page.getByTestId("reaccept-lines").getByRole("listitem")).toHaveCount(5);
+      await page.getByTestId("reaccept-agree").click();
+      await expect(page).toHaveURL(/\/activities$/);
+      expect(Number(sql(`select count(*) from public.consent c join public.profile p on p.id = c.profile_id where p.phone = '91${mobile}'`))).toBe(before + 2);
+      expect(sql(`select string_agg(c.purpose || '|' || c.text_version, ',' order by c.purpose) from public.consent_current c join public.profile p on p.id = c.profile_id where p.phone = '91${mobile}' and c.purpose in ('adult_declaration', 'terms_privacy')`)).toBe(
+        "adult_declaration|launch-1,terms_privacy|launch-1",
+      );
+      // It doesn't come back.
+      await page.goto("/profile");
+      await expect(page).toHaveURL(/\/profile$/);
+    });
+  }
+
+  test("S12b · Not now signs out: no half-access; logged-out browsing still works", async ({ page, context, baseURL }) => {
     const mobile = await signedIn(context, page, baseURL!);
-    // Re-write this account's consent history as draft-1 (an account from before S7c).
     sql(`insert into public.consent (profile_id, purpose, granted, text_version, locale)
-         select id, p, true, 'draft-1', 'en' from public.profile, unnest(array['adult_declaration','terms_privacy']) p where phone = '91${mobile}'`);
+         select id, p, true, 'pilot-1', 'en' from public.profile, unnest(array['adult_declaration','terms_privacy']) p where phone = '91${mobile}'`);
     await page.goto("/profile");
-    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page).toHaveURL(/\/signin\/updated/);
+    await page.getByTestId("reaccept-later").click();
+    await page.waitForURL((u) => !u.pathname.startsWith("/signin/updated"));
+    expect((await context.cookies()).some((c) => c.name.startsWith("sb-"))).toBe(false);
+    await page.goto("/");
+    await expect(page).toHaveURL(new RegExp(`${baseURL}/?$`));
+    expect(sql(`select count(*) from public.consent c join public.profile p on p.id = c.profile_id where p.phone = '91${mobile}' and c.text_version = 'launch-1' and c.purpose = 'terms_privacy'`)).toBe("1"); // only the sign-up's own row: Not now logged nothing
   });
 
   test("Profile → Help, complaints & terms → Terms, privacy & complaints → each page → ← back", async ({ page, context, baseURL }) => {
@@ -198,7 +244,7 @@ test.describe("S7c · links and consent pilot-1", { tag: "@critical" }, () => {
     await guest.goto(`${baseURL}/p/${code}`);
     const footer = guest.getByTestId("legal-footer");
     await expect(footer).toBeVisible();
-    for (const [name, title] of [["Terms", "Terms of Use"], ["Privacy", "Privacy Notice"], ["Complaints", "Complaints & contact"]] as const) {
+    for (const [name, title] of [["Terms", "Terms of Use"], ["Privacy", "Privacy Notice"], ["Complaints", "Complaints & contact"], ["Host Agreement", "Host Agreement"]] as const) {
       await footer.getByRole("link", { name, exact: true }).click();
       await expect(guest.getByRole("heading", { level: 1, name: title })).toBeVisible();
       await guest.goBack();

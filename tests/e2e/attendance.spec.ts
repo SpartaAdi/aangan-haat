@@ -314,7 +314,7 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     const p = host.page;
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
     await p.goto("/host/today");
-    await expect(p.getByTestId("tile-attendance")).toHaveText(/Attendance लगाएं/);
+    await expect(p.getByTestId("tile-attendance")).toHaveText(/हाज़िरी लगाएं/);
     await expect(p.getByTestId("tile-message")).toContainText("मैसेज");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.goto(sheetUrl());

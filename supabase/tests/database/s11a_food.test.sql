@@ -108,6 +108,7 @@ select is((select count(*)::int from public.menu_item where business_id = '11a00
 
 -- ---------- Publish gate ----------
 select is((public.business_checklist('11a00000-0000-0000-0000-000000000001') ->> 'can_publish')::boolean, false, 'no number, no declaration → can''t publish');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$ select public.business_publish('11a00000-0000-0000-0000-000000000001') $$, '23514', 'checklist not done', 'publish refused without FSSAI');
 select throws_ok($$ select public.fssai_submit('11a00000-0000-0000-0000-000000000001', '1234567890123') $$, '22023', null, '13 digits refused');
 select lives_ok($$ select public.fssai_submit('11a00000-0000-0000-0000-000000000001', '1234 5678 9012 34') $$, '14 digits (spaces ignored) → pending');
@@ -131,6 +132,7 @@ select is((select count(*)::int from public.fssai_check where business_id = '11a
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-00000000f001');
 select is((public.business_checklist('11a00000-0000-0000-0000-000000000001') ->> 'can_publish')::boolean, false, 'checked number but no declaration → still can''t publish');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select throws_ok($$ select public.business_publish('11a00000-0000-0000-0000-000000000001') $$, '23514', 'checklist not done', 'publish refused without the declaration');
 select throws_ok($$ select public.food_declaration_accept('11a00000-0000-0000-0000-000000000001', 'food-0') $$, '22023', 'old wording', 'an old wording version can''t be logged');
 select pg_temp.as_user('b0000000-0000-0000-0000-00000000f002');
@@ -138,6 +140,7 @@ select throws_ok($$ select public.food_declaration_accept('11a00000-0000-0000-00
 select pg_temp.as_user('a0000000-0000-0000-0000-00000000f001');
 select lives_ok($$ select public.food_declaration_accept('11a00000-0000-0000-0000-000000000001', 'food-1') $$, 'declaration food-1 accepted');
 select is((select text_version from public.food_declaration where business_id = '11a00000-0000-0000-0000-000000000001'), 'food-1', 'logged with its version');
+do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
 select lives_ok($$ select public.business_publish('11a00000-0000-0000-0000-000000000001') $$, 'checked number + declaration → publishes');
 select is((select status from public.business where id = '11a00000-0000-0000-0000-000000000001'), 'live', 'the food page is live');
 select throws_ok($$ select public.fssai_submit('11a00000-0000-0000-0000-000000000001', '99999999999999') $$, '55000', 'page is live', 'a live page keeps its checked number');

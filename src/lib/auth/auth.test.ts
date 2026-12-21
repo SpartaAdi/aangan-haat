@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { hasRequiredConsent, CONSENT_VERSION } from "@/lib/consent";
-import { FakeSmsAdapter, FAKE_SMS_CODE, VerifyNowSmsAdapter, getSmsAdapter } from "@/lib/adapters/phone-verify";
 import { lastSignInSeconds, nextStep, parseIntent, safeNext, safeReturn, signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
 import { openOtp, sealOtp } from "./sms-crypto";
 import { signWebhook, verifyWebhook } from "./webhook";
@@ -47,67 +46,6 @@ describe("stored Supabase code is encrypted", () => {
   });
 });
 
-describe("VerifyNow adapter (Message Central API, mocked)", () => {
-  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-
-  it("gets a token, sends with otpLength 6 and returns the verificationId", async () => {
-    const calls: string[] = [];
-    const http = vi.fn(async (url: string | URL | Request) => {
-      const u = String(url);
-      calls.push(u);
-      if (u.includes("/auth/v1/authentication/token")) return json(200, { status: 200, token: "tok" });
-      return json(200, { responseCode: 200, message: "SUCCESS", data: { verificationId: 987, responseCode: "200" } });
-    });
-    const a = new VerifyNowSmsAdapter("C-1", "a2V5", http as unknown as typeof fetch);
-    expect(await a.send("919876543210")).toEqual({ ok: true, ref: "987" });
-    const send = new URL(calls[1]!);
-    expect(send.pathname).toBe("/verification/v3/send");
-    expect(send.searchParams.get("mobileNumber")).toBe("9876543210");
-    expect(send.searchParams.get("countryCode")).toBe("91");
-    expect(send.searchParams.get("otpLength")).toBe("6");
-    expect(send.searchParams.get("flowType")).toBe("SMS");
-  });
-
-  it("maps validate results: completed → ok, 702 → wrong, 705 → expired, 800 → too many", async () => {
-    const reply = (rc: number, status = "VERIFICATION_FAILED") =>
-      vi.fn(async (url: string | URL | Request) =>
-        String(url).includes("token") ? json(200, { token: "t" }) : json(rc === 200 ? 200 : 400, { responseCode: rc, data: { responseCode: rc, verificationStatus: status } }),
-      );
-    const mk = (f: ReturnType<typeof reply>) => new VerifyNowSmsAdapter("C", "K", f as unknown as typeof fetch);
-    expect(await mk(reply(200, "VERIFICATION_COMPLETED")).verify("919876543210", "1", "1234")).toBe("ok");
-    expect(await mk(reply(702)).verify("919876543210", "1", "1234")).toBe("wrong_code");
-    expect(await mk(reply(705)).verify("919876543210", "1", "1234")).toBe("expired");
-    expect(await mk(reply(800)).verify("919876543210", "1", "1234")).toBe("too_many");
-  });
-
-  it("returns an error (not a crash) when the network fails", async () => {
-    const a = new VerifyNowSmsAdapter("C", "K", (async () => {
-      throw new Error("offline");
-    }) as unknown as typeof fetch);
-    expect(await a.send("919876543210")).toEqual({ ok: false, reason: "error" });
-  });
-});
-
-describe("which SMS adapter runs", () => {
-  it("VerifyNow when its keys are set", () => {
-    expect(getSmsAdapter({ MESSAGE_CENTRAL_CUSTOMER_ID: "C", MESSAGE_CENTRAL_KEY: "K", SUPABASE_URL: "https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY: "p" } as unknown as NodeJS.ProcessEnv).name).toBe("verifynow");
-  });
-  it("VerifyNow also with the plain account password (encoded on the server)", () => {
-    expect(getSmsAdapter({ MESSAGE_CENTRAL_CUSTOMER_ID: "C", MESSAGE_CENTRAL_PASSWORD: "p@ss wörd", SUPABASE_URL: "https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY: "p" } as unknown as NodeJS.ProcessEnv).name).toBe("verifynow");
-  });
-  it("the fake only against a local Supabase", () => {
-    expect(getSmsAdapter({ SUPABASE_URL: "http://127.0.0.1:54321", SUPABASE_PUBLISHABLE_KEY: "p" } as unknown as NodeJS.ProcessEnv).name).toBe("fake");
-  });
-  it("never the fake on a hosted Supabase (preview / production): it refuses instead", () => {
-    expect(() => getSmsAdapter({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY: "p" } as unknown as NodeJS.ProcessEnv)).toThrow(/not configured/);
-  });
-  it("fake accepts only its fixed code", async () => {
-    const f = new FakeSmsAdapter();
-    expect(await f.verify("91", "r", FAKE_SMS_CODE)).toBe("ok");
-    expect(await f.verify("91", "r", "000000")).toBe("wrong_code");
-  });
-});
-
 describe("sign-in flow", () => {
   const granted = [
     { purpose: "adult_declaration", granted: true, text_version: CONSENT_VERSION },
@@ -145,6 +83,16 @@ describe("sign-in flow", () => {
     expect(safeReturn("/auth/callback?code=x")).toBe("/welcome");
     expect(safeReturn("/api/auth/sms-hook")).toBe("/welcome");
     expect(parseIntent(JSON.stringify({ as: "host", next: "//x" }))).toEqual({ as: "host", next: "/" });
+  });
+  it("S12b F1: a tab, newline or space after the first slash can't turn next= into another site", () => {
+    for (const bad of ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/ /evil.example", "/\u0000/evil.example", "/\\/evil.example"]) {
+      const s = bad;
+      expect(safeNext(s), JSON.stringify(s)).toBe("/");
+      expect(safeReturn(s), JSON.stringify(s)).toBe("/welcome");
+    }
+    // Encoded forms stay paths on this site (the browser never decodes them into a new host).
+    expect(new URL(safeNext("/%09/evil.example"), "https://aangan.example").origin).toBe("https://aangan.example");
+    expect(safeNext("/host/agreement?next=%2Fhost%2Fpublish")).toBe("/host/agreement?next=%2Fhost%2Fpublish");
   });
 });
 

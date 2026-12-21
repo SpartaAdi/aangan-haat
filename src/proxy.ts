@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { ONBOARDED_COOKIE, signInTooOld } from "@/lib/auth/flow";
 import { PATH_HEADER } from "@/lib/perf/speed";
+import { buildCsp, cspEnvFromProcess, CSP_HEADER, CSP_REPORT_PATH, makeNonce, NONCE_HEADER, STATIC_PATHS } from "@/lib/security/csp";
 import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
 
 /**
@@ -16,7 +17,7 @@ import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
 // /admin is English only (S3a), so it never needs the language choice.
 // Public host pages (/p/, S4) open straight away from a shared link: WhatsApp's preview reader must get
 // the page (not a redirect), and a parent on 4G saves a round trip. They show a slim language bar instead.
-const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy", "/contact", "/admin", "/p/", "/og/"];
+const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy", "/contact", "/host-agreement", "/ideas/disclaimer", "/admin", "/p/", "/og/"];
 
 // S9b: a Server-Timing header with this step's time, off Production (same switch as src/lib/perf/trace.ts).
 const PERF = process.env.PERF_TRACE === "1" || (process.env.PERF_TRACE !== "0" && process.env.VERCEL_ENV !== "production");
@@ -29,11 +30,26 @@ export async function proxy(req: NextRequest) {
   return res;
 }
 
-/** S9c: pass the page's path to the root layout (Speed Insights stays off the host daily screens). Query string never. */
-function nextWithPath(req: NextRequest): NextResponse {
+const CSP_ENV = cspEnvFromProcess();
+
+/**
+ * S9c: pass the page's path to the root layout (Speed Insights stays off the host daily screens). Query string never.
+ * S12b: plus this request's CSP nonce (Next.js stamps its own scripts with it) and the Report-Only policy.
+ */
+function nextWithPath(req: NextRequest, nonce: string | null): NextResponse {
   const headers = new Headers(req.headers);
   headers.set(PATH_HEADER, req.nextUrl.pathname);
-  return NextResponse.next({ request: { headers } });
+  if (!nonce) return NextResponse.next({ request: { headers } });
+  const isStatic = STATIC_PATHS.includes(req.nextUrl.pathname);
+  const policy = buildCsp(isStatic ? null : nonce, CSP_ENV);
+  if (!isStatic) {
+    headers.set(NONCE_HEADER, nonce);
+    headers.set(CSP_HEADER, policy);
+  }
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set(CSP_HEADER, policy);
+  res.headers.set("Reporting-Endpoints", `csp="${CSP_REPORT_PATH}"`);
+  return res;
 }
 
 async function run(req: NextRequest): Promise<NextResponse> {
@@ -54,7 +70,9 @@ async function run(req: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(url);
   }
 
-  let res = nextWithPath(req);
+  // Pages get a policy; API routes, Next's own data requests and the report endpoint don't need one.
+  const nonce = pathname.startsWith("/api/") || req.headers.has("next-router-prefetch") ? null : makeNonce();
+  let res = nextWithPath(req, nonce);
   const config = supabaseConfig();
   const hasAuthCookie = req.cookies.getAll().some((c) => c.name.startsWith("sb-"));
   if (!config || !hasAuthCookie) return res;
@@ -66,7 +84,7 @@ async function run(req: NextRequest): Promise<NextResponse> {
       getAll: () => req.cookies.getAll(),
       setAll: (list) => {
         for (const { name, value } of list) req.cookies.set(name, value);
-        res = nextWithPath(req);
+        res = nextWithPath(req, nonce);
         for (const { name, value, options } of list) res.cookies.set(name, value, { ...options, httpOnly: true, sameSite: "lax", secure, path: "/" });
       },
     },

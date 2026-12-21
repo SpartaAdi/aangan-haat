@@ -73,6 +73,9 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/welcome` · `/onboarding` · `/onboarding/resident` · `/onboarding/host` | First-visit flows | guest | |
 | `/language` | Language choice | anyone | |
 | `/signin` · `/signin/phone` · `/mobile` · `/email` · `/continue` · `/consent` · `/name` · `/finish` | Sign-in | guest | Firebase / reCAPTCHA code loads only here |
+| `/signin/updated` | "We've updated our terms" (S12b) | resident, host | anyone whose terms consent is `draft-1` / `pilot-1` sees it once before any signed-in screen: 5 lines, links, **I agree** (logs `launch-1` adult + terms rows) or **Not now** (signs out) |
+| `/host/agreement` | Host Agreement tick (S12b) | host | once before the first publish, and once for hosts whose page was live before S12b; 6-line summary, full text at `/host-agreement`, one box; the database refuses a publish without it. Food keeps its own §7A declaration |
+| `/host-agreement` · `/ideas/disclaimer` | Host Agreement, Ideas disclaimer (S12b, `launch-1`) | guest | full English text + Hindi summary, as `/terms` |
 | `/host/today` | Host Today (S-07) | host | 3 big actions; S10d: Your classes, trials until done, Advanced nudge, mode pill |
 | `/host/go/[batch]` | Batch shortcut (S10d) | host | sets the right page, then opens Students / Edit / Extra class |
 | `/host/today/add` | Add to today | host | "Add {day} every week instead" (S9c path) |

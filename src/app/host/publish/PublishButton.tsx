@@ -3,6 +3,7 @@
 import { PartyPopper } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ export function PublishButton({ url, name }: { url: string; name: string }) {
   const [done, setDone] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const router = useRouter();
 
   if (done) {
     return (
@@ -48,6 +50,7 @@ export function PublishButton({ url, name }: { url: string; name: string }) {
             setProblem(null);
             const r = await publishPage();
             if (r.ok) setDone(true);
+            else if (r.problem === "agreement") router.push("/host/agreement?next=/host/publish");
             else setProblem(r.problem === "paused" ? t("paused") : tp("failed"));
           })
         }

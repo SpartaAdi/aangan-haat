@@ -33,6 +33,8 @@ export const AUDIT_ACTIONS = [
   "data.exported", "child.removed_by_parent", "trial.child_withdrawn",
   "account.delete_requested", "account.delete_cancelled", "account.deleted", "page.closed_for_delete", "account_deletion.purged",
   "page.reported", "page.report_paused", "page_report.closed", "grievance.purged", "help_request.purged", "page_report.purged",
+  // S12b launch hardening
+  "host_agreement.accepted",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

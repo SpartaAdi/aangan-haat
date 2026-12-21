@@ -1,4 +1,4 @@
-import { ChevronRight, FileText, MessageSquareWarning, ShieldCheck } from "lucide-react";
+import { ChevronRight, FileText, Handshake, Lightbulb, MessageSquareWarning, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { BackLink } from "@/components/aangan/BackLink";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -6,9 +6,9 @@ import { LEGAL_PATH, LEGAL_VERSION, type LegalPage } from "@/lib/legal/config";
 
 export const metadata = { title: "Terms, privacy & complaints" };
 
-const ICON = { terms: FileText, privacy: ShieldCheck, contact: MessageSquareWarning } as const;
+const ICON = { terms: FileText, privacy: ShieldCheck, contact: MessageSquareWarning, host: Handshake, disclaimer: Lightbulb } as const;
 
-/** S7c · Profile → "Terms, privacy & complaints": the three legal pages, each opening with ← back to here. */
+/** S7c · Profile → "Terms, privacy & complaints": the legal pages (S12b: five), each opening with ← back to here. */
 export default async function ProfileLegalPage() {
   const [t, tc] = await Promise.all([getTranslations("legalDoc"), getTranslations("common")]);
   return (
@@ -18,7 +18,7 @@ export default async function ProfileLegalPage() {
         <h1 className="font-display text-h1 text-ink">{t("profileRow")}</h1>
         <section className="rounded-card bg-surface px-4 py-1 shadow-card">
           <ul className="divide-y divide-line">
-            {(["terms", "privacy", "contact"] as const satisfies readonly LegalPage[]).map((p) => {
+            {(["terms", "privacy", "contact", "host", "disclaimer"] as const satisfies readonly LegalPage[]).map((p) => {
               const Icon = ICON[p];
               return (
                 <li key={p}>

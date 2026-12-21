@@ -132,15 +132,15 @@ test.describe("S2 · first open + onboarding", () => {
     for (const path of ["/terms", "/privacy"]) {
       await page.goto(path);
       await expect(page).toHaveURL(new RegExp(`${path}$`));
-      await expect(page.getByTestId("legal-version")).toContainText("pilot-1"); // S7c: the pilot pages replaced the placeholders
+      await expect(page.getByTestId("legal-version")).toContainText("launch-1"); // S12b: launch-1 replaced pilot-1
     }
   });
 
-  test("Terms and Privacy show the pilot-1 version for a returning visitor", async ({ page, context, baseURL }) => {
+  test("Terms and Privacy show the launch-1 version for a returning visitor", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     for (const path of ["/terms", "/privacy"]) {
       await page.goto(path);
-      await expect(page.getByTestId("legal-version")).toContainText("pilot-1");
+      await expect(page.getByTestId("legal-version")).toContainText("launch-1");
     }
   });
 });
