@@ -69,3 +69,23 @@ export function pushDelayMs(env: NodeJS.ProcessEnv = process.env): number {
   const n = Number(env.PUSH_DELAY_MS);
   return Number.isFinite(n) && n >= 0 && n <= 20_000 ? n : 6_000;
 }
+
+/**
+ * S12b F6 · the push services a browser really hands out (Apple, Google/FCM, Mozilla, Microsoft). Anything else is
+ * refused before it is stored, so the server never sends a request to an address a caller made up. Fake mode (dev, CI)
+ * also accepts the fake adapter's own address.
+ */
+const PUSH_HOSTS = [/^web\.push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^[a-z0-9-]+\.notify\.windows\.com$/];
+
+export function isPushEndpoint(endpoint: unknown, mode: PushMode = pushMode()): boolean {
+  if (typeof endpoint !== "string" || endpoint.length > 1000) return false;
+  let u: URL;
+  try {
+    u = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== "https:" || u.port || u.username || u.password) return false;
+  if (mode === "fake" && u.hostname === "push.example.invalid") return true;
+  return PUSH_HOSTS.some((h) => h.test(u.hostname));
+}

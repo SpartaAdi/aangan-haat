@@ -4,7 +4,7 @@
 -- Run: supabase test db.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(37);
 
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
   ('a0000000-0000-0000-0000-0000000012b1', '919990001211', now(), 'authenticated', 'authenticated'),  -- host
@@ -84,6 +84,19 @@ select pg_temp.as_user('b0000000-0000-0000-0000-0000000012b2');
 select throws_ok($$select * from public.admin_csp_reports()$$, '42501', null, 'a resident cannot read CSP counts');
 select pg_temp.as_admin('d0000000-0000-0000-0000-0000000012b4');
 select is((select n from public.admin_csp_reports() where blocked_host = 'evil.example'), 2::bigint, 'admin (aal2) reads the 7-day count');
+reset role;
+
+-- ---------- F2/F3: the SMS hook's 30-second mark ----------
+set local role authenticated;
+select pg_temp.as_user('b0000000-0000-0000-0000-0000000012b2');
+select throws_ok($$select public.sms_expect_put('919990001212', 'sms')$$, '42501', null, 'a signed-in person cannot mark a code request');
+select throws_ok($$select public.sms_expect_take('919990001212', 'sms')$$, '42501', null, 'a signed-in person cannot take a mark');
+reset role;
+set local role service_role;
+select is(public.sms_expect_take('919990001212', 'sms'), false, 'no mark → the hook keeps nothing');
+select public.sms_expect_put('919990001212', 'sms');
+select is(public.sms_expect_take('919990001212', 'sms'), true, 'a fresh mark is taken once');
+select is(public.sms_expect_take('919990001212', 'sms'), false, '…and only once');
 reset role;
 
 -- ---------- old aliases: revoked; the real functions still work ----------

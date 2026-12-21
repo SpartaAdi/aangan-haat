@@ -1,6 +1,6 @@
 import "server-only";
 import type { AuthError, SupabaseClient, User } from "@supabase/supabase-js";
-import { clearChallenge, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
+import { clearChallenge, expectChallenge, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
 import { passkeyFailureFromSupabase, supportCode } from "@/lib/auth/passkey";
 import { countEventLater } from "@/lib/auth/phone-guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -86,6 +86,8 @@ export class SupabaseAuthAdapter implements AuthAdapter {
    */
   async bridgePhone(phone: string, kind: ChallengeKind): Promise<AuthOutcome> {
     const supabase = await this.client();
+    // S12b F2/F3: mark this request first; the Send SMS hook keeps a code only against this mark.
+    await expectChallenge(phone, kind);
     const start =
       kind === "sms"
         ? await supabase.auth.signInWithOtp({ phone: `+${phone}`, options: { channel: "sms", shouldCreateUser: true } })

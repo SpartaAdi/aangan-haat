@@ -95,9 +95,11 @@ export async function adminOpenFile(id: string): Promise<{ ok: true; url: string
   if ((await loadAdminGate()).gate !== "ok") return { ok: false, problem: "not_admin" };
   const row = await pendingRow(id);
   if (!row?.file_path) return { ok: false, problem: "gone" };
+  // S12b F8: log first. If the audit row can't be written, no link is made (admin actions never bypass audit_log).
+  const logged = await (await createSupabaseServer()).rpc("admin_note_file_opened", { p_request: id });
+  if (logged.error) return { ok: false, problem: "failed" };
   const link = await new SupabaseStorageAdapter().signedReadUrl("verification", row.file_path, SIGNED_READ_SECONDS);
   if (!link.ok) return { ok: false, problem: "failed" };
-  await (await createSupabaseServer()).rpc("admin_note_file_opened", { p_request: id });
   return { ok: true, url: link.url };
 }
 

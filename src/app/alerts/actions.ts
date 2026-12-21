@@ -5,7 +5,7 @@ import { getLocale } from "next-intl/server";
 import type { PushSub } from "@/lib/adapters/push";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { CONSENT_VERSION } from "@/lib/consent";
-import { pushOrigin } from "@/lib/push/config";
+import { isPushEndpoint, pushOrigin } from "@/lib/push/config";
 import { PUSH_COOKIE } from "@/lib/push/cookie";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -28,7 +28,7 @@ async function cookieOptions() {
 
 export async function alertsOn(sub: PushSub): Promise<AlertsResult> {
   try {
-    if (!sub || !ENDPOINT.test(sub.endpoint) || !KEY.test(sub.p256dh) || !KEY.test(sub.auth)) return { ok: false, problem: "invalid" };
+    if (!sub || !ENDPOINT.test(sub.endpoint) || !isPushEndpoint(sub.endpoint) || !KEY.test(sub.p256dh) || !KEY.test(sub.auth)) return { ok: false, problem: "invalid" };
     const account = await accountOrGuest();
     if (!account) return { ok: false, problem: "signed_out" };
     const supabase = await createSupabaseServer();

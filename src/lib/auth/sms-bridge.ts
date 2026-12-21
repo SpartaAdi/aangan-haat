@@ -18,6 +18,21 @@ function keySecret(): string {
   return s;
 }
 
+/**
+ * S12b F2/F3 · bridgePhone calls this (after checking the Firebase token) just before it asks Supabase for a code.
+ * The hook keeps a code only if it can take this mark (30 s, single use).
+ */
+export async function expectChallenge(phone: string, kind: ChallengeKind): Promise<void> {
+  const { error } = await createSupabaseAdmin().rpc("sms_expect_put", { p_phone: phone, p_kind: kind });
+  if (error) throw new Error(`sms_expect_put failed: ${error.code}`);
+}
+
+/** The hook's side: true once per expectChallenge, within 30 s. */
+export async function takeExpected(phone: string, kind: ChallengeKind): Promise<boolean> {
+  const { data, error } = await createSupabaseAdmin().rpc("sms_expect_take", { p_phone: phone, p_kind: kind });
+  return !error && data === true;
+}
+
 /** Called by the Send SMS Hook after the provider has sent its own code. */
 export async function stashChallenge(phone: string, kind: ChallengeKind, supabaseOtp: string, providerRef: string): Promise<void> {
   const { error } = await createSupabaseAdmin().rpc("sms_challenge_put", {

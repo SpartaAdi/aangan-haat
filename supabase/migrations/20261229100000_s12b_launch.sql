@@ -169,6 +169,48 @@ revoke execute on function public.legal_accept(text, text) from public, anon;
 grant execute on function public.legal_accept(text, text) to authenticated;
 
 -- ---------------------------------------------------------------------------------------------------------------
+-- 2b · Security review F2/F3: the Send SMS hook keeps a code only when this server asked for it
+-- ---------------------------------------------------------------------------------------------------------------
+-- bridgePhone (after checking the Firebase token) writes a 30-second "expected" row, then asks Supabase for a code.
+-- The hook takes the row (single use). A code someone asked Supabase for directly finds no row: nothing is kept,
+-- the hook answers with an error, and there is nothing for the server to finish a sign-in with.
+create table private.sms_expect (
+  phone text primary key check (phone ~ '^91[6-9][0-9]{9}$'),
+  kind text not null check (kind in ('sms', 'phone_change')),
+  expires_at timestamptz not null default now() + interval '30 seconds'
+);
+comment on table private.sms_expect is 'S12b: phone codes this server asked for in the last 30 s. No codes stored.';
+alter table private.sms_expect enable row level security;
+revoke all on private.sms_expect from public, anon, authenticated;
+
+create or replace function public.sms_expect_put(p_phone text, p_kind text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from private.sms_expect where expires_at < now();
+  insert into private.sms_expect (phone, kind) values (p_phone, p_kind)
+  on conflict (phone) do update set kind = excluded.kind, expires_at = now() + interval '30 seconds';
+$$;
+
+create or replace function public.sms_expect_take(p_phone text, p_kind text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from private.sms_expect e where e.phone = p_phone and e.kind = p_kind and e.expires_at >= now();
+  return found;
+end;
+$$;
+revoke execute on function public.sms_expect_put(text, text) from public, anon, authenticated;
+revoke execute on function public.sms_expect_take(text, text) from public, anon, authenticated;
+grant execute on function public.sms_expect_put(text, text) to service_role;
+grant execute on function public.sms_expect_take(text, text) to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------
 -- 3 · CSP violation counts (Report-Only)
 -- ---------------------------------------------------------------------------------------------------------------
 create table private.csp_report_count (
