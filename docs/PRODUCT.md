@@ -2,7 +2,7 @@
 
 Written in S9d (12 Dec 2026), from the code on `main` after S9c plus S9d. This lists what **exists**, not what is planned
 (plans live in `SEGMENTS.md`, rules in `DESIGN.md`, data and security in `ARCHITECTURE.md`). Update it whenever a segment
-adds, removes or renames a screen.
+adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 126 `page.tsx` / `route.ts` under `src/app`; missing rows added. Planned screens: `docs/plans/IA-replan.md`.
 
 ## Who uses it
 - **Resident** (adult, 18+, of Tulip Violet): finds classes, food, services, made-at-home and events in the society.
@@ -70,6 +70,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/profile` | Profile | resident, host | order: you · switch view · page card · How it's going + Tips (hosts with a page, S13a) · tower · Bigger text · Settings · Help · Need help; S10d: Advanced features card (class hosts) |
 | `/profile/settings` | Settings | resident, host | alerts, Face ID (passkeys), admin row |
 | `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
+| `/profile/data` (+ `POST /profile/data/export`) · `/consents` · `/delete` | Download my data · What you agreed to · Delete my account (S12a) | resident, host | Privacy & data group on Profile; delete has a 7-day grace with "Keep my account" |
 | `/p/[code]/[[...slug]]` | Public listing page (S-09) | anyone | tower only, never flat number |
 | `/welcome` · `/onboarding` · `/onboarding/resident` · `/onboarding/host` | First-visit flows | guest | |
 | `/language` | Language choice | anyone | |
@@ -94,8 +95,14 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/host/batches` · `/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches + roster | host | |
 | `/host/bio` · `/host/when` · `/host/photos` · `/host/states` · `/host/publish` · `/host/poster` | Page set-up | host | |
 | `/host/catalog` · `/item` · `/away` · `/jobs` · `/jobs/new` · `/payments` · `/share` | Services + made-at-home (S11b) | host | catalogue, Where, Away, job / order log, Payments, Share my page; Today shows Log jobs / orders · Payments · Share for these pages; `POST /host/catalog/jobs/export` = Excel |
+| `/host/food/menu` · `/menu/item` · `/fssai` · `/declaration` · `/orders` · `/orders/new` · `/payments` · `/message` · `/drop` · `/tiffin` (+ `POST /host/food/orders/export`) | Food host screens (S11a, Part F) | host | menu, FSSAI guide + number, Food Seller Declaration, order log, Payments, food Message, festive / weekly menu, tiffin roster; Today shows Log orders · Payments · Message |
+| `/tiffin/[token]` | Tiffin invite | invited resident | joins a seller's tiffin plan (S11a Part F) |
+| `/host/batches/export` · `/host/fees/export` | Excel downloads | host | POST, no screen |
+| `/host/qr` | QR code download (PNG / SVG) | host | from Poster; the code holds `/p/<code>?s=qr` |
+| `/host/mobile` · `/join/[token]/mobile` | Add mobile, then back | host / invited person | redirects to the sign-in mobile screen with a return step |
+| `/again` | "Try again" reload (S10e) | anyone | same-site Referer only; never resends an action |
 | `/join/[token]` · `/claim/[token]` | Invite / claim links | invited person | |
-| `/admin` + `/audit` · `/demand` · `/drafts` (+ `/new`, `/[id]`) · `/flats` · `/grievances` · `/ideas` (+ `/[slug]`) · `/import` · `/pages` · `/photos` · `/reports` · `/requests` | Admin console | admin only (404 for everyone else) | every action writes `audit_log` |
+| `/admin` + `/audit` · `/demand` · `/fssai` · `/tips` (+ `/[slug]`) · `/drafts` (+ `/new`, `/[id]`) · `/flats` · `/grievances` · `/ideas` (+ `/[slug]`) · `/import` (+ `/template`) · `/pages` · `/photos` · `/reports` · `/requests` | Admin console | admin only (404 for everyone else) | every action writes `audit_log` |
 | `/report/[code]` | Report this page | signed in (logged out → sign in) | S12a; S12c limits (6d) |
 | `/contact` · `/privacy` · `/terms` | Static pages | anyone | |
 | `/~offline` | Offline page | anyone | shown by the service worker when there is no network |

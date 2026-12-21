@@ -1,0 +1,475 @@
+{
+  "code": "gwj773",
+  "batch": "008ba2b0-163f-4a80-a049-88af34b93f9c",
+  "enr": "ce995ea7-c051-4277-aba3-a2bca1931d20",
+  "biz": "73d3a7a9-6cb2-43bf-b2a5-60b812b40eb4",
+  "report": {
+    "en-320/home": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 37×27"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "en-320/activities": {
+      "path": "/activities",
+      "status": 200,
+      "landed": "/activities",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"How we keep it (Privacy)\" 169×27"
+        ],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/class": {
+      "path": "/activities/ce995ea7-c051-4277-aba3-a2bca1931d20",
+      "status": 200,
+      "landed": "/activities/ce995ea7-c051-4277-aba3-a2bca1931d20",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Home\"",
+          "12px \"Saved\"",
+          "12px \"My activities\"",
+          "12px \"Profile\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/host-profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/food-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"Today\"",
+          "12px \"Your page\"",
+          "12px \"More\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-320/svc-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/home": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"qf-price-free\" 40×44",
+          "a \"Diyas\" 37×27"
+        ],
+        "tiny": [],
+        "text": [
+          "12px \"होम\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी ऐक्टिविटी\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "hi-320/activities": {
+      "path": "/activities",
+      "status": 200,
+      "landed": "/activities",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [
+          "a \"हम इसे कैसे रखते हैं (प्राइवेसी)\" 168×27"
+        ],
+        "text": [
+          "12px \"होम\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी ऐक्टिविटी\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/class": {
+      "path": "/activities/ce995ea7-c051-4277-aba3-a2bca1931d20",
+      "status": 200,
+      "landed": "/activities/ce995ea7-c051-4277-aba3-a2bca1931d20",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"होम\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी ऐक्टिविटी\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"होम\"",
+          "12px \"सेव किए\"",
+          "12px \"मेरी ऐक्टिविटी\"",
+          "12px \"प्रोफ़ाइल\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/host-profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/food-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [
+          "12px \"आज\"",
+          "12px \"आपका पेज\"",
+          "12px \"और\""
+        ],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "hi-320/svc-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/home": {
+      "path": "/",
+      "status": 200,
+      "landed": "/",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [
+          "a \"Diyas\" 45×32"
+        ],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": [
+        "aria-allowed-attr (critical) ×13: a[data-testid=\"qf-age-2-4\"] | a[data-testid=\"qf-age-5-7\"] | a[data-testid=\"qf-age-8-10\"]"
+      ]
+    },
+    "en-big-320/activities": {
+      "path": "/activities",
+      "status": 200,
+      "landed": "/activities",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/class": {
+      "path": "/activities/ce995ea7-c051-4277-aba3-a2bca1931d20",
+      "status": 200,
+      "landed": "/activities/ce995ea7-c051-4277-aba3-a2bca1931d20",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/your-page": {
+      "path": "/host",
+      "status": 200,
+      "landed": "/host",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/host-profile": {
+      "path": "/profile",
+      "status": 200,
+      "landed": "/profile",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/food-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    },
+    "en-big-320/svc-today": {
+      "path": "/host/today",
+      "status": 200,
+      "landed": "/host/today",
+      "checks": {
+        "overflow": null,
+        "wide": [],
+        "small": [],
+        "tiny": [],
+        "text": [],
+        "transitions": []
+      },
+      "axe": []
+    }
+  }
+}
