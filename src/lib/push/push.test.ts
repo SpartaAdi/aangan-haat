@@ -9,7 +9,7 @@ const KEY = "B" + "a".repeat(86);
 
 describe("push config — origin guard and mode (S8)", () => {
   it("Production sends only to the canonical address; a preview only to its own branch address", () => {
-    expect(pushOrigin(env({ VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "aangan-haat.vercel.app" }))).toBe(CANONICAL_PUSH_ORIGIN);
+    expect(pushOrigin(env({ VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "aanganhaat.com" }))).toBe(CANONICAL_PUSH_ORIGIN);
     const preview = pushOrigin(env({ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "aangan-haat-git-seg-s8-x.vercel.app" }));
     expect(preview).toBe("https://aangan-haat-git-seg-s8-x.vercel.app");
     expect(preview).not.toBe(CANONICAL_PUSH_ORIGIN);

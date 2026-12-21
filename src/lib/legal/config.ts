@@ -6,6 +6,7 @@
  * these details as {{TOKENS}}, filled in at render time, so an email or a number is never typed twice.
  * The WhatsApp number is the one behind "Need help? WhatsApp Aditya" (NEXT_PUBLIC_HELP_WHATSAPP, HelpButton).
  */
+import { CANONICAL_DOMAIN_ORIGIN } from "@/lib/origin";
 import { SUPPORT_EMAIL } from "@/lib/society";
 
 /** The wording every legal page shows and every new consent is logged against. */
@@ -15,6 +16,12 @@ export const LEGAL_VERSION = "launch-1";
  * commit if the merge happens on another day (docs/STATE.md, S7c merge steps).
  */
 export const LEGAL_EFFECTIVE_FROM = "2026-12-21";
+
+/**
+ * S-DOMAIN: the address the legal pages name ({{SITE}}): always the canonical domain, never a preview or env value,
+ * so the text people agree to is the same everywhere. Non-material wording fix to launch-1 (docs/legal/CHANGES-launch-1.md).
+ */
+export const LEGAL_SITE = new URL(CANONICAL_DOMAIN_ORIGIN).host;
 
 /** S12b: + Host Agreement and the ideas disclaimer (launch-1). */
 export const LEGAL_PAGES = ["terms", "privacy", "contact", "host", "disclaimer"] as const;

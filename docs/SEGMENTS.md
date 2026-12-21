@@ -283,9 +283,13 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 ## S12 · Launch hardening
 **In:** data export + account deletion + one-tap consent withdrawal (child record deleted); scheduled retention jobs (Legal Pack table); monthly **RWA PDF report** (types, timings, counts — no flats, fees or names); report-a-listing on every page with child-safety auto-pause; Hindi quality pass; low-end Android speed pass; security review by a separate review agent (**storage, admin routes and app server actions**; the database part, RLS + definer functions + grants, was done in S-RLS, see `docs/RLS-AUDIT.md`); legal pages plugged in (Terms, Privacy, Host Agreement, Grievance, Disclaimer) with versioned acceptance.
 **Test:** withdraw consent → child gone; export my data → file arrives; every screen reads well in Hindi; feed < 2 s on the borrowed Android on 4G.
+## S-DOMAIN · Move the app to aanganhaat.com (21 Dec 2026, before S-IA-replan)
+**In (V1.0, moved from V1.1):** production at `https://aanganhaat.com`; every link, QR code, page preview, WhatsApp text, alert origin and passkey uses it; `www` and the old `aangan-haat.vercel.app` send people there (old address: 308 in `src/proxy.ts`, path + query kept); previews and local runs unchanged. Legal pages name the domain (non-material fix to `launch-1`, no re-accept). No database change.
+**Test:** unit `origin.test.ts`, `old-host.test.ts` (`@critical`); e2e `s-domain.spec.ts` (alerts read Off at a new address; legal pages name the domain, Hindi summary); host-page and poster links keep the server's own address with `NEXT_PUBLIC_SITE_ORIGIN` set. Phone: `docs/PHONE-TESTS.md` › Before you start, step 0.
+
 **→ MILESTONE M4: V1.0 opens to residents.**
 
 ---
 
 ## V1.1 (after V1.0 is live)
-Progress levels · mini CRM + campaigns · RSVP for events (interested / going / paid) · competitions · ratings (attendance-gated, ≥ 5 to show average) · "Most loved" badge · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · custom domain (passkeys then re-created) · WhatsApp login codes (Meta authentication template), offered next to SMS.
+Progress levels · mini CRM + campaigns · RSVP for events (interested / going / paid) · competitions · ratings (attendance-gated, ≥ 5 to show average) · "Most loved" badge · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · WhatsApp login codes (Meta authentication template), offered next to SMS.

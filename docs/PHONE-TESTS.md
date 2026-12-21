@@ -63,6 +63,7 @@ If the S7c preview isn't green when you start, run C–D on the S7b preview (`aa
 If every step passes, say "PASS" and I merge all five to `main` in order (S6c → S6d → S7 → S7b → S7c). If one fails, tell me its number (e.g. "F7 fails") and what you saw.
 
 ## Before you start (once)
+0. **From 21 Dec 2026 (S-DOMAIN): test on https://aanganhaat.com.** Delete the old Aangan icon from the Home Screen and add it again from aanganhaat.com (Safari → Share → Add to Home Screen; Chrome → ⋮ → Add to Home screen). You sign in once more, turn phone alerts on again, and make your Face ID / fingerprint sign-in again (the old one belonged to the old address).
 1. **Firebase:** add `aangan-haat-git-seg-s7c-spartaadis-projects.vercel.app` to Firebase → Authentication → Settings → Authorized domains, **and** to the reCAPTCHA key's domains. Without this, SMS sign-in fails on the preview.
 2. **Logins you need:**
    - **H**: the login that owns your class page (your batches and students).

@@ -82,7 +82,7 @@ describe("S7c · legal text files", () => {
     expect(text).not.toMatch(/(\+91|\b91)?[\s-]?[6-9]\d{4}[\s-]?\d{5}\b/);
     // Every {{TOKEN}} is one the config fills (fillTokens throws on an unknown one).
     const tokens = Object.fromEntries([...text.matchAll(/\{\{([A-Z_]+)\}\}/g)].map((m) => [m[1]!, "x"]));
-    expect(Object.keys(tokens).every((k) => ["OPERATOR", "EMAIL", "ADDRESS", "HOURS", "VERSION", "WHATSAPP"].includes(k))).toBe(true);
+    expect(Object.keys(tokens).every((k) => ["OPERATOR", "EMAIL", "ADDRESS", "HOURS", "VERSION", "WHATSAPP", "SITE"].includes(k))).toBe(true);
     expect(() => fillTokens(text, tokens)).not.toThrow();
   });
 
@@ -190,5 +190,17 @@ describe("S7c · new message keys", () => {
         for (const k of ["title", "row", "s1", "s2", "s3", "s4", "s5", "s6"]) expect(l[page]?.[k], `${page}.${k}`).toBeTruthy();
       }
     }
+  });
+});
+
+describe("S-DOMAIN · legal pages name the domain", () => {
+  it("{{SITE}} is the canonical domain, never a preview or env value", async () => {
+    const { LEGAL_SITE } = await import("./config");
+    expect(LEGAL_SITE).toBe("aanganhaat.com");
+  });
+  it.each(["terms", "privacy", "contact", "host"] as const)("%s names {{SITE}} and no old address", (page) => {
+    const text = read(page);
+    expect(text).toContain("{{SITE}}");
+    expect(text).not.toContain("vercel.app");
   });
 });

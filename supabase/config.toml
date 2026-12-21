@@ -364,7 +364,7 @@ max_frequency = "5s"
 # verify_enabled = true
 
 # Passkeys (Supabase beta). Local dev/CI only: rp_id localhost; the dev server (:3000) and
-# Playwright (:3100) are the allowed origins. Hosted: rp_id aangan-haat.vercel.app (dashboard).
+# Playwright (:3100) are the allowed origins. Hosted: rp_id aanganhaat.com (dashboard, from 21 Dec 2026).
 [auth.passkey]
 enabled = true
 

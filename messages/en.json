@@ -1899,7 +1899,7 @@
     "terms": {
       "title": "Terms of Use",
       "row": "The rules for using Aangan",
-      "s1": "Aangan Haat is a free app for Tulip Violet residents, run by Aditya Singh personally (not a company or the RWA).",
+      "s1": "Aangan Haat (aanganhaat.com) is a free app for Tulip Violet residents, run by Aditya Singh personally (not a company or the RWA).",
       "s2": "Accounts are for adults (18+). Children never sign in.",
       "s3": "Neighbours run the classes and services. Aangan does not check, supervise or certify them: \"Host states\" are the host's own words.",
       "s4": "Aangan never touches money. You pay the host directly by UPI or cash; \"I've paid\" and \"Mark paid\" are notes, not receipts.",
@@ -1909,7 +1909,7 @@
     "privacy": {
       "title": "Privacy Notice",
       "row": "What we keep, who sees it, your rights",
-      "s1": "Aditya Singh is responsible for your data in Aangan.",
+      "s1": "Aditya Singh is responsible for your data in Aangan (aanganhaat.com).",
       "s2": "We keep the minimum: your name, mobile or email, tower, and a child's first name and age group only.",
       "s3": "Your flat number is never shown to neighbours or hosts. Your flat document is deleted after the check.",
       "s4": "Hosts see only their own students' details. Anyone signed in who taps WhatsApp on a live page gets that host's number.",
@@ -1934,7 +1934,7 @@
       "s3": "Children: always looked after by an adult, no photos without each parent's written consent, never shared outside the class. Report any worry of abuse.",
       "s4": "Money goes straight to you. Aangan never touches it. Use customers' details only for your business.",
       "s5": "Food: FSSAI number, allergens on every item, orders on WhatsApp, tell us about any illness within 24 hours.",
-      "s6": "Aangan can pause a page with a reason; a child-safety report pauses it at once."
+      "s6": "Aangan can pause a page with a reason; a child-safety report may pause it while we check."
     },
     "disclaimer": {
       "title": "About ideas and kits",
@@ -3186,7 +3186,7 @@
       "food_safety": "Food safety",
       "other": "Something else"
     },
-    "childNote": "A child-safety report pauses the page at once while we check.",
+    "childNote": "A child-safety report may pause the page while we check.",
     "textLabel": "What happened? (optional)",
     "textHint": "No phone or flat numbers, please.",
     "send": "Send report",
@@ -3215,7 +3215,7 @@
     "l1": "The Privacy Notice now names the buttons in Profile → Privacy & data: Download my data, What you agreed to, Delete my account.",
     "l2": "It also says how long we keep complaints and page reports (1 year after they close), and lists every service we use, including alerts.",
     "l3": "Hosts now have their own Host Agreement. If you run a page, you tick it once.",
-    "l4": "New: \"Report this page\". A child-safety report pauses the page at once; the host is never told who reported.",
+    "l4": "New: \"Report this page\". A child-safety report may pause the page while we check; the host is never told who reported.",
     "l5": "Food pages can go live once their FSSAI number is checked.",
     "read": "Read the full pages",
     "agree": "I agree",

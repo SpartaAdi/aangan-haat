@@ -2,7 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { normalizeIndianMobile } from "@/lib/rules/links";
-import { LEGAL_VERSION, OPERATOR, type LegalPage } from "./config";
+import { LEGAL_SITE, LEGAL_VERSION, OPERATOR, type LegalPage } from "./config";
 import { fillTokens, parseMarkdown, stripComments, type Block } from "./markdown";
 
 /** "+91 98765 43210" from the help number, or null when it isn't set. */
@@ -19,6 +19,7 @@ export function legalTokens(): Record<string, string> {
     ADDRESS: OPERATOR.address,
     HOURS: OPERATOR.hours,
     VERSION: LEGAL_VERSION,
+    SITE: LEGAL_SITE,
     WHATSAPP: helpWhatsappNumber() ?? "the WhatsApp button on this page",
   };
 }
