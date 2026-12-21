@@ -97,7 +97,7 @@ describe("ListingCard", () => {
 
   it("works in Hindi", () => {
     renderWithIntl(<ListingCard {...base} seatsLeft={4} />, { locale: "hi" });
-    expect(screen.getByText("4 seats बचीं")).toBeInTheDocument();
+    expect(screen.getByText("4 सीटें बचीं")).toBeInTheDocument();
   });
 });
 

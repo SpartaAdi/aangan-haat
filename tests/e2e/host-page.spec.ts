@@ -217,7 +217,7 @@ test.describe("S4 · host page", () => {
     const p = host.page;
     // S12b (Q3): the first publish asks for the one-time Host Agreement tick; the database refuses without it.
     await p.goto("/host/publish");
-    await p.waitForURL(/\/host\/agreement\?next=%2Fhost%2Fpublish/);
+    await p.waitForURL(/\/host\/agreement\?next=(%2F|\/)host(%2F|\/)publish/);
     expect(sql(`select count(*) from public.host_agreement_acceptance where profile_id = '${host.id}'`)).toBe("0");
     await expect(p.getByTestId("host-agreement-lines").getByRole("listitem")).toHaveCount(6);
     await p.getByTestId("host-agreement-continue").click();

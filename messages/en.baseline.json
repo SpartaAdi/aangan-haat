@@ -2817,7 +2817,7 @@
   "reaccept.l2": "It also says how long we keep complaints and page reports (1 year after they close), and lists every service we use, including alerts.",
   "reaccept.l3": "Hosts now have their own Host Agreement. If you run a page, you tick it once.",
   "reaccept.l4": "New: \"Report this page\". A child-safety report pauses the page at once; the host is never told who reported.",
-  "reaccept.l5": "Food pages can go live once their FSSAI number is checked. Nothing else about how Aangan uses your data has changed.",
+  "reaccept.l5": "Food pages can go live once their FSSAI number is checked.",
   "reaccept.read": "Read the full pages",
   "reaccept.agree": "I agree",
   "reaccept.later": "Not now (sign out)",
