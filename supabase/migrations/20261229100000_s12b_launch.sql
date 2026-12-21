@@ -89,7 +89,15 @@ $$;
 revoke execute on function public.host_agreement_done() from public, anon;
 grant execute on function public.host_agreement_done() to authenticated;
 
--- Host screens ask once per request: does this person run a live or paused page and still owe the current tick?
+-- When this migration ran. Every page published after it went through business_publish's tick check, so only
+-- pages published before it can belong to a host who never ticked.
+create table private.host_agreement_since (at timestamptz not null default now(), one boolean primary key default true check (one));
+insert into private.host_agreement_since default values;
+alter table private.host_agreement_since enable row level security;
+revoke all on private.host_agreement_since from public, anon, authenticated;
+
+-- Host screens ask once per request: does this person run a live or paused page from before the tick existed, and
+-- still owe the current tick?
 create or replace function public.host_agreement_needed()
 returns boolean
 language sql
@@ -100,6 +108,7 @@ as $$
   select exists (
     select 1 from public.business b
      where b.owner_id = (select auth.uid()) and b.status in ('live', 'paused') and b.closed_at is null
+       and b.published_at < (select h.at from private.host_agreement_since h)
   ) and not exists (
     select 1 from public.host_agreement_acceptance a
      where a.profile_id = (select auth.uid()) and a.version = private.host_agreement_version()

@@ -1,0 +1,45 @@
+# What changed from `pilot-1` to `launch-1` (S12b, 21 Dec 2026)
+
+Plain English, page by page. `launch-1` goes live on merge with a one-time "We've updated our terms" screen (Q1). The lawyer reviews it in the pre-launch hour; if wording changes, it becomes `launch-2` before launch day. Lawyer questions are in `LAWYER-CHECKS.md` (rows 34–44). The pages themselves never show a lawyer note.
+
+## Terms of Use (`/terms`)
+1. Removed "Aangan is in a pilot…" and "some things in older plans are not built yet". The page now simply says it describes only what the app does today.
+2. Added: if you run a page, the **Host Agreement** applies too, and wins for hosts if the two differ.
+3. "What Aangan is" now lists **food** among the page types, plus the food/service record keeping that exists (orders, tiffin roster, job log).
+4. "Nothing to pay Aangan, now or later in this pilot" → "Nothing to pay Aangan."
+5. "A full Host Agreement will come later; until then, this section is it" → you accept the Host Agreement with one tick before your first page goes live.
+6. Food: "Food pages can't go live yet" → **a food page stays a draft until its 14-digit FSSAI number is checked by Aditya on FoSCoS and you tick every line of the Food Seller Declaration.** Orders are on WhatsApp, never inside Aangan.
+7. Reports: "use Raise a complaint" → **tap Report this page** on the page. A child-safety report pauses the page at once; first response within 6 hours. The host is never told who reported.
+8. Closing your account: "no button yet; we do it within 15 days" → **Profile → Privacy & data → Delete my account**: 7-day wait (Keep my account to change your mind), pages close at once; or ask us and we do it within 15 days.
+
+## Privacy Notice (`/privacy`)
+1. Removed "in the pilot".
+2. New row in "What we keep": **that you ticked the Host Agreement** (version, date and time, language). Why: to prove what a host agreed to.
+3. New row: **a phone's alert address** (from Apple, Google or Mozilla) and its two keys, only if you turn alerts on. Deleted when alerts are off, you sign out on that phone, or the service says it no longer works.
+4. Who processes data: **Vercel** row now names **Speed Insights**: the page address without the part after "?", timings and device type, no names or numbers.
+5. New processor row: **Apple / Google / Mozilla push services**, only when alerts are on. The alert text is encrypted, so they can't read it; their servers may be outside India.
+6. New paragraph **Security reports**: browsers report blocked content; we keep only a daily count of rule + outside website, never the page address, account or internet address. Deleted after 90 days.
+7. Already in `pilot-1` since S12b Part 0 (carried over unchanged): the Download / What you agreed to / Delete buttons, page reports (1 year), complaints (deleted with the account or 1 year after closing), child take-back keeps fees as "Removed student", the account-deletion details, and the child-safety pause with a 6-hour reply.
+8. Every processor named was checked in the code: Supabase (database, sign-in, files; Mumbai), Vercel (hosting, Speed Insights), Google Firebase (SMS codes, reCAPTCHA), PostHog (counts, EU), Sentry (errors), GitHub (encrypted backups), Gmail (email), the push services. Mailpit (dev only) is not named.
+
+## Grievance & contact (`/contact`)
+1. New first line: **About a page: open it and tap Report this page.** Child safety pauses at once; the host is never told who reported.
+2. Personal-data requests: most can now be done in **Profile → Privacy & data**; otherwise within 15 days, as before.
+3. Complaint retention: "kept until your account is deleted" → **deleted with your account, or 1 year after they are resolved or closed**. Page reports: 1 year after closing.
+
+## Host Agreement (`/host-agreement`), new
+Adapted from Legal Pack 1 v0.2 §3, keeping only what the app does today:
+- **Removed** (not built): the RWA periodic report, the "Society permission on file" chip, the class-photo batch feature, the CCTV guide, the "Featured" page. Aangan lists pages in its own order; nobody pays to be first.
+- **Rewritten to match the code:** "matched against FSSAI's public register" → Aditya checks the 14-digit number on FoSCoS. "Verified residents" → residents of Tulip Violet who signed in (badge rule 8: no "verified"). The Report button is S12a's **Report this page**; a child-safety report pauses at once. Food illness: tell Aangan within 24 hours (Profile → Help and complaints, or WhatsApp).
+- **Kept:** your business, your prices, your tax; be truthful ("Host states…" is you); children always supervised, no photos without each parent's written consent, POCSO s.19/s.21 duty to report (112 / 1098); money straight to you; customers' data only for your business; Excel export any time and 30 days' notice before Aangan closes; you're responsible for your own acts (indemnity, lawyer item); ending the agreement.
+- The **Food Seller Declaration** (§7A, `food-1`, S11a) stays its own screen and is linked, not copied.
+- The tick screen shows a 6-line summary (EN + HI) and a link to the full text.
+
+## Ideas disclaimer (`/ideas/disclaimer`), new
+Adapted from Legal Pack 1 §6: general information only, not legal, tax or financial advice. Rules change, so check the official source. **No promises about money** (the "Help me set a price" sheet only adds up your own numbers). Society permission is not a government licence. It's your decision; speak to a lawyer or CA. Spot an error? Use Complaints.
+- **Removed** (not built): "Discover Yourself", the "recipe cost calculator", and per-card "last checked" dates. The idea cards don't show a checked date today, so the page doesn't promise one.
+- Each idea page now ends with one line: "General information, not legal, tax or financial advice. Read the disclaimer." It links here.
+
+## Consent screen (`consent.launch-1`)
+- Terms + Privacy and the 18+ line: same meaning, new version name.
+- **Alerts (optional) wording changed.** `pilot-1` listed "fee reminders" and "order ready" alerts, which the app doesn't send. `launch-1` lists what it does send: a class cancelled today, a changed time, a reply to your trial request. People who already turned alerts on are **not** asked again (a narrower description of the same choice). Flagged for Aditya and the lawyer (row 43).

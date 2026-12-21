@@ -215,7 +215,17 @@ test.describe("S4 · host page", () => {
 
   test("host publishes → You're live → share link with the permanent code", async () => {
     const p = host.page;
+    // S12b (Q3): the first publish asks for the one-time Host Agreement tick; the database refuses without it.
     await p.goto("/host/publish");
+    await p.waitForURL(/\/host\/agreement\?next=%2Fhost%2Fpublish/);
+    expect(sql(`select count(*) from public.host_agreement_acceptance where profile_id = '${host.id}'`)).toBe("0");
+    await expect(p.getByTestId("host-agreement-lines").getByRole("listitem")).toHaveCount(6);
+    await p.getByTestId("host-agreement-continue").click();
+    await expect(p).toHaveURL(/\/host\/agreement/); // the box is required
+    await p.getByTestId("host-agreement-tick").check();
+    await p.getByTestId("host-agreement-continue").click();
+    await p.waitForURL("**/host/publish");
+    expect(sql(`select version || '|' || locale from public.host_agreement_acceptance where profile_id = '${host.id}'`)).toBe("launch-1|en");
     await expect(p.getByText("This is what neighbours will see")).toBeVisible();
     await expect(p.getByText(`••••${digits(host.mobile).slice(-4)}`)).toBeVisible();
     await expect(p.getByText("They see your tower, never your flat number.")).toBeVisible();

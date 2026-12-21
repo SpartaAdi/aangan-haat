@@ -4,7 +4,7 @@
 -- Run: supabase test db.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(37);
+select plan(38);
 
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
   ('a0000000-0000-0000-0000-0000000012b1', '919990001211', now(), 'authenticated', 'authenticated'),  -- host
@@ -28,7 +28,7 @@ grant execute on function pg_temp.as_user(text), pg_temp.as_admin(text) to authe
 -- A draft page (checklist still open) and a live page from before S12b (no tick yet).
 insert into public.business (id, owner_id, type, category, name, location_kind, tower_id, bio, status, published_at, host_states_at) values
   ('12b00000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-0000000012b1', 'class', 'dance', 'Heena Dance', 'tower', (select id from public.tower where code = 'B2'), null, 'draft', null, null),
-  ('12b00000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-0000000012b1', 'class', 'art_craft', 'Heena Art', 'tower', (select id from public.tower where code = 'B2'), 'Art for children, every week.', 'live', now(), now());
+  ('12b00000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-0000000012b1', 'class', 'art_craft', 'Heena Art', 'tower', (select id from public.tower where code = 'B2'), 'Art for children, every week.', 'live', now() - interval '30 days', now());
 
 -- ---------- logged out: nothing ----------
 set local role anon;
@@ -64,6 +64,12 @@ set local role authenticated;
 select pg_temp.as_user('b0000000-0000-0000-0000-0000000012b2');
 select is((select count(*)::int from public.host_agreement_acceptance), 0, 'another resident sees no one else''s tick');
 select is(public.host_agreement_needed(), false, 'a resident without pages owes nothing');
+reset role;
+insert into public.business (owner_id, type, category, name, location_kind, tower_id, bio, status, published_at, host_states_at)
+values ('b0000000-0000-0000-0000-0000000012b2', 'class', 'music', 'Ravi Music', 'tower', (select id from public.tower where code = 'A1'), 'Music for children, every week.', 'live', now(), now());
+set local role authenticated;
+select pg_temp.as_user('b0000000-0000-0000-0000-0000000012b2');
+select is(public.host_agreement_needed(), false, 'a page that went live after S12b (through the tick check) doesn''t trigger the one-time screen');
 select throws_ok($$select public.legal_accept('pilot-1', 'en')$$, '22023', null, 're-accept refuses an old wording');
 select throws_ok($$select public.legal_accept('launch-1', 'fr')$$, '22023', null, 're-accept refuses an unknown language');
 select lives_ok($$select public.legal_accept('launch-1', 'en')$$, 'resident re-accepts launch-1');

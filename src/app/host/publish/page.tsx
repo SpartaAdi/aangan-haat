@@ -42,8 +42,6 @@ export default async function PublishPage() {
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
   if (page.status === "live") redirect("/host");
-  // S12b (Q3): the one-time Host Agreement tick comes before a first publish (business_publish re-checks it).
-  if (page.status === "draft" && !(await hostAgreementDone(supabase))) redirect("/host/agreement?next=/host/publish");
   const [t, tp, td, tf, tcat, check, origin] = await Promise.all([
     getTranslations("publish"),
     getTranslations("page"),
@@ -54,6 +52,9 @@ export default async function PublishPage() {
     appOrigin(),
   ]);
   const open = check ? openItems(check) : [];
+  // S12b (Q3): once everything else is done, the one-time Host Agreement tick comes before the Publish button
+  // (business_publish re-checks it). While items are still open she sees the list as before.
+  if (page.status === "draft" && check && open.length === 0 && !(await hostAgreementDone(supabase))) redirect("/host/agreement?next=/host/publish");
   const digits = last4(account.phone);
 
   return (
