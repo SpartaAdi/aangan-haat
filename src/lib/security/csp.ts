@@ -1,7 +1,10 @@
 /**
- * S12b Part 2 · Content-Security-Policy, built per request in src/proxy.ts.
- * Report-Only for now (Q2): nothing is blocked; violations are counted at /api/csp-report (directive + host only)
- * and shown as one line on /admin. Enforce in the first fix segment once the count stays at 0.
+ * S12b Part 2 · Content-Security-Policy, built per request in src/proxy.ts. Violations are counted at
+ * /api/csp-report (directive + host only) and shown as one line on /admin.
+ * S12c Part B · one server-side switch, CSP_ENFORCE (read per request, so a Vercel env change + redeploy is enough):
+ * unset or 0 = Report-Only (nothing blocked); 1 = blocking Content-Security-Policy, same text, still reporting.
+ * CI and Vercel Preview run with 1; Production turns it on after the gate in docs/LAUNCH-CLEANUP.md. Way back: delete
+ * CSP_ENFORCE in Vercel and redeploy.
  *
  * script-src uses a fresh nonce + 'strict-dynamic': only scripts this server stamped run, and scripts they load
  * (Firebase's reCAPTCHA, Speed Insights) inherit that trust. Host lists in script-src are ignored by browsers that
@@ -10,7 +13,13 @@
  */
 
 export const CSP_REPORT_PATH = "/api/csp-report";
-export const CSP_HEADER = "Content-Security-Policy-Report-Only";
+export const CSP_HEADER_REPORT_ONLY = "Content-Security-Policy-Report-Only";
+export const CSP_HEADER_ENFORCE = "Content-Security-Policy";
+
+/** Which header carries the policy: blocking only when CSP_ENFORCE is exactly "1". */
+export function cspHeaderName(enforce: string | undefined): string {
+  return enforce?.trim() === "1" ? CSP_HEADER_ENFORCE : CSP_HEADER_REPORT_ONLY;
+}
 
 /** Routes Next.js renders at build time (no request, so no nonce). Checked against the build output in S12b. */
 export const STATIC_PATHS = ["/~offline"];

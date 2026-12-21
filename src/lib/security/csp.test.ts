@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCsp, cspHosts, makeNonce, reduceReport, reportsFrom } from "./csp";
+import { buildCsp, cspHeaderName, cspHosts, makeNonce, reduceReport, reportsFrom } from "./csp";
 
 const env = {
   supabaseUrl: "https://abc.supabase.co",
@@ -61,5 +61,18 @@ describe("S12b · Content-Security-Policy", () => {
       { directive: "connect-src", blocked: "https://y.example" },
     ]);
     expect(reportsFrom(null)).toEqual([]);
+  });
+});
+
+describe("S12c · CSP_ENFORCE switch", () => {
+  it("Report-Only unless CSP_ENFORCE is exactly 1", () => {
+    for (const v of [undefined, "", "0", "true", "yes", "2"]) expect(cspHeaderName(v)).toBe("Content-Security-Policy-Report-Only");
+    expect(cspHeaderName("1")).toBe("Content-Security-Policy");
+    expect(cspHeaderName(" 1 ")).toBe("Content-Security-Policy");
+  });
+  it("blocking mode keeps reporting, so the /admin counter keeps working", () => {
+    const p = buildCsp("N", { supabaseUrl: "https://abc.supabase.co" });
+    expect(p).toContain("report-uri /api/csp-report");
+    expect(p).toContain("report-to csp");
   });
 });

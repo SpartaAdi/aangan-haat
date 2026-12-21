@@ -20,25 +20,30 @@ type R = {
   created_at: string;
   respond_by: string;
   closed_at: string | null;
-  held: boolean;
+  pause_skipped: "page_hold" | "reporter_hold" | null;
+  overdue: boolean;
 };
 
 const btn = "inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 text-body font-semibold";
 
-/** /admin/reports (S12a Part 6): open reports first, child safety first, by the clock. Never the reporter. */
+/**
+ * /admin/reports (S12a Part 6): open reports first, child safety first, by the clock. Never the reporter.
+ * S12c: why a child-safety report didn't pause (page or reporter on hold, red) and "Overdue" past the 6/24 h clock.
+ */
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
-  const [{ data }, sp] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_reports"), searchParams]);
+  const [{ data }, sp] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_reports_v2"), searchParams]);
   const rows = (data ?? []) as R[];
   const now = requestNow();
 
   const clock = (r: R) => {
     if (r.status === "closed") return <span className="text-ink-2">{t("reports.closed", { time: adminDate(r.closed_at ?? r.created_at), outcome: t(`reports.outcome.${r.outcome ?? "no_action"}`) })}</span>;
     const left = Date.parse(r.respond_by) - now;
-    const late = left < 0;
+    const late = r.overdue || left < 0;
     return (
       <span className={late || r.reason === "child_safety" ? "font-semibold text-danger" : "text-ink-2"} data-testid={late ? "report-late" : "report-clock"}>
-        {t("reports.respondBy", { time: adminDate(r.respond_by), left: late ? t("reports.late", { time: span(left) }) : t("reports.left", { time: span(left) }) })}
+        {late && <span className="mb-1 block w-fit rounded-chip bg-danger px-2 text-small font-semibold text-surface" data-testid="report-overdue">{t("reports.overdue")}</span>}
+        {t("reports.respondBy", { time: adminDate(r.respond_by), left: late ? t("reports.late", { time: span(Math.min(left, 0)) }) : t("reports.left", { time: span(left) }) })}
       </span>
     );
   };
@@ -86,7 +91,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     <span className={`block text-small font-semibold ${r.reason === "child_safety" ? "text-danger" : "text-ink-2"}`}>{t(`reports.reason.${r.reason}`)}</span>
                     <span className="block whitespace-pre-wrap break-words">{r.note ?? t("reports.noNote")}</span>
                     {r.auto_paused && <span className="mt-1 block text-small text-ink-2">{t("reports.paused")}</span>}
-                    {r.held && <span className="mt-1 block text-small font-semibold text-warn-ink" data-testid="report-held">{t("reports.held")}</span>}
+                    {r.pause_skipped && r.status === "open" && (
+                      <span className="mt-1 block text-small font-semibold text-danger" data-testid="report-held" data-skipped={r.pause_skipped}>
+                        {t(r.pause_skipped === "reporter_hold" ? "reports.heldReporter" : "reports.held")}
+                      </span>
+                    )}
                   </td>
                   <td data-label={t("reports.col.clock")} className={`${td} w-[220px] text-small`}>{clock(r)}</td>
                   <td className={`${td} w-[300px]`}>

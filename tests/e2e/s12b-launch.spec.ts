@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type BrowserContext, type Page } from "./fixtures";
+import { cspFrom, ENFORCED } from "./csp-helpers";
 import { hasLocalSupabase, nameAndConsent, randomMobile, returning, signInWithMobile } from "./helpers";
 
 /**
@@ -46,10 +47,12 @@ test.describe("S12b · Host Agreement for hosts already live", { tag: "@critical
   });
 });
 
-test.describe("S12b · security header (Report-Only)", { tag: "@critical" }, () => {
+// S12c: the header is Content-Security-Policy when the server runs with CSP_ENFORCE=1 (CI), else Report-Only.
+test.describe("S12b · security header", { tag: "@critical" }, () => {
   test("every page carries a fresh nonce that Next.js's scripts use; the offline page has its own policy", async ({ page, baseURL }) => {
     const first = await page.goto("/terms");
-    const policy = first!.headers()["content-security-policy-report-only"] ?? "";
+    const { header, policy } = cspFrom(first!.headers());
+    expect(header).toBe(ENFORCED ? "enforce" : "report-only");
     const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
     expect(nonce, "nonce in the policy").toBeTruthy();
     for (const d of ["'strict-dynamic'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self'", "report-uri /api/csp-report"]) expect(policy).toContain(d);
@@ -58,10 +61,10 @@ test.describe("S12b · security header (Report-Only)", { tag: "@critical" }, () 
     const stamped = await page.locator(`script[nonce]`).count();
     expect(stamped).toBeGreaterThan(0);
     const second = await page.request.get(`${baseURL}/terms`);
-    expect(second.headers()["content-security-policy-report-only"]).not.toContain(nonce!);
+    expect(cspFrom(second.headers()).policy).not.toContain(nonce!);
     // Pre-rendered offline page: no nonce, inline scripts from this site only.
     const offline = await page.request.get(`${baseURL}/~offline`);
-    expect(offline.headers()["content-security-policy-report-only"]).toContain("script-src 'self' 'unsafe-inline'");
+    expect(cspFrom(offline.headers()).policy).toContain("script-src 'self' 'unsafe-inline'");
   });
 
   test("/api/csp-report answers 204 to anything and keeps only directive + host", async ({ request, baseURL }) => {

@@ -164,7 +164,7 @@ jobs:
         run: |
           grep=""; [ "$SUITE" = critical ] && grep="--grep @critical"
           docker run --rm --network host --ipc=host --init --user "$(id -u):$(id -g)" \
-            -e CI=1 -e HOME=/tmp -e E2E_SKIP_BUILD=1 -e GITHUB_ACTIONS \
+            -e CI=1 -e HOME=/tmp -e E2E_SKIP_BUILD=1 -e GITHUB_ACTIONS -e CSP_ENFORCE=1 \
             -e PATH=/work/tests/e2e/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
             -v "$PWD:/work" -w /work "$PW_IMAGE" \
             node_modules/.bin/playwright test $grep --shard=${{ matrix.shard }}/${{ needs.gate.outputs.total }}

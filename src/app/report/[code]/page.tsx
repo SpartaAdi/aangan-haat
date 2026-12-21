@@ -12,8 +12,8 @@ export const metadata = { title: "Report this page", robots: { index: false, fol
 export const dynamic = "force-dynamic";
 
 const REASONS = ["child_safety", "misleading", "food_safety", "other"] as const;
-const DONE = ["sentPaused", "sent", "already"] as const;
-const PROBLEMS = ["pick", "limit", "own", "gone", "failed"] as const;
+const DONE = ["sentPaused", "sentChild", "sent", "already"] as const;
+const PROBLEMS = ["pick", "limit", "limit_child", "own", "gone", "failed"] as const;
 
 const chip =
   "pressable flex min-h-12 cursor-pointer items-center gap-3 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
@@ -22,6 +22,7 @@ const chip =
  * /report/<code> (S12a Part 6): a quiet "Report this page" link at the foot of every public page lands here.
  * Signed in only (Q4), one report per person per page. Child safety pauses the page at once; the rest go to the
  * admin inbox. Works without JavaScript (plain form + server action).
+ * S12c: limit_child (2 child-safety reports a day) shows the 112 line and the Grievance Officer link.
  */
 export default async function ReportPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ r?: string; ref?: string }> }) {
   const [{ code }, sp, t, account] = await Promise.all([params, searchParams, getTranslations("report"), accountOrGuest()]);
@@ -45,6 +46,14 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
           <p role="status" className="rounded-card bg-success/10 p-3 text-body font-semibold text-success-ink" data-testid="report-done" data-r={done}>
             {t(done, { ref })}
           </p>
+        ) : problem === "limit_child" ? (
+          <div role="alert" className="space-y-2 rounded-card bg-danger/10 p-3" data-testid="report-problem" data-r={problem}>
+            <p className="text-body font-semibold text-danger">{t("limit_child")}</p>
+            <p className="text-body font-semibold text-ink" data-testid="report-112">{t("limitChild112")}</p>
+            <a href="/contact" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="report-grievance">
+              {t("limitChildContact")}
+            </a>
+          </div>
         ) : problem && problem !== "pick" ? (
           <p role="alert" className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="report-problem" data-r={problem}>
             {t(problem)}

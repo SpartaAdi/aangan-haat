@@ -10,6 +10,8 @@ const REASONS = new Set(["child_safety", "misleading", "food_safety", "other"]);
  * S12a Part 6: one report per person per page. The database checks the caller, scrubs the note (S9 scrubber),
  * pauses the page at once for a child-safety report (unless Aditya is holding auto-pause for this page, Q4)
  * and never tells the host who reported.
+ * S12c: 2 child-safety reports a day per account (limit_child). A child-safety report that did not pause the page
+ * (page or reporter on hold, or the page was already paused) reads "we'll check within 6 hours": never why.
  */
 export async function sendReport(form: FormData): Promise<void> {
   const code = String(form.get("code") ?? "");
@@ -23,6 +25,6 @@ export async function sendReport(form: FormData): Promise<void> {
   if (error || !data) redirect(`${back}?r=failed`);
   const out = data as { result: string; ref?: number; paused?: boolean };
   const ref = out.ref ? `&ref=${out.ref}` : "";
-  if (out.result === "ok") redirect(`${back}?r=${out.paused ? "sentPaused" : "sent"}${ref}`);
-  redirect(`${back}?r=${["already", "limit", "own", "gone"].includes(out.result) ? out.result : "failed"}${ref}`);
+  if (out.result === "ok") redirect(`${back}?r=${out.paused ? "sentPaused" : reason === "child_safety" ? "sentChild" : "sent"}${ref}`);
+  redirect(`${back}?r=${["already", "limit", "limit_child", "own", "gone"].includes(out.result) ? out.result : "failed"}${ref}`);
 }

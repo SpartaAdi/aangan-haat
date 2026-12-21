@@ -77,7 +77,7 @@ set local role authenticated;
 select throws_ok($$select * from public.account_deletion$$, '42501', null, 'signed in: account_deletion not readable directly');
 select throws_ok($$select * from public.page_report$$, '42501', null, 'signed in: page_report not readable directly');
 select throws_ok($$select public.system_account_delete_due()$$, '42501', null, 'signed in: no system deletion');
-select throws_ok($$select public.admin_page_reports()$$, '42501', null, 'not admin: no report list');
+select throws_ok($$select public.admin_page_reports_v2()$$, '42501', null, 'not admin: no report list');
 reset role;
 
 -- ---------- Download my data ----------
@@ -168,7 +168,7 @@ select ok((select respond_by between created_at + interval '5 hours 59 minutes' 
 select pg_temp.as_user('a0000000-0000-0000-0000-0000000012a1');
 set local role authenticated;
 select is(public.page_report_hold('12a00000-0000-0000-0000-000000000001'), true, 'host: "paused while we check a report"');
-select throws_ok($$select public.admin_page_reports()$$, '42501', null, 'host cannot list reports (never sees who)');
+select throws_ok($$select public.admin_page_reports_v2()$$, '42501', null, 'host cannot list reports (never sees who)');
 reset role;
 select pg_temp.as_user('b0000000-0000-0000-0000-0000000012a2');
 set local role authenticated;
@@ -177,9 +177,9 @@ reset role;
 select is((select status from public.business where id = '12a00000-0000-0000-0000-000000000002'), 'live', 'misleading report: still live');
 select pg_temp.as_admin('d0000000-0000-0000-0000-0000000012a4');
 set local role authenticated;
-select is((select count(*)::int from public.admin_page_reports() where status = 'open'), 2, 'admin: both open reports');
-select is((select reason from public.admin_page_reports() limit 1), 'child_safety', 'admin: child safety first');
-select is(public.admin_page_report_decide((select id from public.admin_page_reports() where reason = 'child_safety'), 'resume'), 1, 'admin resumes');
+select is((select count(*)::int from public.admin_page_reports_v2() where status = 'open'), 2, 'admin: both open reports');
+select is((select reason from public.admin_page_reports_v2() limit 1), 'child_safety', 'admin: child safety first');
+select is(public.admin_page_report_decide((select id from public.admin_page_reports_v2() where reason = 'child_safety'), 'resume'), 1, 'admin resumes');
 reset role;
 select is((select status from public.business where id = '12a00000-0000-0000-0000-000000000001'), 'live', 'page live again');
 -- Q4 hold: a second auto-pause, resumed; the third report no longer pauses by itself.
@@ -189,7 +189,7 @@ select is(public.page_report_open((select v from t where k = 'code1'), 'child_sa
 reset role;
 select pg_temp.as_admin('d0000000-0000-0000-0000-0000000012a4');
 set local role authenticated;
-select lives_ok($$select public.admin_page_report_decide((select id from public.admin_page_reports() where reason = 'child_safety' and status = 'open'), 'resume')$$, 'admin resumes again');
+select lives_ok($$select public.admin_page_report_decide((select id from public.admin_page_reports_v2() where reason = 'child_safety' and status = 'open'), 'resume')$$, 'admin resumes again');
 reset role;
 select pg_temp.as_user('f0000000-0000-0000-0000-0000000012a6');
 set local role authenticated;
@@ -197,7 +197,7 @@ select is(public.page_report_open((select v from t where k = 'code1'), 'child_sa
 reset role;
 select pg_temp.as_admin('d0000000-0000-0000-0000-0000000012a4');
 set local role authenticated;
-select is((select held from public.admin_page_reports() where status = 'open' and reason = 'child_safety'), true, 'admin sees it as held (red, not paused)');
+select is((select pause_skipped from public.admin_page_reports_v2() where status = 'open' and reason = 'child_safety'), 'page_hold', 'admin sees it as held (red, not paused)');
 reset role;
 
 -- ---------- Delete my account ----------
