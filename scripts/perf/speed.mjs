@@ -3,7 +3,7 @@
 //   pnpm build && pnpm start -p 3100   then   node scripts/perf/speed.mjs [http://localhost:3100] [--runs 3] [--cpu 6]
 // Profile: Playwright "Pixel 5", Fast 4G (150 ms, 9 Mbit/s down, 3 Mbit/s up), CPU slowed 6× (a ₹12k phone).
 // Each run is a cold page load in a fresh tab with the browser cache cleared. Not a CI gate (machine noise).
-import { chromium, devices } from "playwright";
+const { chromium, devices } = await import("@playwright/test");
 import { execFileSync } from "node:child_process";
 import { localSessions } from "./local-session.mjs";
 
