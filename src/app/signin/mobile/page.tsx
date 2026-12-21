@@ -22,7 +22,7 @@ export default async function AddMobilePage({ searchParams }: { searchParams: Pr
         <p className="mt-1 text-body text-ink-2">{host ? t("bodyHost") : t("body")}</p>
         <AddMobileFlow
           canSkip={!host}
-          screen={{ server: screen.server, provider: screen.provider, locale: screen.locale, testMode: screen.testMode }}
+          screen={{ provider: screen.provider, locale: screen.locale, testMode: screen.testMode }}
           sendFallback={<AddPhoneFallback />}
           sendNote={screen.provider === "firebase" ? <RecaptchaNote /> : undefined}
         />

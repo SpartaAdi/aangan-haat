@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FakeAuthAdapter, FAKE_CODE } from "@/lib/adapters/auth";
+import { FakeAuthAdapter } from "@/lib/adapters/auth";
 import { signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
 import {
   deviceFromUserAgent,
@@ -136,7 +136,7 @@ describe("fake adapter: register → sign out → passkey sign-in → remove →
   it("round trip", async () => {
     const a = new FakeAuthAdapter();
     expect((await a.passkeyRegisterOptions()).ok).toBe(false); // signed out
-    await a.verifyPhoneCode("919876543210", FAKE_CODE);
+    await a.bridgePhone("919876543210", "sms");
     const start = await a.passkeyRegisterOptions();
     if (!start.ok) throw new Error("start");
     const reg = await a.passkeyRegisterVerify(start.challengeId, {}, "iphone");

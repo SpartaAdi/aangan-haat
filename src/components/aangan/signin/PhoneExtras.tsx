@@ -18,7 +18,7 @@ export async function phoneScreen(e2e: string | undefined) {
   const locale: "en" | "hi" = (await getLocale()) === "hi" ? "hi" : "en";
   // Firebase fictional test numbers without reCAPTCHA: previews only, and only with ?e2e=1.
   const testMode = e2e === "1" && process.env.VERCEL_ENV !== "production" && mode.provider === "firebase";
-  return { ...mode, locale, testMode, provider: mode.provider === "fake" ? ("fake" as const) : ("firebase" as const), server: mode.mode === "server" };
+  return { ...mode, locale, testMode, provider: mode.provider === "fake" ? ("fake" as const) : ("firebase" as const) };
 }
 
 /** "Couldn't send the code. Sign in with Google or email instead." + both buttons. */

@@ -39,18 +39,12 @@ export type PasskeyCredentialJSON = Record<string, unknown>;
 export type PasskeyItem = { id: string; name: string | null; createdAt: string; lastUsedAt: string | null };
 
 export interface AuthAdapter {
-  /** phone = 12 digits 91XXXXXXXXXX */
-  sendPhoneCode(phone: string): Promise<AuthOutcome>;
-  verifyPhoneCode(phone: string, code: string): Promise<AuthOutcome>;
   sendEmailCode(email: string): Promise<AuthOutcome>;
   verifyEmailCode(email: string, code: string): Promise<AuthOutcome>;
   /** Returns the Google consent URL; the PKCE verifier is stored in a server cookie. */
   googleUrl(redirectTo: string): Promise<{ ok: true; url: string } | { ok: false; reason: AuthFailure }>;
   /** OAuth callback: swap ?code= for a session. */
   exchangeCode(code: string): Promise<AuthOutcome>;
-  /** Add a mobile number to the signed-in account (Google/email users). */
-  sendAddPhoneCode(phone: string): Promise<AuthOutcome>;
-  verifyAddPhoneCode(phone: string, code: string): Promise<AuthOutcome>;
   /**
    * Firebase path: open a Supabase session for a number the server has ALREADY proven
    * (checked Firebase token). kind "sms" = sign in; "phone_change" = add it to the signed-in account.

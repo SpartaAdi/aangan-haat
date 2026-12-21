@@ -1,7 +1,6 @@
 import "server-only";
 import type { AuthError, SupabaseClient, User } from "@supabase/supabase-js";
-import { getSmsAdapter } from "@/lib/adapters/phone-verify";
-import { clearChallenge, countWrongAttempt, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
+import { clearChallenge, readChallenge, TOKEN_REF, type ChallengeKind } from "@/lib/auth/sms-bridge";
 import { passkeyFailureFromSupabase, supportCode } from "@/lib/auth/passkey";
 import { countEventLater } from "@/lib/auth/phone-guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -45,49 +44,9 @@ export function toSession(user: User): Session {
   };
 }
 
-/**
- * Phone codes: VerifyNow sends and checks its own code; on "yes" we complete Supabase's own
- * phone sign-in with the code Supabase generated (kept encrypted by the hook), then delete it.
- * Supabase test numbers never reach the hook: for those (and only when no challenge exists)
- * the typed code goes straight to Supabase, which checks it against its fixed test code.
- */
-async function verifyPhone(supabase: SupabaseClient, phone: string, code: string, kind: ChallengeKind): Promise<AuthOutcome> {
-  const challenge = await readChallenge(phone, kind);
-  let token = code;
-  // Firebase mode: a stashed code is released ONLY by bridgePhone (after a checked Firebase token),
-  // never in exchange for a typed code.
-  if (challenge?.providerRef === TOKEN_REF) return fail("not_configured");
-  if (challenge) {
-    const result = await getSmsAdapter().verify(phone, challenge.providerRef, code);
-    if (result === "wrong_code") {
-      const left = await countWrongAttempt(phone);
-      return fail(left === 0 ? "rate_limited" : "wrong_code");
-    }
-    if (result !== "ok") {
-      if (result === "expired" || result === "too_many") await clearChallenge(phone);
-      return fail(result === "too_many" ? "rate_limited" : result === "expired" ? "expired" : "unknown");
-    }
-    token = challenge.supabaseOtp;
-    // Used: delete before anything else can read it.
-    await clearChallenge(phone);
-  }
-  const { error } = await supabase.auth.verifyOtp({ phone: `+${phone}`, token, type: kind });
-  return error ? fail(mapAuthError(error, true)) : ok;
-}
-
 export class SupabaseAuthAdapter implements AuthAdapter {
   private client(): Promise<SupabaseClient> {
     return createSupabaseServer();
-  }
-
-  async sendPhoneCode(phone: string) {
-    const supabase = await this.client();
-    const { error } = await supabase.auth.signInWithOtp({ phone: `+${phone}`, options: { channel: "sms", shouldCreateUser: true } });
-    return error ? fail(mapAuthError(error)) : ok;
-  }
-
-  async verifyPhoneCode(phone: string, code: string) {
-    return counted(await verifyPhone(await this.client(), phone, code, "sms"), "signin_phone");
   }
 
   async sendEmailCode(email: string) {
@@ -118,16 +77,6 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     if (!error) return counted(ok, "signin_google");
     const raw = (error.code ?? `status_${error.status ?? "x"}`).toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40);
     return { ok: false, reason: mapAuthError(error, true), detail: raw };
-  }
-
-  async sendAddPhoneCode(phone: string) {
-    const supabase = await this.client();
-    const { error } = await supabase.auth.updateUser({ phone: `+${phone}` });
-    return error ? fail(mapAuthError(error)) : ok;
-  }
-
-  async verifyAddPhoneCode(phone: string, code: string) {
-    return verifyPhone(await this.client(), phone, code, "phone_change");
   }
 
   /**

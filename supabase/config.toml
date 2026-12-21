@@ -312,7 +312,7 @@ max_frequency = "30s"
 # Force log out if the user has been inactive longer than the specified duration.
 # inactivity_timeout = "8h"
 
-# Aangan: SMS goes through our SmsAdapter (Message Central VerifyNow; a fake in dev).
+# Aangan: the hook sends no SMS (Firebase sends it in the browser; S12b removed VerifyNow). It only keeps Supabase's code for bridgePhone.
 # Test numbers above never reach the hook.
 [auth.hook.send_sms]
 enabled = true

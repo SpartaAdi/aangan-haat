@@ -48,9 +48,9 @@ describe("privacy scrubber — no child data, contacts or flats leave the phone"
 describe("fakes", () => {
   it("auth accepts only the fake code", async () => {
     const auth = new FakeAuthAdapter();
-    await auth.sendPhoneCode("+919876543210");
-    expect(await auth.verifyPhoneCode("+919876543210", "000000")).toEqual({ ok: false, reason: "wrong_code" });
-    const ok = await auth.verifyPhoneCode("+919876543210", FAKE_CODE);
+    await auth.sendEmailCode("a@example.com");
+    expect(await auth.verifyEmailCode("a@example.com", "000000")).toEqual({ ok: false, reason: "wrong_code" });
+    const ok = await auth.verifyEmailCode("a@example.com", FAKE_CODE);
     expect(ok.ok).toBe(true);
     expect(await auth.getSession()).not.toBeNull();
     await auth.signOut();

@@ -3,7 +3,7 @@ import { hookSecretBytes } from "./webhook";
 
 /**
  * Supabase's own code is kept for at most 10 minutes so the server can complete the Supabase sign-in
- * after VerifyNow confirms the person's code. It is never stored in plain text: AES-256-GCM with a key
+ * after the Firebase token is checked (bridgePhone). It is never stored in plain text: AES-256-GCM with a key
  * derived (HKDF) from the hook secret, which only the server and Supabase know.
  */
 function key(secret: string): Buffer {

@@ -176,9 +176,9 @@ describe("which phone provider runs", () => {
     expect(phoneVerifyMode({ ...hosted, NEXT_PUBLIC_FIREBASE_PROJECT_ID: PROJECT })).toEqual({ provider: "firebase", mode: "token" });
     expect(getTokenVerifier({ ...hosted, NEXT_PUBLIC_FIREBASE_PROJECT_ID: PROJECT }).name).toBe("firebase");
   });
-  it("VerifyNow only when asked (rollback)", () => {
-    expect(phoneVerifyMode({ ...hosted, PHONE_VERIFY_PROVIDER: "verifynow" })).toEqual({ provider: "verifynow", mode: "server" });
-    expect(() => getTokenVerifier({ ...hosted, PHONE_VERIFY_PROVIDER: "verifynow" })).toThrow();
+  it("a leftover PHONE_VERIFY_PROVIDER=verifynow (removed in S12b) is read as Firebase, never breaks sign-in", () => {
+    expect(phoneVerifyMode({ ...hosted, NEXT_PUBLIC_FIREBASE_PROJECT_ID: PROJECT, PHONE_VERIFY_PROVIDER: "verifynow" })).toEqual({ provider: "firebase", mode: "token" });
+    expect(getTokenVerifier({ ...hosted, NEXT_PUBLIC_FIREBASE_PROJECT_ID: PROJECT, PHONE_VERIFY_PROVIDER: "verifynow" }).name).toBe("firebase");
   });
   it("the fake only against a local Supabase", () => {
     expect(phoneVerifyMode(local)).toEqual({ provider: "fake", mode: "token" });

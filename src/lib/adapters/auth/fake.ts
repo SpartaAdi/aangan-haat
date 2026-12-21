@@ -12,13 +12,6 @@ export class FakeAuthAdapter implements AuthAdapter {
     this.session = session;
     return { ok: true };
   }
-  async sendPhoneCode(phone: string): Promise<AuthOutcome> {
-    this.sent.push({ to: phone, kind: "phone" });
-    return { ok: true };
-  }
-  async verifyPhoneCode(phone: string, code: string) {
-    return this.check(code, { userId: `fake-${phone}`, phone, provider: "phone" });
-  }
   async sendEmailCode(email: string): Promise<AuthOutcome> {
     this.sent.push({ to: email, kind: "email" });
     return { ok: true };
@@ -32,15 +25,6 @@ export class FakeAuthAdapter implements AuthAdapter {
   async exchangeCode(): Promise<AuthOutcome> {
     this.session = { userId: "fake-google", email: "sample@example.com", provider: "google", suggestedName: "Sample Person" };
     return { ok: true };
-  }
-  async sendAddPhoneCode(phone: string): Promise<AuthOutcome> {
-    if (!this.session) return { ok: false, reason: "unknown" };
-    this.sent.push({ to: phone, kind: "add_phone" });
-    return { ok: true };
-  }
-  async verifyAddPhoneCode(phone: string, code: string): Promise<AuthOutcome> {
-    if (!this.session) return { ok: false, reason: "unknown" };
-    return this.check(code, { ...this.session, phone });
   }
   async bridgePhone(phone: string, kind: "sms" | "phone_change"): Promise<AuthOutcome> {
     if (kind === "phone_change") {
