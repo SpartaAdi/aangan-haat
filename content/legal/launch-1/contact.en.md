@@ -9,11 +9,12 @@
 | Email | [{{EMAIL}}](mailto:{{EMAIL}}) |
 | WhatsApp | {{WHATSAPP}} |
 | Address | {{ADDRESS}} |
+| App | [{{SITE}}](https://{{SITE}}) |
 | Reply hours | {{HOURS}} |
 
 ## How to raise something
 
-- **About a page:** open the page and tap **Report this page**. A report about a child's safety pauses the page at once. The host is never told who reported.
+- **About a page:** open the page and tap **Report this page**. A report about a child's safety may pause the page while we check. The host is never told who reported.
 - **In the app:** Profile → Help and complaints → "Raise a complaint". Pick a topic if you like (for example safety, privacy, payment) and write what happened. You get a reference number like **G-0007** and can see our reply in the same place.
 - **By WhatsApp or email:** use the details above. Tell us your name, what happened, and send a screenshot if you have one.
 - Never send us a sign-in code. We will never ask for one.

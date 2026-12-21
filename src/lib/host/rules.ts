@@ -59,7 +59,7 @@ export function slugify(name: string): string {
   return (lastDash > 10 ? cut.slice(0, lastDash) : cut).replace(/-+$/g, "");
 }
 
-/** https://aangan-haat.vercel.app/p/k7m2qx/priyas-dance-class */
+/** https://aanganhaat.com/p/k7m2qx/priyas-dance-class */
 export function pagePath(code: string, name: string): string {
   const slug = slugify(name);
   return slug ? `/p/${code}/${slug}` : `/p/${code}`;
@@ -87,7 +87,7 @@ export function withSource(url: string, source: OpenSource): string {
 
 /**
  * What a poster QR holds: the permanent /p/<code> only, never the name part, so renaming the page
- * never breaks a printed poster (Aditya, 3 Dec). https://aangan-haat.vercel.app/p/k7m2qx?s=qr
+ * never breaks a printed poster (Aditya, 3 Dec). https://aanganhaat.com/p/k7m2qx?s=qr
  */
 export function qrTarget(origin: string, code: string): string {
   return `${origin.replace(/\/+$/, "")}/p/${code}?s=qr`;

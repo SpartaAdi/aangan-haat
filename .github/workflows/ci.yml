@@ -148,6 +148,9 @@ jobs:
           restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Build
         run: pnpm build
+        # S-DOMAIN: built with the Production address set (as on Vercel); tests prove local runs still use their own.
+        env:
+          NEXT_PUBLIC_SITE_ORIGIN: https://aanganhaat.com
       - name: Playwright image ready
         timeout-minutes: 4
         run: docker pull -q "$PW_IMAGE"

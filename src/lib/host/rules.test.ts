@@ -22,7 +22,7 @@ describe("page links", () => {
   it("uses the permanent code first, the name after", () => {
     expect(pagePath("k7m2qx", "Priya's Dance Class")).toBe("/p/k7m2qx/priyas-dance-class");
     expect(pagePath("k7m2qx", "गीता की रसोई")).toBe("/p/k7m2qx");
-    expect(pageUrl("https://aangan-haat.vercel.app/", "k7m2qx", "Art")).toBe("https://aangan-haat.vercel.app/p/k7m2qx/art");
+    expect(pageUrl("https://aanganhaat.com/", "k7m2qx", "Art")).toBe("https://aanganhaat.com/p/k7m2qx/art");
   });
   it("accepts only real codes", () => {
     expect(isPageCode("k7m2qx")).toBe(true);
@@ -101,8 +101,8 @@ describe("S4b links", () => {
   });
   it("QR holds the permanent code only, never the name part", async () => {
     const { qrTarget, shortPageUrl } = await import("./rules");
-    expect(qrTarget("https://aangan-haat.vercel.app/", "k7m2qx")).toBe("https://aangan-haat.vercel.app/p/k7m2qx?s=qr");
-    expect(shortPageUrl("https://aangan-haat.vercel.app", "k7m2qx")).toBe("https://aangan-haat.vercel.app/p/k7m2qx");
+    expect(qrTarget("https://aanganhaat.com/", "k7m2qx")).toBe("https://aanganhaat.com/p/k7m2qx?s=qr");
+    expect(shortPageUrl("https://aanganhaat.com", "k7m2qx")).toBe("https://aanganhaat.com/p/k7m2qx");
   });
   it("knows only qr and wa", async () => {
     const { isOpenSource } = await import("./rules");

@@ -1,6 +1,6 @@
 /**
  * Passkeys (Face ID / fingerprint) — pure helpers, unit-tested, safe to import anywhere.
- * ARCHITECTURE.md §1: Supabase Passkeys (beta). RP ID = aangan-haat.vercel.app (production only).
+ * ARCHITECTURE.md §1: Supabase Passkeys (beta). RP ID = aanganhaat.com (production only, from 21 Dec 2026; was aangan-haat.vercel.app).
  *
  * Server env PASSKEYS = off (default) | allowlist | on.
  *   off       every passkey screen is hidden (previews always run with off)

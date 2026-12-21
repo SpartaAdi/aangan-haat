@@ -1,6 +1,6 @@
 ## 1. Who runs Aangan
 
-Aangan Haat ("Aangan", "we") is run by {{OPERATOR}}, an individual who lives in Tulip Violet, Sector 69, Gurugram. It is not a company, a society body or an RWA service. These terms are the agreement between you and {{OPERATOR}}. Contact details are on the [Complaints & contact](/contact) page.
+Aangan Haat ("Aangan", "we"), the app at {{SITE}}, is run by {{OPERATOR}}, an individual who lives in Tulip Violet, Sector 69, Gurugram. It is not a company, a society body or an RWA service. These terms are the agreement between you and {{OPERATOR}}. Contact details are on the [Complaints & contact](/contact) page.
 
 These terms describe only what the app does today. If you run a page, the [Host Agreement](/host-agreement) applies to you as well.
 
@@ -68,7 +68,7 @@ Messages you send from your own WhatsApp, including the ones Aangan fills in for
 
 - In an emergency, call **112**. For a child in danger you can also call Childline **1098**. Aangan is not an emergency service.
 - To report a page, tap **Report this page** on it. For a person or anything else that worries you, use Profile → Help and complaints → "Raise a complaint", or WhatsApp or email us (details on the [Complaints & contact](/contact) page).
-- A report about a child's safety pauses the page at once while we look into it, and gets a first response within 6 hours during our reply hours. The host is never told who reported.
+- A report about a child's safety may pause the page while we look into it, and gets a first response within 6 hours during our reply hours. The host is never told who reported.
 
 ## 10. Pausing and closing
 

@@ -1,4 +1,4 @@
-This agreement applies to any resident who lists a class, event, food, service or made-at-home item on Aangan Haat ("Aangan") ("you", "host" or "seller"). It adds to the [Terms of Use](/terms). You accept it with one tick before your first page goes live (or, if your page was already live, the next time you open your host screens). If the two differ, this agreement wins for hosts.
+This agreement applies to any resident who lists a class, event, food, service or made-at-home item on Aangan Haat ("Aangan", the app at {{SITE}}) ("you", "host" or "seller"). It adds to the [Terms of Use](/terms). You accept it with one tick before your first page goes live (or, if your page was already live, the next time you open your host screens). If the two differ, this agreement wins for hosts.
 
 ## 1. Your business is yours
 
@@ -69,7 +69,7 @@ Beauty, mehendi and similar services involve physical contact; pet sitting invol
 - Shows your page to residents of Tulip Violet. A page opened from a shared link can be seen without signing in; your mobile number goes only to people who are signed in (see the [Terms of Use](/terms)).
 - Shows labels that state only facts, such as "Flat confirmed", "FSSAI reg. no. on file" and "Host states…".
 - Lists pages in its own order. Nobody pays to be shown first, and there is no "featured" spot.
-- May **pause** a page that breaks this agreement or the Terms, with a reason and a chance for you to reply. **A report about a child's safety pauses a page at once** while it is looked into; you are never told who reported.
+- May **pause** a page that breaks this agreement or the Terms, with a reason and a chance for you to reply. **A report about a child's safety may pause a page** while it is looked into; you are never told who reported.
 - Lets you download your records to Excel at any time, and gives 30 days' notice before Aangan closes.
 
 ## 10. Responsibility for your own acts

@@ -227,6 +227,12 @@ test.describe("S4 · host page", () => {
     await expect(p.getByTestId("share-url")).toHaveText(new RegExp(`/p/${code}/${slug}$`));
     const wa = decodeURIComponent((await p.getByTestId("share-whatsapp").getAttribute("href"))!);
     expect(wa).toMatch(new RegExp(`^https://wa\\.me/\\?text=${pageName} is on Aangan Haat: http.+/p/${code}/${slug}\\?s=wa$`));
+    // S-DOMAIN: NEXT_PUBLIC_SITE_ORIGIN=https://aanganhaat.com is set on this server, VERCEL_ENV isn't: links keep this
+    // server's own address (previews behave the same; only Production uses the canonical domain).
+    const own = new URL(p.url()).origin;
+    await expect(p.getByTestId("share-url")).toHaveText(`${own}/p/${code}/${slug}`);
+    expect(wa).toContain(`: ${own}/p/${code}/${slug}?s=wa`);
+    expect(wa).not.toContain("aanganhaat.com");
     await p.goto("/host");
     await expect(p.getByTestId("page-live")).toBeVisible();
     // Live (Aditya, 4 Dec): the checklist is gone; "Edit your page" shows what's saved, each part one tap away.

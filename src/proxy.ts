@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { ONBOARDED_COOKIE, signInTooOld } from "@/lib/auth/flow";
+import { oldHostRedirect } from "@/lib/old-host";
+import { CANONICAL_ORIGIN_VALUE } from "@/lib/origin";
 import { PATH_HEADER } from "@/lib/perf/speed";
 import { buildCsp, cspEnvFromProcess, cspHeaderName, CSP_REPORT_PATH, makeNonce, NONCE_HEADER, STATIC_PATHS } from "@/lib/security/csp";
 import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
@@ -56,6 +58,9 @@ function nextWithPath(req: NextRequest, nonce: string | null): NextResponse {
 
 async function run(req: NextRequest): Promise<NextResponse> {
   const { pathname, search } = req.nextUrl;
+  // S-DOMAIN Part B: the old Vercel address → aanganhaat.com (Production only, exact host; see src/lib/old-host.ts).
+  const moved = oldHostRedirect({ host: req.headers.get("x-forwarded-host") ?? req.headers.get("host"), method: req.method, pathname, search, vercelEnv: process.env.VERCEL_ENV, canonical: CANONICAL_ORIGIN_VALUE, off: process.env.OLD_HOST_REDIRECT });
+  if (moved) return NextResponse.redirect(moved, 308);
   const isPage = req.method === "GET" && !NO_LANGUAGE_GATE.some((p) => pathname.startsWith(p));
 
   if (isPage && !req.cookies.get(LOCALE_COOKIE)) {
