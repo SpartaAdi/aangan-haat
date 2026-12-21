@@ -1,6 +1,6 @@
-# S-IA · Where every screen lives (plan, waiting for Aditya's approval)
+# S-IA · Where every screen lives (plan, APPROVED)
 
-**Status:** PLAN ONLY, 21 Dec 2026. Nothing in `src/`, `supabase/` or `messages/` changes in this segment. Built from `main` at `2b2477f` (S-DOMAIN, PR #34, merged after the brief was written).
+**Status:** APPROVED 21 Dec 2026, Aditya: **"Go with defaults"** for Q1–Q5 (Q1 own `/host/more` · Q2 option A, additive `batch_extra_slot` + `attendance_extra` + `attendance_all` view · Q3 one switch per group on More tools, all Off, new `host_tool` table, plus offers · Q4 no 5th tab · Q5 low-fi sketches, ₹0). The S-IA build is the next segment, from its own brief. Nothing in `src/`, `supabase/` or `messages/` changes in this segment. Built from `main` at `2b2477f` (S-DOMAIN, PR #34, merged after the brief was written).
 **Paid cost: ₹0** (no new service, no paid tool; sketches are plain HTML screenshotted with the Playwright already in the repo).
 
 ---
