@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, settled, untilLive } from "./helpers";
+import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -288,7 +288,7 @@ test.describe("S13b run 2 · Families list and offer text", () => {
     expect(sent).toEqual([]);
   });
 
-  test("S13b-F7 · nobody else reads a tag; the family finds its own in the download, also when Off", { tag: "@critical" }, async () => {
+  test("S13b-F7 · nobody else reads a tag; the family finds its own in the download, also when Off", { tag: "@critical" }, async ({ browser, baseURL }) => {
     bothOn();
     sql(`insert into public.family_tag (student_id, tag) select id, 'another_time' from public.student where business_id = '${businessId}' and child_first_name = 'Aarav' on conflict do nothing`);
     for (const who of [neha, tina, wasim]) {
@@ -297,16 +297,20 @@ test.describe("S13b run 2 · Families list and offer text", () => {
       await who.page.goto("/host/families");
       await expect(who.page.getByTestId("family")).toHaveCount(0);
     }
-    const guest = await (await neha.page.context().browser()!.newContext()).newPage();
-    await guest.goto(new URL("/host/families", neha.page.url()).toString());
+    // Logged out (a returning visitor: a brand-new one gets Welcome first).
+    const out = await browser.newContext();
+    await returning(out, baseURL!);
+    const guest = await out.newPage();
+    await guest.goto(new URL("/host/families", baseURL).toString());
     await guest.waitForURL((u) => u.pathname === "/signin");
-    await guest.context().close();
+    await expect(guest.getByTestId("family")).toHaveCount(0);
+    await out.close();
     await admin.goto("/admin/pages");
     await expect(admin.locator("body")).not.toContainText("Wants another time");
     setSwitch("off");
-    const mine = `select coalesce((select string_agg(r ->> 'child' || ':' || (r ->> 'tag'), ',') from jsonb_array_elements(public.my_data_export() -> 'tags_about_me') r), 'none')`;
+    const mine = `select (select string_agg(r ->> 'child' || ':' || (r ->> 'tag'), ',') from jsonb_array_elements(public.my_data_export() -> 'tags_about_me') r)`;
     expect(as(neha.id, mine)).toBe("Aarav:Wants another time");
-    expect(as(tina.id, mine)).toBe("none");
+    expect(as(tina.id, "select coalesce(public.my_data_export() ->> 'tags_about_me', 'none')")).toBe("none"); // no tag: the section is empty
   });
 
   test("S13b-F8 · 60 families, long names, no names, nobody at all: fits 320 px in English, Hindi and Bigger text; no axe problems", async ({ browser, baseURL }, info) => {

@@ -120,9 +120,9 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
       )}
       {/* Only while "What's it about?" shows (the steps change on the phone, so CSS decides; an old browser shows none). */}
       {offer && (
-        <div className="mx-auto hidden max-w-lg px-4 pt-2 [&:has(~main_[data-testid=msg-kinds])]:block">
+        <aside className="mx-auto hidden max-w-lg px-4 pt-2 [&:has(~main_[data-testid=msg-kinds])]:block">
           <FamiliesOffer page={page.id} />
-        </div>
+        </aside>
       )}
       <MessageFlow
         batches={batches}

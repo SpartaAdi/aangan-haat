@@ -247,6 +247,14 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | 120 | Parent | On the progress screen: **Stop levels and badges** → **Yes, stop**. | Level and badges are gone on both phones; attendance and fees are still there. |
 | 121 | Admin, then both, हिं, Bigger text | Admin: turn the switch **Off**. Then **On** again, and open both new screens on the narrowest phone. | Off: the row, the tool and its switch disappear on both phones. On: nothing cut off, no sideways scroll. |
 
+## S13b run 2 · Families list and offer text (steps 122–124; run 1–2 Jan)
+**Before 122:** on `/admin/pages`, turn **Families list** **On**. **After 124:** turn it **Off** again, unless the lawyer has said yes.
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| 122 | Host | More → More tools → **Families list & campaigns** on → More. Open **Families list**. | A "Families & events" heading with Families list. Someone who only asked for a trial has a first name and no number. |
+| 123 | Host | Tag a family that left **Asked not to be messaged** → More → **Offer text** → **Left in the last 90 days**. | That family isn't there. |
+| 124 | Host, हिं, Bigger text | Open both screens. | Nothing cut off, no sideways scroll. |
+
 ## Deferred tests from earlier segments (clear before M2)
 Each is already covered by an automated test; these are the real-phone checks you postponed.
 

@@ -108,25 +108,22 @@ export default async function FamiliesPage() {
                       {f.left && <p className="text-small text-ink-2">{t("leftOn", { date: day.format(new Date(`${f.left}T00:00:00Z`)) })}</p>}
                       {f.wrong && <p className="text-small font-semibold text-warn-ink">{tr("notThem")}</p>}
                     </div>
-                    {f.phone && (
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="num-value text-body text-ink" data-testid="family-phone">+91 {showPhone(f.phone)}</p>
-                        {canMessage(f) && (
-                          <a
-                            href={whatsappMessaging.whatsappLink(f.parent ? tw("hello", { parent: firstName(f.parent) ?? f.parent }) : tw("helloNoName"), f.phone)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={t("messageTo", { name: f.parent ?? nameOf(f) })}
-                            className="pressable inline-flex min-h-11 items-center gap-2 rounded-card bg-whatsapp px-4 text-body font-semibold text-white"
-                            data-testid="family-message"
-                          >
-                            <MessageCircle className="size-5 shrink-0" aria-hidden />
-                            {t("message")}
-                          </a>
-                        )}
-                      </div>
-                    )}
-                    <FamilyTags kind={f.kind} id={f.id} name={nameOf(f)} tags={f.tags} />
+                    {f.phone && <p className="num-value text-body text-ink" data-testid="family-phone">+91 {showPhone(f.phone)}</p>}
+                    <FamilyTags kind={f.kind} id={f.id} name={nameOf(f)} tags={f.tags}>
+                      {canMessage(f) && (
+                        <a
+                          href={whatsappMessaging.whatsappLink(f.parent ? tw("hello", { parent: firstName(f.parent) ?? f.parent }) : tw("helloNoName"), f.phone)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={t("messageTo", { name: f.parent ?? nameOf(f) })}
+                          className="pressable inline-flex min-h-11 items-center gap-2 rounded-card bg-whatsapp px-4 text-body font-semibold text-white"
+                          data-testid="family-message"
+                        >
+                          <MessageCircle className="size-5 shrink-0" aria-hidden />
+                          {t("message")}
+                        </a>
+                      )}
+                    </FamilyTags>
                   </li>
                 );
               })}

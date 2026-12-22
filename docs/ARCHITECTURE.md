@@ -266,6 +266,14 @@ private.app_setting: ratings, recommendations = 'on' | 'off'      -- both start 
 - **Two switches, both checked in the database:** `private.app_setting` key `levels_badges` (admin, starts `off`) and `host_tool` `levels_badges` (host). `features_all_mine()` also returns `available.levels_badges`; `host_tool_set` refuses the group while admin is Off. `progress_stop` ignores both switches on purpose.
 - **Who may read:** the linked adult (`progress_row`, `my_progress`, `my_consents`) and the host of that class (`host_levels`). RLS is on with no policies: no direct reads or writes for anyone; the admin console has only the switch. A host gets `waiting` for both "no" and "not answered", and can't say yes for a child linked to her own account.
 - **Attendance badges** come from `private.attended_badges` (over `private.attendance_all`) when the parent opens the screen; nothing is stored, and the host screen never gets them.
+
+**S13b run 2 · families list and offer text (22 Dec 2026).** Migration `20270105100000_s13b_families`, additive:
+- **The list is not stored.** `private.family_list(host)` works it out from `student` / `enrollment`, `trial_request` and `waitlist_entry` each time. One family = one parent number at one host (a trial or waitlist parent joins an In class line only when that parent confirmed the number). Group order: In class, Waiting, Asked, Left.
+- **`family_tag`** hangs on exactly one student, trial or waitlist row (cascade), with one of 4 fixed words; no name, number or free text. Triggers clear it when that row's details go, move it to the student when a family joins, and carry "Asked not to be messaged" to the family's other open rows at that host (`private.family_stop_carry`). **New code that wipes a student, trial or waitlist name needs nothing extra: the triggers do it.**
+- **Two switches, both checked in the database** (`families_campaigns`), as for levels. While either is Off `host_families`, `host_offer_people` and `host_families_offer` answer nothing; export and deletion keep working.
+- **Who may read:** the host through those functions; the family through `my_data_export` (`tags_about_me`). RLS on, no policies, no direct access; the admin console has only the switch.
+- **Offer text never reaches the server:** the message and the WhatsApp links are made on her phone.
+- `turnOnTool` has a fixed list of tools and refuses any other name; `tool_offer_dismiss` takes `families` with a page as its target.
 - Undo sends back exactly what the last save replaced; the server accepts only this class's levels and dates between the yes and today.
 
 ### 3f. S10d rules and functions (14 Dec 2026) — one new table
@@ -464,3 +472,4 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 22 Dec 2026 | S13e · **Stars hidden by admin is its own table** (`page_stars_hidden`), not a column on `business`, so no existing policy or function that reads `business` can show the reason. |
 | 22 Dec 2026 | S13b · **A level hangs off the parent's yes, not off the student.** Alternative: a flag on the student that every function must remember to check. With the foreign key the database itself can't hold a level without a yes, and one delete clears everything. Cost: a child who leaves and is added again needs a new yes. |
 | 22 Dec 2026 | S13b · **Attendance badges are counted, never stored.** Alternative: save a badge row on the 10th class. Counting keeps nothing new about a child and can't disagree with the attendance; it costs one small query when the parent opens the screen. |
+| 22 Dec 2026 | S13b run 2 · **A tag hangs off the record it describes, not off a phone number.** Alternative: one row per host + number, which is simpler to read. That would be a second place holding a neighbour's number, with its own clean-up. This way the tag can't outlive the record. Cost: triggers to carry "Asked not to be messaged" across a family's records. |
