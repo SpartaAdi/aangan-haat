@@ -197,7 +197,12 @@ test.describe("S11b · request, stock, away, job log", () => {
       return route.fulfill({ status: 200, body: "ok" });
     });
     await r.goto(`/p/${ids.svcCode}`);
-    const before = sql(`select (select count(*) from public.catalog_job) || '/' || (select count(*) from public.catalog_job_line) || '/' || (select count(*) from public.catalog_item)`);
+    // S13d1: only this run's page. The other phone runs at the same time and logs jobs on its own page.
+    const stored = () =>
+      sql(`select (select count(*) from public.catalog_job where business_id = '${ids.svc}') || '/' ||
+             (select count(*) from public.catalog_job_line l join public.catalog_job j on j.id = l.job_id where j.business_id = '${ids.svc}') || '/' ||
+             (select count(*) from public.catalog_item where business_id = '${ids.svc}')`);
+    const before = stored();
     await r.getByTestId("catalog-request").click();
     const sheet = r.getByTestId("req-sheet");
     await r.getByTestId("req-send").click();
@@ -219,7 +224,7 @@ test.describe("S11b · request, stock, away, job log", () => {
     expect(text).toMatch(/Preferred date: \w{3}, \d{1,2} \w{3}/);
     expect(text).toContain("Where: At my home");
     expect(text).toContain("From: B2-102");
-    expect(sql(`select (select count(*) from public.catalog_job) || '/' || (select count(*) from public.catalog_job_line) || '/' || (select count(*) from public.catalog_item)`)).toBe(before);
+    expect(stored()).toBe(before);
   });
 
   test("Away until tomorrow: date shown, button off; it clears itself after the date", async () => {
