@@ -36,7 +36,7 @@ describe("Message tile rules (S8)", () => {
   for (const [lang, m] of [["en", en], ["hi", hi]] as const) {
     it(`${lang}: every template has no flat number, phone or child placeholder`, () => {
       const tpl = (m as unknown as { message: { tpl: Record<string, string> } }).message.tpl;
-      expect(Object.keys(tpl).sort()).toEqual(["back", "cancel", "extra", "holiday", "holidayAll", "holidayOne", "on", "time"]);
+      expect(Object.keys(tpl).sort()).toEqual(["back", "cancel", "cancelStill", "extra", "holiday", "holidayAll", "holidayOne", "on", "slotOff", "time"]);
       for (const v of Object.values(tpl)) {
         expect(v).not.toMatch(/\{(child|flat|phone|tower)\}/);
         expect(v).toContain("{page}");

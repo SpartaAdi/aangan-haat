@@ -20,7 +20,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-type Q = { kind?: string; batch?: string; date?: string; start?: string; end?: string; back?: string; on?: string; wa?: string; extra?: string };
+type Q = { kind?: string; batch?: string; date?: string; start?: string; end?: string; back?: string; on?: string; wa?: string; extra?: string; to?: string; off?: string; still?: string };
 type EnrollmentRow = {
   id: string;
   batch_id: string;
@@ -84,7 +84,12 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
     const date = dayDate(q.date, locale);
     const usual = timeOnDay(weekday(q.date), picked.start_time, picked.end_time, picked.day_times);
     const v = { batch: picked.name, date, page: page.name };
-    if (kind === "cancel") text = t("tpl.cancel", v);
+    const times = q.start && q.end && HHMM.test(q.start) && HHMM.test(q.end) ? timeRange(q.start, q.end) : null;
+    const [s1, s2] = (q.still ?? "").split("-");
+    // S13c: the normal class is off but a second one is still on / a second class was removed.
+    if (kind === "cancel" && s1 && s2 && HHMM.test(s1) && HHMM.test(s2)) text = t("tpl.cancelStill", { ...v, usual: timeRange(...usual), time: timeRange(s1, s2) });
+    else if (kind === "custom" && q.off === "1" && times) text = t("tpl.slotOff", { ...v, time: times });
+    else if (kind === "cancel") text = t("tpl.cancel", v);
     else if (kind === "time" && q.back === "1") text = t("tpl.back", { ...v, time: timeRange(...usual) });
     else if (kind === "time" && q.start && q.end && HHMM.test(q.start) && HHMM.test(q.end))
       text = t("tpl.time", { ...v, time: timeRange(q.start, q.end), usual: timeRange(...usual) });
@@ -95,6 +100,11 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
       saved = te("savedBanner", { date });
     }
   }
+
+  // S13c: a class for chosen students → only their parents are ticked. Whenever ?to= is there, it is never the whole
+  // batch: ids that aren't in this class drop out, and with none left the screen asks who.
+  const inClass = new Set((picked && people.get(picked.id))?.map((p) => p.e));
+  const chosen = q.to === undefined ? undefined : q.to.split(",").filter((e) => inClass.has(e));
 
   return (
     <>
@@ -109,7 +119,7 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
         page={page.name}
         today={today}
         locale={locale}
-        start={text && picked && kind ? { kind, batch: picked.id, text } : kind === "holiday" && picked ? { kind: "holiday", batch: picked.id, text: "" } : null}
+        start={text && picked && kind ? { kind, batch: picked.id, text, chosen } : kind === "holiday" && picked ? { kind: "holiday", batch: picked.id, text: "" } : null}
         linkGone={q.wa === "gone"}
       />
     </>

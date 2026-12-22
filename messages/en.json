@@ -1789,7 +1789,8 @@
     "cancelledWord": "Cancelled",
     "tellAfterRemove": "Tell parents",
     "extraWord": "Extra class",
-    "extraRemoved": "Extra class removed"
+    "extraRemoved": "Extra class removed",
+    "stillOn": "Class cancelled. The {time} class is still on."
   },
   "fees": {
     "title": "Fees",
@@ -2026,7 +2027,8 @@
     "emptyTitle": "No updates yet",
     "emptyTip1": "When your child is marked present, you'll see it here.",
     "emptyTip2": "Cancelled or moved classes and notes from the host show here too.",
-    "emptyCta": "My activities"
+    "emptyCta": "My activities",
+    "presentSlot": "{child} marked present · {class}, {slot} · {time}"
   },
   "match": {
     "question": "{host} added {child} to {class}. Is that you?",
@@ -2112,8 +2114,11 @@
       "holiday": "Hello! No {batch} from {from} to {to} — holiday. Classes start again after that. — {page}",
       "holidayAll": "Hello! No classes from {from} to {to} — holiday. Classes start again after that. — {page}",
       "holidayOne": "Hello! No class on {date} — holiday. — {page}",
-      "extra": "Hello! Extra class: {batch} · {date}, {time}. See you then! — {page}"
-    }
+      "extra": "Hello! Extra class: {batch} · {date}, {time}. See you then! — {page}",
+      "cancelStill": "Hello! {batch} on {date}: the {usual} class is cancelled. The {time} class is still on. — {page}",
+      "slotOff": "Hello! The extra {batch} class on {date}, {time} is cancelled. — {page}"
+    },
+    "holidaySlots": "{n, plural, one {# extra class on those days is removed too.} other {# extra classes on those days are removed too.}} Undoing the holiday won't bring them back."
   },
   "discover": {
     "searchLabel": "Search",
@@ -2421,10 +2426,20 @@
       "taken": "{date} already has this class.",
       "invalid": "Pick a day from today up to 14 days ahead.",
       "times": "The class has to end after it starts.",
-      "failed": "Couldn't save. Check your internet and try again."
+      "failed": "Couldn't save. Check your internet and try again.",
+      "pick": "Tick at least one student.",
+      "overlap": "This time overlaps another class of this batch that day.",
+      "full": "{date} already has 2 extra classes."
     },
     "laterDate": "Or a later date",
-    "laterHint": "Up to {date}."
+    "laterHint": "Up to {date}.",
+    "who": "Who is it for?",
+    "whoAll": "Whole batch",
+    "whoSome": "Chosen students",
+    "tick": "Tick who should come",
+    "tickNote": "Only their parents see this class.",
+    "secondHint": "“2nd class” means the batch already has a class that day.",
+    "dayNth": "{day} · {nth}"
   },
   "modePill": {
     "host": "Host",
@@ -2447,7 +2462,11 @@
       "title": "Poster and QR code",
       "body": "Print an A5 poster with a QR code to your page."
     },
-    "failed": "Couldn't save. Try again."
+    "failed": "Couldn't save. Try again.",
+    "scheduling": {
+      "title": "Scheduling",
+      "body": "A second class in a day, or one for chosen students (like show practice)."
+    }
   },
   "safariHint": {
     "line": "Have Aangan on your Home Screen? Open it there, links open in Safari.",
@@ -3120,7 +3139,8 @@
       "pickup": "Pickup",
       "total": "Total (₹)",
       "tool": "Tool",
-      "changed": "Changed"
+      "changed": "Changed",
+      "class_time": "Class time"
     },
     "yes": "Yes",
     "no": "No",
@@ -3247,5 +3267,15 @@
     "toolsIntro": "Turn on only what you need. Off hides a tool; nothing is deleted.",
     "posterRow": "Poster and QR code",
     "posterNote": "Print an A5 poster with a QR code to your page."
+  },
+  "slot": {
+    "n1": "Extra class",
+    "n2": "2nd class",
+    "n3": "3rd class",
+    "usual": "Usual class",
+    "line": "{nth} · {time}",
+    "on": "{nth} · {date}, {time}",
+    "picked": "Chosen students",
+    "sameDay": "Also that day"
   }
 }

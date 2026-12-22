@@ -85,7 +85,7 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
   });
 
   test("S9b-5 · every tab screen has its own skeleton, and a tab tap answers at once (resident and host bars)", async () => {
-    for (const f of ["(resident)/loading.tsx", "(resident)/saved/loading.tsx", "(resident)/activities/loading.tsx", "(resident)/profile/loading.tsx", "host/today/loading.tsx", "host/loading.tsx"]) {
+    for (const f of ["(resident)/loading.tsx", "(resident)/saved/loading.tsx", "(resident)/activities/loading.tsx", "(resident)/profile/loading.tsx", "host/today/loading.tsx", "host/more/loading.tsx", "host/loading.tsx"]) {
       expect(existsSync(`src/app/${f}`), f).toBe(true);
     }
     const r = neha.page;
@@ -112,7 +112,7 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     await settled(h);
     for (const [key, path] of [
       ["page", "/host"],
-      ["more", "/profile"],
+      ["more", "/host/more"],
       ["today", "/host/today"],
     ] as const) {
       await hIdle();

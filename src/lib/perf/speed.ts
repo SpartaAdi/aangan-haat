@@ -45,7 +45,9 @@ var R=[
 [/^\\/host\\/batches\\/(?!new$)[^/]+$/,"/host/batches/[id]"],
 [/^\\/host\\/batches\\/(?!new\\/)[^/]+\\/(add|edit|time)$/,"/host/batches/[id]/$1"],
 [/^\\/host\\/attendance\\/[^/]+\\/[^/]+$/,"/host/attendance/[batch]/[date]"],
-[/^\\/host\\/attendance\\/[^/]+\\/[^/]+\\/tell$/,"/host/attendance/[batch]/[date]/tell"]
+[/^\\/host\\/attendance\\/[^/]+\\/[^/]+\\/tell$/,"/host/attendance/[batch]/[date]/tell"],
+[/^\\/host\\/attendance\\/[^/]+\\/[^/]+\\/class\\/[^/]+$/,"/host/attendance/[batch]/[date]/class/[slot]"],
+[/^\\/host\\/attendance\\/[^/]+\\/[^/]+\\/class\\/[^/]+\\/tell$/,"/host/attendance/[batch]/[date]/class/[slot]/tell"]
 ];
 function route(p){for(var i=0;i<R.length;i++){if(R[i][0].test(p))return p.replace(R[i][0],R[i][1]);}return p;}
 window.si=window.si||function(){(window.siq=window.siq||[]).push([].slice.call(arguments));};

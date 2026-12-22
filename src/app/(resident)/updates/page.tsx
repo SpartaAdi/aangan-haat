@@ -51,6 +51,8 @@ export default async function UpdatesPage() {
     const child = i.child?.trim() || t("yourChild");
     switch (i.k) {
       case "present":
+        // S13c: a second class says its own time (t2–t3), so two marks on one day read apart.
+        if (i.t2) return t("presentSlot", { child, class: i.class, slot: timeRange(i.t2, i.t3 ?? undefined), time: timeRange(i.t1 ?? undefined) });
         return t("present", { child, class: i.class, time: timeRange(i.t1 ?? undefined), date });
       case "time":
         return t("time", { class: i.class, date, time: timeRange(i.t1 ?? undefined, i.t2 ?? undefined), usual: timeRange(i.t3 ?? undefined, i.t4 ?? undefined) });

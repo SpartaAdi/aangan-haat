@@ -59,7 +59,7 @@ export async function sendMessage(input: { batch: string | null; enrollments: st
   }
 }
 
-export type HolidayResult = { ok: true; days: number } | { ok: false; problem: "invalid" | "failed" | "signed_out" };
+export type HolidayResult = { ok: true; days: number; /** S13c: second classes removed too. */ slots: number } | { ok: false; problem: "invalid" | "failed" | "signed_out" };
 
 /** S8 · Holiday: from … to (≤ 30 days) for one batch, or all batches of this page (batch = null). */
 export async function setHoliday(batch: string | null, from: string, to: string): Promise<HolidayResult> {
@@ -72,7 +72,8 @@ export async function setHoliday(batch: string | null, from: string, to: string)
     revalidatePath("/host/today");
     revalidatePath("/host/batches", "layout");
     revalidatePath("/activities", "layout");
-    return { ok: true, days: Number((data as { days?: number } | null)?.days ?? 0) };
+    const r = data as { days?: number; slots?: number } | null;
+    return { ok: true, days: Number(r?.days ?? 0), slots: Number(r?.slots ?? 0) };
   } catch {
     return { ok: false, problem: "failed" };
   }

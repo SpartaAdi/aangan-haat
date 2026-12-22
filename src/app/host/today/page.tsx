@@ -18,6 +18,7 @@ import type { Locale } from "@/i18n/config";
 import { dateRange, dayDate, weekdayName } from "@/lib/attendance/format";
 import { loadDayBatches, loadHostNotices, type HostNotice } from "@/lib/attendance/load";
 import { addDays, dayState, firstName, indiaToday, weekday } from "@/lib/attendance/rules";
+import { nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
 import { loadMyPages, PAGE_COOKIE, pickPage } from "@/lib/host/load";
@@ -57,7 +58,7 @@ export default async function TodayPage() {
   const several = classPages.length > 1;
   const today = indiaToday();
   // S6b: parents' notices for today and the next 7 days (cancelled ones never come back).
-  const [t, ta, locale, batches, notices, trialsWaiting, tt, classes, features] = await Promise.all([
+  const [t, ta, locale, batches, notices, trialsWaiting, tt, classes, features, ts] = await Promise.all([
     getTranslations("today"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
@@ -72,12 +73,24 @@ export default async function TodayPage() {
     loadYourClasses(supabase, classPages.map((p) => p.id), today),
     // S10d Part E: only for the one-time "Want more tools?" card.
     loadFeatures(),
+    getTranslations("slot"),
   ]);
   // S10d: requests still waiting (card) and trials whose class is over (Enrol / Not this time right here).
   const trialRows = trialsWaiting > 0 ? await loadHostTrials(supabase) : [];
   const requested = trialRows.filter((r) => r.state === "requested").length;
   const afterClass = trialRows.filter((r) => r.state === "accepted" && r.decide);
-  const todays = batches.filter((b) => b.on_day);
+  // S13c: a second class today is a line of its own, with its own time and counts.
+  const todays = batches
+    .flatMap((b) => {
+      const { slots = [], ...rest } = b;
+      const normal = { ...rest, key: b.id, href: `/host/attendance/${b.id}/${today}`, slot: null as { n: number; picked: boolean } | null };
+      const second = slots.map((s) => ({
+        ...normal, key: s.id, href: `${normal.href}/class/${s.id}`, start: s.start, end: s.end, expected: s.expected, present: s.present, absent: s.absent,
+        cancelled: false, extra: false, changed: false, slot: { n: s.n, picked: s.picked },
+      }));
+      return [...(b.on_day ? [normal] : []), ...second];
+    })
+    .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
   // S10b: no class today → "Extra class today" (one date only, /host/today/extra). Under it, the S9c way stays as a quiet
   // link "Add {day} every week instead": the page in use's batches; one batch: straight to Edit batch with today
   // ticked; several: pick one first (/host/today/add). Still 3 tiles; this lives in the empty state only.
@@ -202,9 +215,9 @@ export default async function TodayPage() {
                         ? t("marked", { present: b.present, expected: b.expected })
                         : t("partial", { marked: b.present + b.absent, expected: b.expected });
                 return (
-                  <li key={b.id}>
+                  <li key={b.key}>
                     <Link
-                      href={`/host/attendance/${b.id}/${today}`}
+                      href={b.href}
                       prefetch={false}
                       className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card"
                       data-testid="today-batch"
@@ -215,6 +228,11 @@ export default async function TodayPage() {
                         {several && (
                           <span className="block break-words text-small text-ink-2" data-testid="today-batch-when">
                             {b.page}
+                          </span>
+                        )}
+                        {b.slot && (
+                          <span className="mt-1 mr-1 inline-block rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="today-slot">
+                            {[ts(nthKey(b.slot.n)), b.slot.picked ? ts("picked") : null].filter(Boolean).join(" · ")}
                           </span>
                         )}
                         {b.extra && (

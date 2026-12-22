@@ -17,7 +17,9 @@ export type AdvancedTool = (typeof ADVANCED_TOOLS)[number];
  */
 export const TOOL_GROUPS = ["levels_badges", "families_campaigns", "scheduling", "events"] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
-export const TOOL_GROUPS_LIVE: readonly ToolGroup[] = [];
+export const TOOL_GROUPS_LIVE: readonly ToolGroup[] = ["scheduling"];
+/** Groups only a class page can use (S13c: a food or service host never sees Scheduling). */
+const CLASS_GROUPS: readonly ToolGroup[] = ["scheduling"];
 
 export type Features = Record<AdvancedTool, boolean> & { nudge: boolean; tools: Record<ToolGroup, boolean> };
 
@@ -38,7 +40,7 @@ export function parseFeatures(data: unknown): Features {
 /** How many switches on More tools are On (today's 3, for class hosts, + the live new groups). */
 export function toolsOn(f: Features, classHost: boolean): number {
   const old = classHost ? ADVANCED_TOOLS.filter((k) => f[k]).length : 0;
-  return old + TOOL_GROUPS_LIVE.filter((k) => f.tools[k]).length;
+  return old + TOOL_GROUPS_LIVE.filter((k) => f.tools[k] && (classHost || !CLASS_GROUPS.includes(k))).length;
 }
 
 /** The signed-in person's switches (profile_feature + host_tool), once per request, one round trip. */

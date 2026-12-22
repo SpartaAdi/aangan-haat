@@ -205,11 +205,18 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | # | Login | What to do | Expected result |
 |---|---|---|---|
 | 100 | Host (host view) | Tap **More** in the host bar. | A grouped screen, 4 group headings or fewer; **Sign out** is last. |
-| 101 | Host | More › **More tools** → turn **Discounts** on → open a student. Then turn it off and open the student again. | 3 switches. On: the discount part shows. Off: it's gone. |
+| 101 | Host | More › **More tools** → turn **Discounts** on → open a student. Then turn it off and open the student again. | 4 switches (Scheduling is new in S13c). On: the discount part shows. Off: it's gone. |
 | 102 | Host (page 4+ weeks old) | If Today shows **"Want more tools?"**, tap it. | More tools opens. |
 | 103 | Host | Your page → the **More** link at the bottom. | The More screen opens. |
 | 104 | Host | More → **Switch to resident view** → Profile. | No How it's going, Tips, Advanced or Your page card on Profile. |
 | 105 | Host | Same screens in हिं and with **Bigger text**, narrowest phone. | Nothing cut off, no sideways scroll. |
+
+## S13c run 1 · Scheduling (steps 106–108; two phones: host and parent; run 1–2 Jan)
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| 106 | Host | More › More tools → **Scheduling** on. Pick a class that runs today → **Extra class** → today, a later time → Save. | Message opens with the date and time ready. Today lists both classes, each with its time. |
+| 107 | Host + parent | Mark the test child **Present** in the first class and **Absent** in the second, then **Undo** the second. | The first stays Present. The parent gets one "present" alert only; the class page shows both classes. |
+| 108 | Host + 2 parents | Extra class → **Chosen students** → one child → Save. | Only that child is on the list. A second parent in the same batch doesn't see the class. |
 
 ## Deferred tests from earlier segments (clear before M2)
 Each is already covered by an automated test; these are the real-phone checks you postponed.

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServer: vi.fn() }));
-const { parseFeatures, toolsOn, TOOL_GROUPS_LIVE } = await import("./features");
+const { parseFeatures, toolsOn } = await import("./features");
 
 describe("host tools (S10d + S-IA build)", () => {
   it("reads today's switches and the new groups; a missing group is Off", () => {
@@ -17,7 +17,8 @@ describe("host tools (S10d + S-IA build)", () => {
   });
   it("More tools count: class tools only for class hosts; new groups only once live", () => {
     const f = parseFeatures({ discounts: true, fee_types: true, poster: false, tools: { scheduling: true } });
-    expect(toolsOn(f, true)).toBe(2 + TOOL_GROUPS_LIVE.filter((k) => f.tools[k]).length);
-    expect(toolsOn(f, false)).toBe(TOOL_GROUPS_LIVE.filter((k) => f.tools[k]).length);
+    expect(toolsOn(f, true)).toBe(3); // discounts, fee types, Scheduling (live since S13c)
+    expect(toolsOn(f, false)).toBe(0); // Scheduling is for class pages only
+    expect(toolsOn(parseFeatures({ tools: { events: true } }), true)).toBe(0); // not live yet
   });
 });

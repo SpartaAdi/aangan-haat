@@ -2,7 +2,7 @@
 
 import { accountOrGuest } from "@/lib/auth/guard";
 import { dateInWindow, indiaToday, REASONS, type Mark, type Reason } from "@/lib/attendance/rules";
-import { pushAttendanceLater } from "@/lib/push/send";
+import { pushAttendanceLater, pushSlotLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -10,6 +10,13 @@ const UUID = /^[0-9a-f-]{36}$/i;
 /** b = "parent": the reason came from the parent's notice (All present, S6b) — the database checks it. */
 export type MarkChange = { e: string; s: Mark; r: Reason | null; b?: "parent" };
 export type SaveMarksResult = { ok: true; expected: number; present: number; absent: number } | { ok: false };
+
+const validChange = (c: MarkChange): boolean =>
+  !!c &&
+  UUID.test(c.e) &&
+  (c.s === null || c.s === "present" || c.s === "absent") &&
+  (c.r === null || (c.s === "absent" && REASONS.includes(c.r))) &&
+  (c.b === undefined || c.b === "parent");
 
 /**
  * Saves marks for one batch on one date (each tap saves itself; Undo sends the earlier state back, null = not
@@ -19,11 +26,7 @@ export type SaveMarksResult = { ok: true; expected: number; present: number; abs
 export async function saveMarks(batchId: string, date: string, changes: MarkChange[]): Promise<SaveMarksResult> {
   try {
     if (!UUID.test(batchId) || !dateInWindow(date, indiaToday()) || !Array.isArray(changes) || changes.length < 1 || changes.length > 200) return { ok: false };
-    for (const c of changes) {
-      if (!c || !UUID.test(c.e) || (c.s !== null && c.s !== "present" && c.s !== "absent")) return { ok: false };
-      if (c.r !== null && (c.s !== "absent" || !REASONS.includes(c.r))) return { ok: false };
-      if (c.b !== undefined && c.b !== "parent") return { ok: false };
-    }
+    if (!changes.every(validChange)) return { ok: false };
     const account = await accountOrGuest();
     if (!account) return { ok: false };
     const supabase = await createSupabaseServer();
@@ -31,6 +34,25 @@ export async function saveMarks(batchId: string, date: string, changes: MarkChan
     if (error) return { ok: false };
     // S8: phone alerts to linked parents (Present, and Present → Absent), after the reply and the Undo window.
     pushAttendanceLater(account.profile.id, batchId, date, changes.filter((c) => c.s !== null).map((c) => c.e));
+    const r = data as { expected: number; present: number; absent: number };
+    return { ok: true, expected: r.expected, present: r.present, absent: r.absent };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/**
+ * S13c: the same save for a second class (its own table: the normal class's marks are never touched). The database
+ * checks the owner, the date and that each child is in this class. "Present" alerts share the once-a-day key.
+ */
+export async function saveSlotMarks(slotId: string, changes: MarkChange[]): Promise<SaveMarksResult> {
+  try {
+    if (!UUID.test(slotId) || !Array.isArray(changes) || changes.length < 1 || changes.length > 200 || !changes.every(validChange)) return { ok: false };
+    const account = await accountOrGuest();
+    if (!account) return { ok: false };
+    const { data, error } = await (await createSupabaseServer()).rpc("extra_slot_set", { p_slot: slotId, p_rows: changes });
+    if (error) return { ok: false };
+    pushSlotLater(account.profile.id, slotId, indiaToday(), changes.filter((c) => c.s === "present").map((c) => c.e));
     const r = data as { expected: number; present: number; absent: number };
     return { ok: true, expected: r.expected, present: r.present, absent: r.absent };
   } catch {

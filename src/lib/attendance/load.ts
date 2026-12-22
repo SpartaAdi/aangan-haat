@@ -5,6 +5,8 @@ import type { RowNotice } from "./notices";
 import type { DayTimes } from "@/lib/roster/format";
 import type { IsoDate, Mark, Reason } from "./rules";
 
+export type DaySlot = { id: string; start: string; end: string; n: number; picked: boolean; expected: number; present: number; absent: number };
+
 /** One active batch on a date: does it run that weekday, and that day's counts (SQL attendance_batches). */
 export type DayBatch = {
   id: string;
@@ -24,6 +26,8 @@ export type DayBatch = {
   base_start?: string;
   base_end?: string;
   on_day: boolean;
+  /** S13c: second classes on this date, each with its own counts (n = its place that day). */
+  slots?: DaySlot[];
   expected: number;
   present: number;
   absent: number;

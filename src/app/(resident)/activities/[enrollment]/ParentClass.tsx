@@ -234,10 +234,11 @@ export function ParentClass(p: {
             ? t("onLeave")
             : t("notMarked");
     const canReason = parentCanReason(r, p.today);
+    const day = r.label ?? dayDate(r.date, p.locale);
     return (
-      <li key={r.date} className="px-4 py-3" data-testid="history-row" data-date={r.date} data-status={r.status ?? (r.leave ? "leave" : "none")}>
+      <li key={r.slot ?? r.date} className="px-4 py-3" data-testid="history-row" data-date={r.date} data-status={r.status ?? (r.leave ? "leave" : "none")}>
         <div className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 text-body text-ink">{dayDate(r.date, p.locale)}</span>
+          <span className="min-w-0 flex-1 text-body text-ink">{day}</span>
           {r.makeup && <span className="rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="history-makeup">{t("makeup")}</span>}
           <span
             className={cn(
@@ -254,7 +255,7 @@ export function ParentClass(p: {
           <p className="mt-1 text-small text-ink-3" data-testid="reason-by-host">{hostWord("reasonByHost", "reasonByHostNoName")}</p>
         )}
         {canReason && (
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`${dayDate(r.date, p.locale)}: ${t("reasonLabel")}`}>
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`${day}: ${t("reasonLabel")}`}>
             {REASONS.map((k) => (
               <button key={k} type="button" aria-pressed={r.reason === k} onClick={() => void setRowReason(r, k)} className={chip(r.reason === k)} data-testid={`row-reason-${k}`}>
                 {ta(`reasons.${k}`)}

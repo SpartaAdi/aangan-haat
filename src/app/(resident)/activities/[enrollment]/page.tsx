@@ -6,6 +6,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import type { Notice, ParentRow } from "@/lib/attendance/notices";
 import { indiaMinutes } from "@/lib/attendance/rules";
+import { nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { dayDate } from "@/lib/attendance/format";
 import { dayText, labelsFrom, timeRange } from "@/lib/host/timings";
@@ -32,6 +33,8 @@ type Raw = {
   /** S10b: one-off extra classes, today … +14 days. */
   extras?: { date: string; start: string; end: string }[];
   extra_today?: boolean;
+  /** S13c: this child's second classes, today … +14 days (n = its place among the child's classes that day). */
+  slots?: { date: string; start: string; end: string; n: number }[];
   business: string;
   page_code: string | null;
   host_first_name: string | null;
@@ -41,7 +44,8 @@ type Raw = {
   joined_on: string;
   today: string;
   notices: Notice[];
-  rows: ParentRow[];
+  /** S13c: start / end only on a day with two classes for this child; n on a second class. */
+  rows: (ParentRow & { start?: string; end?: string; n?: number })[];
 };
 
 /**
@@ -55,13 +59,14 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?next=/activities/${enrollment}`);
   const supabase = await createSupabaseServer();
-  const [{ data, error }, feesRes, t, tw, tf, tr, locale] = await Promise.all([
+  const [{ data, error }, feesRes, t, tw, tf, tr, ts, locale] = await Promise.all([
     supabase.rpc("my_attendance", { p_enrollment: enrollment }),
     supabase.rpc("my_fees", { p_enrollment: enrollment }),
     getTranslations("parentClass"),
     getTranslations("when"),
     getTranslations("fees"),
     getTranslations("roster"),
+    getTranslations("slot"),
     getLocale() as Promise<Locale>,
   ]);
   if (error || !data) notFound();
@@ -88,9 +93,18 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
     ...(d.cancels ?? []).map((date) => ({ date, text: t("cancelledOn", { date: dayDate(date, locale) }) })),
     // S10b: "Extra class · Sat 14 Dec, 5–6 PM".
     ...(d.extras ?? []).map((x) => ({ date: x.date, text: t("extraOn", { date: dayDate(x.date, locale), time: timeRange(x.start, x.end) }) })),
+    // S13c: "2nd class · Sat 26 Dec, 6–7 PM".
+    ...(d.slots ?? []).map((x) => ({ date: x.date, text: ts("on", { nth: ts(nthKey(x.n)), date: dayDate(x.date, locale), time: timeRange(x.start, x.end) }) })),
   ]
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((c) => c.text);
+
+  // S13c: two classes on one day = two lines, each with its time (worded here, so the screen's own code stays the same size).
+  const rows: ParentRow[] = d.rows.map(({ start, end, n, ...r }) => {
+    if (!start || !end) return r;
+    const on = { date: dayDate(r.date, locale), time: timeRange(start, end) };
+    return { ...r, label: n ? ts("on", { nth: ts(nthKey(n)), ...on }) : `${on.date}, ${on.time}` };
+  });
 
   return (
     <>
@@ -122,7 +136,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
         today={d.today}
         nowMin={indiaMinutes()}
         notices={d.notices}
-        rows={d.rows}
+        rows={rows}
         locale={locale}
         alerts={{ mode: pushMode(), publicKey: vapidPublicKey() }}
         fees={

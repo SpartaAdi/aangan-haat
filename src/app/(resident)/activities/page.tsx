@@ -8,6 +8,7 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { leaveIfHostView } from "@/lib/auth/mode";
 import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { batchWhen, shortDate, type DayTimes } from "@/lib/roster/format";
+import { nthKey } from "@/lib/attendance/slots";
 import { dayDate } from "@/lib/attendance/format";
 import { indiaMinutes, indiaToday, weekday } from "@/lib/attendance/rules";
 import type { TodayInfo } from "./TodayAbsent";
@@ -72,6 +73,8 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     // S10: trials on top, and the one-time consent card, in the same round trip.
     // S10b: started with the rest (same round trip); read below.
     const extrasP = supabase.rpc("my_extra_classes");
+    // S13c: second classes and classes for chosen students (only their parents get them).
+    const slotsP = supabase.rpc("my_extra_slots");
     const [{ data }, tw, tm, locale, c, u, tr, cc, tf] = await Promise.all([
       supabase.rpc("my_classes"),
       getTranslations("when"),
@@ -92,6 +95,19 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     for (const x of (xr.data ?? []) as { enrollment_id: string; session_date: string; start_time: string; end_time: string }[]) {
       if (!nextExtra.has(x.enrollment_id)) nextExtra.set(x.enrollment_id, x);
     }
+    const ts = await getTranslations("slot");
+    const nextSlot = new Map<string, { session_date: string; start_time: string; end_time: string; n: number }>();
+    for (const x of ((await slotsP).data ?? []) as { enrollment_id: string; session_date: string; start_time: string; end_time: string; n: number }[]) {
+      if (!nextSlot.has(x.enrollment_id)) nextSlot.set(x.enrollment_id, x);
+    }
+    // One line on the card: whichever comes first.
+    const extraLine = (id: string): string | null => {
+      const x = nextExtra.get(id);
+      const s = nextSlot.get(id);
+      if (s && (!x || `${s.session_date} ${s.start_time}` < `${x.session_date} ${x.start_time}`))
+        return ts("on", { nth: ts(nthKey(s.n)), date: dayDate(s.session_date, locale), time: timeRange(s.start_time, s.end_time) });
+      return x ? tm("extraNext", { date: dayDate(x.session_date, locale), time: timeRange(x.start_time, x.end_time) }) : null;
+    };
     // S10e Part A: "Absent today" on the card. For a class that may run today (its weekday, or an extra class today),
     // the class screen's own read says whether it really does (not cancelled, joined, today's end time) and whether an
     // Absent today was already sent. Usually 0–2 classes; they run in parallel.
@@ -130,9 +146,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
           ? tm("forYou")
           : tm("childBand", { band: c.age_band.replace("-", "–") }),
       left: c.status === "left" ? tm("leftOn", { date: shortDate(c.left_on ?? "", locale) }) : null,
-      extra: nextExtra.has(c.enrollment_id)
-        ? tm("extraNext", { date: dayDate(nextExtra.get(c.enrollment_id)!.session_date, locale), time: timeRange(nextExtra.get(c.enrollment_id)!.start_time, nextExtra.get(c.enrollment_id)!.end_time) })
-        : null,
+      extra: extraLine(c.enrollment_id),
       today: todayInfo.get(c.enrollment_id) ?? null,
     }));
   }
