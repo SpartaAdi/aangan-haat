@@ -12,7 +12,7 @@ import { allPresentChanges } from "@/lib/attendance/host-notices";
 import { counts, nextMark, REASONS, type IsoDate, type Reason } from "@/lib/attendance/rules";
 import { notify, TOAST_HOST_EVENT } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { saveMarks, type MarkChange } from "../../actions";
+import type { MarkChange, SaveMarksResult } from "../../actions";
 import type { MakeupCtx } from "./MakeupSheet";
 
 // The batch / date pickers load on first open (Vaul + the lists), so the screen itself stays small.
@@ -62,6 +62,8 @@ export function MarkSheet({
   capacity,
   batches,
   makeupText,
+  save,
+  base,
 }: {
   batch: PickerBatch;
   date: IsoDate;
@@ -77,7 +79,12 @@ export function MarkSheet({
   batches: PickerBatch[];
   locale: Locale;
   /** S9c V-11 / M-1: the make-up link's words and the line under it, rendered on the server ([label, note]). */
-  makeupText: [React.ReactNode, React.ReactNode];
+  makeupText?: [React.ReactNode, React.ReactNode];
+  /** S13c: the save, already tied on the server to one class of one date (saveMarks or saveSlotMarks), so a mark, Undo
+      or "All present" can only ever reach the class this screen was opened for. No make-ups in a second class. */
+  save: (changes: MarkChange[]) => Promise<SaveMarksResult>;
+  /** This screen's address ("Tell parents" lives under it). */
+  base: string;
 }) {
   const t = useTranslations("attendance");
   const [rows, setRows] = useState<Row[]>(initial);
@@ -139,7 +146,7 @@ export function MarkSheet({
     queue.current = queue.current.then(async () => {
       let ok = false;
       try {
-        ok = (await saveMarks(batch.id, date, changes)).ok;
+        ok = (await save(changes)).ok;
       } catch {
         ok = false;
       }
@@ -344,18 +351,22 @@ export function MarkSheet({
         {/* S9c V-11 / M-1: plain words; nobody left to add → greyed, no empty sheet. The line under it comes from the
             server (makeupText) and CSS picks which sentence shows (and greys a disabled text link, globals.css), so this
             screen's code stays the same size (+0 KB rule). */}
-        <button
-          onPointerDown={warmMakeup}
-          type="button"
-          onClick={() => setMakeup(true)}
-          disabled={!others.length}
-          className="pressable inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand underline underline-offset-4"
-          data-testid="add-makeup"
-        >
-          <Plus className="size-5" aria-hidden />
-          {makeupText[0]}
-        </button>
-        {makeupText[1]}
+        {makeupText && (
+          <>
+            <button
+              onPointerDown={warmMakeup}
+              type="button"
+              onClick={() => setMakeup(true)}
+              disabled={!others.length}
+              className="pressable inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand underline underline-offset-4"
+              data-testid="add-makeup"
+            >
+              <Plus className="size-5" aria-hidden />
+              {makeupText[0]}
+            </button>
+            {makeupText[1]}
+          </>
+        )}
       </main>
 
       {showBar && (
@@ -364,7 +375,7 @@ export function MarkSheet({
             {c.absent > 0 && (
               // A plain link: the list loads only when opened.
               <Link
-                href={`/host/attendance/${batch.id}/${date}/tell`}
+                href={`${base}/tell`}
                 prefetch={false}
                 className={cn(BAR_BTN, c.unmarked > 0 ? BAR_SECONDARY : BAR_WHATSAPP)}
                 data-slot="button"

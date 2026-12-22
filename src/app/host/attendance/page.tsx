@@ -8,8 +8,9 @@ import type { Locale } from "@/i18n/config";
 import { dayDate, lastClassDay } from "@/lib/attendance/format";
 import { loadDayBatches } from "@/lib/attendance/load";
 import { indiaMinutes, indiaToday, pickBatch } from "@/lib/attendance/rules";
+import { nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { labelsFrom } from "@/lib/host/timings";
+import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { loadMyPages } from "@/lib/host/load";
 import { batchWhen } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -38,13 +39,16 @@ export default async function AttendanceEntry({ searchParams }: { searchParams: 
   const batches = (await Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, today).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))))
     .flat()
     .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
-  const now = pick === "1" ? null : pickBatch(batches, indiaMinutes());
-  if (now) redirect(`/host/attendance/${now.id}/${today}`);
+  // S13c: a second class today is a class of its own here: it opens when it is the one running.
+  const slots = batches.flatMap((b) => (b.slots ?? []).map((s) => ({ ...s, name: b.name, page: b.page, on_day: true, href: `/host/attendance/${b.id}/${today}/class/${s.id}` })));
+  const now = pick === "1" ? null : pickBatch([...batches.map((b) => ({ ...b, href: `/host/attendance/${b.id}/${today}` })), ...slots], indiaMinutes());
+  if (now) redirect(now.href);
 
-  const [t, tt, tw, locale] = await Promise.all([
+  const [t, tt, tw, ts, locale] = await Promise.all([
     getTranslations("attendance"),
     getTranslations("today"),
     getTranslations("when"),
+    getTranslations("slot"),
     getLocale() as Promise<Locale>,
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
@@ -77,6 +81,18 @@ export default async function AttendanceEntry({ searchParams }: { searchParams: 
                   </li>
                 );
               })}
+              {slots.map((s) => (
+                <li key={s.id}>
+                  <Link href={s.href} prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="pick-slot">
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-body-strong text-ink">{s.name}</span>
+                      <span className="block break-words text-small text-ink-2">{[several ? s.page : null, ts("line", { nth: ts(nthKey(s.n)), time: timeRange(s.start, s.end) }), s.picked ? ts("picked") : null].filter(Boolean).join(" · ")}</span>
+                      <span className="mt-0.5 block text-small font-semibold text-brand">{t("today")}</span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </>
         )}

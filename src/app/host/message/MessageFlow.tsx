@@ -47,7 +47,7 @@ export function MessageFlow({
   page: string;
   today: IsoDate;
   locale: Locale;
-  start: { kind: MessageKind; batch: string; text: string } | null;
+  start: { kind: MessageKind; batch: string; text: string; /** S13c: only these students' parents. */ chosen?: string[] } | null;
   linkGone: boolean;
 }) {
   const t = useTranslations("message");
@@ -56,8 +56,10 @@ export function MessageFlow({
   const [step, setStep] = useState<"pick" | "holiday" | "compose" | "sent">(start?.text ? "compose" : start?.kind === "holiday" ? "holiday" : "pick");
   const [kind, setKind] = useState<MessageKind>(start?.kind ?? "custom");
   const [batch, setBatch] = useState<string>(start?.batch ?? (batches.length === 1 ? batches[0]!.id : ""));
-  const [who, setWho] = useState<Who>("all");
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [who, setWho] = useState<Who>(start?.chosen ? "some" : "all");
+  const [chosen, setChosen] = useState<string[]>(start?.chosen ?? []);
+  /** S13c: second classes a holiday removed. */
+  const [gone, setGone] = useState(0);
   const [text, setText] = useState(start?.text ?? "");
   const [problem, setProblem] = useState<string | null>(null);
   const [result, setResult] = useState<{ app: number; whatsapp: WaRow[] } | null>(null);
@@ -108,6 +110,7 @@ export function MessageFlow({
       const r = await setHoliday(batch === ALL ? null : batch, from, to);
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "holidayProblem.order" : "failed"));
       void notify(t("holidaySaved", { n: r.days }));
+      setGone(r.slots);
       const v = { page, from: dayDate(from, locale), to: dayDate(to, locale), date: dayDate(from, locale), batch: current?.name ?? "" };
       setKind("holiday");
       setWho("all");
@@ -230,6 +233,9 @@ export function MessageFlow({
       {step === "compose" && (
         <>
           <h1 className="font-display text-h2 text-ink">{t("composeTitle")}</h1>
+          {gone > 0 && kind === "holiday" && (
+            <p role="status" className="rounded-card bg-warn/10 p-3 text-body text-warn-ink" data-testid="msg-holiday-slots">{t("holidaySlots", { n: gone })}</p>
+          )}
           {batch !== ALL && (
             <section className="space-y-2">
               <h2 className="text-body font-semibold text-ink">{t("toWhom")}</h2>

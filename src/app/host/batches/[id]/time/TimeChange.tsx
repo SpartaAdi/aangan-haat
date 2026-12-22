@@ -13,7 +13,7 @@ import { timeOnDay, type DayTimes } from "@/lib/roster/format";
 import { plusHour } from "@/lib/roster/batch-name";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { cancelOnce, changeTimeOnce, removeCancel, removeExtraClass, removeTimeChange } from "../../actions";
+import { cancelOnce, changeTimeOnce, removeCancel, removeExtraClass, removeSecondClass, removeTimeChange } from "../../actions";
 
 const chip = (on: boolean) =>
   cn(
@@ -25,7 +25,7 @@ const outline = "pressable inline-flex min-h-11 items-center justify-center gap-
 
 type Change = { date: string; dateText: string; time: string };
 /** S8: a cancelled date (time = ""). S10b: an extra class (its id). */
-type Item = Change & { cancelled?: boolean; extra?: string };
+type Item = Change & { cancelled?: boolean; extra?: string; /** S13c: a second class (its id). */ slot?: string };
 
 /** The next class dates, as tap-to-pick chips (DESIGN §8: examples, not blank fields). */
 function nextClassDates(days: number[], today: IsoDate, last: IsoDate, n: number): IsoDate[] {
@@ -92,8 +92,11 @@ export function TimeChange({
       return start(async () => {
         const r = await cancelOnce(batch.id, date);
         if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.notClassDay" : r.problem === "marked" ? "problem.marked" : "problem.failed"));
-        void notify(r.extraRemoved ? t("extraRemoved") : t("cancelSaved"));
-        router.push(toMessage({ kind: "cancel", date }));
+        // S13c: only the normal class is off. The message to the whole batch never mentions a chosen-students class.
+        const still = r.still ?? [];
+        const all = still.find((s) => !s.picked);
+        void notify(still[0] ? t("stillOn", { time: still.map((s) => timeRange(s.start, s.end)).join(", ") }) : r.extraRemoved ? t("extraRemoved") : t("cancelSaved"));
+        router.push(toMessage({ kind: "cancel", date, ...(all ? { still: `${all.start}-${all.end}` } : {}) }));
       });
     }
     if (!from || !to || to <= from) return setProblem(t("problem.times"));
@@ -107,6 +110,14 @@ export function TimeChange({
 
   const remove = (c: Item) =>
     start(async () => {
+      if (c.slot) {
+        const x = await removeSecondClass(batch.id, c.slot);
+        if (!x.ok) return void notify(x.problem === "marked" ? t("problem.marked") : t("problem.failed"));
+        void notify(t("extraRemoved"));
+        // Only the parents who had it: the chosen students', or the whole batch.
+        setTell(toMessage({ kind: "custom", off: "1", date: x.date, start: x.start, end: x.end, ...(x.to ? { to: x.to.join(",") } : {}) }));
+        return router.refresh();
+      }
       if (c.extra) {
         // S10b: removing an extra class = parents may need "cancelled" (refused once anyone is marked that day).
         const x = await removeExtraClass(batch.id, c.extra);
@@ -194,7 +205,7 @@ export function TimeChange({
         ) : (
           <ul className="space-y-2" data-testid="time-list">
             {changes.map((c) => (
-              <li key={`${c.date}${c.cancelled ? "x" : c.extra ? "e" : ""}`} className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-card" data-testid="time-item" data-cancelled={c.cancelled ? "1" : "0"} data-extra={c.extra ? "1" : "0"}>
+              <li key={c.slot ?? `${c.date}${c.cancelled ? "x" : c.extra ? "e" : ""}`} className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-card" data-testid="time-item" data-cancelled={c.cancelled ? "1" : "0"} data-extra={c.extra ? "1" : "0"} data-slot={c.slot ? "1" : "0"}>
                 <span className="min-w-0 flex-1">
                   <span className="block text-body font-semibold text-ink">{c.dateText}</span>
                   <span className={cn("block text-small", c.cancelled ? "font-semibold text-danger" : "text-ink-2")}>{c.cancelled ? t("cancelledWord") : c.time}</span>

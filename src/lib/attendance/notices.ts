@@ -75,6 +75,9 @@ export type ParentRow = {
   reason_by: "host" | "parent" | null;
   makeup: boolean;
   leave: boolean;
+  /** S13c: a second class's id; `label` = the line's words on a day with two classes (from the server). */
+  slot?: string;
+  label?: string;
 };
 
 /**

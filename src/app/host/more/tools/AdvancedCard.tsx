@@ -4,19 +4,22 @@ import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { setFeature } from "@/app/host/features/actions";
 import { Switch } from "@/components/aangan/Switch";
-import type { AdvancedTool } from "@/lib/host/features";
+import type { AdvancedTool, ToolGroup } from "@/lib/host/features";
 import { notify } from "@/lib/toast";
+
+type Key = AdvancedTool | Extract<ToolGroup, "scheduling">;
 
 /**
  * S10d Part E · Advanced features: only tools that exist today, each one line + On/Off.
  * Off hides the tool from menus; it never deletes anything the host saved with it.
  * S-IA build: moved from Profile to More › More tools, same switches and saving; the screen carries the title.
+ * S13c: + Scheduling (host_tool), the first new group.
  */
-export function AdvancedCard({ initial }: { initial: Record<AdvancedTool, boolean> }) {
+export function AdvancedCard({ initial }: { initial: Record<Key, boolean> }) {
   const t = useTranslations("advanced");
   const [on, setOn] = useState(initial);
   const [, start] = useTransition();
-  const tools: AdvancedTool[] = ["discounts", "fee_types", "poster"];
+  const tools: Key[] = ["scheduling", "discounts", "fee_types", "poster"];
   return (
     <section id="advanced" className="scroll-mt-20 rounded-card bg-surface px-4 py-3 shadow-card" data-testid="advanced-card">
       <ul className="divide-y divide-line">

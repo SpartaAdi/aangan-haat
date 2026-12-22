@@ -113,6 +113,28 @@ export function pushAttendanceLater(actor: string, batch: string, date: string, 
   });
 }
 
+/**
+ * S13c · marks saved in a second class: at most the day's one "present" alert (same key as the normal class), never
+ * "absent". The database sends nothing unless the class is today; `today` only words and tags the alert.
+ */
+export function pushSlotLater(actor: string, slot: string, today: string, enrollments: string[]): void {
+  if (!enrollments.length) return;
+  pushLater(async (sender, env) => {
+    const db = createSupabaseAdmin(env);
+    const { data, error } = await db.rpc("system_push_attendance_slot", { p_actor: actor, p_slot: slot, p_enrollments: enrollments });
+    if (error) throw new Error(`push slot: ${error.code}`);
+    const rows = (data ?? []) as Array<{ profile_id: string; enrollment_id: string; child: string | null; class: string; marked_at: string }>;
+    await deliver(
+      rows.map((r) => ({
+        profile: r.profile_id,
+        build: (t) => attendanceAlert(t, { kind: "present", enrollment: r.enrollment_id, date: today, child: r.child, className: r.class, markedAt: r.marked_at }),
+      })),
+      sender,
+      env,
+    );
+  });
+}
+
 /** A parent sent Running late / Absent today / On leave. One alert to the host (never the reason). */
 export function pushNoticeLater(actor: string, notice: string): void {
   pushLater(async (sender, env) => {

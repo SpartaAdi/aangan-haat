@@ -7,11 +7,14 @@ import type { Locale } from "@/i18n/config";
 import { dayDate, weekdayName } from "@/lib/attendance/format";
 import { loadSheet } from "@/lib/attendance/load";
 import { addDays, dateInWindow, indiaToday, weekday } from "@/lib/attendance/rules";
+import { loadSlots, nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
 import { timeOnDay, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "../../BackToToday";
+import { saveMarks } from "../../actions";
+import { DayClasses } from "../../DayClasses";
 import { MarkSheet } from "./MarkSheet";
 import { loadHostTrials } from "@/lib/trials/load";
 
@@ -35,7 +38,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   const own = await supabase.from("batch").select("business_id").eq("id", batch).maybeSingle();
   const businessId = (own.data as { business_id: string } | null)?.business_id;
   if (!businessId) redirect("/host/attendance");
-  const [sheet, batchesRes, t, locale, trials, tt, extrasRes] = await Promise.all([
+  const [sheet, batchesRes, t, locale, trials, tt, extrasRes, slots, ts] = await Promise.all([
     loadSheet(supabase, batch, date),
     supabase.from("batch").select("id, name, days, start_time, end_time, day_times").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
     getTranslations("attendance"),
@@ -53,9 +56,18 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
       .lte("session_date", today)
       .neq("session_date", date)
       .order("session_date", { ascending: false }),
+    // S13c: second classes of the last 30 days: this date's as links; other dates only when it isn't a class day
+    // (a class day is one tap away in the date picker, and its screen shows them).
+    loadSlots(supabase, batch, addDays(today, -30), today),
+    getTranslations("slot"),
   ]);
   if (!sheet) notFound();
   const otherExtras = ((extrasRes.data ?? []) as { session_date: string }[]).map((r) => r.session_date);
+  const normalOn = !sheet.cancelled && (sheet.extra === true || sheet.batch.days.includes(weekday(date)));
+  const daySlots = slots
+    .filter((s) => s.session_date === date)
+    .map((s, i) => ({ href: `/host/attendance/${batch}/${date}/class/${s.id}`, label: ts("line", { nth: ts(nthKey(i + 1 + (normalOn ? 1 : 0))), time: timeRange(s.start_time, s.end_time) }) }));
+  const otherSlots = slots.filter((s) => s.session_date !== date && !otherExtras.includes(s.session_date) && !sheet.batch.days.includes(weekday(s.session_date))).reverse();
   const trialNames = trials
     .filter((x) => x.state === "accepted" && x.batch_id === batch && x.date === date)
     .map((x) => (x.for_self ? (x.parent ?? tt("trialChip")) : `${x.child ?? ""} (${x.age_band.replace("-", "–")})`));
@@ -72,6 +84,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
     return (
       <>
         <TopBar title={t("title")} start={<BackToToday />} />
+        <DayClasses items={daySlots} />
         <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
           <section className="rounded-card bg-surface p-5 shadow-card" data-testid="att-cancelled">
             <CalendarX2 className="size-8 text-danger" aria-hidden />
@@ -95,12 +108,20 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
           <span className="inline-flex rounded-chip bg-brand-tint px-2.5 py-1 text-small font-semibold text-brand">{t("extraLine")}</span>
         </p>
       )}
-      {otherExtras.length > 0 && (
+      <DayClasses items={daySlots} />
+      {otherExtras.length + otherSlots.length > 0 && (
         <ul className="mx-auto flex max-w-lg flex-wrap gap-x-4 px-4 pt-1" data-testid="att-other-extras">
           {otherExtras.map((d) => (
             <li key={d}>
               <Link href={`/host/attendance/${batch}/${d}`} prefetch={false} className="pressable inline-flex min-h-11 items-center text-small font-semibold text-brand underline underline-offset-4" data-testid="att-other-extra">
                 {t("extraOther", { date: dayDate(d, locale) })}
+              </Link>
+            </li>
+          ))}
+          {otherSlots.map((s) => (
+            <li key={s.id}>
+              <Link href={`/host/attendance/${batch}/${s.session_date}/class/${s.id}`} prefetch={false} className="pressable inline-flex min-h-11 items-center text-small font-semibold text-brand underline underline-offset-4" data-testid="att-other-slot">
+                {ts("on", { nth: ts("n1"), date: dayDate(s.session_date, locale), time: timeRange(s.start_time, s.end_time) })}
               </Link>
             </li>
           ))}
@@ -128,6 +149,8 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
         capacity={sheet.batch.capacity}
         batches={batches}
         locale={locale}
+        save={saveMarks.bind(null, batch, date)}
+        base={`/host/attendance/${batch}/${date}`}
         makeupText={[
           t("addFromOther"),
           <>
