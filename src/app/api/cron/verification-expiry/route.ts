@@ -81,8 +81,11 @@ export async function GET(req: NextRequest) {
     // S12a: closed complaints, help requests and page reports are kept 1 year after closing.
     const closedRecs = await db.rpc("system_purge_closed_records");
     const closedRecordsPurged = closedRecs.error ? null : (closedRecs.data as Record<string, number> | null);
-    const failed = accounts === null || accounts.failed > 0 || closedRecordsPurged === null || report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged, accounts, closedRecordsPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S13c: waitlist entries close after 180 days and are deleted 90 days after closing; stale offers go.
+    const sched = await db.rpc("system_purge_scheduling");
+    const schedulingPurged = sched.error ? null : (sched.data as Record<string, number> | null);
+    const failed = schedulingPurged === null || accounts === null || accounts.failed > 0 || closedRecordsPurged === null || report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged, accounts, closedRecordsPurged, schedulingPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

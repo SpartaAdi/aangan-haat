@@ -19,6 +19,8 @@ This notice explains what personal data Aangan holds, why, who sees it, how long
 | Attendance (present or absent, and a reason: Sick, Travel or Other), make-up classes | The host, and the parent for reasons | Knowing who came; the parent sees their own child's record |
 | Parent notices: "Running late", "Absent today", "On leave" with dates and an optional reason (Sick, Travel or Other) | The parent | Letting the host know |
 | Fees: amount due each month, discount, "I've paid", "Mark paid" with the way it was paid (UPI, cash or other) | The host and the parent | Each side's record of fees. No money passes through Aangan |
+| Waitlist for a full class: the child's first name and age group (or that it's for you), when you joined, when the host offered a seat | The parent, or the adult joining for themselves | To hold your place in the host's list and let her offer you a seat |
+| Fee pause: the first and last date a monthly fee is paused | The host | To work out that month's fee when a child is away |
 | If you sell food: your FSSAI registration number, our check of it on FoSCoS (result, reason, date), your Food Seller Declaration (wording version, date, time), your menu | You | To meet the food rules for selling on Aangan. The number shows on your live page |
 | A food seller's order log: the customer's first name, tower and flat (optional), items, pickup date, Ready / Collected / Paid | The food seller (typed in by her) | Her own record of orders she got on WhatsApp. Never public; nobody else sees it. Orders are placed on WhatsApp, not in Aangan |
 | A service or made-at-home host's job / order log: the customer's first name, tower and flat (optional), items, date, Done, Paid and how | The host (typed in by her) | Her own record of requests she got on WhatsApp. Never public; nobody else sees it. Requests are sent on WhatsApp, not in Aangan |
@@ -48,8 +50,9 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 |---|---|
 | Anyone with a page link (no sign-in needed) | A live page: its name, what it offers, the tower (never the flat), the host's first name, bio, "Host states", photos of the space, batch times, fees and seats left. Pages are kept out of search engines |
 | Anyone signed in to Aangan | Everything above, plus the host's mobile number when they tap "WhatsApp {name}" on a live page (to open a WhatsApp chat with her) |
-| A host | For her own students only: the parent's name and full mobile number, the child's first name and age group, days, attendance, notices, fees and discounts. She can download her students and each month's fees to Excel. She never sees your flat number or your tower |
-| A parent whose number is on a host's list, after confirming it (below) | Their own children's class, days, attendance, notices, fees and discounts, and the host's first name and UPI ID. Never other children |
+| A host | For her own students only: the parent's name and full mobile number, the child's first name and age group, days, attendance, notices, fees, discounts and fee pauses. She can download her students and each month's fees to Excel. She never sees your flat number or your tower |
+| A host with a waitlist | For people waiting for her own full class: the child's first name and age group, the parent's first name and the date they joined. The parent's mobile number only after she offers them a seat. Never the flat or tower. Other parents and the public never see who is waiting, or how many |
+| A parent whose number is on a host's list, after confirming it (below) | Their own children's class, days, attendance, notices, fees, discounts and fee pauses, and the host's first name and UPI ID. Never other children |
 | {{OPERATOR}} as admin | What is needed to check flats, run drafts, answer complaints and keep the app working. Opening a flat document or showing a person's full mobile number needs a stated reason and is logged |
 | Service providers (section 6) | Only what they need to run their part |
 | Police, courts, government | Only when the law requires it, for example under the POCSO Act or a court order |
@@ -70,6 +73,8 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 | A child on a host's list, with attendance, notices and days | While the child is in that host's classes. 90 days after the child has left all of that host's classes, the names and phone number are erased and the attendance and notices are deleted. The host can also remove a record at any time. If a parent takes back a child's details (Profile → Privacy & data → What you agreed to), the child's name, attendance and notices are deleted at once; the host keeps only fee amounts and paid dates, shown as "Removed student" |
 | Parent notices | Deleted 30 days after their last day |
 | Fee records | While the student is on the list. After the 90-day clean-up above, the amounts and dates stay in the host's records without any name or phone number |
+| Waitlist | The name is deleted at once when you leave, join the class, are removed, take back your choice, or the class closes. If nothing happens for 180 days, the entry closes by itself. The rest of the entry is deleted 90 days after it closes |
+| Fee pauses | With that month's fee record |
 | A food seller's order log | Deleted 180 days after the pickup date. She can download it as Excel at any time |
 | A service or made-at-home host's job / order log | Deleted 180 days after the job date. She can download it as Excel at any time |
 | Tiffin skip / pause notices · tiffin dues | Notices deleted 180 days after they end; dues deleted after 13 months. The rest of the roster stays until the seller deletes it or her page is deleted |

@@ -18,6 +18,7 @@ export const SHEETS = [
   "complaints",
   "page_reports",
   "trials",
+  "waitlists",
   "children",
   "children_attendance",
   "children_notices",
@@ -28,6 +29,7 @@ export const SHEETS = [
   "pages",
   "classes",
   "students",
+  "waitlist_requests",
   "attendance",
   "fees",
   "menu",
@@ -37,6 +39,7 @@ export const SHEETS = [
   "tiffin_customers",
   "messages_sent",
   "tools",
+  "offers",
 ] as const;
 export type SheetKey = (typeof SHEETS)[number];
 

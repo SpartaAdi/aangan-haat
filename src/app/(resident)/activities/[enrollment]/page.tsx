@@ -8,7 +8,7 @@ import type { Notice, ParentRow } from "@/lib/attendance/notices";
 import { indiaMinutes } from "@/lib/attendance/rules";
 import { nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { dayDate } from "@/lib/attendance/format";
+import { dateRange, dayDate } from "@/lib/attendance/format";
 import { dayText, labelsFrom, timeRange } from "@/lib/host/timings";
 import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -59,7 +59,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?next=/activities/${enrollment}`);
   const supabase = await createSupabaseServer();
-  const [{ data, error }, feesRes, t, tw, tf, tr, ts, locale] = await Promise.all([
+  const [{ data, error }, feesRes, t, tw, tf, tr, ts, tpz, locale] = await Promise.all([
     supabase.rpc("my_attendance", { p_enrollment: enrollment }),
     supabase.rpc("my_fees", { p_enrollment: enrollment }),
     getTranslations("parentClass"),
@@ -67,6 +67,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
     getTranslations("fees"),
     getTranslations("roster"),
     getTranslations("slot"),
+    getTranslations("feePause"),
     getLocale() as Promise<Locale>,
   ]);
   if (error || !data) notFound();
@@ -77,6 +78,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
     off: tr("offWord"),
     reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
     sessions: (n: number, fee: string) => tf("sessions", { n, fee }),
+    paused: (from: string, to: string) => tpz("paused", { dates: dateRange(from, to, locale) }),
   };
   const d = data as Raw;
   const L = labelsFrom((k, v) => tw(k as never, v as never));

@@ -8,6 +8,9 @@ import { timeRange } from "@/lib/host/timings";
  * add the new version to private.child_consent_version_ok() in a migration. */
 export const CHILD_CONSENT_VERSION = "child-1";
 
+/** S13c: the trial whose Enrol was just refused as full (Trial requests › "Keep a waitlist?"). */
+export const FULL_TRIAL_COOKIE = "aangan_full_trial";
+
 export type AgeBand = "2-4" | "5-7" | "8-10" | "11-13" | "adults";
 export const CHILD_BANDS: AgeBand[] = ["2-4", "5-7", "8-10", "11-13"];
 

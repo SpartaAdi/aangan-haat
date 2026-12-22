@@ -5,14 +5,17 @@ import { redirect } from "next/navigation";
 import { StatTile } from "@/components/aangan/StatTile";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
+import { dateRange } from "@/lib/attendance/format";
 import { firstName, indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { dueLine, fillTemplate, monthName, monthShort, monthStart, owed, shiftMonth, type FeesMonth } from "@/lib/fees/format";
+import { loadFeatures } from "@/lib/host/features";
 import { loadMyPages } from "@/lib/host/load";
 import { loadMyUpis, sameUpiFor } from "@/lib/host/upi";
 import { formatINR } from "@/lib/rules/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
+import { PauseOffer, type PauseOfferData } from "@/components/aangan/OfferCard";
 import { BackToToday } from "../attendance/BackToToday";
 import { FeesList } from "./FeesList";
 import { UpiCard } from "./UpiCard";
@@ -40,19 +43,25 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const asked = monthStart(m);
   const month = asked && asked <= thisMonth && asked >= first ? asked : thisMonth;
   // fees_month checks each page is hers (and brings its dues up to date); one call per page, in parallel.
-  const [months, t, tr, locale, upis, td] = await Promise.all([
+  const [months, t, tr, locale, upis, td, tp, features, away] = await Promise.all([
     Promise.all(pages.map((p) => supabase.rpc("fees_month", { p_business: p.id, p_month: month }))),
     getTranslations("fees"),
     getTranslations("roster"),
     getLocale() as Promise<Locale>,
     loadMyUpis(supabase),
     getTranslations("myData"),
+    getTranslations("feePause"),
+    loadFeatures(),
+    // S13c: one card when a parent's leave covers 7+ days of this month (reads only).
+    month === thisMonth ? supabase.rpc("host_pause_offer") : null,
   ]);
+  const offer = (away?.data ?? null) as PauseOfferData | null;
   const hostFirst = firstName(account.profile.full_name);
   const words = {
     off: tr("offWord"),
     reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
     sessions: (n: number, fee: string) => t("sessions", { n, fee }),
+    paused: (from: string, to: string) => tp("paused", { dates: dateRange(from, to, locale) }),
   };
   const groups = pages.map((page, i) => {
     const data = (months[i]?.data ?? { month, upi: null, collected: 0, pending: 0, waived: 0, rows: [] }) as FeesMonth;
@@ -64,7 +73,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         child: r.child ?? "",
         batch: r.batch,
         month: monthShort(month, locale),
-        amount,
+        amount: r.pause ? `${amount} (${words.paused(r.pause.from, r.pause.to)})` : amount,
         // The reminder asks for this row's own page's UPI ID.
         upi: data.upi ?? "",
         host: hostFirst || page.name,
@@ -87,6 +96,11 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         method: r.method,
         said: r.parent_said_at !== null,
         left: r.left,
+        // S13c: monthly fees only, while unpaid (the parent hasn't tapped "I've paid"); an existing pause stays editable.
+        pause:
+          r.cycle === "monthly" && r.status === "due" && r.parent_said_at === null && r.phone && r.base > 0 && (features.tools.scheduling || r.pause)
+            ? { href: `/host/fees/pause?e=${r.enrollment}&m=${month.slice(0, 7)}`, label: tp(r.pause ? "change" : "link") }
+            : null,
         remind: r.phone ? whatsappMessaging.whatsappLink(text, r.phone) : null,
       };
     });
@@ -133,6 +147,8 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           <StatTile value={formatINR(collected, locale)} label={t("collected")} tone="success" className="[&>p:first-child]:text-h2" />
           <StatTile value={formatINR(pending, locale)} label={t("pending")} tone={pending > 0 ? "warn" : "default"} className="[&>p:first-child]:text-h2" />
         </section>
+
+        {offer && <PauseOffer offer={offer} month={month.slice(0, 7)} />}
 
         {several ? (
           groups.map((g, i) => (

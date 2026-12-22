@@ -1,4 +1,4 @@
-import { CalendarPlus, CalendarX2, ChevronRight, Clock, Pencil } from "lucide-react";
+import { CalendarPlus, CalendarX2, ChevronRight, Clock, ListOrdered, Pencil } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -14,6 +14,8 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToBatches } from "../BackToBatches";
 import { RosterView } from "./RosterView";
 import { loadFeatures } from "@/lib/host/features";
+import { WaitlistOffer } from "@/components/aangan/OfferCard";
+import { loadWaitlistState } from "@/lib/waitlist/load";
 
 export const metadata = { title: "Batch" };
 export const dynamic = "force-dynamic";
@@ -29,12 +31,14 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
-  const [t, tw, locale, rows, features] = await Promise.all([
+  const [t, tw, locale, rows, features, wait, thw] = await Promise.all([
     getTranslations("roster"),
     getTranslations("when"),
     getLocale() as Promise<Locale>,
     loadRoster(supabase, page.id, batch.id, batch.days),
     loadFeatures(),
+    loadWaitlistState(supabase, batch.id),
+    getTranslations("hostWaitlist"),
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
 
@@ -67,6 +71,8 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
               { href: `/host/batches/${batch.id}/time?cancel=1`, icon: CalendarX2, label: t("cancelOnce"), testId: "cancel-day-link" },
               // S10d Part B: an extra class on any date up to 60 days.
               { href: `/host/today/extra?batch=${batch.id}&more=1`, icon: CalendarPlus, label: t("extraClass"), testId: "extra-class-link" },
+              // S13c run 2: the waitlist, with Scheduling On (Off: only while someone is still on it).
+              ...(wait && (wait.on || wait.waiting > 0) ? [{ href: `/host/batches/${batch.id}/waitlist`, icon: ListOrdered, label: thw("row", { n: wait.waiting }), testId: "waitlist-link" }] : []),
             ].map(({ href, icon: I, label, testId }) => (
               <li key={testId} className="border-b border-line last:border-b-0">
                 <Link href={href} prefetch={false} className="pressable flex min-h-12 items-center gap-3 py-2 text-body font-semibold text-brand" data-testid={testId}>
@@ -78,6 +84,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
             ))}
           </ul>
         </header>
+        {wait?.offer && <WaitlistOffer batch={{ id: batch.id, name: batch.name }} back={`/host/batches/${batch.id}`} />}
         <RosterView
           batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}
           rows={rows}

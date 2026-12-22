@@ -19,6 +19,7 @@ export type FeeItem = {
   said: boolean;
   left: boolean;
   remind: string | null;
+  pause: { href: string; label: string } | null;
 };
 
 const GROUPS = ["said", "due", "paid", "waived"] as const;

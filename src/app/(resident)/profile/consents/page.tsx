@@ -10,7 +10,7 @@ import { takeBackAlerts, takeBackChild } from "./actions";
 export const metadata = { title: "What you agreed to" };
 
 type Row = { purpose: string; granted: boolean; version: string; at: string };
-type Child = { kind: "student" | "trial"; id: string; child: string | null; page: string; granted: boolean | null; version: string | null; at: string | null };
+type Child = { kind: "student" | "trial" | "waitlist"; id: string; child: string | null; page: string; granted: boolean | null; version: string | null; at: string | null };
 
 const REQUIRED = new Set(["adult_declaration", "terms_privacy"]);
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
@@ -83,13 +83,13 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
                   <li key={c.id} className="space-y-1 py-3" data-testid="consent-child">
                     <p className="break-words text-body font-semibold text-ink">{t("childLine", { child, page: c.page })}</p>
                     <p className="text-small text-ink-2">
-                      {c.kind === "trial" ? `${t("childTrial")} · ` : ""}
+                      {c.kind === "trial" ? `${t("childTrial")} · ` : c.kind === "waitlist" ? `${t("childWaitlist")} · ` : ""}
                       {c.at ? (c.granted ? t("stateYes", { date: when(c.at), version: c.version ?? "" }) : t("stateNo", { date: when(c.at) })) : t("childNoChoice")}
                     </p>
                     <Confirm
                       label={t("takeBack")}
                       question={t("childSure", { child })}
-                      body={t("childSureBody", { child, page: c.page })}
+                      body={c.kind === "waitlist" ? t("waitlistSureBody", { child }) : t("childSureBody", { child, page: c.page })}
                       yes={t("childYes")}
                       no={t("cancel")}
                       action={takeBackChild}
