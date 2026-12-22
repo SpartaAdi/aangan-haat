@@ -241,7 +241,7 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 **Before 117:** on `/admin/pages`, turn **Levels and badges** **On**. **After 121:** turn it **Off** again, unless the lawyer has said yes.
 | # | Login | What to do | Expected result |
 |---|---|---|---|
-| 117 | Host | More → More tools → **Levels & badges** on. Open the test class → **Levels & badges** → pick **Level 1 to 5** → **Save**. | The test child reads "Waiting for the parent's OK", and you can't set a level. |
+| 117 | Host | More → More tools → **Levels & badges** on. Open the test class → **Levels & badges** → pick **Level 1 to 5** → **Save levels**. | The test child reads "Waiting for the parent's OK", and you can't set a level. |
 | 118 | Parent, then host | Parent: My activities → the class → **{child}'s progress** → tick the box → **Save**. Host: tap the child → **Level 2**. Parent: open it again. | Level 2 with today's date. No other child's name anywhere. |
 | 119 | Host + parent | Host: give **Performed on stage**, then tap it again to take it back. | The parent sees it appear, then go (open the screen again each time). |
 | 120 | Parent | On the progress screen: **Stop levels and badges** → **Yes, stop**. | Level and badges are gone on both phones; attendance and fees are still there. |
