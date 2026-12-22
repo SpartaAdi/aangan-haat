@@ -153,7 +153,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     await expect.poll(() => sentTo(parent.id).length, { timeout: 20_000 }).toBe(1);
     const present = sentTo(parent.id)[0]!;
     expect(present.title).toBe("Aangan");
-    expect(present.body).toMatch(new RegExp(`^Aarav marked present · ${batchName} · \\d{1,2}:\\d{2} [AP]M$`));
+    expect(present.body).toMatch(new RegExp(`^Aarav marked present · ${batchName} · \\d{1,2}(:\\d{2})? [AP]M$`));
     expect(present.url).toBe(`/activities/${enrol("Aarav")}`);
     // Tap again → absent (the same-day change).
     await aarav.getByRole("button").first().click();

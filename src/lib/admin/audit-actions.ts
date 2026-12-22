@@ -40,6 +40,8 @@ export const AUDIT_ACTIONS = [
   "host_agreement.accepted",
   // S13e trust (switches, hide / show stars; never who rated)
   "settings.ratings", "settings.recommendations", "rating.stars_hidden", "rating.stars_shown",
+  // S13b levels and badges (the switch; counts only: never a child, a level or who said yes)
+  "settings.levels_badges", "progress.stopped", "progress.purged",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

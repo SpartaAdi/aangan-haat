@@ -5,12 +5,15 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { Confirm } from "@/components/aangan/Confirm";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { progressStop } from "@/app/(resident)/progress-actions";
 import { takeBackAlerts, takeBackChild } from "./actions";
 
 export const metadata = { title: "What you agreed to" };
 
 type Row = { purpose: string; granted: boolean; version: string; at: string };
 type Child = { kind: "student" | "trial" | "waitlist"; id: string; child: string | null; page: string; granted: boolean | null; version: string | null; at: string | null };
+/** S13b: the yes for levels and badges, per child and class. */
+type Progress = { id: string; child: string | null; adult: boolean; class: string; page: string; version: string; at: string };
 
 const REQUIRED = new Set(["adult_declaration", "terms_privacy"]);
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
@@ -22,14 +25,15 @@ const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 export default async function ConsentsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/consents");
-  const [t, tc, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("common"), getLocale(), searchParams, createSupabaseServer()]);
+  const [t, tp, tc, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("myProgress"), getTranslations("common"), getLocale(), searchParams, createSupabaseServer()]);
   // Purposes come from the database; an unknown one shows its raw name rather than a missing-key error.
   const purposeLabel = (p: string) => {
     const key = `purpose.${p}` as Parameters<typeof t>[0];
     return t.has(key) ? t(key) : p;
   };
   const { data } = await supabase.rpc("my_consents");
-  const mine = (data ?? { account: [], children: [] }) as { account: Row[]; children: Child[] };
+  const mine = (data ?? { account: [], children: [] }) as { account: Row[]; children: Child[]; progress?: Progress[] };
+  const progress = mine.progress ?? [];
   const fmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const when = (iso: string) => fmt.format(new Date(iso));
 
@@ -39,9 +43,9 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{t("agreedTitle")}</h1>
         <p className="text-body text-ink-2">{t("agreedIntro")}</p>
-        {sp.done === "1" && (
+        {(sp.done === "1" || sp.done === "progress") && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="consent-done">
-            {t("takenBack")}
+            {sp.done === "1" ? t("takenBack") : t("progressStopped")}
           </p>
         )}
         {sp.e === "1" && (
@@ -102,6 +106,22 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
             </ul>
           )}
         </section>
+
+        {progress.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="font-display text-h2 text-ink">{t("progressTitle")}</h2>
+            <ul className={`${card} divide-y divide-line`}>
+              {progress.map((p) => (
+                <li key={p.id} className="space-y-1 py-3" data-testid="consent-progress">
+                  <p className="break-words text-body font-semibold text-ink">{p.adult ? t("progressSelf", { class: p.class }) : t("childLine", { child: p.child ?? "—", page: p.class })}</p>
+                  <p className="break-words text-small text-ink-2">{p.page}</p>
+                  <p className="text-small text-ink-2">{t("stateYes", { date: when(p.at), version: p.version })}</p>
+                  <Confirm label={tp("stop")} question={tp("stopSure")} body={tp("stopBody")} yes={tp("stopYes")} no={tp("stopNo")} action={progressStop} hidden={{ id: p.id, from: "consents" }} testId="progress-stop" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     </>
   );

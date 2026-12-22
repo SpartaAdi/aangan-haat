@@ -508,7 +508,7 @@
       "failed": "That didn't save. Try again.",
       "resumeFailed": "Can't resume: the page is missing something it needs to be live. Unpublish it instead.",
       "trust": {
-        "title": "Ratings and recommendations",
+        "title": "Ratings, recommendations, levels",
         "ratingsOn": "Ratings are On: parents can rate a class, and stars show from 5.",
         "ratingsOff": "Ratings are Off: nobody can rate, and no stars show anywhere. Saved ones are kept.",
         "recommendationsOn": "Recommendations are On: confirmed flats can recommend a page, and the count shows from 5.",
@@ -532,7 +532,11 @@
           "organised": "Fake or organised ratings",
           "complaint": "A complaint is being checked",
           "legal": "Legal request"
-        }
+        },
+        "levelsOn": "Levels and badges are On: class hosts can turn the tool on, and record a level once a parent says yes.",
+        "levelsOff": "Levels and badges are Off: nothing can be saved and nobody sees them. Saved ones are kept, and a parent can still delete theirs.",
+        "levelsTurnOn": "Turn levels and badges On",
+        "levelsTurnOff": "Turn levels and badges Off"
       }
     },
     "demand": {

@@ -16,6 +16,7 @@ import { formatINR } from "@/lib/rules/format";
 import { addDays, indiaToday, type IsoDate } from "@/lib/attendance/rules";
 import { dayMonth } from "@/lib/attendance/format";
 import { notify } from "@/lib/toast";
+import { copyLater } from "@/lib/copy-later";
 import { cn } from "@/lib/utils";
 import { deleteStudent, makeInvite, revokeInvite, saveStudent, type StudentChanges } from "../actions";
 import type { RosterBatch } from "./RosterView";
@@ -26,30 +27,6 @@ const chip = (on: boolean) =>
     on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
   );
 const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
-
-/** Copies text produced after an await. iPhone Safari needs the ClipboardItem-with-a-promise form for that. */
-async function copyLater(make: () => Promise<string | null>): Promise<boolean> {
-  try {
-    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-      let ok = true;
-      const blob = make().then((s) => {
-        if (!s) {
-          ok = false;
-          throw new Error("no text");
-        }
-        return new Blob([s], { type: "text/plain" });
-      });
-      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
-      return ok;
-    }
-    const s = await make();
-    if (!s) return false;
-    await navigator.clipboard.writeText(s);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts = true }: { open: boolean; onOpenChange: (o: boolean) => void; row: RosterRow; batch: RosterBatch; locale: Locale; discounts?: boolean }) {
   const t = useTranslations("roster");

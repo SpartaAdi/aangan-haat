@@ -65,6 +65,16 @@ export async function adminTrustSet(key: "ratings" | "recommendations", on: bool
   return { ok: true };
 }
 
+/** S13b · Levels and badges On / Off. Off stops saving and showing in the database itself; nothing is deleted. */
+export async function adminLevelsSet(on: boolean): Promise<Result> {
+  if (typeof on !== "boolean") return { ok: false, problem: "failed" };
+  if (!(await gateOk())) return { ok: false, problem: "not_admin" };
+  const { error } = await (await createSupabaseServer()).rpc("admin_levels_set", { p_on: on });
+  if (error) return { ok: false, problem: error.code === "42501" ? "not_admin" : "failed" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 /** S13e · Hide / Show a page's stars. Ratings can't be edited or removed here. */
 export async function adminStarsSet(input: { id: string; hide: boolean; reason?: string }): Promise<Result> {
   const { id, hide } = input;

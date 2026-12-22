@@ -252,7 +252,8 @@ begin
 end;
 $$;
 
--- The class's levels, its students, and her other classes' lists to copy from. Null while the tool is Off.
+-- The class's levels, its students (with the number she already has on Students, so a message can't go to another family),
+-- and her other classes' lists to copy from. Null while the tool is Off.
 -- link: ok (yes) · waiting (linked, no yes: never says which) · invite (parent not linked) · own (linked to the host herself).
 create function public.host_levels(p_batch uuid)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
@@ -265,7 +266,7 @@ begin
     'levels', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'name', l.name, 'meaning', l.meaning,
                           'reached', exists (select 1 from public.student_level k where k.level_id = l.id)) order by l.sort)
                           from public.batch_level l where l.batch_id = x.id), '[]'::jsonb),
-    'students', coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'child', s.child_first_name, 'parent', s.parent_name, 'adult', s.age_band = 'adults',
+    'students', coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'student', s.id, 'child', s.child_first_name, 'parent', s.parent_name, 'phone', s.parent_phone, 'adult', s.age_band = 'adults',
                             'link', case when s.parent_profile_id = uid then 'own' when c.enrollment_id is not null then 'ok'
                                          when s.parent_profile_id is not null and s.consent_state = 'parent_confirmed' then 'waiting' else 'invite' end,
                             'level', (select k.level_id from public.student_level k join public.batch_level l on l.id = k.level_id
