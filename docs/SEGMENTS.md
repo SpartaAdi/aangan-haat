@@ -287,6 +287,11 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **In (V1.0, moved from V1.1):** production at `https://aanganhaat.com`; every link, QR code, page preview, WhatsApp text, alert origin and passkey uses it; `www` and the old `aangan-haat.vercel.app` send people there (old address: 308 in `src/proxy.ts`, path + query kept); previews and local runs unchanged. Legal pages name the domain (non-material fix to `launch-1`, no re-accept). No database change.
 **Test:** unit `origin.test.ts`, `old-host.test.ts` (`@critical`); e2e `s-domain.spec.ts` (alerts read Off at a new address; legal pages name the domain, Hindi summary); host-page and poster links keep the server's own address with `NEXT_PUBLIC_SITE_ORIGIN` set. Phone: `docs/PHONE-TESTS.md` › Before you start, step 0.
 
+## S13c · Scheduling tools (after S-IA build; two runs)
+**Run 1 as built (22 Dec 2026):** Scheduling switch on More tools (Off) · a second class on a day that has one · a class for chosen students · every reader of attendance counts both · S9b-5 fixed, More has its own loading screen. Additive migration `20270101100000_s13c_scheduling`. Handoff `docs/handoff-S13c-run1-2026-12-22.md`.
+**Run 2 (next, only when Aditya asks, after run 1 merged):** waitlist · pause a fee · two offers · privacy lines.
+**Test:** pgTAP `s13c_scheduling`; e2e `s13c-scheduling.spec.ts`; phone steps 106–108.
+
 **→ MILESTONE M4: V1.0 opens to residents.**
 
 ---

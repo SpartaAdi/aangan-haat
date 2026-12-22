@@ -326,3 +326,17 @@ None. No test id was added to the app; every test finds its button or text witho
 | S10e-7 | Undo toast never covers "Add a child from another day" (short / long list, Bigger text + Hindi) | s9c-host › S9c-7 (S10e) | auto | Real phone: S10e-M3 |
 | S10e-8 | Hindi leftovers in Devanagari | unit messages.test (S10c leftovers) | auto | Real phone: S10e-M6 |
 | S10e-M1…M6 | Real phones: tap counts, slow/offline, toast vs link, alerts row locked phone, Safari hint, Hindi words | — | manual | docs/PHONE-TESTS.md › W14 |
+
+## S13c · Scheduling, run 1 (added 22 Dec 2026)
+| Step | What | Test | Kind | Notes |
+|---|---|---|---|---|
+| S13c-1 | Scheduling Off by default (Extra class unchanged); one tap on More tools turns it on | s13c-scheduling › S13c-1 (@critical); features.test | auto | Real phone: 106 |
+| S13c-2 | 2nd class today: overlap refused, saved, Message ready, Today lists both | s13c-scheduling › S13c-2 (@critical); pgTAP s13c_scheduling | auto | Real phone: 106 |
+| S13c-3 | Marks, Undo and All present in one class never touch the other | s13c-scheduling › S13c-3 (@critical); pgTAP | auto | Real phone: 107 |
+| S13c-4 | Tell parents from the 2nd class: only who was absent there, with its time | s13c-scheduling › S13c-4 | auto | |
+| S13c-5 | Per-class fee counts both; the parent sees two lines with times | s13c-scheduling › S13c-5 (@critical); pgTAP | auto | Real phone: 107 (alert count: pgTAP) |
+| S13c-6 | Chosen students: list, parents, message only for them | s13c-scheduling › S13c-6 (@critical); pgTAP | auto | Real phone: 108 |
+| S13c-7 | Remove an unmarked class; a marked one is refused | s13c-scheduling › S13c-7; pgTAP | auto | |
+| S13c-8 | Off again: nothing new, saved classes still show | s13c-scheduling › S13c-8 | auto | |
+| S13c-9 | Changed screens at 320 px, Hindi, Bigger text | s13c-scheduling › S13c-9 | auto | Look by eye: `docs/plans/s13c-shots/` |
+| S13c-10 | Cancel keeps the 2nd class on; a holiday removes it and says so | s13c-scheduling › S13c-10; pgTAP | auto | |

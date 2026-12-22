@@ -30,6 +30,12 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
    No alert. **Back from Message (S10c)**: Message → Class cancelled / Time changed → ← returns to Message.
    **Your classes (S10d)**: under the 3 tiles, one card per batch from every page, by next class, title leads with the time
    ("7–8:30 AM · Chess"); each card: Students · Edit · Extra class (any date ≤ 60 days). Message also offers "Extra class".
+   **Scheduling (S13c, More tools, Off by default, class hosts)**: Extra class also offers days that already have the class
+   ("2nd class", at most 2 extra a day, never overlapping) and **Chosen students** (tick list; only they are on the list, only
+   their parents see it and only those parents are ticked in Message). Each second class is its own line on Today and in Mark
+   attendance, with its own marks, Undo and "Tell absent parents". Per-class fees count both marks; monthly fees don't change.
+   Parents see "2nd class · Sat 26 Dec, 6–7 PM", one line per mark; at most one "present" alert a day. Cancelling a day keeps
+   the second class on; a holiday removes it if unmarked. Remove one on the class page → Change time for one day → Coming up, until someone is marked.
    Trials stay on Today until done ("After the class → Enrol / Not this time"). Mark attendance: children whose parent sent a
    note show on top; the button reads "Mark other {n} present". Host bar always visible (hidden only while typing).
    Host + parent: a pill in the top bar shows the current view. **Advanced features (S10d)**: since S-IA build on More › More tools (was a Profile card), On/Off for
@@ -69,7 +75,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/updates` | Updates | resident | |
 | `/profile` | Profile | resident, host | order: you · switch view (hosts) · ideas card (no page yet) · kitchens you follow · tower · Bigger text · Settings · Privacy & data · Help · Need help · Sign out. S-IA build: page card, How it's going, Tips and Advanced features moved to `/host/more`; account + privacy rows are one component (`AccountGroups`) shared with `/host/more` |
 | `/host/more` | Host More (S-IA build) | host | the host bar's More tab; 4 groups in a fixed order, an empty group has no heading: **Your business** (page card · How it's going) · **Grow** (Tips · Poster and QR code when Poster is On) · **Families & events** (hidden until S13b / S13d1) · **Help & account** (More tools *(n on)* · Edit profile · Switch to resident view · the `AccountGroups` rows). Basic class host: 16 rows. One `more_row_tap` event per tap (row id only) |
-| `/host/more/tools` | More tools (S-IA build) | class host | one switch per group: Discounts · Per-class and one-time fees · Poster and QR code (`profile_feature`, unchanged). The 4 new groups (`host_tool`: Levels & badges · Families list & campaigns · Scheduling · Events) show only once their segment adds them to `TOOL_GROUPS_LIVE`. No class page → back to More |
+| `/host/more/tools` | More tools (S-IA build) | class host | one switch per group: Discounts · Per-class and one-time fees · Poster and QR code (`profile_feature`, unchanged). The 4 new groups (`host_tool`: Levels & badges · Families list & campaigns · Scheduling, **live since S13c** · Events) show only once their segment adds them to `TOOL_GROUPS_LIVE`. No class page → back to More |
 | `/profile/settings` | Settings | resident, host | alerts, Face ID (passkeys), admin row |
 | `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
 | `/profile/data` (+ `POST /profile/data/export`) · `/consents` · `/delete` | Download my data · What you agreed to · Delete my account (S12a) | resident, host | Privacy & data group on Profile; delete has a 7-day grace with "Keep my account" |
@@ -83,10 +89,11 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/host/today` | Host Today (S-07) | host | 3 big actions; S10d: Your classes, trials until done, Advanced nudge (→ More tools since S-IA build), mode pill |
 | `/host/go/[batch]` | Batch shortcut (S10d) | host | sets the right page, then opens Students / Edit / Extra class |
 | `/host/today/add` | Add to today | host | "Add {day} every week instead" (S9c path) |
-| `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d); then Message step 2 prefilled |
+| `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d); then Message step 2 prefilled. Scheduling On (S13c): 2nd class on a class day, or Chosen students |
 | `/host/attendance` | Attendance entry | host | opens the running batch |
 | `/host/attendance/[batch]/[date]` | **Mark attendance** (S-10) | host | Undo bar; date / batch / make-up sheets |
 | `/host/attendance/[batch]/[date]/tell` | Tell parents | host | WhatsApp bridge |
+| `/host/attendance/[batch]/[date]/class/[slot]` (+ `/tell`) | Mark attendance for a 2nd class or chosen students (S13c) | host | same screen, its own marks; links to the batch's other classes that day |
 | `/host/trials` | Trial requests (S10) | host | Accept / Decline, then Enrol / Not this time |
 | `/host/trial` | Free first class switch + note (S10) | host | from Your page |
 | `/trial/mobile` | Add mobile before a trial (S10) | resident | sets the return step, then the sign-in mobile screen |
