@@ -1,4 +1,4 @@
-import { BarChart3, CheckCircle2, ChevronRight, Lightbulb, QrCode, SlidersHorizontal, UserRound } from "lucide-react";
+import { BarChart3, CheckCircle2, ChevronRight, Lightbulb, Megaphone, QrCode, SlidersHorizontal, UserRound, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -37,8 +37,7 @@ function Row({ href, icon, title, note, id, first = true }: { href: string; icon
 
 /**
  * S-IA build · host More (plan B.2, Q1): its own short screen, 4 groups in a fixed order. A group with no row to show
- * doesn't render (no empty heading). Families & events stays hidden until Families list or Events ships
- * (TOOL_GROUPS_LIVE). Account, privacy and help rows are the same component as Profile's (AccountGroups).
+ * doesn't render (no empty heading). Families & events shows only with the families tool On (S13b run 2). Account, privacy and help rows are the same component as Profile's (AccountGroups).
  * Server-rendered; the only script is the one-listener row-tap count (Q4).
  */
 export default async function HostMorePage() {
@@ -65,6 +64,7 @@ export default async function HostMorePage() {
   const classHost = pages.some((p) => p.type === "class");
   const insights = !!myPage && myPage.type !== "event";
   const poster = classHost && features.poster;
+  const families = classHost && features.tools.families_campaigns; // both switches: the database answers
   const ratingsTitle = await loadHostTitle(myPage); // S13e
 
   return (
@@ -88,11 +88,19 @@ export default async function HostMorePage() {
               <Row href="/host/tips" id="tips" icon={<Lightbulb className={icon} aria-hidden />} title={ti("moreTips")} note={ti("moreTipsNote")} />
               {ratingsTitle && <Row href="/host/ratings" id="ratings" first={false} icon={<CheckCircle2 className={icon} aria-hidden />} title={trat(ratingsTitle)} note={trat("rowNote")} />}
               {poster && <Row href="/host/poster" id="poster" first={false} icon={<QrCode className={icon} aria-hidden />} title={t("posterRow")} note={t("posterNote")} />}
+              {families && <Row href="/host/campaigns" id="campaigns" first={false} icon={<Megaphone className={icon} aria-hidden />} title={t("campaignsRow")} note={t("campaignsNote")} />}
             </section>
           </>
         )}
 
-        {/* Families & events: nothing in it until S13b (Families list) or S13d1 (Events) ships, so no heading. */}
+        {families && (
+          <>
+            <h2 className={groupHead} data-testid="more-group-families">{t("groupFamilies")}</h2>
+            <section className={card}>
+              <Row href="/host/families" id="families" icon={<Users className={icon} aria-hidden />} title={t("familiesRow")} note={t("familiesNote")} />
+            </section>
+          </>
+        )}
 
         <h2 className={groupHead} data-testid="more-group-account">{t("groupAccount")}</h2>
         <section className={card}>

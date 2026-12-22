@@ -2,6 +2,7 @@
  * S13b · Levels and badges (pure). Who may record or see anything is decided in the database
  * (20270104100000_s13b_levels.sql); this file only reads its answers and words the lists.
  */
+import { nameOk } from "@/lib/roster/phone";
 
 /** The sentence a parent ticks (messages › myProgress.box). Change the words → a new version, here and in progress_agree(). */
 export const PROGRESS_CONSENT_VERSION = "child-3";
@@ -49,13 +50,13 @@ export const canMoveUp = (list: Draft[], i: number) => i > 0 && !(list[i]?.reach
 export const LEVEL_PROBLEMS = ["many", "name", "meaning", "twice", "reached", "order", "changed", "empty", "failed"] as const;
 export type LevelProblem = (typeof LEVEL_PROBLEMS)[number];
 
-/** What can be said before asking the database (which checks again, and also refuses a phone or flat number in a name). */
+/** What can be said before asking the database (which checks again). No phone or flat number in a name or its meaning. */
 export function listProblem(list: Pick<Draft, "name" | "meaning">[]): LevelProblem | null {
   if (list.length === 0) return "empty";
   if (list.length > MAX_LEVELS) return "many";
   const names = list.map((l) => l.name.trim().toLowerCase());
-  if (list.some((l) => !l.name.trim() || l.name.trim().length > MAX_NAME)) return "name";
-  if (list.some((l) => l.meaning.trim().length > MAX_MEANING)) return "meaning";
+  if (list.some((l) => !nameOk(l.name, MAX_NAME))) return "name";
+  if (list.some((l) => l.meaning.trim() && !nameOk(l.meaning, MAX_MEANING))) return "meaning";
   return new Set(names).size < names.length ? "twice" : null;
 }
 

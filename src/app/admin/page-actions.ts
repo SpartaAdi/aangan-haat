@@ -65,11 +65,11 @@ export async function adminTrustSet(key: "ratings" | "recommendations", on: bool
   return { ok: true };
 }
 
-/** S13b · Levels and badges On / Off. Off stops saving and showing in the database itself; nothing is deleted. */
-export async function adminLevelsSet(on: boolean): Promise<Result> {
-  if (typeof on !== "boolean") return { ok: false, problem: "failed" };
+/** S13b · Levels and badges, or the families list: On / Off. Off stops saving and showing in the database itself; nothing is deleted. */
+export async function adminToolSet(tool: "levels" | "families", on: boolean): Promise<Result> {
+  if ((tool !== "levels" && tool !== "families") || typeof on !== "boolean") return { ok: false, problem: "failed" };
   if (!(await gateOk())) return { ok: false, problem: "not_admin" };
-  const { error } = await (await createSupabaseServer()).rpc("admin_levels_set", { p_on: on });
+  const { error } = await (await createSupabaseServer()).rpc(tool === "levels" ? "admin_levels_set" : "admin_families_set", { p_on: on });
   if (error) return { ok: false, problem: error.code === "42501" ? "not_admin" : "failed" };
   revalidatePath("/", "layout");
   return { ok: true };

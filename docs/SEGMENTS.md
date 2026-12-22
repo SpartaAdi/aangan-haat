@@ -296,7 +296,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **As built (22 Dec 2026):** two admin switches, both **Off** · rate a class after 4 "Present" marks · stars on the card and page from 5 · host screen "Ratings and milestones" · Hide / Show stars for admin · Recommend for confirmed flats · "On Aangan since", "classes held" · lines inside `launch-1`, no re-accept. Additive migration `20270103100000_s13e_trust`. Handoff `docs/handoff-S13e-2026-12-22.md`.
 ## S13b · Levels and badges, then the families list (after S13e; two runs)
 **Run 1 as built (22 Dec 2026):** admin switch "Levels and badges", **Off** · the parent's yes per child and class (`child-3`) · up to 10 levels per class from ready lists · mark in 2 taps with Undo · 3 host-given badges + attendance badges counted live · offer "Track each student's level?" · Stop and What you agreed to · lines inside `launch-1`, no re-accept. Additive migration `20270104100000_s13b_levels`. Handoff `docs/handoff-S13b-run1-2026-12-22.md`.
-**Run 2 (not started):** families list with fixed tags, offer text (Parts F–G of the same brief). A fresh session, after run 1 has merged and before 3 Jan.
+**Run 2 as built (22 Dec 2026):** admin switch "Families list", **Off** · `/host/families` with four fixed tags · `/host/campaigns` offer text, nothing saved · offer "See all your families in one place?" at 10 families · "What it means" refuses a phone or flat number · tags in both downloads and every deletion path · lines inside `launch-1`, no re-accept. Additive migration `20270105100000_s13b_families`. Handoff `docs/handoff-S13b-run2-2026-12-22.md`. **Test:** pgTAP `s13b_families`; unit `src/lib/families/rules.test.ts`; e2e `s13b-families.spec.ts`; phone steps 122–124.
 **Test:** pgTAP `s13e_trust`; unit `src/lib/trust/rules.test.ts`; e2e `s13e-trust.spec.ts`; phone steps 112–116.
 
 **→ MILESTONE M4: V1.0 opens to residents.**
@@ -304,4 +304,4 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 ---
 
 ## V1.1 (after V1.0 is live)
-Mini CRM + campaigns (S13b run 2) · RSVP for events (interested / going / paid) · competitions · written reviews (ratings without text: S13e) · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · WhatsApp login codes (Meta authentication template), offered next to SMS.
+RSVP for events (interested / going / paid) · competitions · written reviews (ratings without text: S13e) · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · WhatsApp login codes (Meta authentication template), offered next to SMS.

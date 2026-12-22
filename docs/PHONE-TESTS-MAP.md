@@ -369,3 +369,11 @@ None. No test id was added to the app; every test finds its button or text witho
 | S13b-8 | Stop: gone for both, attendance stays | s13b-levels › S13b-8 (@critical); pgTAP | auto | Real phone: 120 |
 | S13b-9 | Off again: hidden, still deletable in What you agreed to | s13b-levels › S13b-9 (@critical); pgTAP | auto | Real phone: 121 |
 | S13b-10 | Changed screens at 320 px: English, Hindi, Bigger text; axe | s13b-levels › S13b-10 | auto | Real phone: 121 |
+| S13b-F1 | Either switch Off: More unchanged, no heading, no screen, database answers nothing | s13b-families › F1 (@critical); pgTAP | auto | |
+| S13b-F2 | Admin turns it On; audit log | s13b-families › F2 (@critical) | auto | Real phone: before 122 |
+| S13b-F3 | Offer on Message at 10 families: Not now, Turn on = only this tool | s13b-families › F3; unit; pgTAP | auto | |
+| S13b-F4 | The list shows nothing new; number only after Offer seat; a closed trial is gone | s13b-families › F4 (@critical); pgTAP | auto | Real phone: 122 |
+| S13b-F5 | Tags on / off, still there later | s13b-families › F5; pgTAP | auto | |
+| S13b-F6 | "Asked not to be messaged" is out of Offer text; nothing sent or saved | s13b-families › F6 (@critical); pgTAP | auto | Real phone: 123 |
+| S13b-F7 | Nobody else reads a tag; the family finds it in the download | s13b-families › F7 (@critical); pgTAP | auto | |
+| S13b-F8 | 60 families, long / missing names, nobody: 320 px, English, Hindi, Bigger text; axe | s13b-families › F8 | auto | Real phone: 124 |

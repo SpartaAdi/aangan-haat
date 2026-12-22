@@ -111,7 +111,8 @@ test.describe("S13b · Levels and badges", () => {
     await h.goto(levelsUrl());
     await h.waitForURL((u) => u.pathname === `/host/batches/${batchId}`);
     await h.goto("/host/more/tools");
-    await expect(h.getByTestId("advanced-card").getByRole("switch")).toHaveCount(4);
+    // Run 2: s13b-families.spec.ts may have its own app-wide switch On right now, so that one row is left out.
+    await expect(h.getByTestId("advanced-card").locator('li:not([data-testid="advanced-families_campaigns"])').getByRole("switch")).toHaveCount(4);
     await expect(h.getByTestId("advanced-levels_badges")).toHaveCount(0);
     const p = neha.page;
     await p.goto(`/activities/${eAarav}`);

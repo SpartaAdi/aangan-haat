@@ -1,10 +1,12 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { FamiliesOffer } from "@/components/aangan/OfferCard";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
 import { addDays, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { loadFamiliesOffer } from "@/lib/families/load";
 import { loadMyPage } from "@/lib/host/load";
 import { timeRange } from "@/lib/host/timings";
 import { isMessageKind, type MessageKind, type Recipient } from "@/lib/message/compose";
@@ -40,11 +42,13 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
   const page = await loadMyPage(supabase);
   if (!page || page.type !== "class") redirect("/host");
   const today = indiaToday();
-  const [t, te, locale, batchesRes] = await Promise.all([
+  const [t, te, locale, batchesRes, offer] = await Promise.all([
     getTranslations("message"),
     getTranslations("extraClass"),
     getLocale() as Promise<Locale>,
     supabase.from("batch").select("id, name, days, start_time, end_time, day_times").eq("business_id", page.id).eq("active", true).order("start_time").order("name"),
+    // O4 only on a plain visit, never when this screen opens with a message to finish.
+    q.kind ? false : loadFamiliesOffer(page.id),
   ]);
   const raw = (batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null }[];
   const enrRes = raw.length
@@ -113,6 +117,12 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
         <p role="status" className="mx-auto mt-2 max-w-lg break-words px-4 text-body font-semibold text-success-ink" data-testid="extra-saved">
           {saved}
         </p>
+      )}
+      {/* Only while "What's it about?" shows (the steps change on the phone, so CSS decides; an old browser shows none). */}
+      {offer && (
+        <aside className="mx-auto hidden max-w-lg px-4 pt-2 [&:has(~main_[data-testid=msg-kinds])]:block">
+          <FamiliesOffer page={page.id} />
+        </aside>
       )}
       <MessageFlow
         batches={batches}

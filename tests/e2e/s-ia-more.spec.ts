@@ -94,7 +94,8 @@ test.describe("S-IA build · host More", () => {
     for (const k of ["scheduling", "discounts", "fee_types", "poster"]) await expect(card.getByTestId(`advanced-${k}`)).toHaveAttribute("data-on", "false");
     // S13c: + Scheduling; the other new groups stay hidden until they ship. S13b: Levels & badges is left out of this count
     // because s13b-levels.spec.ts may have the app-wide admin switch On at the same moment; it checks "4 while Off" itself.
-    await expect(card.locator('li:not([data-testid="advanced-levels_badges"])').getByRole("switch")).toHaveCount(4);
+    // S13b run 2: Families list & campaigns too (s13b-families.spec.ts).
+    await expect(card.locator('li:not([data-testid="advanced-levels_badges"]):not([data-testid="advanced-families_campaigns"])').getByRole("switch")).toHaveCount(4);
     const sw = card.getByTestId("advanced-discounts").getByRole("switch");
     await expect(sw).toBeEnabled();
     await sw.click();

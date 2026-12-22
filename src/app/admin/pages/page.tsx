@@ -4,6 +4,7 @@ import { adminDay, card, td, th } from "@/lib/admin/ui";
 import { displayRating } from "@/components/aangan/ListingCardView";
 import { PAGE_REASONS, pagePath } from "@/lib/host/rules";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadAdminFamilies } from "@/lib/families/load";
 import { loadAdminLevels } from "@/lib/levels/load";
 import { loadAdminRatings } from "@/lib/trust/load";
 import { HIDE_REASONS, type AdminRatings } from "@/lib/trust/rules";
@@ -49,7 +50,7 @@ function Ratings({ r }: { r: AdminRatings["pages"][string] | undefined }) {
 /** /admin/pages (S4): host pages, live first. Pause / resume / unpublish with a reason the host sees. */
 export default async function AdminPagesPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
-  const [{ data }, trust, levels] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_list"), loadAdminRatings(), loadAdminLevels()]);
+  const [{ data }, trust, levels, families] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_list"), loadAdminRatings(), loadAdminLevels(), loadAdminFamilies()]);
   const rows = (data ?? []) as Row[];
   const strings: PageStrings = {
     pause: t("pages.pause"),
@@ -81,8 +82,8 @@ export default async function AdminPagesPage() {
       <h1 className="font-display text-h1 text-ink">{t("pages.title")}</h1>
       <section className={`${card} space-y-3 p-4`} aria-labelledby="trust-h" data-testid="trust-switches">
         <h2 id="trust-h" className="text-body-strong text-ink">{t("pages.trust.title")}</h2>
-        {trust && levels !== null ? (
-          ([["ratings", trust.ratings], ["recommendations", trust.recommendations], ["levels", levels]] as const).map(([k, on]) => (
+        {trust && levels !== null && families !== null ? (
+          ([["ratings", trust.ratings], ["recommendations", trust.recommendations], ["levels", levels], ["families", families]] as const).map(([k, on]) => (
             <div key={k} className="space-y-2" data-testid={`switch-${k}`}>
               <p className="break-words text-body text-ink">{t(`pages.trust.${k}${on ? "On" : "Off"}`)}</p>
               <TrustSwitch name={k} on={on} labels={{ next: t(`pages.trust.${k}Turn${on ? "Off" : "On"}`), working: t("pages.working"), failed: t("pages.failed") }} />

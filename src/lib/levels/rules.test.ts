@@ -14,6 +14,8 @@ describe("level lists", () => {
     expect(listProblem([d(" ")])).toBe("name");
     expect(listProblem([d("x".repeat(31))])).toBe("name");
     expect(listProblem([d("A", false, "x".repeat(101))])).toBe("meaning");
+    expect(listProblem([d("A", false, "Call 9876543210")])).toBe("meaning"); // parents read this line too
+    expect(listProblem([d("A", false, "Come to B2-102")])).toBe("meaning");
     expect(listProblem([d("Level 1"), d("level 1 ")])).toBe("twice");
     expect(listProblem([d("Level 1"), d("Level 2")])).toBeNull();
   });

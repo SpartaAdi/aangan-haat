@@ -78,3 +78,11 @@ Added inside `launch-1` with Aditya's OK ("Go with defaults"): only his own and 
 7. **Privacy summary s2 ("In short"), English and Hindi.** Was "…tower, and a child's first name and age group only." Now "…For a child: first name, age group and class records, and a level or badges only if you say yes." The old line also left out attendance, which the host has always kept.
 8. **Host Agreement §4:** one line. Record only what a student has really reached or done, no remarks about a child, never share one child's level with another family.
 9. **The switch (Levels and badges) is Off when this goes live**, so none of it is used until Aditya turns it on.
+
+## S13b run 2 additions to `launch-1` (22 Dec 2026), no re-accept
+Added inside `launch-1` with Aditya's OK ("Go with defaults", including "no real residents yet"). It must go live before the 3 Jan launch. Nobody is asked again; every consent sentence and every yes already given is unchanged, and there is no new consent box.
+1. **Privacy §2, what we collect:** a row for the host's tag on a family, from a fixed list of four. No free text.
+2. **Privacy §4, who sees what:** a new row, "A host who uses the families list": one list of the families asking, waiting, in class or left in the last 90 days; what it shows; a number only where she already sees it; who else sees it (nobody); that the family finds its tags in Download my data.
+3. **Privacy §5, how long:** the tag goes with the record it belongs to. "Asked not to be messaged" stays while another record of that family with that host is open.
+4. **Not changed:** the "In short" summaries, Terms, and the Host Agreement (its §6 already says to send offers only to people who have dealt with you, and to stop when asked).
+5. **The switch (Families list) is Off when this goes live.** LAWYER-CHECKS rows 59 and 60.
