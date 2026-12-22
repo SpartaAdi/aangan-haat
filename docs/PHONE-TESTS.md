@@ -225,6 +225,18 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | 110 | Host + parent | Fees → a monthly child → **Pause for some days** → 1 week → **Show the new fee** → **Save**. | The sum shows before you save. The parent's phone shows the lower amount and the dates. |
 | 111 | Host + parent, हिं, Bigger text | On the narrowest phone, open Extra class, Waitlist and Pause the fee. | Nothing cut off, no sideways scroll. |
 
+## S13e · Trust (steps 112–116; run 1–2 Jan)
+**Before 112:** on `/admin/pages`, turn both switches **On**. **After 116:** turn both **Off** again, unless the lawyer has said yes.
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| 112 | Host, then parent | Host: set the test child's joining date back 3–4 weeks, then mark them **Present** on 4 past class days (up to 30 days back). Parent: My activities → the class → **Rate this class** → 4 stars → **Save rating**. Then open the page signed out. | It says saved, and the row now reads "Change your rating". Signed out: no stars and no count. |
+| 113 | Host | More → **Ratings and milestones**. | "1 rating so far. Stars show from 5." No name, no score. The milestones match what you did. |
+| 114 | Resident with a confirmed flat | Open the page → **Recommend**, then tap again. Then open your own page. | It turns on, then off. On your own page: no button. |
+| 115 | Admin, then parent | Admin: turn ratings **Off**. Parent: open the class, then Profile › Privacy & data. | The Rate row is gone. The parent still finds the rating and can remove it. |
+| 116 | Parent + host, हिं, Bigger text | On the narrowest phone, open the Rate and Ratings screens. | Nothing cut off, no sideways scroll. |
+
+"4.6 ★ from 5 parents" needs 5 parent accounts, so the automated tests cover it.
+
 ## Deferred tests from earlier segments (clear before M2)
 Each is already covered by an automated test; these are the real-phone checks you postponed.
 

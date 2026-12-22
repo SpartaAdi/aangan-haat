@@ -301,11 +301,13 @@ test.describe("S13e · Trust", () => {
     for (const [label, o] of [["en", { locale: "en", large: false }], ["hi", { locale: "hi", large: false }], ["hi-big", { locale: "hi", large: true }], ["en-big", { locale: "en", large: true }]] as const) {
       const [h, n, r] = await Promise.all([host, neha, ravi].map((who) => sameUser(browser, baseURL!, who, { width: 320, ...o })));
       for (const [who, name, url] of [
-        [n!, "class", `/activities/${eNeha}`], [n!, "rate", `/activities/rate/${code}`], [n!, "saved", `/activities/rate/${code}?done=1&c=${eNeha}`], [n!, "mine", "/profile/ratings"],
-        [r!, "page", `/p/${code}`], [h!, "host-ratings", "/host/ratings"], [h!, "host-page", "/host"], [h!, "more", "/host/more"],
+        [n!, "class", `/activities/${eNeha}`], [n!, "rate", `/activities/rate/${code}`], [n!, "saved", `/activities/rate/${code}?done=1&c=${eNeha}`], [n!, "mine", "/profile/ratings"], [n!, "profile", "/profile"],
+        [r!, "page", `/p/${code}`], [r!, "card", `/search?q=${encodeURIComponent(RUN)}`], [h!, "host-ratings", "/host/ratings"], [h!, "host-page", "/host"], [h!, "more", "/host/more"],
       ] as const) {
         await who.page.goto(url);
         await settled(who.page);
+        if (name === "card") await expect(who.page.getByTestId("card-stars").first()).toBeVisible();
+        if (name === "profile") await expect(who.page.getByTestId("ratings-row")).toBeVisible();
         expect(await noHorizontalOverflow(who.page), `${label} ${url}`).toBe(true);
         await expectFits(who.page, info, `${label} ${name}`);
         if (process.env.SHOTS) await who.page.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name}-${label}.png`, fullPage: true });

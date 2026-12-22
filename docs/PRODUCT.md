@@ -65,12 +65,15 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 |---|---|---|---|
 | `/` | Home (S-08) | guest, resident | search, chips, feed; guest gets Sign in button |
 | `/host/insights` | How it's going (S13a) | host | per chosen page: ≤ 4 cards from her own records; 1st–7th: last month's summary (Copy / Share / Excel); one published tip. From Your page and More; not for event pages. V2b: the "Not marked paid" card = what Payments lists (last 30 days), the month only in the monthly summary |
+| `/host/ratings` | Ratings and milestones (S13e) | host | live page; from Your page and More › Grow. Below 5 ratings only the count; from 5 the average + 3 private averages; recommendations; private milestones from her own records; "Ask Aangan to check". Never a name, date or single rating. "Milestones" while ratings are Off |
 | `/host/tips` | Tips (S13a) | host | published growth tips only (admin publishes); from More and How it's going |
 | `/admin/tips` | Tips (S13a) | admin | 8 drafts → Publish / Unpublish / Edit (en + hi), audit-logged |
 | `/search` | Search results | guest, resident | |
 | `/saved` | Saved | resident | |
 | `/activities` | My activities | resident / parent | |
 | `/activities/[enrollment]` | Parent class page | parent | attendance + fees for one child's class |
+| `/activities/rate/[code]` | Rate a class (S13e) | parent, adult student | only after 4 "Present" marks on that page; overall 1–5 stars + 3 optional private scores; no text box; Change / Remove. Works without JavaScript. Anyone else: not found. Needs the admin switch On |
+| `/profile/ratings` | Your ratings and recommendations (S13e) | resident, host | what you gave (Change / Remove, also while the switches are Off) + classes you can rate, including ones you left. Row in Privacy & data only when there is something in it |
 | `/waitlist/[batch]` | Join the waitlist (S13c) | resident | full class + Scheduling On; child's first name + age group + one box (`child-2`), or "Me"; a seat opened → the class page. My activities shows "On the waitlist" + Leave. Never a place in line or a count |
 | `/ideas`, `/ideas/[slug]` | Ideas to host | resident | |
 | `/updates` | Updates | resident | |
@@ -80,7 +83,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/profile/settings` | Settings | resident, host | alerts, Face ID (passkeys), admin row |
 | `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
 | `/profile/data` (+ `POST /profile/data/export`) · `/consents` · `/delete` | Download my data · What you agreed to · Delete my account (S12a) | resident, host | Privacy & data group on Profile; delete has a 7-day grace with "Keep my account" |
-| `/p/[code]/[[...slug]]` | Public listing page (S-09) | anyone | tower only, never flat number |
+| `/p/[code]/[[...slug]]` | Public listing page (S-09) | anyone | tower only, never flat number. S13e: "4.6 ★ from 12 parents" from 5 ratings, "On Aangan since…", "140 classes held" (from 10), "5 neighbours recommend" (from 5), Recommend button for a confirmed flat. Never changes any order |
 | `/welcome` · `/onboarding` · `/onboarding/resident` · `/onboarding/host` | First-visit flows | guest | |
 | `/language` | Language choice | anyone | |
 | `/signin` · `/signin/phone` · `/mobile` · `/email` · `/continue` · `/consent` · `/name` · `/finish` | Sign-in | guest | Firebase / reCAPTCHA code loads only here |
