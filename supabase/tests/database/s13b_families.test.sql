@@ -131,14 +131,15 @@ select is(pg_temp.line('Aarav') -> 'children', '[{"name": "Aarav", "adult": fals
 select is(pg_temp.line('Aarav') ->> 'phone', '9876501601', '… with the number she has on Students');
 select is(pg_temp.line('Aarav') ->> 'parent', 'Neha Gupta', '… and the name she typed');
 select is(pg_temp.line('Neel'), null, '@critical a confirmed parent''s new request is under her own family, and the line doesn''t say so');
-select is(pg_temp.line('Dia') - 'id', '{"kind": "trial", "group": "asked", "parent": "Parent7", "phone": null, "left": null, "tags": [], "children": [{"name": "Dia", "adult": false, "classes": ["Dance"]}]}'::jsonb,
+select is(pg_temp.line('Dia') - 'id', '{"kind": "trial", "group": "asked", "parent": "Parent7", "phone": null, "left": null, "own": false, "wrong": false, "tags": [], "children": [{"name": "Dia", "adult": false, "classes": ["Dance"]}]}'::jsonb,
   '@critical an open trial: first names and class, no number');
 select is(pg_temp.line('Reva') - 'id' ->> 'phone', null, '@critical asked by someone whose number she has but who never confirmed it: a line of its own, no number');
 select is(pg_temp.line('Kabir') ->> 'group', 'class', '… and the student''s line stays as it was');
 select is((select count(*)::int from jsonb_array_elements(public.host_families()) l where l ->> 'parent' = 'Parent8'), 0, '@critical a closed trial isn''t listed');
 select is(pg_temp.line('Latechild'), null, '@critical an expired trial isn''t either, even before the nightly wipe');
-select is(pg_temp.line('Isha') - 'id', '{"kind": "wait", "group": "waiting", "parent": "Parent2", "phone": null, "left": null, "tags": [], "children": [{"name": "Isha", "adult": false, "classes": ["Dance"]}]}'::jsonb,
+select is(pg_temp.line('Isha') - 'id', '{"kind": "wait", "group": "waiting", "parent": "Parent2", "phone": null, "left": null, "own": false, "wrong": false, "tags": [], "children": [{"name": "Isha", "adult": false, "classes": ["Dance"]}]}'::jsonb,
   '@critical waiting: no number before Offer seat');
+select is((pg_temp.line('Tara') ->> 'own') || (pg_temp.line('Vir') ->> 'wrong') || (pg_temp.line('Kabir') ->> 'own'), 'truetruefalse', 'her own child and a "Not me" number are marked');
 select is(pg_temp.line('Myra') ->> 'left', pg_temp.d(-10)::text, 'left: with the date');
 select is(pg_temp.line('Ira') ->> 'phone', '9876501605', 'left 89 days ago: still there');
 select is(pg_temp.line('Oldchild'), null, '@critical left 90 days ago: gone, even before the nightly clean-up');

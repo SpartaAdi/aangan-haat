@@ -8,7 +8,7 @@ const yes = "pressable inline-flex min-h-11 items-center justify-center rounded-
  * S13c run 2 · one-time offers (plan B.4). Server-rendered forms only: 0 B of JavaScript. One per screen; never on
  * Today or Mark attendance. Showing one writes nothing; only "Not now" is remembered.
  */
-async function Offer({ title, body, children, offer, target, back }: { title: string; body?: string; children: React.ReactNode; offer: "waitlist" | "pause" | "levels"; target: string; back: string }) {
+async function Offer({ title, body, children, offer, target, back }: { title: string; body?: string; children: React.ReactNode; offer: "waitlist" | "pause" | "levels" | "families"; target: string; back: string }) {
   const t = await getTranslations("offer");
   return (
     <section className="rounded-card bg-brand-tint p-4" data-testid={`offer-${offer}`}>
@@ -29,7 +29,7 @@ async function Offer({ title, body, children, offer, target, back }: { title: st
   );
 }
 
-function TurnOn({ next, back, label, tool = "scheduling" }: { next: string; back: string; label: string; tool?: "scheduling" | "levels_badges" }) {
+function TurnOn({ next, back, label, tool = "scheduling" }: { next: string; back: string; label: string; tool?: "scheduling" | "levels_badges" | "families_campaigns" }) {
   return (
     <form action={turnOnTool}>
       <input type="hidden" name="tool" value={tool} />
@@ -58,6 +58,16 @@ export async function LevelsOffer({ batch, back }: { batch: string; back: string
   return (
     <Offer title={t("levels")} body={t("levelsBody")} offer="levels" target={batch} back={back}>
       <TurnOn tool="levels_badges" next={`/host/batches/${batch}/levels`} back={back} label={t("turnOn")} />
+    </Offer>
+  );
+}
+
+/** O4 · "See all your families in one place?" (Message's first step, from 10 families). Its target is her page. */
+export async function FamiliesOffer({ page }: { page: string }) {
+  const t = await getTranslations("offer");
+  return (
+    <Offer title={t("families")} body={t("familiesBody")} offer="families" target={page} back="/host/message">
+      <TurnOn tool="families_campaigns" next="/host/families" back="/host/message" label={t("turnOn")} />
     </Offer>
   );
 }

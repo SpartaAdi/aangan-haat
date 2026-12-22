@@ -194,6 +194,7 @@ language sql stable security definer set search_path = '' as $$
     from r group by r.fam
 $$;
 
+-- own = her own child · wrong = "Parent says this isn't them", as on Students (both: no Message button).
 -- /host/families. null = one of the switches is Off (or no class page): the screen goes back to More.
 create function public.host_families()
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
@@ -204,7 +205,7 @@ begin
   if not private.families_on(me) then return null; end if;
   return (select coalesce(jsonb_agg(jsonb_build_object('kind', f.kind, 'id', f.id,
              'group', (array['class', 'waiting', 'asked', 'left'])[f.rank], 'parent', f.parent, 'phone', f.phone, 'left', f.left_on,
-             'children', f.children, 'tags', to_jsonb(f.tags))
+             'children', f.children, 'tags', to_jsonb(f.tags), 'own', f.own, 'wrong', f.not_them)
              order by f.rank, f.left_on desc nulls last, lower(coalesce(f.children -> 0 ->> 'name', f.parent, '~')), f.id), '[]'::jsonb)
             from private.family_list(me) f);
 end;

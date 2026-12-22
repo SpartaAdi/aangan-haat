@@ -42,6 +42,8 @@ export const AUDIT_ACTIONS = [
   "settings.ratings", "settings.recommendations", "rating.stars_hidden", "rating.stars_shown",
   // S13b levels and badges (the switch; counts only: never a child, a level or who said yes)
   "settings.levels_badges", "progress.stopped", "progress.purged",
+  // S13b run 2 (the switch only: a host's tags and offers are never logged)
+  "settings.families_campaigns",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

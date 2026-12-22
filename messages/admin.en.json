@@ -536,7 +536,11 @@
         "levelsOn": "Levels and badges are On: class hosts can turn the tool on, and record a level once a parent says yes.",
         "levelsOff": "Levels and badges are Off: nothing can be saved and nobody sees them. Saved ones are kept, and a parent can still delete theirs.",
         "levelsTurnOn": "Turn levels and badges On",
-        "levelsTurnOff": "Turn levels and badges Off"
+        "levelsTurnOff": "Turn levels and badges Off",
+        "familiesOn": "Families list is On: class hosts can turn the tool on, tag their families and write an offer.",
+        "familiesOff": "Families list is Off: no host sees the list, tags or offer text. Saved tags are kept, and a family still gets theirs in its download.",
+        "familiesTurnOn": "Turn families list On",
+        "familiesTurnOff": "Turn families list Off"
       }
     },
     "demand": {

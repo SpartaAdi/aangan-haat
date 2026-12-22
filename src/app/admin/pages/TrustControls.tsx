@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { HIDE_REASONS, type HideReason } from "@/lib/trust/rules";
-import { adminLevelsSet, adminStarsSet, adminTrustSet } from "../page-actions";
+import { adminStarsSet, adminToolSet, adminTrustSet } from "../page-actions";
 
-/** S13e · On / Off for ratings or recommendations (S13b: and levels). The state is in words above; the button says what a tap does. */
-export function TrustSwitch({ name, on, labels }: { name: "ratings" | "recommendations" | "levels"; on: boolean; labels: { next: string; working: string; failed: string } }) {
+/** S13e · On / Off for ratings or recommendations (S13b: and levels, and the families list). The state is in words above; the button says what a tap does. */
+export function TrustSwitch({ name, on, labels }: { name: "ratings" | "recommendations" | "levels" | "families"; on: boolean; labels: { next: string; working: string; failed: string } }) {
   const router = useRouter();
   const [problem, setProblem] = useState(false);
   const [pending, start] = useTransition();
@@ -20,7 +20,7 @@ export function TrustSwitch({ name, on, labels }: { name: "ratings" | "recommend
         data-testid={`turn-${name}`}
         onClick={() =>
           start(async () => {
-            const r = await (name === "levels" ? adminLevelsSet(!on) : adminTrustSet(name, !on));
+            const r = await (name === "levels" || name === "families" ? adminToolSet(name, !on) : adminTrustSet(name, !on));
             setProblem(!r.ok);
             if (r.ok) router.refresh();
           })

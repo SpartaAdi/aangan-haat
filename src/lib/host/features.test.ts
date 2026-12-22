@@ -14,7 +14,12 @@ describe("host tools (S10d + S-IA build)", () => {
     const f = parseFeatures(null);
     expect([f.discounts, f.fee_types, f.poster, f.nudge]).toEqual([true, true, true, false]);
     expect(Object.values(f.tools).every((v) => v === false)).toBe(true);
-    expect(f.levelsAvailable).toBe(false);
+    expect([f.levelsAvailable, f.familiesAvailable]).toEqual([false, false]);
+  });
+  it("S13b run 2: Families list & campaigns too, on its own", () => {
+    const f = parseFeatures({ tools: { families_campaigns: true }, available: { families_campaigns: true } });
+    expect([f.familiesAvailable, f.levelsAvailable, toolsOn(f, true), toolsOn(f, false)]).toEqual([true, false, 1, 0]);
+    expect(parseFeatures({ tools: {}, available: { levels_badges: true } }).familiesAvailable).toBe(false);
   });
   it("S13b: Levels & badges is available only when the database says so", () => {
     expect(parseFeatures({ tools: {} }).levelsAvailable).toBe(false);
