@@ -119,6 +119,14 @@ const ns = sql(`select e.id || ',' || e.student_id from public.enrollment e wher
 const kinds = [["late", TODAY, TODAY, null], ["absent", TODAY, TODAY, "sick"], ["leave", addDays(TODAY, 1), addDays(TODAY, 21), "travel"]];
 ns.forEach((r, i) => { const [e, s] = r.split(","); const [k, f, t, why] = kinds[i]; sql(`insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to, reason) values ('${biz}', '${batch}', '${e}', '${s}', '${k}', '${f}', '${t}', ${why ? q(why) : "null"})`); });
 sql(`insert into public.batch_time_change (batch_id, session_date, start_time, end_time) values ('${batch}', '${addDays(TODAY, 2)}', '19:30', '21:00'), ('${batch}', '${TODAY}', '07:00', '08:30')`);
+// S13c: Scheduling on; today also has a 2nd class (part marked) and a class for chosen students (the longest names).
+sql(`insert into public.host_tool (profile_id, tool, enabled) values ('${host.id}', 'scheduling', true) on conflict do nothing`);
+const slotOf = (from, to, picked) => sql(`insert into public.batch_extra_slot (batch_id, session_date, start_time, end_time, picked_only, created_by) values ('${batch}', '${TODAY}', '${from}', '${to}', ${picked}, '${host.id}') returning id`);
+const slot2 = slotOf("18:00", "19:15", false);
+const slot3 = slotOf("20:00", "21:30", true);
+sql(`insert into public.extra_slot_student (slot_id, enrollment_id) select '${slot3}', e.id from public.enrollment e where e.batch_id = '${batch}' order by e.id = '${enr}' desc, e.id limit 4`);
+sql(`insert into public.attendance_extra (slot_id, enrollment_id, student_id, batch_id, session_date, status, marked_by)
+     select '${slot2}', e.id, e.student_id, '${batch}', '${TODAY}', case when e.id = '${enr}' then 'present' else 'absent' end, '${host.id}' from public.enrollment e where e.batch_id = '${batch}' and e.status = 'active' order by e.id = '${enr}' desc, e.id limit 6`);
 // Other live listings for Home (food, services, made, event; no photos).
 const others = [
   ["class", "tuition", "Maths & Science Tuition for Classes 6–10 (CBSE & ICSE)"],
@@ -287,6 +295,14 @@ const SCREENS = [
   ["batch-time", host, `/host/batches/${batch}/time`],
   ["attendance", host, `/host/attendance/${batch}/${TODAY}`],
   ["attendance-tell", host, `/host/attendance/${batch}/${TODAY}/tell`],
+  // S13c: the 2nd class, its absent list, a chosen-students class, the picker, and the Extra class form with a problem.
+  ["attendance-slot", host, `/host/attendance/${batch}/${TODAY}/class/${slot2}`],
+  ["attendance-slot-tell", host, `/host/attendance/${batch}/${TODAY}/class/${slot2}/tell`],
+  ["attendance-chosen", host, `/host/attendance/${batch}/${TODAY}/class/${slot3}`],
+  ["attendance-pick", host, "/host/attendance?pick=1"],
+  ["extra-chosen", host, `/host/today/extra?batch=${batch}&d=${addDays(TODAY, 1)}&w=some&err=overlap`],
+  ["extra-whole", host, `/host/today/extra?batch=${batch}&d=${addDays(TODAY, 1)}`],
+  ["message-chosen", host, `/host/message?kind=custom&extra=1&batch=${batch}&date=${TODAY}&start=20:00&end=21:30&to=${enr}`],
   ["fees", host, "/host/fees"],
   ["host-bio", host, "/host/bio"],
   ["host-photos", host, "/host/photos"],
