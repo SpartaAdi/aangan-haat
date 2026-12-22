@@ -27,6 +27,7 @@ This section applies to every page that involves children under 18.
 - An adult you are responsible for looks after the children at all times while they are in your care.
 - **Photos:** Aangan has no class-photo feature. Never post a child's photo anywhere (your page, social media, status updates, groups or flyers) without written consent from that child's parent.
 - Never share another family's details, a child's name or your student list outside Aangan.
+- **Levels and badges:** record only what a student has really reached or done. Never write remarks about a child, and don't share one child's level with another family.
 - **Cameras:** do not share a live or recorded view of your class with parents unless every parent in the batch and every adult in your household has agreed in writing. Aangan never connects to cameras.
 - **If you learn of or suspect abuse of a child**, report it to the police (112) or Childline (1098), and to Aangan with **Report this page** or Profile → Help and complaints. The law requires anyone with that knowledge to report it (POCSO Act 2012, s.19); not reporting is an offence (s.21).
 - You will not offer daycare, crèche, preschool or any service that takes custody of children for the day.

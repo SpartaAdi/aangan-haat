@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { CopyShare } from "@/app/host/food/CopyShare";
-import { Button } from "@/components/ui/button";
 import { copyLater } from "@/lib/copy-later";
 import { BADGES, before, type Badge, type Level, type LevelStudent, type Was } from "@/lib/levels/rules";
 import { notify } from "@/lib/toast";
@@ -14,6 +13,7 @@ import { makeInvite } from "../../actions";
 import { setBadge, setLevel, undoMark } from "./actions";
 
 type Shown = { level: string | null; badges: Badge[] };
+const act = "pressable inline-flex min-h-11 flex-1 items-center justify-center rounded-card border-[1.5px] border-brand px-4 py-2 text-body font-semibold disabled:opacity-45";
 const line = "pressable flex min-h-12 w-full items-center gap-3 rounded-chip border-[1.5px] px-3 py-2 text-left text-body disabled:opacity-60";
 
 /**
@@ -29,6 +29,12 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [over, setOver] = useState<Record<string, Shown>>({});
+  // Fresh rows from the server win over what was tapped here (the parent may have stopped and said yes again).
+  const [seen, setSeen] = useState(students);
+  if (seen !== students) {
+    setSeen(students);
+    setOver({});
+  }
   const [told, setTold] = useState<string | null>(null);
   const [pending, start] = useTransition();
   // Back from WhatsApp: the parent may have said yes meanwhile.
@@ -50,6 +56,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
         if (r.stale) router.refresh();
         return void notify(r.stale ? t("stopped") : t("problem.failed"));
       }
+      put(s.id, next); // again: a refresh may have landed in between
       if (tell) setTold(next.level ? s.id : null);
       void notify(said, {
         duration: 5000,
@@ -112,7 +119,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
                 <span className={cn("block break-words text-body", s.link === "ok" && lv ? "font-semibold text-brand" : "text-ink-2")} data-testid="levels-now">
                   {status}
                 </span>
-                {s.link === "ok" && now.badges.length > 0 && <span className="block break-words text-small text-ink-2">{now.badges.map((b) => tp(`badge.${b}`)).join(" · ")}</span>}
+                {s.link === "ok" && now.badges.length > 0 && <span className="block break-words text-small text-ink-2">{BADGES.filter((b) => now.badges.includes(b)).map((b) => tp(`badge.${b}`)).join(" · ")}</span>}
               </span>
               <ChevronDown className={cn("size-5 shrink-0 text-ink-3 transition-transform duration-150 motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden />
             </button>
@@ -120,15 +127,14 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
               <div className="step-enter space-y-4 border-t border-line p-4" data-testid="levels-panel">
                 {s.link === "ok" && (
                   <>
-                    <div role="radiogroup" aria-label={t("levelTitle")} className="space-y-2">
+                    <div role="group" aria-label={t("levelTitle")} className="space-y-2">
                       {[...levels, ...(now.level ? [{ id: null, name: t("none"), meaning: null }] : [])].map((l) => {
                         const on = l.id === now.level;
                         return (
                           <button
                             key={l.id ?? "none"}
                             type="button"
-                            role="radio"
-                            aria-checked={on}
+                            aria-pressed={on}
                             disabled={pending}
                             onClick={() => !on && run(s, now, { ...now, level: l.id }, () => setLevel(s.id, l.id), l.id ? t("savedLevel", { name, level: l.name }) : t("savedNone", { name }), true)}
                             className={cn(line, on ? "border-brand bg-brand-tint text-brand" : "border-line text-ink")}
@@ -190,12 +196,12 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
                 )}
                 {s.link === "invite" && (
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" size="md" disabled={pending} onClick={() => invite(s)} data-testid="levels-invite">
+                    <button type="button" disabled={pending} onClick={() => invite(s)} className={`${act} bg-brand text-white`} data-testid="levels-invite">
                       {tr("invite")}
-                    </Button>
-                    <Button type="button" size="md" variant="secondary" disabled={pending} onClick={() => copyInvite(s)} data-testid="levels-invite-copy">
+                    </button>
+                    <button type="button" disabled={pending} onClick={() => copyInvite(s)} className={`${act} bg-surface text-brand`} data-testid="levels-invite-copy">
                       {tr("copyLink")}
-                    </Button>
+                    </button>
                   </div>
                 )}
                 {s.link === "own" && <p className="break-words text-body text-ink-2">{t("ownChildTip")}</p>}

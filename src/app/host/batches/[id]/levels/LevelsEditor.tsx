@@ -4,7 +4,6 @@ import { ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
 import { canMoveUp, levelsPath, listProblem, MAX_LEVELS, MAX_MEANING, MAX_NAME, type Draft, type LevelProblem } from "@/lib/levels/rules";
 import { saveLevels } from "./actions";
 
@@ -76,7 +75,7 @@ export function LevelsEditor({ batch, saved, starts }: { batch: string; saved: D
             </label>
             <label className="block">
               <span className="mb-1 block text-small font-semibold text-ink-2">{t("meaning")}</span>
-              <input value={l.meaning} onChange={(e) => edit(i, { meaning: e.target.value })} maxLength={MAX_MEANING} autoComplete="off" className={input} data-testid="level-meaning" />
+              <textarea value={l.meaning} onChange={(e) => edit(i, { meaning: e.target.value.replace(/\n/g, " ") })} rows={2} maxLength={MAX_MEANING} autoComplete="off" className={`${input} resize-none py-2.5`} data-testid="level-meaning" />
             </label>
             {l.reached && <p className="text-small text-ink-2">{t("locked")}</p>}
             <div className="flex flex-wrap gap-x-5">
@@ -107,9 +106,17 @@ export function LevelsEditor({ batch, saved, starts }: { batch: string; saved: D
           {t(`problem.${problem}`)}
         </p>
       )}
-      <Button type="button" onClick={save} disabled={pending} aria-busy={pending} className="w-full" data-testid="levels-save">
+      {/* Plain buttons here and in LevelMarks (as in CopyShare): the Button component would add 2.5 KB to this screen. */}
+      <button
+        type="button"
+        onClick={save}
+        disabled={pending}
+        aria-busy={pending}
+        className="pressable min-h-[52px] w-full rounded-card bg-brand px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-45"
+        data-testid="levels-save"
+      >
         {pending ? t("saving") : t("save")}
-      </Button>
+      </button>
     </section>
   );
 }

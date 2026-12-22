@@ -66,3 +66,15 @@ Added inside `launch-1` with Aditya's OK ("Go with defaults, no real residents y
 5. **Terms §7:** one rule. Rate honestly from your own experience, no payment or pressure, and Aangan may hide stars while it checks a complaint.
 6. **Host Agreement §9:** a page may show stars, recommendations and facts; the host can't turn them off, can ask for a check, and must not pay or press anyone or try to find out who rated.
 7. **Both switches (ratings, recommendations) are Off when this goes live**, so none of it is used until Aditya turns them on.
+
+## S13b additions to `launch-1` (22 Dec 2026), no re-accept
+Added inside `launch-1` with Aditya's OK ("Go with defaults"): only his own and test accounts exist, and it must go live before the 3 Jan launch. Nobody is asked again. `child-1`, `child-2` and every yes already given are unchanged.
+1. **New consent sentence `child-3`** (messages › `myProgress.box`, English and Hindi): one unticked box per child **and per class**, asked only when the host uses the tool. No level or badge can be saved without it. Kept in its own table (`progress_consent`), not in `consent`, so stopping levels can never look like removing the child. An adult student sees one line and a button instead, saved as `progress-self-1`.
+2. **Privacy §2, what we collect:** a row for the level reached with its date, badges, the attendance count for them (counted when the screen opens, not saved), and the yes itself.
+3. **Privacy §3:** "…or track a child beyond the attendance the host keeps **and, only if you say yes, the level and badges for that class**."
+4. **Privacy §4, who sees what:** the host sees the level and badges she recorded, and only after a yes; she can't tell "no" from "not answered". The parent sees their own child's; other parents never do.
+5. **Privacy §5, how long:** while in that class and 90 days after leaving it; at once on Stop, on take-back of the child's details, on unlinking and on account deletion. A host's own level names stay until she changes them.
+6. **Privacy §8:** "Stop levels and badges" for one class, in What you agreed to.
+7. **Privacy summary s2 ("In short"), English and Hindi.** Was "…tower, and a child's first name and age group only." Now "…For a child: first name, age group and class records, and a level or badges only if you say yes." The old line also left out attendance, which the host has always kept.
+8. **Host Agreement §4:** one line. Record only what a student has really reached or done, no remarks about a child, never share one child's level with another family.
+9. **The switch (Levels and badges) is Off when this goes live**, so none of it is used until Aditya turns it on.
