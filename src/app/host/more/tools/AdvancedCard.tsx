@@ -7,19 +7,19 @@ import { Switch } from "@/components/aangan/Switch";
 import type { AdvancedTool, ToolGroup } from "@/lib/host/features";
 import { notify } from "@/lib/toast";
 
-type Key = AdvancedTool | Extract<ToolGroup, "scheduling">;
+type Key = AdvancedTool | Extract<ToolGroup, "scheduling" | "levels_badges">;
 
 /**
  * S10d Part E · Advanced features: only tools that exist today, each one line + On/Off.
  * Off hides the tool from menus; it never deletes anything the host saved with it.
  * S-IA build: moved from Profile to More › More tools, same switches and saving; the screen carries the title.
- * S13c: + Scheduling (host_tool), the first new group.
+ * S13c: + Scheduling (host_tool), the first new group. S13b: + Levels & badges, only while Aangan's own switch is On.
  */
-export function AdvancedCard({ initial }: { initial: Record<Key, boolean> }) {
+export function AdvancedCard({ initial, levels }: { initial: Record<Key, boolean>; levels: boolean }) {
   const t = useTranslations("advanced");
   const [on, setOn] = useState(initial);
   const [, start] = useTransition();
-  const tools: Key[] = ["scheduling", "discounts", "fee_types", "poster"];
+  const tools: Key[] = ["scheduling", ...(levels ? (["levels_badges"] as const) : []), "discounts", "fee_types", "poster"];
   return (
     <section id="advanced" className="scroll-mt-20 rounded-card bg-surface px-4 py-3 shadow-card" data-testid="advanced-card">
       <ul className="divide-y divide-line">

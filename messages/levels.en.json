@@ -1,0 +1,156 @@
+{
+  "dance": [
+    {
+      "name": "First steps",
+      "meaning": "Basic steps and hand positions."
+    },
+    {
+      "name": "Steps to the beat",
+      "meaning": "Keeps basic steps in time with the beat."
+    },
+    {
+      "name": "Short dance",
+      "meaning": "Dances a short piece from memory."
+    },
+    {
+      "name": "Full dance",
+      "meaning": "Dances one full piece from memory."
+    },
+    {
+      "name": "Group dance",
+      "meaning": "Dances a full piece in time with a group."
+    }
+  ],
+  "music": [
+    {
+      "name": "First notes",
+      "meaning": "Sings or plays the basic notes."
+    },
+    {
+      "name": "Simple tune",
+      "meaning": "Sings or plays a short tune."
+    },
+    {
+      "name": "Short song",
+      "meaning": "Sings or plays a short song from memory."
+    },
+    {
+      "name": "Full song",
+      "meaning": "Sings or plays a full song in rhythm."
+    },
+    {
+      "name": "New song",
+      "meaning": "Learns a new song with little help."
+    }
+  ],
+  "art": [
+    {
+      "name": "Lines and shapes",
+      "meaning": "Draws basic lines and shapes."
+    },
+    {
+      "name": "Colours",
+      "meaning": "Mixes and fills colours."
+    },
+    {
+      "name": "Objects",
+      "meaning": "Draws everyday things by looking at them."
+    },
+    {
+      "name": "Scenes",
+      "meaning": "Draws a full scene, near and far."
+    },
+    {
+      "name": "Own picture",
+      "meaning": "Finishes a picture from their own idea."
+    }
+  ],
+  "chess": [
+    {
+      "name": "Pieces and moves",
+      "meaning": "Knows how every piece moves."
+    },
+    {
+      "name": "Full game",
+      "meaning": "Plays a full game by the rules."
+    },
+    {
+      "name": "Checkmates",
+      "meaning": "Finishes a game with a simple checkmate."
+    },
+    {
+      "name": "Tactics",
+      "meaning": "Uses forks, pins and skewers."
+    },
+    {
+      "name": "Planning",
+      "meaning": "Plans an opening and an endgame."
+    }
+  ],
+  "yoga": [
+    {
+      "name": "First poses",
+      "meaning": "Basic poses, with help."
+    },
+    {
+      "name": "Breathing",
+      "meaning": "Breathes in time with each pose."
+    },
+    {
+      "name": "Steady poses",
+      "meaning": "Holds basic poses without help."
+    },
+    {
+      "name": "Full round",
+      "meaning": "Does a full round of poses in order."
+    },
+    {
+      "name": "On their own",
+      "meaning": "Does a full session with little help."
+    }
+  ],
+  "tuition": [
+    {
+      "name": "Basics",
+      "meaning": "Basic ideas, with help."
+    },
+    {
+      "name": "Practice",
+      "meaning": "Solves practice questions with some help."
+    },
+    {
+      "name": "On their own",
+      "meaning": "Solves practice questions without help."
+    },
+    {
+      "name": "Mixed questions",
+      "meaning": "Solves questions from different topics together."
+    },
+    {
+      "name": "Explains it",
+      "meaning": "Explains the steps in their own words."
+    }
+  ],
+  "plain": [
+    {
+      "name": "Level 1",
+      "meaning": ""
+    },
+    {
+      "name": "Level 2",
+      "meaning": ""
+    },
+    {
+      "name": "Level 3",
+      "meaning": ""
+    },
+    {
+      "name": "Level 4",
+      "meaning": ""
+    },
+    {
+      "name": "Level 5",
+      "meaning": ""
+    }
+  ]
+}

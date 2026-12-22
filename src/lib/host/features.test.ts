@@ -14,6 +14,13 @@ describe("host tools (S10d + S-IA build)", () => {
     const f = parseFeatures(null);
     expect([f.discounts, f.fee_types, f.poster, f.nudge]).toEqual([true, true, true, false]);
     expect(Object.values(f.tools).every((v) => v === false)).toBe(true);
+    expect(f.levelsAvailable).toBe(false);
+  });
+  it("S13b: Levels & badges is available only when the database says so", () => {
+    expect(parseFeatures({ tools: {} }).levelsAvailable).toBe(false);
+    expect(parseFeatures({ tools: {}, available: { levels_badges: false } }).levelsAvailable).toBe(false);
+    const f = parseFeatures({ tools: { levels_badges: true }, available: { levels_badges: true } });
+    expect([f.levelsAvailable, toolsOn(f, true), toolsOn(f, false)]).toEqual([true, 1, 0]);
   });
   it("More tools count: class tools only for class hosts; new groups only once live", () => {
     const f = parseFeatures({ discounts: true, fee_types: true, poster: false, tools: { scheduling: true } });

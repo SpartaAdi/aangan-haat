@@ -21,6 +21,7 @@ This notice explains what personal data Aangan holds, why, who sees it, how long
 | Fees: amount due each month, discount, "I've paid", "Mark paid" with the way it was paid (UPI, cash or other) | The host and the parent | Each side's record of fees. No money passes through Aangan |
 | Waitlist for a full class: the child's first name and age group (or that it's for you), when you joined, when the host offered a seat | The parent, or the adult joining for themselves | To hold your place in the host's list and let her offer you a seat |
 | Fee pause: the first and last date a monthly fee is paused | The host | To work out that month's fee when a child is away |
+| Levels and badges, **only if you say yes** for that child and that class: the level reached and its date, and badges (performed on stage, took part in a competition, finished a project) with their dates. For the badges "10, 25, 50 or 100 classes attended", the app counts the "Present" marks when you open the screen and doesn't save the count. Also your yes: its wording version, language and date. An adult student says yes for themselves | The host; your yes from you; the attendance the host marked | To show you how your child is getting on in that class. No marks, scores or remarks |
 | If you rate a class: your stars (overall, and teaching, behaviour and service if you answer), the date, and which class it came from. To check that you may rate, the app counts the "Present" marks of the student linked to you (your child, or you): 4 or more on that page | You; the attendance the host marked | To show neighbours one average, and to show the host where to improve. Only people whose student really came can rate |
 | If you recommend a page: that you did, and the date | You, if your flat is confirmed | To show how many neighbours recommend the page |
 | Facts about a page: the month it first went live, and the dates its classes were held (no names) | The app, from the host's own records | To show "On Aangan since…" and "… classes held", and the host her own milestones |
@@ -43,7 +44,7 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 ## 3. What we never do
 
 - Sell or rent personal data, or show ads.
-- Profile or target children, or track a child beyond the attendance the host keeps.
+- Profile or target children, or track a child beyond the attendance the host keeps and, only if you say yes, the level and badges for that class.
 - Show a child's name together with a flat number and a weekly schedule, to anyone.
 - Show your flat number to other residents or to hosts.
 
@@ -53,10 +54,10 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 |---|---|
 | Anyone with a page link (no sign-in needed) | A live page: its name, what it offers, the tower (never the flat), the host's first name, bio, "Host states", photos of the space, batch times, fees and seats left, the month it joined Aangan and, from 10, how many classes were held. From 5 ratings, the average and how many people rated; from 5 recommendations, how many neighbours recommend it. Never who. Pages are kept out of search engines |
 | Anyone signed in to Aangan | Everything above, plus the host's mobile number when they tap "WhatsApp {name}" on a live page (to open a WhatsApp chat with her) |
-| A host | For her own students only: the parent's name and full mobile number, the child's first name and age group, days, attendance, notices, fees, discounts and fee pauses. She can download her students and each month's fees to Excel. She never sees your flat number or your tower |
+| A host | For her own students only: the parent's name and full mobile number, the child's first name and age group, days, attendance, notices, fees, discounts and fee pauses, and, only if the parent said yes, the level and badges she recorded. Until then she sees "Waiting for the parent's OK"; she isn't told whether you said no or haven't answered. She can download her students and each month's fees to Excel. She never sees your flat number or your tower |
 | A host with a waitlist | For people waiting for her own full class: the child's first name and age group, the parent's first name and the date they joined. The parent's mobile number only after she offers them a seat. Never the flat or tower. Other parents and the public never see who is waiting, or how many |
 | A host whose page has ratings or recommendations | The number of ratings and recommendations. From 5 ratings, also the averages, including the private ones for teaching, behaviour and service. Never a name, a date or a single rating. In a small class she may still guess who rated |
-| A parent whose number is on a host's list, after confirming it (below) | Their own children's class, days, attendance, notices, fees, discounts and fee pauses, and the host's first name and UPI ID. Never other children |
+| A parent whose number is on a host's list, after confirming it (below) | Their own children's class, days, attendance, notices, fees, discounts and fee pauses, and the host's first name and UPI ID. If they said yes, their own child's level and badges; other parents never see them. Never other children |
 | {{OPERATOR}} as admin | What is needed to check flats, run drafts, answer complaints and keep the app working. For ratings, the count, the average and how many came each day, not who gave them. Opening a flat document or showing a person's full mobile number needs a stated reason and is logged |
 | Service providers (section 6) | Only what they need to run their part |
 | Police, courts, government | Only when the law requires it, for example under the POCSO Act or a court order |
@@ -79,6 +80,8 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 | Fee records | While the student is on the list. After the 90-day clean-up above, the amounts and dates stay in the host's records without any name or phone number |
 | Waitlist | The name is deleted at once when you leave, join the class, are removed, take back your choice, or the class closes. If nothing happens for 180 days, the entry closes by itself. The rest of the entry is deleted 90 days after it closes |
 | Fee pauses | With that month's fee record |
+| A child's level and badges, and your yes for them | While the child is in that class, and 90 days after leaving it. Deleted at once when you tap **Stop**, take back the child's details, are no longer linked to the child, or your account is deleted. Stopping doesn't change attendance, fees or the place in the class |
+| A host's own list of level names | Until she changes it or the class is deleted. It holds no child's details |
 | Your ratings and recommendations | Until you remove them (Profile → Privacy & data → Your ratings and recommendations), your account is deleted, or the page is deleted. If you take back a child's details, your rating of that page is deleted too, unless another child of yours is still linked there. Leaving a class doesn't delete it |
 | Dates classes were held (no names) | Until the page is deleted |
 | A food seller's order log | Deleted 180 days after the pickup date. She can download it as Excel at any time |
@@ -132,7 +135,7 @@ The DPDP Act allows data to be processed outside India except in countries the G
 | See what we hold about you | Profile → Privacy & data → **Download my data** (an Excel file, up to 3 times a day). Or ask through Profile → Help and complaints, email or WhatsApp, and we reply within 15 days |
 | Correct your data | Change your name and tower in Profile yourself. For anything else, ask us. A host can correct a parent or child name on her list |
 | Delete your data or your account, or a child's record | Profile → Privacy & data → **Delete my account** (7-day wait; your pages close at once), or **What you agreed to** for a child's details. Or ask through Profile → Help and complaints, email or WhatsApp, and we do it within 15 days |
-| Withdraw consent | Profile → Privacy & data → **What you agreed to**: take back any choice there (alerts, a child's details). To withdraw your agreement to these terms, delete your account |
+| Withdraw consent | Profile → Privacy & data → **What you agreed to**: take back any choice there (alerts, a child's details), or tap **Stop levels and badges** for one class. To withdraw your agreement to these terms, delete your account |
 | Raise a grievance | Profile → Help and complaints → "Raise a complaint", or the [Complaints & contact](/contact) page. We acknowledge within 24 hours and resolve within 15 days |
 | Nominate someone | Tell us who may use your rights if you die or cannot act |
 | Complain to the Data Protection Board of India | After using our grievance process |

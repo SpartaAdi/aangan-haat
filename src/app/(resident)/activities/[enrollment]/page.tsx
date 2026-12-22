@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
+import { ProgressRow } from "@/components/aangan/ProgressRow";
 import { RateRow } from "@/components/aangan/trust/RateRow";
 import type { Locale } from "@/i18n/config";
 import type { Notice, ParentRow } from "@/lib/attendance/notices";
@@ -20,6 +21,7 @@ import { RemoveFromClass } from "./RemoveFromClass";
 import { dueLine, monthName, owed, upiNote, type ParentFees as ParentFeesData } from "@/lib/fees/format";
 import { formatINR } from "@/lib/rules/format";
 import { isValidVpa, upiLink } from "@/lib/rules/links";
+import { loadProgressRow } from "@/lib/levels/load";
 import { loadRatingRow } from "@/lib/trust/load";
 
 export const metadata = { title: "Class" };
@@ -61,10 +63,11 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?next=/activities/${enrollment}`);
   const supabase = await createSupabaseServer();
-  const [{ data, error }, feesRes, rateRow, t, tw, tf, tr, ts, tpz, locale] = await Promise.all([
+  const [{ data, error }, feesRes, rateRow, progress, t, tw, tf, tr, ts, tpz, locale] = await Promise.all([
     supabase.rpc("my_attendance", { p_enrollment: enrollment }),
     supabase.rpc("my_fees", { p_enrollment: enrollment }),
     loadRatingRow(enrollment),
+    loadProgressRow(enrollment),
     getTranslations("parentClass"),
     getTranslations("when"),
     getTranslations("fees"),
@@ -167,6 +170,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
                 })}
               />
             ) : null}
+            <ProgressRow row={progress} enrollment={enrollment} />
             <RateRow row={rateRow} enrollment={enrollment} />
           </>
         }

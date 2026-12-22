@@ -12,6 +12,7 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { loadFlatView } from "@/lib/verification/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadMyTrust } from "@/lib/trust/load";
 import { loadMyPageOnce } from "@/lib/host/load";
 import { keepAccount } from "./delete/actions";
 
@@ -46,6 +47,8 @@ export default async function ProfilePage() {
           const d = (await s.rpc("account_delete_state")).data;
           return typeof d === "string" ? d : null;
         }),
+        // S13e's "Your ratings" row (AccountGroups) asks this: started here, in the same wave, and answered once.
+        loadMyTrust(),
       ])
     : [null, false, null, [] as Follow[], null, null];
   const td = await getTranslations("myData");

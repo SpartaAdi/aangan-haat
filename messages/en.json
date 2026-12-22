@@ -1912,7 +1912,7 @@
       "title": "Privacy Notice",
       "row": "What we keep, who sees it, your rights",
       "s1": "Aditya Singh is responsible for your data in Aangan (aanganhaat.com).",
-      "s2": "We keep the minimum: your name, mobile or email, tower, and a child's first name and age group only.",
+      "s2": "We keep the minimum: your name, mobile or email, and tower. For a child: first name, age group and class records, and a level or badges only if you say yes.",
       "s3": "Your flat number is never shown to neighbours or hosts. Your flat document is deleted after the check.",
       "s4": "Hosts see their own students' details. If you join a waitlist, that host sees the first names and age group, and your number only after offering you a seat. Anyone signed in who taps WhatsApp on a live page gets that host's number.",
       "s5": "No selling, no ads. The database is in Mumbai, with encrypted backups kept 30 days.",
@@ -2468,6 +2468,10 @@
     "scheduling": {
       "title": "Scheduling",
       "body": "A second class in a day, chosen students only, a waitlist, or a pause in a fee."
+    },
+    "levels_badges": {
+      "title": "Levels & badges",
+      "body": "Record the level each student has reached. Only their own parent sees it."
     }
   },
   "safariHint": {
@@ -3073,7 +3077,11 @@
       "offers": "Suggestions you closed",
       "my_ratings": "Ratings you gave",
       "my_recommendations": "Pages you recommend",
-      "page_ratings": "Ratings of your pages"
+      "page_ratings": "Ratings of your pages",
+      "progress_agreed": "Levels & badges: your yes",
+      "progress": "Levels & badges",
+      "class_levels": "Your class levels",
+      "levels_recorded": "Levels you recorded"
     },
     "col": {
       "name": "Name",
@@ -3160,7 +3168,9 @@
       "ratings": "Ratings",
       "average": "Average",
       "recommendations": "Recommendations",
-      "classes_held": "Classes held"
+      "classes_held": "Classes held",
+      "number": "No.",
+      "meaning": "What it means"
     },
     "yes": "Yes",
     "no": "No",
@@ -3218,7 +3228,10 @@
     "barDelete": "Delete account",
     "legalRowShort": "Terms & privacy notice",
     "childWaitlist": "Waitlist",
-    "waitlistSureBody": "{child} leaves this waitlist and we delete the name at once."
+    "waitlistSureBody": "{child} leaves this waitlist and we delete the name at once.",
+    "progressTitle": "Levels and badges",
+    "progressSelf": "You · {class}",
+    "progressStopped": "Stopped. The level and badges are deleted."
   },
   "report": {
     "link": "Report this page",
@@ -3370,7 +3383,9 @@
     "pause": "{child} is away {n} days. Pause the fee?",
     "turnOn": "Turn on",
     "open": "See the new fee",
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "levels": "Track each student's level?",
+    "levelsBody": "Turns on Levels & badges in More tools."
   },
   "feePause": {
     "link": "Pause for some days",
@@ -3483,5 +3498,102 @@
     "progress": "{n} of {goal}",
     "reached": "Done · {n}",
     "ask": "Something wrong? Ask Aangan to check"
+  },
+  "myProgress": {
+    "row": "{child}'s progress",
+    "rowNoName": "Your child's progress",
+    "rowSelf": "Your progress",
+    "box": "I'm {child}'s parent or guardian. I agree that {host} can keep {child}'s level and badges for this class on Aangan, and that Aangan counts {child}'s attendance for the badges. In the app, only {host} and I see them. I can stop any time, and then they are deleted.",
+    "self": "{host} can keep your level and badges for this class. Only the two of you see them. You can stop any time.",
+    "selfYes": "Yes, keep them",
+    "save": "Save",
+    "optional": "Your choice. The class goes on either way.",
+    "needBox": "Please tick the box to continue.",
+    "failed": "We couldn't save that. Check your internet and try again.",
+    "saved": "Saved. {host} can now record a level and badges.",
+    "stopped": "Stopped. The level and badges are deleted.",
+    "levels": "Levels",
+    "badges": "Badges",
+    "reached": "Reached {level}",
+    "noLevels": "No level recorded yet.",
+    "noBadges": "No badges yet.",
+    "attended": "{n} classes attended",
+    "badge": {
+      "stage": "Performed on stage",
+      "competition": "Took part in a competition",
+      "project": "Finished a project"
+    },
+    "who": "Only you and {host} see this.",
+    "held": "Levels and badges are switched off right now. What was saved is still kept. You can delete it here.",
+    "stop": "Stop levels and badges",
+    "stopSure": "Stop and delete them?",
+    "stopBody": "The level and badges for this class are deleted now. Attendance, fees and the place in class stay.",
+    "stopYes": "Yes, stop",
+    "stopNo": "Keep them",
+    "privacy": "How we keep it (Privacy)"
+  },
+  "levels": {
+    "row": "Levels & badges",
+    "intro": "Tap a student, then their level. Only their own parent sees it.",
+    "edit": "Edit levels",
+    "startTitle": "Start from a list",
+    "startBody": "Then change any word.",
+    "template": {
+      "dance": "Dance levels",
+      "music": "Music levels",
+      "art": "Art levels",
+      "chess": "Chess levels",
+      "yoga": "Yoga and fitness levels",
+      "tuition": "Tuition levels",
+      "plain": "Level 1 to 5"
+    },
+    "copyFrom": "Copy from {class}",
+    "own": "Write my own",
+    "neverChild": "Describe the level, never a child.",
+    "parentsSee": "Parents see the new words too.",
+    "nth": "Level name {n}",
+    "meaning": "What it means (optional)",
+    "up": "Move up",
+    "remove": "Remove",
+    "locked": "A student has reached this, so it can't be removed.",
+    "addLevel": "Add a level",
+    "save": "Save levels",
+    "saving": "Saving…",
+    "problem": {
+      "many": "Up to 10 levels.",
+      "name": "Each level needs a name. No phone or flat numbers.",
+      "meaning": "Keep “What it means” under 100 letters.",
+      "twice": "Two levels have the same name.",
+      "reached": "A student has reached a level you removed.",
+      "order": "Levels students have reached must stay in order.",
+      "changed": "These levels changed on another phone. Go back and open them again.",
+      "empty": "Add at least one level.",
+      "failed": "Couldn't save. Check your internet and try again."
+    },
+    "noStudents": "No students in this class yet.",
+    "noStudentsTip": "Add students first. Then you can record a level.",
+    "addStudents": "Add students",
+    "none": "No level yet",
+    "waiting": "Waiting for the parent's OK",
+    "waitingSelf": "Waiting for their OK",
+    "notLinked": "Parent isn't on Aangan yet",
+    "notLinkedSelf": "Not on Aangan yet",
+    "ownChild": "Linked to your own account",
+    "ownChildTip": "Levels need a yes from another adult, so they can't be kept here.",
+    "askTip": "You can record a level once they say yes.",
+    "askChild": "{hello} I'd like to keep {child}'s level and badges for {class} on Aangan. Only you and I would see them. It's your choice: {link}\n— {me}",
+    "askSelf": "{hello} I'd like to keep your level and badges for {class} on Aangan. Only the two of us would see them. It's your choice: {link}\n— {me}",
+    "yourChild": "your child",
+    "levelTitle": "Level",
+    "badgeTitle": "Badges (tap to give, tap again to take back)",
+    "savedLevel": "{name}: {level}",
+    "savedNone": "{name}: no level",
+    "savedBadge": "{name}: {badge}",
+    "tookBack": "{name}: badge taken back",
+    "undone": "Undone",
+    "stopped": "Not saved. We've checked this list again.",
+    "tell": "Tell them on WhatsApp? (optional)",
+    "tellChild": "{child} has reached {level} in {class}",
+    "tellSelf": "You have reached {level} in {class}"
   }
 }
