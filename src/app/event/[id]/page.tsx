@@ -4,7 +4,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LanguageBar } from "@/app/p/[code]/[[...slug]]/LanguageBar";
 import { BackLink } from "@/components/aangan/BackLink";
 import { Confirm } from "@/components/aangan/Confirm";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
@@ -21,6 +20,7 @@ import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { getUser } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/waitlist/rules";
+import { LanguageForm } from "./LanguageForm";
 
 type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ e?: string; left?: string; done?: string }> };
 export const dynamic = "force-dynamic";
@@ -117,7 +117,7 @@ export default async function EventPage({ params, searchParams }: Params) {
 
   return (
     <>
-      {!store.get(LOCALE_COOKIE) && <LanguageBar />}
+      {!store.get(LOCALE_COOKIE) && <LanguageForm />}
       <TopBar title={t(`kind.${e.kind}`)} start={<BackLink href={page} label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12" data-testid="event" data-state={e.state}>
         {e.photo && base && (

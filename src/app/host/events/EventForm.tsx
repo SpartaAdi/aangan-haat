@@ -88,7 +88,7 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
             </div>
           </div>
           <p className={`${hint} hidden group-has-[[value=camp]:checked]/form:block`}>{t("campHint", { n: CAMP_DAYS })}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
             <div className="min-w-0 space-y-1.5">
               <label htmlFor="start_time" className={label}>{t("from")}</label>
               <input id="start_time" name="start_time" type="time" className={input} defaultValue={v.start_time} required />
