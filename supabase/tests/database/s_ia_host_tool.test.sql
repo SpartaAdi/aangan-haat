@@ -48,7 +48,7 @@ reset role;
 -- ---------- Defaults: Off, old answer unchanged ----------
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-0000000ea001');
-select is(public.features_all_mine() - 'tools', public.features_mine(), 'today''s switches and nudge unchanged');
+select is(public.features_all_mine() - 'tools' - 'available', public.features_mine(), 'today''s switches and nudge unchanged');
 select is(public.features_all_mine() -> 'tools',
           '{"levels_badges":false,"families_campaigns":false,"scheduling":false,"events":false}'::jsonb, 'new groups Off by default');
 select is((select count(*)::int from public.host_tool), 0, 'no rows until a host flips a switch');
