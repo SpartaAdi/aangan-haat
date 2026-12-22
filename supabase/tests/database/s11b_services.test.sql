@@ -93,7 +93,9 @@ set local role anon;
 select is(jsonb_array_length(public.public_catalog(:'code') -> 'items'), 2, 'logged-out: the 2 items that are on');
 select is(public.public_catalog(:'code') -> 'serves_at', '["visit"]'::jsonb, 'logged-out: where = I come to your home');
 select is((select count(*)::int from public.catalog_item), 2, 'logged-out: table shows only on items of live pages');
-select ok(public.public_catalog(:'code')::text !~ 'B2-102' and public.public_catalog(:'code')::text !~ '102', 'no flat in the public catalogue');
+-- Without the random item ids: "102" turns up in one about 1 time in 200. (Null would fail ok(), so an empty answer can't pass.)
+select ok(public.public_catalog(:'code')::text !~ 'B2-102'
+          and ((public.public_catalog(:'code') - 'items')::text || (select jsonb_agg(i - 'id') from jsonb_array_elements(public.public_catalog(:'code') -> 'items') i)::text) !~ '102', 'no flat in the public catalogue');
 select is(public.public_catalog(:'mcode'), null, 'a draft made page has no public catalogue');
 reset role;
 

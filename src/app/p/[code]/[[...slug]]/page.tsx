@@ -8,7 +8,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
 import { HistoryBack } from "@/components/aangan/HistoryBack";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { isClassHostView } from "@/lib/host/load";
+import { hasHostToday } from "@/lib/host/load";
 import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
 import { cn } from "@/lib/utils";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
@@ -169,7 +169,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const tc = fromHost ? await getTranslations("common") : null;
   // S10c: signed in (and not from Your page) → a ← too: back inside the app, else Today (host view) or Home.
   const viewer = !fromHost && user ? await accountOrGuest().catch(() => null) : null;
-  const backTo = viewer ? (viewer.profile.last_mode === "host" ? ((await isClassHostView("host")) ? "/host/today" : "/host") : "/") : null;
+  const backTo = viewer ? (viewer.profile.last_mode === "host" ? ((await hasHostToday("host")) ? "/host/today" : "/host") : "/") : null;
   const tcBack = backTo ? await getTranslations("common") : null;
   const trep = fromHost ? null : await getTranslations("report");
   // S11a Part C: a live food page shows its menu (anyone) and "Order on WhatsApp" (signed-in residents).

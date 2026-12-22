@@ -283,6 +283,28 @@ test.describe("S11b · request, stock, away, job log", () => {
     expect(sql(`select stock from public.catalog_item where business_id = '${ids.made}' and name = 'Soy candle'`)).toBe("3");
   });
 
+  test("S13d1-0 · with only a service (or made-at-home) page: opening the app lands on Today, the bar is there, and every tap leads on", async () => {
+    for (const [who, kind, code] of [[host, "service", ids.svcCode], [maker, "made", ids.madeCode]] as const) {
+      const p = who.page;
+      await p.goto("/");
+      await p.waitForURL((u) => u.pathname === "/host/today");
+      await expect(p.getByTestId("catalog-today")).toHaveAttribute("data-kind", kind);
+      await expect(p.getByTestId("host-nav")).toBeVisible();
+      await p.getByTestId("host-tab-more").click();
+      await expect(p.getByTestId("host-more")).toBeVisible();
+      await p.getByTestId("host-tab-page").click();
+      await p.waitForURL((u) => u.pathname === "/host");
+      await p.getByTestId("host-tab-today").click();
+      await p.getByTestId("tile-jobs").click();
+      await p.waitForURL((u) => u.pathname === "/host/catalog/jobs");
+      await expect(p.getByTestId("host-nav")).toBeVisible();
+      // Her own public page: ← goes to Today when there is nothing to go back to.
+      await p.goto(`/p/${code}`);
+      await expect(p.getByTestId("host-nav")).toHaveCount(0);
+      await expect(p.getByTestId("back")).toHaveAttribute("href", "/host/today");
+    }
+  });
+
   test("service Today: Log jobs · Payments · Share; log → Done → Paid (UPI) leaves Payments; Excel downloads", async () => {
     test.setTimeout(60_000);
     const p = host.page;

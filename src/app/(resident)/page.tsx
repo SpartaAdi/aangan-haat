@@ -11,7 +11,7 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { isDevGalleryEnabled } from "@/lib/env";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isClassHostView } from "@/lib/host/load";
+import { hasHostToday } from "@/lib/host/load";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import TrackOnce from "@/components/aangan/discover/TrackOnce";
@@ -52,7 +52,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   ]);
   // S6a: opening the app in host view (class page) lands on Today. Only a full page load (opening the app, a
   // reload, a typed address) — a tap on Home inside the app (an RSC request) stays on Home.
-  if (account && !(await headers()).get("rsc") && (await isClassHostView(account.profile.last_mode))) redirect("/host/today");
+  if (account && !(await headers()).get("rsc") && (await hasHostToday(account.profile.last_mode))) redirect("/host/today");
 
   const first = account?.fullName?.split(" ")[0];
   const viewerTower = account?.profile.tower?.code ?? null;

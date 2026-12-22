@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ redirect: (to: string) => redirect(to) }));
 let account: { profile: { last_mode: "host" | "resident" } } | null = null;
 vi.mock("@/lib/auth/account", () => ({ loadAccount: async () => account }));
 let classPage = true;
-vi.mock("@/lib/host/load", () => ({ isClassHostView: async (m: string | undefined) => m === "host" && classPage }));
+vi.mock("@/lib/host/load", () => ({ hasHostToday: async (m: string | undefined) => m === "host" && classPage }));
 
 const { requireHostView, leaveIfHostView } = await import("./mode");
 
