@@ -359,3 +359,13 @@ None. No test id was added to the app; every test finds its button or text witho
 | S13e-9 | Stars by keyboard and screen reader; target sizes; axe | s13e-trust › S13e-9 | auto | |
 | S13e-10 | Changed screens at 320 px: English, Hindi, Bigger text | s13e-trust › S13e-10 | auto | Real phone: 116 |
 | S13e-11 | Ratings Off again: row gone, own rating still removable | s13e-trust › S13e-11 (@critical); pgTAP | auto | Real phone: 115 |
+| S13b-1 | Admin Off: no switch, row, offer or screen for anyone | s13b-levels › S13b-1 (@critical); pgTAP | auto | Real phone: 121 |
+| S13b-2 | Admin turns it On; audit log | s13b-levels › S13b-2 (@critical) | auto | Real phone: before 117 |
+| S13b-3 | Offer after 4 marked classes: Not now, Turn on | s13b-levels › S13b-3; pgTAP | auto | |
+| S13b-4 | Pick a list; no yes = waiting, no level to tap | s13b-levels › S13b-4 (@critical); pgTAP | auto | Real phone: 117 |
+| S13b-5 | The box, also without JavaScript; others not found | s13b-levels › S13b-5 (@critical); pgTAP | auto | Real phone: 118 |
+| S13b-6 | 2 taps, Undo, badge on / off, 10 classes attended | s13b-levels › S13b-6 (@critical); pgTAP | auto | Real phone: 118, 119 |
+| S13b-7 | A reached level: reworded, not removed | s13b-levels › S13b-7; pgTAP | auto | |
+| S13b-8 | Stop: gone for both, attendance stays | s13b-levels › S13b-8 (@critical); pgTAP | auto | Real phone: 120 |
+| S13b-9 | Off again: hidden, still deletable in What you agreed to | s13b-levels › S13b-9 (@critical); pgTAP | auto | Real phone: 121 |
+| S13b-10 | Changed screens at 320 px: English, Hindi, Bigger text; axe | s13b-levels › S13b-10 | auto | Real phone: 121 |

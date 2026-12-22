@@ -49,7 +49,7 @@ export const canMoveUp = (list: Draft[], i: number) => i > 0 && !(list[i]?.reach
 export const LEVEL_PROBLEMS = ["many", "name", "meaning", "twice", "reached", "order", "changed", "empty", "failed"] as const;
 export type LevelProblem = (typeof LEVEL_PROBLEMS)[number];
 
-/** What can be said before asking the database (which checks again, and also refuses phone and flat numbers). */
+/** What can be said before asking the database (which checks again, and also refuses a phone or flat number in a name). */
 export function listProblem(list: Pick<Draft, "name" | "meaning">[]): LevelProblem | null {
   if (list.length === 0) return "empty";
   if (list.length > MAX_LEVELS) return "many";

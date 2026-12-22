@@ -149,6 +149,8 @@ test.describe("S13b · Levels and badges", () => {
 
   test("S13b-4 · pick a list, change a word, Save; without a yes: “Waiting for the parent's OK” and no level to tap", { tag: "@critical" }, async () => {
     const h = host.page;
+    // The merge gate runs only @critical tests, so S13b-3 (which turns the tool on from the offer) may not have run.
+    sql(`insert into public.host_tool (profile_id, tool, enabled) values ('${host.id}', 'levels_badges', true) on conflict (profile_id, tool) do update set enabled = true`);
     await h.goto(`/host/batches/${batchId}`);
     await h.getByTestId("levels-link").click();
     await h.waitForURL((u) => u.pathname === levelsUrl());
@@ -285,7 +287,8 @@ test.describe("S13b · Levels and badges", () => {
     await expect(p.getByTestId("progress-row")).toHaveCount(0);
     await p.goto(progressUrl(eAarav));
     await expect(p.getByTestId("progress-held")).toBeVisible();
-    await expect(p.locator("body")).not.toContainText("Short dance");
+    // "Level 2" when only the @critical tests run (S13b-7 renames it).
+    for (const hidden of ["Short dance", "Level 2"]) await expect(p.locator("body")).not.toContainText(hidden);
     await p.goto("/profile/consents");
     const line = p.getByTestId("consent-progress");
     await expect(line).toContainText(`Aarav · ${CLASS}`);
