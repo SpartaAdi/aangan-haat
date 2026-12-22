@@ -14,7 +14,7 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 ## 0. Non-negotiables (product + legal — never trade for conversion)
 1. **Facts only on badges/chips.** Never "verified", "safe", "certified", "trusted", "approved", "compliant", "Top Rated", "Bestseller". Allowed: "Society permission on file — 12 Oct 2026", "FSSAI reg. no. on file", "Host states: CCTV in class area — yes".
 2. **Only real numbers.** Every count shown is computed from data ("14 interested · 9 going · 7 paid"). No "100+", no velocity claims we can't compute, no invented reference prices, no earnings figures.
-3. **No ranking of hosts.** Only: "Trending this week" (top 3 by growth, per category), "Most loved" (threshold badge: ≥4.5★, ≥5 reviews), "Featured" (always visibly labelled).
+3. **No ranking of hosts.** Only: "Trending this week" (top 3 by growth, per category), "Featured" (always visibly labelled). No "Most loved" or other rating badge. Stars are one plain fact, "4.6 ★ from 12 parents", only from 5 ratings, and never change the order.
 4. **Children.** Public views: tower-level counts only. Batch-mates (opt-in): first name + tower. Never flat + child name + schedule together. No child photos on public surfaces.
 5. **Money.** Platform never holds money → never show "Buyer Protection", "Guarantee", "Refund by Aangan". Risk-reversal copy may only state facts ("Trial is free", "Pay the host directly by UPI or cash", host's own stated cancellation policy).
 6. **Free in V1.** No paywalls, trial timelines, upgrade prompts, "free for now" banners, loss-aversion upsells.
@@ -36,13 +36,13 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 - Quick-filter chips above results (age band, day, time, price band, open seats). Full filters in ONE bottom sheet. CTA shows live count: "Show 12 classes". Skip price histograms (too few listings to be meaningful).
 - Hide filter options with zero matches rather than showing "(0)".
 - **Cards:** title/price/rating in a container BELOW the photo, never overlaid. Overlay icons (save/share/back) inside a contrast pill with 1px border.
-- Card content: activity, host name, tower or clubhouse, age band, timings, price or "Free", seats left, rating + exact review count, interested/going/paid, "Children from your tower" count, chips (facts only).
+- Card content: activity, host name, tower or clubhouse, age band, timings, price or "Free", seats left, rating as one fact ("4.6 ★ from 12 parents", only from 5), interested/going/paid, "Children from your tower" count, chips (facts only).
 - Category tiles: unified icon set on soft tints. No stock photos of smiling children — real photos of the actual space only.
 - One radius scale everywhere: 8px chips/inputs · 14px cards · 24px sheets.
 
 ## 3. Listing / host profile page
 - Hero gallery 40–50% viewport (photos of the space, never children), counter pill "1 / 6".
-- Rating + exact count beside title ("4.8 ★ · 11 reviews"). Hide average until ≥5 reviews.
+- Rating as one fact beside the title ("4.6 ★ from 12 parents"), rounded down. Below 5 ratings show nothing: no count, no "new".
 - Safety attributes rendered as "Host states: …" — attribution visible.
 - Sticky bottom bar: price + one CTA with specifics: "Book free trial · Thu 4:30 PM", "Pay ₹1,500 to Priya by UPI", "Order on WhatsApp". Never bare "Book"/"Submit".
 - Under CTA: one factual reassurance line ("Free trial · no payment now", "Money goes directly to the host").

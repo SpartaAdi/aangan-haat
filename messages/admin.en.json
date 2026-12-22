@@ -506,7 +506,34 @@
       "cancel": "Cancel",
       "working": "Working…",
       "failed": "That didn't save. Try again.",
-      "resumeFailed": "Can't resume: the page is missing something it needs to be live. Unpublish it instead."
+      "resumeFailed": "Can't resume: the page is missing something it needs to be live. Unpublish it instead.",
+      "trust": {
+        "title": "Ratings and recommendations",
+        "ratingsOn": "Ratings are On: parents can rate a class, and stars show from 5.",
+        "ratingsOff": "Ratings are Off: nobody can rate, and no stars show anywhere. Saved ones are kept.",
+        "recommendationsOn": "Recommendations are On: confirmed flats can recommend a page, and the count shows from 5.",
+        "recommendationsOff": "Recommendations are Off: no button and no count anywhere. Saved ones are kept.",
+        "ratingsTurnOn": "Turn ratings On",
+        "ratingsTurnOff": "Turn ratings Off",
+        "recommendationsTurnOn": "Turn recommendations On",
+        "recommendationsTurnOff": "Turn recommendations Off",
+        "unavailable": "Couldn't load the switches. Reload the page.",
+        "col": "Ratings",
+        "none": "No ratings",
+        "line": "{n, plural, one {# rating} other {# ratings}} · average {avg}",
+        "days": "Ratings per day",
+        "dayLine": "{date}: {n}",
+        "hiddenNow": "Stars hidden: {reason}",
+        "hide": "Hide stars",
+        "show": "Show stars",
+        "hideConfirm": "Hide the stars",
+        "reasonLabel": "Why? (a low score is not a reason)",
+        "reason": {
+          "organised": "Fake or organised ratings",
+          "complaint": "A complaint is being checked",
+          "legal": "Legal request"
+        }
+      }
     },
     "demand": {
       "title": "What neighbours asked for",

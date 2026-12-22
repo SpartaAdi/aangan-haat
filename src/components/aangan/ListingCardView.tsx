@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import { CategoryIcon, categoryClasses } from "./CategoryIcon";
 import { FactChip } from "./FactChip";
 
-/** Average rating is hidden until there are at least this many reviews (aangan-ui §3). */
-export const MIN_REVIEWS_FOR_AVERAGE = 5;
+/** Average rating is hidden until there are at least this many ratings (aangan-ui §3). The database sends nothing below it. */
+export const MIN_RATINGS = 5;
 
 /** One decimal, rounded DOWN: 4.95 shows as 4.9, never as 5.0 (no overstating). */
 export function displayRating(average: number): string {
@@ -27,7 +27,8 @@ export type ListingCardData = {
   price?: { value: string; unit?: string } | "free";
   /** Computed from capacity. Omit when unknown — never estimate. */
   seatsLeft?: number;
-  rating?: { average: number; count: number };
+  /** S13e: from 5 ratings only. `learners` = an adult learner rated too ("from 12 students and parents"). */
+  rating?: { average: number; count: number; learners?: boolean };
   counts?: { interested: number; going: number; paid: number };
   /** "Children from your tower" — an aggregate count only. */
   towerKids?: number;
@@ -67,7 +68,7 @@ export type ListingCardProps = ListingCardData & {
 export function ListingCardView({ t, ...props }: ListingCardProps & { t: ListingT }) {
   const { title, hostName, category, place, ageBand, when, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId } = props;
   const c = categoryClasses[category];
-  const showRating = rating && rating.count >= MIN_REVIEWS_FOR_AVERAGE;
+  const showRating = rating && rating.count >= MIN_RATINGS;
 
   return (
     <article className={cn("relative flex gap-3 rounded-card bg-surface p-3 shadow-card", className)} data-testid={testId}>
@@ -104,7 +105,7 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
         )}
 
         {showRating && (
-          <p className="text-small font-semibold text-ink">{t("rating", { rating: displayRating(rating.average), count: rating.count })}</p>
+          <p className="break-words text-small font-semibold text-ink" data-testid="card-stars">{t(rating.learners ? "ratingMixed" : "rating", { rating: displayRating(rating.average), count: rating.count })}</p>
         )}
 
         {counts && <p className="text-small text-ink-3">{t("counts", counts)}</p>}

@@ -1,4 +1,4 @@
-import { BarChart3, ChevronRight, Lightbulb, QrCode, SlidersHorizontal, UserRound } from "lucide-react";
+import { BarChart3, CheckCircle2, ChevronRight, Lightbulb, QrCode, SlidersHorizontal, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -12,6 +12,7 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFeatures, toolsOn } from "@/lib/host/features";
 import { loadMyPageOnce, loadMyPagesOnce } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadHostTitle } from "@/lib/trust/load";
 import { loadFlatView } from "@/lib/verification/load";
 import MoreTapTracker from "./MoreTapTracker";
 
@@ -47,10 +48,11 @@ export default async function HostMorePage() {
   if (!account.profile.roles.includes("host") || account.profile.last_mode !== "host") redirect("/profile");
   const icon = "size-5 shrink-0 text-brand";
   // One wave, like Profile (S9b).
-  const [t, ti, tp, jar, flat, isAdmin, myPage, pages, features] = await Promise.all([
+  const [t, ti, tp, trat, jar, flat, isAdmin, myPage, pages, features] = await Promise.all([
     getTranslations("hostMore"),
     getTranslations("insights"),
     getTranslations("profile"),
+    getTranslations("hostTrust"),
     cookies(),
     loadFlatView(account),
     createSupabaseServer().then(async (s) => (await s.rpc("has_admin_role")).data === true),
@@ -63,6 +65,7 @@ export default async function HostMorePage() {
   const classHost = pages.some((p) => p.type === "class");
   const insights = !!myPage && myPage.type !== "event";
   const poster = classHost && features.poster;
+  const ratingsTitle = await loadHostTitle(myPage); // S13e
 
   return (
     <>
@@ -83,6 +86,7 @@ export default async function HostMorePage() {
             <h2 className={groupHead} data-testid="more-group-grow">{t("groupGrow")}</h2>
             <section className={card}>
               <Row href="/host/tips" id="tips" icon={<Lightbulb className={icon} aria-hidden />} title={ti("moreTips")} note={ti("moreTipsNote")} />
+              {ratingsTitle && <Row href="/host/ratings" id="ratings" first={false} icon={<CheckCircle2 className={icon} aria-hidden />} title={trat(ratingsTitle)} note={trat("rowNote")} />}
               {poster && <Row href="/host/poster" id="poster" first={false} icon={<QrCode className={icon} aria-hidden />} title={t("posterRow")} note={t("posterNote")} />}
             </section>
           </>

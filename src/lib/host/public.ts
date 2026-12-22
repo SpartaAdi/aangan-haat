@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import type { AudienceBand, BusinessType } from "@/lib/onboarding/catalog";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import type { PublicTrust } from "@/lib/trust/rules";
 import { isPageCode, type HostStateKey } from "./rules";
 import type { Timings } from "./timings";
 
@@ -45,6 +46,8 @@ export type PublicPage =
       /** S5: active batches. seats_left is the only roster-derived number (never below 0). */
       batches?: PublicBatch[];
       updated_at: string;
+      /** S13e: facts anyone may see. A key is there only when it may be shown. */
+      trust?: PublicTrust;
     };
 
 /**

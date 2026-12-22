@@ -28,6 +28,7 @@ import { normalizeIndianMobile } from "@/lib/rules/links";
 import { SUPPORT_EMAIL } from "@/lib/society";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadHostTitle } from "@/lib/trust/load";
 import { loadFoodStatus, loadMenu } from "@/lib/food/load";
 import { loadCatalogMine } from "@/lib/catalog/load";
 import { loadFlatView } from "@/lib/verification/load";
@@ -78,7 +79,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // S10d Part E: Advanced › Poster (class pages only; the switch lives with the class tools).
     page.type === "class" ? loadFeatures() : Promise.resolve(null),
   ]);
-  const [thT, ti] = await Promise.all([getTranslations("hostTrials"), getTranslations("insights")]);
+  const [thT, ti, trat, ratingsTitle] = await Promise.all([getTranslations("hostTrials"), getTranslations("insights"), getTranslations("hostTrust"), loadHostTitle(page)]);
   // S11a: a food page's FSSAI number, declaration and menu (Part B). Other pages skip these calls.
   const [food, menu, tfood] = await Promise.all([
     page.type === "food" ? loadFoodStatus(supabase, page.id) : Promise.resolve(null),
@@ -386,6 +387,20 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             <span className="min-w-0 flex-1">
               <span className="block break-words text-body-strong text-ink">{ti("title")}</span>
               <span className="block break-words text-small text-ink-2">{ti("rowNote")}</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+        )}
+
+        {/* S13e: totals and her own milestones; no row while that screen would be empty. */}
+        {ratingsTitle && (
+          <Link href="/host/ratings" prefetch={false} className={`${card} pressable flex items-center gap-3`} data-testid="ratings-card">
+            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
+              <CheckCircle2 className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-body-strong text-ink">{trat(ratingsTitle)}</span>
+              <span className="block break-words text-small text-ink-2">{trat("rowNote")}</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
           </Link>

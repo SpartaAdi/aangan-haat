@@ -4,6 +4,7 @@
  * the order is own tower → clubhouse → rest of the society, newest page first inside each group.
  */
 import { CATEGORIES, type BusinessType } from "@/lib/onboarding/catalog";
+import type { Stars } from "@/lib/trust/rules";
 import { bandsCovered, rangeText } from "@/lib/rules/age-range";
 
 export type LiveBatch = {
@@ -36,6 +37,8 @@ export type LiveCard = {
   photo_count?: number;
   published_at: string | null;
   batches: LiveBatch[];
+  /** S13e: only from 5 ratings, with the switch On and not hidden. Shown, never used to order or filter. */
+  stars?: Stars;
 };
 
 // ---------------------------------------------------------------------------
