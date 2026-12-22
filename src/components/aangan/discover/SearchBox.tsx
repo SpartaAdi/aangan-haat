@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import Link from "next/link";
-import type { DemandTerm } from "@/lib/discovery/synonyms";
+import type { Asking } from "@/lib/discovery/load";
+import { AskingTerms } from "./AskingTerms";
 import { MicButton, RecentSearches } from "./SearchExtras";
 
 /**
@@ -9,7 +9,7 @@ import { MicButton, RecentSearches } from "./SearchExtras";
  * and empty (CSS only, globals.css `.search-wrap`): this phone's recent searches (device only) and what neighbours
  * are asking for (real counts, ≥ 2 people). The mic shows only where the browser has speech recognition.
  */
-export async function SearchBox({ q = "", asking, open = false, autoFocus = false }: { q?: string; asking: Array<{ term: DemandTerm; n: number }>; /** Always show the panel (search with no results). */ open?: boolean; /** S9c: arriving to type (from an empty category). */ autoFocus?: boolean }) {
+export async function SearchBox({ q = "", asking, open = false, autoFocus = false }: { q?: string; asking: Asking[]; /** Always show the panel (search with no results). */ open?: boolean; /** S9c: arriving to type (from an empty category). */ autoFocus?: boolean }) {
   const [t, locale] = await Promise.all([getTranslations("discover"), getLocale()]);
   return (
     <div className="search-wrap relative">
@@ -43,15 +43,7 @@ export async function SearchBox({ q = "", asking, open = false, autoFocus = fals
             {t("askingTitle")}
           </h2>
           {asking.length ? (
-            <ul className="mt-1.5 flex flex-wrap gap-2" data-testid="asking-terms">
-              {asking.map(({ term, n }) => (
-                <li key={term}>
-                  <Link href={`/search?q=${encodeURIComponent(t(`terms.${term}`))}`} prefetch={false} className="pressable inline-flex min-h-11 items-center rounded-pill bg-brand-tint px-3 text-small font-semibold text-brand">
-                    {t("askingTerm", { term: t(`terms.${term}`), n })}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <AskingTerms asking={asking} />
           ) : (
             <p className="mt-1 text-small text-ink-2">{t("askingNone")}</p>
           )}

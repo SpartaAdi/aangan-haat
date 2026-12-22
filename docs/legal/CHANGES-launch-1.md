@@ -96,5 +96,14 @@ Added inside `launch-1` with Aditya's OK ("Go with defaults"). Allowed only beca
 5. **Terms §5, Money:** the UPI ID is shown "only to parents of your own students **and people going to your paid event**".
 6. **Host Agreement:** §3 clubhouse needs the society's own permission, and Aangan's "Clubhouse" is not a booking; §4 at most 4 hours a day with children, and a parent or adult stays responsible for each child; §5 paid events, the host pays back herself if she cancels; §6 details of people going are for that event only.
 7. **Not changed:** "Your flat number is never shown to neighbours or hosts" (still true: the host types her own flat into her own WhatsApp message, and Aangan saves nothing).
-8. **Written ahead of the feature:** the UPI lines (Privacy §4, Terms §5, Host §5) describe paid events, which are Run 2. **If Run 2 is dropped, take these lines out before real residents join.**
+8. **Taken out again on 23 Dec 2026 (S13f, below).** Written ahead of the feature: the UPI lines (Privacy §4, Terms §5, Host §5) describe paid events, which are Run 2. **If Run 2 is dropped, take these lines out before real residents join.**
 9. **The switch (Events) is Off when this goes live.** LAWYER-CHECKS rows 61 to 63.
+
+## S13f changes to `launch-1` (23 Dec 2026), no re-accept
+Made inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no real residents yet"), so it must go live **before 3 Jan 2027**. Nobody is asked again; no consent sentence, box or saved yes is changed. Every line was checked against the code. LAWYER-CHECKS row 64 is new and row 63 is withdrawn.
+1. **Four missing rows, for things the app already kept** (Privacy §2, §4 where someone else sees it, §5): trial requests; class messages from a host; "Tell neighbours what you need"; saved pages.
+2. **A wrong sentence corrected.** Privacy §3 and summary s3 (English and Hindi) said a flat number is never shown to neighbours. Now: except that a host's flat is shown to a parent whose trial she accepts. The app hasn't changed. **Not changed, on purpose:** the same sentence on the consent screen (`consent.launch-1.termsBody`), because no consent wording changes in this segment. It is in row 64.
+3. **New in the app, and in §4:** signed-in people see one tower on "What neighbours are asking for", as "3 or more from Tower B2", from 3 different people in that tower.
+4. **Admin row (§4):** Aditya sees the words asked for and the date, not who asked.
+5. **Paid-event UPI lines taken out,** because events Run 2 is dropped for launch: the last sentence of the "Going" row in Privacy §4, and "and people going to your paid event" in Terms §5. The summaries never had them. **Kept:** Host Agreement §5 (the price is for the whole event; she pays people back herself), because an event can already show a price.
+6. **This week** on My activities stores nothing and shows a parent only what their own cards already show, so it has no line.

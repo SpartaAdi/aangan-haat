@@ -46,7 +46,8 @@ function Card({ c, locale, onDone }: { c: ConsentCard; locale: "en" | "hi"; onDo
     <section className="rounded-card bg-surface p-4 shadow-card" data-testid="consent-card">
       <h2 className="flex items-start gap-2 break-words font-display text-h2 text-ink">
         <ShieldCheck className="mt-1 size-6 shrink-0 text-brand" aria-hidden />
-        {t("cardTitle", { child })}
+        {/* Own box, so a very long name wraps beside the icon (S13f). */}
+        <span className="min-w-0">{t("cardTitle", { child })}</span>
       </h2>
       <p className="mt-1 break-words text-body text-ink-2">{t("cardBody", { host, child, page: c.page })}</p>
       <label className="mt-3 flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 p-3">

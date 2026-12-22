@@ -29,6 +29,9 @@ import { loadMyEvents } from "@/lib/events/load";
 import type { MyEvent } from "@/lib/events/rules";
 import { MyEvents } from "./MyEvents";
 import { MyWaitlist } from "./MyWaitlist";
+import { loadMyWeek } from "@/lib/week/load";
+import { weekShows, type WeekLine } from "@/lib/week/rules";
+import { ThisWeek } from "./ThisWeek";
 
 export const metadata = { title: "My activities" };
 
@@ -74,6 +77,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
   let tiffins: TiffinMine[] = [];
   let waits: MyWait[] = [];
   let events: MyEvent[] = [];
+  let week: WeekLine[] = [];
   let loc: Locale = "en";
   if (account) {
     const supabase = await createSupabaseServer();
@@ -87,6 +91,8 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     const waitsP = loadMyWaitlist(supabase);
     // S13d1: events this person is going to.
     const eventsP = loadMyEvents(supabase);
+    // S13f: the next 7 days in one list, in the same first round.
+    const weekP = loadMyWeek(supabase);
     const [{ data }, tw, tm, locale, c, u, tr, cc, tf] = await Promise.all([
       supabase.rpc("my_classes"),
       getTranslations("when"),
@@ -102,6 +108,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     tiffins = tf;
     waits = await waitsP;
     events = await eventsP;
+    week = await weekP;
     // S10b: the next extra class per enrolment ("Extra class · Sat 14 Dec, 5–6 PM"). A missing function (Production
     // between migration and merge) just shows nothing.
     const xr = await extrasP;
@@ -176,7 +183,9 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
         }
       />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+        <h1 className="sr-only">{t("title")}</h1>
         {cards.length > 0 && <MatchCards cards={cards} />}
+        {weekShows(week) && <ThisWeek lines={week} today={indiaToday()} locale={loc} />}
         {trials.length > 0 && <MyTrials trials={trials} locale={loc} />}
         {events.length > 0 && <MyEvents events={events} locale={loc} />}
         {waits.length > 0 && <MyWaitlist waits={waits} locale={loc} />}

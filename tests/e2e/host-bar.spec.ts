@@ -184,17 +184,23 @@ test.describe("S7d · host bar on every host screen", () => {
     });
   }
 
-  test("a host with only a non-class page keeps what she had: no host bar (S6a)", async ({ browser, baseURL }) => {
+  // S13d1 (PR #42) gave service, made-at-home and food hosts a Today, so they have the bar too. This test still expected none.
+  test("a host with only a service page has the host bar; with only an event page, none (S13d1)", async ({ browser, baseURL }) => {
     test.setTimeout(90_000);
     const other = await person(browser, baseURL!, "Meera");
-    sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, bio)
-         values ('${other.id}', 'service', 'tailoring', 'Host bar Tailoring ${RUN}', 'tower', (select id from public.tower where code = 'A1'), 'Hems and fittings.')`);
+    const id = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, bio)
+         values ('${other.id}', 'service', 'tailoring', 'Host bar Tailoring ${RUN}', 'tower', (select id from public.tower where code = 'A1'), 'Hems and fittings.') returning id`);
     sql(`update public.profile set last_mode = 'host' where id = '${other.id}'`);
-    for (const url of ["/host", "/host/bio", "/host/pages"]) {
-      await other.page.goto(url);
-      await expect(other.page.locator("main"), url).toBeVisible();
-      await expect(other.page.getByTestId("host-nav"), url).toHaveCount(0);
-    }
+    const bar = async (n: number) => {
+      for (const url of ["/host", "/host/bio", "/host/pages"]) {
+        await other.page.goto(url);
+        await expect(other.page.locator("main"), url).toBeVisible();
+        await expect(other.page.getByTestId("host-nav"), url).toHaveCount(n);
+      }
+    };
+    await bar(1);
+    sql(`update public.business set type = 'event', category = 'workshop' where id = '${id}'`);
+    await bar(0);
     await other.context.close();
   });
 
