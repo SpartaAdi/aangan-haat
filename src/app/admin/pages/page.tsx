@@ -1,9 +1,13 @@
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminT as t } from "@/lib/admin/t";
 import { adminDay, card, td, th } from "@/lib/admin/ui";
+import { displayRating } from "@/components/aangan/ListingCardView";
 import { PAGE_REASONS, pagePath } from "@/lib/host/rules";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadAdminRatings } from "@/lib/trust/load";
+import { HIDE_REASONS, type AdminRatings } from "@/lib/trust/rules";
 import { PageControls, type PageStrings } from "./PageControls";
+import { StarsControl, TrustSwitch, type StarsStrings } from "./TrustControls";
 
 type Row = {
   business_id: string;
@@ -20,10 +24,31 @@ type Row = {
   photos_pending: number;
 };
 
+/** S13e: totals and ratings per day (a sudden burst is the sign of organised ones). Never a name or a single rating. */
+function Ratings({ r }: { r: AdminRatings["pages"][string] | undefined }) {
+  if (!r || (r.n === 0 && !r.hidden)) return <span className="block text-ink-3">{t("pages.trust.none")}</span>;
+  return (
+    <>
+      <span className="block">{r.n > 0 && r.avg !== null ? t("pages.trust.line", { n: r.n, avg: displayRating(r.avg) }) : t("pages.trust.none")}</span>
+      {r.hidden && <span className="block font-semibold text-warn-ink">{t("pages.trust.hiddenNow", { reason: t(`pages.trust.reason.${r.hidden}`) })}</span>}
+      {r.days.length > 0 && (
+        <details>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-brand underline underline-offset-4">{t("pages.trust.days")}</summary>
+          <ul>
+            {r.days.map((d) => (
+              <li key={d.date}>{t("pages.trust.dayLine", { date: adminDay(d.date), n: d.n })}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
+}
+
 /** /admin/pages (S4): host pages, live first. Pause / resume / unpublish with a reason the host sees. */
 export default async function AdminPagesPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
-  const { data } = await (await createSupabaseServer()).rpc("admin_page_list");
+  const [{ data }, trust] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_list"), loadAdminRatings()]);
   const rows = (data ?? []) as Row[];
   const strings: PageStrings = {
     pause: t("pages.pause"),
@@ -39,10 +64,33 @@ export default async function AdminPagesPage() {
     failed: t("pages.failed"),
     resumeFailed: t("pages.resumeFailed"),
   };
+  const stars: StarsStrings = {
+    hide: t("pages.trust.hide"),
+    show: t("pages.trust.show"),
+    hideConfirm: t("pages.trust.hideConfirm"),
+    reasonLabel: t("pages.trust.reasonLabel"),
+    reasons: Object.fromEntries(HIDE_REASONS.map((r) => [r, t(`pages.trust.reason.${r}`)])) as StarsStrings["reasons"],
+    cancel: t("pages.cancel"),
+    working: t("pages.working"),
+    failed: t("pages.failed"),
+  };
 
   return (
     <div className="space-y-4">
       <h1 className="font-display text-h1 text-ink">{t("pages.title")}</h1>
+      <section className={`${card} space-y-3 p-4`} aria-labelledby="trust-h" data-testid="trust-switches">
+        <h2 id="trust-h" className="text-body-strong text-ink">{t("pages.trust.title")}</h2>
+        {trust ? (
+          (["ratings", "recommendations"] as const).map((k) => (
+            <div key={k} className="space-y-2" data-testid={`switch-${k}`}>
+              <p className="break-words text-body text-ink">{t(`pages.trust.${k}${trust[k] ? "On" : "Off"}`)}</p>
+              <TrustSwitch name={k} on={trust[k]} labels={{ next: t(`pages.trust.${k}Turn${trust[k] ? "Off" : "On"}`), working: t("pages.working"), failed: t("pages.failed") }} />
+            </div>
+          ))
+        ) : (
+          <p role="alert" className="text-body text-danger">{t("pages.trust.unavailable")}</p>
+        )}
+      </section>
       <p className="text-small text-ink-3">{t("pages.hint")}</p>
       {rows.length === 0 ? (
         <p className={`${card} p-6 text-body text-ink-2`}>{t("pages.empty")}</p>
@@ -55,6 +103,7 @@ export default async function AdminPagesPage() {
                 <th className={th}>{t("pages.col.host")}</th>
                 <th className={th}>{t("pages.col.status")}</th>
                 <th className={th}>{t("pages.col.photos")}</th>
+                <th className={th}>{t("pages.trust.col")}</th>
                 <th className={th}>{t("pages.col.actions")}</th>
               </tr>
             </thead>
@@ -78,6 +127,10 @@ export default async function AdminPagesPage() {
                     {r.status_note && <span className="block break-words text-small text-ink-3">{r.status_note}</span>}
                   </td>
                   <td data-label={t("pages.col.photos")} className={`${td} text-small`}>{t("pages.photosCount", { live: r.photos_live, pending: r.photos_pending })}</td>
+                  <td data-label={t("pages.trust.col")} className={`${td} text-small`} data-testid="admin-ratings">
+                    <Ratings r={trust?.pages[r.business_id]} />
+                    {r.type === "class" && r.status !== "draft" && <StarsControl id={r.business_id} hidden={!!trust?.pages[r.business_id]?.hidden} strings={stars} />}
+                  </td>
                   <td className={`${td} w-[340px]`}>
                     <PageControls id={r.business_id} status={r.status} strings={strings} />
                   </td>

@@ -1,4 +1,4 @@
-import { ChevronRight, Download, FileText, LifeBuoy, ListChecks, LogOut, Repeat, Settings, Trash2 } from "lucide-react";
+import { ChevronRight, Download, FileText, LifeBuoy, ListChecks, LogOut, Repeat, Settings, Star, Trash2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { switchMode } from "@/app/onboarding/actions";
@@ -8,6 +8,8 @@ import { NeedHelp } from "@/components/aangan/NeedHelp";
 import { Button } from "@/components/ui/button";
 import type { Account } from "@/lib/auth/account";
 import { passkeysAllowedFor } from "@/lib/auth/passkey";
+import { loadMyTrust } from "@/lib/trust/load";
+import { hasTrust } from "@/lib/trust/rules";
 import type { ResidentView } from "@/lib/verification/rules";
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
@@ -46,7 +48,7 @@ export async function AccountGroups({
   large: boolean;
   headings?: boolean;
 }) {
-  const [t, tf, td] = await Promise.all([getTranslations("profile"), getTranslations("flat"), getTranslations("myData")]);
+  const [t, tf, td, tt, trust] = await Promise.all([getTranslations("profile"), getTranslations("flat"), getTranslations("myData"), getTranslations("trust"), account ? loadMyTrust() : null]);
   const confirmed = flat?.state === "confirmed";
   // The Settings row names only what is inside it (no "Face ID" while passkeys are off for this person).
   const pk = passkeysAllowedFor(account?.session.userId);
@@ -103,6 +105,13 @@ export async function AccountGroups({
               <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("agreedRow")}</span>
               <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
             </Link>
+            {hasTrust(trust) && (
+              <Link href="/profile/ratings" prefetch={false} className={`${row} border-t border-line`} data-testid="ratings-row" data-more-row="my-ratings">
+                <Star className="size-5 shrink-0 text-brand" aria-hidden />
+                <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{tt("mineTitle")}</span>
+                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+              </Link>
+            )}
             <Link href="/profile/delete" prefetch={false} className={`${row} border-t border-line`} data-testid="delete-row" data-more-row="delete">
               <Trash2 className="size-5 shrink-0 text-danger" aria-hidden />
               <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("deleteRow")}</span>

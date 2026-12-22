@@ -348,3 +348,14 @@ None. No test id was added to the app; every test finds its button or text witho
 | S13c-16 | Leave of 7+ days: one card above Fees, dates filled in; never on Today | s13c-waitlist-pause › S13c-16; pgTAP | auto | |
 | S13c-17 | Enrol refused as full on Trial requests → "Keep a waitlist?" | s13c-waitlist-pause › S13c-17; pgTAP | auto | |
 | S13c-18 | Changed screens at 320 px, Hindi, Bigger text | s13c-waitlist-pause › S13c-18 | auto | Real phone: 111 |
+| S13e-1 | Both Off: no Rate row, no rate screen, no Recommend | s13e-trust › S13e-1 (@critical); pgTAP s13e_trust | auto | |
+| S13e-2 | Admin turns both On, in words, in the audit log | s13e-trust › S13e-2 (@critical); pgTAP | auto | |
+| S13e-3 | 3 marks nothing; 4 marks rate, change, also without JavaScript; others not found | s13e-trust › S13e-3 (@critical); pgTAP | auto | Real phone: 112 |
+| S13e-4 | Below 5: nothing public; the host sees only the count | s13e-trust › S13e-4 (@critical); pgTAP | auto | Real phone: 112, 113 |
+| S13e-5 | From 5: card, page and host show the same number | s13e-trust › S13e-5 (@critical); pgTAP | auto | Needs 5 parents: not on a phone |
+| S13e-6 | Hide / Show stars with a reason | s13e-trust › S13e-6 (@critical); pgTAP | auto | |
+| S13e-7 | Recommend: confirmed flat only, on / off, no names | s13e-trust › S13e-7 (@critical); pgTAP | auto | Real phone: 114 |
+| S13e-8 | "Since", "classes held" from 10, milestone reached | s13e-trust › S13e-8; pgTAP | auto | |
+| S13e-9 | Stars by keyboard and screen reader; target sizes; axe | s13e-trust › S13e-9 | auto | |
+| S13e-10 | Changed screens at 320 px: English, Hindi, Bigger text | s13e-trust › S13e-10 | auto | Real phone: 116 |
+| S13e-11 | Ratings Off again: row gone, own rating still removable | s13e-trust › S13e-11 (@critical); pgTAP | auto | Real phone: 115 |

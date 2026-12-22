@@ -67,7 +67,7 @@ test.describe("S-IA build · host More", () => {
     sql(`insert into public.enrollment (batch_id, student_id, status, joined_on) values ('${batchId}', '${student}', 'active', current_date)`);
   });
 
-  test("1 · More tab → grouped screen: 4 groups or fewer, 16 rows for a basic host, Sign out last", async () => {
+  test("1 · More tab → grouped screen: 4 groups or fewer, 17 rows for a basic host, Sign out last", async () => {
     const p = host.page;
     await p.goto("/host/today");
     await p.getByTestId("host-tab-more").click();
@@ -76,9 +76,9 @@ test.describe("S-IA build · host More", () => {
     await expect(p.getByTestId("host-more")).toBeVisible();
     // Families & events: nothing in it yet, so no heading.
     await expect(p.locator("main h2")).toHaveText(["Your business", "Grow", "Help & account"]);
-    // 16 rows (plan B.3, basic host at launch; today Profile had 20).
+    // 17 rows (plan B.3, basic host at launch; today Profile had 20). S13e: + Ratings and milestones.
     expect(await rows(p)).toEqual([
-      "page", "insights", "tips", "tools", "edit-profile", "switch-view", "tower", "bigger-text", "settings",
+      "page", "insights", "tips", "ratings", "tools", "edit-profile", "switch-view", "tower", "bigger-text", "settings",
       "data", "consents", "delete", "legal", "help", "need-help", "sign-out",
     ]);
     await expect(p.getByTestId("more-tools")).toContainText("All off");

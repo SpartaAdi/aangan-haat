@@ -38,6 +38,8 @@ export const AUDIT_ACTIONS = [
   "page.reported", "page.report_paused", "page_report.closed", "grievance.purged", "help_request.purged", "page_report.purged",
   // S12b launch hardening
   "host_agreement.accepted",
+  // S13e trust (switches, hide / show stars; never who rated)
+  "settings.ratings", "settings.recommendations", "rating.stars_hidden", "rating.stars_shown",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

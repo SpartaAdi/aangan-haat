@@ -7,6 +7,7 @@ import { runPhotoWork } from "@/lib/host/photo-files";
 import { PAGE_REASONS, PHOTO_REASONS, type PageReason, type PhotoReason } from "@/lib/host/rules";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { HIDE_REASONS, type HideReason } from "@/lib/trust/rules";
 
 /**
  * Admin actions for S4 (photos, pages). The gate is re-checked here; the database re-checks role +
@@ -51,6 +52,28 @@ export async function adminSetPhotoReview(mode: "pre" | "post"): Promise<Result>
   const { error } = await (await createSupabaseServer()).rpc("admin_set_photo_review", { p_mode: mode });
   if (error) return { ok: false, problem: "failed" };
   revalidatePath("/admin/photos");
+  return { ok: true };
+}
+
+/** S13e · the two switches. Off stops saving and showing in the database itself; nothing is deleted. */
+export async function adminTrustSet(key: "ratings" | "recommendations", on: boolean): Promise<Result> {
+  if ((key !== "ratings" && key !== "recommendations") || typeof on !== "boolean") return { ok: false, problem: "failed" };
+  if (!(await gateOk())) return { ok: false, problem: "not_admin" };
+  const { error } = await (await createSupabaseServer()).rpc("admin_trust_set", { p_key: key, p_on: on });
+  if (error) return { ok: false, problem: error.code === "42501" ? "not_admin" : "failed" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** S13e · Hide / Show a page's stars. Ratings can't be edited or removed here. */
+export async function adminStarsSet(input: { id: string; hide: boolean; reason?: string }): Promise<Result> {
+  const { id, hide } = input;
+  const reason = hide ? (input.reason as HideReason) : null;
+  if (!UUID.test(String(id)) || typeof hide !== "boolean" || (hide && !(HIDE_REASONS as readonly string[]).includes(String(reason)))) return { ok: false, problem: "failed" };
+  if (!(await gateOk())) return { ok: false, problem: "not_admin" };
+  const { error } = await (await createSupabaseServer()).rpc("admin_stars_set", { p_business: id, p_hide: hide, p_reason: reason });
+  if (error) return { ok: false, problem: error.code === "42501" ? "not_admin" : "failed" };
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

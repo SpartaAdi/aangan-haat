@@ -13,8 +13,8 @@ import { supabaseConfig } from "@/lib/supabase/config";
 /**
  * Feed cards (server-rendered, no JS): facts only, every number from the database. Next class = the soonest weekly
  * class ("Thu 4:30 PM"), price = the lowest active fee, seats left = the batch of that next class (busiest-day rule),
- * "N children from your tower" only when the server sent a count (≥ 3, own tower, signed in). No rating, no counts
- * of interested / going (V1.1).
+ * "N children from your tower" only when the server sent a count (≥ 3, own tower, signed in). S13e: stars only when the
+ * server sent them (from 5 ratings). No counts of interested / going (V1.1).
  */
 export async function FeedList({
   cards,
@@ -58,6 +58,7 @@ export async function FeedList({
       towerKids: kids[c.id] && kids[c.id]! >= 3 ? kids[c.id] : undefined,
       photoUrl: c.photo ? photoUrl(base, c.id, c.photo, "small") : undefined,
       photoCount: c.photo_count,
+      rating: c.stars ? { average: c.stars.avg, count: c.stars.n, learners: c.stars.learners } : undefined,
     };
   };
   return (

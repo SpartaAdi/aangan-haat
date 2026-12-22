@@ -37,6 +37,7 @@ var R=[
 [/^\\/claim\\/[^/]+$/,"/claim/[token]"],
 [/^\\/tiffin\\/[^/]+$/,"/tiffin/[token]"],
 [/^\\/report\\/[^/]+$/,"/report/[code]"],
+[/^\\/activities\\/rate\\/[^/]+$/,"/activities/rate/[code]"],
 [/^\\/activities\\/[^/]+$/,"/activities/[enrollment]"],
 [/^\\/waitlist\\/[^/]+$/,"/waitlist/[batch]"],
 [/^\\/ideas\\/[^/]+$/,"/ideas/[slug]"],

@@ -41,6 +41,7 @@ import { loadPublicCatalog } from "@/lib/catalog/load";
 import { isAway } from "@/lib/catalog/rules";
 import { indiaToday } from "@/lib/attendance/rules";
 import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
+import { PageFacts, PageStars, RecommendButton } from "@/components/aangan/trust/PageTrust";
 import { Gallery } from "./Gallery";
 import { LanguageBar } from "./LanguageBar";
 import { OpenCounter } from "./OpenCounter";
@@ -231,6 +232,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               <h1 className="min-w-0 break-words font-display text-h1 text-ink">{page.name}</h1>
               {!tc && <SaveHeart id={page.id} code={page.code} signedIn={!!user} back={pagePath(page.code, page.name)} />}
             </div>
+            <PageStars trust={page.trust} />
             {host && <p className="mt-0.5 text-body text-ink-2">{t("by", { name: host })}</p>}
             <p className="mt-2 inline-flex items-center gap-1.5 text-body text-ink-2">
               <MapPin className="size-4 shrink-0 text-ink-3" aria-hidden />
@@ -240,6 +242,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               </span>
               {t("society")}
             </p>
+            <PageFacts trust={page.trust} />
           </header>
 
           {when && (
@@ -328,6 +331,8 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               </div>
             </section>
           )}
+
+          {!tc && user && <RecommendButton id={page.id} back={pagePath(page.code, page.name)} />}
 
           <section className="space-y-2 border-t border-line pt-5">
             <ShareButtons url={url} name={page.name} source="wa" quiet />

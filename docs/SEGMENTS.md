@@ -292,9 +292,13 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Run 2 as built (22 Dec 2026):** waitlist for a full class (parents join themselves, `child-2`) · pause a monthly fee for some days · two offers ("Keep a waitlist?", "Pause the fee?") · Privacy lines inside `launch-1`. Additive migration `20270102100000_s13c_waitlist_pause`. Handoff `docs/handoff-S13c-run2-2026-12-22.md`.
 **Test:** pgTAP `s13c_scheduling`, `s13c_waitlist_pause`; e2e `s13c-scheduling.spec.ts`, `s13c-waitlist-pause.spec.ts`; phone steps 106–111.
 
+## S13e · Trust: ratings, recommendations, facts, milestones (after S13c)
+**As built (22 Dec 2026):** two admin switches, both **Off** · rate a class after 4 "Present" marks · stars on the card and page from 5 · host screen "Ratings and milestones" · Hide / Show stars for admin · Recommend for confirmed flats · "On Aangan since", "classes held" · lines inside `launch-1`, no re-accept. Additive migration `20270103100000_s13e_trust`. Handoff `docs/handoff-S13e-2026-12-22.md`.
+**Test:** pgTAP `s13e_trust`; unit `src/lib/trust/rules.test.ts`; e2e `s13e-trust.spec.ts`; phone steps 112–116.
+
 **→ MILESTONE M4: V1.0 opens to residents.**
 
 ---
 
 ## V1.1 (after V1.0 is live)
-Progress levels · mini CRM + campaigns · RSVP for events (interested / going / paid) · competitions · ratings (attendance-gated, ≥ 5 to show average) · "Most loved" badge · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · WhatsApp login codes (Meta authentication template), offered next to SMS.
+Progress levels · mini CRM + campaigns · RSVP for events (interested / going / paid) · competitions · written reviews (ratings without text: S13e) · Discover Yourself · clubhouse requests · insights cards · host health board (admin) · WhatsApp utility alerts · dark mode · class photos with per-child consent · WhatsApp login codes (Meta authentication template), offered next to SMS.

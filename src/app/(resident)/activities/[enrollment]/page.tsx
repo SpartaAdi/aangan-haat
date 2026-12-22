@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
+import { RateRow } from "@/components/aangan/trust/RateRow";
 import type { Locale } from "@/i18n/config";
 import type { Notice, ParentRow } from "@/lib/attendance/notices";
 import { indiaMinutes } from "@/lib/attendance/rules";
@@ -19,6 +20,7 @@ import { RemoveFromClass } from "./RemoveFromClass";
 import { dueLine, monthName, owed, upiNote, type ParentFees as ParentFeesData } from "@/lib/fees/format";
 import { formatINR } from "@/lib/rules/format";
 import { isValidVpa, upiLink } from "@/lib/rules/links";
+import { loadRatingRow } from "@/lib/trust/load";
 
 export const metadata = { title: "Class" };
 export const dynamic = "force-dynamic";
@@ -59,9 +61,10 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?next=/activities/${enrollment}`);
   const supabase = await createSupabaseServer();
-  const [{ data, error }, feesRes, t, tw, tf, tr, ts, tpz, locale] = await Promise.all([
+  const [{ data, error }, feesRes, rateRow, t, tw, tf, tr, ts, tpz, locale] = await Promise.all([
     supabase.rpc("my_attendance", { p_enrollment: enrollment }),
     supabase.rpc("my_fees", { p_enrollment: enrollment }),
+    loadRatingRow(enrollment),
     getTranslations("parentClass"),
     getTranslations("when"),
     getTranslations("fees"),
@@ -142,27 +145,30 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
         locale={locale}
         alerts={{ mode: pushMode(), publicKey: vapidPublicKey() }}
         fees={
-          fees && fees.rows.length > 0 ? (
-            <ParentFees
-              host={hostName}
-              items={fees.rows.map((r) => {
-                // The UPI ID shows only where the Pay button does (an unpaid due > 0 of her own linked child).
-                const upi = fees.upi && r.status === "due" && r.amount > 0 && isValidVpa(fees.upi) ? fees.upi : null;
-                return {
-                  id: r.id,
-                  month: monthName(r.period, locale),
-                  line: dueLine(r, locale, feeWords),
-                  // "No fee this month" shows ₹0; the small line keeps the usual fee (as on the host's Fees screen).
-                  amount: formatINR(owed(r), locale),
-                  status: r.status,
-                  method: r.method,
-                  said: r.parent_said_at !== null,
-                  pay: upi ? upiLink({ vpa: upi, name: hostName ?? d.business, amount: r.amount, note: upiNote(d.batch.name, r.period, d.child) }) : null,
-                  upi,
-                };
-              })}
-            />
-          ) : null
+          <>
+            {fees && fees.rows.length > 0 ? (
+              <ParentFees
+                host={hostName}
+                items={fees.rows.map((r) => {
+                  // The UPI ID shows only where the Pay button does (an unpaid due > 0 of her own linked child).
+                  const upi = fees.upi && r.status === "due" && r.amount > 0 && isValidVpa(fees.upi) ? fees.upi : null;
+                  return {
+                    id: r.id,
+                    month: monthName(r.period, locale),
+                    line: dueLine(r, locale, feeWords),
+                    // "No fee this month" shows ₹0; the small line keeps the usual fee (as on the host's Fees screen).
+                    amount: formatINR(owed(r), locale),
+                    status: r.status,
+                    method: r.method,
+                    said: r.parent_said_at !== null,
+                    pay: upi ? upiLink({ vpa: upi, name: hostName ?? d.business, amount: r.amount, note: upiNote(d.batch.name, r.period, d.child) }) : null,
+                    upi,
+                  };
+                })}
+              />
+            ) : null}
+            <RateRow row={rateRow} enrollment={enrollment} />
+          </>
         }
         footer={<RemoveFromClass enrollment={enrollment} batch={d.batch.name} />}
       />

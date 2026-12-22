@@ -60,6 +60,8 @@ You must not post, send or list anything that:
 - breaks any law in force;
 - offers an excluded category: daycare, crèche or preschool; medical, clinical or therapy services; medicines or supplements; alcohol; financial or investment services; renting out a flat; second-hand goods; meat, fish or infant food.
 
+**Ratings and recommendations.** Rate honestly, and only from your own experience. Never offer, take or ask for money, a discount or a favour for a rating or recommendation, and never press anyone for one. Aangan may hide a page's stars while it checks a complaint.
+
 ## 8. WhatsApp and other apps
 
 Messages you send from your own WhatsApp, including the ones Aangan fills in for you, are sent by you, from your number, under WhatsApp's own terms. Aangan does not send, read or store them. The same goes for payments you make in your own UPI app.

@@ -60,17 +60,21 @@ describe("ListingCard", () => {
     expect(document.body.textContent).not.toMatch(/B2-\d+/);
   });
 
-  it("hides the average until there are 5 reviews", () => {
+  it("hides the average until there are 5 ratings", () => {
     const { rerender } = renderWithIntl(<ListingCard {...base} rating={{ average: 5, count: 4 }} />);
     expect(screen.queryByText(/★/)).toBeNull();
     rerender(<ListingCard {...base} rating={{ average: 4.8, count: 11 }} />);
-    expect(screen.getByText("4.8 ★ · 11 reviews")).toBeInTheDocument();
+    expect(screen.getByText("4.8 ★ from 11 parents")).toBeInTheDocument();
+    rerender(<ListingCard {...base} rating={{ average: 4.6, count: 12, learners: true }} />);
+    expect(screen.getByText("4.6 ★ from 12 students and parents")).toBeInTheDocument();
   });
 
   it("rounds the average down, never up", () => {
     expect(displayRating(4.95)).toBe("4.9");
     expect(displayRating(4.8)).toBe("4.8");
     expect(displayRating(5)).toBe("5.0");
+    // S13e: the database already sends one decimal; showing it must not change it (4.1 * 10 is not 41 in floating point).
+    for (let i = 10; i <= 50; i++) expect(displayRating(i / 10)).toBe(`${Math.floor(i / 10)}.${i % 10}`);
   });
 
   it("only shows numbers it was given", () => {
