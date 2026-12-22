@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type FeeRow, dueLine, fillTemplate, monthName, ledgerRow, monthStart, owed, shiftMonth, upiNote } from "./format";
 
-const w = { off: "off", reason: (r: string) => (r === "sibling" ? "Sibling" : r), sessions: (n: number, fee: string) => `${n} classes × ${fee}` };
+const w = { off: "off", reason: (r: string) => (r === "sibling" ? "Sibling" : r), sessions: (n: number, fee: string) => `${n} classes × ${fee}`, paused: (from: string, to: string) => `Paused ${from.slice(8)}–${to.slice(8)}` };
 const d = { base: 1500, amount: 1500, pct: null, off: null, reason: null, sessions: null };
 
 describe("fees format (S7)", () => {
@@ -23,6 +23,11 @@ describe("fees format (S7)", () => {
     expect(dueLine({ ...d, amount: 1350, pct: 10, reason: "sibling" }, "en", w)).toBe("₹1,500 → ₹1,350 · 10% Sibling");
     expect(dueLine({ ...d, amount: 1300, off: 200 }, "en", w)).toBe("₹1,500 → ₹1,300 · ₹200 off");
     expect(dueLine({ ...d, base: 400, amount: 400, sessions: 2 }, "en", w)).toBe("2 classes × ₹200 = ₹400");
+  });
+  it("dueLine: a paused month shows the fee before, the fee now and the dates; a discount keeps its own line first (S13c)", () => {
+    const pause = { from: "2026-12-08", to: "2026-12-16", before: 2000 };
+    expect(dueLine({ ...d, base: 2000, amount: 1333, pause }, "en", w)).toBe("₹2,000 → ₹1,333 · Paused 08–16");
+    expect(dueLine({ ...d, base: 2000, amount: 1200, pct: 10, reason: "sibling", pause: { ...pause, before: 1800 } }, "en", w)).toBe("₹2,000 → ₹1,800 · 10% Sibling → ₹1,200 · Paused 08–16");
   });
   it("fillTemplate drops missing parts cleanly", () => {
     expect(fillTemplate("Hi {parent}, {child}'s fee is {amount}.", { child: "Aarav", amount: "₹1,350" })).toBe("Hi , Aarav's fee is ₹1,350.");

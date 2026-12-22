@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { pushTrialLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { CHILD_BANDS, CHILD_CONSENT_VERSION, childNameOk, trialNoteOk, type RequestProblem } from "./rules";
+import { CHILD_BANDS, CHILD_CONSENT_VERSION, childNameOk, FULL_TRIAL_COOKIE, trialNoteOk, type RequestProblem } from "./rules";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -86,7 +87,12 @@ export async function finishTrial(id: string, enrol: boolean, allowOver = false)
     : await supabase.rpc("host_trial_close", { p_id: id });
   if (error || !data) return { ok: false, problem: "failed" };
   const r = data as { ok: boolean; enrollment?: string; problem?: string; live?: number; capacity?: number };
-  if (!r.ok) return { ok: false, problem: r.problem ?? "failed", live: r.live, capacity: r.capacity };
+  if (!r.ok) {
+    // S13c: "{batch} is full. Keep a waitlist?" may follow on Trial requests. Only this trial's id, 10 minutes; the
+    // page decides (no database write, no browser code).
+    if (r.problem === "over") (await cookies()).set(FULL_TRIAL_COOKIE, id, { path: "/host/trials", httpOnly: true, sameSite: "lax", secure: Boolean(process.env.VERCEL), maxAge: 600 });
+    return { ok: false, problem: r.problem ?? "failed", live: r.live, capacity: r.capacity };
+  }
   // S-INFRA: no revalidatePath here either (see decideTrial): the row keeps "Enrolled / Not this time" on screen.
   return { ok: true, enrollment: r.enrollment };
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
+import { dateRange } from "@/lib/attendance/format";
 import { indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { feesXlsx } from "@/lib/fees/export";
@@ -34,11 +35,12 @@ export async function POST(req: NextRequest) {
   if (error) return new NextResponse(null, { status: error.code === "54000" ? 429 : error.code === "22023" ? 400 : 500, headers: NO_STORE });
   const byId = new Map(((data ?? []) as (FeesMonth & { business: string })[]).map((d) => [d.business, d]));
   const several = pages.length > 1;
-  const [t, tr, locale] = await Promise.all([getTranslations("fees"), getTranslations("roster"), getLocale() as Promise<Locale>]);
+  const [t, tr, tp, locale] = await Promise.all([getTranslations("fees"), getTranslations("roster"), getTranslations("feePause"), getLocale() as Promise<Locale>]);
   const words = {
     off: tr("offWord"),
     reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
     sessions: (n: number, fee: string) => t("sessions", { n, fee }),
+    paused: (from: string, to: string) => tp("paused", { dates: dateRange(from, to, locale) }),
   };
   // The Page column only when there is more than one class page: a single page's file looks as before.
   const head = {

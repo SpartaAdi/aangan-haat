@@ -26,12 +26,14 @@ export type FeeRow = {
   parent_said_at: string | null;
   marked_at: string | null;
   left: boolean;
+  /** S13c: part of the month paused (a monthly fee). `before` = the fee after any discount, before the pause. */
+  pause?: { from: string; to: string; before: number };
 };
 
 export type FeesMonth = { month: string; upi: string | null; collected: number; pending: number; waived: number; rows: FeeRow[] };
 
 /** One due as the parent gets it (SQL my_fees). */
-export type ParentDue = Pick<FeeRow, "id" | "base" | "amount" | "pct" | "off" | "reason" | "sessions" | "status" | "method" | "parent_said_at" | "marked_at"> & {
+export type ParentDue = Pick<FeeRow, "id" | "base" | "amount" | "pct" | "off" | "reason" | "sessions" | "status" | "method" | "parent_said_at" | "marked_at" | "pause"> & {
   period: string;
 };
 export type ParentFees = { upi: string | null; host_first_name: string | null; rows: ParentDue[] };
@@ -67,13 +69,18 @@ export function monthShort(period: string, locale: Locale): string {
   );
 }
 
-export type DueWords = { off: string; reason: (r: string) => string; sessions: (n: number, fee: string) => string };
+export type DueWords = { off: string; reason: (r: string) => string; sessions: (n: number, fee: string) => string; paused: (from: string, to: string) => string };
 
 /**
  * "₹1,500 → ₹1,350 · 10% Sibling" with a discount, "₹1,500" without; per class: "2 classes × ₹200 = ₹400".
  * A discount is shown only to the host and to that student's own parent.
  */
-export function dueLine(d: Pick<FeeRow, "base" | "amount" | "pct" | "off" | "reason" | "sessions">, locale: Locale, w: DueWords): string {
+export function dueLine(d: Pick<FeeRow, "base" | "amount" | "pct" | "off" | "reason" | "sessions" | "pause">, locale: Locale, w: DueWords): string {
+  // S13c: "₹2,000 → ₹1,333 · Paused 8–16 Dec" (after a discount: its own line first).
+  if (d.pause) {
+    const { pause, ...rest } = d;
+    return `${dueLine({ ...rest, amount: pause.before }, locale, w)} → ${formatINR(d.amount, locale)} · ${w.paused(pause.from, pause.to)}`;
+  }
   const why = d.reason ? w.reason(d.reason) : "";
   const disc = d.pct !== null ? [`${d.pct}%`, why].filter(Boolean).join(" ") : d.off !== null ? [`${formatINR(d.off, locale)} ${w.off}`, why].filter(Boolean).join(" · ") : null;
   const base =

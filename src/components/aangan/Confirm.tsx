@@ -24,7 +24,7 @@ export function Confirm({
 }) {
   return (
     <details className="group" data-testid={testId}>
-      <summary className="pressable inline-flex min-h-11 cursor-pointer list-none items-center text-body font-semibold text-danger underline underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">
+      <summary className="pressable inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center text-body font-semibold text-danger underline underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">
         {label}
       </summary>
       <div className="mt-1 rounded-card border-[1.5px] border-line bg-surface p-4 shadow-card" role="group" aria-label={question}>

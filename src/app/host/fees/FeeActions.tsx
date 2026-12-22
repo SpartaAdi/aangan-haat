@@ -61,6 +61,11 @@ export function FeeActions({ row, onDone }: { row: FeeItem; onDone: () => void }
             <button type="button" disabled={pending} onClick={() => mark("waived")} className="pressable min-h-11 w-full text-body font-semibold text-ink-2 underline underline-offset-4" data-testid="fee-waive">
               {t("waive")}
             </button>
+            {row.pause && (
+              <a href={row.pause.href} className="pressable flex min-h-11 items-center justify-center text-body font-semibold text-ink-2 underline underline-offset-4" data-testid="fee-pause">
+                {row.pause.label}
+              </a>
+            )}
           </>
         ) : (
           <button type="button" disabled={pending} onClick={() => mark("due")} className={outline} data-testid="fee-undo">

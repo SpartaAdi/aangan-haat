@@ -25,6 +25,8 @@ import { formatINR } from "@/lib/rules/format";
 import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer, getUser } from "@/lib/supabase/server";
+import { loadWaitlistOpen } from "@/lib/waitlist/load";
+import { openKey, waitlistPath } from "@/lib/waitlist/rules";
 import { TrialButton } from "@/components/aangan/trials/TrialButton";
 import { loadMyChildren, loadTrialSlots } from "@/lib/trials/load";
 import { slotShort, soonest, type SavedChild } from "@/lib/trials/rules";
@@ -124,6 +126,9 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const supabase = page.type === "class" && supabaseConfig() ? await createSupabaseServer() : null;
   const trials = supabase ? await loadTrialSlots(supabase, page.code) : { offers: false, batches: [] };
   const first = trials.offers ? soonest(trials.batches) : null;
+  // S13c: full classes whose host keeps a waitlist (ids only; nobody sees how many are waiting).
+  const waitlists = supabase && (page.batches ?? []).some((b) => b.full || b.seats_left === 0) ? await loadWaitlistOpen(supabase, page.code) : new Map<string, string>();
+  const twl = waitlists.size > 0 ? await getTranslations("waitlist") : null;
   const savedChildren: SavedChild[] = first && user && supabase ? await loadMyChildren(supabase) : [];
   const base = supabaseConfig()?.url ?? "";
   const photos = page.photos.map((p) => ({
@@ -273,6 +278,16 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                         {b.full || b.seats_left === 0 ? tb("full") : tb("seatsLeft", { n: Math.max(b.seats_left, 0) })}
                       </span>
                     </p>
+                    {twl && waitlists.has(openKey(b)) && (
+                      <Link
+                        href={waitlistPath(waitlists.get(openKey(b))!)}
+                        prefetch={false}
+                        className="pressable mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand"
+                        data-testid="join-waitlist"
+                      >
+                        {twl("join")}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

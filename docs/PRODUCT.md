@@ -71,6 +71,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/saved` | Saved | resident | |
 | `/activities` | My activities | resident / parent | |
 | `/activities/[enrollment]` | Parent class page | parent | attendance + fees for one child's class |
+| `/waitlist/[batch]` | Join the waitlist (S13c) | resident | full class + Scheduling On; child's first name + age group + one box (`child-2`), or "Me"; a seat opened → the class page. My activities shows "On the waitlist" + Leave. Never a place in line or a count |
 | `/ideas`, `/ideas/[slug]` | Ideas to host | resident | |
 | `/updates` | Updates | resident | |
 | `/profile` | Profile | resident, host | order: you · switch view (hosts) · ideas card (no page yet) · kitchens you follow · tower · Bigger text · Settings · Privacy & data · Help · Need help · Sign out. S-IA build: page card, How it's going, Tips and Advanced features moved to `/host/more`; account + privacy rows are one component (`AccountGroups`) shared with `/host/more` |
@@ -95,9 +96,11 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/host/attendance/[batch]/[date]/tell` | Tell parents | host | WhatsApp bridge |
 | `/host/attendance/[batch]/[date]/class/[slot]` (+ `/tell`) | Mark attendance for a 2nd class or chosen students (S13c) | host | same screen, its own marks; links to the batch's other classes that day |
 | `/host/trials` | Trial requests (S10) | host | Accept / Decline, then Enrol / Not this time |
+| `/host/batches/[id]/waitlist` | Waitlist (S13c) | host | in joining order; Offer seat shows the number + a ready message → Enrol or Remove; Share waitlist link |
 | `/host/trial` | Free first class switch + note (S10) | host | from Your page |
 | `/trial/mobile` | Add mobile before a trial (S10) | resident | sets the return step, then the sign-in mobile screen |
 | `/host/fees` | Fees | host | |
+| `/host/fees/pause?e=&m=` | Pause the fee (S13c) | host | monthly fees, part of one month; dates → sum → Save; frozen once paid, waived or "I've paid" |
 | `/host/message` | Message | host | |
 | `/host` | Your page | host | share, poster, hide/close; S10c tower card when the page's tower ≠ the confirmed flat's |
 | `/host/pages` | Your pages (several per login) | host | |

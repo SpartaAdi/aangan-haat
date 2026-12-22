@@ -1,5 +1,6 @@
 import { CalendarPlus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
 import { EmptyState } from "@/components/aangan/EmptyState";
@@ -8,6 +9,9 @@ import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadHostTrials } from "@/lib/trials/load";
+import { FULL_TRIAL_COOKIE } from "@/lib/trials/rules";
+import { loadWaitlistState } from "@/lib/waitlist/load";
+import { WaitlistOffer } from "@/components/aangan/OfferCard";
 import { TrialRequests } from "./TrialRequests";
 
 export const metadata = { title: "Trial requests" };
@@ -23,6 +27,10 @@ export default async function TrialRequestsPage() {
   if (!account) redirect("/signin?as=host&next=/host/trials");
   const supabase = await createSupabaseServer();
   const [t, tday, locale, rows] = await Promise.all([getTranslations("hostTrials"), getTranslations("today"), getLocale() as Promise<Locale>, loadHostTrials(supabase)]);
+  // S13c: after Enrol was refused as full, offer the waitlist once for that class.
+  const refused = (await cookies()).get(FULL_TRIAL_COOKIE)?.value;
+  const full = refused ? rows.find((r) => r.id === refused) : undefined;
+  const offer = full ? (await loadWaitlistState(supabase, full.batch_id))?.offer === true : false;
   return (
     <>
       <TopBar title={t("title")} start={<BackLink href="/host/today" label={tday("title")} />} />
@@ -33,6 +41,7 @@ export default async function TrialRequestsPage() {
         ) : (
           <TrialRequests rows={rows} locale={locale === "hi" ? "hi" : "en"} />
         )}
+        {full && offer && <WaitlistOffer batch={{ id: full.batch_id, name: full.batch }} back="/host/trials" />}
       </main>
     </>
   );

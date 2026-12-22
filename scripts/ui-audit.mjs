@@ -127,6 +127,16 @@ const slot3 = slotOf("20:00", "21:30", true);
 sql(`insert into public.extra_slot_student (slot_id, enrollment_id) select '${slot3}', e.id from public.enrollment e where e.batch_id = '${batch}' order by e.id = '${enr}' desc, e.id limit 4`);
 sql(`insert into public.attendance_extra (slot_id, enrollment_id, student_id, batch_id, session_date, status, marked_by)
      select '${slot2}', e.id, e.student_id, '${batch}', '${TODAY}', case when e.id = '${enr}' then 'present' else 'absent' end, '${host.id}' from public.enrollment e where e.batch_id = '${batch}' and e.status = 'active' order by e.id = '${enr}' desc, e.id limit 6`);
+// S13c run 2: the first class is full (30 children, 30 seats) with a waitlist (one waiting, one offered), and "Vocal"
+// is full too. A pause on Om's fee. The 3-week leave above also shows the "Pause the fee?" offer.
+sql(`update public.batch set capacity = (select count(*) from public.enrollment e where e.batch_id = '${batch}' and e.status <> 'left') where id = '${batch}'`);
+const waiter = await signIn(mob(), "Priyadarshini", "Chandrasekharan-Venkataraman");
+sql(`insert into public.waitlist_entry (business_id, batch_id, profile_id, for_self, child_first_name, age_band, child_key, status, offered_at) values
+  ('${biz}', '${batch}', '${parent.id}', false, 'Venkata Subrahmanya Sharma', '8-10', 'k1', 'offered', now()),
+  ('${biz}', '${batch}', '${waiter.id}', false, 'Aadhya', '5-7', 'k2', 'waiting', null)`);
+const enrOm = sql(`select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name = 'Om'`);
+const M = TODAY.slice(0, 7);
+sql(`insert into public.fee_pause (enrollment_id, month, date_from, date_to, created_by) values ('${enrOm}', '${M}-01', '${M}-08', '${M}-16', '${host.id}')`);
 // Other live listings for Home (food, services, made, event; no photos).
 const others = [
   ["class", "tuition", "Maths & Science Tuition for Classes 6–10 (CBSE & ICSE)"],
@@ -304,6 +314,15 @@ const SCREENS = [
   ["extra-whole", host, `/host/today/extra?batch=${batch}&d=${addDays(TODAY, 1)}`],
   ["message-chosen", host, `/host/message?kind=custom&extra=1&batch=${batch}&date=${TODAY}&start=20:00&end=21:30&to=${enr}`],
   ["fees", host, "/host/fees"],
+  // S13c run 2
+  ["waitlist-host", host, `/host/batches/${batch}/waitlist`],
+  ["waitlist-over", host, `/host/batches/${batch}/waitlist?over=${sql(`select id from public.waitlist_entry where batch_id = '${batch}' and status = 'offered'`)}&live=31&cap=30`],
+  ["waitlist-join", waiter, `/waitlist/${batch}`],
+  ["waitlist-done", waiter, `/waitlist/${batch}?done=1`],
+  ["waitlist-guest", null, `/waitlist/${batch}`],
+  ["pause", host, `/host/fees/pause?e=${enrOm}&m=${M}`],
+  ["pause-none", host, `/host/fees/pause?e=${enrOm}&m=${M}&from=${M}-01&to=${M}-28`],
+  ["pause-said", host, `/host/fees/pause?e=${enr}&m=${M}`],
   ["host-bio", host, "/host/bio"],
   ["host-photos", host, "/host/photos"],
   ["host-poster", host, "/host/poster"],
@@ -440,6 +459,16 @@ for (const env of ENVS) {
       r.checks = await checks(page);
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).exclude("[data-sonner-toaster]").analyze();
       r.axe = axe.violations.map((v) => `${v.id} (${v.impact}) ×${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+      // Seeded numbers are random and could be someone's real one: never in a picture that gets committed.
+      await page.evaluate(() => {
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (w.nextNode()) nodes.push(w.currentNode);
+        for (const el of new Set(nodes.map((n) => n.parentElement))) {
+          if (!/[6-9]\d{4} ?\d{5}/.test(el.textContent ?? "") || el.children.length) continue;
+          el.textContent = el.textContent.replace(/[6-9]\d{4} ?\d{5}/g, "XXXXX XXXXX");
+        }
+      });
       await page.screenshot({ path: flat ? `${out}/${slug}-${env.name}.png` : `${out}/${env.name}/${slug}.png`, fullPage: !opts?.click });
     } catch (e) {
       r.error = String(e).slice(0, 300);

@@ -19,6 +19,9 @@ export const AUDIT_ACTIONS = [
   // S6–S8 classes, fees, messages
   "attendance.purged", "makeup.added", "makeup.removed", "fees.exported",
   "batch.cancelled", "batch.holiday", "batch.extra_added", "batch.extra_removed", "batch.slot_added", "batch.slot_removed", "cancel.purged",
+  // S13c run 2 (counts only, never a name)
+  "waitlist.joined", "waitlist.left", "waitlist.child_withdrawn", "waitlist.offered", "waitlist.removed", "waitlist.enrolled", "waitlist.expired", "waitlist.purged",
+  "fee.paused", "fee.unpaused",
   "message.sent", "message.purged", "notice.sent", "notice.cancelled", "notice.purged", "push.purged",
   // S9 discovery + ideas
   "demand.purged", "demand.deleted", "idea.published", "idea.unpublished", "idea.edited",

@@ -2340,7 +2340,8 @@
     "cardNotNow": "Not now",
     "cardSaved": "Thanks. Saved.",
     "cardFailed": "Couldn't save. Please try again.",
-    "boxClassNoName": "I'm the parent or guardian of the child {host} added. I agree that Aangan keeps my child's first name and age group, and shares them with {host} for this class. Attendance is kept only while my child is in the class. I can remove us any time."
+    "boxClassNoName": "I'm the parent or guardian of the child {host} added. I agree that Aangan keeps my child's first name and age group, and shares them with {host} for this class. Attendance is kept only while my child is in the class. I can remove us any time.",
+    "boxWaitlist": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this waitlist. {host} sees my mobile number only when they offer us a seat. Attendance is kept only if we join. I can leave any time."
   },
   "myTrials": {
     "title": "Trials",
@@ -2465,7 +2466,7 @@
     "failed": "Couldn't save. Try again.",
     "scheduling": {
       "title": "Scheduling",
-      "body": "A second class in a day, or one for chosen students (like show practice)."
+      "body": "A second class in a day, chosen students only, a waitlist, or a pause in a fee."
     }
   },
   "safariHint": {
@@ -3065,7 +3066,10 @@
       "jobs": "Jobs & orders",
       "tiffin_customers": "Tiffin customers",
       "messages_sent": "Messages you sent",
-      "tools": "Tool switches"
+      "tools": "Tool switches",
+      "waitlists": "Your waitlists",
+      "waitlist_requests": "Waitlist for your classes",
+      "offers": "Suggestions you closed"
     },
     "col": {
       "name": "Name",
@@ -3140,7 +3144,11 @@
       "total": "Total (₹)",
       "tool": "Tool",
       "changed": "Changed",
-      "class_time": "Class time"
+      "class_time": "Class time",
+      "offered": "Seat offered",
+      "paused": "Fee paused",
+      "offer": "Suggestion",
+      "dismissed": "Times closed"
     },
     "yes": "Yes",
     "no": "No",
@@ -3196,7 +3204,9 @@
     "barData": "My data",
     "barAgreed": "Your choices",
     "barDelete": "Delete account",
-    "legalRowShort": "Terms & privacy notice"
+    "legalRowShort": "Terms & privacy notice",
+    "childWaitlist": "Waitlist",
+    "waitlistSureBody": "{child} leaves this waitlist and we delete the name at once."
   },
   "report": {
     "link": "Report this page",
@@ -3277,5 +3287,106 @@
     "on": "{nth} · {date}, {time}",
     "picked": "Chosen students",
     "sameDay": "Also that day"
+  },
+  "waitlist": {
+    "join": "Join the waitlist",
+    "title": "Waitlist",
+    "intro": "This class is full. {host} will message you if a seat opens.",
+    "who": "Who is it for?",
+    "myChild": "My child",
+    "me": "Me",
+    "selfNote": "{host} sees your first name now, and your mobile number only when they offer you a seat.",
+    "joining": "Joining…",
+    "signIn": "Sign in to join · takes a minute",
+    "doneTitle": "You're on the waitlist",
+    "doneBody": "{host} will message you on WhatsApp if a seat opens.",
+    "another": "Add another child",
+    "closedTitle": "No waitlist right now",
+    "closedBody": "This class isn't taking a waitlist.",
+    "seePage": "See the class page",
+    "problems": {
+      "gone": "This class isn't taking a waitlist right now.",
+      "off": "This class isn't taking a waitlist right now.",
+      "seat": "A seat just opened. See the class page.",
+      "own": "This is your own class.",
+      "already": "Already on this waitlist.",
+      "enrolled": "Already in this class.",
+      "daily": "That's 10 waitlists today. Please try again tomorrow."
+    }
+  },
+  "myWaitlist": {
+    "line": "On the waitlist · {batch}",
+    "for": "For {child}",
+    "forMe": "For you",
+    "wait": "{host} will message you if a seat opens.",
+    "offered": "{host} offered you a seat on {date}. Reply on WhatsApp.",
+    "leave": "Leave the waitlist",
+    "sure": "Leave this waitlist?",
+    "sureBody": "We delete the name from this list. You can join again later.",
+    "yes": "Leave",
+    "no": "Stay"
+  },
+  "hostWaitlist": {
+    "row": "{n, plural, =0 {Waitlist} other {Waitlist (#)}}",
+    "intro": "In the order they joined. You choose who to offer.",
+    "empty": "Nobody is waiting yet.",
+    "emptyTip": "Share the link with parents who ask. It works while the class is full.",
+    "since": "Joined {date}",
+    "offer": "Offer seat",
+    "offerNote": "This shows you their mobile number.",
+    "offered": "Seat offered {date}",
+    "enrol": "Enrol",
+    "remove": "Remove",
+    "removeSure": "Remove from the waitlist?",
+    "removeBody": "We delete the name from this list.",
+    "removeNo": "Keep",
+    "removed": "Removed.",
+    "share": "Share waitlist link",
+    "shareText": "{batch} is full right now. Join the waitlist here and I'll message you if a seat opens: {link}",
+    "hello": "Hello {parent}!",
+    "helloNoName": "Hello!",
+    "msgChild": "A seat is open for {child} in {batch}. Would you like it? Please reply here.",
+    "msgSelf": "A seat is open for you in {batch}. Would you like it? Please reply here.",
+    "over": "The class is full. This makes {live} for {capacity} seats. Enrol anyway?",
+    "noPhone": "They no longer have a mobile number on Aangan.",
+    "gone": "They've already left the waitlist.",
+    "off": "Scheduling is off, so nobody new can join."
+  },
+  "offer": {
+    "waitlist": "{batch} is full. Keep a waitlist?",
+    "waitlistBody": "Turns on Scheduling in More tools.",
+    "pause": "{child} is away {n} days. Pause the fee?",
+    "turnOn": "Turn on",
+    "open": "See the new fee",
+    "notNow": "Not now"
+  },
+  "feePause": {
+    "link": "Pause for some days",
+    "change": "Change the pause",
+    "title": "Pause the fee",
+    "intro": "Only the fee changes. The seat and attendance stay the same.",
+    "from": "From",
+    "to": "To",
+    "fromLeave": "Filled in from the parent's leave note.",
+    "show": "Show the new fee",
+    "sum": "{left} of {total} classes",
+    "save": "Save · paused {dates}",
+    "saving": "Saving…",
+    "remove": "Remove the pause",
+    "paused": "Paused {dates}",
+    "problem": {
+      "none": "No class on those days. Pick other dates.",
+      "all": "That's every class this month. Use “No fee this month” on Fees.",
+      "dates": "Pick two dates in {month}.",
+      "paid": "This fee is paid. To change it, mark it not paid on Fees first.",
+      "waived": "This month already has no fee.",
+      "said": "The parent says they've paid. Check, then mark it on Fees.",
+      "cycle": "Only monthly fees can be paused.",
+      "no_fee": "There's no fee this month.",
+      "no_days": "No class days this month, so there's nothing to pause.",
+      "off": "Turn on Scheduling in More tools first.",
+      "failed": "Couldn't save. Check your internet and try again."
+    },
+    "backToFees": "Back to Fees"
   }
 }
