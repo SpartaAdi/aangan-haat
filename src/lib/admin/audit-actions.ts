@@ -44,6 +44,8 @@ export const AUDIT_ACTIONS = [
   "settings.levels_badges", "progress.stopped", "progress.purged",
   // S13b run 2 (the switch only: a host's tags and offers are never logged)
   "settings.families_campaigns",
+  // S13d1 events (the switch; counts only: never who is going)
+  "settings.events", "event.added", "event.changed", "event.cancelled", "event_rsvp.purged",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

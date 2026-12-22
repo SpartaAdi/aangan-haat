@@ -62,9 +62,9 @@ export async function switchMode(mode: "resident" | "host"): Promise<void> {
   // next screen, its bar, and Back all come fresh in the new mode.
   revalidatePath("/", "layout");
   if (mode === "host" && !error) {
-    const { loadMyPage } = await import("@/lib/host/load");
+    const { hasToday, loadMyPage } = await import("@/lib/host/load");
     const page = await loadMyPage(supabase).catch(() => null);
-    redirect(page?.type === "class" ? "/host/today" : "/host");
+    redirect(page && hasToday(page) ? "/host/today" : "/host");
   }
   redirect("/");
 }

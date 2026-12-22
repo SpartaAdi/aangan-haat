@@ -3,8 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { HostNavLinks } from "./HostNavLinks";
 
 /**
- * Host bottom nav (DESIGN.md §4): Today · Your page · More. Class hosts only for now (S6a — Today exists only for
- * class pages). More opens host More (/host/more, S-IA build): the host's grouped screen, with the account rows Profile also has.
+ * Host bottom nav (DESIGN.md §4): Today · Your page · More. For hosts with a page that has a Today (hasHostToday). More opens host More (/host/more, S-IA build): the host's grouped screen, with the account rows Profile also has.
  * S7d: drawn once by the host layout (spacer = room at the end of each host screen) and by the resident layout
  * (whose screens already leave that room).
  */

@@ -14,7 +14,7 @@ describe("host tools (S10d + S-IA build)", () => {
     const f = parseFeatures(null);
     expect([f.discounts, f.fee_types, f.poster, f.nudge]).toEqual([true, true, true, false]);
     expect(Object.values(f.tools).every((v) => v === false)).toBe(true);
-    expect([f.levelsAvailable, f.familiesAvailable]).toEqual([false, false]);
+    expect([f.levelsAvailable, f.familiesAvailable, f.eventsAvailable]).toEqual([false, false, false]);
   });
   it("S13b run 2: Families list & campaigns too, on its own", () => {
     const f = parseFeatures({ tools: { families_campaigns: true }, available: { families_campaigns: true } });
@@ -31,6 +31,8 @@ describe("host tools (S10d + S-IA build)", () => {
     const f = parseFeatures({ discounts: true, fee_types: true, poster: false, tools: { scheduling: true } });
     expect(toolsOn(f, true)).toBe(3); // discounts, fee types, Scheduling (live since S13c)
     expect(toolsOn(f, false)).toBe(0); // Scheduling is for class pages only
-    expect(toolsOn(parseFeatures({ tools: { events: true } }), true)).toBe(0); // not live yet
+    const e = parseFeatures({ tools: { events: true }, available: { events: true } }); // live since S13d1
+    expect([e.eventsAvailable, toolsOn(e, true), toolsOn(e, false)]).toEqual([true, 1, 0]);
+    expect(parseFeatures({ tools: { events: false }, available: { events: false } }).eventsAvailable).toBe(false);
   });
 });

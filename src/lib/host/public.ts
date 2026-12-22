@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import type { AudienceBand, BusinessType } from "@/lib/onboarding/catalog";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import type { EventRow } from "@/lib/events/rules";
 import type { PublicTrust } from "@/lib/trust/rules";
 import { isPageCode, type HostStateKey } from "./rules";
 import type { Timings } from "./timings";
@@ -48,6 +49,8 @@ export type PublicPage =
       updated_at: string;
       /** S13e: facts anyone may see. A key is there only when it may be shown. */
       trust?: PublicTrust;
+      /** S13d1: what's coming up. The key is there only while events are On for this page. */
+      events?: EventRow[];
     };
 
 /**

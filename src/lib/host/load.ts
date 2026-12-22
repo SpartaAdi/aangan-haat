@@ -146,10 +146,17 @@ export const loadMyPagesOnce = cache(async (): Promise<MyPage[]> => {
 });
 
 /**
- * Host view + any class page = the host bar and Today (S6a; S6c: Today covers every class page).
- * S11a: a food page has a Today too (Log orders · Payments · Message), so it counts as well. Name kept (many callers).
+ * The page types with a Today of their own: classes (S6a), food (S11a), services and made-at-home (S11b).
+ * Not events yet: /host/today sends an event-only host back to /host (their Today is S13d1 run 2).
  */
-export async function isClassHostView(lastMode: string | null | undefined): Promise<boolean> {
+export const TODAY_TYPES: readonly BusinessType[] = ["class", "food", "service", "made"];
+export const hasToday = (p: Pick<MyPage, "type" | "closed_at">) => TODAY_TYPES.includes(p.type) && !p.closed_at;
+
+/**
+ * Host view + any open page with a Today = the host bar, and the app opens on Today.
+ * S13d1: was isClassHostView and left out service / made-at-home pages, so those hosts had no bar and no way to Today.
+ */
+export async function hasHostToday(lastMode: string | null | undefined): Promise<boolean> {
   if (lastMode !== "host") return false;
-  return (await loadMyPagesOnce()).some((p) => (p.type === "class" || p.type === "food") && !p.closed_at);
+  return (await loadMyPagesOnce()).some(hasToday);
 }

@@ -1,5 +1,8 @@
 # S-IA · Where every screen lives (plan, APPROVED)
 
+> **Changed in S13d1 (23 Dec 2026):** (1) each event has its own screen `/event/[id]`, not a sheet on `/p/[code]`; (2) an RSVP asks only how many adults and children, no child's name; (3) the Events tool also has an admin switch above it, like levels and families, and event pages need that one too. Event-page Today, the Events chip, offer O5 and paid events are S13d1 run 2.
+
+
 **Status:** APPROVED 21 Dec 2026, Aditya: **"Go with defaults"** for Q1–Q5 (Q1 own `/host/more` · Q2 option A, additive `batch_extra_slot` + `attendance_extra` + `attendance_all` view · Q3 one switch per group on More tools, all Off, new `host_tool` table, plus offers · Q4 no 5th tab · Q5 low-fi sketches, ₹0). The S-IA build is the next segment, from its own brief. Nothing in `src/`, `supabase/` or `messages/` changes in this segment. Built from `main` at `2b2477f` (S-DOMAIN, PR #34, merged after the brief was written).
 **Paid cost: ₹0** (no new service, no paid tool; sketches are plain HTML screenshotted with the Playwright already in the repo).
 

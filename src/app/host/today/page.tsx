@@ -21,7 +21,7 @@ import { addDays, dayState, firstName, indiaToday, weekday } from "@/lib/attenda
 import { nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
-import { loadMyPages, PAGE_COOKIE, pickPage } from "@/lib/host/load";
+import { hasToday, loadMyPages, PAGE_COOKIE, pickPage } from "@/lib/host/load";
 import { cookies } from "next/headers";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,10 @@ export default async function TodayPage() {
   const pages = await loadMyPages(supabase);
   if (!pages.length) redirect("/onboarding/host");
   // S11a: tiles follow the chosen page (S6c switcher). A food page gets its own Today, never merged with classes.
-  const chosen = pickPage(pages.filter((p) => !p.closed_at), (await cookies()).get(PAGE_COOKIE)?.value);
+  // S13d1: working on an event page (no Today yet) and no class page → her food / service / made page's Today, never a bounce.
+  const open = pages.filter((p) => !p.closed_at);
+  const picked = pickPage(open, (await cookies()).get(PAGE_COOKIE)?.value);
+  const chosen = picked?.type === "event" && !open.some((p) => p.type === "class") ? (open.find(hasToday) ?? picked) : picked;
   if (chosen?.type === "food") return <FoodToday page={chosen} account={account} />;
   // S11b: service / made-at-home pages get their own Today (Log · Payments · Share), never merged either.
   if (chosen?.type === "service" || chosen?.type === "made") return <CatalogToday page={chosen} account={account} />;

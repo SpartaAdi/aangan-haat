@@ -126,12 +126,13 @@ select is((select array_agg(coalesce(x ->> 'child', 'self') order by o) from jso
 select is((select array_agg(k order by k) from jsonb_object_keys(public.host_waitlist(pg_temp.v('full')::uuid) -> 0) k),
   array['age_band', 'asked', 'child', 'for_self', 'id', 'offered', 'parent', 'phone'], 'only these fields');
 select is(public.host_waitlist(pg_temp.v('full')::uuid) -> 0 ->> 'parent', 'Neha', 'the parent''s first name only');
-select ok(not (public.host_waitlist(pg_temp.v('full')::uuid)::text ~ 'B7|904|9876501313'), '@critical no flat, tower or number before Offer seat');
+-- Everything she gets except the random ids and the two times: "904" turns up in a random id about 1 time in 60.
+select ok(not ((select jsonb_agg(l - 'id' - 'asked' - 'offered') from jsonb_array_elements(public.host_waitlist(pg_temp.v('full')::uuid)) l)::text ~ 'B7|904|9876501313'), '@critical no flat, tower or number before Offer seat');
 select is(public.host_waitlist_enrol(pg_temp.v('w_aarav')::uuid) ->> 'problem', 'not_offered', '@critical Enrol can''t be used to get the number early');
 select is(public.host_waitlist_offer(pg_temp.v('w_aarav')::uuid) ->> 'ok', 'true', 'Offer seat');
 select is(public.host_waitlist(pg_temp.v('full')::uuid) -> 0 ->> 'phone', '9876501313', 'now the number shows');
 select ok(public.host_waitlist(pg_temp.v('full')::uuid) -> 1 ->> 'phone' is null, '@critical … for that family only');
-select ok(not (public.host_waitlist(pg_temp.v('full')::uuid)::text ~ 'B7|904'), '@critical still no flat');
+select ok(not ((select jsonb_agg(l - 'id' - 'asked' - 'offered') from jsonb_array_elements(public.host_waitlist(pg_temp.v('full')::uuid)) l)::text ~ 'B7|904'), '@critical still no flat');
 select pg_temp.p();
 select ok(public.my_waitlist() -> 0 ->> 'offered' is not null, 'the parent sees a seat was offered');
 

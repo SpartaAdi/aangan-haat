@@ -197,7 +197,12 @@ test.describe("S11b · request, stock, away, job log", () => {
       return route.fulfill({ status: 200, body: "ok" });
     });
     await r.goto(`/p/${ids.svcCode}`);
-    const before = sql(`select (select count(*) from public.catalog_job) || '/' || (select count(*) from public.catalog_job_line) || '/' || (select count(*) from public.catalog_item)`);
+    // S13d1: only this run's page. The other phone runs at the same time and logs jobs on its own page.
+    const stored = () =>
+      sql(`select (select count(*) from public.catalog_job where business_id = '${ids.svc}') || '/' ||
+             (select count(*) from public.catalog_job_line l join public.catalog_job j on j.id = l.job_id where j.business_id = '${ids.svc}') || '/' ||
+             (select count(*) from public.catalog_item where business_id = '${ids.svc}')`);
+    const before = stored();
     await r.getByTestId("catalog-request").click();
     const sheet = r.getByTestId("req-sheet");
     await r.getByTestId("req-send").click();
@@ -219,7 +224,7 @@ test.describe("S11b · request, stock, away, job log", () => {
     expect(text).toMatch(/Preferred date: \w{3}, \d{1,2} \w{3}/);
     expect(text).toContain("Where: At my home");
     expect(text).toContain("From: B2-102");
-    expect(sql(`select (select count(*) from public.catalog_job) || '/' || (select count(*) from public.catalog_job_line) || '/' || (select count(*) from public.catalog_item)`)).toBe(before);
+    expect(stored()).toBe(before);
   });
 
   test("Away until tomorrow: date shown, button off; it clears itself after the date", async () => {
@@ -281,6 +286,28 @@ test.describe("S11b · request, stock, away, job log", () => {
     await p.getByTestId("job-row").filter({ hasText: "Ravi" }).getByTestId("job-delete").click();
     await expect(p.getByTestId("job-row")).toHaveCount(0);
     expect(sql(`select stock from public.catalog_item where business_id = '${ids.made}' and name = 'Soy candle'`)).toBe("3");
+  });
+
+  test("S13d1-0 · with only a service (or made-at-home) page: opening the app lands on Today, the bar is there, and every tap leads on", async () => {
+    for (const [who, kind, code] of [[host, "service", ids.svcCode], [maker, "made", ids.madeCode]] as const) {
+      const p = who.page;
+      await p.goto("/");
+      await p.waitForURL((u) => u.pathname === "/host/today");
+      await expect(p.getByTestId("catalog-today")).toHaveAttribute("data-kind", kind);
+      await expect(p.getByTestId("host-nav")).toBeVisible();
+      await p.getByTestId("host-tab-more").click();
+      await expect(p.getByTestId("host-more")).toBeVisible();
+      await p.getByTestId("host-tab-page").click();
+      await p.waitForURL((u) => u.pathname === "/host");
+      await p.getByTestId("host-tab-today").click();
+      await p.getByTestId("tile-jobs").click();
+      await p.waitForURL((u) => u.pathname === "/host/catalog/jobs");
+      await expect(p.getByTestId("host-nav")).toBeVisible();
+      // Her own public page: ← goes to Today when there is nothing to go back to.
+      await p.goto(`/p/${code}`);
+      await expect(p.getByTestId("host-nav")).toHaveCount(0);
+      await expect(p.getByTestId("back")).toHaveAttribute("href", "/host/today");
+    }
   });
 
   test("service Today: Log jobs · Payments · Share; log → Done → Paid (UPI) leaves Payments; Excel downloads", async () => {

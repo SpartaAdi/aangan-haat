@@ -274,6 +274,15 @@ private.app_setting: ratings, recommendations = 'on' | 'off'      -- both start 
 - **Who may read:** the host through those functions; the family through `my_data_export` (`tags_about_me`). RLS on, no policies, no direct access; the admin console has only the switch.
 - **Offer text never reaches the server:** the message and the WhatsApp links are made on her phone.
 - `turnOnTool` has a fixed list of tools and refuses any other name; `tool_offer_dismiss` takes `families` with a page as its target.
+
+**S13d1 · events, workshops and camps, run 1 (23 Dec 2026).** Migration `20270106100000_s13d1_events`, additive:
+- **`event`** (page, name, text, kind, dates, times, place, ages, seats, price, photo, status) and **`event_rsvp`** (event, person, going / interested, adults, children; one per person and event). RLS on, no policies, no direct access: everything goes through functions. Children are a number only, never a name or age.
+- **Two switches, both checked in the database:** `private.app_setting` key `events` (admin, starts `off`) and `host_tool` `events` for class pages; an event page needs only the admin's. While Off, no reads, no new events, no answers; taking your own answer back, both downloads and every deletion path keep working.
+- **Seats:** `event_rsvp_set` locks the event row, counts, then writes, so the last seat goes to one person. Everyone who comes counts (parents too).
+- **Who may read:** `event_info` for anyone (no counts, no names), `my_events` for the person, `host_events` / `host_event` for the page's owner, `admin_events` for admin (numbers only).
+- **Rules live in `host_event_save`:** ≤ 4 hours a day when children can come, camp ≤ 14 days, ≤ 10 upcoming per page, no phone or flat in the text, seats never below those going, tower must be known for "My home". The form shows the same rules but never decides.
+- **`/trial/mobile`** also accepts `/event/<uuid>` as the way back, nothing else new. `/event/` skips the language gate like `/p/`; its language bar is a plain form.
+- Clean-up: `system_purge_events` in the existing nightly job deletes answers 90 days after the last day. After that the host sees "deleted", never 0.
 - Undo sends back exactly what the last save replaced; the server accepts only this class's levels and dates between the yes and today.
 
 ### 3f. S10d rules and functions (14 Dec 2026) — one new table
@@ -473,3 +482,5 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 22 Dec 2026 | S13b · **A level hangs off the parent's yes, not off the student.** Alternative: a flag on the student that every function must remember to check. With the foreign key the database itself can't hold a level without a yes, and one delete clears everything. Cost: a child who leaves and is added again needs a new yes. |
 | 22 Dec 2026 | S13b · **Attendance badges are counted, never stored.** Alternative: save a badge row on the 10th class. Counting keeps nothing new about a child and can't disagree with the attendance; it costs one small query when the parent opens the screen. |
 | 22 Dec 2026 | S13b run 2 · **A tag hangs off the record it describes, not off a phone number.** Alternative: one row per host + number, which is simpler to read. That would be a second place holding a neighbour's number, with its own clean-up. This way the tag can't outlive the record. Cost: triggers to carry "Asked not to be messaged" across a family's records. |
+| 23 Dec 2026 | S13d1 · **Each event has its own address, `/event/[id]`,** not a sheet on the page. One page can hold several events and each needs its own link to share; `/p` has almost no room to grow. Cost: one more public screen to keep private. |
+| 23 Dec 2026 | S13d1 · **An RSVP holds two numbers, no child's name.** A name would need a new child consent. Cost: the host doesn't know which child is coming until she asks on WhatsApp. |

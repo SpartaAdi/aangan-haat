@@ -86,3 +86,15 @@ Added inside `launch-1` with Aditya's OK ("Go with defaults", including "no real
 3. **Privacy §5, how long:** the tag goes with the record it belongs to. "Asked not to be messaged" stays while another record of that family with that host is open.
 4. **Not changed:** the "In short" summaries, Terms, and the Host Agreement (its §6 already says to send offers only to people who have dealt with you, and to stop when asked).
 5. **The switch (Families list) is Off when this goes live.** LAWYER-CHECKS rows 59 and 60.
+
+## S13d1 additions to `launch-1` (23 Dec 2026), no re-accept
+Added inside `launch-1` with Aditya's OK ("Go with defaults"). Allowed only because no real resident has joined yet, so it must go live **before 3 Jan 2027**. Nobody is asked again; no consent sentence, box or saved yes is changed. The full text is English only, as before; the "In short" lines are in English and Hindi.
+1. **Privacy §2, what we collect:** a person's answer to an event (how many adults and children, never a child's name or age) and a host's events.
+2. **Privacy §4, who sees what:** a new row for the host of an event you say Going to (first name, tower, mobile number, how many; "Interested" is only a total). What the public sees of an event, and that seats left can give an idea of the count. Admin: counts only. The host row now says she sees your tower only if you say Going.
+3. **Privacy §5, how long:** answers are deleted 90 days after the event ends, and at once on cancel or account deletion.
+4. **Privacy summary s4 and Host Agreement summary s3 ("In short"), English and Hindi:** one sentence each (who sees your details when you say Going; 4 hours a day with children).
+5. **Terms §5, Money:** the UPI ID is shown "only to parents of your own students **and people going to your paid event**".
+6. **Host Agreement:** §3 clubhouse needs the society's own permission, and Aangan's "Clubhouse" is not a booking; §4 at most 4 hours a day with children, and a parent or adult stays responsible for each child; §5 paid events, the host pays back herself if she cancels; §6 details of people going are for that event only.
+7. **Not changed:** "Your flat number is never shown to neighbours or hosts" (still true: the host types her own flat into her own WhatsApp message, and Aangan saves nothing).
+8. **Written ahead of the feature:** the UPI lines (Privacy §4, Terms §5, Host §5) describe paid events, which are Run 2. **If Run 2 is dropped, take these lines out before real residents join.**
+9. **The switch (Events) is Off when this goes live.** LAWYER-CHECKS rows 61 to 63.

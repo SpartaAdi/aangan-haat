@@ -255,6 +255,17 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | 123 | Host | Tag a family that left **Asked not to be messaged** → More → **Offer text** → **Left in the last 90 days**. | That family isn't there. |
 | 124 | Host, हिं, Bigger text | Open both screens. | Nothing cut off, no sideways scroll. |
 
+## S13d1 run 1 · Events (steps 125–129; two phones; run 1–2 Jan)
+**Before 125:** /admin → Pages → **Turn events On**. **After 129:** turn it Off again (until the lawyer has answered rows 61–63). Cancel any live test event first.
+
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| 125 | Host with a class page | More → More tools → **Events** on. More → **Your events** → **Add an event** → Workshop, a name, next week, 4–6 PM, "Children can come", My home, 2 seats → **Put it up**. Open your page. | It shows under **Coming up** with your tower and "2 seats left". No flat number. |
+| 126 | Second phone, signed in | Open it → 1 adult, 1 child → **Going**. Then open My activities. Then open the event link in a private window. | "You're going · 1 adult, 1 child". My activities shows it with Cancel. The private window says **Full** and shows no names. |
+| 127 | Host | Your events → tap it. | First name, tower, "1 adult, 1 child", a WhatsApp button. The ready message has "Flat: ___" for you to fill in. |
+| 128 | Host, then second phone | **Cancel this event** → Yes, cancel it. Second phone: My activities. | A ready "is cancelled" message opens. The second phone says **Cancelled by the host.** |
+| 129 | A host with only a service page | Open the app from the Home Screen. | The bottom bar is there, and Today opens **Log jobs**. |
+
 ## Deferred tests from earlier segments (clear before M2)
 Each is already covered by an automated test; these are the real-phone checks you postponed.
 

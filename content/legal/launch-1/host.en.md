@@ -17,6 +17,7 @@ This agreement applies to any resident who lists a class, event, food, service o
 ## 3. Society permission and your flat
 
 - Whether to ask the RWA for permission to run your business from home is your choice, and your responsibility. Aangan does not apply to the RWA for you and does not show a "permission" label today.
+- **Clubhouse:** an event there needs the society's own permission. Get it before you put the event up. Showing "Clubhouse" on Aangan is not a booking.
 - **Tenants:** you are responsible for any consent your rent agreement needs from your landlord.
 - Aangan does not send the RWA any report about you or your page. If that ever changes, you will be asked first.
 
@@ -31,17 +32,19 @@ This section applies to every page that involves children under 18.
 - **Cameras:** do not share a live or recorded view of your class with parents unless every parent in the batch and every adult in your household has agreed in writing. Aangan never connects to cameras.
 - **If you learn of or suspect abuse of a child**, report it to the police (112) or Childline (1098), and to Aangan with **Report this page** or Profile → Help and complaints. The law requires anyone with that knowledge to report it (POCSO Act 2012, s.19); not reporting is an offence (s.21).
 - You will not offer daycare, crèche, preschool or any service that takes custody of children for the day.
+- **Events, workshops and camps:** if children can come, an event lasts at most 4 hours a day. A parent, or an adult the parent has chosen, stays responsible for each child.
 
 ## 5. Money
 
 - Fees go **directly from the customer to your own UPI ID, bank account or hand**. Aangan never receives, holds or transfers them.
 - The UPI ID you enter must be yours.
+- **Paid events:** the price you show is for the whole event. If you cancel, you pay back anyone who has paid you. Aangan can't do it for you.
 - Mark payments honestly. "Marked paid" is your own record, not Aangan's confirmation.
 - Aangan charges you nothing for using the app.
 
 ## 6. Customers' personal data
 
-- Use parents' and customers' details only to run your class, kitchen or service for them.
+- Use parents' and customers' details only to run your class, kitchen, service or event for them. The name, tower and number of someone going to your event are for that event only.
 - Do not sell, share or reuse them, or add them to unrelated groups.
 - **Messages from your own WhatsApp** (including the ones Aangan fills in for you) are sent by you. Send offers only to people who have dealt with you, and stop as soon as someone asks.
 - Excel files you download and your WhatsApp chats are in your control. Keep them private and delete them when you no longer need them.

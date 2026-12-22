@@ -8,7 +8,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
 import { HistoryBack } from "@/components/aangan/HistoryBack";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { isClassHostView } from "@/lib/host/load";
+import { hasHostToday } from "@/lib/host/load";
 import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
 import { cn } from "@/lib/utils";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
@@ -40,6 +40,7 @@ import { CatalogRequestButton } from "@/components/aangan/catalog/CatalogRequest
 import { loadPublicCatalog } from "@/lib/catalog/load";
 import { isAway } from "@/lib/catalog/rules";
 import { indiaToday } from "@/lib/attendance/rules";
+import { eventPath, eventWhen } from "@/lib/events/rules";
 import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
 import { PageFacts, PageStars, RecommendButton } from "@/components/aangan/trust/PageTrust";
 import { Gallery } from "./Gallery";
@@ -156,6 +157,9 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   // only contradict them, so it isn't shown.
   const when = page.type === "class" && batches.length > 0 ? null : page.timings && timingsValid(page.timings) ? timingsLine(page.timings, whenLabels) : page.when;
   const [tb, tr, locale, tl, tr2] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>, getTranslations("legalDoc"), getTranslations("trial")]);
+  // S13d1: what's coming up (the key is there only while events are On for this page).
+  const comingUp = page.events ?? [];
+  const tev = comingUp.length > 0 ? await getTranslations("event") : null;
   const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
   // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
   // Old S4 test pages may hold a retired item ("separate_area"): skip anything not in today's list.
@@ -169,7 +173,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const tc = fromHost ? await getTranslations("common") : null;
   // S10c: signed in (and not from Your page) → a ← too: back inside the app, else Today (host view) or Home.
   const viewer = !fromHost && user ? await accountOrGuest().catch(() => null) : null;
-  const backTo = viewer ? (viewer.profile.last_mode === "host" ? ((await isClassHostView("host")) ? "/host/today" : "/host") : "/") : null;
+  const backTo = viewer ? (viewer.profile.last_mode === "host" ? ((await hasHostToday("host")) ? "/host/today" : "/host") : "/") : null;
   const tcBack = backTo ? await getTranslations("common") : null;
   const trep = fromHost ? null : await getTranslations("report");
   // S11a Part C: a live food page shows its menu (anyone) and "Order on WhatsApp" (signed-in residents).
@@ -291,6 +295,29 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                         {twl("join")}
                       </Link>
                     )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {tev && (
+            <section data-testid="coming-up">
+              <h2 className="font-display text-h2 text-ink">{tev("comingUp")}</h2>
+              <ul className="mt-2 space-y-2">
+                {comingUp.map((e) => (
+                  <li key={e.id}>
+                    <Link href={eventPath(e.id)} prefetch={false} className="pressable block rounded-card bg-surface p-4 shadow-card" data-testid="coming-up-event">
+                      <span className="block text-small text-ink-2">{tev(`kind.${e.kind}`)}</span>
+                      <span className="block break-words text-body-strong text-ink">{e.name}</span>
+                      <span className="mt-0.5 block break-words text-small text-ink-2">
+                        {eventWhen(e, locale)} · {e.place === "home" ? tlist("tower", { code: e.tower ?? "" }) : tlist("clubhouse")}
+                      </span>
+                      <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <span className={`num-value text-h2 ${e.price === 0 ? "text-success-ink" : "text-ink"}`}>{e.price === 0 ? tlist("free") : formatINR(e.price, locale)}</span>
+                        {e.seats_left !== null && <span className={`text-small font-semibold ${e.seats_left === 0 ? "text-warn-ink" : "text-success-ink"}`}>{e.seats_left === 0 ? tev("full") : tlist("seatsLeft", { count: e.seats_left })}</span>}
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>

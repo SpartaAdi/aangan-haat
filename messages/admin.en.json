@@ -540,7 +540,17 @@
         "familiesOn": "Families list is On: class hosts can turn the tool on, tag their families and write an offer.",
         "familiesOff": "Families list is Off: no host sees the list, tags or offer text. Saved tags are kept, and a family still gets theirs in its download.",
         "familiesTurnOn": "Turn families list On",
-        "familiesTurnOff": "Turn families list Off"
+        "familiesTurnOff": "Turn families list Off",
+        "eventsOn": "Events are On: event pages can add events, class hosts can turn the tool on, and neighbours can say Going.",
+        "eventsOff": "Events are Off: nobody can add one or say Going, and nobody sees them. Saved ones are kept, and still come in a person's download.",
+        "eventsTurnOn": "Turn events On",
+        "eventsTurnOff": "Turn events Off"
+      },
+      "events": {
+        "title": "Events ({n})",
+        "counts": "{going} going, {interested} interested",
+        "cancelled": "cancelled",
+        "gone": "counts deleted"
       }
     },
     "demand": {

@@ -377,3 +377,15 @@ None. No test id was added to the app; every test finds its button or text witho
 | S13b-F6 | "Asked not to be messaged" is out of Offer text; nothing sent or saved | s13b-families › F6 (@critical); pgTAP | auto | Real phone: 123 |
 | S13b-F7 | Nobody else reads a tag; the family finds it in the download | s13b-families › F7 (@critical); pgTAP | auto | |
 | S13b-F8 | 60 families, long / missing names, nobody: 320 px, English, Hindi, Bigger text; axe | s13b-families › F8 | auto | Real phone: 124 |
+| S13d1-0 | A host with only a service page: bottom bar from Home, Today opens Log jobs | s11b-services › S13d1-0 | auto | Real phone: 129 |
+| S13d1-1 | Either switch Off: no row, screen, address, "Coming up" or database answer | s13d1-events › 1 (@critical); pgTAP | auto | |
+| S13d1-2 | Admin turns it On; audit log | s13d1-events › 2 (@critical) | auto | Real phone: before 125 |
+| S13d1-3 | Add a workshop; refused in words; on her page with the tower, no flat | s13d1-events › 3 (@critical); pgTAP | auto | Real phone: 125 |
+| S13d1-4 | Going in 3 taps; You're going; signed out: Full, no names; Interested | s13d1-events › 4 (@critical); pgTAP | auto | Real phone: 126 |
+| S13d1-5 | Two people, one last seat | s13d1-events › 5 (@critical); pgTAP | auto | |
+| S13d1-6 | Only the host sees who's coming; her flat stays on her phone | s13d1-events › 6 (@critical); pgTAP | auto | Real phone: 127 |
+| S13d1-7 | Change the time → ready message; seats not below those coming | s13d1-events › 7; pgTAP | auto | |
+| S13d1-8 | Cancel → ready message; Cancelled for those going, gone for others | s13d1-events › 8 (@critical); pgTAP | auto | Real phone: 128 |
+| S13d1-9 | Own answer in the download, also when Off; Cancel frees the seats | s13d1-events › 9 (@critical); pgTAP | auto | |
+| S13d1-10 | Event page: only the admin switch; paused hides it, goers keep the row | s13d1-events › 10; pgTAP | auto | |
+| S13d1-11 | All changed screens at 320 px: English, Hindi, Bigger text; axe | s13d1-events › 11 | auto | |
