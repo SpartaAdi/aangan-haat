@@ -57,7 +57,7 @@ where a row had none: marked **NEW**.
 | `host_offer` (S13c) | which suggestion the host closed, how often | until account deletion; rows for a class or leave note that is gone | nightly `system_purge_scheduling`; cascade | (account row) |
 | `attendance_notice` | parent's leave note | 30 days after its last day | nightly `system_purge_notices`; at once on take-back | "Parent notices" |
 | `due` | fee amount, paid date, method | while the page exists (host's money records; a removed child's rows stay as "Removed student") | with the page / account | *(S12b: say fees stay as "Removed student")* |
-| `host_message`, `host_message_to` | class messages, who they were for, whether opened | 90 days | nightly `system_purge_messages` | "Class messages from a host" (added S13f) |
+| `host_message`, `host_message_to` | class messages, who they were for, whether opened, whether WhatsApp was tapped | 90 days | nightly `system_purge_messages` | "Class messages from a host" (added S13f) |
 | `batch_cancel`, `batch_time_change`, `batch_extra_session` | dates only | 30 days after the date; a `batch_cancel` date stays up to 400 days while a paused month counts on it (S13c) | nightly `system_purge_messages` / host actions | — |
 | `batch_extra_slot` (S13c) | date and times only | 30 days after the date, but never while a mark points to it (then until its last mark goes) | nightly `system_purge_messages` / host Remove | — |
 | `trial_request` | child first name, age band | name wiped when settled, at the latest 7 days after the class; row 400 days | nightly `system_purge_trials`; take-back wipes the name at once | "Trial requests" (added S13f) |

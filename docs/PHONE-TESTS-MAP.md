@@ -389,3 +389,8 @@ None. No test id was added to the app; every test finds its button or text witho
 | S13d1-9 | Own answer in the download, also when Off; Cancel frees the seats | s13d1-events › 9 (@critical); pgTAP | auto | |
 | S13d1-10 | Event page: only the admin switch; paused hides it, goers keep the row | s13d1-events › 10; pgTAP | auto | |
 | S13d1-11 | All changed screens at 320 px: English, Hindi, Bigger text; axe | s13d1-events › 11 | auto | |
+| S13f-1 | One child in one class: no strip. No classes: still a main heading | s13f-week › 2; unit week/rules | auto | |
+| 130, 131, 132 | Own days, new time, extra, 2nd class, Cancelled, On leave, trial; nobody else's lines | s13f-week › 3 (@critical); pgTAP s13f_week | auto | Real phone: 130–132 |
+| S13f-3 | An event she's going to: only while Events is On | s13f-week › 4; pgTAP | auto | |
+| S13f-4 | A tower from 3 people, signed-in only, never how many | s13f-week › 5 (@critical); pgTAP | auto | |
+| 133 | My activities, Ideas, Search at 320 px: English, Hindi, Bigger text; axe | s13f-week › 6 | auto | Real phone: 133 |
