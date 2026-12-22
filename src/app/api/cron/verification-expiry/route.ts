@@ -33,6 +33,7 @@ function authorized(req: NextRequest): boolean {
  *  7. S12a: accounts whose 7-day deletion wait ran out are deleted (flat-proof files, then the sign-in user;
  *     the cascade removes the rest; audit 'account.deleted'). Before the photo work, for the same reason.
  *  8. S12a: resolved complaints / closed help requests / closed page reports go 1 year after closing.
+ *  9. S13d1: who said Going / Interested goes 90 days after the event ends (the event itself holds nobody's details).
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return new NextResponse(null, { status: 404 });
@@ -84,8 +85,11 @@ export async function GET(req: NextRequest) {
     // S13c: waitlist entries close after 180 days and are deleted 90 days after closing; stale offers go.
     const sched = await db.rpc("system_purge_scheduling");
     const schedulingPurged = sched.error ? null : (sched.data as Record<string, number> | null);
-    const failed = schedulingPurged === null || accounts === null || accounts.failed > 0 || closedRecordsPurged === null || report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged, accounts, closedRecordsPurged, schedulingPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // S13d1: answers to events, 90 days after the event ends.
+    const answers = await db.rpc("system_purge_events");
+    const eventAnswersPurged = answers.error ? null : Number(answers.data ?? 0);
+    const failed = eventAnswersPurged === null || schedulingPurged === null || accounts === null || accounts.failed > 0 || closedRecordsPurged === null || report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged, accounts, closedRecordsPurged, schedulingPurged, eventAnswersPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

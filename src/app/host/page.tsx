@@ -77,7 +77,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // Fail soft: this only decides whether the optional delete link shows, so it must never take the screen down.
     page.status === "draft" ? loadHostPages(supabase).catch((): HostPageItem[] => []) : Promise.resolve([]),
     // S10d Part E: Advanced › Poster (class pages only; the switch lives with the class tools).
-    page.type === "class" ? loadFeatures() : Promise.resolve(null),
+    page.type === "class" || page.type === "event" ? loadFeatures() : Promise.resolve(null),
   ]);
   const [thT, ti, trat, ratingsTitle] = await Promise.all([getTranslations("hostTrials"), getTranslations("insights"), getTranslations("hostTrust"), loadHostTitle(page)]);
   // S11a: a food page's FSSAI number, declaration and menu (Part B). Other pages skip these calls.
@@ -135,7 +135,10 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       ? ((await supabase.from("business").select("offers_trial").eq("id", page.id).maybeSingle()).data as { offers_trial: boolean } | null)
       : null;
   const notAdded = tp("notAdded");
+  const tm1 = page.type === "event" && page.status !== "draft" && features?.eventsAvailable ? await getTranslations("hostMore") : null;
   const editRows: EditRow[] = [
+    // S13d1: an event page has no Today and no bottom bar yet, so its events open from here.
+    ...(tm1 ? [{ label: tm1("eventsRow"), value: tm1("eventsNote"), empty: false, href: "/host/events", testId: "edit-events" }] : []),
     // S11a: a food page's menu sits first; its FSSAI number is fixed once live (changes go through Need help).
     ...(page.type === "food"
       ? [

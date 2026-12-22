@@ -19,7 +19,8 @@ import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
 // /admin is English only (S3a), so it never needs the language choice.
 // Public host pages (/p/, S4) open straight away from a shared link: WhatsApp's preview reader must get
 // the page (not a redirect), and a parent on 4G saves a round trip. They show a slim language bar instead.
-const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy", "/contact", "/host-agreement", "/ideas/disclaimer", "/admin", "/p/", "/og/"];
+// An event's own link (/event/, S13d1) works the same way.
+const NO_LANGUAGE_GATE = ["/language", "/~offline", "/auth/", "/api/", "/dev/", "/terms", "/privacy", "/contact", "/host-agreement", "/ideas/disclaimer", "/admin", "/p/", "/event/", "/og/"];
 
 // S9b: a Server-Timing header with this step's time, off Production (same switch as src/lib/perf/trace.ts).
 const PERF = process.env.PERF_TRACE === "1" || (process.env.PERF_TRACE !== "0" && process.env.VERCEL_ENV !== "production");

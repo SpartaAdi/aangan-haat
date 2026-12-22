@@ -4,6 +4,7 @@ import { adminDay, card, td, th } from "@/lib/admin/ui";
 import { displayRating } from "@/components/aangan/ListingCardView";
 import { PAGE_REASONS, pagePath } from "@/lib/host/rules";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadAdminEvents } from "@/lib/events/load";
 import { loadAdminFamilies } from "@/lib/families/load";
 import { loadAdminLevels } from "@/lib/levels/load";
 import { loadAdminRatings } from "@/lib/trust/load";
@@ -50,7 +51,7 @@ function Ratings({ r }: { r: AdminRatings["pages"][string] | undefined }) {
 /** /admin/pages (S4): host pages, live first. Pause / resume / unpublish with a reason the host sees. */
 export default async function AdminPagesPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
-  const [{ data }, trust, levels, families] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_list"), loadAdminRatings(), loadAdminLevels(), loadAdminFamilies()]);
+  const [{ data }, trust, levels, families, events] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_list"), loadAdminRatings(), loadAdminLevels(), loadAdminFamilies(), loadAdminEvents()]);
   const rows = (data ?? []) as Row[];
   const strings: PageStrings = {
     pause: t("pages.pause"),
@@ -82,8 +83,8 @@ export default async function AdminPagesPage() {
       <h1 className="font-display text-h1 text-ink">{t("pages.title")}</h1>
       <section className={`${card} space-y-3 p-4`} aria-labelledby="trust-h" data-testid="trust-switches">
         <h2 id="trust-h" className="text-body-strong text-ink">{t("pages.trust.title")}</h2>
-        {trust && levels !== null && families !== null ? (
-          ([["ratings", trust.ratings], ["recommendations", trust.recommendations], ["levels", levels], ["families", families]] as const).map(([k, on]) => (
+        {trust && levels !== null && families !== null && events ? (
+          ([["ratings", trust.ratings], ["recommendations", trust.recommendations], ["levels", levels], ["families", families], ["events", events.on]] as const).map(([k, on]) => (
             <div key={k} className="space-y-2" data-testid={`switch-${k}`}>
               <p className="break-words text-body text-ink">{t(`pages.trust.${k}${on ? "On" : "Off"}`)}</p>
               <TrustSwitch name={k} on={on} labels={{ next: t(`pages.trust.${k}Turn${on ? "Off" : "On"}`), working: t("pages.working"), failed: t("pages.failed") }} />
@@ -93,6 +94,22 @@ export default async function AdminPagesPage() {
           <p role="alert" className="text-body text-danger">{t("pages.trust.unavailable")}</p>
         )}
       </section>
+      {/* S13d1: events and counts. Never who is going. */}
+      {events && events.events.length > 0 && (
+        <details className={`${card} p-4`} data-testid="admin-events">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-body font-semibold text-brand underline underline-offset-4">{t("pages.events.title", { n: events.events.length })}</summary>
+          <ul className="divide-y divide-line">
+            {events.events.map((e) => (
+              <li key={e.id} className="break-words py-2 text-body text-ink">
+                {e.name}
+                <span className="block text-small text-ink-2">
+                  {[e.page, adminDay(e.date), e.status === "cancelled" ? t("pages.events.cancelled") : null, e.people === null ? t("pages.events.gone") : t("pages.events.counts", { going: e.people, interested: e.interested ?? 0 })].filter(Boolean).join(" · ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <p className="text-small text-ink-3">{t("pages.hint")}</p>
       {rows.length === 0 ? (
         <p className={`${card} p-6 text-body text-ink-2`}>{t("pages.empty")}</p>

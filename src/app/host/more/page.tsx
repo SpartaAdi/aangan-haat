@@ -1,4 +1,4 @@
-import { BarChart3, CheckCircle2, ChevronRight, Lightbulb, Megaphone, QrCode, SlidersHorizontal, UserRound, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CheckCircle2, ChevronRight, Lightbulb, Megaphone, QrCode, SlidersHorizontal, UserRound, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -37,7 +37,7 @@ function Row({ href, icon, title, note, id, first = true }: { href: string; icon
 
 /**
  * S-IA build · host More (plan B.2, Q1): its own short screen, 4 groups in a fixed order. A group with no row to show
- * doesn't render (no empty heading). Families & events shows only with the families tool On (S13b run 2). Account, privacy and help rows are the same component as Profile's (AccountGroups).
+ * doesn't render (no empty heading). Families & events shows only with the families tool (S13b run 2) or events (S13d1) On. Account, privacy and help rows are the same component as Profile's (AccountGroups).
  * Server-rendered; the only script is the one-listener row-tap count (Q4).
  */
 export default async function HostMorePage() {
@@ -65,6 +65,7 @@ export default async function HostMorePage() {
   const insights = !!myPage && myPage.type !== "event";
   const poster = classHost && features.poster;
   const families = classHost && features.tools.families_campaigns; // both switches: the database answers
+  const events = features.eventsAvailable && ((classHost && features.tools.events) || pages.some((p) => p.type === "event" && !p.closed_at)); // S13d1
   const ratingsTitle = await loadHostTitle(myPage); // S13e
 
   return (
@@ -93,11 +94,12 @@ export default async function HostMorePage() {
           </>
         )}
 
-        {families && (
+        {(families || events) && (
           <>
             <h2 className={groupHead} data-testid="more-group-families">{t("groupFamilies")}</h2>
             <section className={card}>
-              <Row href="/host/families" id="families" icon={<Users className={icon} aria-hidden />} title={t("familiesRow")} note={t("familiesNote")} />
+              {families && <Row href="/host/families" id="families" icon={<Users className={icon} aria-hidden />} title={t("familiesRow")} note={t("familiesNote")} />}
+              {events && <Row href="/host/events" id="events" first={!families} icon={<CalendarDays className={icon} aria-hidden />} title={t("eventsRow")} note={t("eventsNote")} />}
             </section>
           </>
         )}

@@ -17,16 +17,16 @@ export type AdvancedTool = (typeof ADVANCED_TOOLS)[number];
  */
 export const TOOL_GROUPS = ["levels_badges", "families_campaigns", "scheduling", "events"] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
-export const TOOL_GROUPS_LIVE: readonly ToolGroup[] = ["scheduling", "levels_badges", "families_campaigns"];
+export const TOOL_GROUPS_LIVE: readonly ToolGroup[] = ["scheduling", "levels_badges", "families_campaigns", "events"];
 /** Groups only a class page can use (S13c: a food or service host never sees Scheduling). */
-const CLASS_GROUPS: readonly ToolGroup[] = ["scheduling", "levels_badges", "families_campaigns"];
+const CLASS_GROUPS: readonly ToolGroup[] = ["scheduling", "levels_badges", "families_campaigns", "events"];
 
-export type Features = Record<AdvancedTool, boolean> & { nudge: boolean; tools: Record<ToolGroup, boolean>; levelsAvailable: boolean; familiesAvailable: boolean };
+export type Features = Record<AdvancedTool, boolean> & { nudge: boolean; tools: Record<ToolGroup, boolean>; levelsAvailable: boolean; familiesAvailable: boolean; eventsAvailable: boolean };
 
 const NO_TOOLS: Record<ToolGroup, boolean> = { levels_badges: false, families_campaigns: false, scheduling: false, events: false };
 
 /** If the database can't answer, show every tool (no one loses a tool they use) and no nudge. New groups: Off. */
-const FALLBACK: Features = { discounts: true, fee_types: true, poster: true, nudge: false, tools: NO_TOOLS, levelsAvailable: false, familiesAvailable: false };
+const FALLBACK: Features = { discounts: true, fee_types: true, poster: true, nudge: false, tools: NO_TOOLS, levelsAvailable: false, familiesAvailable: false, eventsAvailable: false };
 
 export function parseFeatures(data: unknown): Features {
   if (!data || typeof data !== "object") return FALLBACK;
@@ -38,7 +38,8 @@ export function parseFeatures(data: unknown): Features {
   const available = (d.available ?? {}) as Record<string, unknown>;
   const levelsAvailable = available.levels_badges === true;
   const familiesAvailable = available.families_campaigns === true;
-  return { discounts: on("discounts"), fee_types: on("fee_types"), poster: on("poster"), nudge: on("nudge"), tools, levelsAvailable, familiesAvailable };
+  const eventsAvailable = available.events === true; // S13d1: enough on its own for an event page
+  return { discounts: on("discounts"), fee_types: on("fee_types"), poster: on("poster"), nudge: on("nudge"), tools, levelsAvailable, familiesAvailable, eventsAvailable };
 }
 
 /** How many switches on More tools are On (today's 3, for class hosts, + the live new groups). */

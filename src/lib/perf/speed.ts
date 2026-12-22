@@ -41,6 +41,8 @@ var R=[
 [/^\\/activities\\/progress\\/[^/]+$/,"/activities/progress/[enrollment]"],
 [/^\\/activities\\/[^/]+$/,"/activities/[enrollment]"],
 [/^\\/waitlist\\/[^/]+$/,"/waitlist/[batch]"],
+[/^\\/event\\/[^/]+$/,"/event/[id]"],
+[/^\\/host\\/events\\/(?!new$)[^/]+(\\/edit)?$/,"/host/events/[id]$1"],
 [/^\\/ideas\\/[^/]+$/,"/ideas/[slug]"],
 [/^\\/admin\\/ideas\\/[^/]+$/,"/admin/ideas/[slug]"],
 [/^\\/admin\\/tips\\/[^/]+$/,"/admin/tips/[slug]"],

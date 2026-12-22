@@ -25,6 +25,9 @@ import { loadMyTrials } from "@/lib/trials/load";
 import type { MyTrial } from "@/lib/trials/rules";
 import { loadMyWaitlist } from "@/lib/waitlist/load";
 import type { MyWait } from "@/lib/waitlist/rules";
+import { loadMyEvents } from "@/lib/events/load";
+import type { MyEvent } from "@/lib/events/rules";
+import { MyEvents } from "./MyEvents";
 import { MyWaitlist } from "./MyWaitlist";
 
 export const metadata = { title: "My activities" };
@@ -70,6 +73,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
   let consentCards: ConsentCard[] = [];
   let tiffins: TiffinMine[] = [];
   let waits: MyWait[] = [];
+  let events: MyEvent[] = [];
   let loc: Locale = "en";
   if (account) {
     const supabase = await createSupabaseServer();
@@ -81,6 +85,8 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     const slotsP = supabase.rpc("my_extra_slots");
     // S13c run 2: waitlists this parent is on (no position, no count).
     const waitsP = loadMyWaitlist(supabase);
+    // S13d1: events this person is going to.
+    const eventsP = loadMyEvents(supabase);
     const [{ data }, tw, tm, locale, c, u, tr, cc, tf] = await Promise.all([
       supabase.rpc("my_classes"),
       getTranslations("when"),
@@ -95,6 +101,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     ]);
     tiffins = tf;
     waits = await waitsP;
+    events = await eventsP;
     // S10b: the next extra class per enrolment ("Extra class · Sat 14 Dec, 5–6 PM"). A missing function (Production
     // between migration and merge) just shows nothing.
     const xr = await extrasP;
@@ -171,12 +178,13 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         {cards.length > 0 && <MatchCards cards={cards} />}
         {trials.length > 0 && <MyTrials trials={trials} locale={loc} />}
+        {events.length > 0 && <MyEvents events={events} locale={loc} />}
         {waits.length > 0 && <MyWaitlist waits={waits} locale={loc} />}
         {consentCards.length > 0 && <ConsentCards cards={consentCards} locale={loc} />}
         {tiffins.length > 0 && <MyTiffin tiffins={tiffins} locale={loc} sent={{ sub: sp.ts, kind: sp.tk, from: sp.tf, to: sp.tt, error: sp.te }} />}
         {classes.length > 0 ? (
           <MyClasses classes={classes} />
-        ) : trials.length > 0 || tiffins.length > 0 || waits.length > 0 ? null : (
+        ) : trials.length > 0 || tiffins.length > 0 || waits.length > 0 || events.length > 0 ? null : (
           <EmptyState icon={<CalendarCheck />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
         )}
       </main>
