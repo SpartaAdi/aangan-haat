@@ -218,6 +218,13 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | 107 | Host + parent | Mark the test child **Present** in the first class and **Absent** in the second, then **Undo** the second. | The first stays Present. The parent gets one "present" alert only; the class page shows both classes. |
 | 108 | Host + 2 parents | Extra class → **Chosen students** → one child → Save. | Only that child is on the list. A second parent in the same batch doesn't see the class. |
 
+## S13c run 2 · Waitlist and pause (steps 109–111; two phones: host and parent; run 1–2 Jan)
+| # | Login | What to do | Expected result |
+|---|---|---|---|
+| 109 | Parent, then host | **Scheduling** on. Parent: open a full class → **Join the waitlist**. Host: the class → **Waitlist (1)** → **Offer seat**. | Parent's My activities shows "On the waitlist". Host sees the first name and age group; no flat, no number. After Offer seat: the number shows, and WhatsApp opens with the message (don't send to real people). |
+| 110 | Host + parent | Fees → a monthly child → **Pause for some days** → 1 week → **Show the new fee** → **Save**. | The sum shows before you save. The parent's phone shows the lower amount and the dates. |
+| 111 | Host + parent, हिं, Bigger text | On the narrowest phone, open Extra class, Waitlist and Pause the fee. | Nothing cut off, no sideways scroll. |
+
 ## Deferred tests from earlier segments (clear before M2)
 Each is already covered by an automated test; these are the real-phone checks you postponed.
 

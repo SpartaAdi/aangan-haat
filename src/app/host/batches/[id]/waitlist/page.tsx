@@ -142,7 +142,10 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
         {state?.on ? (
           <section className="space-y-2 pt-2" data-testid="wait-link">
             <h2 className="text-body-strong text-ink">{t("share")}</h2>
-            <CopyShare text={t("shareText", { batch: batch.name, link: `${origin}${waitlistPath(id)}` })} testId="wait-link" />
+            {/* Stacked: side by side, the Hindi labels take three lines at 320 px. */}
+            <div className="[&>div]:flex-col">
+              <CopyShare text={t("shareText", { batch: batch.name, link: `${origin}${waitlistPath(id)}` })} testId="wait-link" />
+            </div>
           </section>
         ) : (
           rows.length > 0 && <p className="text-small text-ink-3">{t("off")}</p>

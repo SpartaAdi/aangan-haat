@@ -340,3 +340,11 @@ None. No test id was added to the app; every test finds its button or text witho
 | S13c-8 | Off again: nothing new, saved classes still show | s13c-scheduling › S13c-8 | auto | |
 | S13c-9 | Changed screens at 320 px, Hindi, Bigger text | s13c-scheduling › S13c-9 | auto | Look by eye: `docs/plans/s13c-shots/` |
 | S13c-10 | Cancel keeps the 2nd class on; a holiday removes it and says so | s13c-scheduling › S13c-10; pgTAP | auto | |
+| S13c-11 | Scheduling Off: no waitlist; one offer on a full class; Not now hides it; Turn on opens the waitlist | s13c-waitlist-pause › S13c-11 (@critical); pgTAP s13c_waitlist_pause | auto | |
+| S13c-12 | Parent joins: consent box needed (`child-2`), no place in line, no count | s13c-waitlist-pause › S13c-12 (@critical); pgTAP | auto | Real phone: 109 |
+| S13c-13 | Host: no flat, number only after Offer seat; Enrol asks when full | s13c-waitlist-pause › S13c-13 (@critical); pgTAP | auto | Real phone: 109 (WhatsApp opens) |
+| S13c-14 | Take back and Leave close the entry and delete the name | s13c-waitlist-pause › S13c-14 (@critical); pgTAP | auto | |
+| S13c-15 | Pause: sum first; Fees and parent agree; "I've paid" freezes it | s13c-waitlist-pause › S13c-15 (@critical); pgTAP | auto | Real phone: 110 |
+| S13c-16 | Leave of 7+ days: one card above Fees, dates filled in; never on Today | s13c-waitlist-pause › S13c-16; pgTAP | auto | |
+| S13c-17 | Enrol refused as full on Trial requests → "Keep a waitlist?" | s13c-waitlist-pause › S13c-17; pgTAP | auto | |
+| S13c-18 | Changed screens at 320 px, Hindi, Bigger text | s13c-waitlist-pause › S13c-18 | auto | Real phone: 111 |

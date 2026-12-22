@@ -19,7 +19,7 @@ export function CopyShare({ text, testId = "food-share", phone }: { text: string
         className="pressable inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-card bg-whatsapp px-4 text-body font-semibold text-white shadow-card"
         data-testid={`${testId}-wa`}
       >
-        <MessageCircle className="size-5" aria-hidden />
+        <MessageCircle className="size-5 shrink-0" aria-hidden />
         {t("share")}
       </a>
       <button
@@ -28,7 +28,7 @@ export function CopyShare({ text, testId = "food-share", phone }: { text: string
         className="pressable inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand"
         data-testid={`${testId}-copy`}
       >
-        {done ? <Check className="size-5" aria-hidden /> : <Copy className="size-5" aria-hidden />}
+        {done ? <Check className="size-5 shrink-0" aria-hidden /> : <Copy className="size-5 shrink-0" aria-hidden />}
         {done ? t("copied") : t("copy")}
       </button>
     </div>

@@ -316,7 +316,7 @@ const SCREENS = [
   ["fees", host, "/host/fees"],
   // S13c run 2
   ["waitlist-host", host, `/host/batches/${batch}/waitlist`],
-  ["waitlist-over", host, `/host/batches/${batch}/waitlist?over=${sql(`select id from public.waitlist_entry where status = 'offered' limit 1`)}&live=30&cap=30`],
+  ["waitlist-over", host, `/host/batches/${batch}/waitlist?over=${sql(`select id from public.waitlist_entry where batch_id = '${batch}' and status = 'offered'`)}&live=31&cap=30`],
   ["waitlist-join", waiter, `/waitlist/${batch}`],
   ["waitlist-done", waiter, `/waitlist/${batch}?done=1`],
   ["waitlist-guest", null, `/waitlist/${batch}`],
@@ -459,6 +459,16 @@ for (const env of ENVS) {
       r.checks = await checks(page);
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).exclude("[data-sonner-toaster]").analyze();
       r.axe = axe.violations.map((v) => `${v.id} (${v.impact}) ×${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+      // Seeded numbers are random and could be someone's real one: never in a picture that gets committed.
+      await page.evaluate(() => {
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (w.nextNode()) nodes.push(w.currentNode);
+        for (const el of new Set(nodes.map((n) => n.parentElement))) {
+          if (!/[6-9]\d{4} ?\d{5}/.test(el.textContent ?? "") || el.children.length) continue;
+          el.textContent = el.textContent.replace(/[6-9]\d{4} ?\d{5}/g, "XXXXX XXXXX");
+        }
+      });
       await page.screenshot({ path: flat ? `${out}/${slug}-${env.name}.png` : `${out}/${env.name}/${slug}.png`, fullPage: !opts?.click });
     } catch (e) {
       r.error = String(e).slice(0, 300);

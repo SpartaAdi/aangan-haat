@@ -3347,7 +3347,7 @@
     "helloNoName": "Hello!",
     "msgChild": "A seat is open for {child} in {batch}. Would you like it? Please reply here.",
     "msgSelf": "A seat is open for you in {batch}. Would you like it? Please reply here.",
-    "over": "The class is full ({live} for {capacity} seats). Enrol anyway?",
+    "over": "The class is full. This makes {live} for {capacity} seats. Enrol anyway?",
     "noPhone": "They no longer have a mobile number on Aangan.",
     "gone": "They've already left the waitlist.",
     "off": "Scheduling is off, so nobody new can join."

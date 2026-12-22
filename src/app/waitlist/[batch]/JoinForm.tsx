@@ -7,7 +7,7 @@ import { JOIN_PROBLEMS } from "@/lib/waitlist/rules";
 import { bandText, CHILD_BANDS, type AgeBand } from "@/lib/trials/rules";
 
 const chip =
-  "pressable inline-flex min-h-11 cursor-pointer items-center justify-center rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40";
+  "pressable inline-flex min-h-11 min-w-14 cursor-pointer items-center justify-center rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40";
 
 /**
  * Join the waitlist: who · first name + age group · one consent box (child-2), or one plain line for an adult (Q6).

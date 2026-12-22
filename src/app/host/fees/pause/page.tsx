@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
 import { SubmitButton } from "@/components/aangan/SubmitButton";
@@ -58,9 +59,10 @@ export default async function PauseFeePage({ searchParams }: { searchParams: Pro
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?as=host&next=${encodeURIComponent(`/host/fees/pause?e=${q.e}&m=${m}`)}`);
   const supabase = await createSupabaseServer();
-  const [{ data, error }, t, locale] = await Promise.all([
+  const [{ data, error }, t, tm, locale] = await Promise.all([
     supabase.rpc("fee_pause_sheet", { p_enrollment: q.e, p_month: month, p_from: day(q.from), p_to: day(q.to) }),
     getTranslations("feePause"),
+    getTranslations("hostMore"),
     getLocale() as Promise<Locale>,
   ]);
   const s = data as Sheet | null;
@@ -111,6 +113,11 @@ export default async function PauseFeePage({ searchParams }: { searchParams: Pro
           <p role="alert" className="break-words rounded-card bg-warn/10 p-4 text-body text-ink" data-testid="pause-problem" data-problem={problem}>
             {t(`problem.${problem}`, { month: monthText })}
           </p>
+        )}
+        {!open && (
+          <Link href={problem === "off" ? "/host/more/tools" : `/host/fees?m=${m}`} prefetch={false} className={outline} data-testid="pause-back">
+            {problem === "off" ? tm("toolsTitle") : t("backToFees")}
+          </Link>
         )}
         {sum && (
           <section className="space-y-3 rounded-card bg-surface p-4 shadow-card" data-testid="pause-sum">

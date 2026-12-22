@@ -289,8 +289,8 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 
 ## S13c · Scheduling tools (after S-IA build; two runs)
 **Run 1 as built (22 Dec 2026):** Scheduling switch on More tools (Off) · a second class on a day that has one · a class for chosen students · every reader of attendance counts both · S9b-5 fixed, More has its own loading screen. Additive migration `20270101100000_s13c_scheduling`. Handoff `docs/handoff-S13c-run1-2026-12-22.md`.
-**Run 2 (next, only when Aditya asks, after run 1 merged):** waitlist · pause a fee · two offers · privacy lines.
-**Test:** pgTAP `s13c_scheduling`; e2e `s13c-scheduling.spec.ts`; phone steps 106–108.
+**Run 2 as built (22 Dec 2026):** waitlist for a full class (parents join themselves, `child-2`) · pause a monthly fee for some days · two offers ("Keep a waitlist?", "Pause the fee?") · Privacy lines inside `launch-1`. Additive migration `20270102100000_s13c_waitlist_pause`. Handoff `docs/handoff-S13c-run2-2026-12-22.md`.
+**Test:** pgTAP `s13c_scheduling`, `s13c_waitlist_pause`; e2e `s13c-scheduling.spec.ts`, `s13c-waitlist-pause.spec.ts`; phone steps 106–111.
 
 **→ MILESTONE M4: V1.0 opens to residents.**
 

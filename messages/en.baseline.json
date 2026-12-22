@@ -2936,7 +2936,7 @@
   "hostWaitlist.helloNoName": "Hello!",
   "hostWaitlist.msgChild": "A seat is open for {child} in {batch}. Would you like it? Please reply here.",
   "hostWaitlist.msgSelf": "A seat is open for you in {batch}. Would you like it? Please reply here.",
-  "hostWaitlist.over": "The class is full ({live} for {capacity} seats). Enrol anyway?",
+  "hostWaitlist.over": "The class is full. This makes {live} for {capacity} seats. Enrol anyway?",
   "hostWaitlist.noPhone": "They no longer have a mobile number on Aangan.",
   "hostWaitlist.gone": "They've already left the waitlist.",
   "hostWaitlist.off": "Scheduling is off, so nobody new can join.",
