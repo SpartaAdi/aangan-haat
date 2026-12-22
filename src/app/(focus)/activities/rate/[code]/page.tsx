@@ -20,6 +20,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /**
  * S13e · Rate a class (server-rendered, plain form, no browser code of its own). Someone who may not rate gets "not
  * found": no reason, no hint, no countdown. No text box. Someone who rated already can always remove it here.
+ * It lives in its own route group, outside (resident): that group's loading skeleton needs JavaScript to swap in the
+ * real screen, and this form has to work without it. One task, no bottom bar (like the trial and waitlist screens).
  */
 export default async function RatePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ c?: string; e?: string; done?: string }> }) {
   const [{ code }, sp] = await Promise.all([params, searchParams]);

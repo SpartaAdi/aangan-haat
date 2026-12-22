@@ -12,6 +12,7 @@ const box =
 
 export async function OverallPick({ value }: { value: number | null }) {
   const t = await getTranslations("trust");
+  const said = (n: number) => ` (${t("starN", { n })})`;
   return (
     <fieldset className="space-y-2" data-testid="rate-overall">
       <legend className="mb-2 font-display text-h2 text-ink">{t("overall")}</legend>
@@ -26,7 +27,7 @@ export async function OverallPick({ value }: { value: number | null }) {
             </span>
             <span className="min-w-0 break-words">
               {t(`star${n}`)}
-              <span className="sr-only">{` (${t("starN", { n })})`}</span>
+              <span className="sr-only">{said(n)}</span>
             </span>
           </span>
         </label>
@@ -37,6 +38,7 @@ export async function OverallPick({ value }: { value: number | null }) {
 
 export async function ScorePick({ name, value }: { name: Score; value: number | null }) {
   const t = await getTranslations("trust");
+  const said = (n: (typeof POINTS)[number]) => `${t("starN", { n })} (${t(`star${n}`)})`;
   return (
     <fieldset className="space-y-2" data-testid={`rate-${name}`}>
       <legend className="text-body-strong text-ink">{t(name)}</legend>
@@ -48,7 +50,7 @@ export async function ScorePick({ name, value }: { name: Score; value: number | 
             <span className={`${box} min-h-12 flex-col items-center justify-center text-body`}>
               <Star className="size-4 text-warn-ink" aria-hidden />
               <span aria-hidden>{n}</span>
-              <span className="sr-only">{`${t("starN", { n })} (${t(`star${n}`)})`}</span>
+              <span className="sr-only">{said(n)}</span>
             </span>
           </label>
         ))}

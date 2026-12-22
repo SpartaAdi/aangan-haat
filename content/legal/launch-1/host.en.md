@@ -69,6 +69,7 @@ Beauty, mehendi and similar services involve physical contact; pet sitting invol
 - Shows your page to residents of Tulip Violet. A page opened from a shared link can be seen without signing in; your mobile number goes only to people who are signed in (see the [Terms of Use](/terms)).
 - Shows labels that state only facts, such as "Flat confirmed", "FSSAI reg. no. on file" and "Host states…".
 - Lists pages in its own order. Nobody pays to be shown first, and there is no "featured" spot.
+- May show stars, recommendations and facts on your page, for example "4.6 ★ from 12 parents" (from 5 ratings), "On Aangan since…" and how many classes were held. You can't turn them off, and they never change the order of pages. If something looks wrong, ask us to check (Profile → Help and complaints); Aangan may hide the stars meanwhile. You must not pay or press anyone for a rating, or try to find out who rated you.
 - May **pause** a page that breaks this agreement or the Terms, with a reason and a chance for you to reply. **A report about a child's safety may pause a page** while it is looked into; you are never told who reported.
 - Lets you download your records to Excel at any time, and gives 30 days' notice before Aangan closes.
 
