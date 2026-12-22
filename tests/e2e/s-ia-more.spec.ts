@@ -85,14 +85,14 @@ test.describe("S-IA build · host More", () => {
     await expect(p.getByTestId("more-poster")).toHaveCount(0); // Poster Off → no row
   });
 
-  test("2 · More tools: 3 switches; Discounts on → the student sheet's discount part shows; off → gone", { tag: "@critical" }, async () => {
+  test("2 · More tools: 4 switches; Discounts on → the student sheet's discount part shows; off → gone", { tag: "@critical" }, async () => {
     const p = host.page;
     await p.goto("/host/more");
     await p.getByTestId("more-tools").click();
     await p.waitForURL("**/host/more/tools");
     const card = p.getByTestId("advanced-card");
-    for (const k of ["discounts", "fee_types", "poster"]) await expect(card.getByTestId(`advanced-${k}`)).toHaveAttribute("data-on", "false");
-    await expect(card.getByRole("switch")).toHaveCount(3); // the 4 new groups stay hidden until they ship
+    for (const k of ["scheduling", "discounts", "fee_types", "poster"]) await expect(card.getByTestId(`advanced-${k}`)).toHaveAttribute("data-on", "false");
+    await expect(card.getByRole("switch")).toHaveCount(4); // S13c: + Scheduling; the 3 other new groups stay hidden until they ship
     const sw = card.getByTestId("advanced-discounts").getByRole("switch");
     await expect(sw).toBeEnabled();
     await sw.click();
