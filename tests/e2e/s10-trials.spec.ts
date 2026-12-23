@@ -249,7 +249,9 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
   });
 
   test("S10-6 · after the class: Enrol → Riya is an active student, linked; the first due shows on the parent's class page", async () => {
-    // Riya's class has happened (move the accepted slot to earlier today).
+    // Riya's class has happened: both the accepted slot and the class itself were earlier today (S13g1: "Enrol?" waits for
+    // the class's own time that day, so moving only the trial isn't enough).
+    sql(`insert into public.batch_time_change (batch_id, session_date, start_time, end_time) values ('${batchId}', '${TODAY}', '00:00', '00:30')`);
     sql(`update public.trial_request set slot_date = '${TODAY}', slot_start = '00:00', slot_end = '00:30' where requester_id = '${parent.id}' and child_first_name = 'Riya'`);
     const p = host.page;
     await p.goto("/host/today");
@@ -265,6 +267,7 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
       sql(`select e.status || '|' || s.consent_state || '|' || s.parent_profile_id || '|' || s.child_first_name
              from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batchId}' and s.parent_profile_id = '${parent.id}'`),
     ).toBe(`active|parent_confirmed|${parent.id}|Riya`);
+    sql(`delete from public.batch_time_change where batch_id = '${batchId}'`);
 
     const q = parent.page;
     await q.goto("/activities");

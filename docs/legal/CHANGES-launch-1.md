@@ -107,3 +107,18 @@ Made inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no 
 4. **Admin row (§4):** Aditya sees the words asked for and the date, not who asked.
 5. **Paid-event UPI lines taken out,** because events Run 2 is dropped for launch: the last sentence of the "Going" row in Privacy §4, and "and people going to your paid event" in Terms §5. The summaries never had them. **Kept:** Host Agreement §5 (the price is for the whole event; she pays people back herself), because an event can already show a price.
 6. **This week** on My activities stores nothing and shows a parent only what their own cards already show, so it has no line.
+
+## S13g1 changes to `launch-1` (23 Dec 2026), no re-accept
+Made inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no real residents yet"). It must be live **before 3 Jan 2027**. Nobody is asked again; no box is added or removed; every yes already given is kept. A saved yes holds the version, the language and the date, not the sentence, so both sentences are written down here.
+1. **The flat sentence on the consent screen** (`consent.launch-1.termsBody`, last sentence). It goes live when this segment's pull request merges, planned for **23 Dec 2026** (docs/STATE.md records the exact time). A `launch-1` yes dated before that moment saw the old sentence, after it the new one.
+
+| | Old (until this merge) | New |
+|---|---|---|
+| English | Your flat number is never shown to neighbours or hosts. | Aangan never shows your flat number to neighbours or hosts, with one exception: if you're a host and accept a trial, the person who asked sees your flat. |
+| Hindi | आपका फ़्लैट नंबर पड़ोसियों या होस्ट को कभी नहीं दिखता। | Aangan आपका फ़्लैट नंबर पड़ोसियों या होस्ट को कभी नहीं दिखाता। बस एक बात: आप होस्ट हैं, तो ट्रायल मंज़ूर करने पर ट्रायल माँगने वाले को आपका फ़्लैट दिखता है। |
+
+   **Why "Aangan never shows", not "is never shown":** when someone orders food, a service or a made-at-home item, their own WhatsApp message to the host holds their tower and flat, filled in from their profile. They send it themselves; Aangan doesn't show it.
+2. **Three lines in the app say the same:** the host preview before sign-in and the Publish screen ("Your page shows your tower, never your flat number."), and My flat ("If you're a host and accept a trial, the person who asked sees it too.").
+3. **Privacy §4, admin row:** for each page, Aditya sees how many students and waiting trial requests it has and when attendance was last marked, not who; and may contact the host to help. LAWYER-CHECKS row 65.
+4. **Privacy, "Alerts":** that paragraph lists every alert Aangan sends ("and only these"), so it now says a person who asked for a trial also hears when the host later cancels or moves that class. The alerts switch and its sentence on the consent screen are unchanged ("class cancelled today, a changed time, a reply to your trial request").
+5. **Not changed:** `draft-1` and `pilot-1`, the alerts sentence, Terms, the Host Agreement and the "In short" summaries.

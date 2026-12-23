@@ -1,5 +1,5 @@
 -- S13g1 · A cancelled class no longer costs the child her free trial, the parent hears about it, and /admin/hosts.
--- ADDITIVE ONLY: 2 new functions, 10 replaced with the same arguments and return type (keys added, none removed).
+-- ADDITIVE ONLY: 2 new functions, 9 replaced with the same arguments and return type (keys added, none removed).
 -- No new table, column, setting or switch. Production's S13f code keeps working on this database until the merge.
 --
 --   * "Is this day off?" is decided in ONE place: private.trial_day(). Everything below asks it.
