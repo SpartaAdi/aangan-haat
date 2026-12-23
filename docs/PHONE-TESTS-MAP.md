@@ -394,3 +394,12 @@ None. No test id was added to the app; every test finds its button or text witho
 | S13f-3 | An event she's going to: only while Events is On | s13f-week › 4; pgTAP | auto | |
 | S13f-4 | A tower from 3 people, signed-in only, never how many | s13f-week › 5 (@critical); pgTAP | auto | |
 | 133 | My activities, Ideas, Search at 320 px: English, Hindi, Bigger text; axe | s13f-week › 6 | auto | Real phone: 133 |
+
+## S13g2 · Admin: ideas, private notes, the FSSAI guide, the RWA page
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 144 | Draft an idea from a fixed word; publish, see it, unpublish, delete | s13g2-admin › 144 (@critical); pgTAP s13g2_admin | auto | Real phone: 144 |
+| 145 | A private note is never shown to the person; only the number in the file | s13g2-admin › 145 (@critical); pgTAP s13g2_admin | auto | Real phone: 145 |
+| 146 | The guide's saved words and "Checked on", both languages | s13g2-admin › 146; pgTAP s13g2_admin; unit food/guide | auto | Real phone: 146 |
+| 147 | Last month, totals only, no names; Print = one page without the menu; nobody else gets it | s13g2-rwa › 147 (3 tests, 2 @critical); pgTAP s13g2_rwa (47, fixed clock); unit RwaSheet, legal | auto | Real print window: 147 |

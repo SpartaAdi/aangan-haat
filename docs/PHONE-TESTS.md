@@ -328,3 +328,10 @@ All six switches can stay Off.
 | 144 | Laptop, then iPhone | Admin → **Asked for**: tap **Draft an idea** beside one word (none there? On a phone, search for something no host offers yet, such as "swimming", and tap **Tell neighbours**). Tap **Publish** on Ideas while it is empty, then fill it in, Save, Publish. Open Ideas on the iPhone. Then Unpublish, Edit, Delete this draft. | The draft holds only our own label ("Dance"), nothing a neighbour typed. The empty one isn't published and one line says what is missing. It shows on the phone, and is gone after. |
 | 145 | iPhone as P1, laptop, iPhone | iPhone: Help and complaints → send a test complaint. Laptop: Admin → **Complaints**, add a private note in the grey row with the lock, then write a reply and tap Acknowledge. iPhone: open Help and complaints, then Privacy & data → Download my data. | The phone shows the reply and never the note. The file's Complaints sheet says 1 under "Private notes (how many)", without its words. |
 | 146 | Laptop, then a food host's phone | Admin → **FSSAI guide**: change one line in English and in Hindi, pick today under Checked on, Save. On the host's phone open the FSSAI screen → "Don't have one yet? How to get it", in English, then हिं. Then change the line back and Save. | The new line and "Checked on" show in both languages. |
+
+## S13g2 run 2 · The monthly page for the RWA (step 147; laptop as admin; run 1–2 Jan)
+All six switches can stay Off. **Don't give the page to the RWA yet:** the lawyer answers row 69 first.
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 147 | Laptop | Admin → **RWA page** (last group in the menu). Then tap **Print** and pick Save as PDF. | The title is last month ("December 2026" on 1–2 Jan). With fewer than 5 hosts: one sentence, no numbers. Otherwise totals only and no names. On paper: one page, without the menu. If the browser adds the web address at the edge, turn off "Headers and footers" in the print window. |

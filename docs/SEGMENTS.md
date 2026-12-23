@@ -304,7 +304,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **Run 2 (only when Aditya says so):** UPI and mark paid · Today for event pages · Events chip on Home · one-time offer · Excel export.
 ## S13g2 · Admin: own ideas, private notes, FSSAI guide, then the RWA page (two runs)
 **Run 1 as built (23 Dec 2026):** add an idea or kit, delete a draft, start one from a fixed word on Demand · private notes and a filter on complaints, only their number in the person's download · the FSSAI guide edited at `/admin/guide`, every version kept · lines inside `launch-1`, no re-accept. Additive migration `20270110100000_s13g2_admin`. Handoff `docs/handoff-S13g2-run1-2026-12-23.md`. **Test:** pgTAP `s13g2_admin`; unit `ideas/admin`, `food/guide`; e2e `s13g2-admin.spec.ts`; phone steps 144–146.
-**Run 2 (only after "go Run 2", fresh session):** `/admin/rwa`, one page of society totals for the RWA, from 5 or more hosts · two legal lines · phone step 147.
+**Run 2 as built (23 Dec 2026):** `/admin/rwa`, last month on one printable A4 page: live pages by type, when classes usually run, classes held · nothing from fewer than 5 hosts, every rule in the database · nothing stored or sent, one log line · two lines inside `launch-1`, no re-accept · full phone suite now in 8 parts. Additive migration `20270111100000_s13g2_rwa` (one function). **Not given to the RWA before lawyer row 69.** Handoff `docs/handoff-S13g2-run2-2026-12-23.md`. **Test:** pgTAP `s13g2_rwa`; unit `RwaSheet`, `legal`; e2e `s13g2-rwa.spec.ts`; phone step 147.
 
 **→ MILESTONE M4: V1.0 opens to residents.**
 
