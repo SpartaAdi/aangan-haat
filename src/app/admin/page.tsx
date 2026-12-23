@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { StatTile } from "@/components/aangan/StatTile";
+import { loadHostBoard } from "@/lib/admin/host-board";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminT as t } from "@/lib/admin/t";
 import { requestNow, span } from "@/lib/admin/ui";
@@ -33,11 +34,12 @@ const n = (v: number | undefined) => new Intl.NumberFormat("en-IN").format(v ?? 
 export default async function AdminHome() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const supabase = await createSupabaseServer();
-  const [dash, griev, reps, csp] = await Promise.all([
+  const [dash, griev, reps, csp, board] = await Promise.all([
     supabase.rpc("admin_dashboard"),
     supabase.rpc("admin_grievance_list"),
     supabase.rpc("admin_page_reports_v2"),
     supabase.rpc("admin_csp_reports"),
+    loadHostBoard(supabase),
   ]);
   // S12b Part 2: CSP (Report-Only) violations, last 7 days. Should stay 0 before the policy is enforced.
   const cspRows = (csp.data ?? []) as Array<{ directive: string; blocked_host: string; n: number }>;
@@ -134,6 +136,8 @@ export default async function AdminHome() {
           <Link href="/admin/photos" className="pressable relative block h-full rounded-card"><StatTile value={n(d.photos_new_post)} label={t("home.tile.photosNew")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
           <Link href="/admin/pages" className="pressable relative block h-full rounded-card"><StatTile value={n(d.pages_live)} label={t("home.tile.pagesLive")} tone="success" className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
           <Link href="/admin/pages" className="pressable relative block h-full rounded-card"><StatTile value={n(d.pages_paused)} label={t("home.tile.pagesPaused")} tone={d.pages_paused ? "warn" : "default"} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          {/* S13g1: how many pages have a flag on /admin/hosts ("—" if the list didn't load: never a made-up 0). */}
+          <Link href="/admin/hosts" className="pressable relative block h-full rounded-card"><StatTile value={board ? n(board.filter((r) => r.flags.length > 0).length) : t("common.dash")} label={t("home.tile.hostsCall")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
         </div>
       </section>
 

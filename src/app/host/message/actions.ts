@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadMyPage } from "@/lib/host/load";
 import { MESSAGE_KINDS, MESSAGE_MAX, type MessageKind } from "@/lib/message/compose";
-import { pushMessageLater } from "@/lib/push/send";
+import { pushMessageLater, pushTrialChangesLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { HOLIDAY_COOKIE } from "@/lib/trials/rules";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -69,6 +71,10 @@ export async function setHoliday(batch: string | null, from: string, to: string)
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("batch_holiday_set", { p_business: me.page.id, p_batch: batch, p_from: from, p_to: to });
     if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : "failed" };
+    pushTrialChangesLater(me.account.profile.id);
+    // S13g1: this flow never leaves the screen, so the page behind it learns the dates here (a class id and two dates,
+    // 1 minute) and shows "1 person has a free trial during this holiday" itself: no browser code.
+    (await cookies()).set(HOLIDAY_COOKIE, `${batch ?? "all"}.${from}.${to}`, { path: "/host/message", httpOnly: true, sameSite: "lax", secure: Boolean(process.env.VERCEL), maxAge: 60 });
     revalidatePath("/host/today");
     revalidatePath("/host/batches", "layout");
     revalidatePath("/activities", "layout");

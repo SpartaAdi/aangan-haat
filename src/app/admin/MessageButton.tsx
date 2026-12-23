@@ -15,7 +15,7 @@ export type MessageStrings = {
   ready?: string;
 };
 
-type Target = { kind: "claim"; id: string } | { kind: "help_request" | "grievance"; id: string };
+type Target = { kind: "claim"; id: string } | { kind: "help_request" | "grievance" | "host"; id: string };
 
 const run = (t: Target): Promise<MessageResult> => (t.kind === "claim" ? adminClaimLink(t.id) : adminContact(t.kind, t.id));
 const dateText = (iso: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(iso));

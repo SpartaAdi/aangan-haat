@@ -6,6 +6,7 @@ import en from "@messages/en.json";
 import hi from "@messages/hi.json";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { loadAdminGate } from "@/lib/admin/session";
+import { loadHostBoard } from "@/lib/admin/host-board";
 import { adminT as t } from "@/lib/admin/t";
 import { readImportFile } from "@/lib/concierge/files";
 import { applyExisting, failedRowCount, parseSheet, type DraftInput, type ParseResult, type RowProblem } from "@/lib/concierge/parse";
@@ -219,13 +220,13 @@ export async function adminClaimLink(businessId: string): Promise<MessageResult>
   return { ok: true, text, whatsapp: wa(text, row.phone), until: row.expires_at };
 }
 
-/** WhatsApp a requester / complainant, in their language. The phone opening is audited with its reason. */
-export async function adminContact(kind: "help_request" | "grievance", id: string): Promise<MessageResult> {
-  if (!UUID.test(String(id)) || (kind !== "help_request" && kind !== "grievance")) return fail("failed", t("common.failed"));
+/** WhatsApp a requester / complainant / host (S13g1), in their language. The phone opening is audited with its reason. */
+export async function adminContact(kind: "help_request" | "grievance" | "host", id: string): Promise<MessageResult> {
+  if (!UUID.test(String(id)) || (kind !== "help_request" && kind !== "grievance" && kind !== "host")) return fail("failed", t("common.failed"));
   if (!(await gateOk())) return notAdmin();
   const supabase = await createSupabaseServer();
   // Context for the greeting (no phone in these lists).
-  let reason: "reply_request" | "confirm_claim" | "reply_grievance" = "reply_grievance";
+  let reason: "reply_request" | "confirm_claim" | "reply_grievance" | "host_help" = "reply_grievance";
   let build: (tr: ReturnType<typeof translator>, name: string, locale: string) => string;
   if (kind === "help_request") {
     const [open, done] = await Promise.all([supabase.rpc("admin_request_list", { p_open: true }), supabase.rpc("admin_request_list", { p_open: false })]);
@@ -237,6 +238,11 @@ export async function adminContact(kind: "help_request" | "grievance", id: strin
       const ts = createTranslator({ locale: locale === "hi" ? "hi" : "en", messages: locale === "hi" ? hi : en, namespace: "support" });
       return tr("wa.request", { name, kind: ts(`kind.${r.kind as "make_page"}`) });
     };
+  } else if (kind === "host") {
+    const page = (await loadHostBoard(supabase))?.find((x) => x.id === id);
+    if (!page) return fail("gone", t("common.failed"));
+    reason = "host_help";
+    build = (tr, name) => tr("wa.hostHelp", { name, business: page.name });
   } else {
     const { data } = await supabase.rpc("admin_grievance_list");
     const g = ((data ?? []) as { id: string; ref: number }[]).find((x) => x.id === id);

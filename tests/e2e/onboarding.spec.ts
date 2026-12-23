@@ -119,7 +119,7 @@ test.describe("S2 · first open + onboarding", () => {
     await page.getByRole("radio", { name: "Block B", exact: true }).click();
     await page.getByRole("radio", { name: "B2", exact: true }).click();
     await next(page);
-    await expect(page.getByText("Residents see your tower, never your flat number.")).toBeVisible();
+    await expect(page.getByText("Your page shows your tower, never your flat number.")).toBeVisible();
     await expect(page.getByText("Tower B2")).toBeVisible();
     await expect(page.getByText(/sign up/i)).toHaveCount(0);
     await next(page);

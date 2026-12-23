@@ -368,6 +368,7 @@ Rules for all: **never on Mark attendance; never more than one offer on a screen
 Today itself gets nothing new: if O0 is due it shows; otherwise O1–O5 never use Today's slot (they live on the screen where the moment happens). Mark attendance never shows one.
 
 ### B.5 Resident and parent side (Q4: no 5th tab)
+- **Built 23 Dec 2026 (S13g1), smaller than this plan:** only the host board (6.1), with counts and three flags, no score. Featured (6.3), View as host (6.6), host detail and coaching notes (6.2) and the message to all hosts (6.5) wait until after launch. S13g1 also covers a cancelled class with a free trial in it.
 - **Built 23 Dec 2026 (S13f), changed from this plan:** no tiffin or order lines; the strip hides when it would only repeat one card; Discover Yourself waits until after launch (and should suggest **ideas to host**, not live pages).
 - **This week (5.2):** a strip at the top of My activities: each line one fact ("Thu 4:30 PM · Chess · Riya", "Sat · Diwali workshop · going", "Fri · Tiffin due"). Nothing new on Home.
 - **Events + RSVP (4.5, 4.21):** a 4th chip **Events** on Home (Hindi "इवेंट" is short; checked at 320 px Bigger text in the sketch); event cards in the feed as today's listing cards with the date first; RSVP is a sheet on the event page (on tap). Paid events: UPI link to the host's own ID + "mark paid", same as fees (P5). No ticketing.

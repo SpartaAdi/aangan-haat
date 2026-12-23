@@ -27,7 +27,7 @@ export const AUDIT_ACTIONS = [
   "demand.purged", "demand.deleted", "idea.published", "idea.unpublished", "idea.edited",
   // S10 trials
   "trial.offered", "trial.stopped", "trial.requested", "trial.accepted", "trial.declined", "trial.cancelled",
-  "trial.expired", "trial.ended", "trial.enrolled", "trial.closed", "trial.wiped",
+  "trial.expired", "trial.ended", "trial.class_off", "trial.enrolled", "trial.closed", "trial.wiped",
   // S11a food (counts and reason codes only; never a customer's name or flat)
   "fssai.submitted", "fssai.checked", "fssai.rejected", "food.declared", "food.exported", "food_order.purged", "menu_drop.ended", "tiffin.purged", "catalog.exported", "catalog_job.purged",
   // S13a growth tips

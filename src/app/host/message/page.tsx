@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { FamiliesOffer } from "@/components/aangan/OfferCard";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -11,7 +12,10 @@ import { loadMyPage } from "@/lib/host/load";
 import { timeRange } from "@/lib/host/timings";
 import { isMessageKind, type MessageKind, type Recipient } from "@/lib/message/compose";
 import { timeOnDay, type DayTimes } from "@/lib/roster/format";
+import { cn } from "@/lib/utils";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadHostTrials } from "@/lib/trials/load";
+import { HOLIDAY_COOKIE, trialsBetween } from "@/lib/trials/rules";
 import { BackToToday } from "../attendance/BackToToday";
 import { MessageFlow, type FlowBatch } from "./MessageFlow";
 
@@ -105,6 +109,15 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
     }
   }
 
+  // S13g1: someone with an accepted trial on a day she just changed. Aangan shows them the change; she has no number to
+  // call and no box to fill, so this is one line.
+  const changedDay = text && picked && q.date && (kind === "cancel" || kind === "time" || q.on === "1") ? q.date : null;
+  const [hBatch, hFrom, hTo] = q.kind && q.kind !== "holiday" ? [] : ((await cookies()).get(HOLIDAY_COOKIE)?.value ?? "").split(".");
+  const holiday = hBatch && hFrom && hTo && (hBatch === "all" || UUID.test(hBatch)) && ISO_DAY.test(hFrom) && ISO_DAY.test(hTo) ? { batch: hBatch === "all" ? null : hBatch, from: hFrom, to: hTo } : null;
+  const trials = changedDay || holiday ? await loadHostTrials(supabase) : [];
+  const onDay = changedDay && picked ? trialsBetween(trials, picked.id, changedDay, changedDay, kind === "cancel") : 0;
+  const inHoliday = holiday ? trialsBetween(trials.filter((r) => raw.some((b) => b.id === r.batch_id)), holiday.batch, holiday.from, holiday.to, true) : 0;
+
   // S13c: a class for chosen students → only their parents are ticked. Whenever ?to= is there, it is never the whole
   // batch: ids that aren't in this class drop out, and with none left the screen asks who.
   const inClass = new Set((picked && people.get(picked.id))?.map((p) => p.e));
@@ -116,6 +129,15 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
       {saved && (
         <p role="status" className="mx-auto mt-2 max-w-lg break-words px-4 text-body font-semibold text-success-ink" data-testid="extra-saved">
           {saved}
+        </p>
+      )}
+      {onDay + inHoliday > 0 && (
+        <p
+          role="status"
+          className={cn("mx-auto mb-3 mt-2 max-w-lg break-words px-4 text-body text-ink-2", inHoliday > 0 && "hidden [&:has(~main_[data-testid=msg-text])]:block")}
+          data-testid="msg-trials"
+        >
+          {onDay > 0 ? t("trialNote", { n: onDay }) : t("trialNoteHoliday", { n: inHoliday })}
         </p>
       )}
       {/* Only while "What's it about?" shows (the steps change on the phone, so CSS decides; an old browser shows none). */}

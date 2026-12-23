@@ -38,8 +38,8 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
   const host = x.host ?? t("theHost");
-  // S13f: the class that day was cancelled after the host said yes.
-  const off = state === "accepted" && x.off === true;
+  // S13f: the class that day was cancelled. S13g1: also before the host answered; the child can ask for another day.
+  const off = x.off === true && state !== "cancelled";
   const line =
     off ? t("off")
     : state === "requested" ? t("waiting", { host })
@@ -50,7 +50,7 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
     : state === "enrolled" ? t("enrolled")
     : t("ended");
   const good = (state === "accepted" && !off) || state === "enrolled";
-  const Icon = good ? CalendarCheck : state === "requested" ? CalendarClock : CalendarX2;
+  const Icon = good ? CalendarCheck : state === "requested" && !off ? CalendarClock : CalendarX2;
   const canCancel = x.can_cancel && (state === "requested" || state === "accepted");
   return (
     <li id={trialAnchor(x.id)} className="scroll-mt-20 rounded-card bg-surface p-4 shadow-card" data-testid="my-trial" data-state={state}>
@@ -64,7 +64,7 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
             {x.batch} · {x.page}
           </p>
           <p className="break-words text-small text-ink-2">
-            {dayDate(x.date, locale)} · {timeRange(x.start, x.end)} · {x.for_self ? t("forYou") : t("forChild", { child: x.child ?? "" })}
+            {dayDate(x.date, locale)} · {timeRange(x.start, x.end)}{x.for_self ? ` · ${t("forYou")}` : x.child && ` · ${t("forChild", { child: x.child })}`}
           </p>
           {x.flat && good && (
             <p className="mt-2 flex items-start gap-1.5 break-words text-body font-semibold text-ink" data-testid="my-trial-address">
@@ -80,9 +80,9 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
               <ContactButton code={x.code} label={t("whatsappHost", { host })} quiet />
             </div>
           )}
-          {state === "expired" && (
-            <Link href={pagePath(x.code, x.page)} prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="my-trial-whatsapp">
-              {t("whatsappAsk", { host })}
+          {(state === "expired" || (off && x.again)) && (
+            <Link href={pagePath(x.code, x.page) + (off ? "?trial=1" : "")} prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid={off ? "my-trial-again" : "my-trial-whatsapp"}>
+              {off ? t("again") : t("whatsappAsk", { host })}
             </Link>
           )}
           {canCancel && !asking && (

@@ -306,7 +306,7 @@
     "preview": {
       "title": "Preview your page",
       "body": "This is how residents will see your card.",
-      "banner": "Residents see your tower, never your flat number.",
+      "banner": "Your page shows your tower, never your flat number.",
       "you": "You",
       "later": "Batches, timings, fees and photos come next. Nothing is public until you publish."
     },
@@ -445,7 +445,7 @@
       "adultTitle": "I am 18 or older",
       "adultBody": "Accounts are only for adults. Children never sign in.",
       "termsTitle": "I accept the Terms of Use and Privacy Notice",
-      "termsBody": "Read the <terms>Terms of Use</terms> and the <privacy>Privacy Notice</privacy>. Your flat number is never shown to neighbours or hosts.",
+      "termsBody": "Read the <terms>Terms of Use</terms> and the <privacy>Privacy Notice</privacy>. Aangan never shows your flat number to neighbours or hosts, with one exception: if you're a host and accept a trial, the person who asked sees your flat.",
       "alertsTitle": "Send me alerts about my classes and orders",
       "alertsBody": "For example: class cancelled today, a changed time, a reply to your trial request. Off unless you turn it on."
     }
@@ -659,7 +659,7 @@
       "expired": "Expired, please upload again"
     },
     "reviewBody": "Sent {date}. You'll see the result here.",
-    "confirmedBody": "Flat {flat}. Only you and Aangan's admin can see this number.",
+    "confirmedBody": "Flat {flat}. Only you and Aangan's admin can see this number. If you're a host and accept a trial, the person who asked sees it too.",
     "rejectedBody": "Reason: {reason}",
     "reason": {
       "unclear": "the document wasn't clear enough to read",
@@ -684,7 +684,8 @@
       "claimNoName": "Hi! I'm Aditya from Aangan Haat, the free app for home businesses in Tulip Violet. I saw your flyer for “{business}” on the noticeboard and made a draft page for you. Nothing is public. Open this link to check it and make it yours (it works once, for 14 days): {link}",
       "request": "Hi {name}, this is Aditya from Aangan Haat, about your request “{kind}”: ",
       "claimConfirm": "Hi {name}, this is Aditya from Aangan Haat. You asked us to confirm that “{business}” is your business. ",
-      "grievance": "Hi {name}, this is Aditya from Aangan Haat, about your complaint G-{ref}: "
+      "grievance": "Hi {name}, this is Aditya from Aangan Haat, about your complaint G-{ref}: ",
+      "hostHelp": "Hi {name}, this is Aditya from Aangan Haat, about your page “{business}”. Can I help with anything? "
     }
   },
   "claim": {
@@ -1025,7 +1026,7 @@
     "notReady": "A few things are still to do:",
     "contact": "Signed-in neighbours can WhatsApp you on ••••{last4}.",
     "contactNone": "Signed-in neighbours can WhatsApp you on your mobile number.",
-    "towerOnly": "They see your tower, never your flat number.",
+    "towerOnly": "Your page shows your tower, never your flat number.",
     "free": "Publishing is free. Aangan never takes a cut.",
     "go": "Publish my page",
     "going": "Publishing…",
@@ -1969,7 +1970,10 @@
     "testTitle": "Aangan test",
     "testBody": "Alerts work on this phone",
     "followDrop": "{drop} · order by {date}",
-    "followMenu": "New on the menu · tap to see"
+    "followMenu": "New on the menu · tap to see",
+    "trialOff": "Your trial class is cancelled · {class} · {when}",
+    "trialTime": "New time for your trial · {class} · {when}",
+    "trialBack": "Your trial class is back on · {class} · {when}"
   },
   "alerts": {
     "askParent": "Get a phone alert when {host} marks {child} present?",
@@ -2119,7 +2123,9 @@
       "cancelStill": "Hello! {batch} on {date}: the {usual} class is cancelled. The {time} class is still on. — {page}",
       "slotOff": "Hello! The extra {batch} class on {date}, {time} is cancelled. — {page}"
     },
-    "holidaySlots": "{n, plural, one {# extra class on those days is removed too.} other {# extra classes on those days are removed too.}} Undoing the holiday won't bring them back."
+    "holidaySlots": "{n, plural, one {# extra class on those days is removed too.} other {# extra classes on those days are removed too.}} Undoing the holiday won't bring them back.",
+    "trialNote": "{n, plural, one {1 person has a free trial in this class.} other {# people have a free trial in this class.}} Aangan shows them the change. They can message you on WhatsApp.",
+    "trialNoteHoliday": "{n, plural, one {1 person has a free trial during this holiday.} other {# people have a free trial during this holiday.}} Aangan shows them the change. They can message you on WhatsApp."
   },
   "discover": {
     "searchLabel": "Search",
@@ -2354,7 +2360,7 @@
     "declined": "{host} can't take a trial this time",
     "expired": "{host} didn't answer in time.",
     "whatsappAsk": "WhatsApp {host}?",
-    "cancelled": "You cancelled this request",
+    "cancelled": "This trial was cancelled",
     "ended": "Trial over",
     "enrolled": "Joined the class",
     "address": "Address: {flat}, Tulip Violet",
@@ -2365,7 +2371,8 @@
     "cancelFailed": "Couldn't cancel. Please try again.",
     "theHost": "The host",
     "whatsappHost": "WhatsApp {host}",
-    "off": "The class that day is cancelled"
+    "off": "The class that day is cancelled",
+    "again": "Ask for another day"
   },
   "hostTrials": {
     "todayCard": "Trial requests ({n})",
@@ -2409,7 +2416,8 @@
     "trialToday": "Free trial today: {names}",
     "trialChip": "Trial",
     "noteCount": "{count}/{max}",
-    "ageVsClass": "Age group {child} · class is {range}"
+    "ageVsClass": "Age group {child} · class is {range}",
+    "classOff": "Class cancelled"
   },
   "extraClass": {
     "title": "Extra class",

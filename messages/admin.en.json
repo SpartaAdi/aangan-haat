@@ -6,6 +6,7 @@
       "flats": "Flat checks",
       "photos": "Photos",
       "pages": "Pages",
+      "hosts": "Hosts",
       "import": "Import",
       "drafts": "Drafts",
       "requests": "Requests",
@@ -198,7 +199,8 @@
         "photosWaiting": "Photos waiting",
         "photosNew": "New photos to look at (after mode)",
         "pagesLive": "Pages live",
-        "pagesPaused": "Pages paused"
+        "pagesPaused": "Pages paused",
+        "hostsCall": "Pages to call about"
       },
       "pages": "Host pages",
       "photosOverdue": "{count, plural, one {# photo has waited more than 24 hours} other {# photos have waited more than 24 hours}}",
@@ -732,6 +734,32 @@
         "actions": "Actions"
       },
       "ref": "R-{ref}"
+    },
+    "hosts": {
+      "title": "Hosts",
+      "hint": "Pages that may need a call are on top. Counts and dates only: no names of parents or children, no phone numbers.",
+      "empty": "No pages with a host yet.",
+      "failed": "Couldn't load the list. Reload the page and try again.",
+      "none": "None",
+      "never": "Never",
+      "oldest": "Oldest: {time} ago",
+      "noTower": "No tower",
+      "message": "WhatsApp",
+      "col": {
+        "page": "Page",
+        "host": "Host",
+        "status": "Status",
+        "students": "Active students",
+        "trials": "Trials waiting",
+        "attendance": "Last attendance",
+        "why": "Why call",
+        "contact": "Contact"
+      },
+      "flag": {
+        "trial": "Trial waiting",
+        "draft": "Not published",
+        "attendance": "No attendance"
+      }
     },
     "navGroup": {
       "inbox": "Inbox",

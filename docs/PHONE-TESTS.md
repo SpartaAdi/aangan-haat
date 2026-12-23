@@ -297,3 +297,13 @@ No switch needed. **Before 130:** the parent has one child in one class, and has
 | 131 | Host, then parent | Host: cancel one of that class's days this week. Parent: open My activities again. | That line is crossed out and says **Cancelled**. |
 | 132 | Parent | Send **On leave** for the next class day, then look at This week. | That line says **On leave**. |
 | 133 | Narrowest phone | हिं + Bigger text: My activities, then Profile → Ideas. | Nothing cut off, no sideways scroll. |
+
+## S13g1 · Cancelled trials and the hosts list (steps 134–137; two phones and a laptop; run 1–2 Jan)
+No switch needed. **Before 134:** the parent's phone has alerts on (Profile → Phone alerts). The parent has asked for a free trial in the next 3 days and the host has accepted it. Lock the parent's phone.
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 134 | Host, then parent | Host: cancel that class day (Message → Class cancelled). Wait 15 seconds. | Host's Message screen says "1 person has a free trial in this class." The parent's locked phone gets **one** alert: "Your trial class is cancelled", the class and the day, no child's name. Parent's My activities: the trial card says the class is cancelled, and the address is gone. |
+| 135 | Parent | On that card tap **Ask for another day**. The child is already picked. Choose a day, tick the box, Request trial. | The request goes through. |
+| 136 | New number | Sign in with a number that has never been used, stop at "Before you start". Read the flat sentence in English, then tap हिं. | It names the exception ("if you're a host and accept a trial…"). Nothing cut off. |
+| 137 | Laptop, admin | Open Admin → **Hosts**. Tap WhatsApp on one row. | Pages with a grey "Why call" label are on top. No child's or parent's name. WhatsApp opens with a greeting that names the page. |
