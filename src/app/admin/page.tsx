@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { StatTile } from "@/components/aangan/StatTile";
+import { loadGrievances } from "@/lib/admin/grievances";
 import { loadHostBoard } from "@/lib/admin/host-board";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminT as t } from "@/lib/admin/t";
@@ -26,7 +27,6 @@ type Dash = {
   pages_paused: number;
   signins_week: Partial<Record<"signin_phone" | "signin_email" | "signin_google" | "pk_signin_ok", number>>;
 };
-type G = { id: string; ref: number; status: string; ack_due_at: string; resolve_due_at: string };
 
 const n = (v: number | undefined) => new Intl.NumberFormat("en-IN").format(v ?? 0);
 
@@ -36,7 +36,7 @@ export default async function AdminHome() {
   const supabase = await createSupabaseServer();
   const [dash, griev, reps, csp, board] = await Promise.all([
     supabase.rpc("admin_dashboard"),
-    supabase.rpc("admin_grievance_list"),
+    loadGrievances(supabase, "overdue"),
     supabase.rpc("admin_page_reports_v2"),
     supabase.rpc("admin_csp_reports"),
     loadHostBoard(supabase),
@@ -50,13 +50,8 @@ export default async function AdminHome() {
   );
   const d = (dash.data ?? null) as Dash | null;
   const now = requestNow();
-  const overdue = ((griev.data ?? []) as G[])
-    .map((g) => {
-      const ack = g.status === "open" && Date.parse(g.ack_due_at) < now ? now - Date.parse(g.ack_due_at) : 0;
-      const res = g.status !== "resolved" && Date.parse(g.resolve_due_at) < now ? now - Date.parse(g.resolve_due_at) : 0;
-      return { g, ack, res };
-    })
-    .filter((x) => x.ack || x.res);
+  // S13g2: late or not is decided once, in the database (private.grievance_late); the tiles use the same answer.
+  const overdue = griev?.rows ?? [];
 
   if (!d) return <p className="text-body text-danger">{t("common.failed")}</p>;
   const s = d.signins_week ?? {};
@@ -87,15 +82,11 @@ export default async function AdminHome() {
         <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4 shadow-card" data-testid="overdue">
           <h2 className="font-display text-h2 text-danger">{t("home.overdueTitle", { count: overdue.length })}</h2>
           <ul className="space-y-1 text-body text-danger">
-            {overdue.map(({ g, ack, res }) => (
-              <li key={g.id}>
-                {ack
-                  ? t("home.overdueAck", { ref: String(g.ref).padStart(4, "0"), late: span(ack) })
-                  : t("home.overdueResolve", { ref: String(g.ref).padStart(4, "0"), late: span(res) })}
-              </li>
+            {overdue.map((g) => (
+              <li key={g.id}>{t(g.status === "open" ? "home.overdueAck" : "home.overdueResolve", { ref: String(g.ref).padStart(4, "0"), late: span(now - Date.parse(g.due)) })}</li>
             ))}
           </ul>
-          <Link href="/admin/grievances" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
+          <Link href="/admin/grievances?view=overdue" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
             {t("home.openInbox")}
           </Link>
         </section>
@@ -124,8 +115,8 @@ export default async function AdminHome() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="dash-inboxes">
           <Link href="/admin/flats" className="pressable relative block h-full rounded-card"><StatTile value={n(d.flat_checks_pending)} label={t("home.tile.flatChecks")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
           <Link href="/admin/requests" className="pressable relative block h-full rounded-card"><StatTile value={n(d.requests_open)} label={t("home.tile.requestsOpen")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
-          <Link href="/admin/grievances" className="pressable relative block h-full rounded-card"><StatTile value={n(d.grievances_open)} label={t("home.tile.grievancesOpen")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
-          <Link href="/admin/grievances" className="pressable relative block h-full rounded-card"><StatTile value={n(d.grievances_overdue)} label={t("home.tile.grievancesOverdue")} tone={d.grievances_overdue ? "warn" : "default"} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          <Link href="/admin/grievances" className="pressable relative block h-full rounded-card"><StatTile value={n(griev?.counts.todo ?? d.grievances_open)} label={t("home.tile.grievancesOpen")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
+          <Link href="/admin/grievances?view=overdue" className="pressable relative block h-full rounded-card"><StatTile value={n(griev?.counts.overdue ?? d.grievances_overdue)} label={t("home.tile.grievancesOverdue")} tone={(griev?.counts.overdue ?? d.grievances_overdue) ? "warn" : "default"} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
         </div>
       </section>
 

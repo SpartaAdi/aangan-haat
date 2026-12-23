@@ -48,6 +48,8 @@ export const AUDIT_ACTIONS = [
   "settings.events", "event.added", "event.changed", "event.cancelled", "event_rsvp.purged",
   // S13d2 competitions (the switch; how many results were saved: never a child or a place)
   "settings.competitions", "event.results",
+  // S13g2 (ids only: never a note's words or what a neighbour typed)
+  "idea.created", "idea.deleted", "grievance.noted", "grievance.note_deleted", "guide.saved",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

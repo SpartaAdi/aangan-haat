@@ -30,7 +30,7 @@ const TYPE_TINT: Record<BusinessType, string> = {
 };
 
 /** S9 Part B "Host this" from an idea or kit: what the new draft starts with. */
-export type HostPrefill = { type: BusinessType; category: string; name: string };
+export type HostPrefill = { type: BusinessType; category: string; categoryOther: string; name: string };
 
 export function HostJourney({
   step,
@@ -67,7 +67,7 @@ export function HostJourney({
       const draft = newHostDraft();
       saveHostDraft(
         prefill
-          ? { ...draft, ...prefill, categoryOther: "", nameIsSuggested: false, audience: asksAudience(prefill.type) ? draft.audience : ["everyone"] }
+          ? { ...draft, ...prefill, nameIsSuggested: false, audience: asksAudience(prefill.type) ? draft.audience : ["everyone"] }
           : draft,
       );
     } else if (stored === null) saveHostDraft(newHostDraft());

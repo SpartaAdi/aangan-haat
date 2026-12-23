@@ -124,6 +124,8 @@ Made inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no 
 5. **Not changed:** `draft-1` and `pilot-1`, the alerts sentence, Terms, the Host Agreement and the "In short" summaries.
 
 ## S13d2 additions to `launch-1` (23 Dec 2026), no re-accept
+**Live since 23 Dec 2026, 13:51 IST** (PR #45 merged as `a9079e5`).
+
 Added inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no real residents yet"). It must be live **before 3 Jan 2027**. Nobody is asked again; `child-1`, `child-2`, `child-3` and every yes already given are unchanged. `child-3` does not cover a competition result (it names only one class's level and badges) and is not reused.
 1. **New consent sentence `child-4`** (messages › `event.entry.box`, English and Hindi; full text in LAWYER-CHECKS row 66): one unticked box per child **and per event**, asked only when a parent enters a child in a competition. The database refuses a name without it, and saves the version, the language and the date with the entry, so an entry can't outlive its yes.
 2. **Privacy §2.** The event answer row ended "Never a child's name or age". Now: "Never a child's name or age, unless you enter your child in a competition (below: the first name, never the age)". New row: the competition entry, its result and the yes.
@@ -136,3 +138,13 @@ Added inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no
 9. **Not changed:** the notice above Going ("The host will see your first name, tower, number of people and mobile number."): still true for everyone who enters nobody. Terms, the consent screen and the other summaries.
 10. **Asking for the clubhouse** stores and sends nothing, so it has no line. Host Agreement §3 already says a clubhouse event needs the society's own permission.
 11. **The switch (Competitions) is Off when this goes live**, and works only while Events is On too. LAWYER-CHECKS rows 66 and 67.
+
+## S13g2 run 1 additions to `launch-1` (written 23 Dec 2026), no re-accept
+Added inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no real residents yet"). It must be live **before 3 Jan 2027**. Nobody is asked again; no consent sentence, box, version or saved yes changed. Privacy Notice only:
+1. **§2, what we keep.** Was "Complaints and help requests (your text, a category, our reply)", from "You". Now "…(your text, a category, our reply) **and, for a complaint, private notes Aditya Singh writes while handling it**", from "You; Aditya Singh for the notes".
+2. **§4, Aditya as admin.** New sentence: "Only Aditya Singh sees the private notes on a complaint."
+3. **§5, how long.** Was "Deleted with your account, or 1 year after they are resolved or closed, whichever comes first". Added: "**The private notes on a complaint go with it**".
+4. **§8, see what we hold about you.** Added after the Excel file: "**The file says how many private notes there are about your complaints, not what they say: ask us about them and we reply within 15 days.**"
+5. **Not changed:** the "In short" summaries (read again in English and Hindi, still true), Terms, Host Agreement, Contact, the consent screen.
+6. **No line needed:** the FSSAI guide and new ideas hold no one's personal data. What neighbours typed is still never copied anywhere.
+7. LAWYER-CHECKS **row 68**. The two lines about the RWA's monthly page (Host Agreement §3, Privacy §4) are run 2.

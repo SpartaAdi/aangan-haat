@@ -14,6 +14,9 @@ export type IdeaListItem = { slug: string; kind: IdeaKind; type: BusinessType; c
 export type IdeaBody = Partial<Record<"need" | "start" | "prepare" | "timeline" | "run" | "safety", string[]>> & { what?: string; group?: string };
 export type Idea = IdeaListItem & { body: IdeaBody; rules: IdeaRule[]; status: "draft" | "published" };
 
+/** S13g2: a new draft has no summary yet, and the table can't hold an empty one. Shown as blank, never published. */
+const NO_SUMMARY = "---";
+
 export const SLUG = /^[a-z0-9-]{3,40}$/;
 const isType = (x: unknown): x is BusinessType => (BUSINESS_TYPES as readonly unknown[]).includes(x);
 
@@ -34,7 +37,8 @@ export const loadIdea = cache(async (slug: string): Promise<Idea | null> => {
   const { data, error } = await s.rpc("idea_get", { p_slug: slug });
   if (error || !data || typeof data !== "object") return null;
   const idea = data as Idea;
-  return isType(idea.type) ? idea : null;
+  if (!isType(idea.type)) return null;
+  return idea.summary === NO_SUMMARY ? { ...idea, summary: "" } : idea;
 });
 
 /** {category: [page ids ≤ 3]} — only categories with ≥ 4 live pages and real growth this week. */

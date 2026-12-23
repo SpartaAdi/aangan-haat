@@ -44,7 +44,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ slug: str
         )}
         <section>
           <h1 className="break-words font-display text-h1 text-ink" data-testid="idea-title">{idea.title}</h1>
-          <p className="mt-2 text-body text-ink-2">{idea.summary}</p>
+          {idea.summary && <p className="mt-2 text-body text-ink-2">{idea.summary}</p>}
           {body.what && <p className="mt-3 text-body text-ink">{body.what}</p>}
         </section>
 
@@ -86,7 +86,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ slug: str
         </section>
         <section className="pt-2">
           <Button asChild className="w-full">
-            <Link href={`/onboarding/host?s=3&new=1&idea=${idea.slug}`} prefetch={false} data-testid="idea-host-this">
+            <Link href={`/onboarding/host?s=${idea.category === "other" ? 2 : 3}&new=1&idea=${idea.slug}`} prefetch={false} data-testid="idea-host-this">
               {t("hostThis")}
             </Link>
           </Button>
