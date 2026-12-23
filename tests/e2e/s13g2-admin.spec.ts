@@ -26,7 +26,7 @@ let hema: Person; // a food host
 let release: (() => void) | undefined;
 
 const tidy = () => {
-  sql(`delete from public.idea where slug in ('ask-candles', 'pottery-${RUN}', 'wide-${RUN}')`);
+  sql(`delete from public.idea where slug in ('ask-jewellery', 'pottery-${RUN}', 'wide-${RUN}')`);
   sql(`delete from public.demand_request where text like '%${RUN}%'`);
   sql(`delete from public.guide_version`);
 };
@@ -69,35 +69,36 @@ test("144 · Demand → Draft an idea: our label only, never a neighbour's words
   test.setTimeout(120_000);
   const a = boss.page;
   const typed = `diyas for ${CHILD} in tower a3`;
-  sql(`insert into public.demand_request (profile_id, text, term) values ('${meera.id}', ${q(`candles ${RUN}`)}, 'candles'), ('${meera.id}', ${q(typed)}, ${q(typed)})`);
+  // "jewellery" is this file's own word: s13f-week clears every "candles" and "pickles" request.
+  sql(`insert into public.demand_request (profile_id, text, term) values ('${meera.id}', ${q(`jewellery ${RUN}`)}, 'jewellery'), ('${meera.id}', ${q(typed)}, ${q(typed)})`);
   await a.goto("/admin/demand");
   // The typed words are on the page to read, with no button of their own.
   const row = a.getByTestId("demand-terms").getByRole("row").filter({ hasText: CHILD });
   await expect(row).toHaveCount(1);
   await expect(row.getByRole("button")).toHaveCount(0);
   await expect(a.getByTestId("demand-texts").getByRole("button", { name: "Draft an idea" })).toHaveCount(0);
-  await a.getByTestId("demand-draft-candles").click();
-  await a.waitForURL("**/admin/ideas/ask-candles");
-  await expect(a.getByTestId("idea-edit-title")).toHaveValue("Candles");
+  await a.getByTestId("demand-draft-jewellery").click();
+  await a.waitForURL("**/admin/ideas/ask-jewellery");
+  await expect(a.getByTestId("idea-edit-title")).toHaveValue("Jewellery");
   await expect(a.getByLabel(/One-line summary/)).toHaveValue("");
   await expect(a.getByTestId("idea-own-words")).toHaveText("Write this in your own words. Never say who asked.");
   // On the screen, and in everything the server sends for this address. (Not page.content(): after a tap the browser
   // still holds the Demand page's own table data in its script tags.)
   await expect(a.locator("body")).not.toContainText(CHILD, { useInnerText: true });
-  const sent = await (await a.goto("/admin/ideas/ask-candles"))!.text();
-  expect(sent).toContain("Candles");
+  const sent = await (await a.goto("/admin/ideas/ask-jewellery"))!.text();
+  expect(sent).toContain("Jewellery");
   expect(sent).not.toContain(CHILD);
   // Again: the same draft opens.
   await a.goto("/admin/demand");
-  await a.getByTestId("demand-draft-candles").click();
-  await a.waitForURL("**/admin/ideas/ask-candles");
-  expect(sql(`select count(*) from public.idea where slug like 'ask-candles%'`)).toBe("1");
+  await a.getByTestId("demand-draft-jewellery").click();
+  await a.waitForURL("**/admin/ideas/ask-jewellery");
+  expect(sql(`select count(*) from public.idea where slug like 'ask-jewellery%'`)).toBe("1");
   expect(sql(`select count(*) from public.idea i where concat_ws(' ', i.slug, i.title, i.summary, i.body) ilike '%${CHILD}%'`)).toBe("0");
   expect(sql(`select count(*) from public.audit_log l where row_to_json(l)::text ilike '%${CHILD}%'`)).toBe("0");
   // A changed form can't push a typed text through, and the answer doesn't repeat it.
   await a.goto("/admin/demand");
-  await a.getByTestId("demand-draft-candles").locator("xpath=preceding-sibling::input[@name='term']").evaluate((el, v) => ((el as HTMLInputElement).value = v), typed);
-  await a.getByTestId("demand-draft-candles").click();
+  await a.getByTestId("demand-draft-jewellery").locator("xpath=preceding-sibling::input[@name='term']").evaluate((el, v) => ((el as HTMLInputElement).value = v), typed);
+  await a.getByTestId("demand-draft-jewellery").click();
   await expect(a.getByTestId("demand-failed")).toHaveText("Couldn't make a draft. Check your admin code and try again.");
   expect(a.url()).not.toContain(CHILD);
 
@@ -105,40 +106,40 @@ test("144 · Demand → Draft an idea: our label only, never a neighbour's words
   const guest = await browser.newContext();
   await returning(guest, baseURL!);
   const g = await guest.newPage();
-  await g.goto("/ideas/ask-candles");
+  await g.goto("/ideas/ask-jewellery");
   await expect(g.getByTestId("idea-title")).toHaveCount(0);
 
   // Unfinished: not published, and one line says what is missing.
   await a.goto("/admin/ideas");
-  await a.getByTestId("admin-idea-ask-candles").getByTestId("admin-idea-toggle").click();
-  await a.waitForURL("**/admin/ideas/ask-candles?m=*");
+  await a.getByTestId("admin-idea-ask-jewellery").getByTestId("admin-idea-toggle").click();
+  await a.waitForURL("**/admin/ideas/ask-jewellery?m=*");
   await expect(a.getByTestId("idea-missing")).toHaveText("Not published. Still missing: One-line summary, What it is, What you need, How to start.");
-  await a.getByLabel(/One-line summary/).fill("Scented candles from your kitchen.");
+  await a.getByLabel(/One-line summary/).fill("Beaded earrings, made to order.");
   await a.getByLabel(/What it is/).fill("Small batches, made to order.");
   await a.getByLabel(/What you need/).fill("Wax\nWicks");
   await a.getByLabel(/How to start/).fill("Make ten and show them to a friend");
   await a.getByTestId("idea-edit-save").click();
   await expect(a.getByTestId("ideas-ok")).toHaveText("Saved.");
-  await a.getByTestId("admin-idea-ask-candles").getByTestId("admin-idea-toggle").click();
+  await a.getByTestId("admin-idea-ask-jewellery").getByTestId("admin-idea-toggle").click();
   await expect(a.getByTestId("ideas-ok")).toHaveText("Published. Residents can see it now.");
   await g.goto("/ideas");
-  await g.getByTestId("idea-item").filter({ hasText: "Candles" }).click();
-  await expect(g.getByTestId("idea-title")).toHaveText("Candles");
+  await g.getByTestId("idea-item").filter({ hasText: "Jewellery" }).click();
+  await expect(g.getByTestId("idea-title")).toHaveText("Jewellery");
   await guest.close();
 
   // Published: no delete. Unpublish, then delete, asked once.
-  await a.goto("/admin/ideas/ask-candles");
+  await a.goto("/admin/ideas/ask-jewellery");
   await expect(a.getByTestId("idea-delete")).toHaveCount(0);
   await expect(a.getByTestId("idea-unpublish-first")).toBeVisible();
   await a.goto("/admin/ideas");
-  await a.getByTestId("admin-idea-ask-candles").getByTestId("admin-idea-toggle").click();
+  await a.getByTestId("admin-idea-ask-jewellery").getByTestId("admin-idea-toggle").click();
   await expect(a.getByTestId("ideas-ok")).toHaveText("Unpublished. Residents can't see it now.");
-  await a.getByTestId("admin-idea-ask-candles").getByTestId("admin-idea-edit").click();
-  await a.waitForURL("**/admin/ideas/ask-candles");
+  await a.getByTestId("admin-idea-ask-jewellery").getByTestId("admin-idea-edit").click();
+  await a.waitForURL("**/admin/ideas/ask-jewellery");
   await a.getByTestId("idea-delete").locator("summary").click();
   await a.getByTestId("idea-delete-yes").click();
   await expect(a.getByTestId("ideas-ok")).toHaveText("Deleted.");
-  await expect(a.getByTestId("admin-idea-ask-candles")).toHaveCount(0);
+  await expect(a.getByTestId("admin-idea-ask-jewellery")).toHaveCount(0);
 });
 
 test("New idea with the category Other: published, opened signed out, and Host this doesn't get stuck", async ({ browser, baseURL }) => {
@@ -339,7 +340,7 @@ test("Nobody else gets in, and the admin screens fit 320 px", { tag: "@critical"
     ["complaints", "/admin/grievances", "grievance-views"],
     ["ideas", "/admin/ideas?e=create", "idea-new-create"],
     ["idea-editor", `/admin/ideas/wide-${RUN}`, "idea-edit-save"],
-    ["demand", "/admin/demand", "demand-draft-candles"],
+    ["demand", "/admin/demand", "demand-draft-jewellery"],
     ["guide", "/admin/guide", "guide-save"],
   ] as const) {
     await v.page.goto(path);

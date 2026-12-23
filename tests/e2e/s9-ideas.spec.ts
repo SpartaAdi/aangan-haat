@@ -6,24 +6,24 @@ import { totp } from "./totp";
 
 /**
  * S9 Part B · ideas library, kits, Trending (docs/PHONE-TESTS-MAP.md S9-15 … S9-18). Rules in the database: pgTAP
- * s9_ideas. The ideas are app-wide (published or not) and so is Trending for "chess", so the iPhone and Pixel runs take
+ * s9_ideas. The ideas are app-wide (published or not) and so is Trending for "languages" (S13g2: a category no other spec uses; s9c-home's live chess page could be the 4th), so the iPhone and Pixel runs take
  * turns on this file (holdLock), and every item goes back to draft at the end.
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
 test.describe.configure({ mode: "serial" });
 
 const RUN = tag();
-const CHESS = (i: number) => `Chess club ${i} ${RUN}`;
+const CLUB = (i: number) => `French club ${i} ${RUN}`;
 const SLUGS = ["dance-class", "home-tuition", "phonics-early", "home-baking", "tiffin-service", "tailoring-service", "kit-storytelling", "kit-art-jam", "kit-treasure-hunt", "kit-movie-night"];
 let host: Person;
 let asha: Person; // resident
 let vik: Person; // admin
 let release: (() => void) | undefined;
 
-function chessPage(i: number): string {
+function trendPage(i: number): string {
   const id = uuid(
     sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note)
-         values ('${host.id}', 'class', 'chess', ${q(CHESS(i))}, 'clubhouse', null, '{8-10}', 'Chess for children, every week.', 'Every week') returning id`),
+         values ('${host.id}', 'class', 'languages', ${q(CLUB(i))}, 'clubhouse', null, '{8-10}', 'French for children, every week.', 'Every week') returning id`),
   );
   sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id = '${id}'`);
   // Two different neighbours saved it in the last 7 days (none the week before): growth.
@@ -47,7 +47,7 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
     asha = await fastSignIn(browser, baseURL!, "Asha", "Menon");
     vik = await signedIn(browser, baseURL!, "Vik", "Bose");
     sql(`update public.idea set status = 'draft', published_at = null`);
-    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and category = 'chess'`);
+    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and category = 'languages'`);
   });
 
   test("S9-15 · /ideas shows only published items: a draft is hidden; the admin publishes it → residents see it", async () => {
@@ -153,29 +153,29 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
     sql(`update public.idea set status = 'draft', published_at = null`);
   });
 
-  test("S9-18 · Trending: hidden with 3 live chess pages, shown with 4; at most 3 cards; no rank numbers or banned words", async ({ browser, baseURL }) => {
+  test("S9-18 · Trending: hidden with 3 live language pages, shown with 4; at most 3 cards; no rank numbers or banned words", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    for (const i of [1, 2, 3]) chessPage(i);
+    for (const i of [1, 2, 3]) trendPage(i);
     const context = await browser.newContext();
     await returning(context, baseURL!);
     const g = await context.newPage();
     await g.goto("/?c=learn");
     await expect(g.getByTestId("chips")).toBeVisible();
-    await expect(g.getByTestId("trending-chess")).toHaveCount(0);
-    chessPage(4);
+    await expect(g.getByTestId("trending-languages")).toHaveCount(0);
+    trendPage(4);
     await g.goto("/?c=learn");
-    const section = g.getByTestId("trending-chess");
+    const section = g.getByTestId("trending-languages");
     await expect(section).toBeVisible();
-    await expect(section.getByRole("heading", { level: 2 })).toHaveText("Trending this week · Chess");
+    await expect(section.getByRole("heading", { level: 2 })).toHaveText("Trending this week · Languages");
     await expect(section.getByTestId("trending-card")).toHaveCount(3);
     const text = await section.innerText();
     expect(text).not.toMatch(/#\s?\d|\bNo\.\s?\d|\b(1st|2nd|3rd)\b|bestseller|best|top|popular|most loved/i);
     // Not on the plain Home, and not once a filter is on.
     await g.goto("/");
-    await expect(g.getByTestId("trending-chess")).toHaveCount(0);
+    await expect(g.getByTestId("trending-languages")).toHaveCount(0);
     await g.goto("/?c=learn&age=8-10");
-    await expect(g.getByTestId("trending-chess")).toHaveCount(0);
+    await expect(g.getByTestId("trending-languages")).toHaveCount(0);
     await context.close();
-    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and category = 'chess'`);
+    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and category = 'languages'`);
   });
 });
