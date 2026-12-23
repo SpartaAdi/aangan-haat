@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { loadMyPage } from "@/lib/host/load";
+import { pushTrialChangesLater } from "@/lib/push/send";
 import { batchProblem, type BatchDraft } from "@/lib/roster/batch-name";
 import { discountValid } from "@/lib/roster/discount";
 import { invitesOn, testToolsOn } from "@/lib/roster/invite";
@@ -20,11 +21,12 @@ type Fail<P extends string> = { ok: false; problem: P | "failed" | "signed_out" 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 async function myClass() {
-  if (!(await accountOrGuest())) return null;
+  const account = await accountOrGuest();
+  if (!account) return null;
   const supabase = await createSupabaseServer();
   const page = await loadMyPage(supabase);
   if (!page || page.type !== "class") return null;
-  return { supabase, page };
+  return { supabase, page, uid: account.profile.id };
 }
 
 function refresh(code: string, batchId?: string) {
@@ -65,6 +67,8 @@ export async function saveBatch(
     if (error) return { ok: false, problem: error.code === "54000" ? "too_many" : error.code === "22023" || error.code === "23514" ? "invalid" : "failed" };
     const r = data as { ok: boolean; id?: string; reset?: number; problem?: string; live?: number; capacity?: number };
     if (!r.ok) return { ok: false, problem: "over", live: r.live ?? 0, capacity: r.capacity ?? 0 };
+    // S13g1: a new usual time reaches anyone with an accepted trial (every change of a class day does the same).
+    pushTrialChangesLater(me.uid);
     // S6d: different times on some weekdays ({} clears them). The database checks days and times.
     if (dayTimes && typeof dayTimes === "object") {
       const dt = await me.supabase.rpc("batch_set_day_times", { p_batch: String(r.id), p: dayTimes });
@@ -95,6 +99,7 @@ export async function archiveBatch(id: string): Promise<{ ok: true; left: number
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("batch_archive", { p_batch: id });
     if (error) return { ok: false, problem: "failed" };
+    pushTrialChangesLater(me.uid);
     refresh(me.page.page_code, id);
     return { ok: true, left: Number(data ?? 0) };
   } catch {
@@ -124,12 +129,13 @@ export async function addStudents(batchId: string, rows: AddRow[], allowOver: bo
   }
 }
 
-async function call(fn: string, args: Record<string, unknown>, batchId?: string): Promise<{ ok: boolean }> {
+async function call(fn: string, args: Record<string, unknown>, batchId?: string, dayChanged = false): Promise<{ ok: boolean }> {
   try {
     const me = await myClass();
     if (!me) return { ok: false };
     const { error } = await me.supabase.rpc(fn, args);
     if (error) return { ok: false };
+    if (dayChanged) pushTrialChangesLater(me.uid);
     refresh(me.page.page_code, batchId);
     return { ok: true };
   } catch {
@@ -292,6 +298,7 @@ export async function changeTimeOnce(batchId: string, date: string, startTime: s
     const { data, error } = await me.supabase.rpc("batch_time_change_set", { p_batch: batchId, p_date: date, p_start: startTime, p_end: endTime });
     if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : "failed" };
     const r = data as { removed?: boolean; usual_start?: string; usual_end?: string };
+    pushTrialChangesLater(me.uid);
     refresh(me.page.page_code, batchId);
     return { ok: true, removed: r.removed === true, usualStart: r.usual_start ?? "", usualEnd: r.usual_end ?? "" };
   } catch {
@@ -301,7 +308,7 @@ export async function changeTimeOnce(batchId: string, date: string, startTime: s
 
 export async function removeTimeChange(batchId: string, date: string): Promise<{ ok: boolean }> {
   if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false };
-  return call("batch_time_change_remove", { p_batch: batchId, p_date: date }, batchId);
+  return call("batch_time_change_remove", { p_batch: batchId, p_date: date }, batchId, true);
 }
 
 export type CancelResult = { ok: true; extraRemoved?: boolean; still?: { start: string; end: string; picked: boolean }[] } | Fail<"invalid" | "marked">;
@@ -314,6 +321,7 @@ export async function cancelOnce(batchId: string, date: string): Promise<CancelR
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("batch_cancel_set", { p_batch: batchId, p_date: date });
     if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : error.code === "55006" ? "marked" : "failed" };
+    pushTrialChangesLater(me.uid);
     refresh(me.page.page_code, batchId);
     revalidatePath("/activities", "layout");
     // S10b: on an extra-class date "Class cancelled" removes the extra class.
@@ -328,7 +336,7 @@ export async function cancelOnce(batchId: string, date: string): Promise<CancelR
 /** S8: Undo a cancelled date ("Remove" under Coming up). Sends nothing by itself. */
 export async function removeCancel(batchId: string, date: string): Promise<{ ok: boolean }> {
   if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false };
-  return call("batch_cancel_remove", { p_batch: batchId, p_date: date }, batchId);
+  return call("batch_cancel_remove", { p_batch: batchId, p_date: date }, batchId, true);
 }
 
 
@@ -346,6 +354,7 @@ export async function addExtraClass(batchId: string, date: string, start: string
     if (!me) return { ok: false, problem: "signed_out" };
     const { error } = await me.supabase.rpc("host_extra_session_create", { p_batch: batchId, p_date: date, p_start: start, p_end: end });
     if (error) return { ok: false, problem: error.code === "23505" ? "taken" : error.code === "23P01" ? "overlap" : error.code === "22023" ? (error.message === "bad times" ? "times" : "invalid") : "failed" };
+    pushTrialChangesLater(me.uid);
     refresh(me.page.page_code, batchId);
     revalidatePath("/host/attendance", "layout");
     revalidatePath("/activities", "layout");
@@ -363,6 +372,7 @@ export async function removeExtraClass(batchId: string, id: string): Promise<Ext
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("host_extra_session_remove", { p_id: id });
     if (error) return { ok: false, problem: error.code === "55006" ? "marked" : "failed" };
+    pushTrialChangesLater(me.uid);
     refresh(me.page.page_code, batchId);
     revalidatePath("/host/attendance", "layout");
     revalidatePath("/activities", "layout");

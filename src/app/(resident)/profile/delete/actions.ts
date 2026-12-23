@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { pushTrialChangesLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /**
@@ -10,8 +11,11 @@ import { createSupabaseServer } from "@/lib/supabase/server";
  * nightly job deletes the account when it comes. "Keep my account" cancels; closed pages stay closed.
  */
 export async function requestDelete(): Promise<void> {
-  if (!(await accountOrGuest())) redirect("/signin?next=/profile/delete");
+  const account = await accountOrGuest();
+  if (!account) redirect("/signin?next=/profile/delete");
   const { error } = await (await createSupabaseServer()).rpc("account_delete_request");
+  // S13g1: her pages closed at once, so anyone with an accepted trial still to come is told.
+  if (!error) pushTrialChangesLater(account.profile.id);
   revalidatePath("/", "layout");
   redirect(error ? `/profile/delete?e=${error.code === "55000" ? "admin" : "1"}` : "/profile/delete");
 }

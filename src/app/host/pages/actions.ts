@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { PAGE_COOKIE, loadMyPages } from "@/lib/host/load";
+import { pushTrialChangesLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -40,7 +41,8 @@ export async function deleteDraft(id: string): Promise<void> {
 
 /**
  * S7d: close a page — off Aangan, every batch ends today (students marked left), invite links stop. The database
- * checks owner / not paused / not already closed and writes audit_log (counts only). Parents are not messaged.
+ * checks owner / not paused / not already closed and writes audit_log (counts only). Parents of students are not
+ * messaged; S13g1: someone with an accepted trial still to come is told the class is cancelled.
  */
 export async function closePage(id: string): Promise<void> {
   const account = await accountOrGuest();
@@ -48,6 +50,7 @@ export async function closePage(id: string): Promise<void> {
   if (!UUID.test(id)) redirect("/host/pages");
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("business_close", { p_business: id });
+  if (!error) pushTrialChangesLater(account.profile.id);
   const store = await cookies();
   // The closed page stops being the one host screens work on; the next open page takes over.
   if (!error && store.get(PAGE_COOKIE)?.value === id) store.delete(PAGE_COOKIE);

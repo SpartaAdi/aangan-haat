@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
 import hi from "../../../messages/hi.json";
 import { CANONICAL_PUSH_ORIGIN, pushMode, pushOrigin, vapidPublicKey } from "./config";
-import { attendanceAlert, clip, messageAlert, noticeAlert, testAlert, type AlertTexts } from "./texts";
+import { attendanceAlert, clip, messageAlert, noticeAlert, testAlert, trialChangeAlert, type AlertTexts } from "./texts";
 
 const env = (o: Record<string, string>) => o as unknown as NodeJS.ProcessEnv;
 const KEY = "B" + "a".repeat(86);
@@ -48,6 +48,18 @@ describe("push texts — lock screen shows first name, class and time only (S8)"
     expect(clip(long, 120).length).toBeLessThanOrEqual(120);
     expect(messageAlert(en.push as unknown as AlertTexts, { message: "m1", enrollment: "e1", body: long }).body.length).toBeLessThanOrEqual(120);
     expect(clip("short", 120)).toBe("short");
+  });
+});
+
+describe("S13g1 · a trial's class changed: the class, the day and what changed, nothing about anyone", () => {
+  it.each([
+    ["off", "Your trial class is cancelled · Kathak · Thu, 24 Dec", "आपकी ट्रायल क्लास कैंसल है · Kathak · Thu, 24 Dec"],
+    ["time", "New time for your trial · Kathak · Thu, 24 Dec", "आपके ट्रायल का नया समय · Kathak · Thu, 24 Dec"],
+    ["back", "Your trial class is back on · Kathak · Thu, 24 Dec", "आपकी ट्रायल क्लास अब होगी · Kathak · Thu, 24 Dec"],
+  ] as const)("%s", (kind, inEnglish, inHindi) => {
+    const a = { trial: "t1", kind, className: "Kathak", when: "Thu, 24 Dec" };
+    expect(trialChangeAlert(en.push, a)).toEqual({ title: "Aangan", body: inEnglish, tag: "trialday-t1", url: "/activities" });
+    expect(trialChangeAlert(hi.push, a).body).toBe(inHindi);
   });
 });
 

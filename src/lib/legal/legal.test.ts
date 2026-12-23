@@ -62,6 +62,7 @@ describe("S12b · legal version launch-1", () => {
       expect(Object.keys(w).sort()).toEqual(["adultBody", "adultTitle", "alertsBody", "alertsTitle", "termsBody", "termsTitle"]);
       expect(w.termsBody).toContain("<terms>");
       expect(w.termsBody).toContain("<privacy>");
+      expect(w.termsBody).not.toMatch(/never shown to neighbours|कभी नहीं दिखता/); // S13g1: it named no exception
     }
   });
 });

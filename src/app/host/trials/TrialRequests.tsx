@@ -17,9 +17,9 @@ const secondary = "pressable inline-flex min-h-12 flex-1 items-center justify-ce
 /** S10d: `only="after"` shows just "After the class → Enrol / Not this time" (host Today, until done). */
 export function TrialRequests({ rows, locale, only }: { rows: HostTrial[]; locale: "en" | "hi"; only?: "after" }) {
   const t = useTranslations("hostTrials");
-  const waiting = rows.filter((r) => r.state === "requested");
+  const waiting = rows.filter((r) => r.state === "requested" && !r.off);
   const after = rows.filter((r) => r.state === "accepted" && r.decide);
-  const upcoming = rows.filter((r) => r.state === "accepted" && !r.decide);
+  const upcoming = rows.filter((r) => r.state === "accepted" && !r.decide && !r.off);
   const group = (title: string, list: HostTrial[], id: string) =>
     list.length > 0 && (
       <section aria-labelledby={id} className="space-y-2">
@@ -37,6 +37,8 @@ export function TrialRequests({ rows, locale, only }: { rows: HostTrial[]; local
       {group(t("waitingTitle"), waiting, "tr-waiting")}
       {group(t("afterTitle"), after, "tr-after")}
       {group(t("upcomingTitle"), upcoming, "tr-upcoming")}
+      {/* S13g1: nothing to answer or enrol: the class didn't take place. The parent sees it in My activities. */}
+      {group(t("classOff"), rows.filter((r) => r.off), "tr-off")}
     </div>
   );
 }
@@ -79,7 +81,7 @@ function Row({ r, locale }: { r: HostTrial; locale: "en" | "hi" }) {
           <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
           {done === "accepted" ? t("acceptedNote") : done === "enrolled" ? t("enrolled") : done === "closed" ? t("closed") : t("gone")}
         </p>
-      ) : r.state === "requested" ? (
+      ) : r.off ? null : r.state === "requested" ? (
         <div className="mt-3 flex gap-2">
           <button type="button" disabled={pending} aria-busy={pending} className={primary} onClick={() => run(() => decideTrial(r.id, true), "accepted")} data-testid="trial-accept">
             {t("accept")}

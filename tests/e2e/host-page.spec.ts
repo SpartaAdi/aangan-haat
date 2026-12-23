@@ -230,7 +230,7 @@ test.describe("S4 · host page", () => {
     expect(sql(`select version || '|' || locale from public.host_agreement_acceptance where profile_id = '${host.id}'`)).toBe("launch-1|en");
     await expect(p.getByText("This is what neighbours will see")).toBeVisible();
     await expect(p.getByText(`••••${digits(host.mobile).slice(-4)}`)).toBeVisible();
-    await expect(p.getByText("They see your tower, never your flat number.")).toBeVisible();
+    await expect(p.getByText("Your page shows your tower, never your flat number.")).toBeVisible();
     await p.getByTestId("publish-go").click();
     await expect(p.getByTestId("publish-done")).toContainText("You're live!");
     await expect(p.getByTestId("share-url")).toHaveText(new RegExp(`/p/${code}/${slug}$`));

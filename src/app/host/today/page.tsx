@@ -80,7 +80,7 @@ export default async function TodayPage() {
   ]);
   // S10d: requests still waiting (card) and trials whose class is over (Enrol / Not this time right here).
   const trialRows = trialsWaiting > 0 ? await loadHostTrials(supabase) : [];
-  const requested = trialRows.filter((r) => r.state === "requested").length;
+  const requested = trialRows.filter((r) => r.state === "requested" && !r.off).length;
   const afterClass = trialRows.filter((r) => r.state === "accepted" && r.decide);
   // S13c: a second class today is a line of its own, with its own time and counts.
   const todays = batches

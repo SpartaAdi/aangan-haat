@@ -76,6 +76,10 @@ export type TrialAlertTexts = {
   trialNewSelf: string;
   trialAccepted: string;
   trialDeclined: string;
+  /** S13g1: the class day of an accepted trial changed. */
+  trialOff: string;
+  trialTime: string;
+  trialBack: string;
   theHost: string;
 };
 
@@ -91,6 +95,15 @@ export function trialAlert(
         ? fill(t.trialAccepted, { host, class: a.className, when: a.when })
         : fill(t.trialDeclined, { host, class: a.className });
   return { title: t.title, body: clip(body), tag: `trial-${a.trial}`, url: a.kind === "new" ? "/host/trials" : "/activities" };
+}
+
+/**
+ * S13g1 · to the person who asked: their trial's class is cancelled, at a new time, or back on. The class and the day
+ * only: never a child's name, a flat or a number. Its own tag, so it rings even while "accepted" still shows.
+ */
+export function trialChangeAlert(t: AlertTexts & TrialAlertTexts, a: { trial: string; kind: "off" | "time" | "back"; className: string; when: string }): PushPayload {
+  const words = a.kind === "off" ? t.trialOff : a.kind === "time" ? t.trialTime : t.trialBack;
+  return { title: t.title, body: clip(fill(words, { class: a.className, when: a.when })), tag: `trialday-${a.trial}`, url: "/activities" };
 }
 
 /** S10c Part D: the test alert. Fixed words, no data about anyone (no name, class, flat or time). */

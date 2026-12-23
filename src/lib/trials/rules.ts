@@ -11,6 +11,9 @@ export const CHILD_CONSENT_VERSION = "child-1";
 /** S13c: the trial whose Enrol was just refused as full (Trial requests › "Keep a waitlist?"). */
 export const FULL_TRIAL_COOKIE = "aangan_full_trial";
 
+/** S13g1: the holiday just saved on Message ("batch|all.from.to"), so that screen can say who has a trial in it. */
+export const HOLIDAY_COOKIE = "aangan_holiday";
+
 export type AgeBand = "2-4" | "5-7" | "8-10" | "11-13" | "adults";
 export const CHILD_BANDS: AgeBand[] = ["2-4", "5-7", "8-10", "11-13"];
 
@@ -35,8 +38,10 @@ export type MyTrial = {
   child: string | null;
   age_band: AgeBand;
   can_cancel: boolean;
-  /** S13f: accepted, but the host cancelled the class that day (absent from an older database function). */
+  /** S13f: the host cancelled the class that day (S13g1: also before she answered). Absent from an older database. */
   off?: boolean;
+  /** S13g1: off, and the page still takes trials: "Ask for another day". */
+  again?: boolean;
   flat: string | null;
   note: string | null;
 };
@@ -44,6 +49,8 @@ export type MyTrial = {
 export type HostTrial = {
   id: string;
   state: "requested" | "accepted";
+  /** S13g1: the class that day is cancelled (absent from an older database function). */
+  off?: boolean;
   decide: boolean;
   page: string;
   batch: string;
@@ -82,6 +89,11 @@ export function soonest(batches: TrialBatch[]): (Slot & { batch: string }) | nul
     for (const s of b.slots)
       if (!best || s.date + s.start < best.date + best.start) best = { ...s, batch: b.id };
   return best;
+}
+
+/** S13g1: accepted trials in one class (null = every class) from one date to another, on or off as asked. */
+export function trialsBetween(rows: HostTrial[], batch: string | null, from: string, to: string, off: boolean): number {
+  return rows.filter((r) => r.state === "accepted" && (r.off === true) === off && (batch === null || r.batch_id === batch) && r.date >= from && r.date <= to).length;
 }
 
 /** Same rule as the database (private.name_ok + no digits): 1–30 letters, no phone, no flat. */

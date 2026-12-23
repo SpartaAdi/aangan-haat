@@ -145,7 +145,7 @@ test.describe("S3a · admin + flat verification", { tag: "@critical" }, () => {
     // Resident: Flat confirmed; the flat shows only to them.
     await r.page.goto("/profile/flat");
     await expect(r.page.getByText("Flat confirmed")).toBeVisible();
-    await expect(r.page.getByText("Flat B2-102. Only you and Aangan's admin can see this number.")).toBeVisible();
+    await expect(r.page.getByText("Flat B2-102. Only you and Aangan's admin can see this number. If you're a host and accept a trial, the person who asked sees it too.")).toBeVisible();
     await r.context.close();
   });
 

@@ -40,7 +40,7 @@ export default async function UpdatesPage() {
     supabase.rpc("my_trial_updates"),
   ]);
   // S10: trial answers (accepted with the address while it is shown, declined, expired) above the class updates.
-  const trialUpdates = (tu.data ?? []) as Array<{ id: string; state: "accepted" | "declined" | "expired"; at: string; batch: string; page: string; host: string | null; date: string; start: string; end: string; flat: string | null }>;
+  const trialUpdates = (tu.data ?? []) as Array<{ id: string; state: "accepted" | "declined" | "expired"; off?: boolean; at: string; batch: string; page: string; host: string | null; date: string; start: string; end: string; flat: string | null }>;
   const items = data?.items ?? [];
   const cards = data?.cards ?? [];
   const mode = pushMode();
@@ -76,15 +76,17 @@ export default async function UpdatesPage() {
           <ul className="space-y-2" data-testid="trial-updates">
             {trialUpdates.map((x) => {
               const host = x.host ?? tt("theHost");
-              const I = x.state === "accepted" ? CalendarCheck : CalendarX2;
+              // S13g1: an accepted trial whose class is cancelled says so here too, for people with alerts off.
+              const good = x.state === "accepted" && !x.off;
+              const I = good ? CalendarCheck : CalendarX2;
               return (
                 <li key={x.id}>
-                  <Link href="/activities" prefetch={false} className="pressable flex min-h-16 items-start gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="trial-update" data-state={x.state}>
-                    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", x.state === "accepted" ? "bg-success/10 text-success-ink" : "bg-chip-neutral text-ink-3")}>
+                  <Link href="/activities" prefetch={false} className="pressable flex min-h-16 items-start gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="trial-update" data-state={x.off ? "off" : x.state}>
+                    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", good ? "bg-success/10 text-success-ink" : x.off ? "bg-warn/10 text-warn-ink" : "bg-chip-neutral text-ink-3")}>
                       <I className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block break-words text-body text-ink">{tt(x.state, { host })}</span>
+                      <span className="block break-words text-body text-ink">{x.off ? tt("off") : tt(x.state, { host })}</span>
                       <span className="mt-0.5 block break-words text-small text-ink-2">
                         {x.batch} · {dayDate(x.date, locale)} · {timeRange(x.start, x.end)}
                       </span>

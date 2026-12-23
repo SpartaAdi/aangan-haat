@@ -4,7 +4,9 @@ import { getErrorReporter } from "@/lib/adapters/errors";
 import { pushSender, type PushSender } from "@/lib/adapters/push/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { pushDelayMs, pushOrigin } from "./config";
-import { attendanceAlert, followAlert, messageAlert, noticeAlert, trialAlert, type AlertTexts, type FollowAlertTexts, type PushPayload, type TrialAlertTexts } from "./texts";
+import { attendanceAlert, followAlert, messageAlert, noticeAlert, trialAlert, trialChangeAlert, type AlertTexts, type FollowAlertTexts, type PushPayload, type TrialAlertTexts } from "./texts";
+import { dayDate } from "@/lib/attendance/format";
+import { timeRange } from "@/lib/host/timings";
 import { slotShort } from "@/lib/trials/rules";
 
 /**
@@ -168,6 +170,28 @@ export function pushTrialLater(actor: string, trial: string): void {
       rows.map((r) => ({
         profile: r.profile_id,
         build: (t, loc) => trialAlert(t, { trial, kind: r.kind, className: r.class, host: r.host, when: slotShort({ date: r.slot_date, start: r.slot_start }, loc) }),
+      })),
+      sender,
+      env,
+    );
+  });
+}
+
+/**
+ * S13g1 · the host changed a class day (cancel, holiday, new time, back on, class or page closed). After the Undo
+ * window the database looks at every accepted trial still to come on this host's pages and returns only those whose
+ * day differs from what the person was last told: Undo sends nothing, and the same change is never sent twice.
+ */
+export function pushTrialChangesLater(actor: string): void {
+  pushLater(async (sender, env) => {
+    const db = createSupabaseAdmin(env);
+    const { data, error } = await db.rpc("system_push_trial_changes", { p_actor: actor });
+    if (error) throw new Error(`push trial changes: ${error.code}`);
+    const rows = (data ?? []) as Array<{ profile_id: string; trial: string; kind: "off" | "time" | "back"; class: string; slot_date: string; slot_start: string }>;
+    await deliver(
+      rows.map((r) => ({
+        profile: r.profile_id,
+        build: (t, loc) => trialChangeAlert(t, { trial: r.trial, kind: r.kind, className: r.class, when: r.kind === "off" ? dayDate(r.slot_date, loc) : `${dayDate(r.slot_date, loc)}, ${timeRange(r.slot_start)}` }),
       })),
       sender,
       env,

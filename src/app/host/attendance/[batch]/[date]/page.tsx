@@ -69,7 +69,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
     .map((s, i) => ({ href: `/host/attendance/${batch}/${date}/class/${s.id}`, label: ts("line", { nth: ts(nthKey(i + 1 + (normalOn ? 1 : 0))), time: timeRange(s.start_time, s.end_time) }) }));
   const otherSlots = slots.filter((s) => s.session_date !== date && !otherExtras.includes(s.session_date) && !sheet.batch.days.includes(weekday(s.session_date))).reverse();
   const trialNames = trials
-    .filter((x) => x.state === "accepted" && x.batch_id === batch && x.date === date)
+    .filter((x) => x.state === "accepted" && !x.off && x.batch_id === batch && x.date === date)
     .map((x) => (x.for_self ? (x.parent ?? tt("trialChip")) : `${x.child ?? ""} (${x.age_band.replace("-", "–")})`));
   const batches = ((batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null }[]).map((b) => ({
     id: b.id,

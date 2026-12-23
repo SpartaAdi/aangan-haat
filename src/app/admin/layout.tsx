@@ -11,7 +11,7 @@ import { CodeForm, EmailForm, SetupForm } from "./GateForms";
 /** S-IA build (Q3): today's 14 links in 4 labelled groups (plan B.2 ADMIN). Existing links only. */
 const ADMIN_NAV = [
   { key: "inbox", links: ["home", "flats", "fssai", "photos", "reports", "grievances", "requests"] },
-  { key: "pages", links: ["pages"] },
+  { key: "pages", links: ["pages", "hosts"] },
   { key: "content", links: ["drafts", "import", "ideas", "tips"] },
   { key: "logs", links: ["demand", "audit"] },
 ] as const;
