@@ -8,11 +8,11 @@ import { adminT as t } from "@/lib/admin/t";
 import { AdminNav } from "./AdminNav";
 import { CodeForm, EmailForm, SetupForm } from "./GateForms";
 
-/** S-IA build (Q3): today's 14 links in 4 labelled groups (plan B.2 ADMIN). Existing links only. */
+/** S-IA build (Q3): the links in 4 labelled groups (plan B.2 ADMIN). S13g2 adds the FSSAI guide. */
 const ADMIN_NAV = [
   { key: "inbox", links: ["home", "flats", "fssai", "photos", "reports", "grievances", "requests"] },
   { key: "pages", links: ["pages", "hosts"] },
-  { key: "content", links: ["drafts", "import", "ideas", "tips"] },
+  { key: "content", links: ["drafts", "import", "ideas", "tips", "guide"] },
   { key: "logs", links: ["demand", "audit"] },
 ] as const;
 

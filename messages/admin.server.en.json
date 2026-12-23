@@ -36,6 +36,58 @@
       "idea": "Idea",
       "draft": "Draft an idea",
       "draftFailed": "Couldn't make a draft. Check your admin code and try again."
+    },
+    "grievances": {
+      "view": {
+        "todo": "To do",
+        "overdue": "Overdue",
+        "resolved": "Resolved",
+        "all": "All"
+      },
+      "views": "Which complaints",
+      "kind": "About",
+      "anyKind": "Anything",
+      "show": "Show",
+      "none": "No complaints here.",
+      "seeAll": "See all",
+      "some": "Showing {shown} of {total}.",
+      "notes": {
+        "title": "Private notes",
+        "only": "Only you see this. The person doesn't.",
+        "older": "{count, plural, one {# older note} other {# older notes}}",
+        "label": "New private note for {ref}",
+        "hint": "Write what you did. Leave out children's names, flats and phone numbers. Say “the host” or “the parent”: names turn into [name].",
+        "add": "Add note",
+        "adding": "Adding…",
+        "delete": "Delete",
+        "sure": "Delete this note?",
+        "yes": "Yes, delete",
+        "keep": "Keep",
+        "long": "Too long. Keep it under 500 characters.",
+        "empty": "Write something first.",
+        "limit": "30 notes is the most for one complaint. Delete an old one first.",
+        "gone": "This complaint is no longer here."
+      }
+    },
+    "guide": {
+      "title": "FSSAI guide",
+      "intro": "What food hosts read before they register. Saving changes it for everyone at once. Old versions are kept.",
+      "hint": "Say “at last check” with any price. Never promise approval, or that food is safe.",
+      "builtIn": "Nothing saved yet. Hosts see these built-in words.",
+      "lang": {
+        "en": "English",
+        "hi": "Hindi"
+      },
+      "steps": "The 6 steps",
+      "step": "Step {n}",
+      "facts": "The 2 facts",
+      "fact": "Fact {n}",
+      "checkedOn": "Checked on",
+      "checkedHint": "The day you last looked at the official site. Hosts see it.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved. Hosts see it now.",
+      "incomplete": "Not saved. Fill in all 16 boxes, and pick a date that isn't in the future."
     }
   }
 }

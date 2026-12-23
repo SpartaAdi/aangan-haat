@@ -1,7 +1,8 @@
 import { CheckCircle2, Clock, ExternalLink, XCircle } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
+import { GUIDE_FACTS, GUIDE_STEPS, guideDate, loadGuide, type GuideKey } from "@/lib/food/guide";
 import { loadFoodStatus } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { submitFssai } from "../actions";
@@ -17,10 +18,12 @@ const ERR = { digits: "errDigits", live: "liveLocked", save: "errGeneric" } as c
  * S11a Part B1–B3 · FSSAI. The 6-step guide (facts only: no promise of no renewal, never "proves hygiene"), the
  * 14-digit number, and where the check stands. Aangan looks the number up on FoSCoS by hand (admin, /admin/fssai).
  * Once the page is live the number is fixed here (changes go through Need help).
+ * S13g2: the guide's words are the newest version saved at /admin/guide, or the built-in ones.
  */
 export default async function FssaiPage({ searchParams }: { searchParams: Promise<{ e?: string; sent?: string; guide?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/fssai");
-  const [t, status, sp] = await Promise.all([getTranslations("food"), loadFoodStatus(supabase, page.id), searchParams]);
+  const [t, locale, status, { guide }, sp] = await Promise.all([getTranslations("food"), getLocale(), loadFoodStatus(supabase, page.id), loadGuide(supabase), searchParams]);
+  const line = (k: GuideKey) => guide?.words[locale === "hi" ? "hi" : "en"][k] ?? t(k);
   const st = status?.fssai_status ?? "none";
   const err = sp.e && sp.e in ERR ? t(ERR[sp.e as keyof typeof ERR]) : null;
   const canEdit = page.status === "draft" && st !== "checked";
@@ -82,14 +85,16 @@ export default async function FssaiPage({ searchParams }: { searchParams: Promis
           <summary className="pressable flex min-h-11 cursor-pointer items-center text-body-strong text-brand">{t("noNumber")}</summary>
           <h2 className="mt-2 font-display text-h2 text-ink">{t("guideTitle")}</h2>
           <ol className="mt-2 list-decimal space-y-2 pl-6 text-body text-ink">
-            {(["guide1", "guide2", "guide3", "guide4", "guide5", "guide6"] as const).map((k) => (
-              <li key={k} className="break-words">{t(k)}</li>
+            {GUIDE_STEPS.map((k) => (
+              <li key={k} className="break-words">{line(k)}</li>
             ))}
           </ol>
           <ul className="mt-3 space-y-1 text-small text-ink-2">
-            <li>{t("guideFact1")}</li>
-            <li>{t("guideFact2")}</li>
+            {GUIDE_FACTS.map((k) => (
+              <li key={k} className="break-words">{line(k)}</li>
+            ))}
           </ul>
+          {guide && <p className="mt-3 text-small text-ink-2" data-testid="guide-checked">{t("guideChecked", { date: guideDate(guide.checkedOn, locale) })}</p>}
           <a
             href={FOSCOS}
             target="_blank"
