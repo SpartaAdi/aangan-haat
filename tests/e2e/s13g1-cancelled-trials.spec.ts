@@ -46,9 +46,10 @@ function as(uid: string | null, query: string): string {
     return String((e as { stderr?: string }).stderr ?? e);
   }
 }
+// child_key as trial_request_create writes it: with any other key "the same child" would pass without the rule under test.
 const trial = (who: Person, child: string, date: string, status: "requested" | "accepted") =>
   uuid(sql(`insert into public.trial_request (business_id, batch_id, slot_date, slot_start, slot_end, requester_id, child_first_name, age_band, child_key, status)
-            values ('${page}', '${batch}', '${date}', '16:30', '17:30', '${who.id}', '${child}', '5-7', md5('${child}'), '${status}') returning id`));
+            values ('${page}', '${batch}', '${date}', '16:30', '17:30', '${who.id}', '${child}', '5-7', md5('${who.id}:${page}:' || lower('${child}')), '${status}') returning id`));
 
 test.describe("S13g1 · a cancelled class with a free trial in it", { tag: "@critical" }, () => {
   test("setup: a live class page with free trials, a parent with alerts on and an accepted trial tomorrow", async ({ browser, baseURL }) => {
@@ -90,7 +91,7 @@ test.describe("S13g1 · a cancelled class with a free trial in it", { tag: "@cri
     await p.waitForURL("**/host/message?**");
     await expect(p.getByTestId("msg-trials")).toContainText("1 person has a free trial in this class.");
     await expect.poll(() => sentTo(neha.id).length, { timeout: 20_000 }).toBe(1);
-    expect(sentTo(neha.id)[0]!.body).toMatch(new RegExp(`^New time for your trial · ${CLASS} · .+ · 6(:00)?[–-]7(:00)? PM$`));
+    expect(sentTo(neha.id)[0]!.body).toMatch(new RegExp(`^New time for your trial · ${CLASS} · \\w{3}, \\d{1,2} \\w{3,4}, 6 PM$`));
   });
 
   test("134 · the host cancels: one alert without a child's name or flat; the parent's card, Updates; the host's Trials and Today", async () => {
@@ -138,7 +139,8 @@ test.describe("S13g1 · a cancelled class with a free trial in it", { tag: "@cri
     await n.getByTestId("my-trial-again").click();
     await n.waitForURL((u) => u.pathname.startsWith("/p/"));
     await expect(n.getByTestId("trial-sheet")).toBeVisible();
-    await n.getByTestId("trial-child-name").fill("Riya");
+    // The same child is already picked: nothing to type again.
+    await expect(n.getByTestId("trial-saved-child").filter({ hasText: "Riya" })).toHaveAttribute("aria-pressed", "true");
     await n.getByTestId("trial-consent-box").check();
     await n.getByTestId("trial-request").click();
     await expect(n.getByTestId("trial-sent")).toBeVisible();
@@ -147,6 +149,8 @@ test.describe("S13g1 · a cancelled class with a free trial in it", { tag: "@cri
     await n.goto("/activities");
     await expect(n.getByTestId("my-trial")).toHaveCount(2);
     await expect(n.getByTestId("my-trial-line").filter({ hasText: "This trial was cancelled" })).toHaveCount(1); // never "You cancelled"
+    // A closed one has lost the child's name: no dangling "For".
+    await expect(n.getByTestId("my-trial").filter({ hasText: "This trial was cancelled" })).not.toContainText("For");
   });
 
   test("a request she hasn't answered, class cancelled: no Accept or Decline; a guest or another host can't ask who has a trial", async () => {
@@ -261,11 +265,12 @@ test("137 · /admin/hosts: flagged pages on top, facts only, one audit line per 
   await expect(row).toContainText("Trial waiting");
   await expect(row).toContainText("Class · B2");
   await expect(row).toContainText("Priya");
-  await expect(row).toContainText("3 days");
+  await expect(row).toContainText("Oldest: 3 d ago");
   const flags = await a.getByTestId("admin-host-row").evaluateAll((els) => els.map((e) => (e.getAttribute("data-flags") ? 1 : 0)));
   expect(flags).toEqual([...flags].sort((x, y) => y - x)); // flagged on top
-  // Only this page's own row: other tests' pages are in the same local database, and they aren't secrets of ours.
-  expect(await a.content()).not.toMatch(new RegExp(`Diya|Riya|Neha|${FLAT}|98765\\b|${digits(host.mobile)}|${digits(neha.mobile)}`));
+  // Names and the fee: this page's own row (other tests' hosts are on the list too). Flat and numbers: anywhere in the page's data.
+  expect(await row.innerHTML()).not.toMatch(/Diya|Riya|Neha|Sharma|Gupta|98765/);
+  expect(await a.content()).not.toMatch(new RegExp(`${FLAT}|${digits(host.mobile)}|${digits(neha.mobile)}`));
 
   await untilLive(row.getByRole("button", { name: "WhatsApp" }));
   const popup = a.waitForEvent("popup").catch(() => null);
@@ -289,7 +294,11 @@ test("137 · /admin/hosts: flagged pages on top, facts only, one audit line per 
   await expectFits(v.page, info, "admin hosts 320");
   if (process.env.SHOTS) {
     await v.page.screenshot({ path: `${process.env.SHOTS}/admin-hosts-320-${info.project.name}.png` });
+    await a.setViewportSize({ width: 1280, height: 800 });
+    await a.reload();
     await a.screenshot({ path: `${process.env.SHOTS}/admin-hosts-${info.project.name}.png` });
+    await a.goto("/admin");
+    await a.screenshot({ path: `${process.env.SHOTS}/admin-home-${info.project.name}.png`, fullPage: true });
   }
   await v.context.close();
   await boss.context.close();

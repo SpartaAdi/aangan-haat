@@ -134,7 +134,7 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
       {onDay + inHoliday > 0 && (
         <p
           role="status"
-          className={cn("mx-auto mt-2 max-w-lg break-words px-4 text-body text-ink-2", inHoliday > 0 && "hidden [&:has(~main_[data-testid=msg-text])]:block")}
+          className={cn("mx-auto mb-3 mt-2 max-w-lg break-words px-4 text-body text-ink-2", inHoliday > 0 && "hidden [&:has(~main_[data-testid=msg-text])]:block")}
           data-testid="msg-trials"
         >
           {onDay > 0 ? t("trialNote", { n: onDay }) : t("trialNoteHoliday", { n: inHoliday })}

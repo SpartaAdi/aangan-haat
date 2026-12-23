@@ -64,7 +64,7 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
             {x.batch} · {x.page}
           </p>
           <p className="break-words text-small text-ink-2">
-            {dayDate(x.date, locale)} · {timeRange(x.start, x.end)} · {x.for_self ? t("forYou") : t("forChild", { child: x.child ?? "" })}
+            {dayDate(x.date, locale)} · {timeRange(x.start, x.end)}{x.for_self ? ` · ${t("forYou")}` : x.child && ` · ${t("forChild", { child: x.child })}`}
           </p>
           {x.flat && good && (
             <p className="mt-2 flex items-start gap-1.5 break-words text-body font-semibold text-ink" data-testid="my-trial-address">
