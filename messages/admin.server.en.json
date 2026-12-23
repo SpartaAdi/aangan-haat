@@ -1,5 +1,8 @@
 {
   "admin": {
+    "nav": {
+      "rwa": "RWA page"
+    },
     "ideas": {
       "new": "New idea or kit",
       "what": "What is it?",
@@ -88,6 +91,31 @@
       "saving": "Saving…",
       "saved": "Saved. Hosts see it now.",
       "incomplete": "Not saved. Fill in all 16 boxes, and pick a date that isn't in the future."
+    },
+    "rwa": {
+      "fileTitle": "Aangan Haat monthly totals",
+      "title": "Aangan Haat · {month}",
+      "sub": "Tulip Violet, Sector 69 · totals for the whole society",
+      "hint": "Last month, on one page. Aangan sends nothing and keeps no copy.",
+      "print": "Print",
+      "none": "Not enough hosts yet for a report that keeps everyone private.",
+      "pages": "Live pages on {day}",
+      "other": "Other types",
+      "all": "All types together",
+      "together": "Small types are counted together, so nobody stands out.",
+      "times": "When classes usually run",
+      "timesHint": "Classes in a normal week, by start time.",
+      "time": {
+        "before_12": "Before 12 noon",
+        "from_12": "12 to 4 pm",
+        "from_4": "4 to 8 pm",
+        "from_8": "After 8 pm"
+      },
+      "few": "Too few to show",
+      "heldTitle": "Classes held",
+      "held": "In {month}",
+      "heldHint": "Counted where the host marked attendance, on pages live on {day}.",
+      "footer": "Totals only. Counted by Aangan on {day}. This is not a check, an approval or a permission."
     }
   }
 }

@@ -4,16 +4,16 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { loadAdminGate } from "@/lib/admin/session";
 import { blockOldWording } from "@/lib/auth/guard";
-import { adminT as t } from "@/lib/admin/t";
+import { adminST as ts, adminT as t } from "@/lib/admin/t";
 import { AdminNav } from "./AdminNav";
 import { CodeForm, EmailForm, SetupForm } from "./GateForms";
 
-/** S-IA build (Q3): the links in 4 labelled groups (plan B.2 ADMIN). S13g2 adds the FSSAI guide. */
+/** S-IA build (Q3): the links in 4 labelled groups (plan B.2 ADMIN). S13g2 adds the FSSAI guide and the RWA page. */
 const ADMIN_NAV = [
   { key: "inbox", links: ["home", "flats", "fssai", "photos", "reports", "grievances", "requests"] },
   { key: "pages", links: ["pages", "hosts"] },
   { key: "content", links: ["drafts", "import", "ideas", "tips", "guide"] },
-  { key: "logs", links: ["demand", "audit"] },
+  { key: "logs", links: ["demand", "rwa", "audit"] },
 ] as const;
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false, nocache: true } };
@@ -31,8 +31,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   await blockOldWording();
 
   const shell = (body: ReactNode, nav = false) => (
-    <div lang="en" className="min-h-dvh bg-bg text-ink">
-      <header className="border-b border-line bg-surface">
+    <div lang="en" className="min-h-dvh bg-bg text-ink print:min-h-0 print:bg-white">
+      <header className="border-b border-line bg-surface print:hidden">
         <div className="mx-auto max-w-6xl space-y-1 px-4 py-2 sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <p className="font-display text-h2 text-ink">{t("title")}</p>
@@ -45,13 +45,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               label={t("title")}
               groups={ADMIN_NAV.map((g) => ({
                 label: t(`navGroup.${g.key}`),
-                links: g.links.map((k) => ({ href: k === "home" ? "/admin" : `/admin/${k}`, text: t(`nav.${k}`) })),
+                links: g.links.map((k) => ({ href: k === "home" ? "/admin" : `/admin/${k}`, text: k === "rwa" ? ts("nav.rwa") : t(`nav.${k}`) })),
               }))}
             />
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{body}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 print:p-0">{body}</main>
     </div>
   );
 
