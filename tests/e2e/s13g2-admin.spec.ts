@@ -26,7 +26,7 @@ let hema: Person; // a food host
 let release: (() => void) | undefined;
 
 const tidy = () => {
-  sql(`delete from public.idea where slug in ('ask-candles', 'pottery-${RUN}')`);
+  sql(`delete from public.idea where slug in ('ask-candles', 'pottery-${RUN}', 'wide-${RUN}')`);
   sql(`delete from public.demand_request where text like '%${RUN}%'`);
   sql(`delete from public.guide_version`);
 };
@@ -331,11 +331,14 @@ test("Nobody else gets in, and the admin screens fit 320 px", { tag: "@critical"
   sql(`insert into public.demand_request (profile_id, text, term) values ('${meera.id}', ${q(long)}, ${q(long)})`);
   sql(`insert into public.grievance (profile_id, category, body) values ('${meera.id}', 'app', ${q(`${"Averyveryverylongword".repeat(6)} ${RUN}`)})`);
   sql(`insert into public.grievance_note (grievance_id, body, created_at) select g.id, repeat('Longnoteword', 12) || ' ' || n, now() - n * interval '1 hour' from public.grievance g, generate_series(1, 4) n where g.body like '%${RUN}' and g.category = 'app' and g.status = 'open'`);
+  // Its own idea: only @critical tests run before a merge, so nothing here may lean on the "Other" test above.
+  sql(`insert into public.idea (slug, kind, type, category, title, summary, rules, sort)
+       values ('wide-${RUN}', 'idea', 'class', 'other', ${q(long)}, '---', '{truth,parents,photos,excluded}', 100)`);
   const v = await sameUser(browser, baseURL!, boss, { width: 320, locale: "en", large: false });
   for (const [name, path, ready] of [
     ["complaints", "/admin/grievances", "grievance-views"],
     ["ideas", "/admin/ideas?e=create", "idea-new-create"],
-    ["idea-editor", `/admin/ideas/pottery-${RUN}`, "idea-edit-save"],
+    ["idea-editor", `/admin/ideas/wide-${RUN}`, "idea-edit-save"],
     ["demand", "/admin/demand", "demand-draft-candles"],
     ["guide", "/admin/guide", "guide-save"],
   ] as const) {
@@ -356,7 +359,7 @@ test("Nobody else gets in, and the admin screens fit 320 px", { tag: "@critical"
     expect(sideways, path).toBeLessThanOrEqual(1);
   }
   if (SHOTS) {
-    for (const [name, path] of [["complaints", "/admin/grievances"], ["ideas", "/admin/ideas"], ["idea-editor", `/admin/ideas/pottery-${RUN}`], ["demand", "/admin/demand"], ["guide", "/admin/guide"]] as const) {
+    for (const [name, path] of [["complaints", "/admin/grievances"], ["ideas", "/admin/ideas"], ["idea-editor", `/admin/ideas/wide-${RUN}`], ["demand", "/admin/demand"], ["guide", "/admin/guide"]] as const) {
       await boss.page.goto(path);
       await settled(boss.page);
       await boss.page.screenshot({ fullPage: name === "complaints", path: `${SHOTS}/admin-${name}-${info.project.name.replace(" ", "")}.png` });
