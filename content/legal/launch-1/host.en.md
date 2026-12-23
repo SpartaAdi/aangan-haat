@@ -33,6 +33,7 @@ This section applies to every page that involves children under 18.
 - **If you learn of or suspect abuse of a child**, report it to the police (112) or Childline (1098), and to Aangan with **Report this page** or Profile → Help and complaints. The law requires anyone with that knowledge to report it (POCSO Act 2012, s.19); not reporting is an offence (s.21).
 - You will not offer daycare, crèche, preschool or any service that takes custody of children for the day.
 - **Events, workshops and camps:** if children can come, an event lasts at most 4 hours a day. A parent, or an adult the parent has chosen, stays responsible for each child.
+- **Competitions:** record only what really happened: who took part, and who came 1st, 2nd or 3rd. Never post or share a list of children's names and results from Aangan.
 
 ## 5. Money
 

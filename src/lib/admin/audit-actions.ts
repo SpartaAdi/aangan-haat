@@ -46,6 +46,8 @@ export const AUDIT_ACTIONS = [
   "settings.families_campaigns",
   // S13d1 events (the switch; counts only: never who is going)
   "settings.events", "event.added", "event.changed", "event.cancelled", "event_rsvp.purged",
+  // S13d2 competitions (the switch; how many results were saved: never a child or a place)
+  "settings.competitions", "event.results",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

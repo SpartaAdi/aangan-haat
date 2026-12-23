@@ -546,7 +546,12 @@
         "eventsOn": "Events are On: event pages can add events, class hosts can turn the tool on, and neighbours can say Going.",
         "eventsOff": "Events are Off: nobody can add one or say Going, and nobody sees them. Saved ones are kept, and still come in a person's download.",
         "eventsTurnOn": "Turn events On",
-        "eventsTurnOff": "Turn events Off"
+        "eventsTurnOff": "Turn events Off",
+        "competitionsOn": "Competitions are On: a host can mark a children's event as a competition, parents can enter their child, and the host records who took part or came 1st, 2nd or 3rd.",
+        "competitionsOff": "Competitions are Off: nobody sees the tick, an entry, a result or a certificate. Saved ones are kept, still come in a person's download, and a parent can still take one back.",
+        "competitionsWait": "Competitions are On, but nothing shows until Events are On too.",
+        "competitionsTurnOn": "Turn competitions On",
+        "competitionsTurnOff": "Turn competitions Off"
       },
       "events": {
         "title": "Events ({n})",

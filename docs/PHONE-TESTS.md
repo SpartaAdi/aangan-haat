@@ -307,3 +307,15 @@ No switch needed. **Before 134:** the parent's phone has alerts on (Profile → 
 | 135 | Parent | On that card tap **Ask for another day**. The child is already picked. Choose a day, tick the box, Request trial. | The request goes through. |
 | 136 | New number | Sign in with a number that has never been used, stop at "Before you start". Read the flat sentence in English, then tap हिं. | It names the exception ("if you're a host and accept a trial…"). Nothing cut off. |
 | 137 | Laptop, admin | Open Admin → **Hosts**. Tap WhatsApp on one row. | Pages with a grey "Why call" label are on top. No child's or parent's name. WhatsApp opens with a greeting that names the page. |
+
+## S13d2 · Competitions, certificates and the clubhouse (steps 138–143; two phones; run 1–2 Jan)
+**Before 138:** Admin → Pages: turn **Events** and **Competitions** On. The host has Events On in More tools. The second phone is signed in with another number, tower and mobile filled in. **After 142:** cancel the test event, then turn both Off.
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 138 | Host | Your events → Add: kind Event, starts in 15 minutes, lasts an hour, **Children can come**, tick **This is a competition**. Put it up. | Its page says **Competition**. No names, and no number of entries. |
+| 139 | Second phone, before it starts | Going with 1 child. Under **Enter your child** type a first name and tap Enter without ticking the box. Then tick it and tap Enter. | The phone asks for the tick first. With it, the child is listed with "Not recorded yet". |
+| 140 | Host, after the start | Open the event → **Results**. Choose 1st place, Save. Tap WhatsApp. | The list shows the child's first name, the parent's first name and tower, no flat. The message has the link and doesn't say the place. |
+| 141 | Second phone, then host | Open the event → **See the certificate** → Save certificate. Switch to हिं and save again. Open the same link on the host's phone. | It says 1st place, with the first name only, and saves as a picture both times. The host's phone says the page isn't here. |
+| 142 | Second phone | Profile → Privacy & data → **What you agreed to** → the entry → Take back. | The certificate is gone, and the host's Results no longer lists the child. |
+| 143 | Host, both switches Off | More → **Ask for the clubhouse**. Fill it in, tap Share to WhatsApp. | The message has the date, the time and a blank "Flat: ___". WhatsApp asks which chat. |

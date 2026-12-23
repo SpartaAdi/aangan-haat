@@ -1,4 +1,4 @@
-import { BarChart3, CalendarDays, CheckCircle2, ChevronRight, Lightbulb, Megaphone, QrCode, SlidersHorizontal, UserRound, Users } from "lucide-react";
+import { BarChart3, Building2, CalendarDays, CheckCircle2, ChevronRight, Lightbulb, Megaphone, QrCode, SlidersHorizontal, UserRound, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { MyPageRow } from "@/components/aangan/MyPageRow";
 import { TopBar } from "@/components/aangan/TopBar";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { canAskClubhouse } from "@/lib/events/rules";
 import { loadFeatures, toolsOn } from "@/lib/host/features";
 import { loadMyPageOnce, loadMyPagesOnce } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -37,7 +38,8 @@ function Row({ href, icon, title, note, id, first = true }: { href: string; icon
 
 /**
  * S-IA build · host More (plan B.2, Q1): its own short screen, 4 groups in a fixed order. A group with no row to show
- * doesn't render (no empty heading). Families & events shows only with the families tool (S13b run 2) or events (S13d1) On. Account, privacy and help rows are the same component as Profile's (AccountGroups).
+ * doesn't render (no empty heading). Families & events: families tool (S13b run 2) and events (S13d1) when On; asking for
+ * the clubhouse (S13d2) always, for a host with a class or event page. Account, privacy and help rows are the same component as Profile's (AccountGroups).
  * Server-rendered; the only script is the one-listener row-tap count (Q4).
  */
 export default async function HostMorePage() {
@@ -66,6 +68,7 @@ export default async function HostMorePage() {
   const poster = classHost && features.poster;
   const families = classHost && features.tools.families_campaigns; // both switches: the database answers
   const events = features.eventsAvailable && ((classHost && features.tools.events) || pages.some((p) => p.type === "event" && !p.closed_at)); // S13d1
+  const clubhouse = canAskClubhouse(pages); // S13d2: a ready message, so no switch
   const ratingsTitle = await loadHostTitle(myPage); // S13e
 
   return (
@@ -94,12 +97,13 @@ export default async function HostMorePage() {
           </>
         )}
 
-        {(families || events) && (
+        {(families || events || clubhouse) && (
           <>
             <h2 className={groupHead} data-testid="more-group-families">{t("groupFamilies")}</h2>
             <section className={card}>
               {families && <Row href="/host/families" id="families" icon={<Users className={icon} aria-hidden />} title={t("familiesRow")} note={t("familiesNote")} />}
               {events && <Row href="/host/events" id="events" first={!families} icon={<CalendarDays className={icon} aria-hidden />} title={t("eventsRow")} note={t("eventsNote")} />}
+              {clubhouse && <Row href="/host/events/clubhouse" id="clubhouse" first={!families && !events} icon={<Building2 className={icon} aria-hidden />} title={t("clubhouseRow")} note={t("clubhouseNote")} />}
             </section>
           </>
         )}

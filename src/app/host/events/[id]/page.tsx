@@ -10,7 +10,7 @@ import { firstName } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { cancelEvent } from "@/lib/events/actions";
 import { loadHostEvent } from "@/lib/events/load";
-import { eventPath, eventWhen, messagesFor, MESSAGES, oneOf } from "@/lib/events/rules";
+import { eventPath, eventWhen, kindWord, messagesFor, MESSAGES, oneOf } from "@/lib/events/rules";
 import { appOrigin } from "@/lib/site";
 import { isUuid } from "@/lib/waitlist/rules";
 import { Goers } from "./Goers";
@@ -27,11 +27,12 @@ export default async function HostEventPage({ params, searchParams }: { params: 
   if (!account) redirect("/signin?as=host&next=/host/events");
   const e = isUuid(id) ? await loadHostEvent(id) : null;
   if (!e) redirect("/host/events");
-  const [t, te, tl, tc, locale, origin] = await Promise.all([
+  const [t, te, tl, tc, tm, locale, origin] = await Promise.all([
     getTranslations("events"),
     getTranslations("event"),
     getTranslations("listing"),
     getTranslations("common"),
+    getTranslations("hostMore"),
     getLocale() as Promise<Locale>,
     appOrigin(),
   ]);
@@ -52,7 +53,7 @@ export default async function HostEventPage({ params, searchParams }: { params: 
       <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12" data-testid="host-event-page" data-status={e.status}>
         <header>
           <h1 className="break-words font-display text-h1 text-ink">{e.name}</h1>
-          <p className="break-words text-body text-ink-2">{te(`kind.${e.kind}`)} · {when}</p>
+          <p className="break-words text-body text-ink-2">{te(`kind.${kindWord(e)}`)} · {when}</p>
           <p className="break-words text-body text-ink-2">{place}</p>
         </header>
         {note && <p role="status" className="break-words rounded-card bg-brand-tint p-4 text-body font-semibold text-ink" data-testid="event-note">{note}</p>}
@@ -79,7 +80,13 @@ export default async function HostEventPage({ params, searchParams }: { params: 
             <Link href={eventPath(id)} prefetch={false} className={outline} data-testid="event-see">{t("see")}</Link>
           </div>
         )}
-        {e.people !== null && <Goers key={m ?? "x"} goers={e.going} texts={texts} first={m} />}
+        {e.competition && e.started && e.status === "on" && e.people !== null && (
+          <Link href={`/host/events/${id}/results`} prefetch={false} className={`${outline} w-full`} data-testid="event-results">{t("results")}</Link>
+        )}
+        {open && !e.started && e.place === "clubhouse" && (
+          <Link href={`/host/events/clubhouse?event=${id}`} prefetch={false} className={`${outline} w-full`} data-testid="event-clubhouse">{tm("clubhouseRow")}</Link>
+        )}
+        {e.people !== null && <Goers key={m ?? "x"} goers={e.going.map(({ entries, ...g }) => ({ ...g, line: entries?.length ? t("enteredLine", { names: entries.map((x) => x.child).join(", ") }) : undefined }))} texts={texts} first={m} />}
         {open && (
           <section className="space-y-2 border-t border-line pt-5">
             <h2 className="font-display text-h2 text-ink">{t("share")}</h2>
@@ -87,7 +94,7 @@ export default async function HostEventPage({ params, searchParams }: { params: 
           </section>
         )}
         {on && (
-          <Confirm label={t("cancel")} question={t("cancelSure")} body={t("cancelBody")} yes={t("cancelYes")} no={t("cancelNo")} action={cancelEvent} hidden={{ event: id }} testId="event-cancel" />
+          <Confirm label={t("cancel")} question={t("cancelSure")} body={t(e.competition ? "cancelBodyComp" : "cancelBody")} yes={t("cancelYes")} no={t("cancelNo")} action={cancelEvent} hidden={{ event: id }} testId="event-cancel" />
         )}
       </main>
     </>

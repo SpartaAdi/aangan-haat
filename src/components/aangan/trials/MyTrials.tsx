@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { dayDate } from "@/lib/attendance/format";
 import { pagePath } from "@/lib/host/rules";
-import { timeRange } from "@/lib/host/timings";
+import { timeRange } from "@/lib/host/time-range";
 import { cancelTrial } from "@/lib/trials/actions";
 import type { MyTrial } from "@/lib/trials/rules";
 import { cn } from "@/lib/utils";

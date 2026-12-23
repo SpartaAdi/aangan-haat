@@ -3,6 +3,7 @@ import { Problem, input, label } from "@/app/host/food/ui";
 import { SubmitButton } from "@/components/aangan/SubmitButton";
 import { saveEvent } from "@/lib/events/actions";
 import { ABOUT_MAX, CAMP_DAYS, EVENT_KINDS, NAME_MAX, oneOf, SAVE_PROBLEMS, type HostEvent } from "@/lib/events/rules";
+import { loadFeatures } from "@/lib/host/features";
 import { photoUrl } from "@/lib/host/rules";
 import { loadMyPhotos, type MyPage } from "@/lib/host/load";
 import { KID_AGE_BANDS } from "@/lib/onboarding/catalog";
@@ -20,11 +21,12 @@ const hint = "text-small text-ink-2";
  * button. "Last day" shows for a camp and the ages for children by CSS alone. The database checks every rule again.
  */
 export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | "location_kind">; event?: HostEvent; q: Record<string, string | undefined> }) {
-  const [t, te, tcat, tl, photos] = await Promise.all([
+  const [t, te, tcat, tl, features, photos] = await Promise.all([
     getTranslations("events"),
     getTranslations("event"),
     getTranslations("catalog"),
     getTranslations("listing"),
+    loadFeatures(),
     createSupabaseServer().then((s) => loadMyPhotos(s, page.id)),
   ]);
   const problem = oneOf(SAVE_PROBLEMS, q.e);
@@ -44,7 +46,13 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
     seats: event?.seats ? String(event.seats) : "",
     price: event?.price ? String(event.price) : "",
     photo: event?.photo ?? "",
+    comp: event?.competition ? "1" : "",
   };
+  // S13d2: a child is entered → it stays an Event for children and a competition; a result is saved → its start stays.
+  // Only shown here; the database refuses the change whatever the form sends.
+  const entries = event?.competition ? event.going.flatMap((g) => g.entries ?? []) : [];
+  const entered = entries.length > 0;
+  const scored = entries.some((x) => x.result);
   // After a problem: exactly what she typed.
   const v = q.e ? (Object.fromEntries(Object.keys(saved).map((k) => [k, q[k] ?? ""])) as typeof saved) : saved;
   const today = indiaToday();
@@ -61,11 +69,12 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
           <div className="flex flex-wrap gap-2">
             {EVENT_KINDS.map((k) => (
               <label key={k} className={chip}>
-                <input type="radio" name="kind" value={k} defaultChecked={v.kind === k} className={radio} data-testid={`kind-${k}`} />
+                <input type="radio" name="kind" value={k} defaultChecked={entered ? k === "event" : v.kind === k} disabled={entered && k !== "event"} className={radio} data-testid={`kind-${k}`} />
                 {te(`kind.${k}`)}
               </label>
             ))}
           </div>
+          {entered && <p className={hint} data-testid="comp-locked">{t("compLocked")}</p>}
         </fieldset>
         <div className="space-y-1.5">
           <label htmlFor="name" className={label}>{t("name")}</label>
@@ -80,7 +89,7 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
           <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
             <div className="min-w-0 space-y-1.5">
               <label htmlFor="start_date" className={label}>{t("date")}</label>
-              <input id="start_date" name="start_date" type="date" className={input} defaultValue={v.start_date} min={event && event.start_date < today ? event.start_date : today} max={addDays(today, 365)} required />
+              <input id="start_date" name="start_date" type="date" className={input} defaultValue={scored ? saved.start_date : v.start_date} min={event && event.start_date < today ? event.start_date : today} max={addDays(today, 365)} readOnly={scored} required />
             </div>
             <div className="hidden min-w-0 space-y-1.5 group-has-[[value=camp]:checked]/form:block" data-testid="last-day">
               <label htmlFor="end_date" className={label}>{t("lastDay")}</label>
@@ -91,23 +100,24 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
             <div className="min-w-0 space-y-1.5">
               <label htmlFor="start_time" className={label}>{t("from")}</label>
-              <input id="start_time" name="start_time" type="time" className={input} defaultValue={v.start_time} required />
+              <input id="start_time" name="start_time" type="time" className={input} defaultValue={scored ? saved.start_time : v.start_time} readOnly={scored} required />
             </div>
             <div className="min-w-0 space-y-1.5">
               <label htmlFor="end_time" className={label}>{t("until")}</label>
               <input id="end_time" name="end_time" type="time" className={input} defaultValue={v.end_time} required />
             </div>
           </div>
+          {scored && <p className={hint} data-testid="scored-hint">{t("scoredHint")}</p>}
         </div>
         <fieldset className="space-y-2">
           <legend className={label}>{t("who")}</legend>
           <div className="flex flex-wrap gap-2">
             <label className={chip}>
-              <input type="radio" name="who" value="adults" defaultChecked={v.who === "adults"} className={radio} required data-testid="who-adults" />
+              <input type="radio" name="who" value="adults" defaultChecked={v.who === "adults" && !entered} disabled={entered} className={radio} required data-testid="who-adults" />
               {t("whoAdults")}
             </label>
             <label className={chip}>
-              <input type="radio" name="who" value="kids" defaultChecked={v.who === "kids"} className={radio} required data-testid="who-kids" />
+              <input type="radio" name="who" value="kids" defaultChecked={v.who === "kids" || entered} className={radio} required data-testid="who-kids" />
               {t("whoKids")}
             </label>
           </div>
@@ -129,6 +139,17 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
             </div>
             <p className={hint}>{t("kidsRule")}</p>
           </div>
+          {features.competitionsAvailable && (
+            <div className="hidden space-y-1.5 pt-1 group-has-[[value=event]:checked]/form:group-has-[[value=kids]:checked]/form:block" data-testid="comp">
+              <input type="hidden" name="comp_shown" value="1" />
+              {entered && <input type="hidden" name="comp" value="1" />}
+              <label className={chip}>
+                <input type="checkbox" name="comp" value="1" defaultChecked={entered || v.comp === "1"} disabled={entered} aria-describedby="comp-hint" className={radio} data-testid="comp-tick" />
+                {t("comp")}
+              </label>
+              <p id="comp-hint" className={hint}>{t("compHint")}</p>
+            </div>
+          )}
         </fieldset>
         <fieldset className="space-y-2">
           <legend className={label}>{t("place")}</legend>

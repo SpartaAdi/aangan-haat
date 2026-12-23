@@ -121,13 +121,14 @@ test.describe("S13b run 2 · Families list and offer text", () => {
     await expect(admin.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
   });
 
-  test("S13b-F1 · either switch Off: More unchanged, no heading, no screen, and the database answers nothing", { tag: "@critical" }, async () => {
+  test("S13b-F1 · either switch Off: More unchanged, no row, no screen, and the database answers nothing", { tag: "@critical" }, async () => {
     const h = host.page;
     const nothing = async () => {
       await h.goto("/host/more");
       await expect(h.getByTestId("more-tools")).toBeVisible();
       await expect(h.locator("main [data-more-row]").last()).toBeVisible();
-      await expect(h.getByTestId("more-group-families")).toHaveCount(0);
+      // S13d2: the group itself stays, with "Ask for the clubhouse" in it.
+      await expect(h.getByTestId("more-families").or(h.getByTestId("more-campaigns"))).toHaveCount(0);
       const rows = await moreRows(h);
       for (const url of ["/host/families", "/host/campaigns"]) {
         await h.goto(url);

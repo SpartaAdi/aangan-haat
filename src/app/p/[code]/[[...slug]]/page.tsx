@@ -40,7 +40,7 @@ import { CatalogRequestButton } from "@/components/aangan/catalog/CatalogRequest
 import { loadPublicCatalog } from "@/lib/catalog/load";
 import { isAway } from "@/lib/catalog/rules";
 import { indiaToday } from "@/lib/attendance/rules";
-import { eventPath, eventWhen } from "@/lib/events/rules";
+import { eventPath, eventWhen, kindWord } from "@/lib/events/rules";
 import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
 import { PageFacts, PageStars, RecommendButton } from "@/components/aangan/trust/PageTrust";
 import { Gallery } from "./Gallery";
@@ -308,7 +308,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                 {comingUp.map((e) => (
                   <li key={e.id}>
                     <Link href={eventPath(e.id)} prefetch={false} className="pressable block rounded-card bg-surface p-4 shadow-card" data-testid="coming-up-event">
-                      <span className="block text-small text-ink-2">{tev(`kind.${e.kind}`)}</span>
+                      <span className="block text-small text-ink-2">{tev(`kind.${kindWord(e)}`)}</span>
                       <span className="block break-words text-body-strong text-ink">{e.name}</span>
                       <span className="mt-0.5 block break-words text-small text-ink-2">
                         {eventWhen(e, locale)} · {e.place === "home" ? tlist("tower", { code: e.tower ?? "" }) : tlist("clubhouse")}

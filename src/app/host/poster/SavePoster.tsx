@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { A5_PT, jpegToPdf } from "@/lib/host/pdf";
 import { drawPoster, loadPosterFonts, POSTER_PX, type PosterSpec } from "@/lib/host/poster-draw";
+import { canvasJpeg, shareOrDownload } from "@/lib/host/save-file";
 
 type Labels = { save: string; preparing: string; failed: string; retry: string };
 type State = { kind: "preparing" } | { kind: "ready"; file: File; fits: boolean } | { kind: "failed" };
@@ -28,7 +29,7 @@ export function SavePoster({ spec, fileName, title, labels }: { spec: PosterSpec
         const canvas = canvasRef.current ?? document.createElement("canvas");
         canvasRef.current = canvas;
         const fits = drawPoster(canvas, spec);
-        const jpeg = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no image"))), "image/jpeg", 0.92));
+        const jpeg = await canvasJpeg(canvas);
         const pdf = jpegToPdf(new Uint8Array(await jpeg.arrayBuffer()), POSTER_PX, A5_PT, title);
         // Free the 4-megapixel canvas on low-memory phones.
         canvas.width = 1;
@@ -43,29 +44,8 @@ export function SavePoster({ spec, fileName, title, labels }: { spec: PosterSpec
     };
   }, [spec, fileName, title, attempt]);
 
-  const download = (file: File) => {
-    const href = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = href;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 60_000);
-  };
-
   const save = async () => {
-    if (state.kind !== "ready") return;
-    const { file } = state;
-    if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title });
-        return;
-      } catch (e) {
-        if ((e as DOMException)?.name === "AbortError") return; // closed the share sheet
-      }
-    }
-    download(file);
+    if (state.kind === "ready") await shareOrDownload(state.file, title);
   };
 
   if (state.kind === "failed") {

@@ -283,6 +283,15 @@ private.app_setting: ratings, recommendations = 'on' | 'off'      -- both start 
 - **Rules live in `host_event_save`:** ≤ 4 hours a day when children can come, camp ≤ 14 days, ≤ 10 upcoming per page, no phone or flat in the text, seats never below those going, tower must be known for "My home". The form shows the same rules but never decides.
 - **`/trial/mobile`** also accepts `/event/<uuid>` as the way back, nothing else new. `/event/` skips the language gate like `/p/`; its language bar is a plain form.
 - Clean-up: `system_purge_events` in the existing nightly job deletes answers 90 days after the last day. After that the host sees "deleted", never 0.
+
+**S13d2 · competitions and certificates (23 Dec 2026).** Migration `20270109100000_s13d2_competitions`, additive:
+- **`event.competition`** (true / false, default false) and **`event_entry`** (answer, child's first name, `child-4`, language, date of the yes, result, date of the result; one per child name per answer). RLS on, no policies, no direct access: functions only.
+- **The entry hangs off the parent's answer** (`rsvp_id`, on delete cascade), so Cancel Going, either account's deletion and the 90-day clean-up need no code of their own. Interested and the host cancelling delete it in the same transaction.
+- **Two admin switches:** `private.app_setting` key `competitions` (starts `off`) counts only while `events` is On. While Off no function returns or accepts anything about entries, except: taking an entry back, What you agreed to, both downloads, deletions.
+- **Seats for entries:** entering and taking back lock the answer row first, so entries never pass the number of children coming, also with two taps at once.
+- **Who may read a result:** the parent (`event_info`, the certificate function) and the event's host (`host_event`). The admin sees numbers only. The certificate page makes no difference between "not yours" and "doesn't exist".
+- **The certificate picture is drawn on the phone** with the poster's code (`textBlock`, `saveCanvas`); nothing is uploaded. **The clubhouse message** is made on the phone too, so nothing typed reaches the server.
+- `src/i18n/request.ts` honours a language a text asks for (`getTranslations({ locale })`). Before, it always used the screen's own.
 - Undo sends back exactly what the last save replaced; the server accepts only this class's levels and dates between the yes and today.
 
 ### 3f. S10d rules and functions (14 Dec 2026) — one new table

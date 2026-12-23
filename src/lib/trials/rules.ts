@@ -2,7 +2,7 @@
  * S10 · Free trials. Pure helpers (unit-tested). The database decides everything that matters (slots, seats, limits,
  * who sees the address); these only word and check what the screens show.
  */
-import { timeRange } from "@/lib/host/timings";
+import { timeRange } from "@/lib/host/time-range";
 
 /** The consent wording version the screens show (messages/*.json › consentChild). Change the words → bump this, and
  * add the new version to private.child_consent_version_ok() in a migration. */

@@ -90,9 +90,24 @@ describe("S7c · legal text files", () => {
   it.each(LEGAL_PAGES)("%s: never calls a person or page verified, safe, trusted or approved; 'certify' only to say we don't", (page) => {
     const text = read(page);
     expect(text).not.toMatch(/\b(verified|verify|safe|trusted|approved|top rated|bestseller)\b/i);
-    for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    // S13d2: a child's competition certificate is a thing the app shows, not a claim; only these two phrases are let through.
+    for (const sentence of text.replace(/your child's certificate\b|A certificate you saved\b/g, "").split(/(?<=[.!?])\s+/)) {
       if (/certif/i.test(sentence)) expect(sentence).toMatch(/\bnot\b|n't/);
     }
+  });
+
+  it("@critical S13d2: competitions are in Privacy §2, §3, §4, §5 and §8 and Host Agreement §4, and only after a yes", () => {
+    const privacy = read("privacy");
+    for (const line of [
+      "unless you enter your child in a competition (below: the first name, never the age)",
+      "| Competition entry, **only if you say yes** for that child and that event:",
+      "the level and badges for that class and a competition result.",
+      "never a child's name, except the first name of a child you enter in her competition. Only you and that host see the entry and its result; other parents and people going never do.",
+      "| Your child's competition entry and result, and your yes for them | Deleted 90 days after the event ends. Deleted at once when you take it back, cancel Going or delete your account,",
+      "(alerts, a child's details, a competition entry)",
+    ])
+      expect(privacy).toContain(line);
+    expect(read("host")).toContain("Never post or share a list of children's names and results from Aangan.");
   });
 
   it("the address is a tower, never a flat", () => {

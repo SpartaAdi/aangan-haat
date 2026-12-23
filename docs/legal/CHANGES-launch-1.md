@@ -110,9 +110,9 @@ Made inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no 
 
 ## S13g1 changes to `launch-1` (23 Dec 2026), no re-accept
 Made inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no real residents yet"). It must be live **before 3 Jan 2027**. Nobody is asked again; no box is added or removed; every yes already given is kept. A saved yes holds the version, the language and the date, not the sentence, so both sentences are written down here.
-1. **The flat sentence on the consent screen** (`consent.launch-1.termsBody`, last sentence). It goes live when this segment's pull request merges, planned for **23 Dec 2026** (docs/STATE.md records the exact time). A `launch-1` yes dated before that moment saw the old sentence, after it the new one.
+1. **The flat sentence on the consent screen** (`consent.launch-1.termsBody`, last sentence). **It went live on 23 Dec 2026 at 10:42 IST**, when PR #44 merged (`a7bb588`; the Vercel deployment succeeded at 10:44 IST). A `launch-1` yes dated before that moment saw the old sentence, after it the new one.
 
-| | Old (until this merge) | New |
+| | Old (until 23 Dec 2026, 10:42 IST) | New |
 |---|---|---|
 | English | Your flat number is never shown to neighbours or hosts. | Aangan never shows your flat number to neighbours or hosts, with one exception: if you're a host and accept a trial, the person who asked sees your flat. |
 | Hindi | आपका फ़्लैट नंबर पड़ोसियों या होस्ट को कभी नहीं दिखता। | Aangan आपका फ़्लैट नंबर पड़ोसियों या होस्ट को कभी नहीं दिखाता। बस एक बात: आप होस्ट हैं, तो ट्रायल मंज़ूर करने पर ट्रायल माँगने वाले को आपका फ़्लैट दिखता है। |
@@ -122,3 +122,17 @@ Made inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no 
 3. **Privacy §4, admin row:** for each page, Aditya sees how many students and waiting trial requests it has and when attendance was last marked, not who; and may contact the host to help. LAWYER-CHECKS row 65.
 4. **Privacy, "Alerts":** that paragraph lists every alert Aangan sends ("and only these"), so it now says a person who asked for a trial also hears when the host later cancels or moves that class. The alerts switch and its sentence on the consent screen are unchanged ("class cancelled today, a changed time, a reply to your trial request").
 5. **Not changed:** `draft-1` and `pilot-1`, the alerts sentence, Terms, the Host Agreement and the "In short" summaries.
+
+## S13d2 additions to `launch-1` (23 Dec 2026), no re-accept
+Added inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no real residents yet"). It must be live **before 3 Jan 2027**. Nobody is asked again; `child-1`, `child-2`, `child-3` and every yes already given are unchanged. `child-3` does not cover a competition result (it names only one class's level and badges) and is not reused.
+1. **New consent sentence `child-4`** (messages › `event.entry.box`, English and Hindi; full text in LAWYER-CHECKS row 66): one unticked box per child **and per event**, asked only when a parent enters a child in a competition. The database refuses a name without it, and saves the version, the language and the date with the entry, so an entry can't outlive its yes.
+2. **Privacy §2.** The event answer row ended "Never a child's name or age". Now: "Never a child's name or age, unless you enter your child in a competition (below: the first name, never the age)". New row: the competition entry, its result and the yes.
+3. **Privacy §3.** Was "…and, only if you say yes, the level and badges for that class." Now "…the level and badges for that class **and a competition result**."
+4. **Privacy §4, host of an event you say Going to.** Was "Never your flat number or a child's name." Now "Never your flat number, and never a child's name, except the first name of a child you enter in her competition. Only you and that host see the entry and its result; other parents and people going never do."
+5. **Privacy §5.** New row: 90 days after the event; at once on take-back, cancelling Going or account deletion, and when the host cancels the event or deletes her account. A saved certificate stays on the parent's phone.
+6. **Privacy §8.** Withdraw consent now names a competition entry, and says it can also be taken back on the event itself.
+7. **Privacy summary s2 ("In short"), English and Hindi.** Was "…and a level or badges only if you say yes." / "…और लेवल या बैज सिर्फ़ तब जब आप हाँ कहें।" Now "…and a level, badges or a competition result only if you say yes." / "…और लेवल, बैज या कॉम्पिटिशन का नतीजा सिर्फ़ तब जब आप हाँ कहें।"
+8. **Host Agreement §4.** New line: record only what really happened; never post or share a list of children's names and results from Aangan.
+9. **Not changed:** the notice above Going ("The host will see your first name, tower, number of people and mobile number."): still true for everyone who enters nobody. Terms, the consent screen and the other summaries.
+10. **Asking for the clubhouse** stores and sends nothing, so it has no line. Host Agreement §3 already says a clubhouse event needs the society's own permission.
+11. **The switch (Competitions) is Off when this goes live**, and works only while Events is On too. LAWYER-CHECKS rows 66 and 67.

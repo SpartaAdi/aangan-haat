@@ -5,7 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { dayDate } from "@/lib/attendance/format";
-import { timeRange } from "@/lib/host/timings";
+import { timeRange } from "@/lib/host/time-range";
 import { decideTrial, finishTrial } from "@/lib/trials/actions";
 import { bandText, type HostTrial } from "@/lib/trials/rules";
 
