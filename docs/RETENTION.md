@@ -55,6 +55,7 @@ where a row had none: marked **NEW**.
 | `event` (S13d1) | none about people going (a host's own event: name, text, dates, place, price) | until the page goes; at once when the host asks to delete her account | `account_delete_request`; cascade with the page | "A host's events" |
 | `guide_version` (S13g2) | every saved version of the FSSAI guide: 16 lines, "Checked on", which admin | as long as Aangan runs, because sellers tick "I have read the FSSAI guide"; the admin id clears if that account goes | never (by design) | — (no personal data of a user) |
 | `idea` (S9; new ones since S13g2) | general ideas and kits; no person, no words from a neighbour, no count of who asked | until Aditya deletes the draft | Admin → Ideas | — (no personal data) |
+| *(not stored)* the RWA's monthly page (S13g2 run 2) | totals only, worked out when Aditya opens it; a printed copy or PDF is his own. `audit_log` gets who opened it and which month, no number | — | — | Privacy §4 "The RWA" |
 | *(not stored)* the clubhouse message (S13d2) | what she types never leaves the host's phone except in her own WhatsApp; it isn't in the address either | — | — | — |
 | *(not stored)* the certificate picture (S13d2) | drawn on the parent's phone when the screen opens. A saved copy is the parent's own | — | — | "A certificate you saved stays on your phone" |
 | *(not stored)* event message, the host's flat in it | the words never leave the host's phone except in her own WhatsApp | — | — | — |

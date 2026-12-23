@@ -3,7 +3,7 @@ name: CI
 # S-INFRA (Aditya, 15 Dec 2026):
 # - Pull request: lint, typecheck, unit, database rules (pgTAP) and the @critical phone tests (sign-in, consent,
 #   privacy, permissions, money, attendance) in 4 parallel parts. Only these block a merge ("Merge gate").
-# - Push to main (after a merge): the same checks plus the FULL phone suite in 6 parts. A failure there is reported
+# - Push to main (after a merge): the same checks plus the FULL phone suite in 8 parts. A failure there is reported
 #   (red run on main) and fixed by the next segment; it never blocks a merge.
 # - Docs-only changes (docs/**, *.md, prompts/**) run no tests at all.
 # - Phone tests run inside the official Playwright image (browsers + system packages included: no install step).
@@ -61,8 +61,9 @@ jobs:
             *) suite="${INPUT_SUITE:-full}"; range="" ;;
           esac
           echo "suite=$suite" >> "$GITHUB_OUTPUT"
-          # The full suite (~2.5x the merge-blocking one) runs in 6 parts so each stays well inside the 14-min limit.
-          if [ "$suite" = full ]; then total=6; else total=4; fi
+          # The full suite (~2.5x the merge-blocking one) runs in 8 parts so each stays well inside the 14-min limit.
+          # (6 parts until 23 Dec 2026: the last third of the iPhone tests alone reached 14 min, run 51338063119.)
+          if [ "$suite" = full ]; then total=8; else total=4; fi
           echo "total=$total" >> "$GITHUB_OUTPUT"
           echo "parts=$(seq -s, 1 $total | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
           code=true

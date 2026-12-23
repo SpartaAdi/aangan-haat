@@ -194,6 +194,7 @@ test.describe("S13f · This week", () => {
     expect(await (await asha.page.goto("/ideas"))!.text()).toMatch(filled); // the check does see one when it is there
     await expect(chip(asha.page)).toHaveText(`${word} · 4 neighbours asked3 or more from Tower A6`);
     await asha.page.goto("/search");
+    await expect(asha.page.getByTestId("search-input")).toBeVisible(); // focus() does nothing while the page is still arriving
     await asha.page.getByTestId("search-input").focus();
     await expect(chip(asha.page)).toContainText("3 or more from Tower A6");
     // Signed out: the same count, no tower on the screen or in what was sent.
@@ -226,7 +227,10 @@ test.describe("S13f · This week", () => {
       const c = await sameUser(browser, baseURL!, neha, { width: 320, ...o });
       for (const [url, ready] of [["/activities", "this-week"], ["/ideas", "ideas-asking"], ["/search", "zero-click"]] as const) {
         await c.page.goto(url);
-        if (url === "/search") await c.page.getByTestId("search-input").focus();
+        if (url === "/search") {
+          await expect(c.page.getByTestId("search-input")).toBeVisible();
+          await c.page.getByTestId("search-input").focus();
+        }
         await expect(c.page.getByTestId(ready)).toBeVisible();
         if (url === "/activities") await openAll(c.page);
         await settled(c.page);

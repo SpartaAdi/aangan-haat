@@ -20,6 +20,7 @@ This agreement applies to any resident who lists a class, event, food, service o
 - **Clubhouse:** an event there needs the society's own permission. Get it before you put the event up. Showing "Clubhouse" on Aangan is not a booking.
 - **Tenants:** you are responsible for any consent your rent agreement needs from your landlord.
 - Aangan does not send the RWA any report about you or your page. If that ever changes, you will be asked first.
+- {{OPERATOR}} may give the RWA a monthly page of totals for the whole society, such as how many classes were held. It never names or points to a host, a page, a tower or a family, and a total that comes from fewer than 5 hosts is left out.
 
 ## 4. Children in your care
 
