@@ -27,6 +27,8 @@ export async function Entries({ e, childCount, said, locale }: { e: EventInfo; c
   if (entries.length === 0 && !e.can_enter && !problem && !note) return null;
   const has = new Set(entries.map((x) => x.child.trim().toLowerCase()));
   const saved = [...new Map(names.map((n) => [n.trim().toLowerCase(), n.trim()])).entries()].filter(([k, n]) => k && !has.has(k) && n.length <= CHILD_MAX).map(([, n]) => n);
+  // Beside the form it is about, not above a list of other children.
+  const alert = problem && <p id="entry-problem" role="alert" className="scroll-mt-20 break-words rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="entry-problem">{t(`problem.${problem}`)}</p>;
   return (
     <section id="entry" className="scroll-mt-20 space-y-4 rounded-card bg-surface p-4 shadow-card" data-testid="entry">
       <header>
@@ -34,7 +36,7 @@ export async function Entries({ e, childCount, said, locale }: { e: EventInfo; c
         {room && e.enter_until && <p className="text-small text-ink-2">{t("until", { date: dayDate(e.enter_until, locale) })}</p>}
       </header>
       {note && <p role="status" className="break-words text-body font-semibold text-success-ink" data-testid="entry-said">{note}</p>}
-      {problem && <p role="alert" className="break-words rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="entry-problem">{t(`problem.${problem}`)}</p>}
+      {!room && alert}
       {entries.length > 0 && (
         <ul className="divide-y divide-line">
           {entries.map((x) => (
@@ -52,6 +54,7 @@ export async function Entries({ e, childCount, said, locale }: { e: EventInfo; c
           <input type="hidden" name="event" value={e.id} />
           <input type="hidden" name="version" value={ENTRY_CONSENT_VERSION} />
           <input type="hidden" name="locale" value={locale} />
+          {alert}
           {saved.length > 0 && (
             <fieldset className="space-y-2">
               <legend className="text-body-strong text-ink">{t("which")}</legend>

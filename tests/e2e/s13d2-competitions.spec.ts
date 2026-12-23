@@ -479,7 +479,9 @@ test.describe("S13d2 · Competitions and the clubhouse", () => {
     await p.waitForURL((u) => u.pathname === `/event/certificate/${entry}`);
     const date = (lang: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${YESTERDAY}T00:00:00Z`));
     await expect(p.getByTestId("certificate").locator("p, h1")).toHaveText(["Certificate", "Aarav", "1st place in", `Spelling bee ${RUN}`, date("en-IN"), `Recorded by Meena, Meena Kathak ${RUN}`, "Tulip Violet"]);
-    await expect(p.locator("main")).not.toContainText(/certified|verified|official|winner|tower|B2|A4|Gupta|Iyer/i);
+    const words = await p.locator("main").innerText();
+    expect(words).not.toMatch(/certified|verified|official|winner|tower|Gupta|Iyer/i);
+    expect(words).not.toMatch(/\b[AB]\d{1,2}\b/); // no tower, no flat
     await expect(p.getByTestId("certificate-kept")).toHaveText("Kept for 90 days after the event. Save it if you want to keep it.");
     const saves = async (pg: Page) => {
       const save = pg.getByTestId("certificate-save");
@@ -686,6 +688,8 @@ test.describe("S13d2 · Competitions and the clubhouse", () => {
     answer(up, neha, 2);
     enter(up, neha, LONG);
     answer(up, tina, 0, "interested");
+    // The longest page name there can be, too: it stands on the certificate.
+    sql(`update public.business set name = rpad('Meenakshi Sundareswaran Bharatanatyam and Kathak Kala Kendra ', 60, 'a') where id = '${classPage}'`);
     // 20 entries from 6 families.
     for (let f = 0; f < 6; f++) {
       const id = uuid(sql(`with u as (insert into auth.users (id, phone, phone_confirmed_at, aud, role) values (gen_random_uuid(), '91' || (6000000000 + floor(random() * 899999999)::bigint), now(), 'authenticated', 'authenticated') returning id) select id from u`));

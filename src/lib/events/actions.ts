@@ -63,7 +63,7 @@ export async function enterChild(form: FormData): Promise<void> {
     said = error || !r ? "failed" : r.ok ? "done" : (oneOf(ENTRY_PROBLEMS, r.problem) ?? "failed");
   }
   refresh();
-  redirect(`${eventPath(id)}?entry=${said}#entry`);
+  redirect(`${eventPath(id)}?entry=${said}#${said === "done" ? "entry" : "entry-problem"}`);
 }
 
 /** S13d2 · parent: take an entry back, from the event or from What you agreed to. Always works, whatever is Off. */

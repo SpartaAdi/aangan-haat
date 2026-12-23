@@ -59,7 +59,7 @@ export function AskClubhouse({ start, words, me, lang: first, max, children }: {
         </div>
         <textarea
           aria-labelledby={id}
-          rows={10}
+          rows={12}
           maxLength={max}
           value={now.text}
           onChange={(e) => setNow({ ...now, text: e.target.value })}
