@@ -10,6 +10,7 @@ import { timeRange } from "@/lib/host/timings";
 import { cancelTrial } from "@/lib/trials/actions";
 import type { MyTrial } from "@/lib/trials/rules";
 import { cn } from "@/lib/utils";
+import { trialAnchor } from "@/lib/week/rules";
 import { ContactButton } from "@/app/p/[code]/[[...slug]]/ContactButton";
 
 /**
@@ -37,21 +38,24 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
   const host = x.host ?? t("theHost");
+  // S13f: the class that day was cancelled after the host said yes.
+  const off = state === "accepted" && x.off === true;
   const line =
-    state === "requested" ? t("waiting", { host })
+    off ? t("off")
+    : state === "requested" ? t("waiting", { host })
     : state === "accepted" ? t("accepted", { host })
     : state === "declined" ? t("declined", { host })
     : state === "expired" ? t("expired", { host })
     : state === "cancelled" ? t("cancelled")
     : state === "enrolled" ? t("enrolled")
     : t("ended");
-  const good = state === "accepted" || state === "enrolled";
+  const good = (state === "accepted" && !off) || state === "enrolled";
   const Icon = good ? CalendarCheck : state === "requested" ? CalendarClock : CalendarX2;
   const canCancel = x.can_cancel && (state === "requested" || state === "accepted");
   return (
-    <li className="rounded-card bg-surface p-4 shadow-card" data-testid="my-trial" data-state={state}>
+    <li id={trialAnchor(x.id)} className="scroll-mt-20 rounded-card bg-surface p-4 shadow-card" data-testid="my-trial" data-state={state}>
       <div className="flex items-start gap-3">
-        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", good ? "bg-success/10 text-success-ink" : state === "requested" ? "bg-warn/10 text-warn-ink" : "bg-chip-neutral text-ink-3")}>
+        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", good ? "bg-success/10 text-success-ink" : state === "requested" || off ? "bg-warn/10 text-warn-ink" : "bg-chip-neutral text-ink-3")}>
           <Icon className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -62,13 +66,13 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
           <p className="break-words text-small text-ink-2">
             {dayDate(x.date, locale)} · {timeRange(x.start, x.end)} · {x.for_self ? t("forYou") : t("forChild", { child: x.child ?? "" })}
           </p>
-          {x.flat && (state === "accepted" || state === "enrolled") && (
+          {x.flat && good && (
             <p className="mt-2 flex items-start gap-1.5 break-words text-body font-semibold text-ink" data-testid="my-trial-address">
               <MapPin className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
               {t("address", { flat: x.flat })}
             </p>
           )}
-          {x.note && state === "accepted" && <p className="mt-1 break-words text-body text-ink-2" data-testid="my-trial-note">{t("note", { note: x.note })}</p>}
+          {x.note && state === "accepted" && !off && <p className="mt-1 break-words text-body text-ink-2" data-testid="my-trial-note">{t("note", { note: x.note })}</p>}
           {/* S10c: agree details in one tap. The host's number is fetched on tap (as on the class page); the parent's
               phone never goes to the host through the app. */}
           {state === "accepted" && (

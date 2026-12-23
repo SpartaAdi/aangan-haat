@@ -16,11 +16,11 @@ where a row had none: marked **NEW**.
 | `profile` | name, phone, email, tower, flat | until account deletion | cascade from `auth.users` | same |
 | `account_deletion` | profile id, dates | while waiting (7 days); a cancelled request 30 days | cascade with the account; **NEW** `system_purge_closed_records` (cancelled > 30 days) | *new line needed (S12b)* |
 | `consent` | purpose, yes/no, version, date | until account deletion (history: take-back adds a row, never edits) | cascade | "consent records … until your account is deleted" |
-| `resident_prefs`, `saved_listing`, `kitchen_follow`, `profile_feature`, `host_tool` (S-IA build), `private.updates_seen` | choices, saved pages, follows | until account deletion | cascade | (account row) |
+| `resident_prefs`, `saved_listing`, `kitchen_follow`, `profile_feature`, `host_tool` (S-IA build), `private.updates_seen` | choices, saved pages, follows | until account deletion (a saved page also goes when that page is deleted) | cascade | (account row); "Pages you save" (added S13f) |
 | `push_subscription` | device endpoint + keys | 60 days without a working alert; else until account deletion | nightly `system_purge_push`; cascade | Alerts paragraph |
 | `private.push_log` | alert de-duplication keys (ids) | 3 days | nightly `system_purge_push` | — (ids only) |
 | `verification_request` | flat number typed, document path, result | file: decided or 30 days (1 day if never finished); record until account deletion | nightly `runVerificationExpiry`; account deletion removes the files first, then the cascade | "Flat document", "Record of the flat check" |
-| `demand_request` | "What are you looking for?" text (scrubbed) | 180 days | nightly `system_purge_demand` | yes |
+| `demand_request` | "What are you looking for?" text (scrubbed), who asked (never shown; the tower only from 3 people, S13f) | 180 days | nightly `system_purge_demand`; cascade | "What you told us you need" (added S13f) |
 | `help_request` | your request, reply | open: until account deletion; **closed: 1 year after closing** | cascade; **NEW** `system_purge_closed_records` | "Complaints and help requests: until your account is deleted" → **change (Q6)** |
 | `grievance` | complaint text, reply | open: until account deletion; **resolved: 1 year after resolution** | cascade; **NEW** `system_purge_closed_records` | same → **change (Q6)** |
 | `page_report` | reason, scrubbed words, which page; reporter id (never shown) | **closed: 1 year after closing**; reporter id cleared when the reporter's account goes | **NEW** `system_purge_closed_records`; `reporter_id` on delete set null | *new line needed (S12b)* |
@@ -57,10 +57,11 @@ where a row had none: marked **NEW**.
 | `host_offer` (S13c) | which suggestion the host closed, how often | until account deletion; rows for a class or leave note that is gone | nightly `system_purge_scheduling`; cascade | (account row) |
 | `attendance_notice` | parent's leave note | 30 days after its last day | nightly `system_purge_notices`; at once on take-back | "Parent notices" |
 | `due` | fee amount, paid date, method | while the page exists (host's money records; a removed child's rows stay as "Removed student") | with the page / account | *(S12b: say fees stay as "Removed student")* |
-| `host_message`, `host_message_to` | class messages | 90 days | nightly `system_purge_messages` | yes |
+| `host_message`, `host_message_to` | class messages, who they were for, whether opened, whether WhatsApp was tapped | 90 days | nightly `system_purge_messages` | "Class messages from a host" (added S13f) |
 | `batch_cancel`, `batch_time_change`, `batch_extra_session` | dates only | 30 days after the date; a `batch_cancel` date stays up to 400 days while a paused month counts on it (S13c) | nightly `system_purge_messages` / host actions | — |
 | `batch_extra_slot` (S13c) | date and times only | 30 days after the date, but never while a mark points to it (then until its last mark goes) | nightly `system_purge_messages` / host Remove | — |
-| `trial_request` | child first name, age band | name wiped when settled; row 400 days | nightly `system_purge_trials`; take-back wipes the name at once | yes |
+| `trial_request` | child first name, age band | name wiped when settled, at the latest 7 days after the class; row 400 days | nightly `system_purge_trials`; take-back wipes the name at once | "Trial requests" (added S13f) |
+| *(not stored)* This week (S13f) | worked out from the rows above when My activities opens | — | — | — |
 | `food_order`, `food_order_line` | customer name + tower/flat as the seller typed | 180 days after pickup | nightly `system_purge_food_orders` | yes |
 | `catalog_job`, `catalog_job_line` | customer as typed | 180 days after the job date | nightly `system_purge_catalog_jobs` | yes |
 | `tiffin_subscriber`, `tiffin_notice`, `tiffin_due` | subscriber, flat (seller-only) | notices 180 days after they end; dues 13 months; roster until the seller deletes it or the page goes | nightly `system_food_extras_nightly` | yes |

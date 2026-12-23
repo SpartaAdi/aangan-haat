@@ -37,7 +37,7 @@ If you are a host, these extra rules apply, together with the [Host Agreement](/
 - **Photos show the space, never children.** Page photos are public. They may show your room, materials or work, never a child and never another person without their permission.
 - **Your class, your responsibility.** You are responsible for your class, event, service or goods, for the safety of anyone who comes, and for any society permission or rule that applies to running it from home.
 - **Your number reaches neighbours.** Once your page is live, anyone signed in to Aangan who taps "WhatsApp {your name}" gets your mobile number so they can message you. The publish screen shows the last four digits of the number this uses.
-- **Money.** Aangan never handles your money. If you add a UPI ID, it is shown only to parents of your own students and people going to your paid event (and is in the reminder messages you choose to send).
+- **Money.** Aangan never handles your money. If you add a UPI ID, it is shown only to parents of your own students (and is in the reminder messages you choose to send).
 - **Your records are yours.** You can download your students and each month's fees to Excel at any time. Those files contain parents' phone numbers: keep them private and never forward them.
 - **Food pages need an FSSAI number.** A food page stays a draft until its 14-digit FSSAI registration number has been checked by {{OPERATOR}} on the government's FoSCoS website and you have ticked every line of the Food Seller Declaration. Orders are placed on WhatsApp, never inside Aangan.
 - Pages are for one home business each; one login can run up to three pages.

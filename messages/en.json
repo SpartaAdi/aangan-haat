@@ -1913,7 +1913,7 @@
       "row": "What we keep, who sees it, your rights",
       "s1": "Aditya Singh is responsible for your data in Aangan (aanganhaat.com).",
       "s2": "We keep the minimum: your name, mobile or email, and tower. For a child: first name, age group and class records, and a level or badges only if you say yes.",
-      "s3": "Your flat number is never shown to neighbours or hosts. Your flat document is deleted after the check.",
+      "s3": "Your flat number is never shown to neighbours or hosts, except that a host's flat is shown to a parent whose trial she accepts. Your flat document is deleted after the check.",
       "s4": "Hosts see their own students' details. If you join a waitlist, that host sees the first names and age group, and your number only after offering you a seat. If you say Going to an event, its host sees your first name, tower, number and how many are coming. Anyone signed in who taps WhatsApp on a live page gets that host's number.",
       "s5": "No selling, no ads. The database is in Mumbai, with encrypted backups kept 30 days.",
       "s6": "Download your data, take back a choice or delete your account in Profile → Privacy & data. Or ask us and we do it within 15 days."
@@ -2239,7 +2239,8 @@
     "startOwn": "Start one yourself: ideas and kits",
     "micStop": "Stop listening",
     "micListeningLine": "Listening… say what you need. It stops on its own.",
-    "micFailedLine": "Didn't catch that. Tap the mic to try again."
+    "micFailedLine": "Didn't catch that. Tap the mic to try again.",
+    "askingTower": "3 or more from Tower {code}"
   },
   "ideas": {
     "row": "Start something: ideas and kits",
@@ -2363,7 +2364,8 @@
     "keep": "Keep it",
     "cancelFailed": "Couldn't cancel. Please try again.",
     "theHost": "The host",
-    "whatsappHost": "WhatsApp {host}"
+    "whatsappHost": "WhatsApp {host}",
+    "off": "The class that day is cancelled"
   },
   "hostTrials": {
     "todayCard": "Trial requests ({n})",
@@ -3842,5 +3844,20 @@
       "daily": "Too many events added today. Try again tomorrow.",
       "failed": "That didn't save. Please try again."
     }
+  },
+  "week": {
+    "title": "This week",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "seeAll": "See all ({n})",
+    "trial": "Trial",
+    "forYou": "for you",
+    "ages": "ages {band}",
+    "going": "going",
+    "extra": "Extra",
+    "cancelled": "Cancelled",
+    "paused": "Page paused",
+    "leave": "On leave",
+    "absent": "Absent"
   }
 }

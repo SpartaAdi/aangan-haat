@@ -287,3 +287,13 @@ Each is already covered by an automated test; these are the real-phone checks yo
 - Remove these old previews from Firebase Authorized domains and the reCAPTCHA key: `aangan-haat-git-seg-s6b-…`, `…-s6a-…`, `…-s5-roster-…` (full names in STATE.md).
 - Remove `aangan-haat-git-seg-s7b-…` too once you've finished with it (keep only Production and S7c).
 - Reply with **PASS** (or the failing step numbers), plus answers to the 6 "Your call" items in STATE.md → S7b.
+
+## S13f · This week (steps 130–133; two phones; run 1–2 Jan)
+No switch needed. **Before 130:** the parent has one child in one class, and has asked the host for a free trial that the host accepted, both in the next 7 days.
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 130 | Parent | Open My activities. | **This week** on top: the class and the trial, both on the right day and time. No flat number in it. |
+| 131 | Host, then parent | Host: cancel one of that class's days this week. Parent: open My activities again. | That line is crossed out and says **Cancelled**. |
+| 132 | Parent | Send **On leave** for the next class day, then look at This week. | That line says **On leave**. |
+| 133 | Narrowest phone | हिं + Bigger text: My activities, then Profile → Ideas. | Nothing cut off, no sideways scroll. |

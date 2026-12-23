@@ -31,7 +31,8 @@ export function MyClasses({ classes }: { classes: MyClass[] }) {
   const t = useTranslations("myClasses");
   return (
     <section className="space-y-3">
-      <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
+      {/* S13f: the page itself has the h1 now, also when there are no classes. */}
+      <h2 className="font-display text-h1 text-ink">{t("title")}</h2>
       <ul className="space-y-3" data-testid="my-classes">
         {classes.map((c) => (
           <li key={c.id} className="rounded-card bg-surface p-4 shadow-card" data-testid="my-class">

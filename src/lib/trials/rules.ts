@@ -35,6 +35,8 @@ export type MyTrial = {
   child: string | null;
   age_band: AgeBand;
   can_cancel: boolean;
+  /** S13f: accepted, but the host cancelled the class that day (absent from an older database function). */
+  off?: boolean;
   flat: string | null;
   note: string | null;
 };

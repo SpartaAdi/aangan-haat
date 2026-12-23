@@ -45,14 +45,18 @@ export async function loadSavedIds(signedIn: boolean): Promise<Set<string>> {
   return new Set(error || !Array.isArray(data) ? [] : (data as string[]));
 }
 
-/** "What neighbours are asking for": known terms asked by ≥ 2 different people (90 days). */
-export async function loadDemandTerms(): Promise<Array<{ term: DemandTerm; n: number }>> {
+export type Asking = { term: DemandTerm; n: number; tower: string | null };
+
+/** "What neighbours are asking for": known terms asked by ≥ 2 different people (90 days). S13f: signed-in people may also
+ * get the one tower where ≥ 3 different people asked (the database leaves it out for guests). */
+export async function loadDemandTerms(): Promise<Asking[]> {
   const s = await db();
   if (!s) return [];
   const { data, error } = await s.rpc("demand_terms");
   if (error || !Array.isArray(data)) return [];
-  return (data as Array<{ term: unknown; n: unknown }>)
-    .filter((r): r is { term: DemandTerm; n: number } => isDemandTerm(r.term) && typeof r.n === "number" && r.n >= 2);
+  return (data as Array<{ term: unknown; n: unknown; tower?: unknown }>).flatMap((r) =>
+    isDemandTerm(r.term) && typeof r.n === "number" && r.n >= 2 ? [{ term: r.term, n: r.n, tower: typeof r.tower === "string" ? r.tower : null }] : [],
+  );
 }
 
 export type SavedRow = (LiveCard & { live: true }) | { id: string; code: string; name: string; type: LiveCard["type"]; live: false };
