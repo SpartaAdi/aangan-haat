@@ -150,6 +150,8 @@ saved(profile_id, business_id)
 report(id, reporter_id, target_kind, target_id, reason, is_child_safety, status)
 grievance(id, ref, profile_id, category null, body, status[open|acknowledged|resolved], created_at, ack_due_at (+24 h),
           resolve_due_at (+15 d), acknowledged_at, resolved_at, reply_note, handled_by)   -- S3b. person reads own (not handled_by)
+grievance_note(id, grievance_id cascade, body, author_id, created_at)   -- S13g2. admin functions only; the person gets a count, never the words
+guide_version(id, guide[fssai], words jsonb {en,hi}, checked_on, saved_by, created_at)   -- S13g2. newest is shown; old versions are kept
 help_request(id, profile_id, business_id null, kind[make_page|fix_details|other|claim_confirm], note,
           status[open|done|approved|refused], created_at, closed_at, closed_by)          -- S3b. person reads own
 audit_log(id, at, actor_id null, actor_kind[admin|system|user], action "area.verb", target "table:id", reason code)
@@ -293,6 +295,13 @@ private.app_setting: ratings, recommendations = 'on' | 'off'      -- both start 
 - **The certificate picture is drawn on the phone** with the poster's code (`textBlock`, `saveCanvas`); nothing is uploaded. **The clubhouse message** is made on the phone too, so nothing typed reaches the server.
 - `src/i18n/request.ts` honours a language a text asks for (`getTranslations({ locale })`). Before, it always used the screen's own.
 - Undo sends back exactly what the last save replaced; the server accepts only this class's levels and dates between the yes and today.
+
+**S13g2 run 1 · ideas, private notes and the FSSAI guide (23 Dec 2026).** Migration `20270110100000_s13g2_admin`, additive:
+- **`grievance_note`** (complaint, body 1–500, author, created) hangs off `grievance` with on delete cascade, so the 1-year clean-up and account deletion need no code of their own. RLS on, no policies, no direct access. `admin_grievance_note_add` runs `private.demand_scrub` first and logs only the complaint's id. The person's own functions never touch the table; `my_data_export` adds the **number** as `private_notes`.
+- **`admin_grievances(view, kind)`** stands beside the old `admin_grievance_list`, whose fixed columns can't change without a DROP. It filters in the database (at most 300 rows, late first) and returns the four counts. "Late" is one function, `private.grievance_late`, used by the filter, the red timer and `/admin`.
+- **`guide_version`**: every save is a new row; `guide_latest` (everyone) returns only the words and the date. `src/lib/food/guide.ts` falls back to the built-in words when nothing is saved, the read fails or a line is missing.
+- **Ideas:** `admin_idea_create`, `admin_idea_from_term`, `admin_idea_delete`; `admin_idea_status` and `admin_idea_save` refuse an unfinished published item. `admin_idea_from_term` takes one of the 32 words of `private.demand_known_terms()` and never reads `demand_request`; the fixed address `ask-…` makes one draft per word. The permission lines come from the type.
+- **Admin texts:** new ones live in `messages/admin.server.en.json` (`adminST`), read only on the server, and client parts get their strings as props. That took `/admin/grievances` from 165.3 to 157.9 KB.
 
 ### 3f. S10d rules and functions (14 Dec 2026) — one new table
 - **Advanced features:** table `profile_feature (profile_id, feature ∈ discounts | fee_types | poster | nudge, enabled, updated_at)`, RLS: owner reads own rows; no direct writes (grants revoked). `features_mine()` → `{discounts, fee_types, poster, nudge}`: a tool with no saved choice is **On if the host already used it** (a discount on an enrollment; a non-monthly batch; a poster QR scan), computed on every read (no backfill); `nudge` = not dismissed, not every tool on, first class page ≥ 28 days old, attendance on ≥ 8 distinct days. `feature_set(feature, on)` (security definer, signed-in, own row). Read server-side in `src/lib/host/features.ts`, so a hidden tool costs no client bytes. Turning a tool Off never deletes data.
@@ -493,3 +502,6 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 22 Dec 2026 | S13b run 2 · **A tag hangs off the record it describes, not off a phone number.** Alternative: one row per host + number, which is simpler to read. That would be a second place holding a neighbour's number, with its own clean-up. This way the tag can't outlive the record. Cost: triggers to carry "Asked not to be messaged" across a family's records. |
 | 23 Dec 2026 | S13d1 · **Each event has its own address, `/event/[id]`,** not a sheet on the page. One page can hold several events and each needs its own link to share; `/p` has almost no room to grow. Cost: one more public screen to keep private. |
 | 23 Dec 2026 | S13d1 · **An RSVP holds two numbers, no child's name.** A name would need a new child consent. Cost: the host doesn't know which child is coming until she asks on WhatsApp. |
+| 23 Dec 2026 | S13g2 · **A private note is its own row, not a column on the complaint.** Alternative: `grievance.admin_note`. The person can read their own `grievance` row directly, so one missed column grant would show it; a separate table with no grants can't. |
+| 23 Dec 2026 | S13g2 · **A draft idea starts from a fixed word, never from a neighbour's text.** Alternative: copy the cleaned text. The clean-up can't know a child's name it has never seen, and an idea is public. Cost: Aditya writes the words himself. |
+| 23 Dec 2026 | S13g2 · **The guide keeps every version.** Alternative: overwrite one row. Sellers tick "I have read the FSSAI guide", so we must know what it said that day. |

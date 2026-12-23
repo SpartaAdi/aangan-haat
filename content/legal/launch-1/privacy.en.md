@@ -40,7 +40,7 @@ This notice explains what personal data Aangan holds, why, who sees it, how long
 | Which food kitchens you follow | You | Only to send you an alert (at most one a day per kitchen, and only with alerts on) when that kitchen posts a festive or weekly menu or tells followers about its menu. The seller sees only how many people follow, never who |
 | If you run a page: that you ticked the Host Agreement (its version, the date and time, your language) | You | To prove what you agreed to before your page went live |
 | If you turn on alerts on a phone: that phone's alert address from Apple, Google or Mozilla, and two keys for it | Your phone | To deliver the alerts you asked for. Deleted when you turn alerts off or sign out on that phone, or when the service says the address no longer works |
-| Complaints and help requests (your text, a category, our reply) | You | To answer and act on them |
+| Complaints and help requests (your text, a category, our reply) and, for a complaint, private notes {{OPERATOR}} writes while handling it | You; {{OPERATOR}} for the notes | To answer and act on them |
 | Page reports ("Report this page": the page, a reason, your optional note, what we decided) | You | To look into a page that may break the rules. The host is never told who reported |
 | Pages drafted from the society noticeboard: business name, type, category, tower, timings, the owner's mobile number and first name, the date seen, language, a private note | Society noticeboard flyers, typed in by {{OPERATOR}} | To offer the owner a ready-made page. Nothing is public unless she claims and publishes it |
 | Usage: pages opened, a few actions (attendance marked, notice sent, make-up added, app installed), device and browser type | Your phone | To fix problems and see whether hosts use the app. No advertising IDs |
@@ -71,7 +71,7 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 | A host who uses the families list | One list of the families she already deals with: those who asked her for a trial, are on her waitlist, are in her class, or left all her classes in the last 90 days. First names and class, the tag she set, and for a family that left, the date. A mobile number only where she already sees it: after she offers you a seat, or once you are on her student list. A trial request that is closed isn't on the list. Never the flat or tower. No other host, parent, neighbour or admin screen shows the list or a tag. You see the tags about your family in **Download my data** |
 | A host whose page has ratings or recommendations | The number of ratings and recommendations. From 5 ratings, also the averages, including the private ones for teaching, behaviour and service. Never a name, a date or a single rating. In a small class she may still guess who rated |
 | A parent whose number is on a host's list, after confirming it (below) | Their own children's class, days, attendance, notices, fees, discounts and fee pauses, and the host's first name and UPI ID. If they said yes, their own child's level and badges; other parents never see them. Never other children |
-| {{OPERATOR}} as admin | What is needed to check flats, run drafts, answer complaints and keep the app working. For ratings, the count, the average and how many came each day, not who gave them. For events, how many are going or interested, not who. For what neighbours ask for, the words and the date, not who. For each page, how many students and waiting trial requests it has and when attendance was last marked, not who; {{OPERATOR}} may contact the host to help. Opening a flat document or showing a person's full mobile number needs a stated reason and is logged |
+| {{OPERATOR}} as admin | What is needed to check flats, run drafts, answer complaints and keep the app working. For ratings, the count, the average and how many came each day, not who gave them. For events, how many are going or interested, not who. For what neighbours ask for, the words and the date, not who. For each page, how many students and waiting trial requests it has and when attendance was last marked, not who; {{OPERATOR}} may contact the host to help. Only {{OPERATOR}} sees the private notes on a complaint. Opening a flat document or showing a person's full mobile number needs a stated reason and is logged |
 | Service providers (section 6) | Only what they need to run their part |
 | Police, courts, government | Only when the law requires it, for example under the POCSO Act or a court order |
 
@@ -111,7 +111,7 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 | Kitchens you follow | Until you unfollow, or the page closes |
 | FSSAI checks and Food Seller Declarations | Until the page is deleted |
 | Noticeboard drafts | Deleted after 60 days if nobody claims them. When the owner claims her page, her phone number and first name in the draft are deleted at once |
-| Complaints and help requests | Deleted with your account, or 1 year after they are resolved or closed, whichever comes first |
+| Complaints and help requests | Deleted with your account, or 1 year after they are resolved or closed, whichever comes first. The private notes on a complaint go with it |
 | Page reports | 1 year after the report is closed. The host is never told who reported |
 | Admin log | For as long as Aangan runs (see section 7) |
 | Usage counts | Daily totals without names are kept up to 180 days |
@@ -153,7 +153,7 @@ The DPDP Act allows data to be processed outside India except in countries the G
 
 | Right | How, today |
 |---|---|
-| See what we hold about you | Profile → Privacy & data → **Download my data** (an Excel file, up to 3 times a day). Or ask through Profile → Help and complaints, email or WhatsApp, and we reply within 15 days |
+| See what we hold about you | Profile → Privacy & data → **Download my data** (an Excel file, up to 3 times a day). The file says how many private notes there are about your complaints, not what they say: ask us about them and we reply within 15 days. Or ask through Profile → Help and complaints, email or WhatsApp, and we reply within 15 days |
 | Correct your data | Change your name and tower in Profile yourself. For anything else, ask us. A host can correct a parent or child name on her list |
 | Delete your data or your account, or a child's record | Profile → Privacy & data → **Delete my account** (7-day wait; your pages close at once), or **What you agreed to** for a child's details. Or ask through Profile → Help and complaints, email or WhatsApp, and we do it within 15 days |
 | Withdraw consent | Profile → Privacy & data → **What you agreed to**: take back any choice there (alerts, a child's details, a competition entry), or tap **Stop levels and badges** for one class. You can also take back a competition entry on the event itself. To withdraw your agreement to these terms, delete your account |

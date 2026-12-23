@@ -58,7 +58,8 @@ export default async function AdminIdeasPage({ searchParams }: { searchParams: P
           </button>
         </form>
       </details>
-      <section className={`${card} overflow-x-auto`}>
+      {/* relative: holds the hidden "Actions" heading, which otherwise makes the whole page wider at 320 px. */}
+      <section className={`${card} relative overflow-x-auto`}>
         <table className="w-full" data-testid="admin-ideas">
           <thead>
             <tr>
@@ -72,8 +73,8 @@ export default async function AdminIdeasPage({ searchParams }: { searchParams: P
           <tbody>
             {rows.map((r) => (
               <tr key={r.slug} className="border-t border-line" data-testid={`admin-idea-${r.slug}`}>
-                <td className={`${td} break-words`}>
-                  <Link href={`/ideas/${r.slug}`} className="font-semibold text-brand underline underline-offset-4">{r.title}</Link>
+                <td className={td}>
+                  <Link href={`/ideas/${r.slug}`} className="inline-block min-w-32 [overflow-wrap:anywhere] font-semibold text-brand underline underline-offset-4">{r.title}</Link>
                 </td>
                 <td className={td}>{t(`ideas.kinds.${r.kind}`)}</td>
                 <td className={td} data-testid="admin-idea-status">{t(`ideas.statuses.${r.status}`)}</td>

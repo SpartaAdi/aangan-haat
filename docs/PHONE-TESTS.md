@@ -319,3 +319,12 @@ No switch needed. **Before 134:** the parent's phone has alerts on (Profile → 
 | 141 | Second phone, then host | Open the event → **See the certificate** → Save certificate. Switch to हिं and save again. Open the same link on the host's phone. | It says 1st place, with the first name only, and saves as a picture both times. The host's phone says the page isn't here. |
 | 142 | Second phone | Profile → Privacy & data → **What you agreed to** → the entry → Take back. | The certificate is gone, and the host's Results no longer lists the child. |
 | 143 | Host, both switches Off | More → **Ask for the clubhouse**. Fill it in, tap Share to WhatsApp. | The message has the date, the time and a blank "Flat: ___". WhatsApp asks which chat. |
+
+## S13g2 run 1 · Your own ideas, private notes and the FSSAI guide (steps 144–146; laptop as admin and two phones; run 1–2 Jan)
+All six switches can stay Off.
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 144 | Laptop, then iPhone | Admin → **Demand**: tap **Draft an idea** beside one word. Tap **Publish** on Ideas while it is empty, then fill it in, Save, Publish. Open Ideas on the iPhone. Then Unpublish, Edit, Delete this draft. | The draft holds only our own label ("Dance"), nothing a neighbour typed. The empty one isn't published and one line says what is missing. It shows on the phone, and is gone after. |
+| 145 | iPhone as P1, laptop, iPhone | iPhone: Help and complaints → send a test complaint. Laptop: Admin → **Grievances**, add a private note in the grey row with the lock, then write a reply and tap Acknowledge. iPhone: open Help and complaints, then Privacy & data → Download my data. | The phone shows the reply and never the note. The file's Complaints sheet says 1 under "Private notes (how many)", without its words. |
+| 146 | Laptop, then a food host's phone | Admin → **FSSAI guide**: change one line in English and in Hindi, pick today under Checked on, Save. On the host's phone open the FSSAI screen → "Don't have one yet? How to get it", in English, then हिं. Then change the line back and Save. | The new line and "Checked on" show in both languages. |

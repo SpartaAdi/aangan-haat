@@ -59,7 +59,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
               <tbody>
                 {d.terms.map((r) => (
                   <tr key={r.term} className="border-t border-line">
-                    <td className={`${td} break-words`}>{r.known ? (LABELS[r.term] ?? r.term) : r.term}</td>
+                    <td className={td}><span className="block min-w-32 [overflow-wrap:anywhere]">{r.known ? (LABELS[r.term] ?? r.term) : r.term}</span></td>
                     <td className={td}>{r.n30}</td>
                     <td className={td}>{r.n90}</td>
                     <td className={td}>{r.people}</td>
@@ -92,8 +92,8 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
                 {d.texts.map((r, i) => (
                   <tr key={r.id ?? i} className="border-t border-line">
                     <td className={`${td} whitespace-nowrap`}>{dayText(r.day)}</td>
-                    <td className={`${td} break-words`}>
-                      {r.text}
+                    <td className={td}>
+                      <span className="block min-w-32 [overflow-wrap:anywhere]">{r.text}</span>
                       {r.id && (
                         // S10c: delete (not hide), with a required reason code (Aditya, Q5).
                         <form action={adminDemandDelete} className="mt-2 flex flex-wrap items-center gap-2" data-testid="demand-delete-form">

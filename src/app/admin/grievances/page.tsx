@@ -126,8 +126,8 @@ export default async function GrievancesPage({ searchParams }: { searchParams: P
                         <td data-label={t("grievances.col.who")} className={`${td} break-words`}>{g.person_name ?? t("common.dash")}</td>
                         <td data-label={t("grievances.col.complaint")} className={td}>
                           <span className="block text-small font-semibold text-ink-2">{t(`grievances.category.${g.category ?? "none"}`)} · {t(`grievances.status.${g.status}`)}</span>
-                          <span className="block whitespace-pre-wrap break-words">{g.body}</span>
-                          {g.status === "resolved" && g.reply_note && <span className="mt-1 block whitespace-pre-wrap break-words text-small text-ink-2">{g.reply_note}</span>}
+                          <span className="block min-w-48 [overflow-wrap:anywhere] whitespace-pre-wrap">{g.body}</span>
+                          {g.status === "resolved" && g.reply_note && <span className="mt-1 block whitespace-pre-wrap text-small text-ink-2 [overflow-wrap:anywhere]">{g.reply_note}</span>}
                         </td>
                         <td data-label={t("grievances.col.timer")} className={`${td} w-[220px] text-small`}>{timer(g)}</td>
                         <td className={`${td} w-[360px] space-y-3`}>
