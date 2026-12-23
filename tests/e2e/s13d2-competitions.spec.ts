@@ -154,7 +154,7 @@ test.describe("S13d2 · Competitions and the clubhouse", () => {
     expect(sent).toEqual([]);
     // Not for a neighbour without a page, nor signed out.
     await neha.page.goto("/host/events/clubhouse");
-    await neha.page.waitForURL((u) => !u.pathname.startsWith("/host/events"));
+    await neha.page.waitForURL((u) => u.pathname === "/profile"); // by way of /host/more: wait for the last stop
   });
 
   test("S13d2-2 · the clubhouse from her own upcoming event: filled in, with real counts only", async () => {
