@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Confirm } from "@/components/aangan/Confirm";
+import Link from "next/link";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { takeBackEntry } from "@/lib/events/actions";
+import { certificatePath } from "@/lib/events/rules";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { progressStop } from "@/app/(resident)/progress-actions";
 import { takeBackAlerts, takeBackChild } from "./actions";
@@ -14,6 +17,8 @@ type Row = { purpose: string; granted: boolean; version: string; at: string };
 type Child = { kind: "student" | "trial" | "waitlist"; id: string; child: string | null; page: string; granted: boolean | null; version: string | null; at: string | null };
 /** S13b: the yes for levels and badges, per child and class. */
 type Progress = { id: string; child: string | null; adult: boolean; class: string; page: string; version: string; at: string };
+/** S13d2: the yes for a child in a competition, one per child and event. Listed whatever the switches say. */
+type Competition = { id: string; child: string; event: string; date: string; page: string; version: string; at: string; certificate: boolean };
 
 const REQUIRED = new Set(["adult_declaration", "terms_privacy"]);
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
@@ -25,15 +30,16 @@ const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 export default async function ConsentsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/consents");
-  const [t, tp, tc, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("myProgress"), getTranslations("common"), getLocale(), searchParams, createSupabaseServer()]);
+  const [t, tp, te, tc, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("myProgress"), getTranslations("event.entry"), getTranslations("common"), getLocale(), searchParams, createSupabaseServer()]);
   // Purposes come from the database; an unknown one shows its raw name rather than a missing-key error.
   const purposeLabel = (p: string) => {
     const key = `purpose.${p}` as Parameters<typeof t>[0];
     return t.has(key) ? t(key) : p;
   };
   const { data } = await supabase.rpc("my_consents");
-  const mine = (data ?? { account: [], children: [] }) as { account: Row[]; children: Child[]; progress?: Progress[] };
+  const mine = (data ?? { account: [], children: [] }) as { account: Row[]; children: Child[]; progress?: Progress[]; competitions?: Competition[] };
   const progress = mine.progress ?? [];
+  const competitions = mine.competitions ?? [];
   const fmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const when = (iso: string) => fmt.format(new Date(iso));
 
@@ -43,9 +49,9 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="font-display text-h1 text-ink">{t("agreedTitle")}</h1>
         <p className="text-body text-ink-2">{t("agreedIntro")}</p>
-        {(sp.done === "1" || sp.done === "progress") && (
+        {(sp.done === "1" || sp.done === "progress" || sp.done === "entry") && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="consent-done">
-            {sp.done === "1" ? t("takenBack") : t("progressStopped")}
+            {sp.done === "1" ? t("takenBack") : sp.done === "entry" ? te("removed") : t("progressStopped")}
           </p>
         )}
         {sp.e === "1" && (
@@ -117,6 +123,27 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
                   <p className="break-words text-small text-ink-2">{p.page}</p>
                   <p className="text-small text-ink-2">{t("stateYes", { date: when(p.at), version: p.version })}</p>
                   <Confirm label={tp("stop")} question={tp("stopSure")} body={tp("stopBody")} yes={tp("stopYes")} no={tp("stopNo")} action={progressStop} hidden={{ id: p.id, from: "consents" }} testId="progress-stop" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {competitions.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="font-display text-h2 text-ink">{t("entriesTitle")}</h2>
+            <ul className={`${card} divide-y divide-line`}>
+              {competitions.map((c) => (
+                <li key={c.id} className="space-y-1 py-3" data-testid="consent-entry">
+                  <p className="break-words text-body font-semibold text-ink">{t("childLine", { child: c.child, page: c.event })}</p>
+                  <p className="break-words text-small text-ink-2">{c.page} · {when(`${c.date}T12:00:00+05:30`)}</p>
+                  <p className="text-small text-ink-2">{t("stateYes", { date: when(c.at), version: c.version })}</p>
+                  {c.certificate && (
+                    <Link href={certificatePath(c.id)} prefetch={false} className="pressable flex min-h-11 w-fit items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="consent-certificate">
+                      {te("certificate")}
+                    </Link>
+                  )}
+                  <Confirm label={te("takeBack")} question={te("sure", { child: c.child })} body={te("sureBody")} yes={te("yes")} no={te("no")} action={takeBackEntry} hidden={{ entry: c.id }} testId="take-back-entry" />
                 </li>
               ))}
             </ul>

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/waitlist/rules";
-import { ABOUT_MAX, eventPath, NAME_MAX, oneOf, RSVP_PROBLEMS, SAVE_PROBLEMS } from "./rules";
+import { ABOUT_MAX, ENTRY_PROBLEMS, eventPath, NAME_MAX, oneOf, RESULTS, RSVP_PROBLEMS, SAVE_PROBLEMS } from "./rules";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const refresh = () => {
@@ -44,6 +44,56 @@ export async function cancelAnswer(form: FormData): Promise<void> {
   redirect(problem && back !== "/activities" ? `${back}?e=${problem}` : back);
 }
 
+/**
+ * S13d2 · parent: enter one child in a competition. Never without the ticked box; the database checks it again, with
+ * the wording version and language this person read. The child's name never goes into an address (so not into a log).
+ */
+export async function enterChild(form: FormData): Promise<void> {
+  const id = form.get("event");
+  if (!isUuid(id)) redirect("/");
+  let said: string = "box";
+  if (form.get("agree") === "1") {
+    const { data, error } = await (await createSupabaseServer()).rpc("event_entry_add", {
+      p_event: id,
+      p_child: (str(form, "pick") || str(form, "child")).slice(0, 60),
+      p_version: str(form, "version").slice(0, 20),
+      p_locale: str(form, "locale") === "hi" ? "hi" : "en",
+    });
+    const r = data as { ok: boolean; problem?: string } | null;
+    said = error || !r ? "failed" : r.ok ? "done" : (oneOf(ENTRY_PROBLEMS, r.problem) ?? "failed");
+  }
+  refresh();
+  redirect(`${eventPath(id)}?entry=${said}#entry`);
+}
+
+/** S13d2 · parent: take an entry back, from the event or from What you agreed to. Always works, whatever is Off. */
+export async function takeBackEntry(form: FormData): Promise<void> {
+  const entry = form.get("entry");
+  const event = form.get("event");
+  let ok = false;
+  if (isUuid(entry)) {
+    const { data, error } = await (await createSupabaseServer()).rpc("event_entry_remove", { p_entry: entry });
+    ok = !error && data === true;
+  }
+  refresh();
+  if (isUuid(event)) redirect(`${eventPath(event)}?entry=${ok ? "removed" : "failed"}#entry`);
+  redirect(`/profile/consents?${ok ? "done=entry" : "e=1"}`);
+}
+
+/** S13d2 · host: took part, 1st, 2nd, 3rd for the whole list in one Save. An entry taken back meanwhile is skipped. */
+export async function saveResults(form: FormData): Promise<void> {
+  const id = form.get("event");
+  if (!isUuid(id)) redirect("/host/events");
+  const results: Record<string, string> = {};
+  for (const [k, v] of form.entries()) if (k.startsWith("r-") && isUuid(k.slice(2))) results[k.slice(2)] = oneOf(RESULTS, v) ?? "";
+  const { data, error } = await (await createSupabaseServer()).rpc("host_event_results", { p_event: id, p_results: results });
+  const r = data as { ok: boolean; changed?: boolean } | null;
+  refresh();
+  if (error?.code === "55000" || error?.code === "42501") redirect("/host/events");
+  if (!error && r && !r.ok) redirect(`/host/events/${id}`); // cancelled, not started or past 90 days: her event says so
+  redirect(`/host/events/${id}/results?${error || !r ? "e=failed" : r.changed ? "done=changed" : "done=1"}`);
+}
+
 /** Host: add or change an event. The database checks every rule; what she typed comes back with the problem. */
 export async function saveEvent(form: FormData): Promise<void> {
   const page = form.get("page");
@@ -65,12 +115,15 @@ export async function saveEvent(form: FormData): Promise<void> {
     seats: str(form, "seats").slice(0, 6),
     price: str(form, "price").replace(/[₹,\s]/g, "").slice(0, 8),
     photo: isUuid(form.get("photo")) ? str(form, "photo") : "",
+    comp: form.get("comp") === "1" ? "1" : "",
   };
-  const { who, from, to, ...rest } = v;
+  const { who, from, to, comp, ...rest } = v;
+  // S13d2: sent only when the form offered the tick (switches On), so an Off switch never changes a competition.
+  const competition = form.get("comp_shown") === "1" ? { competition: String(comp === "1" && kids && v.kind === "event") } : {};
   const { data, error } = await (await createSupabaseServer()).rpc("host_event_save", {
     p_business: page,
     p_event: event || null,
-    p: { ...rest, age_band: who === "adults" ? "adults" : kids ? from : "", age_band_to: kids ? to : "" },
+    p: { ...rest, ...competition, age_band: who === "adults" ? "adults" : kids ? from : "", age_band_to: kids ? to : "" },
   });
   const r = data as { ok: boolean; problem?: string; taken?: number; id?: string; changed?: boolean } | null;
   if (error || !r?.ok) {

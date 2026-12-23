@@ -65,11 +65,13 @@ export async function adminTrustSet(key: "ratings" | "recommendations", on: bool
   return { ok: true };
 }
 
-/** S13b · Levels and badges, or the families list: On / Off. Off stops saving and showing in the database itself; nothing is deleted. */
-export async function adminToolSet(tool: "levels" | "families" | "events", on: boolean): Promise<Result> {
-  if ((tool !== "levels" && tool !== "families" && tool !== "events") || typeof on !== "boolean") return { ok: false, problem: "failed" };
+const TOOL_SWITCH = { levels: "admin_levels_set", families: "admin_families_set", events: "admin_events_set", competitions: "admin_competitions_set" } as const;
+
+/** S13b · Levels and badges, or the families list (S13d1 events, S13d2 competitions): On / Off. Off stops saving and showing in the database itself; nothing is deleted. */
+export async function adminToolSet(tool: keyof typeof TOOL_SWITCH, on: boolean): Promise<Result> {
+  if (!Object.hasOwn(TOOL_SWITCH, tool) || typeof on !== "boolean") return { ok: false, problem: "failed" };
   if (!(await gateOk())) return { ok: false, problem: "not_admin" };
-  const { error } = await (await createSupabaseServer()).rpc(tool === "levels" ? "admin_levels_set" : tool === "families" ? "admin_families_set" : "admin_events_set", { p_on: on });
+  const { error } = await (await createSupabaseServer()).rpc(TOOL_SWITCH[tool], { p_on: on });
   if (error) return { ok: false, problem: error.code === "42501" ? "not_admin" : "failed" };
   revalidatePath("/", "layout");
   return { ok: true };

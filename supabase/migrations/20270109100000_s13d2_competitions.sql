@@ -359,7 +359,10 @@ begin
                 || case when card ? 'competition' then jsonb_build_object('entries', coalesce((
                      select jsonb_agg(jsonb_build_object('id', x.id, 'child', x.child_first_name, 'result', x.result) order by x.agreed_at, x.id)
                        from public.event_entry x where x.rsvp_id = r.id), '[]'::jsonb)) else '{}'::jsonb end
-              order by r.created_at, r.id) from public.event_rsvp r where kept and r.event_id = e.id and r.answer = 'going'), '[]'::jsonb));
+              order by r.created_at, r.id) from public.event_rsvp r where kept and r.event_id = e.id and r.answer = 'going'), '[]'::jsonb))
+    -- S13d2: until when a parent can still enter a child.
+    || case when card ? 'competition' then jsonb_build_object('enter_until', (private.entry_closes(e) at time zone 'Asia/Kolkata')::date,
+         'can_enter', e.status = 'on' and b.status = 'live' and private.clock() < private.entry_closes(e)) else '{}'::jsonb end;
 end;
 $function$;
 

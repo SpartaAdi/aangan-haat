@@ -26,12 +26,12 @@ export type PosterSpec = {
 /** A5 at 300 dpi. */
 export const POSTER_PX = { w: 1748, h: 2480 } as const;
 
-const INK = "#1e1a2b";
-const INK2 = "#55506a";
+export const INK = "#1e1a2b";
+export const INK2 = "#55506a";
 const INK3 = "#6e6985";
-const BRAND = "#5b2ee0";
-const DISPLAY = '"Baloo 2", "Mukta", system-ui, sans-serif';
-const BODY = '"Mukta", "Noto Sans Devanagari", system-ui, sans-serif';
+export const BRAND = "#5b2ee0";
+export const DISPLAY = '"Baloo 2", "Mukta", system-ui, sans-serif';
+export const BODY = '"Mukta", "Noto Sans Devanagari", system-ui, sans-serif';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -84,9 +84,10 @@ function balanced(ctx: Ctx, tokens: string[], joiner: string, width: number): st
   return greedy(ctx, tokens, joiner, hi);
 }
 
-type Block = { h: number; draw: (top: number) => void };
+export type Block = { h: number; draw: (top: number) => void };
 
-function textBlock(ctx: Ctx, opts: { text: string; font: string; size: number; lh: number; color: string; width: number; balance?: boolean; url?: boolean }): Block {
+/** Centred on the sheet: `sheetW` is its width in pixels (the poster's unless given). */
+export function textBlock(ctx: Ctx, opts: { text: string; font: string; size: number; lh: number; color: string; width: number; balance?: boolean; url?: boolean; sheetW?: number }): Block {
   ctx.font = opts.font;
   const tokens = opts.url ? (opts.text.match(/[^/\-.]*[/\-.]?/g) ?? []).filter(Boolean) : opts.text.split(/\s+/).filter(Boolean);
   const joiner = opts.url ? "" : " ";
@@ -97,7 +98,7 @@ function textBlock(ctx: Ctx, opts: { text: string; font: string; size: number; l
     draw: (top) => {
       ctx.font = opts.font;
       ctx.fillStyle = opts.color;
-      lines.forEach((l, i) => ctx.fillText(l, POSTER_PX.w / 2, top + (i + 0.5) * step));
+      lines.forEach((l, i) => ctx.fillText(l, (opts.sheetW ?? POSTER_PX.w) / 2, top + (i + 0.5) * step));
     },
   };
 }
@@ -113,8 +114,10 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
 }
 
 /** Every font face the poster needs, including the Devanagari half, before drawing. */
-export async function loadPosterFonts(spec: PosterSpec): Promise<void> {
-  const sample = [spec.brand, spec.society, spec.category, spec.name, spec.place, spec.scan, spec.contact, spec.preview ?? ""].join(" ");
+export const loadPosterFonts = (spec: PosterSpec) => loadFonts([spec.brand, spec.society, spec.category, spec.name, spec.place, spec.scan, spec.contact, spec.preview ?? ""].join(" "));
+
+/** The app's own fonts for exactly these letters. */
+export async function loadFonts(sample: string): Promise<void> {
   await Promise.all([
     document.fonts.load(`700 40px "Baloo 2"`, sample),
     document.fonts.load(`400 40px "Mukta"`, sample),

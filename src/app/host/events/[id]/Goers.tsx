@@ -11,7 +11,7 @@ import { MESSAGE_MAX, type EventMessage, type Goer } from "@/lib/events/rules";
  * S13d1 · the ready message (hers to change) and who's coming, one WhatsApp button each. The text lives only on this
  * screen: Aangan sends nothing and keeps nothing she types, her flat included.
  */
-export function Goers({ goers, texts, first }: { goers: Goer[]; texts: { kind: EventMessage; text: string }[]; first?: EventMessage }) {
+export function Goers({ goers, texts, first }: { goers: (Goer & { line?: string })[]; texts: { kind: EventMessage; text: string }[]; first?: EventMessage }) {
   const t = useTranslations("events");
   const tm = useTranslations("message");
   const tc = useTranslations("campaign");
@@ -83,6 +83,7 @@ export function Goers({ goers, texts, first }: { goers: Goer[]; texts: { kind: E
                   <span className="min-w-[8rem] flex-1">
                     <span className="block break-words text-body font-semibold text-ink">{name}</span>
                     <span className="block break-words text-small text-ink-2">{[g.tower && tl("tower", { code: g.tower }), te("people", { adults: g.adults, children: g.children })].filter(Boolean).join(" · ")}</span>
+                    {g.line && <span className="block break-words text-small text-ink-2" data-testid="goer-entries">{g.line}</span>}
                     {opened.includes(key) && <span className="block text-small text-ink-2">{tc("opened")}</span>}
                   </span>
                   {g.phone && (

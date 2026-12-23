@@ -84,9 +84,9 @@ export default async function AdminPagesPage() {
       <section className={`${card} space-y-3 p-4`} aria-labelledby="trust-h" data-testid="trust-switches">
         <h2 id="trust-h" className="text-body-strong text-ink">{t("pages.trust.title")}</h2>
         {trust && levels !== null && families !== null && events ? (
-          ([["ratings", trust.ratings], ["recommendations", trust.recommendations], ["levels", levels], ["families", families], ["events", events.on]] as const).map(([k, on]) => (
+          ([["ratings", trust.ratings], ["recommendations", trust.recommendations], ["levels", levels], ["families", families], ["events", events.on], ["competitions", !!events.competitions]] as const).map(([k, on]) => (
             <div key={k} className="space-y-2" data-testid={`switch-${k}`}>
-              <p className="break-words text-body text-ink">{t(`pages.trust.${k}${on ? "On" : "Off"}`)}</p>
+              <p className="break-words text-body text-ink">{t(k === "competitions" && on && !events.on ? "pages.trust.competitionsWait" : `pages.trust.${k}${on ? "On" : "Off"}`)}</p>
               <TrustSwitch name={k} on={on} labels={{ next: t(`pages.trust.${k}Turn${on ? "Off" : "On"}`), working: t("pages.working"), failed: t("pages.failed") }} />
             </div>
           ))

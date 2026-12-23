@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import { dateRange, dayDate } from "@/lib/attendance/format";
-import { timeRange } from "@/lib/host/timings";
+import { timeRange } from "@/lib/host/time-range";
 
 /** S13d1 · one-off events, workshops and camps. Pure parts (types, limits, words). The database checks every rule again. */
 export const EVENT_KINDS = ["event", "workshop", "camp"] as const;
@@ -27,8 +27,24 @@ export type EventCard = {
   price: number;
   seats_left: number | null;
   photo: string | null;
+  /** S13d2: only there while it is a competition and both admin switches are On. */
+  competition?: true;
 };
 export type EventRow = Omit<EventCard, "about" | "photo">;
+
+/** S13d2: a child in a competition. `result` null = not recorded yet. */
+export const RESULTS = ["part", "first", "second", "third"] as const;
+export type Result = (typeof RESULTS)[number];
+export type Entry = { id: string; child: string; result: Result | null };
+export type Certificate = { child: string; result: Result; event_id: string; event: string; date: string; host: string | null; page: string };
+/** The sentence a parent ticks for each child (messages event.entry.box). Changed words = a new version. */
+export const ENTRY_CONSENT_VERSION = "child-4";
+export const ENTRY_PROBLEMS = ["box", "gone", "late", "not_going", "consent", "child", "twice", "count", "daily", "failed"] as const;
+/** A first name, as everywhere else. */
+export const CHILD_MAX = 30;
+export const certificatePath = (entry: string) => `/event/certificate/${entry}`;
+/** What the screens call it: "Competition" or its kind. */
+export const kindWord = (e: { kind: EventKind; competition?: true }): EventKind | "competition" => (e.competition ? "competition" : e.kind);
 
 export type MyAnswer = { answer: "going" | "interested"; adults: number; children: number };
 export type EventInfo = EventCard & {
@@ -39,6 +55,10 @@ export type EventInfo = EventCard & {
   host: string | null;
   own: boolean;
   mine: MyAnswer | null;
+  /** S13d2: this person's own entries (someone Going to a competition only). */
+  entries?: Entry[];
+  enter_until?: string;
+  can_enter?: boolean;
 };
 
 export type MyEvent = Omit<EventRow, "price" | "seats_left"> & { page: string; host: string | null; adults: number; children: number; state: EventInfo["state"] };
@@ -60,7 +80,7 @@ export type HostEventRow = {
 };
 export type HostEvents = { live: boolean; events: HostEventRow[] };
 
-export type Goer = { name: string | null; tower: string | null; adults: number; children: number; phone: string | null };
+export type Goer = { name: string | null; tower: string | null; adults: number; children: number; phone: string | null; entries?: Entry[] };
 export type HostEvent = EventCard & {
   page_id: string;
   code: string;
@@ -73,13 +93,18 @@ export type HostEvent = EventCard & {
   people: number | null;
   interested: number | null;
   going: Goer[];
+  enter_until?: string;
+  can_enter?: boolean;
 };
 
-export const SAVE_PROBLEMS = ["page", "over", "name", "about", "kind", "date", "time", "place", "ages", "seats", "price", "days", "far", "past", "hours", "tower", "taken", "children", "photo", "limit", "daily", "failed"] as const;
+export const SAVE_PROBLEMS = ["page", "over", "name", "about", "kind", "date", "time", "place", "ages", "seats", "price", "days", "far", "past", "hours", "tower", "taken", "children", "photo", "limit", "daily", "failed", "competition", "entered", "scored", "fixed"] as const;
 export type SaveProblem = (typeof SAVE_PROBLEMS)[number];
-export const RSVP_PROBLEMS = ["gone", "own", "started", "no_phone", "people", "adults_only", "daily", "full", "seats", "failed"] as const;
+export const RSVP_PROBLEMS = ["gone", "own", "started", "no_phone", "people", "adults_only", "daily", "full", "seats", "failed", "entries"] as const;
 export type RsvpProblem = (typeof RSVP_PROBLEMS)[number];
 export const oneOf = <T extends string>(list: readonly T[], v: unknown): T | null => ((list as readonly unknown[]).includes(v) ? (v as T) : null);
+
+/** S13d2: "Ask for the clubhouse" is for hosts with an open class or event page. No switch decides it. */
+export const canAskClubhouse = (pages: { type: string; closed_at?: string | null }[]) => pages.some((p) => !p.closed_at && (p.type === "class" || p.type === "event"));
 
 export const eventPath = (id: string) => `/event/${id}`;
 export const EVENT_PATH = /^\/event\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

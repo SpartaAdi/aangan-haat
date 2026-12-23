@@ -146,7 +146,7 @@ select throws_ok(format($$ insert into public.event (business_id, name, kind, st
 set local role authenticated;
 select pg_temp.h();
 select is(pg_temp.save('{"competition":"false"}', pg_temp.v('draw')) ->> 'ok', 'true', 'before anyone enters she can take the tick off');
-select ok(not public.host_event(pg_temp.v('draw')) ? 'competition', 'and it is a normal event');
+select ok(not public.host_event(pg_temp.v('draw')) ?| array['competition', 'can_enter', 'enter_until'], 'and it is a normal event');
 select is(pg_temp.save('{}', pg_temp.v('draw')) ->> 'ok', 'true', 'and put it back');
 select is((public.host_event_save(pg_temp.biz(), pg_temp.v('draw'), pg_temp.form() - 'competition')) ->> 'ok', 'true', 'the old app sends no tick at all');
 select is(public.host_event(pg_temp.v('draw')) ->> 'competition', 'true', '… and it stays a competition');
@@ -307,6 +307,7 @@ set local role authenticated;
 select pg_temp.h();
 select is(pg_temp.res('draw', jsonb_build_object(pg_temp.entry('draw', 'Aarav'), 'part', gen_random_uuid(), 'second')), '{"ok":true,"changed":true}'::jsonb, 'an entry taken back is skipped: "The list has changed"');
 select is(pg_temp.entries('draw'), 'Aarav:part', 'the rest is saved, and she can correct a place');
+select is((public.host_event(pg_temp.v('draw')) ->> 'can_enter') || ' ' || (public.host_event(pg_temp.v('draw')) ->> 'enter_until'), 'true ' || pg_temp.d(12), 'she sees until when a family can still enter a child');
 select is(pg_temp.res('draw', jsonb_build_object(pg_temp.entry('draw', 'Aarav'), '')) ->> 'ok', 'true', 'back to Not recorded');
 reset role;
 select is((select result_on from public.event_entry where child_first_name = 'Aarav'), null, 'then no date either');

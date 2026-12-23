@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
 import { dayDate } from "@/lib/attendance/format";
-import { timeRange } from "@/lib/host/timings";
+import { timeRange } from "@/lib/host/time-range";
 import { requestTrial } from "@/lib/trials/actions";
 import { bandText, CHILD_BANDS, childNameOk, type RequestProblem, type SavedChild, type TrialBatch } from "@/lib/trials/rules";
 import { cn } from "@/lib/utils";
