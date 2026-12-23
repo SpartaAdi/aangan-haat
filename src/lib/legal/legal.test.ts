@@ -110,6 +110,18 @@ describe("S7c · legal text files", () => {
     expect(read("host")).toContain("Never post or share a list of children's names and results from Aangan.");
   });
 
+  it("@critical S13g2 run 2: the RWA gets totals only; hosts are told, and 'you will be asked first' is still there", () => {
+    const host = read("host");
+    const kept = "- Aangan does not send the RWA any report about you or your page. If that ever changes, you will be asked first.\n";
+    expect(host).toContain(
+      kept +
+        "- {{OPERATOR}} may give the RWA a monthly page of totals for the whole society, such as how many classes were held. It never names or points to a host, a page, a tower or a family, and a total that comes from fewer than 5 hosts is left out.\n",
+    );
+    expect(read("privacy")).toContain(
+      "| The RWA | {{OPERATOR}} may give it a monthly page of totals for the whole society, such as how many classes were held. A total that comes from fewer than 5 hosts is left out. Never a name, number, flat, tower, page, fee or child |",
+    );
+  });
+
   it("the address is a tower, never a flat", () => {
     expect(OPERATOR.address).toMatch(/Tower B2/);
     expect(OPERATOR.address).not.toMatch(/[AB]\d{1,2}-\d{3,4}/);

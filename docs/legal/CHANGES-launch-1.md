@@ -140,6 +140,8 @@ Added inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no
 11. **The switch (Competitions) is Off when this goes live**, and works only while Events is On too. LAWYER-CHECKS rows 66 and 67.
 
 ## S13g2 run 1 additions to `launch-1` (written 23 Dec 2026), no re-accept
+**Live since 23 Dec 2026, 18:28 IST** (PR #46 merged as `0a0333e`; the Vercel deployment succeeded at 18:31 IST).
+
 Added inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no real residents yet"). It must be live **before 3 Jan 2027**. Nobody is asked again; no consent sentence, box, version or saved yes changed. Privacy Notice only:
 1. **§2, what we keep.** Was "Complaints and help requests (your text, a category, our reply)", from "You". Now "…(your text, a category, our reply) **and, for a complaint, private notes Aditya Singh writes while handling it**", from "You; Aditya Singh for the notes".
 2. **§4, Aditya as admin.** New sentence: "Only Aditya Singh sees the private notes on a complaint."
@@ -147,4 +149,12 @@ Added inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no
 4. **§8, see what we hold about you.** Added after the Excel file: "**The file says how many private notes there are about your complaints, not what they say: ask us about them and we reply within 15 days.**"
 5. **Not changed:** the "In short" summaries (read again in English and Hindi, still true), Terms, Host Agreement, Contact, the consent screen.
 6. **No line needed:** the FSSAI guide and new ideas hold no one's personal data. What neighbours typed is still never copied anywhere.
-7. LAWYER-CHECKS **row 68**. The two lines about the RWA's monthly page (Host Agreement §3, Privacy §4) are run 2.
+7. LAWYER-CHECKS **row 68**. The two lines about the RWA's monthly page (Host Agreement §3, Privacy §4) are run 2, below.
+
+## S13g2 run 2 additions to `launch-1` (written 23 Dec 2026), no re-accept
+Added inside `launch-1` with Aditya's OK (Q5: yes, and "no real residents yet"). It must be live **before 3 Jan 2027**. Nobody is asked again; no consent sentence, box, version or saved yes changed. Two lines:
+1. **Host Agreement §3.** Both old sentences stay, word for word: "Aangan does not send the RWA any report about you or your page. If that ever changes, you will be asked first." **New line right after them:** "Aditya Singh may give the RWA a monthly page of totals for the whole society, such as how many classes were held. It never names or points to a host, a page, a tower or a family, and a total that comes from fewer than 5 hosts is left out."
+2. **Privacy §4, who sees what. New row "The RWA":** "Aditya Singh may give it a monthly page of totals for the whole society, such as how many classes were held. A total that comes from fewer than 5 hosts is left out. Never a name, number, flat, tower, page, fee or child."
+3. **Not changed:** the "In short" summaries of both (read again in English and Hindi, still true), Terms, Contact, the consent screen.
+4. **Nothing new is kept.** The page is counted when Aditya opens it and is never stored or sent. The admin log keeps one line: that it was opened, and for which month.
+5. LAWYER-CHECKS **row 69**. **The page isn't given to the RWA before the lawyer answers it.** Both lines say "may give", so they are true until then.
