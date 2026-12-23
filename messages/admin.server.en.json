@@ -1,0 +1,41 @@
+{
+  "admin": {
+    "ideas": {
+      "new": "New idea or kit",
+      "what": "What is it?",
+      "pick": "Pick one",
+      "groups": {
+        "idea": "Idea",
+        "kit": "Kit"
+      },
+      "types": {
+        "class": "Classes",
+        "food": "Food",
+        "service": "Services",
+        "made": "Made at home",
+        "event": "Events"
+      },
+      "other": "Other",
+      "whatHint": "You can't change this later. Delete the draft and start again.",
+      "title": "Title",
+      "titleHint": "The web address comes from the title.",
+      "create": "Create draft",
+      "createFailed": "Couldn't create it. Pick what it is, and write a title of 3 to 80 characters.",
+      "created": "Draft ready. Only you can see it.",
+      "ownWords": "Write this in your own words. Never say who asked.",
+      "toPublish": "needed to publish",
+      "missing": "Not published. Still missing: {list}.",
+      "missingSave": "Not saved. Residents can see this one, so it can't lose: {list}. Unpublish it first.",
+      "deleteOpen": "Delete this draft",
+      "deleteSure": "It can't be brought back.",
+      "delete": "Yes, delete it",
+      "deleted": "Deleted.",
+      "unpublishFirst": "Residents can see this one. Unpublish it before you delete it."
+    },
+    "demand": {
+      "idea": "Idea",
+      "draft": "Draft an idea",
+      "draftFailed": "Couldn't make a draft. Check your admin code and try again."
+    }
+  }
+}

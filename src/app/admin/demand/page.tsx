@@ -1,8 +1,9 @@
 import { loadAdminGate } from "@/lib/admin/session";
-import { adminT as t } from "@/lib/admin/t";
+import { adminST as ts, adminT as t } from "@/lib/admin/t";
 import { card, td, th } from "@/lib/admin/ui";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import en from "@messages/en.json";
+import { adminIdeaFromTerm } from "../idea-actions";
 import { adminDemandDelete } from "./actions";
 
 type Term = { term: string; n30: number; n90: number; people: number; known: boolean };
@@ -14,6 +15,8 @@ const dayText = (d: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric"
 /**
  * /admin/demand (S9): what residents asked for in "What are you looking for?". Terms with counts, then the texts with
  * the date only: no name, phone or flat (the database scrubbed those before storing; the person is never returned).
+ * S13g2: "Draft an idea" stands only beside our 32 fixed words and sends that word. A typed text has no such button: the
+ * clean-up can miss a child's name it has never seen, so those words never go anywhere else.
  */
 export default async function DemandPage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
   const sp = await searchParams;
@@ -33,7 +36,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
       )}
       {sp.e && (
         <p role="alert" className="text-body font-semibold text-danger" data-testid="demand-failed">
-          {sp.e === "reason" ? t("demand.needReason") : t("demand.failed")}
+          {sp.e === "reason" ? t("demand.needReason") : sp.e === "draft" ? ts("demand.draftFailed") : t("demand.failed")}
         </p>
       )}
       {d.terms.length === 0 && d.texts.length === 0 ? (
@@ -50,6 +53,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
                   <th className={th}>{t("demand.n90")}</th>
                   <th className={th}>{t("demand.people")}</th>
                   <th className={th}>{t("demand.public")}</th>
+                  <th className={th}>{ts("demand.idea")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -60,6 +64,16 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
                     <td className={td}>{r.n90}</td>
                     <td className={td}>{r.people}</td>
                     <td className={td}>{r.known && r.people >= 2 ? t("demand.yes") : t("demand.no")}</td>
+                    <td className={td}>
+                      {r.known && (
+                        <form action={adminIdeaFromTerm}>
+                          <input type="hidden" name="term" value={r.term} />
+                          <button type="submit" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-brand px-3 text-small font-semibold whitespace-nowrap text-brand" data-testid={`demand-draft-${r.term}`}>
+                            {ts("demand.draft")}
+                          </button>
+                        </form>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

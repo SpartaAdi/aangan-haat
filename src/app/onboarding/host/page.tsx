@@ -12,7 +12,10 @@ export default async function HostJourneyPage({ searchParams }: { searchParams: 
   // S9 Part B "Host this": a new draft with the idea's type, category and title filled in (nothing is published).
   const idea = fresh === "1" && ideaSlug ? await loadIdea(ideaSlug) : null;
   const prefill: HostPrefill | undefined =
-    idea && isCategory(idea.type, idea.category) ? { type: idea.type, category: idea.category, name: idea.title.slice(0, 60) } : undefined;
+    idea && isCategory(idea.type, idea.category)
+      ? // S13g2: "Other" asks for its own words on step 2, so the idea's title goes there too (she can change it).
+        { type: idea.type, category: idea.category, categoryOther: idea.category === "other" ? idea.title.slice(0, 40).trim() : "", name: idea.title.slice(0, 60) }
+      : undefined;
   // S10c: a signed-in host with a confirmed flat puts an "at home" page in her own tower only.
   const account = await accountOrGuest().catch(() => null);
   const homeTower = account?.profile.flat_status === "verified" ? (account.profile.tower?.code ?? undefined) : undefined;
