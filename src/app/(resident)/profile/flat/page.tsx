@@ -28,9 +28,8 @@ export default async function FlatPage() {
 
   return (
     <>
-      <TopBar title={title} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={title} start={<BackToAccount label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{title}</h1>
 
         {view.state === "review" && (
           <section className={card} aria-live="polite">

@@ -23,9 +23,8 @@ export default async function WhenPage() {
   const t = await getTranslations("when");
   return (
     <>
-      <TopBar title={t("title")} start={<BackToPage />} />
+      <TopBar main title={t("title")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         <p className="text-body text-ink-2">{t("intro")}</p>
         <WhenForm type={page.type} initial={page.timings} />
       </main>

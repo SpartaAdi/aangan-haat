@@ -42,10 +42,9 @@ export default async function FamiliesPage() {
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackLink href="/host/more" label={tc("back")} />} />
+      <TopBar main title={t("title")} start={<BackLink href="/host/more" label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12" data-testid="families">
         <header className="space-y-1">
-          <h1 className="break-words font-display text-h1 text-ink">{t("title")}</h1>
           <p className="text-body text-ink-2">{t("intro")}</p>
         </header>
         {!list.ok && (
@@ -68,7 +67,7 @@ export default async function FamiliesPage() {
         {groups.length > 1 && (
           <nav aria-label={t("title")} className="flex flex-wrap gap-2">
             {groups.map(({ group, families: f }) => (
-              <a key={group} href={`#g-${group}`} className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-field bg-surface px-3 py-1 text-body text-ink">
+              <a key={group} href={`#g-${group}`} className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line bg-surface px-3 py-1 text-body text-ink">
                 {t(`group.${group}`)} · {f.length}
               </a>
             ))}

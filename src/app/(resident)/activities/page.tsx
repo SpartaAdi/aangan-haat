@@ -182,7 +182,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
           </>
         }
       />
-      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+      <main className="tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         <h1 className="sr-only">{t("title")}</h1>
         {cards.length > 0 && <MatchCards cards={cards} />}
         {weekShows(week) && <ThisWeek lines={week} today={indiaToday()} locale={loc} />}

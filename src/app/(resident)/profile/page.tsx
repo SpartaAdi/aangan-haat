@@ -61,7 +61,7 @@ export default async function ProfilePage() {
   return (
     <>
       <TopBar title={t("titleN")} action={<ModePill account={account} />} />
-      <main className="mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32">
+      <main className="tab-enter mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32">
         {account ? (
           <section className={`${card} py-3`} data-testid="profile-you">
             <div className="flex items-center gap-3">

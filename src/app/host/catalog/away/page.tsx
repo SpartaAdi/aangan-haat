@@ -23,9 +23,8 @@ export default async function AwayPage({ searchParams }: { searchParams: Promise
   const today = indiaToday();
   return (
     <>
-      <TopBar title={t("awayTitle")} start={<Back href="/host/catalog" />} />
+      <TopBar main title={t("awayTitle")} start={<Back href="/host/catalog" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("awayTitle")}</h1>
         <p className="text-body text-ink-2">{t("awayIntro")}</p>
         <Problem text={sp.e ? t("errAway") : null} />
         {mine.away_until && (

@@ -1,6 +1,6 @@
 import { Bookmark, MapPin } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import type { CategoryKey } from "@/design/tokens";
 import { cn } from "@/lib/utils";
 import { CategoryIcon, categoryClasses } from "./CategoryIcon";
@@ -55,7 +55,24 @@ export type ListingCardProps = ListingCardData & {
   note?: string;
   className?: string;
   testId?: string;
+  /** R1: the page's code, so its name can travel from the card to the page. Once per screen, or left out. */
+  travels?: string;
 };
+
+const OPEN_PAGE = ["open-page"];
+
+/**
+ * R1 motion · a page opened from its card: the name moves from the card to the top of the page (220 ms), where the
+ * browser can. Only for a tap on the card; Back and every other road stay still, and nothing waits for it.
+ */
+export function PageName({ code, children }: { code?: string; children: ReactNode }) {
+  if (!code) return children;
+  return (
+    <ViewTransition name={`page-${code}`} share={{ "open-page": "page-name", default: "none" }} default="none">
+      {children}
+    </ViewTransition>
+  );
+}
 
 /**
  * ListingCardView — S9c V-2: a compact rectangle (about 3 per screen at 320 px). Text on the left, one photo
@@ -66,7 +83,7 @@ export type ListingCardProps = ListingCardData & {
  * server-rendered feed ships no JS for it. Client screens use ListingCard, which passes useTranslations' t.
  */
 export function ListingCardView({ t, ...props }: ListingCardProps & { t: ListingT }) {
-  const { title, hostName, category, place, ageBand, when, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId } = props;
+  const { title, hostName, category, place, ageBand, when, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId, travels } = props;
   const c = categoryClasses[category];
   const hasSave = !!saveSlot || !!onSaveChange;
   const showRating = rating && rating.count >= MIN_RATINGS;
@@ -75,19 +92,21 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
     <article className={cn("relative rounded-card bg-surface p-4 shadow-card", className)} data-testid={testId}>
       <div className="flex gap-3">
         <div className={cn("min-w-0 flex-1 space-y-0.5", hasSave && !price && seatsLeft === undefined && !photoUrl && "pr-10")}>
-          <h3 className="line-clamp-2 font-display text-h2 leading-snug text-ink break-words">
-            {href ? (
-              <Link href={href} prefetch={false} className="after:absolute after:inset-0 after:rounded-card after:content-['']">
-                {title}
-              </Link>
-            ) : onOpen ? (
-              <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:rounded-card after:content-['']">
-                {title}
-              </button>
-            ) : (
-              title
-            )}
-          </h3>
+          <PageName code={travels}>
+            <h3 className="line-clamp-2 font-display text-h2 leading-snug text-ink break-words">
+              {href ? (
+                <Link href={href} prefetch={false} transitionTypes={travels ? OPEN_PAGE : undefined} className="after:absolute after:inset-0 after:rounded-card after:content-['']">
+                  {title}
+                </Link>
+              ) : onOpen ? (
+                <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:rounded-card after:content-['']">
+                  {title}
+                </button>
+              ) : (
+                title
+              )}
+            </h3>
+          </PageName>
 
           <p className="flex flex-wrap items-center gap-x-1.5 text-small text-ink-3">
             <CategoryIcon category={category} className={cn("size-4 shrink-0", c.ink)} strokeWidth={2} />

@@ -1,4 +1,4 @@
-import { ChevronRight, Download, FileText, LifeBuoy, ListChecks, LogOut, Repeat, Settings, Star, Trash2 } from "lucide-react";
+import { BellRing, ChevronRight, Download, FileText, LifeBuoy, ListChecks, LogOut, Repeat, Star, Trash2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { switchMode } from "@/app/onboarding/actions";
@@ -82,7 +82,7 @@ export async function AccountGroups({
       {account && (
         <section className={card}>
           <Link href="/profile/settings" prefetch={false} className={row} data-testid="settings-row" data-more-row="settings">
-            <Settings className="size-5 shrink-0 text-brand" aria-hidden />
+            <BellRing className="size-5 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-body font-semibold text-ink">{t("settingsN")}</span>
               <span className="block break-words text-small text-ink-2">{settingsBody}</span>

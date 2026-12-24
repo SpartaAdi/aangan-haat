@@ -16,9 +16,8 @@ export default async function ProfileAlertsPage() {
   const host = account.profile.roles.includes("host");
   return (
     <>
-      <TopBar title={t("pageTitle")} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={t("pageTitle")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("pageTitle")}</h1>
         <AlertsPanel mode={pushMode()} publicKey={vapidPublicKey()} who={host ? "host" : "parent"} />
         <section className="rounded-card bg-surface p-4 shadow-card">
           <h2 className="text-body-strong text-ink">{t("whatTitle")}</h2>

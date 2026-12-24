@@ -43,6 +43,7 @@ import { isAway } from "@/lib/catalog/rules";
 import { indiaToday } from "@/lib/attendance/rules";
 import { eventPath, eventWhen, kindWord } from "@/lib/events/rules";
 import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
+import { PageName } from "@/components/aangan/ListingCardView";
 import { PageFacts, PageStars, RecommendButton } from "@/components/aangan/trust/PageTrust";
 import { Gallery } from "./Gallery";
 import { LanguageBar } from "./LanguageBar";
@@ -231,7 +232,9 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               {category}
             </p>
             <div className="mt-1 flex items-start justify-between gap-3">
-              <h1 className="min-w-0 break-words font-display text-h1 text-ink">{page.name}</h1>
+              <PageName code={page.code}>
+                <h1 className="min-w-0 break-words font-display text-h1 text-ink">{page.name}</h1>
+              </PageName>
               {!tc && <SaveHeart id={page.id} code={page.code} signedIn={!!user} back={pagePath(page.code, page.name)} />}
             </div>
             <PageStars trust={page.trust} />

@@ -54,9 +54,8 @@ export default async function CatalogItemPage({ searchParams }: { searchParams: 
   const url = supabaseConfig()?.url ?? "";
   return (
     <>
-      <TopBar title={title} start={<Back href="/host/catalog" />} />
+      <TopBar main title={title} start={<Back href="/host/catalog" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{title}</h1>
         <Problem text={err} />
         <form action={saveCatalogItem} className="space-y-5" data-testid="catalog-form">
           <input type="hidden" name="page" value={page.id} />
@@ -66,14 +65,15 @@ export default async function CatalogItemPage({ searchParams }: { searchParams: 
             <label htmlFor="name" className={label}>{t("itemName", { kind })}</label>
             <input id="name" name="name" className={input} defaultValue={v.name} maxLength={60} placeholder={t("itemNameHint", { kind })} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="price" className={label}>{tf("price")}</label>
+          {/* The two boxes stand level, also when one label takes two lines. */}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+            <div className="row-span-3 grid grid-rows-subgrid">
+              <label htmlFor="price" className={`${label} self-end`}>{tf("price")}</label>
               <input id="price" name="price" className={input} inputMode="decimal" defaultValue={v.price} required />
               <PriceHelp per="item" target="price" />
             </div>
-            <div className="space-y-1.5">
-              <label htmlFor="unit" className={label}>{t("unit", { kind })}</label>
+            <div className="row-span-3 grid grid-rows-subgrid">
+              <label htmlFor="unit" className={`${label} self-end`}>{t("unit", { kind })}</label>
               <input id="unit" name="unit" className={input} defaultValue={v.unit} maxLength={20} placeholder={t("unitHint", { kind })} />
             </div>
           </div>
@@ -117,7 +117,7 @@ export default async function CatalogItemPage({ searchParams }: { searchParams: 
                           // eslint-disable-next-line @next/next/no-img-element -- public bucket file, no image service (S4)
                           <img src={photoUrl(url, page.id, ph.id, "small")} alt={t("photoN", { n: i + 1 })} width={48} height={48} className="size-12 rounded-chip object-cover" />
                         ) : (
-                          <span className="text-small text-ink-2">{t("photoReview", { n: i + 1 })}</span>
+                          <span className="text-small">{t("photoReview", { n: i + 1 })}</span>
                         )}
                       </label>
                     ))}

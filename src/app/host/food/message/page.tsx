@@ -22,9 +22,8 @@ export default async function FoodMessagePage() {
   const text = t("msgText", { page: page.name, items, url: pageUrl(origin, page.page_code, page.name) });
   return (
     <>
-      <TopBar title={t("msgTitle")} start={<Back href="/host/today" />} />
+      <TopBar main title={t("msgTitle")} start={<Back href="/host/today" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("msgTitle")}</h1>
         <p className="text-body text-ink-2">{t("msgIntro")}</p>
         {on.length === 0 ? (
           <EmptyState className="empty-cat-food" icon={<MessageCircle />} title={t("msgNone")} cta={{ label: t("menuTitle"), href: "/host/food/menu" }} />

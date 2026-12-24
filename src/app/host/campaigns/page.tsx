@@ -23,9 +23,8 @@ export default async function CampaignsPage() {
   if (!page || (people.ok && !people.data)) redirect("/host/more");
   return (
     <>
-      <TopBar title={t("title")} start={<BackLink href="/host/more" label={tc("back")} />} />
+      <TopBar main title={t("title")} start={<BackLink href="/host/more" label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12" data-testid="campaigns">
-        <h1 className="break-words font-display text-h1 text-ink">{t("title")}</h1>
         {people.ok && people.data ? (
           <OfferText people={people.data} page={page.name} me={firstName(account.profile.full_name) || page.name} />
         ) : (

@@ -71,6 +71,7 @@ export async function FeedList({
               t={tl}
               {...toData(c)}
               testId={anchors ? "feed-card" : "trending-card"}
+              travels={anchors ? c.code : undefined}
               href={pagePath(c.code, c.name)}
               saveSlot={
                 <form action={saveToggle}>

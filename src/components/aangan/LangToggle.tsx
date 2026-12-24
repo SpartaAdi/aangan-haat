@@ -1,12 +1,11 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/** The sheet (and Vaul with it) loads on the first tap, so the button costs every screen almost nothing. */
-const LangSheet = dynamic(() => import("./LangSheet").then((m) => m.LangSheet), { ssr: false });
+type Sheet = typeof import("./LangSheet").LangSheet;
 
 /** A sign, not a word: the same in both languages. */
 const BIGGER = "A+";
@@ -18,7 +17,15 @@ const BIGGER = "A+";
 export function LangToggle({ className }: { className?: string }) {
   const t = useTranslations("lang");
   const locale = useLocale();
-  const [open, setOpen] = useState<boolean | null>(null);
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  // The sheet (and Vaul with it) loads on the first tap, so the button costs every screen almost nothing.
+  const [LangSheet, setSheet] = useState<Sheet | null>(null);
+  const show = () => {
+    setOpen(true);
+    // The old full page does the same job, should the sheet's file not come.
+    if (!LangSheet) import("./LangSheet").then((m) => setSheet(() => m.LangSheet)).catch(() => router.push("/language"));
+  };
   // Keep <html lang> in step so screen readers and fonts switch with the words.
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -31,14 +38,14 @@ export function LangToggle({ className }: { className?: string }) {
         // Spoken name starts with the visible text (WCAG 2.5.3 label-in-name), then says what it does.
         aria-label={`${other} ${BIGGER} · ${t("sheetTitle")}`}
         aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
+        onClick={show}
         className={cn("pressable flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1 rounded-pill px-2 text-small font-bold text-ink-2", className)}
         data-testid="lang-button"
       >
-        <span lang={locale === "hi" ? "en" : "hi"}>{other}</span>
+        <span lang={locale === "hi" ? "en" : "hi"}>{other}</span>{" "}
         <span className="text-h2 leading-none">{BIGGER}</span>
       </button>
-      {open !== null && <LangSheet open={open} onOpenChange={setOpen} />}
+      {LangSheet && <LangSheet open={open} onOpenChange={setOpen} />}
     </>
   );
 }

@@ -559,7 +559,12 @@ html[data-text="large"] {
   stroke-width: 2.4;
 }
 
-/* The top bar's line: only once something has scrolled under it. No script; where a browser can't, there is no line. */
+/* The top bar's line: only once something has scrolled under it. No script; no line on a page that can't scroll. */
+@keyframes aangan-line-in {
+  to {
+    opacity: 1;
+  }
+}
 @supports (animation-timeline: scroll()) {
   .top-line::after {
     content: "";
@@ -567,7 +572,8 @@ html[data-text="large"] {
     inset: auto 0 0;
     height: 1px;
     background: var(--color-line);
-    animation: aangan-fade-in linear both;
+    opacity: 0;
+    animation: aangan-line-in linear both;
     animation-timeline: scroll(root);
     animation-range: 0 24px;
   }
@@ -756,4 +762,30 @@ main:has(~ [data-testid="att-bar"]) {
 .date-col:has(.date-real:focus-visible) .date-box {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* A tick inside a chip that turns violet when chosen: white box, dark tick, so it still shows (R1). */
+label.rounded-pill:has(input:checked) input {
+  accent-color: var(--color-surface);
+}
+
+/* ---------- R1 · motion between screens ---------- */
+/* Changing tabs: a short fade, nothing slides. */
+.tab-enter {
+  animation: aangan-fade-in 120ms linear backwards;
+}
+/* A card opens its page: the name travels, the rest fades. Taps go through while it runs. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
 }

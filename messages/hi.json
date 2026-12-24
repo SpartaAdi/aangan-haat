@@ -2850,7 +2850,8 @@
     "dueLine": "{plan} · {month}",
     "dueAskText": "नमस्ते {name}, {page} से {month} का टिफ़िन: {total}। UPI से {upi} पर भेज सकते हैं। धन्यवाद!",
     "dueAskTextNoUpi": "नमस्ते {name}, {page} से {month} का टिफ़िन: {total}। धन्यवाद!",
-    "removedCustomer": "हटाया गया ग्राहक"
+    "removedCustomer": "हटाया गया ग्राहक",
+    "markPaid": "पेमेंट मिला"
   },
   "catalog": {
     "listTitle": "{kind, select, service {आपकी सर्विस} other {आपके आइटम}}",
@@ -3009,7 +3010,8 @@
     "tipMore": "और पढ़ें",
     "tipLess": "कम",
     "moreTips": "आपके पेज के लिए टिप्स",
-    "moreTipsNote": "छोटे, काम के सुझाव"
+    "moreTipsNote": "छोटे, काम के सुझाव",
+    "tipsEmptyCta": "मेरे पेज पर जाएं"
   },
   "price": {
     "link": "दाम तय करने में मदद",

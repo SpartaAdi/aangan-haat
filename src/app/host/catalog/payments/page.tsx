@@ -35,9 +35,8 @@ export default async function CatalogPaymentsPage() {
   ]);
   return (
     <>
-      <TopBar title={tf("payTitle")} start={<Back href="/host/today" />} />
+      <TopBar main title={tf("payTitle")} start={<Back href="/host/today" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{tf("payTitle")}</h1>
         <p className="text-body text-ink-2">{t("payIntro", { kind })}</p>
         <UpiCard pageId={page.id} upi={upi} same={sameUpiFor(upis, page.id)} />
         {rows.length === 0 ? (
@@ -59,7 +58,7 @@ export default async function CatalogPaymentsPage() {
                   </p>
                   <CopyShare text={upi ? t("payAskText", { ...vars, upi }) : t("payAskTextNoUpi", vars)} testId="catalog-pay-ask" />
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-small font-semibold text-ink-2">{tf("paid")}:</span>
+                    <span className="text-small font-semibold text-ink-2">{tf("markPaid")}:</span>
                     {(["upi", "cash", "other"] as const).map((m) => (
                       <form key={m} action={setCatalogJobPaid}>
                         <input type="hidden" name="job" value={j.id} />

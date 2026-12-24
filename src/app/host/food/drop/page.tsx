@@ -61,9 +61,8 @@ export default async function DropPage({
 
   return (
     <>
-      <TopBar title={t("dropTitle")} start={<Back href="/host" />} />
+      <TopBar main title={t("dropTitle")} start={<Back href="/host" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("dropTitle")}</h1>
         <p className="text-body text-ink-2">{t("dropIntro")}</p>
         {status && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="drop-status">

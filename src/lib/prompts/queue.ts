@@ -64,26 +64,29 @@ function write(before: Memory, m: Memory) {
   }
 }
 
-/** Root layout: this day counts, and every tap keeps the visit open. */
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+/** After the screen is up (src/lib/visit.ts): this day counts, and every tap keeps the visit open. */
 export function watchVisit(): () => void {
   const tap = () => {
     const m = read();
     write(m, tapped(m, Date.now()));
   };
   const m = read();
-  write(m, opened(m, new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })));
+  write(m, opened(m, today()));
   addEventListener("pointerdown", tap, { passive: true, capture: true });
   return () => removeEventListener("pointerdown", tap, { capture: true });
 }
 
-export const mayAsk = (id: PromptId): boolean => may(read(), id, Date.now());
+export const mayAsk = (id: PromptId): boolean => may(opened(read(), today()), id, Date.now());
 
 /** Take this visit's one place. False = something else has it, or it isn't this card's time. */
 export function claim(id: PromptId): boolean {
-  const m = read();
+  const before = read();
+  const m = opened(before, today()); // today counts, even when a card asks before the day was written down
   const now = Date.now();
   if (!may(m, id, now)) return false;
-  write(m, asked(m, id, now));
+  write(before, asked(m, id, now));
   return true;
 }
 

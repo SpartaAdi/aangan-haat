@@ -28,9 +28,8 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
   const adding = addDay !== null && !batch.days.includes(addDay);
   return (
     <>
-      <TopBar title={t("editTitle")} start={<BackToBatches href={`/host/batches/${batch.id}`} />} />
+      <TopBar main title={t("editTitle")} start={<BackToBatches href={`/host/batches/${batch.id}`} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("editTitle")}</h1>
         {adding && (
           <p className="rounded-card bg-brand-tint px-4 py-3 text-body text-ink" data-testid="day-added">
             {t("dayAdded", { day: tw(`d${addDay}` as "d1") })}

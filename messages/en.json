@@ -2850,7 +2850,8 @@
     "dueLine": "{plan} · {month}",
     "dueAskText": "Hi {name}, your tiffin from {page} for {month}: {total}. You can pay by UPI to {upi}. Thank you!",
     "dueAskTextNoUpi": "Hi {name}, your tiffin from {page} for {month}: {total}. Thank you!",
-    "removedCustomer": "Removed customer"
+    "removedCustomer": "Removed customer",
+    "markPaid": "Mark paid"
   },
   "catalog": {
     "listTitle": "{kind, select, service {Your services} other {Your items}}",
@@ -3009,7 +3010,8 @@
     "tipMore": "More",
     "tipLess": "Less",
     "moreTips": "Tips for your page",
-    "moreTipsNote": "Short, practical ideas"
+    "moreTipsNote": "Short, practical ideas",
+    "tipsEmptyCta": "Back to my page"
   },
   "price": {
     "link": "Help me set a price",

@@ -13,8 +13,7 @@ export async function SearchBox({ q = "", asking, open = false, autoFocus = fals
   const [t, locale] = await Promise.all([getTranslations("discover"), getLocale()]);
   return (
     <div className="search-wrap relative">
-      <form action="/search" method="get" role="search" className="flex flex-wrap items-center gap-1 rounded-card border-[1.5px] border-ink/15 bg-surface pl-3 focus-within:border-brand" data-testid="search-form">
-        <Search className="size-5 shrink-0 text-ink-3" aria-hidden />
+      <form action="/search" method="get" role="search" className="flex flex-wrap items-center gap-1 rounded-card border-[1.5px] border-field/60 bg-surface pl-4 focus-within:border-brand" data-testid="search-form">
         <label htmlFor="q" className="sr-only">
           {t("searchLabel")}
         </label>

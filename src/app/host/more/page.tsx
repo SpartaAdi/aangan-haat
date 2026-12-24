@@ -75,7 +75,7 @@ export default async function HostMorePage() {
   return (
     <>
       <TopBar main title={t("title")} action={<ModePill account={account} />} />
-      <main className="mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32" data-testid="host-more">
+      <main className="tab-enter mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32" data-testid="host-more">
         {myPage && (
           <>
             <h2 className={groupHead} data-testid="more-group-business">{t("groupBusiness")}</h2>

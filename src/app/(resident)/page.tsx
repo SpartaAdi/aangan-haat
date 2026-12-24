@@ -80,7 +80,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           )
         }
       />
-      <main className="mx-auto max-w-lg px-4 pb-32">
+      <main className="tab-enter mx-auto max-w-lg px-4 pb-32">
         <Toran className="-mx-4 h-10 w-[calc(100%+2rem)]" />
         {/* S9c V-1: one greeting line, no hero card. */}
         <h1 className="pt-3 font-display text-h1 text-ink" data-testid="home-greeting">

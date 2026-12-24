@@ -63,10 +63,9 @@ export default async function ClubhousePage({ searchParams }: { searchParams: Pr
   const start: ClubhouseAsk = { what: e?.name ?? "", date: e?.start_date ?? "", camp: !!e && e.end_date !== e.start_date, from: e?.start ?? "", until: e?.end ?? "", people: e?.seats ? String(e.seats) : "" };
   return (
     <>
-      <TopBar title={t("title")} start={<BackLink href={e ? `/host/events/${e.id}` : "/host/more"} label={tc("back")} />} />
+      <TopBar main title={t("title")} start={<BackLink href={e ? `/host/events/${e.id}` : "/host/more"} label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12" data-testid="clubhouse">
         <header>
-          <h1 className="break-words font-display text-h1 text-ink">{t("title")}</h1>
           <p className="break-words text-body text-ink-2">{t("intro")}</p>
         </header>
         <AskClubhouse key={e?.id ?? "new"} start={start} words={{ en, hi }} me={me} lang={locale} max={MESSAGE_MAX}>

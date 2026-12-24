@@ -32,9 +32,8 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
   const title = t("logOne", { kind });
   return (
     <>
-      <TopBar title={title} start={<Back href="/host/catalog/jobs" />} />
+      <TopBar main title={title} start={<Back href="/host/catalog/jobs" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{title}</h1>
         <Problem text={err} />
         <form action={addCatalogJob} className="space-y-4" data-testid="job-form">
           <input type="hidden" name="page" value={page.id} />

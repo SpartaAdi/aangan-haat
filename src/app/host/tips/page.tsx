@@ -22,12 +22,11 @@ export default async function TipsPage() {
   const [t, tips] = await Promise.all([getTranslations("insights"), loadTips(supabase, locale)]);
   return (
     <>
-      <TopBar title={t("tipsTitle")} start={<BackToPage />} />
+      <TopBar main title={t("tipsTitle")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("tipsTitle")}</h1>
         <p className="text-body text-ink-2">{t("tipsIntro")}</p>
         {tips.length === 0 ? (
-          <EmptyState icon={<Lightbulb />} title={t("tipsEmpty")} />
+          <EmptyState icon={<Lightbulb />} title={t("tipsEmpty")} cta={{ label: t("tipsEmptyCta"), href: "/host" }} />
         ) : (
           <ul className="space-y-3" data-testid="tips-list">
             {tips.map((x) => (

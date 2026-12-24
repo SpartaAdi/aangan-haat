@@ -99,7 +99,7 @@ export default function FilterSheet({
                       onClick={() => toggle(o)}
                       data-testid={`sf-${o.group}-${o.value}`}
                       className={cn(
-                        "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] px-3 text-small font-semibold",
+                        "pressable inline-flex min-h-11 min-w-12 items-center justify-center rounded-pill border-[1.5px] px-3 text-small font-semibold",
                         on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-2",
                       )}
                     >

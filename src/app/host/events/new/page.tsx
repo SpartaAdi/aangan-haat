@@ -18,10 +18,9 @@ export default async function NewEventPage({ searchParams }: { searchParams: Pro
   const [t, tc] = await Promise.all([getTranslations("events"), getTranslations("common")]);
   return (
     <>
-      <TopBar title={t("addTitle")} start={<BackLink href="/host/events" label={tc("back")} />} />
+      <TopBar main title={t("addTitle")} start={<BackLink href="/host/events" label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <header>
-          <h1 className="break-words font-display text-h1 text-ink">{t("addTitle")}</h1>
           <p className="break-words text-body text-ink-2">{page.name}</p>
         </header>
         <EventForm page={page} q={q} />

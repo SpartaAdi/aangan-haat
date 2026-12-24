@@ -31,9 +31,8 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
   const items = [...menu].sort((a, b) => Number(b.on) - Number(a.on));
   return (
     <>
-      <TopBar title={t("logOrder")} start={<Back href={`/host/food/orders?d=${day}`} />} />
+      <TopBar main title={t("logOrder")} start={<Back href={`/host/food/orders?d=${day}`} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("logOrder")}</h1>
         <Problem text={err} />
         <form action={addFoodOrder} className="space-y-4" data-testid="order-form">
           <input type="hidden" name="page" value={page.id} />

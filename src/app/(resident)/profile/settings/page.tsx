@@ -36,9 +36,8 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <TopBar title={t("settingsN")} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={t("settingsN")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("settingsN")}</h1>
 
         {/* S10e Part C4 (Aditya, Q4): one alerts row. On = the Alerts choice + this phone; Off = this phone only.
             "Stop all alerts" (every phone) and the details sit under More. /profile/alerts stays for old links. */}

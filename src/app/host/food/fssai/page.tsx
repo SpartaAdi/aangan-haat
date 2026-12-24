@@ -29,9 +29,8 @@ export default async function FssaiPage({ searchParams }: { searchParams: Promis
   const canEdit = page.status === "draft" && st !== "checked";
   return (
     <>
-      <TopBar title={t("fssaiTitle")} start={<Back href="/host" />} />
+      <TopBar main title={t("fssaiTitle")} start={<Back href="/host" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("fssaiTitle")}</h1>
         <p className="text-body text-ink-2">{t("fssaiIntro")}</p>
         <Problem text={err} />
 

@@ -68,9 +68,8 @@ export default async function InsightsPage() {
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackToPage />} />
+      <TopBar main title={t("title")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("title")}</h1>
         <p className="break-words text-small text-ink-3" data-testid="insights-page-name">{page.name}</p>
 
         {last && !last.empty && (

@@ -133,7 +133,8 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                 prefetch={false}
                 aria-current={on ? "true" : undefined}
                 data-testid={`qf-${o.group}-${o.value}`}
-                className={cn("pressable inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-pill border-[1.5px] px-3 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
+                // `relative`: the hidden word stays inside its chip, so the page can't scroll sideways.
+                className={cn("pressable relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-pill border-[1.5px] px-3 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
               >
                 {on && <Check className="-ml-0.5 mr-1 size-4" strokeWidth={3} aria-hidden />}
                 {o.label}

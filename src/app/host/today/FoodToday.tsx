@@ -40,7 +40,7 @@ export async function FoodToday({ page, account }: { page: MyPage; account: Acco
   return (
     <>
       <TopBar title={tt("title")} action={<ModePill account={account} />} />
-      <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12" data-testid="food-today">
+      <main className="tab-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12" data-testid="food-today">
         <header>
           <h1 className="break-words font-display text-h1 text-ink">{name ? tt("greeting", { name }) : tt("greetingNoName")}</h1>
           <p className="mt-0.5 text-body text-ink-2" data-testid="today-date">

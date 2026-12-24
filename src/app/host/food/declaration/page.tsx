@@ -24,9 +24,8 @@ export default async function DeclarationPage({ searchParams }: { searchParams: 
   const date = done ? new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(done)) : "";
   return (
     <>
-      <TopBar title={t("declTitle")} start={<Back href="/host" />} />
+      <TopBar main title={t("declTitle")} start={<Back href="/host" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("declTitle")}</h1>
         <p className="text-body text-ink-2">{t("declIntro")}</p>
         <Link href="/host/food/fssai?guide=1" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
           {t("guideTitle")}

@@ -66,7 +66,7 @@ function Card({ c, locale, onDone }: { c: ConsentCard; locale: "en" | "hi"; onDo
           {t("cardYes")}
         </button>
         <button type="button" disabled={pending} onClick={() => answer(false)} data-testid="consent-card-not-now"
-          className="pressable inline-flex min-h-12 items-center justify-center rounded-card border-[1.5px] border-field px-5 text-body font-semibold text-ink disabled:opacity-60">
+          className="pressable inline-flex min-h-12 items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-5 text-body font-semibold text-ink disabled:opacity-60">
           {t("cardNotNow")}
         </button>
       </div>

@@ -46,7 +46,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <TopBar title={t("title")} action={<ModePill account={account} />} />
-      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
+      <main className="tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         {rows.length === 0 ? (
           <EmptyState icon={<Bookmark />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
         ) : (

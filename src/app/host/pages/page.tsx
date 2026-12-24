@@ -63,10 +63,9 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackToPage />} />
+      <TopBar main title={t("title")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <header>
-          <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
           <p className="mt-1 text-body text-ink-2">{t("intro", { max: MAX_PAGES })}</p>
         </header>
 

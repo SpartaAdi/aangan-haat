@@ -82,7 +82,7 @@ export function MatchCards({ cards }: { cards: Card[] }) {
             <button type="button" disabled={busy === c.student} aria-busy={busy === c.student} onClick={() => void answer(c, true)} className={`${btn} bg-brand text-white`} data-testid="match-yes">
               {t("yes")}
             </button>
-            <button type="button" disabled={busy === c.student} onClick={() => void answer(c, false)} className={`${btn} border-[1.5px] border-field text-ink`} data-testid="match-no">
+            <button type="button" disabled={busy === c.student} onClick={() => void answer(c, false)} className={`${btn} border-[1.5px] border-line bg-surface text-ink`} data-testid="match-no">
               {t("no")}
             </button>
           </div>

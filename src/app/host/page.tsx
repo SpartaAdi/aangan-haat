@@ -245,7 +245,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <TopBar title={t("bar")} action={<ModePill account={account} />} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+      <main className="tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         {pages.length > 1 && (
           // S6c: which page these settings belong to, and one tap to the others.
           <Link href="/host/pages" prefetch={false} className={`${card} pressable flex min-h-14 items-center gap-3 py-3`} data-testid="page-switch">
@@ -454,7 +454,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           <Link href="/host/pages" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="my-pages-link">
             {tm("link")}
           </Link>
-          <Link href="/host/more" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="page-more-link">
+          <Link href="/host/more" prefetch={false} className="pressable -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="page-more-link">
             {t("profile")}
           </Link>
         </p>
@@ -485,7 +485,7 @@ async function ClosedPage({ page, several }: { page: MyPage; several: boolean })
   return (
     <>
       <TopBar title={t("bar")} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+      <main className="tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <section className={card} data-testid="page-closed">
           <p className="flex items-center gap-2 font-display text-h2 text-ink">
             <XCircle className="size-6 shrink-0 text-ink-3" aria-hidden />
@@ -504,7 +504,7 @@ async function ClosedPage({ page, several }: { page: MyPage; several: boolean })
           <Link href="/host/pages" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="my-pages-link">
             {several ? tm("profileRow") : tm("link")}
           </Link>
-          <Link href="/host/more" prefetch={false} className="inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="page-more-link">
+          <Link href="/host/more" prefetch={false} className="pressable -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="page-more-link">
             {t("profile")}
           </Link>
         </p>

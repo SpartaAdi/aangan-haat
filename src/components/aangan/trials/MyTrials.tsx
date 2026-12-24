@@ -114,7 +114,7 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
               >
                 {t("cancelSure")}
               </button>
-              <button type="button" onClick={() => setAsking(false)} className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-field px-4 text-body font-semibold text-ink">
+              <button type="button" onClick={() => setAsking(false)} className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink">
                 {t("keep")}
               </button>
             </div>

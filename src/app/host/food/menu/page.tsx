@@ -24,9 +24,8 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
   const [t, items, followers, sp] = await Promise.all([getTranslations("food"), loadMenu(supabase, page.id), loadFollowCount(supabase, page.id), searchParams]);
   return (
     <>
-      <TopBar title={t("menuTitle")} start={<Back href="/host" />} />
+      <TopBar main title={t("menuTitle")} start={<Back href="/host" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("menuTitle")}</h1>
         {sp.saved === "1" && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="item-saved">
             {t("saveItem")} ✓

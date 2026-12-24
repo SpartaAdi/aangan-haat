@@ -3,6 +3,7 @@ import { ClipboardList, Download, Plus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { EmptyState } from "@/components/aangan/EmptyState";
+import { MarkBox } from "@/components/aangan/MarkBox";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -42,9 +43,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   ];
   return (
     <>
-      <TopBar title={t("ordersTitle")} start={<Back href="/host/today" />} />
+      <TopBar main title={t("ordersTitle")} start={<Back href="/host/today" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("ordersTitle")}</h1>
 
         <nav className="flex flex-wrap items-center gap-2" aria-label={t("pickupDate")}>
           {days.map((x) => (
@@ -135,8 +135,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                         <input type="hidden" name="order" value={o.id} />
                         <input type="hidden" name="d" value={day} />
                         <input type="hidden" name="status" value={o.status === s ? (s === "collected" ? "ready" : "open") : s} />
-                        <button type="submit" aria-pressed={on} className={cn(pill, on ? "border-success bg-success-tint text-success-ink" : "border-field bg-surface text-ink")} data-testid={`order-${s}`}>
-                          {on ? "✓ " : ""}
+                        <button type="submit" aria-pressed={on} className={cn(pill, on ? "border-success bg-success-tint text-success-ink" : "border-line bg-surface text-ink")} data-testid={`order-${s}`}>
+                          <MarkBox on={on} />
                           {t(s)}
                         </button>
                       </form>
@@ -158,7 +158,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     </>
                   ) : (
                     <>
-                      <span className="text-small font-semibold text-ink-2">{t("paid")}:</span>
+                      <span className="text-small font-semibold text-ink-2">{t("markPaid")}:</span>
                       {(["upi", "cash", "other"] as const).map((m) => (
                         <form key={m} action={setFoodOrderPaid}>
                           <input type="hidden" name="order" value={o.id} />

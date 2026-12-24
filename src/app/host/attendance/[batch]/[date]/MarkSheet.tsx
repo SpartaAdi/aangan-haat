@@ -218,7 +218,7 @@ export function MarkSheet({
 
   return (
     <>
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48" onPointerDownCapture={warmToasts}>
+      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48" onPointerDownCapture={warmToasts}>
         <header className="border-b border-line pb-3">
           <button
             onPointerDown={warmPickers}

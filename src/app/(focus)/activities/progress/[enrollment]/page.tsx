@@ -55,10 +55,9 @@ export default async function ProgressPage({ params, searchParams }: { params: P
 
   return (
     <>
-      <TopBar title={title} start={<BackLink href={p.live ? `/activities/${enrollment}` : "/profile/consents"} label={tb("back")} />} />
+      <TopBar main title={title} start={<BackLink href={p.live ? `/activities/${enrollment}` : "/profile/consents"} label={tb("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32" data-testid="progress" data-state={p.state}>
         <header>
-          <h1 className="break-words font-display text-h1 text-ink">{title}</h1>
           <p className="mt-1 break-words text-body text-ink-2">{sub}</p>
         </header>
         {said && (

@@ -35,12 +35,11 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
 
   return (
     <>
-      <TopBar title={t("title")} />
+      <TopBar main title={t("title")} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <div aria-hidden className="grid size-14 place-items-center rounded-pill bg-sand text-ink-2">
           <Flag className="size-7" />
         </div>
-        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
 
         {done ? (
           <p role="status" className="rounded-card bg-success-tint p-3 text-body font-semibold text-success-ink" data-testid="report-done" data-r={done}>

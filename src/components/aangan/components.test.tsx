@@ -178,8 +178,9 @@ describe("ProgressSteps", () => {
 describe("EmptyState", () => {
   it("always offers a next step", async () => {
     const onClick = vi.fn();
-    renderWithIntl(<EmptyState icon={null} title="Nobody offers this here yet" tips={["a", "b"]} cta={{ label: "Tell us what you need", onClick }} />);
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    renderWithIntl(<EmptyState icon={null} title="Nobody offers this here yet" tips={["What it is for", "Good to know"]} cta={{ label: "Tell us what you need", onClick }} />);
+    expect(screen.getByText("What it is for")).toBeInTheDocument();
+    expect(screen.getByText("Good to know")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tell us what you need" }));
     expect(onClick).toHaveBeenCalled();
   });

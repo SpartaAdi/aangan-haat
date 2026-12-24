@@ -45,9 +45,8 @@ export default async function MenuItemPage({ searchParams }: { searchParams: Pro
   const has = (a: string) => v.allergens.includes(a);
   return (
     <>
-      <TopBar title={title} start={<Back href="/host/food/menu" />} />
+      <TopBar main title={title} start={<Back href="/host/food/menu" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{title}</h1>
         <Problem text={err} />
         <form action={saveMenuItem} className="space-y-5" data-testid="item-form">
           <input type="hidden" name="page" value={page.id} />
