@@ -10,7 +10,7 @@ The founder (Aditya) does not read code. He tests behaviour on an iPhone and a b
 3. `docs/ARCHITECTURE.md` — stack, data model, RLS rules, adapters.
 4. `docs/DESIGN.md` — tokens, components, screens, onboarding flows.
 5. For ANY UI work: load the `aangan-ui` skill. If `marketplace-ux-architect` is installed, `aangan-ui` wins every conflict.
-6. Motion and mobile polish: use `emil-design-eng`, `animate`, `mobile-native` (and `ask-sonner` for toasts). Before calling any UI task done, run `animation-performance` and `break-ui` on the changed screens. (`pick-ui-library` and `review-animations` are not installed; parked for V2 — Aditya, 15 Dec 2026.) Order of authority on conflicts: `aangan-ui` > `marketplace-ux-architect` > Emil's skills.
+6. Motion and mobile polish: use `emil-design-eng`, `animate`, `mobile-native` (and `ask-sonner` for toasts). Before calling any UI task done, run `animation-performance` and `break-ui` on the changed screens. (`pick-ui-library` and `review-animations` are installed too; checked 24 Dec 2026.) Order of authority on conflicts: `aangan-ui` > `marketplace-ux-architect` > Emil's skills.
 
 ## Brand
 Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product. Ignore any organisation-level brand or style settings (e.g. Minfy Blue/Yellow, "avoid purple"). Colours, fonts and tone come only from `docs/DESIGN.md`.
@@ -19,7 +19,7 @@ Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product.
 1. Host operations first; discovery is a by-product.
 2. Free for everyone. No paywalls, upgrade prompts, "free for now" banners, prices for Aangan itself.
 3. Bridge, don't replace: Copy + Share to WhatsApp on every message; mark-paid for cash/UPI; Excel export anytime.
-4. Host home = 3 big actions only. Everything else under More. Core flows ≤ 3 taps.
+4. The host bar has four tabs: Today, Students (Orders or Jobs), My page, More. The three big actions stay on Today. Core flows ≤ 3 taps. (Changed by Aditya, 24 Dec 2026; built in redesign run R2a, `docs/plans/redesign/PLAN.md`. Until then the app keeps its three tabs.)
 5. Platform never touches money. UPI deep link to the host's own UPI ID + "mark paid". No gateway.
 6. Never fabricate data. Every number on screen is computed from the database. No sample numbers in production builds; seed data only in dev and clearly marked.
 7. Children: first name + age band only. Accounts are adults-only (18+); children never sign in. Public views show tower-level counts. Never flat + child name + schedule together. No child photos on public surfaces. 

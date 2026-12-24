@@ -1,0 +1,26 @@
+# Before and after
+
+Left: today's app, running on a test database. Right: the prototype. Both at 320 px, all names invented, phone numbers hidden. The red marks show where a 640 px phone screen ends. Numbers are the height of the whole screen in pixels.
+
+| Screen | Today | New |
+|---|---|---|
+| [Host · Today](01-host-today.webp) | 1,896 | 823 |
+| [Host · Mark attendance](02-attendance.webp) | 1,684 | 743 |
+| [Host · Fees](03-fees.webp) | 5,061 | 1,048 |
+| [Host · a batch and its students](04-students.webp) | 2,087 | 1,418 |
+| [Host · Message](05-message.webp) | 673 | 665 |
+| [Host · Your page → My page](06-my-page.webp) | 1,983 | 1,300 |
+| [Food host · Today](07-food-today.webp) | 913 | 1,069 |
+| [Parent · Home](08-parent-home.webp) | 2,972 | 1,752 |
+| [Parent · My activities → My classes](09-my-classes.webp) | 1,986 | 1,164 |
+| [The page a WhatsApp link opens](10-host-page.webp) | 1,689 | 1,110 |
+| [Hindi, bigger text, very full · Today](11-hindi-full-today.webp) | 3,913 | 1,235 |
+| [Hindi, bigger text, very full · Attendance](12-hindi-full-attendance.webp) | 4,285 | 1,887 |
+| [Hindi, bigger text, very full · Fees](13-hindi-full-fees.webp) | 6,400 | 3,571 |
+| [Hindi, bigger text, very full · Parent Home](14-hindi-full-home.webp) | 6,063 | 2,107 |
+
+**Be fair to today's app when you compare:**
+- The two sides don't hold exactly the same data. The very full pictures (11 to 14) come from two different test sets.
+- The prototype shows drawings where photos will be; today's test pages have no photos.
+- In picture 9 the test parent had not yet confirmed what we keep about the two children, so today's app shows two consent cards. The new app shows them too, first and in full, one after the other. The prototype's parent has already confirmed.
+- Picture 7: the new food screen is *longer*, because the day's orders now stand on it.
