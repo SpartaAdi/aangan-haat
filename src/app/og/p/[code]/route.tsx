@@ -66,7 +66,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
             ))}
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontFamily: "Baloo 2", fontSize: 58, lineHeight: 1, color: colors.brand }}>{facts?.price ?? ""}</div>
+            <div style={{ display: "flex", fontFamily: "Baloo 2", fontSize: 58, lineHeight: 1, color: colors.brand, whiteSpace: "pre" }}>
+              {/* The sign stands alone, in the one font file that has it: the renderer doesn't look for a letter in a second file. */}
+              {(facts?.price ?? "").split(/(₹)/).filter(Boolean).map((part, i) => (
+                <span key={i} style={{ fontFamily: part === "₹" ? "Rupee" : "Baloo 2" }}>{part}</span>
+              ))}
+            </div>
             {/* The sign and the name; with a price beside a photo there is room for the sign only. */}
             <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: "Baloo 2", fontSize: 40, lineHeight: 1 }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- rendered to a PNG by next/og, not a page */}
@@ -87,7 +92,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
       fonts: [
         { name: "Baloo 2", data: baloo, weight: 800, style: "normal" },
         // Only for "₹", which the first file doesn't have.
-        { name: "Baloo 2", data: rupee, weight: 800, style: "normal" },
+        { name: "Rupee", data: rupee, weight: 800, style: "normal" },
         { name: "Mukta", data: mukta, weight: 600, style: "normal" },
       ],
       headers: { "cache-control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" },

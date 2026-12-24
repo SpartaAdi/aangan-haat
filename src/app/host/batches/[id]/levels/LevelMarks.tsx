@@ -142,7 +142,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
                           >
                             <span className="min-w-0 flex-1">
                               <span className="block break-words font-semibold">{l.name}</span>
-                              {l.meaning && <span className="block break-words text-small text-ink-2">{l.meaning}</span>}
+                              {l.meaning && <span className={cn("block break-words text-small", !on && "text-ink-2")}>{l.meaning}</span>}
                             </span>
                             {on && <Check className="tick-in size-5 shrink-0" aria-hidden />}
                           </button>

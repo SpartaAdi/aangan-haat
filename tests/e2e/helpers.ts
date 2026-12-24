@@ -156,7 +156,7 @@ export function speedBound(ms: number, limit: number, label: string): void {
 
 /**
  * The element's own CSS animations and transitions have finished (a toast's entry slide, a step's 220 ms slide-in).
- * Endless ones (spinners, skeleton pulse) are ignored. getAnimations() flushes styles, so a transition that a render
+ * Endless ones (spinners, skeleton pulse) and ones tied to scrolling (the top bar's line, R1) are ignored. getAnimations() flushes styles, so a transition that a render
  * just started is already counted.
  */
 export async function animationsDone(el: import("@playwright/test").Locator, o: { subtree?: boolean } = {}) {
@@ -164,7 +164,7 @@ export async function animationsDone(el: import("@playwright/test").Locator, o: 
   await expect
     .poll(() =>
       el.evaluate(
-        (n, subtree) => n.getAnimations({ subtree }).filter((a) => (a.playState === "running" || a.pending) && a.effect?.getComputedTiming().endTime !== Infinity).length,
+        (n, subtree) => n.getAnimations({ subtree }).filter((a) => a.timeline === document.timeline && (a.playState === "running" || a.pending) && a.effect?.getComputedTiming().endTime !== Infinity).length,
         o.subtree ?? true,
       ),
     )

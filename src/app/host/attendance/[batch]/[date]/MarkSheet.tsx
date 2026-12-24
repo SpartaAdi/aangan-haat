@@ -12,6 +12,7 @@ import { allPresentChanges } from "@/lib/attendance/host-notices";
 import { counts, nextMark, REASONS, type IsoDate, type Reason } from "@/lib/attendance/rules";
 import { notify, TOAST_HOST_EVENT } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { optional } from "@/lib/optional";
 import type { MarkChange, SaveMarksResult } from "../../actions";
 import type { MakeupCtx } from "./MakeupSheet";
 
@@ -27,7 +28,7 @@ const MakeupSheet = dynamic(() => loadMakeup().then((m) => m.MakeupSheet), { ssr
 // draws nothing until a toast, and the first Undo bar then doesn't wait for Sonner (9.9 KB).
 const warmToasts = () => void dispatchEvent(new Event(TOAST_HOST_EVENT));
 // Only needed when a parent's notice is on the list / nobody comes that day: loaded then, not before.
-const SeenMarker = dynamic(() => import("../../SeenMarker").then((m) => m.SeenMarker), { ssr: false });
+const SeenMarker = dynamic(() => optional(import("../../SeenMarker").then((m) => m.SeenMarker)), { ssr: false });
 const EmptyState = dynamic(() => import("@/components/aangan/EmptyState").then((m) => m.EmptyState));
 // S6b: Undo messages on this screen sit at the bottom, just above the button bar (Aditya, 10 Dec, pick 1a).
 const BOTTOM = { position: "bottom-center" } as const;

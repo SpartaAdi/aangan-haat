@@ -196,7 +196,7 @@ test("R1-5 · a wrong address: “This page isn't here” and a way on, in both 
       const res = await p.goto(path);
       expect(res!.status(), path).toBe(404);
       await expect(p.getByRole("heading", { level: 1 }), path).toHaveText(title);
-      await expect(p, path).toHaveTitle(/Aangan Haat/);
+      await expect(p, path).toHaveTitle(locale === "hi" ? /आंगन हाट/ : /Aangan Haat/);
       await expect(p.locator("body"), path).not.toContainText("404");
     }
     await p.getByRole("link", { name: button }).click();

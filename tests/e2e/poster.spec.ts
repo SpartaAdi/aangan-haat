@@ -134,7 +134,7 @@ test.describe("S4b · poster + QR", () => {
       await p.emulateMedia({ media: "print" });
       // A5 at 96 dpi: the name must sit fully inside the sheet, above the QR (wrapped, never cut).
       await p.setViewportSize({ width: 559, height: 794 });
-      await p.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+      await p.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.timeline === document.timeline).map((a) => a.finished)));
       const fit = await p.evaluate(() => {
         const sheet = document.querySelector<HTMLElement>("[data-testid=poster]")!;
         const inner = sheet.querySelector<HTMLElement>(".poster-in")!;

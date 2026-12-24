@@ -39,7 +39,7 @@ Run 1 listed them only as SEC-1 to SEC-5, because this file is public. All five 
 A.1 was the sum of L.1 to L.8, not extra work.
 
 ## What comes next
-1. **The redesign**, R1 to R5, after its own plan. It takes these 11 rows with it: E.1, G.1, G.4, C.3, C.7, G.5, G.6, E.3, A.14, A.17, G.8.
+1. **The redesign**, R1 to R5, after its own plan. It took 11 rows with it. **R1 closed E.1, E.3, G.4, G.5, G.6, G.8 and half of C.7** (24 Dec 2026). Still to come: C.7's other half (R3a), C.3 (R2b), A.14 and A.17 (R4a), G.1.
 2. **Run 3**, the final check. Only it can change the verdict.
 
 ## What only Aditya can do
@@ -58,7 +58,7 @@ Answer yes or no. Menu names may have moved a little.
 | # | Where | Should be |
 |---|---|---|
 | H.1 | Vercel → aangan-haat → Settings → Environment Variables, filter **Production** | None of: `ROSTER_TEST_TOOLS`, `PERF_TRACE`, `FAKE_PUSH_LOG`, `CSP_ENFORCE`, anything starting `MESSAGE_CENTRAL_` |
-| H.2 | Same screen | `NEXT_PUBLIC_SENTRY_DSN` is **not** there |
+| H.2 | Same screen | `NEXT_PUBLIC_SENTRY_DSN` is **not** there (nothing reads it since R1). The new key is `SENTRY_DSN`; Aditya adds it only after R1 is live |
 | H.3 | Supabase → Authentication → Sign In / Providers → Phone | Code expiry is **60** seconds |
 | H.4 | PostHog → Settings → Project | "Discard client IP data" is **on**; session replay is **off** |
 | H.5 | Firebase → Authentication → Settings → Authorized domains | Only `aanganhaat.com`, Firebase's own address and any preview address you still use |
@@ -172,7 +172,7 @@ Gone. `docs/LAUNCH.md` replaced it (`2af8c0e`), with every correction run 1 aske
 | C.4 | 4 · Three big actions, 3 taps | **PASS** | – | Attendance 2 taps, mark a fee paid 3. "Write your own" message is 4 with several classes | – |
 | C.5 | 5 · Never touches money | **PASS** | – | UPI opens the host's own ID; only the host can mark paid; the payment tables are read-only to app users | – |
 | C.6 | 6 · No made-up numbers | **PASS** | – | Every count comes from the database; `/dev/ui` answers 404 on Production; example rows exist only in the admin import template | – |
-| C.7 | 6 · No untrue wording around them | **MOVED** (was FAIL) | Should fix | Was: "We show classes that fit" (onboarding) and "Tell neighbours": the typed text never reaches a neighbour | Moved to the redesign, R1 to R5 |
+| C.7 | 6 · No untrue wording around them | **HALF FIXED** (was FAIL) | Should fix | Was: "We show classes that fit" (onboarding) and "Tell neighbours": the typed text never reaches a neighbour | **Half fixed in R1:** the button says "Ask for it" and the line says when it shows. "We show classes that fit" goes with onboarding in R3a |
 | C.8 | 7 · Never flat + child's name + schedule together | **PASS** | – | Checked screens, previews, posters, alerts, downloads, addresses, certificate, tiffin link, clubhouse message. One private card shows a parent their own child, the time and the host's flat after a trial is accepted (Later) | – |
 | C.9 | 8 · Badge words | **PASS** | – | Both languages searched. No host, page or food is called verified, safe or best | – |
 | C.10 | 9 · Food: declaration ticked, no meat or fish | **FIXED** (was FAIL) | Should fix | Now: **SEC-3**, closed: see the table above. Meat and fish words are read in English, Hinglish and Hindi, on names, About, items, drops and plans (`ae26891`). `saudit2a_page_content` parts 1 and 4. Was: **SEC-3** (declaration). Meat and fish words typed in Hindi or Hinglish passed the food-page filter | – |
@@ -203,9 +203,9 @@ Gone. `docs/LAUNCH.md` replaced it (`2af8c0e`), with every correction run 1 aske
 
 | # | Item | Result | Severity | Evidence | Next step |
 |---|---|---|---|---|---|
-| E.1 | Sentry on the server only | **MOVED** (was FAIL) | Should fix | Was: Confirmed: `src/instrumentation-client.ts` starts it in the browser once the DSN is set. It cleans numbers, emails and flats, but not names inside an error text | Moved to the redesign, R1 to R5 |
+| E.1 | Sentry on the server only | **FIXED** (was FAIL) | Should fix | Was: Confirmed: `src/instrumentation-client.ts` starts it in the browser once the DSN is set. It cleans numbers, emails and flats, but not names inside an error text | **Fixed in R1:** the browser start is gone, the key is server-only (`SENTRY_DSN`), replay stays off, and unit tests (`adapters.test.ts`) prove what is sent |
 | E.2 | PostHog: what really leaves the phone | **PASS** | – | 28 events on about 20 screens, signed out, parent and host: no name, phone, flat, child or search text; no replay, no autocapture. Page title and address are sent, with IDs removed. Matches Privacy §6, except "a few actions" (L.9) | – |
-| E.3 | `more_row_tap` | **MOVED** (was FAIL) | Later | Was: It is on the allowed list, but also carries the full address of the More page. No personal data | Moved to the redesign, R1 to R5 |
+| E.3 | `more_row_tap` | **FIXED** (was FAIL) | Later | Was: It is on the allowed list, but also carries the full address of the More page. No personal data | **Fixed in R1:** the event carries the row's fixed name and no address |
 | E.4 | Any company contacted that Privacy §6 doesn't name? | **PASS** | – | None seen while running, none in the code | – |
 | E.5 | Vercel's free plan | **BLOCKED** | – | The team is on Hobby, which I believe is for personal, non-commercial use, while hosts here earn money. I could not open Vercel's page to confirm | Aditya: read Vercel's Fair Use page, or ask their support |
 
@@ -227,8 +227,8 @@ Gone. `docs/LAUNCH.md` replaced it (`2af8c0e`), with every correction run 1 aske
 | G.1 | Onboarding asks interests and children's ages | **MOVED** (was FAIL) | Should fix | Was: Confirmed: saved, never used. Aditya said stop asking | Moved to the redesign, R1 to R5 |
 | G.2 | iPhone page-load hang | **PASS** | – | 120 loads in the iPhone engine (Profile and Hindi attendance, 30 each on normal and slow 4G): none hung. Slowest heading 2.2 s, slowest full load on slow 4G 4.4 s. Not a real iPhone: one check in the phone test | – |
 | G.3 | Two "Tell neighbours" texts on Production | **BLOCKED** | – | 2 rows, not read by me. Only the admin can see them | Aditya: Admin → Asked for; look for a child's name or a flat |
-| G.4 | Accessibility | **MOVED** (was FAIL) | Should fix | Was: Attendance rows hide the parent's absence note from screen readers; quick filters use the wrong state; `/host/more` has no main heading. Empty My activities is already fine | Moved to the redesign, R1 to R5 |
-| G.5 | Date boxes | **MOVED** (was FAIL) | Later | Was: The phone always sends year-month-day, so nothing gets swapped. A host can still misread mm/dd. Weakest: tiffin start date, which has no limits | Moved to the redesign, R1 to R5 |
-| G.6 | Old text | **MOVED** (was FAIL) | Later | Was: The "coming in a later update" line is never shown (remove it). An ended or cancelled event still says "You're going" | Moved to the redesign, R1 to R5 |
+| G.4 | Accessibility | **FIXED** (was FAIL) | Should fix | Was: Attendance rows hide the parent's absence note from screen readers; quick filters use the wrong state; `/host/more` has no main heading. Empty My activities is already fine | **Fixed in R1:** the row is read aloud with the parent's note, the filters say on or off, More has its heading |
+| G.5 | Date boxes | **FIXED** (was FAIL) | Later | Was: The phone always sends year-month-day, so nothing gets swapped. A host can still misread mm/dd. Weakest: tiffin start date, which has no limits | **Fixed in R1:** one date box in letters everywhere for hosts and residents; the tiffin start has limits |
+| G.6 | Old text | **FIXED** (was FAIL) | Later | Was: The "coming in a later update" line is never shown (remove it). An ended or cancelled event still says "You're going" | **Fixed in R1:** the line is removed; an ended or cancelled event says so |
 | G.7 | Test pages on Production | **BLOCKED** | – | 5 open pages, 3 live, 8 live photos, no food page | Aditya: the last step before launch (order above) |
-| G.8 | Docs | **MOVED** (was FAIL) | Later | Was: `PHONE-TESTS-MAP.md` has no rows for steps 134–143 (144–147 are there). `SEGMENTS.md` milestones are old. Old web address in `PHONE-TESTS.md` lines 8 and 281 | Moved to the redesign, R1 to R5 |
+| G.8 | Docs | **FIXED** (was FAIL) | Later | Was: `PHONE-TESTS-MAP.md` has no rows for steps 134–143 (144–147 are there). `SEGMENTS.md` milestones are old. Old web address in `PHONE-TESTS.md` lines 8 and 281 | **Fixed in R1:** rows for 134 to 143, milestones, web address |

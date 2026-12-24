@@ -269,7 +269,7 @@ test.describe("S13a · host helpers", () => {
         await settled(p);
         if (then) await then(p);
         // Let the screen's fade-in finish, so the screenshot shows it as a person sees it.
-        await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))));
+        await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((a) => a.finished.catch(() => null))));
         expect(await noHorizontalOverflow(p), `${name} at 320 px, Hindi, Bigger text`).toBe(true);
         if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name}.png`, fullPage: name !== "price-sheet" });
       }

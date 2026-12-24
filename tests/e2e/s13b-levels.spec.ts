@@ -321,7 +321,7 @@ test.describe("S13b · Levels and badges", () => {
     sql(`insert into public.batch_level (batch_id, sort, name) values ('${noStudents}', 1, 'Level 1')`);
     const shot = async (p: Page, name: string) => {
       // Opening a student fades the levels in (220 ms): look at it once every animation has ended.
-      await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => null))));
+      await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((x) => x.finished.catch(() => null))));
       expect(await noHorizontalOverflow(p), name).toBe(true);
       await expectFits(p, info, name);
       if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name.replace(/\W+/g, "-")}.png`, fullPage: true });

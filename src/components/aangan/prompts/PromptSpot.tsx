@@ -3,12 +3,13 @@
 import dynamic from "next/dynamic";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { claim } from "@/lib/prompts/queue";
+import { optional } from "@/lib/optional";
 import type { AlertsAsk } from "../alerts/AlertsCard";
 import { InstallPrompt } from "../InstallPrompt";
 
 // Each card downloads only when it is its turn to ask.
-const AlertsCard = dynamic(() => import("../alerts/AlertsCard").then((m) => m.AlertsCard), { ssr: false });
-const PasskeyOffer = dynamic(() => import("../PasskeyOffer").then((m) => m.PasskeyOffer), { ssr: false });
+const AlertsCard = dynamic(() => optional(import("../alerts/AlertsCard").then((m) => m.AlertsCard)), { ssr: false });
+const PasskeyOffer = dynamic(() => optional(import("../PasskeyOffer").then((m) => m.PasskeyOffer)), { ssr: false });
 
 /**
  * R1 · The one place where a screen may ask something: the end of the first screen of Today or Home (PLAN.md §12).

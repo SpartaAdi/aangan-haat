@@ -331,7 +331,7 @@ test.describe("S13b run 2 · Families list and offer text", () => {
          values ('${none.id}', 'class', 'chess', ${q(`Rekha chess ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2'), 'Chess at home in Tulip Violet.', now(), 'live', now());
          insert into public.host_tool (profile_id, tool, enabled) values ('${none.id}', 'families_campaigns', true)`);
     const shot = async (p: Page, name: string, full = true) => {
-      await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => null))));
+      await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((x) => x.finished.catch(() => null))));
       expect(await noHorizontalOverflow(p), name).toBe(true);
       await expectFits(p, info, name);
       if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name.replace(/\W+/g, "-")}.png`, fullPage: full, ...(full ? { clip: { x: 0, y: 0, width: 320, height: Math.min(3000, await p.evaluate(() => document.documentElement.scrollHeight)) } } : {}) });

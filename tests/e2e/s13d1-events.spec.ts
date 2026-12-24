@@ -441,7 +441,7 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     sql(`insert into public.event_rsvp (event_id, profile_id, answer, adults, children) values ('${long}', '${neha.id}', 'going', 6, 6), ('${long}', '${tina.id}', 'going', 1, 0)`);
     sql(`update public.profile set full_name = 'Venkatanarasimharajuvaripeta Rao' where id = '${tina.id}'`);
     const shot = async (p: Page, name: string) => {
-      await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => null))));
+      await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((x) => x.finished.catch(() => null))));
       expect(await noHorizontalOverflow(p), name).toBe(true);
       await expectFits(p, info, name);
       if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name.replace(/\W+/g, "-")}.png`, fullPage: true, clip: { x: 0, y: 0, width: 320, height: Math.min(3000, await p.evaluate(() => document.documentElement.scrollHeight)) } });

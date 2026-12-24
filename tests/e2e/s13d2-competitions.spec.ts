@@ -700,7 +700,7 @@ test.describe("S13d2 · Competitions and the clubhouse", () => {
     expect(Number(sql(`select count(*) from public.event_entry x join public.event_rsvp r on r.id = x.rsvp_id where r.event_id = '${e}'`))).toBe(20);
     const cert = sql(`select x.id from public.event_entry x join public.event_rsvp r on r.id = x.rsvp_id where r.event_id = '${e}' and x.child_first_name = '${LONG}'`);
     const shot = async (p: Page, name: string) => {
-      await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => null))));
+      await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((x) => x.finished.catch(() => null))));
       expect(await noHorizontalOverflow(p), name).toBe(true);
       await expectFits(p, info, name);
       if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name.replace(/\W+/g, "-")}.png`, fullPage: true, clip: { x: 0, y: 0, width: 320, height: Math.min(3000, await p.evaluate(() => document.documentElement.scrollHeight)) } });

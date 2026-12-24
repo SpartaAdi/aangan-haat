@@ -146,7 +146,7 @@ test.describe("S10d · host home two taps", () => {
     const p = host.page;
     await p.goto("/host/today");
     const pill = p.getByTestId("mode-pill");
-    await expect(pill).toHaveAttribute("data-mode", "host");
+    await expect(pill).toHaveAttribute("data-to", "resident");
     await expect(pill).toHaveText("Resident");
     await pill.click();
     await p.waitForURL((u) => u.pathname === "/");
