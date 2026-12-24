@@ -190,3 +190,4 @@ details summary::-webkit-details-marker{display:none}details[open] summary svg{t
 .tb .ti{flex:1;min-width:0;width:auto}.nm svg{display:inline;vertical-align:-2px;color:var(--mu)}
 .search.nar>*+*{margin-top:0}.sm2 svg{flex:none}.btn.sm2{gap:6px}
 .okl{color:var(--ok);align-items:center}.okl .big1{font-size:1.375rem}
+.demo{padding-top:env(safe-area-inset-top,0px)}

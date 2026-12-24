@@ -1,7 +1,7 @@
 # Aangan Haat · Redesign plan (R0)
 
 **Status: waiting for Aditya's yes.** Nothing here is built. 24 Dec 2026.
-Try it: `prototype.html` (the private link is in the pull request) · Test it on neighbours: `TRY-IT.md` · Before and after: `shots/`
+Try it: `prototype.html` (Aditya has a private link; the file itself opens in any browser) · Test it on neighbours: `TRY-IT.md` · Before and after: `shots/`
 
 ## In plain English
 
@@ -853,6 +853,7 @@ Heavy pictures are in `shots/`, and the prototype has a switch under "Look": Nor
 
 - **At most one ask per visit** (a visit ends after 30 minutes without a tap). If the first in line isn't due, the next may ask; if none is, nobody asks.
 - It sits at one place: a slim card at the end of the first screen of Today or Home. Style 1 and 2 use a sheet, because a tool needs an answer.
+- **The box about what we keep about a child** ("Please confirm…") is not a prompt. It stands first on My classes, in full and word for word, one child after the other ("1 of 2"). On Home it is one line in the "waiting for you" colour that leads there, under the child's day, so that it no longer pushes "Can't come?" two screens down.
 - **Never in the queue, never covered by it:** consent, "Is that you?", the updated terms, safety, a cancelled class, an unsent mark.
 - Memory: `host_extra` for tools; for the rest the phone's own storage, as install and passkey do today.
 
@@ -964,7 +965,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 
 ## 18. What broke when I attacked the prototype
 
-I tapped every job myself with a script at 320 × 640 in four settings (English, Hindi, Hindi with Bigger text and very full data, English with Bigger text), then looked at the pictures. After every single tap the script checked for sideways scrolling, targets under 44 px, words wider than their button, tiny text and raw values. **Only in a desktop browser. No real phone has been used yet:** the keyboard, the swipe back and the sunlight need Aditya's hand.
+I tapped every job myself with a script at 320 × 640 in four settings (English, Hindi, Hindi with Bigger text and very full data, English with Bigger text), then looked at the pictures. After every single tap the script checked for sideways scrolling, targets under 44 px, words wider than their button, tiny text and raw values. **Only in Chrome's engine on a computer.** This machine has no Safari engine, and no real phone has been used yet: the iPhone, the keyboard, the swipe back and the sunlight need Aditya's hand.
 
 ### What broke, and is fixed
 | # | How bad | Where | What happened | Now |
@@ -977,6 +978,8 @@ I tapped every job myself with a script at 320 × 640 in four settings (English,
 | 6 | Ugly | One long name (Venkatasubramaniam) | Broke in the middle of the word | The name gets smaller instead |
 | 7 | Ugly | "Paid", "Collected" | A button that looks like an answer | An empty box in front, and "Mark paid" |
 | 8 | Ugly | Child's name on the coloured card | 30 px high to tap | 44 px |
+| 9 | Broken on phones | Every box you type in | The prototype rebuilt the box at each letter, which can close the keyboard or spoil Hindi typing | The box stays the same one; only what changed is redrawn |
+| 10 | Ugly | Fees, very full | "Remind all" stood after 23 names, five screens down | It stands above the list |
 
 ### Read as a 65-year-old who sees it for the first time
 Fixed: nothing showed that a class name can be tapped (now "Change ›"). Extra class, the thing Aditya could not find in December, was hidden behind it.

@@ -103,17 +103,33 @@ function top(s) {
 }
 A.flip = () => { S.side = S.side === "host" ? "res" : "host"; tab(S.side === "host" ? "today" : "home"); };
 let lastSheet = "";
+/* changes only what is different, so the box someone is typing in (and its keyboard) stays alive */
+function morph(a, b) {
+  const x = [...a.childNodes], y = [...b.childNodes];
+  y.forEach((n, i) => {
+    const o = x[i];
+    if (!o) return a.append(n);
+    if (o.nodeName !== n.nodeName) return o.replaceWith(n);
+    if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+    for (const t of [...o.attributes]) if (!n.hasAttribute(t.name)) o.removeAttribute(t.name);
+    for (const t of [...n.attributes]) if (o.getAttribute(t.name) !== t.value) o.setAttribute(t.name, t.value);
+    if (/^(INPUT|TEXTAREA)$/.test(n.nodeName)) { if (o !== document.activeElement) o.value = n.nodeName === "INPUT" ? n.getAttribute("value") || "" : n.textContent; return; }
+    morph(o, n);
+  });
+  x.slice(y.length).forEach((o) => o.remove());
+}
+const put = (el, html, fresh) => { if (fresh) { el.innerHTML = html; return; } const t = document.createElement("template"); t.innerHTML = html; morph(el, t.content); };
 function draw(fresh) {
   const r = document.documentElement; r.classList.toggle("big", S.big); r.lang = S.lang; r.dataset.look = S.look;
   const w = document.body.classList; w.toggle("bare", S.bare); w.toggle("nostar", !S.star); w.toggle("desk", desk());
   const act = document.activeElement, key = act && act.dataset ? act.dataset.k : null, pos = key ? act.selectionStart : 0;
   const c = cur(), s = PATHS[c.n](...c.a), keep = scr.scrollTop;
-  $("top").innerHTML = top(s); $("top").className = s.sub ? "sub" : "";
-  scr.innerHTML = s.b; $("foot").innerHTML = s.f || ""; $("bar").innerHTML = bar(); $("bar").setAttribute("aria-label", T("Main", "मुख्य"));
+  put($("top"), top(s), fresh); $("top").className = s.sub ? "sub" : "";
+  put(scr, s.b, fresh); put($("foot"), s.f || "", fresh); put($("bar"), bar()); $("bar").setAttribute("aria-label", T("Main", "मुख्य"));
   scr.scrollTop = fresh ? c.y : keep;
   if (fresh) { scr.classList.remove("fade"); void scr.offsetWidth; if (!s.still) scr.classList.add("fade"); }
   const sh = $("sheet"), on = !!S.sheet;
-  if (on) sh.innerHTML = SH[S.sheet.n](...S.sheet.a);
+  if (on) { const id = S.sheet.n + S.sheet.a[0]; put(sh, SH[S.sheet.n](...S.sheet.a), id !== lastSheet); if (id !== lastSheet) sh.scrollTop = 0; lastSheet = id; } else lastSheet = "";
   sh.classList.toggle("on", on); $("scrim").classList.toggle("on", on); sh.setAttribute("aria-hidden", !on);
   $("demo").innerHTML = `<span>${T("Sample data. Not the real app.", "नमूना डेटा। असली ऐप नहीं।")}</span><button data-a="sheet|panel">${T("Look", "रूप")}</button><button data-a="restart">${T("Restart", "फिर से")}</button>`;
   if (key) { const el = document.querySelector(`[data-k="${key}"]`); if (el && el !== document.activeElement) { el.focus({ preventScroll: true }); try { el.setSelectionRange(pos, pos); } catch { /* number boxes have no caret */ } } }

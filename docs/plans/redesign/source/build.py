@@ -44,6 +44,7 @@ for l in ("en", "hi"):
 D = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = f"""<!DOCTYPE html>
 <html lang="en" data-look="a"><head><meta charset="utf-8"><title>Aangan Haat redesign: try it (sample data)</title>
+<meta name="claude:search" content="Clickable prototype of a redesigned neighbourhood app for home businesses. Choose a role (class host, food host, parent, a neighbour with a WhatsApp link, a host with two pages) and tap through attendance, fees, messages, orders and a free trial. Sample data, English and Hindi, three looks.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#1E1A2B"><style>{''.join(faces)}{(here / 'proto.css').read_text()}</style></head>
 <body><div id="app"><div class="demo" id="demo"></div><div id="mid"><header id="top"></header><main id="scr"></main><div id="foot"></div><nav id="bar"></nav></div>
