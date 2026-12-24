@@ -106,7 +106,7 @@ test.describe("offline", () => {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15_000 });
     await context.setOffline(true);
     await page.goto("/a-page-never-visited", { waitUntil: "domcontentloaded" }).catch(() => undefined);
-    await expect(page.getByRole("heading", { name: "You're offline" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No internet" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
     await context.setOffline(false);
   });

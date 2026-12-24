@@ -2,6 +2,7 @@ import { Mail, Smartphone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { WhatFor } from "@/components/aangan/signin/WhatFor";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { Button } from "@/components/ui/button";
 import { currentStep, loadAccount } from "@/lib/auth/account";
@@ -32,6 +33,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <>
       <SignInBar backHref={back} />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
+        <WhatFor next={next} />
         <h1 className="mt-4 font-display text-h1 text-ink">{as === "host" ? t("titleHost") : t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{as === "host" ? t("bodyHost") : t("body")}</p>
         {sp.expired && <p className="mt-4 rounded-card bg-brand-tint p-4 text-body text-ink">{t("expired")}</p>}

@@ -40,7 +40,7 @@ const student = (name: string, link: Person | null, mobile: string, batch = batc
 };
 const notFound = async (p: Page, url: string) => {
   await p.goto(url);
-  await expect(p.getByRole("heading", { name: "404" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
   await expect(p.getByTestId("progress")).toHaveCount(0);
   await expect(p.locator("body")).not.toContainText("Aarav");
 };

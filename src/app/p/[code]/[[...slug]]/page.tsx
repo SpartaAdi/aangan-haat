@@ -17,6 +17,7 @@ import { SafariHint } from "@/components/aangan/SafariHint";
 import { TopBar } from "@/components/aangan/TopBar";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { loadPublicPage } from "@/lib/host/public";
+import { shareKey } from "@/lib/host/share-facts";
 import { labelsFrom, timingsLine, timingsValid } from "@/lib/host/timings";
 import { HOST_STATE_KEYS, isOpenSource, pagePath, pageUrl, photoUrl, slugify, withSource } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
@@ -68,7 +69,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (page.state !== "live") return { title: page.state === "paused" ? page.name : undefined, robots: { index: false, follow: false } };
   const origin = await appOrigin();
   const description = `${await categoryText(page)} · ${await placeText(page)} · Tulip Violet`;
-  const image = `${origin}/og/p/${page.code}?v=${encodeURIComponent(page.updated_at)}`;
+  const image = `${origin}/og/p/${page.code}?v=${shareKey(page)}`;
   return {
     title: page.name,
     description,

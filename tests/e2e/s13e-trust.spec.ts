@@ -37,7 +37,7 @@ let sNeha = "";
 /** Someone who may not rate gets the plain not-found screen: no form, no reason (a streamed page keeps HTTP 200). */
 const noRateScreen = async (p: Page) => {
   await p.goto(`/activities/rate/${code}`);
-  await expect(p.getByRole("heading", { name: "404" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
   await expect(p.getByTestId("rate-form")).toHaveCount(0);
   await expect(p.locator("body")).not.toContainText(NAME);
 };

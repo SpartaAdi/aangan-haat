@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: Pick<Params, "params">): Prom
   if (!e) return { robots };
   const [t, tl, locale, origin] = await Promise.all([getTranslations("event"), getTranslations("listing"), getLocale() as Promise<Locale>, appOrigin()]);
   const description = `${t(`kind.${kindWord(e)}`)} · ${eventWhen(e, locale)} · ${e.place === "home" ? tl("tower", { code: e.tower ?? "" }) : tl("clubhouse")}`;
-  const image = `${origin}/og/p/${e.code}`;
+  // Its own day and price are in the words above; the picture shows the host's page without the classes' facts.
+  const image = `${origin}/og/p/${e.code}?for=event`;
   return {
     title: e.name,
     description,

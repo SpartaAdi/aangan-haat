@@ -94,7 +94,7 @@ test.describe("Hindi typography", () => {
 
   test("offline page in Hindi", async ({ page }) => {
     await page.goto("/~offline");
-    await expect(page.getByRole("heading", { name: "आप ऑफ़लाइन हैं" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "इंटरनेट नहीं है" })).toBeVisible();
     expect(await findClipped(page)).toEqual([]);
   });
 });
