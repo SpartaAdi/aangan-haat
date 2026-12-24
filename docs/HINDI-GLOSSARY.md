@@ -7,6 +7,7 @@ English (Latin script) stays only for brand and product names and words people r
 Rules
 - Address the reader as **आप**, with verbs that are neither male nor female: *कर सकते हैं, चुनें, जोड़ें, देखें*. Never *करती हैं / करता है* for the reader. Where a host speaks in first person ("I make to order"), rephrase without a gendered verb (*ऑर्डर पर बनता है*) or give both forms (*बनाता/बनाती हूँ*), as S11a's food declaration does.
 - Buttons are short imperatives ending in *-ें*: *सेव करें, भेजें, कॉपी करें*.
+- One spelling per word (R1): the moon-dot *ँ* wherever nothing stands above the line: *यहाँ, वहाँ, कहाँ, हाँ, हूँ, माँगें, ढूँढें, जाएँ, दिखाएँ, हटाएँगे*. Never *यहां, हां, जाएं*. Under a matra that rises above the line the plain dot stays: *में, हैं, नहीं, करें*. *आंगन* keeps its plain dot: it is the name. Consent sentences, legal texts and the food declaration keep the words people agreed to.
 - Nukta always: *फ़ोटो, फ़ीस, फ़्लैट, फ़ोन, तारीख़, ज़रूरी, ग़लत*.
 - Numbers stay as digits; ₹ before the amount.
 - Never translate a fact label into a judgement (rule 8): no *सत्यापित, सुरक्षित, प्रमाणित, भरोसेमंद*.

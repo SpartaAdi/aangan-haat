@@ -81,6 +81,21 @@ export async function settled(page: Page, anchor?: import("@playwright/test").Lo
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
 }
 
+/**
+ * R1 (redesign): language and text size sit behind one small button at the top right of every screen. Opens it, picks
+ * the language, waits until the page itself is in it, closes the sheet. Two taps for the person: the button, the language.
+ */
+export async function switchLanguage(page: Page, to: "en" | "hi") {
+  const button = page.getByTestId("lang-button").first();
+  await untilLive(button);
+  await button.click();
+  await page.getByTestId("lang-sheet").getByRole("button", { name: to === "hi" ? "हिंदी" : "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", to);
+  await expect(page.getByTestId("lang-sheet")).toHaveAttribute("aria-busy", "false");
+  await page.getByTestId("lang-done").click();
+  await expect(page.getByTestId("lang-sheet")).toHaveCount(0);
+}
+
 /** Waits for the page to settle (e.g. after a language switch re-renders it), then checks for sideways scroll. */
 export async function noHorizontalOverflow(page: Page): Promise<boolean> {
   await settled(page);

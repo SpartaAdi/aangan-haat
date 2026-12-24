@@ -424,7 +424,7 @@ const list = [
   ["certificate", parent, `/event/certificate/${entry}`],
   ["host-events", host, "/host/events"],
   ["host-event", host, `/host/events/${evNext}`],
-  ["host-event-new", host, "/host/events/new"],
+  ["host-event-new", host, `/host/events/new?p=${biz}`],
   ["host-event-results", host, `/host/events/${evWon}/results`],
   ["host-clubhouse", host, "/host/events/clubhouse"],
   ["host-levels", host, `/host/batches/${batch}/levels`],

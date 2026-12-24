@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { returning, settled } from "./helpers";
+import { returning, settled, switchLanguage } from "./helpers";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
@@ -18,8 +18,8 @@ test.describe("S1 · foundation", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your society's own haat");
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg).toBe("rgb(255, 249, 241)");
-    const enButton = page.getByRole("button", { name: "Show the app in English" });
-    await expect(enButton).toHaveCSS("background-color", "rgb(91, 46, 224)");
+    // The tab this screen belongs to is the brand violet (the language button is quiet since redesign R1).
+    await expect(page.getByRole("navigation", { name: "Main" }).locator('a[aria-current="page"]')).toHaveCSS("color", "rgb(91, 46, 224)");
     await page.evaluate(() => document.fonts.ready);
     const fonts = await page.evaluate(() =>
       [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "")),
@@ -37,14 +37,14 @@ test.describe("S1 · foundation", () => {
 
   test("EN/हिं switches every word, and the choice survives a reload", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "ऐप हिंदी में दिखाएं" }).click();
+    await switchLanguage(page, "hi");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("आपकी सोसाइटी का अपना हाट");
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
     await expect(page.getByText("Your society's own haat")).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("आपकी सोसाइटी का अपना हाट");
     expect(await noHorizontalOverflow(page)).toBe(true);
-    await page.getByRole("button", { name: "Show the app in English" }).click();
+    await switchLanguage(page, "en");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your society's own haat");
   });
 
@@ -52,6 +52,9 @@ test.describe("S1 · foundation", () => {
   test("switching language never flicks back to the old one", async ({ page }) => {
     await page.goto("/");
     await settled(page);
+    await page.getByTestId("lang-button").click();
+    const hindi = page.getByTestId("lang-sheet").getByRole("button", { name: "हिंदी" });
+    await expect(hindi).toHaveAttribute("aria-pressed", "false");
     // Slow the save down so a flick back would be visible.
     await page.route("**/*", async (route) => {
       if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 900));
@@ -66,8 +69,9 @@ test.describe("S1 · foundation", () => {
         if (w.seen.at(-1) !== v) w.seen.push(v);
       }).observe(document.body, { subtree: true, attributes: true, childList: true });
     });
-    await page.getByRole("button", { name: "ऐप हिंदी में दिखाएं" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("आपकी सोसाइटी का अपना हाट");
+    await hindi.click();
+    // The sheet stays open over the page, so the page behind it is hidden from getByRole: look at the words themselves.
+    await expect(page.locator("h1")).toHaveText("आपकी सोसाइटी का अपना हाट");
     const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
     // Once हिं is pressed, it is never un-pressed again.
     const first = seen.indexOf("true");

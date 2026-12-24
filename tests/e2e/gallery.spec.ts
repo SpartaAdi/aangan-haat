@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { switchLanguage } from "./helpers";
 
 const SECTIONS = [
   "colours",
@@ -106,7 +107,7 @@ test.describe("/dev/ui gallery", () => {
     await page.goto("/dev/ui");
     await page.getByRole("button", { name: "Worst case" }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-    await page.getByRole("button", { name: "ऐप हिंदी में दिखाएं" }).first().click();
+    await switchLanguage(page, "hi");
     await expect(page.getByRole("heading", { name: "रंग", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "सबसे बुरा case" }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

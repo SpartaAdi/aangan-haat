@@ -21,7 +21,7 @@ export const metadata = { title: "Orders" };
 export const dynamic = "force-dynamic";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const pill = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] px-3 text-body font-semibold";
+const pill = "pressable inline-flex min-h-11 items-center gap-2 rounded-pill border-[1.5px] px-3 text-body font-semibold";
 
 /**
  * S11a Part D · her own order log for one day: the prep list (items summed), then each order with Ready · Collected ·

@@ -19,7 +19,7 @@ test.describe("S2 · first open + onboarding", () => {
     await page.getByRole("button", { name: "English" }).click();
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByRole("heading", { name: "Your society's own haat" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Show the app in English" })).toBeVisible(); // LangToggle top-left
+    await expect(page.getByTestId("lang-button")).toBeVisible(); // language and text size, top right as on every screen
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();

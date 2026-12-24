@@ -271,8 +271,8 @@ test.describe("S9d · bundle diet", () => {
       await closeSheet(p);
       await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
       await p.goto("/a-page-never-visited", { waitUntil: "domcontentloaded" }).catch(() => undefined);
-      await expect(p.getByRole("heading", { name: "आप ऑफ़लाइन हैं" })).toBeVisible();
-      await expect(p.getByRole("button", { name: "दोबारा कोशिश करें" })).toBeVisible();
+      await expect(p.getByRole("heading", { name: "इंटरनेट नहीं है" })).toBeVisible();
+      await expect(p.getByRole("button", { name: "फिर कोशिश करें" })).toBeVisible();
     } finally {
       await host.context.setOffline(false);
       await host.context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
