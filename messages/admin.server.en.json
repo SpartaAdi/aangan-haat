@@ -139,6 +139,10 @@
         "details_differ": "Name differs",
         "they_asked": "They asked for help"
       }
+    },
+    "alert": {
+      "title": "Aangan",
+      "body": "Something new in Admin. Tap to see."
     }
   }
 }

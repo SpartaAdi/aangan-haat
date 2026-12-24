@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { pushAdminsNow } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 const KINDS = ["make_page", "fix_details", "other"] as const;
@@ -29,5 +30,7 @@ export async function raiseComplaint(category: string, body: string): Promise<Co
   const { data, error } = await (await createSupabaseServer()).rpc("grievance_open", { p_category: cat, p_body: text.slice(0, 1000) });
   if (error) return { ok: false, problem: error.code === "54000" ? "too_many" : "failed" };
   revalidatePath("/profile/help");
-  return { ok: true, ref: `G-${String(data).padStart(4, "0")}` };
+  const ref = `G-${String(data).padStart(4, "0")}`;
+  pushAdminsNow(ref);
+  return { ok: true, ref };
 }

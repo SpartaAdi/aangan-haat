@@ -705,7 +705,7 @@
     },
     "reports": {
       "title": "Page reports",
-      "intro": "Residents report a page from its foot. Child safety pauses the page at once (reply within 6 hours); the rest wait here with the page live (24 hours). The reporter is never shown, here or to the host.",
+      "intro": "Residents report a page from its foot. Child safety pauses the page at once (reply within 6 hours, during reply hours); the rest wait here with the page live (24 hours). The reporter is never shown, here or to the host.",
       "empty": "No reports in the last 30 days.",
       "reason": {
         "child_safety": "Child safety",

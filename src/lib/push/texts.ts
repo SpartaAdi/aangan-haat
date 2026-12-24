@@ -10,6 +10,11 @@ export type AlertKind = "present" | "absent" | "late" | "absentToday" | "leave" 
 /** The payload the service worker shows. tag: repeats of the same thing replace each other instead of stacking. */
 export type PushPayload = { title: string; body: string; tag: string; url: string };
 
+/** S-AUDIT 2a · a report or a complaint came in: fixed words for an admin phone. No page, no person, no reason. */
+export function adminAlert(t: { title: string; body: string }, id: string): PushPayload {
+  return { title: t.title, body: t.body, tag: `admin-${id}`, url: "/admin" };
+}
+
 export type AlertTexts = {
   title: string;
   /** "{child} marked present · {class} · {time}" */

@@ -164,7 +164,7 @@ The DPDP Act allows data to be processed outside India except in countries the G
 
 **Download my data**, **What you agreed to** and **Delete my account** are in Profile → Privacy & data. If you can't use them, ask us and we do it by hand within 15 days. Withdrawing consent stops future use of the data; it does not undo what was done lawfully before.
 
-**Reports about a page.** Any signed-in resident can report a page with "Report this page". A report about a child's safety may pause the page while we look into it, and we send the first reply within 6 hours.
+**Reports about a page.** Any signed-in resident can report a page with "Report this page". A report about a child's safety may pause the page while we look into it, and we send the first reply within 6 hours during our reply hours (see [Complaints & contact](/contact)).
 
 ## 9. Changes
 

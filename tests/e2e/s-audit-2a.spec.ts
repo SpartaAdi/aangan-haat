@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, localEnv, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
@@ -125,5 +128,81 @@ test.describe("page status rules", () => {
     await host.page.goto("/host/publish");
     await expect(host.page.getByTestId("publish-blocked")).toBeVisible();
     await expect(host.page.getByRole("button", { name: /^Publish/ })).toHaveCount(0);
+  });
+});
+
+/** The fake sender's log (same path logic as src/lib/adapters/push/server.ts). */
+const PUSH_LOG = process.env.FAKE_PUSH_LOG || join(tmpdir(), "aangan-fake-push.jsonl");
+type Sent = { profile: string; endpoint: string; title: string; body: string; tag: string; url: string };
+const sentTo = (profile: string): Sent[] =>
+  existsSync(PUSH_LOG) ? readFileSync(PUSH_LOG, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Sent).filter((s) => s.profile === profile) : [];
+
+test.describe("a report or complaint reaches an admin phone", () => {
+  const phone = (profile: string, end: string, origin: string) =>
+    sql(`insert into public.push_subscription (profile_id, endpoint, p256dh, auth, origin)
+         values ('${profile}', 'https://push.example.invalid/${profile}/${end}', '${"k".repeat(64)}', '${"a".repeat(22)}', '${origin}')`);
+
+  test("@critical one neutral alert each, to every phone with alerts on; a refused alert never blocks the report", async ({ browser, baseURL }) => {
+    test.setTimeout(90_000);
+    const origin = new URL(baseURL!).origin;
+    const [admin, host, neighbour] = await Promise.all([
+      fastSignIn(browser, baseURL!, "Asha", "Admin"),
+      fastSignIn(browser, baseURL!, "Hina", "Host", true),
+      fastSignIn(browser, baseURL!, "Nita", "Neighbour"),
+    ]);
+    sql(`update public.profile set roles = '{resident,admin}' where id = '${admin.id}'`);
+    sql(`insert into public.consent (profile_id, purpose, granted, text_version, locale) values ('${admin.id}', 'alerts', true, 'launch-1', 'en')`);
+    phone(admin.id, "one", origin);
+    phone(admin.id, "two", origin);
+    phone(admin.id, "refused", origin); // this push service says no
+    const mine = page(host.id, "class", "dance", `Hina Kathak ${RUN}`, "'live', now(), null");
+
+    const p = neighbour.page;
+    await p.goto(`/report/${mine.code}`);
+    await p.getByTestId("report-reason-child_safety").click();
+    await p.getByTestId("report-note").fill("Something about the class worries me");
+    await p.getByTestId("report-send").click();
+    await expect(p.getByTestId("report-done")).toHaveAttribute("data-r", "sentPaused");
+    await expect.poll(() => sentTo(admin.id).length, { timeout: 15_000 }).toBe(2);
+
+    await p.goto("/profile/help");
+    const box = p.locator("textarea").last();
+    await untilLive(box);
+    await box.fill("The app shows the wrong tower on my page");
+    await p.getByTestId("complaint-send").click();
+    await expect(p.getByTestId("complaint-sent")).toBeVisible();
+    await expect.poll(() => sentTo(admin.id).length, { timeout: 15_000 }).toBe(4);
+
+    for (const a of sentTo(admin.id)) {
+      expect(a).toMatchObject({ title: "Aangan", body: "Something new in Admin. Tap to see.", url: "/admin" });
+      expect(`${a.title} ${a.body}`).not.toMatch(/Hina|Nita|Kathak|safety|report|complaint/i);
+    }
+    expect(new Set(sentTo(admin.id).map((a) => a.tag)).size).toBe(2); // two events, each rings
+    expect(sentTo(host.id)).toHaveLength(0);
+    expect(sentTo(neighbour.id)).toHaveLength(0);
+    sql(`update public.profile set roles = '{resident}' where id = '${admin.id}'`);
+  });
+});
+
+test.describe("the class consent sentence", () => {
+  test("@critical the version saved is the version shown, in English and in Hindi", async ({ browser, baseURL }) => {
+    test.setTimeout(90_000);
+    const host = await fastSignIn(browser, baseURL!, "Meher", "Host", true);
+    const mine = page(host.id, "class", "dance", `Meher Kathak ${RUN}`, "'live', now(), null");
+    const batch = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, fee_amount, fee_cycle) values ('${mine.id}', 'Evening', '{1,3}', '17:00', '18:00', 1500, 'monthly') returning id`));
+    for (const [locale, words] of [["en", "Attendance is deleted 90 days after Tara leaves the class."], ["hi", "Tara के क्लास छोड़ने के 90 दिन बाद अटेंडेंस हटा दी जाएगी।"]] as const) {
+      const parent = await fastSignIn(browser, baseURL!, "Paro", "Parent", false, { locale });
+      const child = uuid(sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band) values ('${mine.id}', '${parent.mobile.replace(/\D/g, "")}', 'Paro', 'Tara', '5-7') returning id`));
+      sql(`insert into public.enrollment (batch_id, student_id) values ('${batch}', '${child}')`);
+      const p = parent.page;
+      await p.goto("/activities");
+      const card = p.getByTestId("match-card");
+      await expect(card.getByTestId("match-consent")).toContainText(words);
+      await untilLive(card.getByTestId("match-yes"));
+      await card.getByTestId("match-consent-box").check();
+      await card.getByTestId("match-yes").click();
+      await expect(p.getByTestId("match-card")).toHaveCount(0);
+      expect(sql(`select text_version || '|' || granted || '|' || locale from public.consent where profile_id = '${parent.id}' and purpose = 'child_data' and subject_ref = '${child}'`)).toBe(`child-5|true|${locale}`);
+    }
   });
 });
