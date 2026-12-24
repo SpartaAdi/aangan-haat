@@ -218,14 +218,11 @@ export default async function PublicPageView({ params, searchParams }: Params) {
           photos={photos}
           title={page.name}
           empty={
-            // V2a: no photo yet → the category's tint + its icon in its ink (as on the card thumbnail); the words stay as a caption.
-            <div className={cn("grid h-[30dvh] place-content-center justify-items-center gap-2", categoryClasses[cardCat].tint, categoryClasses[cardCat].ink)} data-testid="no-photo-hero">
-              <CategoryIcon category={cardCat} className="size-14 opacity-80" strokeWidth={1.5} />
-              <span className="text-small font-semibold">{tlist("noPhoto")}</span>
-            </div>
+            // R1: no photo → no picture box (approved look). The words stay, as one quiet line above the name.
+            <p className="px-4 pt-3 text-small text-ink-3" data-testid="no-photo">{tlist("noPhoto")}</p>
           }
         />
-        <div className="space-y-5 px-4 pt-4">
+        <div className={cn("space-y-5 px-4", photos.length > 0 ? "pt-4" : "pt-1")}>
           {!tc && <SafariHint />}
           <header>
             <p className={cn("inline-flex items-center gap-1.5 text-small font-semibold", categoryClasses[cardCat].ink)}>
@@ -253,7 +250,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <section className="flex gap-3" data-testid="public-when">
               <Clock className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
               <div className="min-w-0">
-                <h2 className="text-micro uppercase tracking-micro text-ink-3">{t("when")}</h2>
+                <h2 className="text-small font-semibold text-ink-2">{t("when")}</h2>
                 <p className="break-words text-body-strong text-ink">{when}</p>
               </div>
             </section>
@@ -262,7 +259,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
           <section className="flex gap-3">
             <Users className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
             <div className="min-w-0">
-              <h2 className="text-micro uppercase tracking-micro text-ink-3">{t("forWhom")}</h2>
+              <h2 className="text-small font-semibold text-ink-2">{t("forWhom")}</h2>
               <p className="text-body-strong text-ink">{audience}</p>
             </div>
           </section>
@@ -289,7 +286,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                       <Link
                         href={waitlistPath(waitlists.get(openKey(b))!)}
                         prefetch={false}
-                        className="pressable mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand"
+                        className="pressable mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink"
                         data-testid="join-waitlist"
                       >
                         {twl("join")}
@@ -348,7 +345,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <section>
               {/* One fact per line, under a visible "Host states" heading (her words, attributed): the single
                   run-on line was hard to scan in sunlight (S7b audit). */}
-              <div className="rounded-card bg-chip-neutral p-4">
+              <div className="rounded-card bg-sand p-4">
                 <h2 className="text-small font-semibold text-ink-2">{t("hostStatesN")}</h2>
                 <ul className="mt-1 space-y-1 text-small text-ink" data-testid="host-states">
                   {states.map((st) => (
@@ -413,7 +410,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               <Link
                 href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
                 data-testid="signin-to-request"
-                className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card"
+                className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white"
               >
                 <span className="break-words">{tcat("pubSignIn", { kind: catKind })}</span>
               </Link>
@@ -435,7 +432,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               <Link
                 href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
                 data-testid="signin-to-order"
-                className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card"
+                className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white"
               >
                 <span className="break-words">{tf("pubSignIn")}</span>
               </Link>
@@ -464,7 +461,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <Link
               href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
               data-testid="signin-to-message"
-              className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card"
+              className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white"
             >
               <span className="break-words">{page.type === "event" ? t("askWhatsApp") : host ? t("signInToMessage", { name: host }) : t("whatsappNoName")}</span>
             </Link>

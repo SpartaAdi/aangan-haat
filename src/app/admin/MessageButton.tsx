@@ -61,7 +61,7 @@ export function MessageButton({ target, label, strings, variant = "primary" }: {
   };
 
   const base = "pressable inline-flex min-h-11 items-center justify-center rounded-card px-4 text-body font-semibold disabled:opacity-60";
-  const look = variant === "primary" ? "bg-whatsapp text-white" : "border-[1.5px] border-brand bg-surface text-brand";
+  const look = variant === "primary" ? "bg-whatsapp text-white" : "border-[1.5px] border-line bg-surface text-ink";
 
   return (
     <div className="space-y-2">
@@ -79,7 +79,7 @@ export function MessageButton({ target, label, strings, variant = "primary" }: {
           {strings.ready && res.until && <p className="text-small font-semibold text-ink">{strings.ready.replace("{date}", dateText(res.until))}</p>}
           <p className="whitespace-pre-wrap break-words text-small text-ink">{res.text}</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={copy} className={`${base} border-[1.5px] border-brand bg-surface text-brand`}>
+            <button type="button" onClick={copy} className={`${base} border-[1.5px] border-line bg-surface text-ink`}>
               {copied ? strings.copied : strings.copy}
             </button>
             {res.whatsapp && (

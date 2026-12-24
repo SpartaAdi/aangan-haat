@@ -26,7 +26,7 @@ type Row = {
 };
 
 const FOSCOS = "https://foscos.fssai.gov.in";
-const field = "min-h-11 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-2 text-body text-ink";
+const field = "min-h-11 rounded-chip border-[1.5px] border-field bg-surface px-2 text-body text-ink";
 
 /** /admin/fssai (S11a, Q6a): food pages whose FSSAI number waits for a hand check on FoSCoS. Oldest first. */
 export default async function FssaiQueuePage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
@@ -80,7 +80,7 @@ export default async function FssaiQueuePage({ searchParams }: { searchParams: P
                           ))}
                         </select>
                         <input name="note" aria-label={t("fssai.note")} placeholder={t("fssai.note")} maxLength={300} className={field} data-testid="fssai-note" />
-                        <button type="submit" name="decision" value="rejected" className="pressable min-h-11 rounded-chip border-[1.5px] border-danger px-3 font-semibold text-danger" data-testid="fssai-reject">
+                        <button type="submit" name="decision" value="rejected" className="pressable min-h-11 rounded-pill border-[1.5px] border-danger px-3 font-semibold text-danger" data-testid="fssai-reject">
                           {t("fssai.reject")}
                         </button>
                       </form>

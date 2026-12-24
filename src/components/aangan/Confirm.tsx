@@ -27,7 +27,7 @@ export function Confirm({
       <summary className="pressable inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center text-body font-semibold text-danger underline underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">
         {label}
       </summary>
-      <div className="mt-1 rounded-card border-[1.5px] border-line bg-surface p-4 shadow-card" role="group" aria-label={question}>
+      <div className="mt-1 rounded-card border-[1.5px] border-line bg-surface p-4" role="group" aria-label={question}>
         <p className="break-words text-body font-semibold text-ink">{question}</p>
         {body && <p className="mt-1 break-words text-body text-ink-2">{body}</p>}
         <div className="mt-3 grid grid-cols-2 gap-2">

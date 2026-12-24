@@ -13,15 +13,15 @@ export default async function AdminTipsPage({ searchParams }: { searchParams: Pr
   const { ok, e } = await searchParams;
   const { data } = await (await createSupabaseServer()).rpc("admin_tips");
   const rows = (Array.isArray(data) ? data : []) as AdminTip[];
-  const btn = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-brand px-3 text-small font-semibold text-brand";
+  const btn = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line px-3 text-small font-semibold text-ink";
   return (
     <div className="space-y-6">
       <header>
         <h1 className="font-display text-h1 text-ink">{t("tips.title")}</h1>
         <p className="mt-1 max-w-2xl text-body text-ink-2">{t("tips.intro")}</p>
       </header>
-      {ok && <p className="rounded-card bg-success/10 p-3 text-body font-semibold text-success-ink" role="status" data-testid="tips-ok">{t(`tips.ok.${ok === "published" || ok === "unpublished" ? ok : "saved"}`)}</p>}
-      {e && <p className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" role="alert">{t("tips.failed")}</p>}
+      {ok && <p className="rounded-card bg-success-tint p-3 text-body font-semibold text-success-ink" role="status" data-testid="tips-ok">{t(`tips.ok.${ok === "published" || ok === "unpublished" ? ok : "saved"}`)}</p>}
+      {e && <p className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" role="alert">{t("tips.failed")}</p>}
       <section className={`${card} overflow-x-auto`}>
         <table className="w-full" data-testid="admin-tips">
           <thead>

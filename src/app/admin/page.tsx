@@ -59,7 +59,7 @@ export default async function AdminHome() {
   return (
     <div className="space-y-8">
       {childReports.length > 0 && (
-        <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4 shadow-card" data-testid="child-reports">
+        <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4" data-testid="child-reports">
           <h2 className="font-display text-h2 text-danger">{t("home.reportsTitle", { count: childReports.length })}</h2>
           <ul className="space-y-1 text-body text-danger">
             {childReports.map((r) => {
@@ -79,7 +79,7 @@ export default async function AdminHome() {
       )}
 
       {overdue.length > 0 && (
-        <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4 shadow-card" data-testid="overdue">
+        <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4" data-testid="overdue">
           <h2 className="font-display text-h2 text-danger">{t("home.overdueTitle", { count: overdue.length })}</h2>
           <ul className="space-y-1 text-body text-danger">
             {overdue.map((g) => (
@@ -93,7 +93,7 @@ export default async function AdminHome() {
       )}
 
       {d.photos_waiting_overdue > 0 && (
-        <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4 shadow-card" data-testid="photos-overdue">
+        <section role="alert" className="space-y-2 rounded-card border-[1.5px] border-danger bg-surface p-4" data-testid="photos-overdue">
           <h2 className="font-display text-h2 text-danger">{t("home.photosOverdue", { count: d.photos_waiting_overdue })}</h2>
           <Link href="/admin/photos" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
             {t("home.openPhotos")}

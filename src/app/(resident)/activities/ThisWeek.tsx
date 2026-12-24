@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { dayWord, lineHref, splitWeek, type WeekDay, type WeekLine } from "@/lib/week/rules";
 
 const Chip = ({ warn, children }: { warn?: boolean; children: string }) => (
-  <span className={cn("inline-block rounded-chip px-2 py-0.5 text-small font-semibold", warn ? "bg-warn/10 text-warn-ink" : "bg-brand-tint text-brand")} data-testid="week-chip">{children}</span>
+  <span className={cn("inline-block rounded-chip px-2 py-0.5 text-small font-semibold", warn ? "bg-wait text-warn-ink" : "bg-brand-tint text-brand")} data-testid="week-chip">{children}</span>
 );
 
 /**

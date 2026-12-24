@@ -13,7 +13,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { contentProblem } from "@/lib/host/content";
 
 const chip =
-  "pressable inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
+  "pressable inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-line bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
 const radio = "size-5 shrink-0 accent-brand";
 const hint = "text-small text-ink-2";
 
@@ -202,7 +202,7 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
         <SubmitButton
           label={event ? t("save") : t("publish")}
           busy={te("saving")}
-          className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card disabled:opacity-60"
+          className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white disabled:opacity-60"
           testId="event-save"
         />
         {!event && <p className={hint}>{t("publishNote")}</p>}

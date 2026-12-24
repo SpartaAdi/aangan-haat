@@ -138,16 +138,16 @@ export default async function TodayPage() {
         {afterClass.length > 0 && <TrialRequests rows={afterClass} locale={locale === "hi" ? "hi" : "en"} only="after" />}
 
         <section className="grid grid-cols-2 gap-3" aria-label={t("title")}>
-          <Link href="/host/attendance" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 bg-brand text-white shadow-card")} data-testid="tile-attendance">
+          <Link href="/host/attendance" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 rounded-sheet bg-lead text-white shadow-lead")} data-testid="tile-attendance">
             <CalendarCheck className="size-8" aria-hidden />
             <span className="font-display text-h2 leading-tight">{t("tileAttendance")}</span>
           </Link>
           {/* S7: Fees · S8: Message. */}
-          <Link href="/host/fees" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-fees">
+          <Link href="/host/fees" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-line bg-surface text-ink")} data-testid="tile-fees">
             <IndianRupee className="size-7" aria-hidden />
             <span className="block text-body-strong leading-tight text-ink">{t("tileFees")}</span>
           </Link>
-          <Link href="/host/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-message">
+          <Link href="/host/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-line bg-surface text-ink")} data-testid="tile-message">
             <MessageCircle className="size-7" aria-hidden />
             <span className="block text-body-strong leading-tight text-ink">{t("tileMessage")}</span>
           </Link>
@@ -156,7 +156,7 @@ export default async function TodayPage() {
         {notices.length > 0 && (
           <section className="space-y-2" aria-labelledby="from-parents">
             <h2 id="from-parents" className="font-display text-h2 text-ink">{t("fromParents")}</h2>
-            <ul className="space-y-2" data-testid="from-parents">
+            <ul className="lines" data-testid="from-parents">
               {notices.map((n) => {
                 const I = Icon(n);
                 return (
@@ -168,7 +168,7 @@ export default async function TodayPage() {
                       data-testid="parent-notice"
                       data-kind={n.kind}
                     >
-                      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", n.kind === "late" ? "bg-warn/10 text-warn-ink" : "bg-danger/10 text-danger")}>
+                      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", n.kind === "late" ? "bg-wait text-warn-ink" : "bg-danger-tint text-danger")}>
                         <I className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -205,7 +205,7 @@ export default async function TodayPage() {
         ) : (
           <section className="space-y-2">
             <h2 className="font-display text-h2 text-ink">{t("batchesTitle")}</h2>
-            <ul className="space-y-2" data-testid="today-batches">
+            <ul className="lines" data-testid="today-batches">
               {todays.map((b) => {
                 const st = dayState(b);
                 const label = b.cancelled
@@ -244,7 +244,7 @@ export default async function TodayPage() {
                           </span>
                         )}
                         {b.changed && (
-                          <span className="mt-1 mr-1 inline-block rounded-chip bg-warn/10 px-2 py-0.5 text-small font-semibold text-warn-ink" data-testid="today-time-changed">
+                          <span className="mt-1 mr-1 inline-block rounded-chip bg-wait px-2 py-0.5 text-small font-semibold text-warn-ink" data-testid="today-time-changed">
                             {t("timeChanged")}
                           </span>
                         )}
@@ -252,7 +252,7 @@ export default async function TodayPage() {
                           data-testid="today-batch-status"
                           className={cn(
                             "mt-1 inline-block rounded-chip px-2 py-0.5 text-small font-semibold",
-                            b.cancelled ? "bg-danger/10 text-danger" : b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success/10 text-success-ink" : "bg-warn/10 text-warn-ink",
+                            b.cancelled ? "bg-danger-tint text-danger" : b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success-tint text-success-ink" : "bg-wait text-warn-ink",
                           )}
                         >
                           {label}

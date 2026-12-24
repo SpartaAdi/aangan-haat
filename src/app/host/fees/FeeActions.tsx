@@ -11,7 +11,7 @@ import { markDue } from "./actions";
 import type { FeeItem } from "./FeesList";
 
 const big = "pressable inline-flex min-h-[52px] w-full items-center justify-start gap-3 rounded-card px-4 py-3 text-left text-body font-semibold";
-const outline = cn(big, "border-[1.5px] border-brand bg-surface text-brand");
+const outline = cn(big, "border-[1.5px] border-line bg-surface text-ink");
 
 /**
  * One due's actions, opened under its row (no sheet library: keeps Fees under the JS budget): Mark paid (UPI · Cash ·

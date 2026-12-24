@@ -26,13 +26,13 @@ export function GrievanceActions({ id, status, reply, strings }: { id: string; s
     <div className="space-y-2">
       <label className="block space-y-1">
         <span className="block text-small font-semibold text-ink">{strings.reply}</span>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} className="block min-h-16 w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-2 text-body" />
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} className="block min-h-16 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body" />
       </label>
       <div className="flex flex-wrap gap-2">
         {status === "open" ? (
           <button type="button" disabled={busy} onClick={() => go("acknowledged")} className={`${btn} bg-brand text-white`} data-testid="acknowledge">{strings.acknowledge}</button>
         ) : (
-          <button type="button" disabled={busy || !note.trim() || note.trim() === reply.trim()} onClick={() => go("acknowledged")} className={`${btn} border-[1.5px] border-brand bg-surface text-brand`}>{strings.saveReply}</button>
+          <button type="button" disabled={busy || !note.trim() || note.trim() === reply.trim()} onClick={() => go("acknowledged")} className={`${btn} border-[1.5px] border-line bg-surface text-ink`}>{strings.saveReply}</button>
         )}
         <button type="button" disabled={busy} onClick={() => go("resolved")} className={`${btn} border-[1.5px] border-success bg-surface text-success`}>{strings.resolve}</button>
       </div>

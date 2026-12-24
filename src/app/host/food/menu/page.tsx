@@ -52,7 +52,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                     {m.unit && <span className="block text-small text-ink-2">{m.unit}</span>}
                     <ItemFacts item={m} />
                     {m.on && m.left !== null && (
-                      <span className={cn("mt-1 inline-block rounded-chip px-2 py-0.5 text-small font-semibold", m.left > 0 ? "bg-success/10 text-success-ink" : "bg-danger/10 text-danger")} data-testid="item-left">
+                      <span className={cn("mt-1 inline-block rounded-chip px-2 py-0.5 text-small font-semibold", m.left > 0 ? "bg-success-tint text-success-ink" : "bg-danger-tint text-danger")} data-testid="item-left">
                         {m.left > 0 ? t("left", { n: m.left }) : t("soldOut")}
                       </span>
                     )}

@@ -58,7 +58,7 @@ export default async function HelpPage() {
             <AskForm />
             {requests.length > 0 && (
               <div className="border-t border-line pt-3">
-                <h3 className="text-micro font-semibold uppercase tracking-micro text-ink-3">{t("yourRequests")}</h3>
+                <h3 className="text-small font-semibold text-ink-2">{t("yourRequests")}</h3>
                 <ul className="mt-2 space-y-2" data-testid="my-requests">
                   {requests.map((r) => (
                     <li key={r.id} className="flex flex-wrap justify-between gap-x-3 text-body">
@@ -89,7 +89,7 @@ export default async function HelpPage() {
           )}
           {complaints.length > 0 && (
             <div className="border-t border-line pt-3">
-              <h3 className="text-micro font-semibold uppercase tracking-micro text-ink-3">{t("yourComplaints")}</h3>
+              <h3 className="text-small font-semibold text-ink-2">{t("yourComplaints")}</h3>
               <ul className="mt-2 space-y-3" data-testid="my-complaints">
                 {complaints.map((c) => (
                   <li key={c.id} className="space-y-1">

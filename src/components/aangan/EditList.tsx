@@ -28,7 +28,7 @@ export function EditList({ title, rows }: { title: string; rows: EditRow[] }) {
                 <span className="block break-words text-body-strong text-ink">{r.label}</span>
                 <span className={cn("mt-0.5 line-clamp-2 break-words text-small", r.empty ? "text-ink-3" : "text-ink-2")}>{r.value}</span>
               </span>
-              <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
             </Link>
           </li>
         ))}

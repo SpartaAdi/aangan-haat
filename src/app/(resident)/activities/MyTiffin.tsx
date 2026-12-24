@@ -42,7 +42,7 @@ export async function MyTiffin({ tiffins, locale, sent }: { tiffins: TiffinMine[
         {t("tiffinMineTitle")}
       </h2>
       {sent.error && (
-        <p role="alert" className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="tiffin-error">
+        <p role="alert" className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" data-testid="tiffin-error">
           {t(`tiffinErr.${sent.error === "dates" ? "dates" : "save"}`)}
         </p>
       )}

@@ -130,7 +130,7 @@ export default async function PosterPage({ searchParams }: Props) {
             </p>
           )}
           <div role="group" aria-label={ts("language")} className="space-y-1.5">
-            <p className="text-micro uppercase tracking-micro text-ink-3">{ts("language")}</p>
+            <p className="text-small font-semibold text-ink-2">{ts("language")}</p>
             <div className="flex gap-2 rounded-card bg-brand-tint p-1">
               <Link href="/host/poster?lang=en" replace scroll={false} prefetch={false} aria-current={lang === "en" ? "true" : undefined} className={langLink("en")} lang="en">
                 {ts("langEn")}

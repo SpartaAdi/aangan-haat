@@ -21,10 +21,12 @@
   },
   "lang": {
     "groupLabel": "भाषा",
-    "en": "EN",
-    "hi": "हिं",
-    "toEnglish": "Show the app in English",
-    "toHindi": "ऐप हिंदी में दिखाएं"
+    "other": "En",
+    "sheetTitle": "भाषा और अक्षरों का साइज़",
+    "textSize": "अक्षरों का साइज़",
+    "normal": "सामान्य",
+    "bigger": "बड़े",
+    "done": "हो गया"
   },
   "units": {
     "hr": "घंटा",
@@ -2461,9 +2463,9 @@
   },
   "modePill": {
     "host": "होस्ट",
-    "parent": "पैरेंट",
-    "labelHost": "आप होस्ट व्यू में हैं। व्यू बदलें",
-    "labelParent": "आप पैरेंट व्यू में हैं। व्यू बदलें"
+    "resident": "निवासी",
+    "labelToHost": "होस्ट: अपने होस्ट वाले हिस्से में जाएँ",
+    "labelToResident": "निवासी: अपने निवासी वाले हिस्से में जाएँ"
   },
   "advanced": {
     "title": "एडवांस्ड फ़ीचर",

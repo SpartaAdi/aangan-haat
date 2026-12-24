@@ -9,8 +9,8 @@ import { loadChildNames } from "@/lib/events/load";
 import { certificatePath, CHILD_MAX, ENTRY_CONSENT_VERSION, ENTRY_PROBLEMS, oneOf, type EventInfo } from "@/lib/events/rules";
 
 const chip =
-  "pressable inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-1 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
-const input = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+  "pressable inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-line bg-surface px-3 py-1 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
+const input = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 const link = "pressable flex min-h-11 w-fit items-center text-body font-semibold text-brand underline underline-offset-4";
 
 /**
@@ -28,7 +28,7 @@ export async function Entries({ e, childCount, said, locale }: { e: EventInfo; c
   const has = new Set(entries.map((x) => x.child.trim().toLowerCase()));
   const saved = [...new Map(names.map((n) => [n.trim().toLowerCase(), n.trim()])).entries()].filter(([k, n]) => k && !has.has(k) && n.length <= CHILD_MAX).map(([, n]) => n);
   // Beside the form it is about, not above a list of other children.
-  const alert = problem && <p id="entry-problem" role="alert" className="scroll-mt-20 break-words rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="entry-problem">{t(`problem.${problem}`)}</p>;
+  const alert = problem && <p id="entry-problem" role="alert" className="scroll-mt-20 break-words rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" data-testid="entry-problem">{t(`problem.${problem}`)}</p>;
   return (
     <section id="entry" className="scroll-mt-20 space-y-4 rounded-card bg-surface p-4 shadow-card" data-testid="entry">
       <header>
@@ -82,7 +82,7 @@ export async function Entries({ e, childCount, said, locale }: { e: EventInfo; c
           </label>
           <SubmitButton
             label={t("enter")}
-            className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card disabled:opacity-60"
+            className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white disabled:opacity-60"
             testId="entry-save"
           />
           <Link href="/privacy" prefetch={false} className={link}>{tc("privacy")}</Link>

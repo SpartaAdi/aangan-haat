@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 const ERR = { name: "errName", price: "errPrice", mark: "errMark", allergens: "errAllergens", eggmark: "errEggMark", content: "errGeneric", full: "errFull", save: "errGeneric", max: "errGeneric" } as const;
 
 const chip =
-  "pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
+  "pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-line bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
 
 /**
  * S11a Part A · Add / edit one menu item. A plain form (no client JS): the veg/egg mark and an allergen choice are

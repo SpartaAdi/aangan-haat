@@ -142,11 +142,11 @@ export function AlertsCard({ mode, publicKey, who, host, child, onDone, classNam
           </button>
         )}
         {phase === "denied" ? (
-          <button type="button" onClick={deniedOk} className={`${btn} border-[1.5px] border-brand text-brand`} data-testid="alerts-denied-ok">
+          <button type="button" onClick={deniedOk} className={`${btn} border-[1.5px] border-line text-ink`} data-testid="alerts-denied-ok">
             {t("ok")}
           </button>
         ) : (
-          <button type="button" onClick={notNow} className={`${btn} border-[1.5px] border-ink-3/40 text-ink`} data-testid="alerts-not-now">
+          <button type="button" onClick={notNow} className={`${btn} border-[1.5px] border-field text-ink`} data-testid="alerts-not-now">
             {t("notNow")}
           </button>
         )}

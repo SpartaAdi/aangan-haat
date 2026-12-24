@@ -8,7 +8,7 @@ import { rupees } from "@/lib/food/rules";
 import { pageUrl } from "@/lib/host/rules";
 import { appOrigin } from "@/lib/site";
 import { CopyShare } from "../CopyShare";
-import { Back, card } from "../ui";
+import { Back } from "../ui";
 
 export const metadata = { title: "Message" };
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export default async function FoodMessagePage() {
           <EmptyState className="empty-cat-food" icon={<MessageCircle />} title={t("msgNone")} cta={{ label: t("menuTitle"), href: "/host/food/menu" }} />
         ) : (
           <>
-            <pre className={`${card} whitespace-pre-wrap break-words font-sans text-body text-ink`} data-testid="food-msg-text">
+            <pre className={`msg-bubble px-3.5 py-3 whitespace-pre-wrap break-words font-sans text-body`} data-testid="food-msg-text">
               {text}
             </pre>
             <CopyShare text={text} testId="food-msg" />

@@ -39,8 +39,8 @@ const LeaveSheet = dynamic(() => import("./LeaveSheet").then((m) => m.LeaveSheet
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
 
 type Failed = { kind: NoticeKind; from: string; to: string | null; reason: Reason | null };
@@ -243,7 +243,7 @@ export function ParentClass(p: {
           <span
             className={cn(
               "shrink-0 rounded-chip px-2 py-0.5 text-small font-semibold",
-              r.status === "present" ? "bg-success/10 text-success-ink" : r.status === "absent" ? "bg-danger/10 text-danger" : "bg-chip-neutral text-ink-3",
+              r.status === "present" ? "bg-success-tint text-success-ink" : r.status === "absent" ? "bg-danger-tint text-danger" : "bg-chip-neutral text-ink-3",
             )}
             data-testid="history-word"
           >
@@ -282,7 +282,7 @@ export function ParentClass(p: {
           {t("days", { days: p.daysText })}{p.when ? ` · ${p.when}` : ""}
         </p>
         {(p.changes ?? []).map((c) => (
-          <p key={c} className="mt-1 rounded-chip bg-warn/10 px-2 py-1 text-small text-warn-ink" data-testid="class-time-change">{c}</p>
+          <p key={c} className="mt-1 rounded-chip bg-wait px-2 py-1 text-small text-warn-ink" data-testid="class-time-change">{c}</p>
         ))}
       </header>
 
@@ -317,7 +317,7 @@ export function ParentClass(p: {
           <button
             type="button"
             onClick={() => void send(failed)}
-            className="pressable inline-flex min-h-11 w-full items-center gap-2 rounded-chip bg-danger/10 px-3 text-left text-body font-semibold text-danger"
+            className="pressable inline-flex min-h-11 w-full items-center gap-2 rounded-chip bg-danger-tint px-3 text-left text-body font-semibold text-danger"
             role="alert"
             data-testid="notice-retry"
           >

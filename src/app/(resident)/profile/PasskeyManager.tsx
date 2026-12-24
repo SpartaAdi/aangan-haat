@@ -209,7 +209,7 @@ function CodeStep({ onDone, onCancel }: { onDone: () => void; onCancel: () => vo
         autoComplete="one-time-code"
         maxLength={6}
         disabled={busy}
-        className="min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 font-display text-h2 tracking-[0.3em] text-ink outline-none focus:border-brand"
+        className="min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 font-display text-h2 tracking-[0.3em] text-ink outline-none focus:border-brand"
       />
       {problem && (
         <p role="alert" className="text-small text-danger">

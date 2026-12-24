@@ -76,7 +76,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
                   id={`qty_${m.id}`}
                   name={`qty_${m.id}`}
                   aria-label={t("qtyOf", { name: m.name })}
-                  className="min-h-11 w-20 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-2 text-center text-body text-ink tabular-nums outline-none focus:border-brand"
+                  className="min-h-11 w-20 rounded-chip border-[1.5px] border-field bg-surface px-2 text-center text-body text-ink tabular-nums outline-none focus:border-brand"
                   type="number"
                   inputMode="numeric"
                   min={0}

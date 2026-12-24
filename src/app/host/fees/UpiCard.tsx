@@ -11,7 +11,7 @@ import { notify } from "@/lib/toast";
 import type { SameUpi } from "@/lib/host/upi";
 import { saveUpi } from "./actions";
 
-const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
 /**
  * The UPI ID parents pay to (the host's own — money never passes through Aangan). "Test: pay ₹1 to yourself"
@@ -97,7 +97,7 @@ export function UpiCard({ pageId, upi, label, same }: { pageId: string; upi: str
             setProblem(null);
             setValue(same.upi);
           }}
-          className="pressable inline-flex min-h-11 max-w-full items-center rounded-chip border-[1.5px] border-brand/40 bg-surface px-3 text-left text-body font-semibold text-brand"
+          className="pressable inline-flex min-h-11 max-w-full items-center rounded-card border-[1.5px] border-line bg-surface px-3 text-left text-body font-semibold text-ink"
           data-testid="upi-same"
         >
           <span className="min-w-0 break-words">{t("upiSame", { page: same.page })}</span>

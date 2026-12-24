@@ -38,7 +38,7 @@ export function Goers({ goers, texts, first }: { goers: (Goer & { line?: string 
                   role="radio"
                   aria-checked={kind === x.kind}
                   onClick={() => setKind(x.kind)}
-                  className={`pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 py-1 text-left text-body ${kind === x.kind ? "border-brand bg-brand-tint font-semibold text-brand" : "border-ink-3/40 bg-surface text-ink"}`}
+                  className={`pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] px-3 py-1 text-left text-body ${kind === x.kind ? "border-brand bg-brand font-semibold text-white" : "border-line bg-surface text-ink"}`}
                   data-testid={`msg-${x.kind}`}
                 >
                   {t(`msg.${x.kind}`)}
@@ -52,7 +52,7 @@ export function Goers({ goers, texts, first }: { goers: (Goer & { line?: string 
             maxLength={MESSAGE_MAX}
             value={text}
             onChange={(e) => setMine({ ...mine, [kind]: e.target.value })}
-            className="block w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand"
+            className="block w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand"
             data-testid="event-text"
           />
           {text.includes("___") && <p className="text-small font-semibold text-warn-ink" data-testid="fill-flat">{t("fillFlat")}</p>}
@@ -60,7 +60,7 @@ export function Goers({ goers, texts, first }: { goers: (Goer & { line?: string 
             type="button"
             disabled={!text.trim()}
             onClick={() => void copyText(text).then((ok) => setCopied(ok ? text : ""))}
-            className="pressable inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand disabled:opacity-60"
+            className="pressable inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink disabled:opacity-60"
             data-testid="event-copy"
           >
             {copied && copied === text ? <Check className="size-5 shrink-0" aria-hidden /> : <Copy className="size-5 shrink-0" aria-hidden />}

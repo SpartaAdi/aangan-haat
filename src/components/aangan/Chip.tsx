@@ -11,7 +11,7 @@ type ChipProps = Omit<ComponentProps<"button">, "onChange"> & {
   multi?: boolean;
 };
 
-/** Chip — DESIGN.md §3. Tap to select; chips replace dropdowns. 8px radius, ≥44px tall. */
+/** Chip — DESIGN.md §3. Tap to select; chips replace dropdowns. a pill, ≥46px tall; chosen = solid violet. */
 export function Chip({ selected, onSelectedChange, multi = false, className, children, onClick, ...props }: ChipProps) {
   return (
     <button
@@ -24,8 +24,8 @@ export function Chip({ selected, onSelectedChange, multi = false, className, chi
         onSelectedChange?.(!selected);
       }}
       className={cn(
-        "pressable inline-flex min-h-11 items-center gap-2 rounded-chip border-[1.5px] px-3.5 py-2 text-body font-medium",
-        selected ? "border-brand bg-brand-tint text-brand" : "border-line bg-surface text-ink-2",
+        "pressable inline-flex min-h-11.5 items-center gap-2 rounded-pill border-[1.5px] px-4 py-1.5 text-body font-semibold",
+        selected ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
         className,
       )}
       {...props}
@@ -35,11 +35,11 @@ export function Chip({ selected, onSelectedChange, multi = false, className, chi
           aria-hidden
           className={cn(
             "relative grid size-5 shrink-0 place-items-center rounded-pill border-[1.5px]",
-            selected ? "border-brand bg-brand" : "border-ink-3/50 bg-surface",
+            selected ? "border-white bg-white" : "border-field bg-surface",
           )}
         >
-          {/* Check pops in: CSS transform/opacity, 160ms ease-out in, ~100ms ease-in out. */}
-          <Check className="chip-check size-3.5 text-white" strokeWidth={3} />
+          {/* Check pops in: CSS transform/opacity, 160ms in, 100ms out. */}
+          <Check className="chip-check size-3.5 text-brand" strokeWidth={3} />
         </span>
       )}
       <span className="min-w-0 break-words text-left">{children}</span>

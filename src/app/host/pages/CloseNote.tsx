@@ -16,7 +16,7 @@ export function CloseNote({ text }: { text: string }) {
   return (
     <section className="space-y-2 rounded-card bg-bg p-3" data-testid="close-note">
       <h3 className="text-body font-semibold text-ink">{t("closeNoteTitle")}</h3>
-      <p className="whitespace-pre-line break-words rounded-chip bg-surface p-3 text-body text-ink select-text" data-testid="close-note-text">
+      <p className="whitespace-pre-line break-words msg-bubble px-3.5 py-3 text-body select-text" data-testid="close-note-text">
         {text}
       </p>
       <div className="grid grid-cols-1 gap-2">
@@ -33,7 +33,7 @@ export function CloseNote({ text }: { text: string }) {
         <button
           type="button"
           onClick={() => void copy()}
-          className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-3 py-2 text-body font-semibold text-brand"
+          className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-3 py-2 text-body font-semibold text-ink"
           data-testid="close-note-copy"
         >
           <Copy className="size-4 shrink-0" aria-hidden />

@@ -57,7 +57,7 @@ export function ParentFees({ host, items }: { host: string | null; items: Item[]
               {i.line !== i.amount && <p className="break-words text-small text-ink-2" data-testid="parent-due-line">{i.line}</p>}
             </div>
             {i.status === "paid" ? (
-              <p className="inline-flex items-center gap-1.5 rounded-chip bg-success/10 px-2 py-1 text-small font-semibold text-success-ink" data-testid="parent-due-paid">
+              <p className="inline-flex items-center gap-1.5 rounded-chip bg-success-tint px-2 py-1 text-small font-semibold text-success-ink" data-testid="parent-due-paid">
                 <Check className="size-4" aria-hidden />
                 {i.method ? t(`paidBy.${i.method}`) : t("chip.paid")}
               </p>
@@ -74,7 +74,7 @@ export function ParentFees({ host, items }: { host: string | null; items: Item[]
               <div className="space-y-2">
                 {i.pay ? (
                   <>
-                    <a href={i.pay} className={cn(btn, "bg-brand text-white shadow-card")} data-testid="parent-pay">
+                    <a href={i.pay} className={cn(btn, "bg-brand text-white")} data-testid="parent-pay">
                       <IndianRupee className="size-5" aria-hidden />
                       {t("payUpi", { amount: i.amount, name })}
                     </a>
@@ -104,7 +104,7 @@ export function ParentFees({ host, items }: { host: string | null; items: Item[]
                 ) : (
                   <p className="text-small text-ink-2" data-testid="parent-no-upi">{t("noUpi", { name })}</p>
                 )}
-                <button type="button" disabled={pending} onClick={() => tell(i.id, true)} className={cn(btn, "border-[1.5px] border-brand bg-surface text-brand")} data-testid="parent-said">
+                <button type="button" disabled={pending} onClick={() => tell(i.id, true)} className={cn(btn, "border-[1.5px] border-line bg-surface text-ink")} data-testid="parent-said">
                   <Check className="size-5" aria-hidden />
                   {t("iPaid")}
                 </button>

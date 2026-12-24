@@ -13,7 +13,7 @@ import { hasTrust } from "@/lib/trust/rules";
 import type { ResidentView } from "@/lib/verification/rules";
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
-export const groupHead = "px-1 pt-3 text-small font-semibold tracking-[0.05em] text-ink-2 uppercase";
+export const groupHead = "pt-3 font-display text-h2 text-ink";
 const row = "pressable flex min-h-14 items-center gap-3 py-3";
 
 /** "Switch to resident view" / "Switch to host view" (Profile, top; host More, under Help & account). */
@@ -57,6 +57,7 @@ export async function AccountGroups({
   return (
     <>
       {headings && <h2 className={groupHead}>{td("groupAccount")}</h2>}
+      <div className="row-group">
       <section className={card} data-more-row="tower">
         <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />
       </section>
@@ -90,6 +91,7 @@ export async function AccountGroups({
           </Link>
         </section>
       )}
+      </div>
 
       {headings && <h2 className={groupHead}>{td("groupPrivacy")}</h2>}
       <section className={card} data-testid="privacy-group">

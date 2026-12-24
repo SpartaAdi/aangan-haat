@@ -6,7 +6,7 @@ import { chosenCatalogPage } from "@/lib/catalog/page";
 import { pageUrl } from "@/lib/host/rules";
 import { appOrigin } from "@/lib/site";
 import { CopyShare } from "../../food/CopyShare";
-import { Back, card } from "../../food/ui";
+import { Back } from "../../food/ui";
 
 export const metadata = { title: "Share" };
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function CatalogSharePage() {
         ) : (
           <>
             <p className="text-body text-ink-2">{t("shareIntro")}</p>
-            <pre className={`${card} whitespace-pre-wrap break-words font-sans text-body text-ink`} data-testid="catalog-share-text">
+            <pre className={`msg-bubble px-3.5 py-3 whitespace-pre-wrap break-words font-sans text-body`} data-testid="catalog-share-text">
               {text}
             </pre>
             <CopyShare text={text} testId="catalog-share" />

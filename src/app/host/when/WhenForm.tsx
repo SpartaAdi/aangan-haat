@@ -13,8 +13,8 @@ import { saveTimings } from "../actions";
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
 
 const SHORTCUTS = [
@@ -71,7 +71,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
                   setProblem(null);
                   setV({ ...ex, days: [...ex.days] });
                 }}
-                className="pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 py-2 text-left text-small font-medium text-brand"
+                className="pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-pill bg-brand-tint px-3 py-2 text-left text-small font-medium text-brand"
               >
                 <Plus className="size-4 shrink-0" aria-hidden />
                 <span className="break-words">{text}</span>
@@ -123,7 +123,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
                 id={`${ids}-from`}
                 value={v.start ?? ""}
                 onChange={(e) => update({ start: e.target.value || undefined, end: v.end && e.target.value && v.end > e.target.value ? v.end : undefined })}
-                className="min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink"
+                className="min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink"
               >
                 <option value="">{t("noTime")}</option>
                 {TIME_OPTIONS.map((o) => (
@@ -138,7 +138,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
                 value={v.end ?? ""}
                 disabled={!v.start}
                 onChange={(e) => update({ end: e.target.value || undefined })}
-                className="min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink disabled:opacity-50"
+                className="min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink disabled:opacity-50"
               >
                 <option value="">{t("noEnd")}</option>
                 {TIME_OPTIONS.filter((o) => !v.start || o > v.start).map((o) => (
@@ -158,7 +158,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
               key={k}
               type="button"
               onClick={() => update({ note: t(`noteExamples.${k}`) })}
-              className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 py-2 text-left text-small font-medium text-brand"
+              className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-brand-tint px-3 py-2 text-left text-small font-medium text-brand"
             >
               <Plus className="size-4 shrink-0" aria-hidden />
               {t(`noteExamples.${k}`)}
@@ -172,7 +172,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
           maxLength={NOTE_MAX}
           autoComplete="off"
           onChange={(e) => update({ note: e.target.value })}
-          className="min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand"
+          className="min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand"
         />
         <p className="mt-1 text-small text-ink-3">{t("noteHint", { count: String((v.note ?? "").length), max: String(NOTE_MAX) })}</p>
       </section>

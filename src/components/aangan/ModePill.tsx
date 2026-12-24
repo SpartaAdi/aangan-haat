@@ -1,34 +1,29 @@
-import { Repeat } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { switchMode } from "@/app/onboarding/actions";
 import type { Account } from "@/lib/auth/account";
-import { createSupabaseServer } from "@/lib/supabase/server";
 
 /**
- * S10d Part C (3.13) · Host / Parent pill in the top bar, only for someone who is both a host and a parent (a child
- * linked to their account). Shows the view they're in; a tap opens the same switch as Profile (no new action).
+ * Redesign R1 (PLAN.md §7) · every host's pill in the top bar of a tab. It names the OTHER side ("Resident" while you
+ * host) and one tap goes there. A real form with the same action as "Switch to … view" in Profile and More, so it also
+ * works before the page's scripts have loaded.
  */
 export async function ModePill({ account }: { account: Account | null }) {
   if (!account?.profile.roles.includes("host")) return null;
-  const supabase = await createSupabaseServer();
-  const { count } = await supabase.from("student").select("id", { count: "exact", head: true }).eq("parent_profile_id", account.session.userId).is("purged_at", null);
-  if (!count) return null;
   const t = await getTranslations("modePill");
-  const host = account.profile.last_mode === "host";
+  const to = account.profile.last_mode === "host" ? "resident" : "host";
   return (
-    <Link
-      href="/profile#switch-view"
-      prefetch={false}
-      aria-label={t(host ? "labelHost" : "labelParent")}
-      // 44 px tap area (aangan-ui), a smaller pill drawn inside it.
-      className="pressable inline-flex min-h-11 items-center"
-      data-testid="mode-pill"
-      data-mode={host ? "host" : "parent"}
-    >
-      <span className="inline-flex min-h-8 items-center gap-1 rounded-pill border-[1.5px] border-brand/40 bg-brand-tint px-2.5 text-small font-semibold text-brand">
-        <Repeat className="size-3.5 shrink-0" aria-hidden />
-        {t(host ? "host" : "parent")}
-      </span>
-    </Link>
+    <form action={switchMode.bind(null, to)}>
+      <button
+        type="submit"
+        aria-label={t(to === "host" ? "labelToHost" : "labelToResident")}
+        className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-pill border-[1.5px] border-line bg-surface px-3 text-small font-semibold whitespace-nowrap text-ink"
+        data-testid="mode-pill"
+        data-to={to}
+      >
+        <ArrowLeftRight className="size-4 shrink-0" aria-hidden />
+        {t(to)}
+      </button>
+    </form>
   );
 }

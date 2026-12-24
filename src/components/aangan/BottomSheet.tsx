@@ -26,15 +26,15 @@ export function BottomSheet({ open, onOpenChange, title, description, children, 
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} dismissible={dismissible}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/40" onClick={onBackdropTap} data-testid={onBackdropTap ? "sheet-backdrop" : undefined} />
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/50" onClick={onBackdropTap} data-testid={onBackdropTap ? "sheet-backdrop" : undefined} />
         <Drawer.Content
           className={cn(
-            "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-lg flex-col rounded-t-sheet bg-surface shadow-sheet outline-none",
+            "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-lg flex-col rounded-t-sheet bg-bg shadow-sheet outline-none",
           )}
         >
           <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-pill bg-ink/15" />
           <div className="px-4 pt-3">
-            <Drawer.Title className="break-words font-display text-h2 text-ink">{title}</Drawer.Title>
+            <Drawer.Title className="break-words font-display text-h1 text-ink">{title}</Drawer.Title>
             {description ? (
               <Drawer.Description className="mt-1 text-body text-ink-2">{description}</Drawer.Description>
             ) : (

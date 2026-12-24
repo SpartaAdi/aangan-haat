@@ -30,7 +30,7 @@ export async function PasskeySection({ userId }: { userId: string }) {
       : null;
   return (
     <section className={card} aria-labelledby="pk-title">
-      <h2 id="pk-title" className="pt-3 text-micro font-semibold uppercase tracking-micro text-ink-3">
+      <h2 id="pk-title" className="pt-3 text-small font-semibold text-ink-2">
         {t("section")}
       </h2>
       <p className="mt-1 text-small text-ink-2">{t("sectionBody")}</p>

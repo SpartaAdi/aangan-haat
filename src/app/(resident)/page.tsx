@@ -3,6 +3,7 @@ import Link from "next/link";
 import { InstallPrompt } from "@/components/aangan/InstallPrompt";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
+import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
 import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
@@ -68,9 +69,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <TopBar
         action={
           account ? (
-            <UpdatesBell count={unread} />
+            <>
+              <ModePill account={account} />
+              <UpdatesBell count={unread} />
+            </>
           ) : (
-            <Link href="/signin" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-brand bg-surface px-3.5 text-body font-semibold text-brand" data-testid="home-signin">
+            <Link href="/signin" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line bg-surface px-3.5 text-body font-semibold text-ink" data-testid="home-signin">
               {t("signIn")}
             </Link>
           )

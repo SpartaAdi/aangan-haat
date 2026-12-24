@@ -45,7 +45,7 @@ export function RecentSearches({ labels }: { labels: { title: string; clear: str
   return (
     <section aria-label={labels.title} data-testid="recent-searches">
       <div className="flex items-center justify-between">
-        <h2 className="text-micro uppercase tracking-micro text-ink-3">{labels.title}</h2>
+        <h2 className="text-small font-semibold text-ink-2">{labels.title}</h2>
         <button
           type="button"
           className="pressable inline-flex min-h-11 items-center px-2 text-small font-semibold text-brand"

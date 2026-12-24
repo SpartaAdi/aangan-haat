@@ -30,7 +30,7 @@ export default async function TiffinJoinPage({ params, searchParams }: { params:
         </div>
         <h1 className="font-display text-h1 text-ink">{t("joinTitle")}</h1>
         {problem ? (
-          <p role="alert" className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="join-problem" data-r={problem}>
+          <p role="alert" className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" data-testid="join-problem" data-r={problem}>
             {t(`join.${problem}`)}
           </p>
         ) : !account ? (

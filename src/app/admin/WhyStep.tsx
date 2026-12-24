@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 export type WhyStrings = { ask: string; logged: string; cancel: string };
 export type WhyReason = { key: string; label: string };
 
-const chip = "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] border-brand bg-surface px-3 text-body font-semibold text-brand disabled:opacity-60";
+const chip = "pressable inline-flex min-h-11 items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-3 text-body font-semibold text-ink disabled:opacity-60";
 
 /** S-AUDIT 2a · one tap opens the question, one tap on a reason does it. The reason goes into the admin log. */
 export function WhyStep({ trigger, reasons, strings, busy, onPick, testId }: { trigger: (open: () => void) => ReactNode; reasons: WhyReason[]; strings: WhyStrings; busy: boolean; onPick: (reason: string) => void; testId: string }) {

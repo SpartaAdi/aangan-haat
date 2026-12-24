@@ -16,7 +16,7 @@ export async function MyWaitlist({ waits, locale }: { waits: MyWait[]; locale: L
         return (
           <li key={w.id} className="rounded-card bg-surface p-4 shadow-card" data-testid="my-wait" data-offered={w.offered ? "1" : "0"}>
             <div className="flex items-start gap-3">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-pill bg-warn/10 text-warn-ink">
+              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-pill bg-wait text-warn-ink">
                 <Hourglass className="size-5" />
               </span>
               <div className="min-w-0 flex-1">

@@ -23,7 +23,7 @@ function CodeBox({ label, name, disabled, hint }: { label: string; name: string;
         maxLength={6}
         required
         disabled={disabled}
-        className="min-h-[52px] w-48 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 font-display text-h2 tracking-[0.3em] text-ink outline-none focus:border-brand"
+        className="min-h-[52px] w-48 rounded-chip border-[1.5px] border-field bg-surface px-3 font-display text-h2 tracking-[0.3em] text-ink outline-none focus:border-brand"
       />
       {hint && <p className="text-small text-ink-3" data-testid="admin-code-hint">{hint}</p>}
     </div>
@@ -166,7 +166,7 @@ export function EmailForm({ strings: s }: { strings: Record<EmailKeys, string> }
             type="email"
             autoComplete="email"
             required
-            className="min-h-[52px] w-full max-w-md rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand"
+            className="min-h-[52px] w-full max-w-md rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand"
           />
           <Button type="submit" size="md" disabled={busy}>
             {busy ? s.sending : s.send}

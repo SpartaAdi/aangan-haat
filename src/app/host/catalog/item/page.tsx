@@ -26,7 +26,7 @@ const ERR = {
 } as const;
 
 const chip =
-  "pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
+  "pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-line bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
 
 /**
  * S11b · Add / edit one service or made-at-home item. A plain form (no client JS). Made: "N in stock" or "Made to
@@ -89,12 +89,12 @@ export default async function CatalogItemPage({ searchParams }: { searchParams: 
                 <label className={`${chip} w-full`}>
                   <input type="radio" name="mode" value="stock" defaultChecked={v.mode === "stock"} className="size-5 accent-brand" data-testid="mode-stock" />
                   <span className="min-w-0 flex-1">{t("modeStock")}</span>
-                  <input name="stock" aria-label={t("modeStockN")} className="min-h-11 w-20 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-2 text-body text-ink" inputMode="numeric" pattern="[0-9]*" maxLength={3} defaultValue={v.stock} data-testid="stock-n" />
+                  <input name="stock" aria-label={t("modeStockN")} className="min-h-11 w-20 rounded-chip border-[1.5px] border-field bg-surface px-2 text-body text-ink" inputMode="numeric" pattern="[0-9]*" maxLength={3} defaultValue={v.stock} data-testid="stock-n" />
                 </label>
                 <label className={`${chip} w-full`}>
                   <input type="radio" name="mode" value="order" defaultChecked={v.mode === "order"} className="size-5 accent-brand" data-testid="mode-order" />
                   <span className="min-w-0 flex-1">{t("modeOrder")}</span>
-                  <input name="lead" aria-label={t("modeOrderN")} className="min-h-11 w-20 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-2 text-body text-ink" inputMode="numeric" pattern="[0-9]*" maxLength={2} defaultValue={v.lead} data-testid="lead-n" />
+                  <input name="lead" aria-label={t("modeOrderN")} className="min-h-11 w-20 rounded-chip border-[1.5px] border-field bg-surface px-2 text-body text-ink" inputMode="numeric" pattern="[0-9]*" maxLength={2} defaultValue={v.lead} data-testid="lead-n" />
                 </label>
                 <p className="text-small text-ink-3">{t("modeNote")}</p>
               </fieldset>

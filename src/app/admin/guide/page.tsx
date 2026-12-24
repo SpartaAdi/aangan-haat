@@ -17,7 +17,7 @@ export default async function AdminGuidePage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { guide, failed } = await loadGuide(await createSupabaseServer());
   const now = { en: guide?.words.en ?? en.food, hi: guide?.words.hi ?? hi.food };
-  const field = "mt-1 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand";
+  const field = "mt-1 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand";
   const label = "block text-small font-semibold text-ink";
   const pair = (k: GuideKey, name: string) => (
     <div key={k} className="grid gap-3 md:grid-cols-2">

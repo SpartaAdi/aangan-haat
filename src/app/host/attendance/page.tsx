@@ -65,7 +65,7 @@ export default async function AttendanceEntry({ searchParams }: { searchParams: 
               <h1 className="font-display text-h1 text-ink">{pick === "1" ? t("pickBatch") : t("noBatchTitle")}</h1>
               <p className="mt-1 text-body text-ink-2">{pick === "1" ? t("pickBatchHint") : t("noBatchBody")}</p>
             </header>
-            <ul className="space-y-2" data-testid="batch-picker">
+            <ul className="lines" data-testid="batch-picker">
               {batches.map((b) => {
                 const day = b.on_day ? today : lastClassDay(b.days, today);
                 return (

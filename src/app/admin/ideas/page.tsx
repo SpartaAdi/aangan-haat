@@ -21,16 +21,16 @@ export default async function AdminIdeasPage({ searchParams }: { searchParams: P
   const { ok, e } = await searchParams;
   const { data } = await (await createSupabaseServer()).rpc("admin_ideas");
   const rows = (Array.isArray(data) ? data : []) as Row[];
-  const field = "mt-1 min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
-  const btn = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-brand px-3 text-small font-semibold text-brand";
+  const field = "mt-1 min-h-12 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+  const btn = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line px-3 text-small font-semibold text-ink";
   return (
     <div className="space-y-6">
       <header>
         <h1 className="font-display text-h1 text-ink">{t("ideas.title")}</h1>
         <p className="mt-1 max-w-2xl text-body text-ink-2">{t("ideas.intro")}</p>
       </header>
-      {ok && <p className="rounded-card bg-success/10 p-3 text-body font-semibold text-success-ink" role="status" data-testid="ideas-ok">{ok === "deleted" ? ts("ideas.deleted") : t(`ideas.ok.${OK.find((x) => x === ok) ?? "saved"}`)}</p>}
-      {e && <p className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" role="alert" data-testid="ideas-failed">{e === "create" ? ts("ideas.createFailed") : t("ideas.failed")}</p>}
+      {ok && <p className="rounded-card bg-success-tint p-3 text-body font-semibold text-success-ink" role="status" data-testid="ideas-ok">{ok === "deleted" ? ts("ideas.deleted") : t(`ideas.ok.${OK.find((x) => x === ok) ?? "saved"}`)}</p>}
+      {e && <p className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" role="alert" data-testid="ideas-failed">{e === "create" ? ts("ideas.createFailed") : t("ideas.failed")}</p>}
       <details className={`${card} max-w-2xl p-4`} open={e === "create"} data-testid="idea-new">
         <summary className="flex min-h-11 cursor-pointer items-center text-body font-semibold text-brand">{ts("ideas.new")}</summary>
         <form action={adminIdeaCreate} className="mt-3 space-y-4">

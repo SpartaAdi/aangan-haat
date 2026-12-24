@@ -38,7 +38,7 @@ export function SaveCertificate({ spec, labels }: { spec: CertificateSpec; label
       disabled={!ready}
       aria-busy={!ready}
       onClick={() => ready && void shareOrDownload(state.file, spec.title)}
-      className="pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card disabled:opacity-60"
+      className="pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white disabled:opacity-60"
       data-testid="certificate-save"
       data-fits={ready ? String(state.fits) : undefined}
       data-size={`${CERTIFICATE_PX.w}x${CERTIFICATE_PX.h}`}

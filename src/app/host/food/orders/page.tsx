@@ -19,7 +19,7 @@ export const metadata = { title: "Orders" };
 export const dynamic = "force-dynamic";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const pill = "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 text-body font-semibold";
+const pill = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] px-3 text-body font-semibold";
 
 /**
  * S11a Part D · her own order log for one day: the prep list (items summed), then each order with Ready · Collected ·
@@ -52,14 +52,14 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               href={`/host/food/orders?d=${x.d}`}
               prefetch={false}
               aria-current={x.d === day ? "date" : undefined}
-              className={cn(pill, x.d === day ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink")}
+              className={cn(pill, x.d === day ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
               data-testid={`day-${x.d === today ? "today" : "tomorrow"}`}
             >
               {x.label}
             </Link>
           ))}
           <form method="get" className="flex items-center gap-2">
-            <input type="date" name="d" defaultValue={day} aria-label={t("pickupDate")} className="min-h-11 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-2 text-body text-ink" data-testid="day-pick" />
+            <input type="date" name="d" defaultValue={day} aria-label={t("pickupDate")} className="min-h-11 rounded-chip border-[1.5px] border-field bg-surface px-2 text-body text-ink" data-testid="day-pick" />
             <Button type="submit" variant="secondary" size="md">
               {t("showDay")}
             </Button>
@@ -134,7 +134,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                         <input type="hidden" name="order" value={o.id} />
                         <input type="hidden" name="d" value={day} />
                         <input type="hidden" name="status" value={o.status === s ? (s === "collected" ? "ready" : "open") : s} />
-                        <button type="submit" aria-pressed={on} className={cn(pill, on ? "border-success bg-success/10 text-success-ink" : "border-ink-3/40 bg-surface text-ink")} data-testid={`order-${s}`}>
+                        <button type="submit" aria-pressed={on} className={cn(pill, on ? "border-success bg-success-tint text-success-ink" : "border-field bg-surface text-ink")} data-testid={`order-${s}`}>
                           {on ? "✓ " : ""}
                           {t(s)}
                         </button>
@@ -145,7 +145,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="order-paid">
                   {o.paid_method ? (
                     <>
-                      <span className="rounded-chip bg-success/10 px-2 py-1 text-small font-semibold text-success-ink">{t("paidVia", { method: t(`method.${o.paid_method}`) })}</span>
+                      <span className="rounded-chip bg-success-tint px-2 py-1 text-small font-semibold text-success-ink">{t("paidVia", { method: t(`method.${o.paid_method}`) })}</span>
                       <form action={setFoodOrderPaid}>
                         <input type="hidden" name="order" value={o.id} />
                         <input type="hidden" name="d" value={day} />
@@ -163,7 +163,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                           <input type="hidden" name="order" value={o.id} />
                           <input type="hidden" name="d" value={day} />
                           <input type="hidden" name="method" value={m} />
-                          <button type="submit" className={cn(pill, "border-brand/40 bg-surface text-brand")} data-testid={`order-paid-${m}`}>
+                          <button type="submit" className={cn(pill, "border-line bg-surface text-ink")} data-testid={`order-paid-${m}`}>
                             {t(`method.${m}`)}
                           </button>
                         </form>

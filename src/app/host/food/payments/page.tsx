@@ -18,7 +18,7 @@ import { Back, card } from "../ui";
 export const metadata = { title: "Payments" };
 export const dynamic = "force-dynamic";
 
-const pill = "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-brand/40 bg-surface px-3 text-body font-semibold text-brand";
+const pill = "pressable inline-flex min-h-11 items-center rounded-card border-[1.5px] border-line bg-surface px-3 text-body font-semibold text-ink";
 
 /**
  * S11a Part D · Payments: orders not marked paid in the last 30 days, each with a ready WhatsApp message asking for

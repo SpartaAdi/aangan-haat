@@ -50,7 +50,7 @@ export function AskClubhouse({ start, words, me, lang: first, max, children }: {
               aria-checked={now.lang === l}
               onClick={() => read(l)}
               lang={l}
-              className="pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-1 text-body text-ink aria-checked:border-brand aria-checked:bg-brand-tint aria-checked:font-semibold aria-checked:text-brand"
+              className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line bg-surface px-3 py-1 text-body text-ink aria-checked:border-brand aria-checked:bg-brand aria-checked:font-semibold aria-checked:text-white"
               data-testid={`ask-${l}`}
             >
               {tl(l === "en" ? "langEn" : "langHi")}
@@ -63,12 +63,12 @@ export function AskClubhouse({ start, words, me, lang: first, max, children }: {
           maxLength={max}
           value={now.text}
           onChange={(e) => setNow({ ...now, text: e.target.value })}
-          className="block w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand"
+          className="block w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand"
           lang={now.lang}
           data-testid="ask-text"
         />
         {now.text.includes(BLANK) && <p className="text-small font-semibold text-warn-ink" data-testid="ask-blanks">{t("blanks")}</p>}
-        <p className="break-words rounded-card bg-warn/10 p-3 text-body font-semibold text-ink" data-testid="ask-rule">{t("notBooking")}</p>
+        <p className="break-words rounded-card bg-wait p-3 text-body font-semibold text-ink" data-testid="ask-rule">{t("notBooking")}</p>
         <CopyShare key={now.text} text={now.text} testId="ask" />
       </section>
     </div>

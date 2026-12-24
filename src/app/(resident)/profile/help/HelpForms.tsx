@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { askForHelp, raiseComplaint } from "./actions";
 
 const field =
-  "mt-2 min-h-24 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger";
+  "mt-2 min-h-24 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger";
 
 const KINDS = ["make_page", "fix_details", "other"] as const;
 const CATEGORIES = ["listing", "payment", "safety", "privacy", "app", "other"] as const;
@@ -95,7 +95,7 @@ export function ComplaintForm() {
 
   if (ref) {
     return (
-      <div role="status" className="pop-in space-y-2 rounded-card bg-success/10 p-4" data-testid="complaint-sent">
+      <div role="status" className="pop-in space-y-2 rounded-card bg-success-tint p-4" data-testid="complaint-sent">
         <p className="flex items-center gap-2 font-display text-h2 text-success-ink">
           <CircleCheck className="size-6 shrink-0" aria-hidden />
           {t("sentTitle")}
@@ -144,7 +144,7 @@ export function ComplaintForm() {
                 el.focus();
               }}
               disabled={len + t(`example.${k}`).length + 1 > MAX_COMPLAINT}
-              className="pressable min-h-11 rounded-chip border-[1.5px] border-line bg-surface px-3 py-2 text-left text-small text-ink-2 disabled:opacity-50"
+              className="pressable min-h-11 rounded-pill border-[1.5px] border-line bg-surface px-3 py-2 text-left text-small text-ink-2 disabled:opacity-50"
               data-testid={`complaint-example-${k}`}
             >
               <Plus className="me-1 inline size-4 align-[-2px]" aria-hidden />

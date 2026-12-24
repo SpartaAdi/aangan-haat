@@ -32,7 +32,7 @@ export function ContactButton({ code, label, quiet = false }: { code: string; la
         className={
           quiet
             ? "pressable inline-flex min-h-11 w-full items-center justify-center gap-2 px-2 text-body font-semibold text-brand underline underline-offset-4 disabled:opacity-60"
-            : "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-60"
+            : "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-body font-semibold text-white disabled:opacity-60"
         }
       >
         <MessageCircle className="size-5 shrink-0" aria-hidden />

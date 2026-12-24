@@ -33,7 +33,7 @@ export function HelpSheetButton({ whatsappHref, email, className, write = true }
         onClick={() => setOpen(true)}
         data-testid="need-help"
         className={cn(
-          "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-ink-3/30 bg-surface px-4 py-2 text-body font-semibold text-ink",
+          "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-field bg-surface px-4 py-2 text-body font-semibold text-ink",
           className,
         )}
       >

@@ -19,17 +19,17 @@ type EmptyStateProps = {
 /** EmptyState — icon + headline + 2–3 tips + one CTA. Never a dead end. */
 export function EmptyState({ icon, title, body, tips = [], cta, alt, more, className }: EmptyStateProps) {
   return (
-    <section className={cn("rounded-card bg-surface p-5 text-center shadow-card", className)}>
+    <section className={cn("rounded-card bg-surface px-5 py-7 text-center shadow-card", className)}>
       <div aria-hidden className="mx-auto grid size-16 place-items-center rounded-pill bg-brand-tint text-brand [&_svg]:size-8">
         {icon}
       </div>
-      <h2 className="mt-4 font-display text-h2 text-ink">{title}</h2>
-      {body && <p className="mt-1.5 text-body text-ink-2">{body}</p>}
+      <h2 className="mt-4 font-display text-h1 text-ink">{title}</h2>
+      {body && <p className="mx-auto mt-1.5 max-w-sm text-body text-ink-2">{body}</p>}
       {tips.length > 0 && (
         <ul className="mx-auto mt-4 max-w-sm space-y-2 text-left">
           {tips.map((tip) => (
             <li key={tip} className="flex gap-2.5 text-small text-ink-2">
-              <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-pill bg-marigold" />
+              <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-pill bg-field" />
               <span className="min-w-0 break-words">{tip}</span>
             </li>
           ))}

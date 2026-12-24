@@ -41,7 +41,7 @@ function Field({ name, label, value, ...input }: { name: Exclude<keyof Clubhouse
   return (
     <div className="min-w-0 space-y-1.5">
       <label htmlFor={`ask-${name}`} className="block text-body-strong text-ink">{label}</label>
-      <input type="text" autoComplete="off" {...input} id={`ask-${name}`} name={name} defaultValue={value} className="block min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand" data-testid={`ask-${name}`} />
+      <input type="text" autoComplete="off" {...input} id={`ask-${name}`} name={name} defaultValue={value} className="block min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand" data-testid={`ask-${name}`} />
     </div>
   );
 }

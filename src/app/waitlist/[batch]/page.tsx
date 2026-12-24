@@ -20,7 +20,7 @@ export async function generateMetadata() {
 }
 export const dynamic = "force-dynamic";
 
-const primary = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card";
+const primary = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white";
 
 /**
  * S13c run 2 · Join a full class's waitlist (from the public page, or the link the host shares). Shows only what the

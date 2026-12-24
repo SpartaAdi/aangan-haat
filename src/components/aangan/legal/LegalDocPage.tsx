@@ -49,7 +49,7 @@ export async function LegalDocPage({ page, from }: { page: LegalPage; from?: str
         </header>
 
         <section aria-labelledby="legal-summary" className="rounded-card bg-surface p-4 shadow-card">
-          <h2 id="legal-summary" className="text-micro font-semibold uppercase tracking-micro text-ink-3">
+          <h2 id="legal-summary" className="text-small font-semibold text-ink-2">
             {t("summaryTitle")}
           </h2>
           <ul className="mt-2 space-y-2" data-testid="legal-summary">
@@ -76,7 +76,7 @@ export async function LegalDocPage({ page, from }: { page: LegalPage; from?: str
 
         {toc.length > 0 && (
           <nav aria-labelledby="legal-toc" className="rounded-card bg-surface p-4 shadow-card">
-            <h2 id="legal-toc" className="text-micro font-semibold uppercase tracking-micro text-ink-3">
+            <h2 id="legal-toc" className="text-small font-semibold text-ink-2">
               {t("onThisPage")}
             </h2>
             <ol className="mt-1">
@@ -96,7 +96,7 @@ export async function LegalDocPage({ page, from }: { page: LegalPage; from?: str
         </article>
 
         <nav aria-label={t("otherPages")} className="border-t border-line pt-4">
-          <h2 className="text-micro font-semibold uppercase tracking-micro text-ink-3">{t("otherPages")}</h2>
+          <h2 className="text-small font-semibold text-ink-2">{t("otherPages")}</h2>
           <ul className="mt-1">
             {LEGAL_PAGES.filter((p) => p !== page).map((p) => (
               <li key={p}>

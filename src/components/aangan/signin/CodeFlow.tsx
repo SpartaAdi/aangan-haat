@@ -129,7 +129,7 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }:
             placeholder={kind === "phone" ? t("phonePlaceholder") : t("emailPlaceholder")}
             aria-invalid={error === "invalid_input" || undefined}
             aria-describedby={errorText ? `${inputId}-err` : undefined}
-            className="min-h-13 w-full min-w-0 rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger"
+            className="min-h-13 w-full min-w-0 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger"
           />
         </div>
         {errorText && (

@@ -24,7 +24,7 @@ export function NoticeFields({ action, subs, today, t, submit }: { action: (f: F
       )}
       <fieldset className="flex flex-wrap gap-2">
         {(["skip", "pause"] as const).map((k) => (
-          <label key={k} className="pressable inline-flex min-h-11 items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 px-3 text-body text-ink">
+          <label key={k} className="pressable inline-flex min-h-11 items-center gap-2 rounded-pill border-[1.5px] border-field px-3 text-body text-ink">
             <input type="radio" name="kind" value={k} defaultChecked={k === "skip"} className="size-5 accent-brand" data-testid={`notice-${k}`} />
             {k === "skip" ? t("kindSkip") : t("kindPause")}
           </label>

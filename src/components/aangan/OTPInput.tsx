@@ -98,7 +98,7 @@ export function OTPInput({ value, onChange, onComplete, length = 6, invalid = fa
                 key={i}
                 className={cn(
                   "grid h-14 place-items-center rounded-chip border-[1.5px] bg-surface font-display text-h1 text-ink tabular-nums",
-                  invalid ? "border-danger" : isActive ? "border-brand ring-2 ring-brand/25" : "border-ink-3/30",
+                  invalid ? "border-danger" : isActive ? "border-brand ring-2 ring-brand/25" : "border-field",
                 )}
               >
                 {digits[i] ?? ""}

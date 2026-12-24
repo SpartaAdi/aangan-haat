@@ -50,7 +50,7 @@ export default async function BatchesPage() {
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         {removed > 0 && (
-          <p className="rounded-card bg-chip-neutral p-3 text-small text-ink-2" data-testid="children-removed">
+          <p className="rounded-card bg-sand p-3 text-small text-ink-2" data-testid="children-removed">
             {td("hostRemoved", { count: removed })}
           </p>
         )}

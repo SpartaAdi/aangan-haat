@@ -45,9 +45,9 @@ export async function generateMetadata({ params }: Pick<Params, "params">): Prom
   };
 }
 
-const primary = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card disabled:opacity-60";
-const outline = "pressable inline-flex min-h-12 w-full items-center justify-center rounded-card border-[1.5px] border-brand bg-surface px-4 py-2 text-center text-body font-semibold text-brand disabled:opacity-60";
-const select = "mt-1 block min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const primary = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white disabled:opacity-60";
+const outline = "pressable inline-flex min-h-12 w-full items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-4 py-2 text-center text-body font-semibold text-ink disabled:opacity-60";
+const select = "mt-1 block min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 const quiet = "pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4";
 
 /**
@@ -123,7 +123,7 @@ export default async function EventPage({ params, searchParams }: Params) {
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12" data-testid="event" data-state={e.state}>
         {e.photo && base && (
           // eslint-disable-next-line @next/next/no-img-element -- public bucket file, no image service (S4)
-          <img src={photoUrl(base, e.page_id, e.photo, "large")} alt="" className="aspect-[4/3] w-full rounded-card bg-chip-neutral object-cover" data-testid="event-photo" />
+          <img src={photoUrl(base, e.page_id, e.photo, "large")} alt="" className="aspect-[4/3] w-full rounded-card bg-sand object-cover" data-testid="event-photo" />
         )}
         <header>
           <h1 className="break-words font-display text-h1 text-ink">{e.name}</h1>
@@ -132,7 +132,7 @@ export default async function EventPage({ params, searchParams }: Params) {
           </Link>
         </header>
         {status && (
-          <p role="status" className="break-words rounded-card bg-warn/10 p-4 text-body font-semibold text-ink" data-testid="event-status">{status}</p>
+          <p role="status" className="break-words rounded-card bg-wait p-4 text-body font-semibold text-ink" data-testid="event-status">{status}</p>
         )}
         <section className="space-y-3 rounded-card bg-surface p-4 shadow-card">
           <p className="flex gap-3 text-body-strong text-ink" data-testid="event-when">
@@ -159,7 +159,7 @@ export default async function EventPage({ params, searchParams }: Params) {
         {e.about && <p className="whitespace-pre-line break-words text-body text-ink-2" data-testid="event-about">{e.about}</p>}
 
         {problem && (
-          <p role="alert" className="break-words rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="event-problem">
+          <p role="alert" className="break-words rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" data-testid="event-problem">
             {problem === "entries" && !e.competition ? (
               <Link href="/profile/consents" prefetch={false} className="underline underline-offset-4">{t("entriesOff")}</Link>
             ) : (

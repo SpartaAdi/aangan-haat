@@ -22,7 +22,7 @@ export default async function AdminTipEditPage({ params, searchParams }: { param
   const { data } = await (await createSupabaseServer()).rpc("admin_tips");
   const tip = ((Array.isArray(data) ? data : []) as AdminTip[]).find((x) => x.slug === slug);
   if (!tip) notFound();
-  const field = "mt-1 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand";
+  const field = "mt-1 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand";
   const label = "block text-small font-semibold text-ink";
   return (
     <div className="max-w-2xl space-y-6">
@@ -31,7 +31,7 @@ export default async function AdminTipEditPage({ params, searchParams }: { param
         <h1 className="mt-2 font-display text-h1 text-ink">{t("tips.editTitle")}</h1>
         <p className="mt-1 text-body text-ink-2">{t("tips.editIntro")}</p>
       </header>
-      {e && <p className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" role="alert">{t("tips.failed")}</p>}
+      {e && <p className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" role="alert">{t("tips.failed")}</p>}
       <form action={adminTipSave} className={`${card} space-y-4 p-4`}>
         <input type="hidden" name="slug" value={tip.slug} />
         {FIELDS.map((f) => (

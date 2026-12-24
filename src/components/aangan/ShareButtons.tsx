@@ -56,7 +56,7 @@ export function ShareButtons({ url, name, className, source, quiet = false }: { 
         target="_blank"
         rel="noopener noreferrer"
         data-testid="share-whatsapp"
-        className={cn("pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-5 py-3 text-body font-semibold", quiet ? "border-[1.5px] border-whatsapp bg-surface text-whatsapp" : "bg-whatsapp text-white shadow-card")}
+        className={cn("pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-5 py-3 text-body font-semibold", quiet ? "border-[1.5px] border-whatsapp bg-surface text-whatsapp" : "bg-whatsapp text-white")}
       >
         <MessageCircle className="size-5 shrink-0" aria-hidden />
         {t("whatsapp")}
@@ -67,7 +67,7 @@ export function ShareButtons({ url, name, className, source, quiet = false }: { 
           onClick={() => void copy()}
           data-testid="share-copy"
           className={cn(
-            "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-3 py-2 text-body font-semibold text-brand",
+            "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-3 py-2 text-body font-semibold text-ink",
             !canNative && "col-span-2",
           )}
         >
@@ -78,7 +78,7 @@ export function ShareButtons({ url, name, className, source, quiet = false }: { 
           <button
             type="button"
             onClick={() => void navigator.share({ title: name, text: t("message", { name, url: "" }).trim(), url: shared }).catch(() => undefined)}
-            className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-3 py-2 text-body font-semibold text-brand"
+            className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-3 py-2 text-body font-semibold text-ink"
           >
             <Share2 className="size-5 shrink-0" aria-hidden />
             {t("native")}

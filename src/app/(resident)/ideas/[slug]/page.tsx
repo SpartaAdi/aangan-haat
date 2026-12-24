@@ -38,7 +38,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ slug: str
       <TopBar title={idea.kind === "kit" ? t("kitTitle") : t("ideaTitle")} start={<BackLink href="/ideas" label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         {idea.status === "draft" && (
-          <p className="rounded-card bg-warn/10 p-3 text-small font-semibold text-warn-ink" data-testid="idea-draft-note">
+          <p className="rounded-card bg-wait p-3 text-small font-semibold text-warn-ink" data-testid="idea-draft-note">
             {t("draftNote")}
           </p>
         )}
@@ -50,7 +50,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ slug: str
 
         {sections.map((k) => (
           <section key={k} className={card}>
-            <h2 className="text-micro font-semibold uppercase tracking-micro text-ink-2">{t(`sections.${k}`)}</h2>
+            <h2 className="text-small font-semibold text-ink-2">{t(`sections.${k}`)}</h2>
             {k === "group" ? (
               <p className="mt-2 text-body text-ink">{body.group}</p>
             ) : (
@@ -74,7 +74,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ slug: str
               ))}
             </ul>
           )}
-          <p className="mt-3 rounded-chip bg-chip-neutral p-3 text-small text-ink" data-testid="idea-disclaimer">
+          <p className="mt-3 rounded-chip bg-sand p-3 text-small text-ink" data-testid="idea-disclaimer">
             {disclaimer ? <Inlines items={disclaimer} /> : null}{" "}
             <span className="text-ink-2">{t("fromTerms")}</span>{" "}
             <Link href="/terms" className="font-semibold text-brand underline underline-offset-4">{t("readTerms")}</Link>

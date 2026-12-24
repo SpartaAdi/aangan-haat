@@ -96,7 +96,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
     });
 
   return (
-    <ul className="space-y-2" data-testid="levels-students">
+    <ul className="lines" data-testid="levels-students">
       {students.map((s) => {
         const now = over[s.id] ?? { level: s.level, badges: s.badges };
         const isOpen = open === s.id;
@@ -137,7 +137,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
                             aria-pressed={on}
                             disabled={pending}
                             onClick={() => !on && run(s, now, { ...now, level: l.id }, () => setLevel(s.id, l.id), l.id ? t("savedLevel", { name, level: l.name }) : t("savedNone", { name }), true)}
-                            className={cn(line, on ? "border-brand bg-brand-tint text-brand" : "border-line text-ink")}
+                            className={cn(line, on ? "border-brand bg-brand text-white" : "border-line text-ink")}
                             data-testid="levels-pick"
                           >
                             <span className="min-w-0 flex-1">
@@ -173,7 +173,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
                             onClick={() =>
                               run(s, now, { ...now, badges: on ? now.badges.filter((x) => x !== b) : [...now.badges, b] }, () => setBadge(s.id, b, !on), on ? t("tookBack", { name }) : t("savedBadge", { name, badge }), false)
                             }
-                            className={cn(line, on ? "border-brand bg-brand-tint font-semibold text-brand" : "border-line text-ink")}
+                            className={cn(line, on ? "border-brand bg-brand font-semibold text-white" : "border-line text-ink")}
                             data-testid={`levels-badge-${b}`}
                           >
                             <span className="min-w-0 flex-1 break-words">{badge}</span>

@@ -23,7 +23,7 @@ export function FollowButton({ business, code, following, labels }: { business: 
           </button>
         </>
       ) : (
-        <button type="submit" className="pressable inline-flex min-h-11 items-center gap-2 rounded-chip border-[1.5px] border-brand/40 bg-surface px-4 text-body font-semibold text-brand" data-testid="follow-btn">
+        <button type="submit" className="pressable inline-flex min-h-11 items-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink" data-testid="follow-btn">
           <Bell className="size-5 shrink-0" aria-hidden />
           {labels.follow}
         </button>

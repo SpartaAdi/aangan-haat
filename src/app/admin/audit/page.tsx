@@ -8,7 +8,7 @@ type Entry = { id: number; at: string; actor_id: string | null; actor_kind: "adm
 const LIMIT = 200;
 // S10c: the complete list lives in one place, checked against every migration by a unit test.
 const ACTIONS: readonly string[] = AUDIT_ACTIONS;
-const th = "px-3 py-2 text-left text-micro font-semibold uppercase tracking-micro text-ink-3";
+const th = "px-3 py-2 text-left text-small font-semibold text-ink-2";
 const td = "px-3 py-2 align-top text-small text-ink";
 
 /** Audit log viewer: newest first, filter by action. Read-only by construction (no grants). */
@@ -37,7 +37,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       <form method="get" className="flex flex-wrap items-end gap-3">
         <label className="space-y-1">
           <span className="block text-small font-semibold text-ink">{t("audit.filter")}</span>
-          <select name="action" defaultValue={filter ?? ""} className="min-h-11 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body">
+          <select name="action" defaultValue={filter ?? ""} className="min-h-11 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body">
             <option value="">{t("audit.all")}</option>
             {ACTIONS.map((a) => (
               <option key={a} value={a}>
@@ -46,7 +46,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             ))}
           </select>
         </label>
-        <button type="submit" className="pressable min-h-11 rounded-card border-[1.5px] border-brand bg-surface px-4 font-semibold text-brand">
+        <button type="submit" className="pressable min-h-11 rounded-card border-[1.5px] border-line bg-surface px-4 font-semibold text-ink">
           {t("audit.apply")}
         </button>
       </form>

@@ -13,9 +13,9 @@ type Problem = "type" | "tooBig" | "image" | "six" | "same" | "sameRejected" | "
 type Phase = "idle" | "preparing" | "sending";
 
 const chip = {
-  pending: "bg-warn/10 text-warn-ink",
+  pending: "bg-wait text-warn-ink",
   live: "bg-cat-services-tint text-cat-services-ink",
-  rejected: "bg-danger/10 text-danger",
+  rejected: "bg-danger-tint text-danger",
 } as const;
 
 /**
@@ -130,7 +130,7 @@ export function PhotoManager({ photos, paused }: { photos: PhotoView[]; paused: 
             return (
               <li key={p.id} className="rounded-card bg-surface p-3 shadow-card" data-testid="photo-item" data-status={p.status}>
                 <div className="flex gap-3">
-                  <div className="relative size-24 shrink-0 overflow-hidden rounded-chip bg-chip-neutral">
+                  <div className="relative size-24 shrink-0 overflow-hidden rounded-chip bg-sand">
                     {p.src ? (
                       // eslint-disable-next-line @next/next/no-img-element -- signed / public storage links; no Vercel image service (ARCHITECTURE §1)
                       <img src={p.src} alt="" className="size-full object-cover" loading="lazy" decoding="async" />

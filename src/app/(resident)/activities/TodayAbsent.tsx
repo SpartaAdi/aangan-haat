@@ -94,7 +94,7 @@ export function TodayAbsent({ enrollment, info }: { enrollment: string; info: To
         <button
           type="button"
           onClick={() => void send()}
-          className="pressable inline-flex min-h-11 w-full items-center gap-2 rounded-chip bg-danger/10 px-3 text-left text-body font-semibold text-danger"
+          className="pressable inline-flex min-h-11 w-full items-center gap-2 rounded-chip bg-danger-tint px-3 text-left text-body font-semibold text-danger"
           role="alert"
           data-testid="card-absent-retry"
         >

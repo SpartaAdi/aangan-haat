@@ -34,7 +34,7 @@ export function LanguageBar() {
         <button type="button" lang="hi" disabled={pending} onClick={() => choose("hi")} className="pressable min-h-11 rounded-chip bg-brand px-4 text-body font-semibold text-white">
           {t("hindi")}
         </button>
-        <button type="button" lang="en" disabled={pending} onClick={() => choose("en")} className="pressable min-h-11 rounded-chip border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand">
+        <button type="button" lang="en" disabled={pending} onClick={() => choose("en")} className="pressable min-h-11 rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink">
           {t("english")}
         </button>
       </div>

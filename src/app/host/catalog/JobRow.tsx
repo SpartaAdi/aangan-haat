@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { card } from "../food/ui";
 import { deleteCatalogJob, setCatalogJobPaid, setCatalogJobStatus } from "./actions";
 
-const pill = "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 text-body font-semibold";
+const pill = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] px-3 text-body font-semibold";
 
 /** S11b · one logged job / order: who (first name · tower[-flat], hers only), what, when; Done; Paid UPI / cash / other. */
 export async function JobRow({ job: j, kind }: { job: CatalogJob; kind: "service" | "made" }) {
@@ -31,7 +31,7 @@ export async function JobRow({ job: j, kind }: { job: CatalogJob; kind: "service
         <form action={setCatalogJobStatus}>
           <input type="hidden" name="job" value={j.id} />
           <input type="hidden" name="status" value={done ? "open" : "done"} />
-          <button type="submit" aria-pressed={done} className={cn(pill, done ? "border-success bg-success/10 text-success-ink" : "border-ink-3/40 bg-surface text-ink")} data-testid="job-done">
+          <button type="submit" aria-pressed={done} className={cn(pill, done ? "border-success bg-success-tint text-success-ink" : "border-field bg-surface text-ink")} data-testid="job-done">
             {done ? "✓ " : ""}
             {t("done", { kind })}
           </button>
@@ -40,7 +40,7 @@ export async function JobRow({ job: j, kind }: { job: CatalogJob; kind: "service
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {j.paid_method ? (
           <>
-            <span className="rounded-chip bg-success/10 px-2 py-1 text-small font-semibold text-success-ink">{tf("paidVia", { method: tf(`method.${j.paid_method}`) })}</span>
+            <span className="rounded-chip bg-success-tint px-2 py-1 text-small font-semibold text-success-ink">{tf("paidVia", { method: tf(`method.${j.paid_method}`) })}</span>
             <form action={setCatalogJobPaid}>
               <input type="hidden" name="job" value={j.id} />
               <input type="hidden" name="method" value="" />
@@ -56,7 +56,7 @@ export async function JobRow({ job: j, kind }: { job: CatalogJob; kind: "service
               <form key={m} action={setCatalogJobPaid}>
                 <input type="hidden" name="job" value={j.id} />
                 <input type="hidden" name="method" value={m} />
-                <button type="submit" className={cn(pill, "border-brand/40 bg-surface text-brand")} data-testid={`job-paid-${m}`}>
+                <button type="submit" className={cn(pill, "border-line bg-surface text-ink")} data-testid={`job-paid-${m}`}>
                   {tf(`method.${m}`)}
                 </button>
               </form>

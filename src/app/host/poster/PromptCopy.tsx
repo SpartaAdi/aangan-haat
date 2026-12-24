@@ -11,7 +11,7 @@ export function PromptCopy({ text, label, done, testId }: { text: string; label:
     <button
       type="button"
       onClick={() => void copyText(text).then(setCopied)}
-      className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand"
+      className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink"
       data-testid={testId}
     >
       {copied ? <Check className="size-5" aria-hidden /> : <Copy className="size-5" aria-hidden />}

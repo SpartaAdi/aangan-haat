@@ -43,7 +43,7 @@ const AGE_BANDS = ["2–4", "5–7", "8–10", "11–13"];
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} data-testid={`section-${id}`} className="scroll-mt-20 border-t border-line pt-6">
-      <h2 className="text-micro font-semibold uppercase tracking-micro text-ink-3">{title}</h2>
+      <h2 className="text-small font-semibold text-ink-2">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -84,7 +84,7 @@ export function Gallery() {
     <>
       <TopBar title={t("title")} />
       <main className="mx-auto max-w-lg space-y-8 px-4 pb-24">
-        <div className="rounded-card bg-marigold/25 p-4 text-small text-ink">
+        <div className="rounded-card bg-wait p-4 text-small text-ink">
           <p className="font-semibold">{tc("sample").toUpperCase()}</p>
           <p className="mt-1">{t("notice")}</p>
         </div>
@@ -139,7 +139,7 @@ export function Gallery() {
             <p className="text-body text-ink-2">{t("typeBody")}</p>
             <p className="text-body font-semibold text-ink">{t("typeBody")}</p>
             <p className="text-small text-ink-3">{t("typeSmall")}</p>
-            <p className="text-micro font-semibold uppercase tracking-micro text-ink-3">{t("typeMicro")}</p>
+            <p className="text-small font-semibold text-ink-2">{t("typeMicro")}</p>
           </div>
         </Section>
 

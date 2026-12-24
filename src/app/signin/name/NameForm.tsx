@@ -9,7 +9,7 @@ import { notify } from "@/lib/toast";
 import { saveName, updateName } from "../actions";
 
 const field =
-  "mt-2 min-h-13 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger";
+  "mt-2 min-h-13 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger";
 
 /**
  * First + last name. `edit` = Profile → Edit name: saves and goes back to Profile with a toast.

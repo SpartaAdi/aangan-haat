@@ -25,7 +25,7 @@ export default async function EditNamePage() {
         {/* S9c V-5: phone and email moved here from the top of Profile. Read-only: they are how this person signs in. */}
         {(phone || account.session.email) && (
           <section className="mt-6 rounded-card bg-surface p-4 shadow-card" data-testid="sign-in-details">
-            <h2 className="text-micro font-semibold uppercase tracking-micro text-ink-3">{t("detailsTitle")}</h2>
+            <h2 className="text-small font-semibold text-ink-2">{t("detailsTitle")}</h2>
             {phone && <p className="mt-1 text-body text-ink">{t("detailsPhone", { phone })}</p>}
             {account.session.email && <p className="mt-1 break-all text-body text-ink">{t("detailsEmail", { email: account.session.email })}</p>}
           </section>

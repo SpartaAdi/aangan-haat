@@ -127,7 +127,7 @@ export function QueueRow({ id, hasPhone, strings: s }: { id: string; hasPhone: b
             id={`${ids}-reason`}
             value={reason}
             onChange={(e) => setReason(e.target.value as Reason)}
-            className="min-h-11 w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body"
+            className="min-h-11 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body"
           >
             {REASONS.map((r) => (
               <option key={r} value={r}>
@@ -147,7 +147,7 @@ export function QueueRow({ id, hasPhone, strings: s }: { id: string; hasPhone: b
                 rows={2}
                 placeholder={s.notePlaceholder}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-2 text-body"
+                className="w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body"
               />
             </>
           )}

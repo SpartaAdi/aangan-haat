@@ -79,7 +79,7 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
                     id={`qty_${i.id}`}
                     name={`qty_${i.id}`}
                     aria-label={t("howMany", { name: i.name })}
-                    className="min-h-12 w-16 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-2 text-center text-body text-ink"
+                    className="min-h-12 w-16 rounded-chip border-[1.5px] border-field bg-surface px-2 text-center text-body text-ink"
                     inputMode="numeric"
                     pattern="[0-9]*"
                     maxLength={2}

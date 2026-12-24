@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 const choice = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-chip border-[1.5px] px-4 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-pill border-[1.5px] px-4 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
 
 export function TrialSettingForm({ page, on, note }: { page: string; on: boolean; note: string }) {
@@ -48,7 +48,7 @@ export function TrialSettingForm({ page, on, note }: { page: string; on: boolean
           rows={2}
           placeholder={t("notePlaceholder")}
           data-testid="trial-note"
-          className="mt-1 block w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-2 text-body text-ink"
+          className="mt-1 block w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink"
         />
         <span className="mt-1 flex justify-between gap-2 text-small text-ink-3">
           <span>{t("noteHint")}</span>
@@ -57,7 +57,7 @@ export function TrialSettingForm({ page, on, note }: { page: string; on: boolean
       </label>
       {problem && <p role="alert" className="text-body text-danger" data-testid="trial-setting-problem">{problem}</p>}
       <button type="button" disabled={pending} aria-busy={pending} onClick={save} data-testid="trial-save"
-        className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-60">
+        className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white disabled:opacity-60">
         {t("save")}
       </button>
     </div>

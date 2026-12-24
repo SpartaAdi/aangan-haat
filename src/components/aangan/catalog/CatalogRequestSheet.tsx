@@ -29,9 +29,9 @@ export type CatalogRequestSheetProps = {
   today: string;
 };
 
-const field = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
-const step = "pressable grid size-11 shrink-0 place-items-center rounded-pill border-[1.5px] border-brand/40 text-brand disabled:opacity-40";
-const chip = "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 text-body font-semibold";
+const field = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const step = "pressable grid size-11 shrink-0 place-items-center rounded-pill border-[1.5px] border-line text-ink disabled:opacity-40";
+const chip = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] px-3 text-body font-semibold";
 
 /**
  * S11b Part 4 · pick items + quantity, preferred date (services), at her home / at yours, your flat → WhatsApp opens
@@ -101,7 +101,7 @@ export function CatalogRequestSheet(p: CatalogRequestSheetProps) {
           {problem}
         </p>
       )}
-      <button type="button" onClick={send} disabled={pending} aria-busy={pending} className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-whatsapp px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-60" data-testid="req-send">
+      <button type="button" onClick={send} disabled={pending} aria-busy={pending} className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-whatsapp px-5 py-3 text-body font-semibold text-white disabled:opacity-60" data-testid="req-send">
         {tf("openWhatsapp")}
         {lines.length > 0 && <span className="ms-1 tabular-nums">· {rupees(total)}</span>}
       </button>
@@ -158,7 +158,7 @@ export function CatalogRequestSheet(p: CatalogRequestSheetProps) {
                   type="button"
                   aria-pressed={where === w}
                   onClick={() => setWhere(w)}
-                  className={cn(chip, where === w ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink")}
+                  className={cn(chip, where === w ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
                   data-testid={`req-where-${w}`}
                 >
                   {placeText(w)}

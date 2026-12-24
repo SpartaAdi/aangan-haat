@@ -31,7 +31,7 @@ export default async function CampaignsPage() {
         ) : (
           <section role="alert" className="space-y-2 rounded-card bg-surface p-5 text-center shadow-card">
             <p className="text-body text-ink">{tf("loadFailed")}</p>
-            <a href="/host/campaigns" className="pressable inline-flex min-h-12 items-center rounded-card border-[1.5px] border-brand px-4 text-body font-semibold text-brand">{tf("retry")}</a>
+            <a href="/host/campaigns" className="pressable inline-flex min-h-12 items-center rounded-card border-[1.5px] border-line px-4 text-body font-semibold text-ink">{tf("retry")}</a>
           </section>
         )}
       </main>

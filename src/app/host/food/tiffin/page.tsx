@@ -23,7 +23,7 @@ const ERRORS = ["plan", "sub", "dates", "save", "linked"] as const;
 type Err = (typeof ERRORS)[number];
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 type Day = (typeof DAYS)[number];
-const small = "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-brand/40 bg-surface px-3 text-body font-semibold text-brand";
+const small = "pressable inline-flex min-h-11 items-center rounded-card border-[1.5px] border-line bg-surface px-3 text-body font-semibold text-ink";
 
 /**
  * S11a Part F · Tiffin roster (Q6: on Your page). Plans (meals a day, days, monthly price) · subscribers (first name +
@@ -94,9 +94,9 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
                 <div className="flex flex-wrap gap-2">
                   {DAYS.map((d) => (
                     // V2b (Q3): Chip look on the same native checkbox (tests, screen readers and the form post see one box).
-                    <label key={d} className="pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-medium text-ink-2 has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand">
+                    <label key={d} className="pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-line bg-surface px-3 text-body font-medium text-ink-2 has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
                       <span className="relative grid size-5 shrink-0 place-items-center">
-                        <input type="checkbox" name="day" value={d} defaultChecked={d <= 6} className="absolute inset-0 m-0 size-5 cursor-pointer appearance-none rounded-pill border-[1.5px] border-ink-3/50 bg-surface checked:border-brand checked:bg-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none" data-testid={`plan-day-${d}`} />
+                        <input type="checkbox" name="day" value={d} defaultChecked={d <= 6} className="absolute inset-0 m-0 size-5 cursor-pointer appearance-none rounded-pill border-[1.5px] border-field bg-surface checked:border-brand checked:bg-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none" data-testid={`plan-day-${d}`} />
                         <Check className="chip-check pointer-events-none relative size-3.5 text-white" strokeWidth={3} aria-hidden />
                       </span>
                       {t(`day.${d}`)}

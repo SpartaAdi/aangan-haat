@@ -92,7 +92,7 @@ export function HostNavLinks({ label, tabs, spacer = false }: { label: string; t
         ref={nav}
         aria-label={label}
         className={cn(
-          "pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface transition-transform duration-200 ease-out motion-reduce:transition-none print:hidden",
+          "pb-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface transition-transform duration-200 ease-out motion-reduce:transition-none print:hidden",
           typing && "invisible translate-y-full",
         )}
         data-testid="host-nav"
@@ -109,11 +109,11 @@ export function HostNavLinks({ label, tabs, spacer = false }: { label: string; t
                 aria-current={active === tab.key ? "page" : undefined}
                 data-testid={`host-tab-${tab.key}`}
                 className={cn(
-                  "nav-tab pressable flex min-h-14 flex-col items-center justify-start gap-0.5 px-1 pt-2 text-micro",
-                  active === tab.key ? "font-bold text-brand" : "font-medium text-ink-3",
+                  "nav-tab pressable flex min-h-14.5 flex-col items-center justify-start gap-px px-1 pt-1.5 text-micro",
+                  active === tab.key ? "font-bold text-brand" : "font-semibold text-ink-2",
                 )}
               >
-                {tab.icon}
+                <span aria-hidden>{tab.icon}</span>
                 <span className="text-center leading-tight break-words">{tab.label}</span>
               </Link>
             </li>

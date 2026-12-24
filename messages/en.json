@@ -21,10 +21,12 @@
   },
   "lang": {
     "groupLabel": "Language",
-    "en": "EN",
-    "hi": "हिं",
-    "toEnglish": "Show the app in English",
-    "toHindi": "ऐप हिंदी में दिखाएं"
+    "other": "हिं",
+    "sheetTitle": "Language and text size",
+    "textSize": "Text size",
+    "normal": "Normal",
+    "bigger": "Bigger",
+    "done": "Done"
   },
   "units": {
     "hr": "hr",
@@ -2461,9 +2463,9 @@
   },
   "modePill": {
     "host": "Host",
-    "parent": "Parent",
-    "labelHost": "You're in host view. Switch view",
-    "labelParent": "You're in parent view. Switch view"
+    "resident": "Resident",
+    "labelToHost": "Host: go to your host side",
+    "labelToResident": "Resident: go to your resident side"
   },
   "advanced": {
     "title": "Advanced features",

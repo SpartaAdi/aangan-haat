@@ -56,7 +56,7 @@ export function MatchCards({ cards }: { cards: Card[] }) {
             </span>
           </p>
           <p className="mt-1 text-small text-ink-3">{t("why")}</p>
-          <label className="mt-3 flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 p-3" data-testid="match-consent">
+          <label className="mt-3 flex items-start gap-3 rounded-card border-[1.5px] border-field p-3" data-testid="match-consent">
             <input
               type="checkbox"
               checked={ticked.includes(c.student)}
@@ -82,7 +82,7 @@ export function MatchCards({ cards }: { cards: Card[] }) {
             <button type="button" disabled={busy === c.student} aria-busy={busy === c.student} onClick={() => void answer(c, true)} className={`${btn} bg-brand text-white`} data-testid="match-yes">
               {t("yes")}
             </button>
-            <button type="button" disabled={busy === c.student} onClick={() => void answer(c, false)} className={`${btn} border-[1.5px] border-ink-3/40 text-ink`} data-testid="match-no">
+            <button type="button" disabled={busy === c.student} onClick={() => void answer(c, false)} className={`${btn} border-[1.5px] border-field text-ink`} data-testid="match-no">
               {t("no")}
             </button>
           </div>

@@ -6,7 +6,7 @@ import { FAMILY_TAGS, type FamilyTag, type RecordKind } from "@/lib/families/rul
 import { notify } from "@/lib/toast";
 import { setTag } from "./actions";
 
-const pill = "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 py-1 text-left text-body disabled:opacity-60";
+const pill = "pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] px-3 py-1 text-left text-body disabled:opacity-60";
 
 /** S13b run 2 · a family's tags. Shown as plain words; "Add a tag" opens the four, tap to set, tap again to remove. `children` = the Message button, beside it. */
 export function FamilyTags({ kind, id, name, tags, children }: { kind: RecordKind; id: string; name: string; tags: FamilyTag[]; children?: ReactNode }) {
@@ -46,7 +46,7 @@ export function FamilyTags({ kind, id, name, tags, children }: { kind: RecordKin
           {FAMILY_TAGS.map((x) => {
             const on = now.includes(x);
             return (
-              <button key={x} type="button" aria-pressed={on} disabled={pending} onClick={() => tap(x)} className={`${pill} ${on ? "border-brand bg-brand-tint font-semibold text-brand" : "border-ink-3/40 bg-surface text-ink"}`} data-testid={`tag-${x}`}>
+              <button key={x} type="button" aria-pressed={on} disabled={pending} onClick={() => tap(x)} className={`${pill} ${on ? "border-brand bg-brand font-semibold text-white" : "border-line bg-surface text-ink"}`} data-testid={`tag-${x}`}>
                 {t(`tag.${x}`)}
               </button>
             );

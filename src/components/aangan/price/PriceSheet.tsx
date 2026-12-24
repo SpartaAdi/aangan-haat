@@ -6,7 +6,7 @@ import { BottomSheet } from "@/components/aangan/BottomSheet";
 import { notify } from "@/lib/toast";
 import { priceSum, readAmount } from "@/lib/price/sum";
 
-const field = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const field = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 type Key = "materials" | "minutes" | "hourly" | "other" | "expected" | "times";

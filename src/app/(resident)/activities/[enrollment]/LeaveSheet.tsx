@@ -12,11 +12,11 @@ import { cn } from "@/lib/utils";
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
 // 16px+ so iPhone doesn't zoom into the field.
-const field = "min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink";
+const field = "min-h-12 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink";
 
 /**
  * S6b · On leave (loads on first tap). From = today or later, To ≤ From + 60 days. "Covers N classes" counts only the

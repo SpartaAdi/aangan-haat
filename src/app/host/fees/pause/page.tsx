@@ -43,9 +43,9 @@ const ARROW = "→";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A real calendar date ("2026-02-31" isn't one: the database would refuse the whole read). */
 const day = (v: string | undefined) => (v && DAY.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v) ? v : null);
-const input = "min-h-[52px] w-full min-w-0 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
-const primary = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card disabled:opacity-60";
-const outline = "pressable inline-flex min-h-12 w-full items-center justify-center rounded-card border-[1.5px] border-brand bg-surface px-4 text-center text-body font-semibold text-brand disabled:opacity-60";
+const input = "min-h-[52px] w-full min-w-0 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const primary = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white disabled:opacity-60";
+const outline = "pressable inline-flex min-h-12 w-full items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-4 text-center text-body font-semibold text-ink disabled:opacity-60";
 
 /**
  * S13c run 2 · Pause a monthly fee for some days of one month. Pick the dates (filled in from the parent's leave note),
@@ -110,7 +110,7 @@ export default async function PauseFeePage({ searchParams }: { searchParams: Pro
           </form>
         )}
         {problem && (
-          <p role="alert" className="break-words rounded-card bg-warn/10 p-4 text-body text-ink" data-testid="pause-problem" data-problem={problem}>
+          <p role="alert" className="break-words rounded-card bg-wait p-4 text-body text-ink" data-testid="pause-problem" data-problem={problem}>
             {t(`problem.${problem}`, { month: monthText })}
           </p>
         )}

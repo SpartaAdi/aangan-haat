@@ -12,7 +12,7 @@ export async function OnboardingBar({ backHref, skip = true }: { backHref?: stri
   const t = await getTranslations("common");
   return (
     <header className="pt-safe sticky top-0 z-20 bg-bg">
-      <div className="mx-auto flex min-h-14 max-w-lg items-center gap-2 px-4">
+      <div className="mx-auto flex min-h-14 max-w-lg items-center gap-1.5 pr-2 pl-4">
         {backHref && (
           <Link href={backHref} aria-label={t("back")} className="pressable -ml-2 grid size-11 place-items-center rounded-pill text-ink">
             <ArrowLeft className="size-6" aria-hidden />

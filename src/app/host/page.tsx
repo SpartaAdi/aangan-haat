@@ -367,6 +367,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           </>
         )}
 
+        <div className="row-group">
         {roster && (
           <Link href="/host/batches" prefetch={false} className={`${card} pressable flex items-center gap-3`} data-testid="batches-card">
             <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
@@ -409,10 +410,11 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
           </Link>
         )}
+        </div>
 
         {page.status === "live" && (
           <section className="space-y-2" data-testid="share-row">
-            <h2 className="text-body-strong text-ink">{tp("share")}</h2>
+            <h2 className="font-display text-h2 text-ink">{tp("share")}</h2>
             <ShareButtons url={url} name={page.name} source="wa" />
             {(!features || features.poster) && (
             <Link href="/host/poster" prefetch={false} data-testid="poster-link" className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4">
@@ -424,7 +426,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         )}
         {opens && (
           <section className="space-y-2" data-testid="page-opens">
-            <h2 className="text-body-strong text-ink-2">{tp("opensTitle")}</h2>
+            <h2 className="font-display text-h2 text-ink">{tp("opensTitle")}</h2>
             <div className="grid grid-cols-2 gap-3">
               <StatTile value={opens.qr.toLocaleString("en-IN")} label={tp("opensQr")} />
               <StatTile value={opens.wa.toLocaleString("en-IN")} label={tp("opensWa")} />

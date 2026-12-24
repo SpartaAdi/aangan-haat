@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AccountGroups, SwitchView, groupHead } from "@/components/aangan/AccountGroups";
 import { MyPageRow } from "@/components/aangan/MyPageRow";
+import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -73,7 +74,7 @@ export default async function HostMorePage() {
 
   return (
     <>
-      <TopBar title={t("title")} />
+      <TopBar main title={t("title")} action={<ModePill account={account} />} />
       <main className="mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32" data-testid="host-more">
         {myPage && (
           <>

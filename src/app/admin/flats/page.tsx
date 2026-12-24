@@ -22,7 +22,7 @@ type Item = {
   decided_by_name: string | null;
 };
 
-const th = "px-3 py-2 text-left text-micro font-semibold uppercase tracking-micro text-ink-3";
+const th = "px-3 py-2 text-left text-small font-semibold text-ink-2";
 const td = "px-3 py-3 align-top text-body text-ink";
 
 /** Flat checks: waiting (oldest first) + recent decisions. */

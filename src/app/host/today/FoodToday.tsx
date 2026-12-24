@@ -53,26 +53,26 @@ export async function FoodToday({ page, account }: { page: MyPage; account: Acco
               <span className="block break-words text-body-strong text-ink">{t("notLive")}</span>
               <span className="block text-small font-semibold text-brand">{t("notLiveCta")}</span>
             </span>
-            <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
           </Link>
         )}
 
         <section className="grid grid-cols-2 gap-3" aria-label={tt("title")}>
-          <Link href="/host/food/orders" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 bg-brand text-white shadow-card")} data-testid="tile-orders">
+          <Link href="/host/food/orders" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 rounded-sheet bg-lead text-white shadow-lead")} data-testid="tile-orders">
             <ClipboardList className="size-8" aria-hidden />
             <span>
               <span className="block font-display text-h2 leading-tight">{t("tileOrders")}</span>
               <span className="block text-small opacity-90">{t.rich("tileOrdersNote", { n: day.orders.length, num })}</span>
             </span>
           </Link>
-          <Link href="/host/food/payments" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-payments">
+          <Link href="/host/food/payments" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-line bg-surface text-ink")} data-testid="tile-payments">
             <IndianRupee className="size-7" aria-hidden />
             <span>
               <span className="block text-body-strong leading-tight text-ink">{t("tilePayments")}</span>
               <span className="block text-small text-ink-2">{t.rich("tilePaymentsNote", { n: unpaid.length + dues.length, num })}</span>
             </span>
           </Link>
-          <Link href="/host/food/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-food-message">
+          <Link href="/host/food/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-line bg-surface text-ink")} data-testid="tile-food-message">
             <MessageCircle className="size-7" aria-hidden />
             <span>
               <span className="block text-body-strong leading-tight text-ink">{t("tileMessage")}</span>

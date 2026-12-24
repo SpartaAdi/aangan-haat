@@ -105,7 +105,7 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                   prefetch={false}
                   aria-current={on ? "page" : undefined}
                   data-testid={`bucket-${b}`}
-                  className={cn("pressable inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border px-3.5 text-small font-semibold", on ? "border-brand bg-brand-tint text-brand" : "border-ink/10 bg-surface text-ink-2")}
+                  className={cn("pressable inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border px-3.5 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-ink/10 bg-surface text-ink-2")}
                 >
                   {t(`buckets.${b}`)}
                 </Link>
@@ -132,7 +132,7 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                 prefetch={false}
                 aria-pressed={on}
                 data-testid={`qf-${o.group}-${o.value}`}
-                className={cn("pressable inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-chip border-[1.5px] px-3 text-small font-semibold", on ? "border-brand bg-brand-tint text-brand" : "border-line bg-surface text-ink-2")}
+                className={cn("pressable inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-pill border-[1.5px] px-3 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-2")}
               >
                 {o.label}
               </Link>

@@ -46,7 +46,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <div className="mt-6 space-y-3">
           {hinted && <PasskeySignIn hinted as={as} next={next} />}
           {/* A plain link (not a server action): works before JS loads and across releases. */}
-          <Button asChild variant="secondary" className="border-ink-3/30 text-ink">
+          <Button asChild variant="secondary" className="border-field text-ink">
             <a href={`/auth/google?${q}`}>
               <GoogleIcon />
               {t("google")}

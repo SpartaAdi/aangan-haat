@@ -18,7 +18,7 @@ import { Goers } from "./Goers";
 export const metadata = { title: "Your event" };
 export const dynamic = "force-dynamic";
 
-const outline = "pressable inline-flex min-h-12 items-center justify-center rounded-card border-[1.5px] border-brand bg-surface px-3 py-2 text-center text-body font-semibold text-brand";
+const outline = "pressable inline-flex min-h-12 items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-3 py-2 text-center text-body font-semibold text-ink";
 
 /** S13d1 · one event: how many, the ready message, who's coming (first name, tower, how many, WhatsApp). Never a flat. */
 export default async function HostEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; m?: string; e?: string }> }) {
@@ -57,9 +57,9 @@ export default async function HostEventPage({ params, searchParams }: { params: 
           <p className="break-words text-body text-ink-2">{place}</p>
         </header>
         {note && <p role="status" className="break-words rounded-card bg-brand-tint p-4 text-body font-semibold text-ink" data-testid="event-note">{note}</p>}
-        {q.e === "failed" && <p role="alert" className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger">{t("problem.failed")}</p>}
-        {!on && <p className="rounded-card bg-warn/10 p-4 text-body font-semibold text-ink" data-testid="event-off">{e.status === "cancelled" ? te("state.cancelled") : te("state.over")}</p>}
-        {on && !e.live && <p className="break-words rounded-card bg-warn/10 p-4 text-body text-ink" data-testid="event-hidden">{t("hidden")}</p>}
+        {q.e === "failed" && <p role="alert" className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger">{t("problem.failed")}</p>}
+        {!on && <p className="rounded-card bg-wait p-4 text-body font-semibold text-ink" data-testid="event-off">{e.status === "cancelled" ? te("state.cancelled") : te("state.over")}</p>}
+        {on && !e.live && <p className="break-words rounded-card bg-wait p-4 text-body text-ink" data-testid="event-hidden">{t("hidden")}</p>}
         <section className="rounded-card bg-surface p-4 shadow-card" data-testid="event-counts">
           {e.people === null ? (
             <p className="text-body text-ink-2">{t("gone")}</p>

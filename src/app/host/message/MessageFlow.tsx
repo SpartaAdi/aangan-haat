@@ -22,13 +22,13 @@ const ALL = "all";
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
 const card = "rounded-card bg-surface p-4 shadow-card";
-const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
-const outline = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-4 py-2 text-body font-semibold text-brand";
-const tile = "pressable flex min-h-20 flex-col items-start justify-between gap-2 rounded-card border-[1.5px] border-brand/30 bg-surface p-4 text-left text-brand shadow-card";
+const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const outline = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 py-2 text-body font-semibold text-ink";
+const tile = "pressable flex min-h-20 flex-col items-start justify-between gap-2 rounded-card border-[1.5px] border-line bg-surface p-4 text-left text-ink";
 
 /**
  * S8 · Message: 1 template chip → 2 recipients + editable preview (≤ 500) → Send → 3 what happened: "Sent in the app
@@ -234,7 +234,7 @@ export function MessageFlow({
         <>
           <h1 className="font-display text-h2 text-ink">{t("composeTitle")}</h1>
           {gone > 0 && kind === "holiday" && (
-            <p role="status" className="rounded-card bg-warn/10 p-3 text-body text-warn-ink" data-testid="msg-holiday-slots">{t("holidaySlots", { n: gone })}</p>
+            <p role="status" className="rounded-card bg-wait p-3 text-body text-warn-ink" data-testid="msg-holiday-slots">{t("holidaySlots", { n: gone })}</p>
           )}
           {batch !== ALL && (
             <section className="space-y-2">
@@ -331,7 +331,7 @@ export function MessageFlow({
                         onClick={() => setTapped((s) => new Set(s).add(w.e))}
                         className={cn(
                           "pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-card px-3 text-body font-semibold",
-                          done ? "bg-success/10 text-success-ink" : "bg-whatsapp text-white",
+                          done ? "bg-success-tint text-success-ink" : "bg-whatsapp text-white",
                         )}
                         data-testid="msg-wa-send"
                       >

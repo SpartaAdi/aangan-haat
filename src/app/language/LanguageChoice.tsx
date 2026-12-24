@@ -19,7 +19,7 @@ export function LanguageChoice({ next }: { next: string | null }) {
         lang="hi"
         disabled={pending}
         onClick={() => choose("hi")}
-        className="pressable min-h-20 rounded-card bg-brand px-5 font-display text-display text-white shadow-card disabled:opacity-60"
+        className="pressable min-h-20 rounded-card bg-brand px-5 font-display text-display text-white disabled:opacity-60"
       >
         {t("hindi")}
       </button>
@@ -28,7 +28,7 @@ export function LanguageChoice({ next }: { next: string | null }) {
         lang="en"
         disabled={pending}
         onClick={() => choose("en")}
-        className="pressable min-h-20 rounded-card border-[1.5px] border-brand bg-surface px-5 font-display text-display text-brand shadow-card disabled:opacity-60"
+        className="pressable min-h-20 rounded-card border-[1.5px] border-line bg-surface px-5 font-display text-display text-ink disabled:opacity-60"
       >
         {t("english")}
       </button>

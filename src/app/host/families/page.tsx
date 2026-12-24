@@ -51,7 +51,7 @@ export default async function FamiliesPage() {
         {!list.ok && (
           <section role="alert" className="space-y-2 rounded-card bg-surface p-5 text-center shadow-card">
             <p className="text-body text-ink">{t("loadFailed")}</p>
-            <a href="/host/families" className={`${button} border-[1.5px] border-brand text-brand`}>{t("retry")}</a>
+            <a href="/host/families" className={`${button} border-[1.5px] border-line text-ink`}>{t("retry")}</a>
           </section>
         )}
         {list.ok && families.length === 0 && (
@@ -68,7 +68,7 @@ export default async function FamiliesPage() {
         {groups.length > 1 && (
           <nav aria-label={t("title")} className="flex flex-wrap gap-2">
             {groups.map(({ group, families: f }) => (
-              <a key={group} href={`#g-${group}`} className="pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-1 text-body text-ink">
+              <a key={group} href={`#g-${group}`} className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-field bg-surface px-3 py-1 text-body text-ink">
                 {t(`group.${group}`)} · {f.length}
               </a>
             ))}

@@ -18,7 +18,7 @@ import type { contentProblem } from "@/lib/host/content";
 
 // The preview card is only needed on step 4: load it then, not with the first screen.
 const ListingCard = dynamic(() => import("@/components/aangan/ListingCard").then((m) => m.ListingCard), {
-  loading: () => <div className="mt-4 aspect-[16/10] w-full rounded-card bg-chip-neutral" aria-hidden />,
+  loading: () => <div className="mt-4 aspect-[16/10] w-full rounded-card bg-sand" aria-hidden />,
 });
 
 const TYPE_TINT: Record<BusinessType, string> = {
@@ -175,7 +175,7 @@ export function HostJourney({
                 onChange={(e) => update(withSuggestedName({ ...d, categoryOther: e.target.value }))}
                 placeholder={t("category.otherPlaceholder")}
                 aria-invalid={!!otherProblem}
-                className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand"
+                className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand"
               />
               {otherProblem && (
                 <p role="alert" className="mt-1.5 text-small font-semibold text-danger" data-testid="nogo-other">
@@ -201,7 +201,7 @@ export function HostJourney({
               maxLength={60}
               autoComplete="off"
               onChange={(e) => update({ name: e.target.value, nameIsSuggested: false })}
-              className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 text-body text-ink outline-none focus:border-brand"
+              className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand"
             />
             {nameProblem ? (
               <p role="alert" className="mt-1.5 text-small font-semibold text-danger" data-testid="nogo-name">

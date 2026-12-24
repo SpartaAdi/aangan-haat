@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/aangan/EmptyState";
+import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
 import { FeedList } from "@/components/aangan/discover/FeedList";
 import { saveToggle } from "@/app/(resident)/discover-actions";
@@ -44,7 +45,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   const kids = account ? towerKids : {};
   return (
     <>
-      <TopBar title={t("title")} />
+      <TopBar title={t("title")} action={<ModePill account={account} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
         {rows.length === 0 ? (
           <EmptyState icon={<Bookmark />} title={t("emptyTitle")} tips={[t("tip1"), t("tip2")]} cta={{ label: t("cta"), href: "/" }} />
