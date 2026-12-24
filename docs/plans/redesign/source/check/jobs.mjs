@@ -1,35 +1,35 @@
-// Does every listed job by real taps, in 4 settings, counts taps, and checks layout on every step.
+// Does every listed job by real taps, in 4 settings (8 pages side by side), counts taps, and checks layout on every step.
 /* eslint-disable */
 // Run from the repository root: node docs/plans/redesign/source/check/jobs.mjs all en   (or '&lang=hi&big=1', '&data=heavy'; first word = part of a job's name)
 import { chromium } from '@playwright/test';
 const U = new URL('../../prototype.html', import.meta.url).href + '#';
 const J = { // name: [persona hash, steps, final check regex(en), reachIndex(steps needed to get to the screen), finish]
-  'mark attendance (1 absent)': ['class', ['go|att|b1', 'mark|b1|s5', 'rest|b1'], /11 present · 1 absent/],
+  'mark attendance (1 absent)': ['class', ['go|att|b1', 'mark|b1|s5', 'rest|b1'], /10 present · 2 absent/],
   'mark attendance, all present': ['class', ['go|att|b1', 'rest|b1'], /12 present|11 present/],
-  'undo a mark': ['class', ['go|att|b1', 'rest|b1', 'undo'], /Mark all 12|Mark the other/],
+  'undo a mark': ['class', ['go|att|b1', 'rest|b1', 'undo'], /12 not marked[\s\S]*Mark other 11/],
   'fee paid by UPI': ['class', ['go|fees', 'payask|s1', 'paid|s1|UPI'], /Paid/],
   'confirm "says paid"': ['class', ['~payask|', '~|UPI'], /./],
-  'remind all who owe': ['class', ['go|fees', 'remind', '~nx|', '~nx|', '~nx|', '~nx|', '~nx|', 'close'], /./],
+  'remind all who owe': ['class', ['go|fees', '~remind|', '~nx|', '~nx|', '~nx|', '~nx|', '~nx|', 'close'], /./],
   'own words to a batch': ['class', ['go|msg', 'type:own=Please bring white dupattas', 'send'], /Saved|WhatsApp/],
-  'no class on a day': ['class', ['go|msg', 'mk|no', 'send'], /got an alert/],
+  'no class on a day': ['class', ['go|msg', 'mk|no', 'send'], /Sent in the app to/],
   'accept a trial': ['class', ['sheet|trial|0', 'accept|0'], /Accepted/],
   'find a student': ['class', ['tab|people', 'type:find=a', '~kid|'], /December fee|This month/],
-  'change time, one day': ['class', ['sheet|batch|b1', 'go|time|b1|day', 'set|tt|5:30 PM', '~tsave|'], /got an alert/],
-  'change time, every week': ['class', ['sheet|batch|b1', 'go|time|b1|day', '~week', 'set|tt|5:30 PM', '~tsave|'], /got an alert/],
+  'change time, one day': ['class', ['sheet|batch|b1', 'go|time|b1|day', 'set|tt|5:30 PM', '~tsave|'], /Sent in the app to/],
+  'change time, every week': ['class', ['sheet|batch|b1', 'go|time|b1|day', '~week', 'set|tt|5:30 PM', '~tsave|'], /Sent in the app to/],
   'extra class': ['class', ['sheet|batch|b1', 'go|extra|b1', '~xsave|'], /./],
   'turn on a tool': ['class', ['tab|more', 'go|tools', '~|1'], /./],
   'share my page': ['class', ['tab|page', '~sharepage'], /./],
   'food: order from a regular': ['food', ['go|addorder', 'reg|0', 'osave'], /./],
-  'food: order from a new person': ['food', ['go|addorder', 'type:who=Zara B9', '~qty|', 'osave'], /./],
+  'food: order from a new person': ['food', ['go|addorder', 'type:who=Zara', 'type:otw=B9', '~qty|', 'osave'], /Zara B9/],
   'food: collected': ['food', ['~coll|'], /./],
   'food: paid': ['food', ['go|fees', '~opay|'], /./],
   'food: item off today': ['food', ['tab|page', '~menu|0'], /./],
   'food: send menu': ['food', ['go|msg', '~wa'], /./],
-  'parent: absent today': ['parent', ['sheet|cant', 'cant|abs'], /Absent today · sent/],
-  'parent: running late': ['parent', ['sheet|cant', 'cant|late'], /Running late · sent/],
-  'parent: leave for days': ['parent', ['sheet|cant', 'sheet|leave', 'cant|leave'], /On leave/],
+  'parent: absent today': ['parent', ['sheet|cant|riya', 'cant|abs|riya'], /Absent today · Sent to Meera/],
+  'parent: running late': ['parent', ['sheet|cant|riya', 'cant|late|riya'], /Running late · today · Sent to Meera/],
+  'parent: leave for days': ['parent', ['sheet|cant|riya', 'sheet|leave|riya', 'lsend|riya'], /On leave/],
   'parent: pay the host': ['parent', ['sheet|pay', 'sheet|upi', 'sheet|pay|1', 'ipaid'], /Told Meera/],
-  'parent: see attendance': ['parent', ['go|cls|riya'], /Came to 6 of 7/],
+  'parent: see attendance': ['parent', ['go|cls|riya'], /Came to 8 of 9 marked classes · 1 not marked yet/],
   'parent: order food': ['parent', ['cat|food', 'go|p|anita', 'sheet|ord', 'oq|0|1', 'ogo'], /WhatsApp/],
   'parent: trial, known child': ['parent', ['go|p|meera', 'trial|meera', 'set|ch|Kabir', 'tog|tick', 'trgo'], /Request sent/],
   'new neighbour: book a trial': ['link', ['trial|meera', 'type:cname=Tara', 'set|cage|5–7', 'tog|tick', 'trgo', 'type:mobile=9800000001', 'smsgo', 'type:code=123456', 'type:nm=Asha Verma', 'tog|c1', 'tog|c2', 'agree'], /Request sent/],
@@ -37,24 +37,122 @@ const J = { // name: [persona hash, steps, final check regex(en), reachIndex(ste
   'host to resident and back': ['class', ['flip', 'flip'], /Next up/],
   'change language': ['class', ['sheet|lang', 'opt|lang|hi'], /आज|भाषा/],
   'two pages: food payment': ['two', ['go|fees', '~opay|'], /./],
-  'host set-up, class': ['', ['fresh', 'kind|class', 'type:pn=Asha Dance', '~set|what', 'sun', 'dday|Mon', 'dday|Wed', 'set|tt0|5 PM', 'set|ages|5–7', 'type:fee=1800', 'sun', 'ph', 'sun', 'STA', 'sun', 'type:mobile=9800000001', 'smsgo', 'type:code=123456', 'type:nm=Asha Verma', 'tog|c1', 'tog|c2', 'agree', 'set|twr|B2', 'type:flat=102', 'tog|doc', 'sun', 'tog|hag', 'sendpage'], /Sent for checking/],
+  'host set-up, class': ['', ['fresh', 'kind|class', 'type:pn=Asha Dance', '~set|what', 'sun', 'dday|Mon', 'dday|Wed', 'set|tt0|5 PM', 'set|ages|5–7', 'type:fee=1800', 'sun', 'ph', 'sun', 'STA', 'sun', 'type:mobile=9800000001', 'smsgo', 'type:code=123456', 'type:nm=Asha Verma', 'tog|c1', 'tog|c2', 'agree', 'set|twr|B2', 'type:flat=102', 'tog|doc', 'sun', 'type:bio=Kathak for children, small groups', 'tog|hag', 'sendpage'], /Sent for checking/],
+  'host page keeps its facts, legal links and WhatsApp word': ['link', [], /On Aangan since Sep 2026 · 104 classes held[\s\S]*Terms[\s\S]*Privacy[\s\S]*Complaints[\s\S]*\nWhatsApp\n/],
+  'food page keeps its month, no classes': ['parent', ['go|p|anita'], /On Aangan since Oct 2026\n(?![\s\S]*classes held)[\s\S]*Terms[\s\S]*Privacy[\s\S]*Complaints/],
+  'two absent': ['class', ['go|att|b1','mark|b1|s5','mark|b1|s6','rest|b1'], /9 present · 3 absent/],
+  'later class': ['class', ['go|att|b2','rest|b2'], /present/],
+  'correct a mark': ['class', ['go|att|b1','rest|b1','mark|b1|s5'], /1 absent|2 absent/],
+  'tell absent parent': ['class', ['go|att|b1','mark|b1|s5','rest|b1','wa|abs|s5'], /WhatsApp opens/],
+  'remind one': ['class', ['go|fees','kid|s1','wa|fee|s1'], /WhatsApp opens/],
+  'add a student': ['class', ['tab|people','~addkids','type:mob=9800000011','~addkid|'], /./],
+  'student left': ['class', ['tab|people','type:find=Dev','~kid|','~left|'], /./],
+  'holiday': ['class', ['go|msg','~mk|hol','send'], /./],
+  'numbers': ['class', ['tab|page'], /This month/],
+  'start hosting': ['parent', ['newhost'], /What do you run/],
+  'find tiffin': ['parent', ['cat|food'], /Anita/],
+  'order food from page': ['parent', ['go|p|anita','sheet|ord','oq|0|1','ogo'], /WhatsApp/],
+  'save a page': ['parent', ['go|p|meera','save|meera'], /Saved/],
+  'help host': ['class', ['tab|more','~stuck'], /./],
+  'ask to pay (food)': ['food', ['go|fees','~sheet|order','~wa|opay'], /WhatsApp opens/],
+  'all tools: waitlist': ['class', ['tab|people','bf|b2','~tool|wait|1'], /./],
+  'bigger text': ['parent', ['sheet|lang','opt|big|true'], /./],
+  'food tomorrow': ['food', ['tab|people'], /./],
+  // lines put back on 24 Dec: they must stay
+  'kept: price with its unit, Host states, free trial line (class)': ['link', [], /₹1,800 per month[\s\S]*Host states[\s\S]*Parents may stay and watch: Yes[\s\S]*Free trial · no payment now/],
+  'kept: food page': ['parent', ['go|p|anita'], /₹120[\s\S]*Veg[\s\S]*Host states: contains milk[\s\S]*directly/i],
+  'kept: service page': ['parent', ['cat|svc', 'go|p|ruk'], /Host states[\s\S]*directly/i],
+  'kept: made-at-home page': ['parent', ['cat|svc', 'go|p|diya'], /Host states[\s\S]*directly/i],
+  'kept: adult class page': ['parent', ['cat|learn', 'go|p|yoga'], /Clubhouse[\s\S]*₹1,200 per month[\s\S]*Host states[\s\S]*directly/i],
+  'kept: attendance counter, trial, sick note': ['class', ['go|att|b1'], /0 present · 0 absent · 12 not marked/],
+  'kept: changed, extra and cancelled classes on Today': ['class&data=odd', [], /Time changed today[\s\S]*Extra class[\s\S]*Cancelled/],
+  'kept: age warning on a trial': ['class&data=odd', ['sheet|trial|1'], /Age group 2–4 · class is 8–13/],
+  'kept: accepted trials to come': ['class', ['sheet|trial|0', 'accept|0', 'sheet|trials'], /Accepted[\s\S]*Aisha · 5–7 yrs/],
+  'kept: Fees notes': ['class', ['go|fees'], /Check your UPI app[\s\S]*Your UPI ID: meera\.kathak@okaxis[\s\S]*Keep it private/],
+  'kept: removed child stays in the money': ['class&data=odd', ['tab|people'], /Removed\s+student/],
+  'kept: seats over': ['class&s=addkids|b2', [], /over your 12 seats/],
+  'kept: page state, being checked': ['class', ['tab|page', 'sheet|panel', 'pgst|sent'], /We're checking|being checked|checking/i],
+  'kept: tiffin dues': ['food&data=all', ['go|fees'], /Tiffin dues/],
+  'kept: consent words on My classes': ['parent&data=odd', ['tab|classes'], /I'm Kabir's parent or guardian[\s\S]*Not us/],
+  'kept: trial address and what to bring': ['parent&data=odd', ['tab|classes'], /Address: B11-000[\s\S]*What to bring/],
+  'kept: pay sheet facts': ['parent', ['sheet|pay'], /meera\.kathak@okaxis[\s\S]*Money goes directly to Meera/],
+  'kept: leave covers': ['parent', ['sheet|cant|riya', 'sheet|leave|riya'], /Covers 1 class[\s\S]*Up to 60 days/],
+  'kept: remove us': ['parent', ['go|cls|riya', 'sheet|rmus|riya', 'rmusy|riya'], /You left on/],
+  'kept: own days only, 90 days': ['parent', ['go|cls|riya'], /Last 90 days[\s\S]*Only your own child's days/],
+  'kept: the whole month in numbers': ['class', ['tab|page', 'go|month|0'], /34 on 1 December[\s\S]*226 present of 272 marked[\s\S]*2 joined[\s\S]*of ₹\d/],
+  'kept: food month': ['food', ['tab|page', 'go|month|0'], /November: \d+[\s\S]*Most ordered this month[\s\S]*last 30 days/],
+  'kept: second class, its own marks': ['class&data=all', ['go|att2', 'rest2'], /2nd class · Chosen students · 7:30–8:30 PM[\s\S]*4 present/],
+  'kept: cancelled, second class still on': ['two&data=all', ['go|msg', 'mb|b1', 'mk|no'], /7:30–8:30 PM class is still on/],
+  'kept: the day is full': ['class&data=odd', ['go|att|b1', 'sheet|makeup|b1', 'mkadd|s4'], /full on Thu, 24 Dec \(11 of 11\)/],
+  'kept: pause a fee': ['class&data=all&sh=kid|s12', ['sheet|pause|s12', 'zrm|s12', 'sheet|pause|s12'], /Only the fee changes[\s\S]*leave note[\s\S]*classes · ₹1,800 → ₹/],
+  'kept: trial of a cancelled class': ['class&data=odd', ['sheet|trials'], /Ishita[\s\S]*Class cancelled/],
+  'kept: different time on some days': ['class&data=odd', ['tab|people', 'bf|b4'], /Tue 5:30–6:15 PM · Thu 6:30–7:15 PM/],
+  'kept: next class of a batch': ['class', ['tab|people', 'bf|b3'], /Next: Sat, 26 Dec/],
+  'kept: cannot publish for now': ['class', ['tab|page', 'sheet|panel', 'pgst|stopped'], /a child-safety concern[\s\S]*Write to us/],
+  'kept: search box is never blank': ['parent', ['focus:q'], /Recent[\s\S]*What neighbours are asking for[\s\S]*abacus · 4 neighbours asked/],
+  'kept: Today of a host with a service': ['class', ['sheet|panel', 'go|jtoday|service'], /Rukmini Tailoring[\s\S]*3 not paid yet[\s\S]*Share my page[\s\S]*Copy or WhatsApp[\s\S]*Today and coming up[\s\S]*Sat, 26 Dec/],
+  'kept: payments of a host with things made at home': ['class', ['sheet|panel', 'go|jtoday|made', 'go|jpay|made', 'jpaid|made|0|UPI'], /last 30 days[\s\S]*Ask on WhatsApp[\s\S]*your own record/],
+  'kept: visitor can sign in from Home': ['link', ['tohome', 'signin'], /mobile/i],
+  'kept: visitor Profile has no name': ['link', ['tohome', 'tab|profile'], /You're not signed in/],
+  // lines put back after the second reading, 24 Dec
+  'kept: egg mark, keeps or fresh, When, For, Follow note': ['parent', ['go|p|anita'], /Made fresh[\s\S]*Keeps: 15 days in a tin[\s\S]*Contains egg[\s\S]*When:[\s\S]*For: Everyone[\s\S]*Nobody sees who follows/],
+  'kept: sold out and left today on the neighbour page': ['food&data=odd&s=p|anita', [], /2 left today[\s\S]*Sold out today/],
+  'kept: order sheet says nothing is saved, message has flat and total': ['parent', ['go|p|anita', 'sheet|ord', 'oq|0|1', 'ogo'], /I'd like to order from Anita's Kitchen[\s\S]*Total: ₹120[\s\S]*From: B7-000/],
+  'kept: fee per class, one-time': ['link&data=all', [], /₹200 per class/],
+  'kept: a visitor signs in before the host\'s number': ['link', ['hi2|Meera'], /Only neighbours who sign in can see the host's number/],
+  'kept: Host Agreement link': ['link', [], /Complaints[\s\S]*Host Agreement/],
+  'kept: services with price and unit': ['parent', ['cat|svc', 'go|p|ruk'], /Blouse stitching[\s\S]*₹350 · per blouse[\s\S]*At my home \(Tower B7\)/],
+  'kept: away until': ['parent&data=odd', ['cat|svc', 'go|p|ruk'], /Away until Sat, 2 Jan[\s\S]*Requests open again/],
+  'kept: join the waitlist': ['link&data=all', [], /Join the waitlist/],
+  'kept: orders are kept 180 days': ['food', ['tab|people'], /180 days/],
+  'kept: jobs are kept 180 days': ['class&s=jpay|service', [], /Download Excel[\s\S]*180 days/],
+  'kept: food declaration row': ['food', ['tab|page'], /Food Seller Declaration[\s\S]*Agreed on 24 Dec/],
+  'kept: Host Agreement in short before the tick': ['', ['fresh', 'kind|class', 'type:pn=Asha Dance', '~set|what', 'sun', 'dday|Mon', 'set|tt0|5 PM', 'set|ages|5–7', 'type:fee=1800', 'sun', '~sun', 'STA', 'sun', 'type:mobile=9800000001', 'smsgo', 'type:code=123456', 'type:nm=Asha Verma', 'tog|c1', 'tog|c2', 'agree', 'set|twr|B2', 'type:flat=102', 'tog|doc', 'sun'], /Add 2–6 photos[\s\S]*in short:[\s\S]*It's your business/],
+  'kept: taken down for child safety': ['class', ['tab|page', 'sheet|panel', 'pgst|stopped'], /Reason: a child-safety concern/],
+  'kept: this week, day by day': ['parent&data=odd', ['tab|classes'], /This week[\s\S]*Today[\s\S]*Cancelled[\s\S]*See all/],
+  'kept: a seat was offered': ['parent&data=odd', ['tab|classes'], /Sunil offered you a seat on Wed, 23 Dec/],
+  'kept: account to be deleted': ['parent&data=odd', ['tab|profile'], /Your account will be deleted on Thu, 31 Dec[\s\S]*Keep my account/],
+  'kept: November is paid on its own': ['parent&data=odd', ['go|cls|riya', 'sheet|pay|nov', 'ipaid|nov'], /December · ₹1,800\s+Pay\s+November · ₹1,800\s+Meera will confirm\s+I haven\'t paid yet/],
+  'kept: no UPI ID yet': ['parent&data=heavy', ['sheet|pay'], /Pay Meera by cash or UPI, then tap I've paid/],
+  'kept: tiffin plan': ['parent&data=all', ['tab|classes'], /1 meal a day · Mon to Sat · ₹2,600 a month/],
+  'kept: second class for the parent': ['parent&data=all', ['go|cls|riya'], /2nd class · Mon, 28 Dec, 7 PM/],
+  'kept: host who is a parent': ['two', ['flip', 'sheet|cant|own', 'cant|abs|own'], /Absent today · Sent to Sunil/],
+  'kept: trial child has no fee': ['class&data=odd&sh=kid|s10', [], /No fee while on trial/],
+  'kept: trial days are class days': ['parent', ['go|p|meera', 'trial|meera', 'set|bi|1'], /Sat, 26 Dec · 10 AM\s+Sun, 27 Dec · 10 AM\s+Sat, 2 Jan · 10 AM/],
+  // after the third reading, 24 Dec
+  'kept: set-up of a food page, a parent with a confirmed flat': ['parent&s=setup', ['kind|food', 'type:pn=Neha Kitchen', '~set|what', 'sun', 'type:item=Poha', 'type:fee=60', 'set|vg|veg', 'alg|none', 'sun', '~sun', 'STA', 'sun'], /Check and send[\s\S]*Veg · Host states: none of the 8 allergens listed below[\s\S]*Food Seller Declaration/],
+  'kept: host and parent see the same marks': ['class&sh=kid|s1', [], /This month: 8 of 9 classes/],
+  'kept: third class the same day': ['class&data=all&s=extra|b2|0', ['xsave|b2|0|8:30–9:30 PM', 'waback'], /7:30–8:30 PM · 2nd class · Chosen students · 4 students[\s\S]*8:30–9:30 PM · 3rd class · 12 students/],
+  'kept: order written for tomorrow says so': ['food', ['tab|people', 'set|of|1', 'go|addorder|1', 'reg|0', 'osave|1'], /Saved · Kapil, tomorrow 7 PM/],
+  'kept: a tower that is not here is refused': ['food', ['go|addorder', 'type:who=Zara', 'type:otw=C4', '~qty|', 'osave'], /Write the tower, like B4/],
+  'kept: tiffin list with a skip and an unpaid month': ['food&data=all', ['tab|people', 'set|of|t'], /Skip Thu, 24 Dec[\s\S]*November: Not paid yet/],
+  'kept: request to a service, typed out': ['parent', ['cat|svc', 'go|p|ruk', 'sheet|req', 'rq|0|1', 'set|rqd|2', 'rqgo'], /1 × Blouse stitching \(per blouse\) — ₹350[\s\S]*Preferred date[\s\S]*Sat, 26 Dec[\s\S]*From: B7-000/],
+  'kept: kitchens followed can be unfollowed': ['parent', ['go|p|anita', 'follow|anita', 'tab|profile'], /Kitchens you follow[\s\S]*Anita's Kitchen[\s\S]*Unfollow/i],
+  'kept: page gone or link too old': ['link&data=empty&s=p|meera', [], /This page isn't here[\s\S]*See what's on in Tulip Violet/],
+  'kept: closed page takes its batches off': ['two', ['tab|page', 'sheet|panel', 'pgst|closed', 'tab|today'], /Kavita's Tiffin/],
+  'kept: tower fix shows on the page': ['class', ['tab|page', 'sheet|panel', 'pgst|tower', 'towfix|B3', 'go|p|meera'], /Meera · Tower B3/],
+  'kept: other pages wait while one is stopped': ['two', ['tab|page', 'sheet|panel', 'pgst|stopped'], /a child-safety concern/],
+  'kept: Save for a visitor survives sign-in': ['link&s=home', ['save|anita', 'type:mobile=9800000001', 'smsgo', 'type:code=123456', 'type:nm=Asha Verma', 'tog|c1', 'tog|c2'], /Only the host you contact|we'll share|contact/i],
+  'kept: leave today stays, with Cancel leave': ['parent', ['sheet|cant|riya', 'sheet|leave|riya', 'set|lf|0', 'lsend|riya'], /On leave[\s\S]*Cancel leave/],
+  'kept: alerts on a locked phone': ['class&data=odd', [], /The lock screen shows only a first name/],
 };
-const only = process.argv[2]; const modes = process.argv[3] ? [process.argv[3].replace('en','')] : ['', '&lang=hi', '&lang=hi&big=1', '&big=1'];
+const [,, only = 'all', md] = process.argv, modes = md ? [md.replace('en', '')] : ['', '&lang=hi', '&lang=hi&big=1', '&big=1'];
 const b = await chromium.launch(); let bad = 0; const issues = new Map();
 const check = p => p.evaluate(() => { const o = [], vis = e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden'; };
   if (document.documentElement.scrollWidth > innerWidth) o.push('page scrolls sideways'); const s = document.getElementById('scr'); if (s.scrollWidth > s.clientWidth + 1) o.push('screen scrolls sideways ' + s.scrollWidth); const sh = document.getElementById('sheet'); if (sh.scrollWidth > sh.clientWidth + 1) o.push('sheet scrolls sideways ' + sh.scrollWidth);
   for (const e of document.querySelectorAll('#mid button, #sheet.on button, #mid input, #sheet.on input')) { if (!vis(e) || e.closest('.demo')) continue; const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) o.push(`small target ${Math.round(r.width)}x${Math.round(r.height)} ${e.dataset.a || e.dataset.k}`); if (e.scrollWidth > e.clientWidth + 1 && !/INPUT/.test(e.tagName) && !e.classList.contains('lst')) o.push(`text wider than button ${e.dataset.a}`); if (!(e.textContent.trim() || e.getAttribute('aria-label') || e.tagName === 'INPUT')) o.push('button without a name ' + e.dataset.a); }
   for (const e of document.querySelectorAll('#mid *, #sheet.on *')) { if (!e.children.length && e.textContent.trim() && vis(e) && !e.closest('.demo,svg')) { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 13) o.push('tiny text ' + f + ' ' + e.textContent.slice(0, 20)); } if (/undefined|NaN|\[object|\$\{/.test(e.childNodes.length === 1 && e.firstChild.nodeType === 3 ? e.textContent : '')) o.push('raw value: ' + e.textContent.slice(0, 40)); } return [...new Set(o)]; });
-for (const m of modes) { const rows = [];
-  for (const [name, [per, steps, re]] of Object.entries(J)) { if (only && only !== 'all' && !name.includes(only)) continue;
+const todo = modes.flatMap(m => Object.entries(J).filter(([n]) => only === 'all' || n.includes(only)).map(j => [m, ...j])), rows = {};
+await Promise.all(Array.from({ length: 8 }, async () => { while (todo.length) { const [m, name, [per, steps, re]] = todo.shift();
     const p = await b.newPage({ viewport: { width: 320, height: 640 } }); const er = []; p.on('pageerror', e => er.push(e.message)); await p.goto(U + (per ? 'p=' + per : 'x=1') + '&star=0' + m); await p.waitForTimeout(120);
     let words = 0, scr = 0; const n0 = await p.evaluate(() => window.__taps || 0);
     for (const s of steps) { try {
       if (s.startsWith('type:')) { const [k, v] = s.slice(5).split('='); const l = p.locator(`[data-k="${k}"]`).first(); if (k !== 'code' && !(await l.evaluate(e => e === document.activeElement))) { await l.click({ timeout: 1500 }); await p.evaluate(() => window.__taps = (window.__taps || 0) + 1); } await l.fill(v, { timeout: 1500 }); if (!/^[\d ]+$/.test(v)) words += v.split(' ').length; }
+      else if (s.startsWith('focus:')) await p.focus(`[data-k="${s.slice(6)}"]`);
       else if (s === 'STA') { for (const e of await p.locator('[data-a^="sta|"][data-a$="|y"]').all()) await e.click({ timeout: 1500 }); }
       else { const sel = s === 'close' ? '#sheet [data-a="close"]' : s[0] === '~' ? `[data-a*="${s.slice(1)}"]` : `[data-a="${s}"]`; const l = p.locator((s === 'undo' ? '#toast ' : '') + sel).locator('visible=true').first(); const below = await l.evaluate(e => { const r = e.getBoundingClientRect(), f0 = document.getElementById('foot').getBoundingClientRect(), f = f0.height ? f0 : document.getElementById('bar').getBoundingClientRect(); return e.closest('#scr') && r.bottom > f.top ? (r.bottom - f.top) / 500 : 0; }, null, { timeout: 1500 }); scr = Math.max(scr, below); await l.click({ timeout: 1500 }); } } catch (e) { er.push(`STEP ${s}: ${e.message.split('\n')[0]}`); break; }
       await p.waitForTimeout(60); for (const i of await check(p)) issues.set(i, (issues.get(i) || new Set()).add(name + m)); }
     await p.waitForTimeout(350); for (const i of await check(p)) issues.set(i, (issues.get(i) || new Set()).add(name + m));
-    const t = await p.evaluate(() => document.getElementById('app').innerText); if (!m && !re.test(t)) er.push('END TEXT not found: ' + t.replace(/\s+/g, ' ').slice(0, 160)); const n = await p.evaluate(() => window.__taps || 0) - n0; rows.push([name, n, words, scr.toFixed(1)]); if (er.length) { bad++; console.log('✗', m, name, er.join(' | ')); } await p.close(); }
-  console.log('mode', m || 'en', rows.map(r => `\n  ${r[0]}: taps ${r[1]}, words ${r[2]}, scroll ${r[3]}`).join('')); }
+    const t = await p.evaluate(() => document.getElementById('app').innerText); if (!m && !re.test(t)) er.push('END TEXT not found: ' + t.replace(/\s+/g, ' ').slice(0, 160)); const n = await p.evaluate(() => window.__taps || 0) - n0; (rows[m] = rows[m] || []).push([name, n, words, scr.toFixed(1)]); if (er.length) { bad++; console.log('✗', m, name, er.join(' | ')); } await p.close(); } }));
+for (const m of modes) console.log('mode', m || 'en', (rows[m] || []).map(r => `\n  ${r[0]}: taps ${r[1]}, words ${r[2]}, scroll ${r[3]}`).join(''));
 console.log('failed', bad); for (const [k, v] of issues) console.log('•', k, '←', [...v].slice(0, 2).join('; '), v.size); await b.close();

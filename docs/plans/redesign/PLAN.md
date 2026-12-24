@@ -1,6 +1,6 @@
 # Aangan Haat · Redesign plan (R0)
 
-**Status: neighbours first (Aditya, 24 Dec 2026).** Q5 is answered: yes. Q1 to Q4 come after the test. Nothing here is built.
+**Status: neighbours first (Aditya, 24 Dec 2026).** Q5 is answered: yes. Q1 to Q4 come after the test. Nothing here is built. On 24 Dec every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
 Try it: `prototype.html` (Aditya has a private link; the file itself opens in any browser) · Test it on neighbours: `TRY-IT.md` · Before and after: `shots/`
 
 ## In plain English
@@ -100,7 +100,7 @@ What each person needs, in which second, and what today's app makes them do. Tim
 | Job | How often | Today: reach / finish | Scroll | Words | After: reach / finish | Scroll | Words |
 |---|---|---|---|---|---|---|---|
 | See how many to make, by when | D | 0 to 1 | 0.4 | 0 | 0 | **0** | 0 |
-| Write down an order, new person | D | 2 / 6 | 0.4 | 1 | **1 / 4** | 0 | 1 |
+| Write down an order, new person | D | 2 / 6 | 0.4 | 1 | **1 / 5** | 0 | 1 |
 | Write down an order, a regular | D | 2 / 6 | 0.4 | 1 | **1 / 3** ★ | 0 | **0** |
 | Mark an order paid | D | 1 / 2 | 0.3 | 0 | 1 / 2 | 0 | 0 |
 | Mark an order collected | D | 2 / 3 | 0.5 | 0 | 0 / **1** | 0 | 0 |
@@ -149,13 +149,13 @@ One row for every feature and setting. I started from PRODUCT.md and checked aga
 | Undo a mark, clear a mark | Host | Weekly | Attendance | Same | – | – | KEEP |
 | Attendance for another day or batch | Host who forgot | Weekly | Attendance pickers | Same, plus "Not marked" on the batch | Mark another day – | One line on Today if yesterday isn't marked | IMPROVE |
 | Tell absent parents | Parent hears the same day | Weekly | After marking | Same | – | **Copy** beside WhatsApp (audit C.3) | IMPROVE |
-| Make-up child from another batch | Host with a visitor | Monthly | Attendance | Same | Add a child from another day – | – | KEEP |
+| Make-up: a child of the same batch who comes on other days | Host with a visitor | Monthly | Attendance | Same | Add a child from another day → **Someone else came** / कोई और भी आया | Says when that day is full; "Make-up" on the name; can be removed | KEEP |
 | Parent notes (late, absent, leave) | Host knows before class | Daily | Card on Today | Inside the class they belong to | From parents → on the class itself | No own card any more | MERGE |
 | Fees, who has paid | Host stops chasing | Weekly | Today tile | Today tile, with the number | Fees – / फ़ीस | "Fees · 6 not paid" | IMPROVE |
 | Mark paid (UPI, Cash, Other) | Host | Weekly | Sheet behind the row | The row itself | Mark paid → **Paid** / पेमेंट मिला | Row turns into UPI / Cash, then Undo. "Other" stays in the row's details | IMPROVE |
 | "I've paid" from a parent | Host confirms | Weekly | A line on the row | First in the list, and one line on Today | – | One tap: "Yes, received" | IMPROVE |
 | Fee reminder | Host | Monthly | Row → sheet | Row → Remind, and "Remind all" | Remind – / याद दिलाएं | Copy added (C.3); all, one after another ★ | IMPROVE |
-| Part payment, change this month's fee, not due | Host, for one child | Monthly | Sheet behind the row | Student card and row details | – | – | KEEP |
+| No fee this month, paid another way, mark as not paid | Host, for one child | Monthly | Sheet behind the row | Student card | Today's words | A "No fee this month" group in Fees, as today | KEEP |
 | UPI ID and the ₹1 test | Money goes to the right person | Once | Top of Fees, 200 px | One small line at the end of Fees; in full on My page | Parents pay to → **Your UPI ID** / आपकी UPI ID | Stays big while it is empty or untested | MOVE |
 | Fee discounts (sibling, early…) | Host with discounts | Rarely | Tool | Student card → Fee | Discounts → **Discounts** / छूट | – | EXTRA TOOL |
 | Per-class and one-time fees | Host who charges per visit | Rarely | Tool | Batch → Fee | Per-class and one-time fees – / हर क्लास या एक बार की फ़ीस | – | EXTRA TOOL |
@@ -202,7 +202,7 @@ One row for every feature and setting. I started from PRODUCT.md and checked aga
 | Festive or weekly menu | Cook at Diwali | Rarely | Your page | My page, when it is on | Festive menu → **Special menu** / ख़ास मेन्यू | – | EXTRA TOOL |
 | Tiffin list (plans, customers, monthly dues, pause days) | Cook with monthly customers | Daily for a few | Your page | Orders → Tiffin | Tiffin roster → **Tiffin list** / टिफ़िन लिस्ट | Goes into the Excel file (C.3) | EXTRA TOOL |
 | Excel of orders | Cook | Monthly | Orders | Same | – | Tiffin payments added | KEEP |
-| FSSAI number, expiry reminders | Buyer, law | Once a year | Your page | My page | FSSAI number – | Shown big until it is accepted, then one line | KEEP |
+| FSSAI number | Buyer, law | Once | Your page | My page, with the number itself on the row | FSSAI number – | Shown big until it is accepted, then one line | KEEP |
 | Food Seller Declaration | Buyer, law | Once | Publish, More | Same | – | Words untouched | KEEP |
 | Followers of a kitchen, "new menu" alert | Cook and regulars | Weekly | Public page | Same; count on My page | Follow – / फ़ॉलो करें | – | KEEP |
 | Services or items (name, price, stock, days) | Buyer | Monthly | Your page | My page | Your services / Your items – | – | KEEP |
@@ -221,17 +221,18 @@ One row for every feature and setting. I started from PRODUCT.md and checked aga
 | Photos of the space | Buyer | Rarely | Your page | My page | Photos of the space – | "Being checked" is shown as done from your side | IMPROVE |
 | About you, class times, price | Buyer | Rarely | Rows on Your page | Tap the words on a small copy of the page | About you – | Edit where you see it | IMPROVE |
 | Host states (safety facts) | Parent | Once | Your page | My page | Host states – | Words untouched | KEEP |
-| Tower and flat | Parent, after accepting | Once | More → Profile | More → You | Confirm your flat – | – | KEEP |
+| Tower and flat | Parent, after accepting | Once | More → Profile | More → You | Confirm your flat – | My page says so when the page shows another tower than the confirmed flat, as today | KEEP |
+| Ask for the clubhouse as the place | Host without room at home | Rarely | More, own row | Same: own row on More | Today's words | Was wrongly folded into Events | KEEP |
 | How it's going (month in numbers) | Host | Monthly | Your page **and** More | My page only | How it's going → **This month** / इस महीने | One home | MERGE |
 | Summary of last month (1st to 7th) | Host | Monthly | How it's going | Same | – | – | KEEP |
 | Milestones | Host, a small smile | Rarely | Your page **and** More | Inside This month | Milestones – / अब तक | One home | MERGE |
-| Page views, saves | Host | Monthly | Insights | This month | – | – | KEEP |
+| Openings of the page in 7 days: in all, by poster QR, by shared links | Host | Weekly | Your page | My page: the number on top, the two sources one tap below | – | Today's words, with "only you see this" | KEEP |
 | Tips for your page | New host | Rarely | More | More → Learn | Tips for your page → **Tips** / सुझाव | – | MERGE |
 | Ideas to start something new | Someone who may host | Rarely | Home, Profile, Your page | Home row "Run something from home?", and More → Learn for hosts | See ideas and start – | Not on a live host's page any more | MOVE |
 | Second and third page, switching | Host with two kinds of work | Rarely | More, Pages | My page: chips at the top | Switch page → the page's name | No switching for daily work ★ | IMPROVE |
 | Ratings from parents (admin Off) | Parent | Rarely | Tool-like, Off | My page → This month | Your ratings – | Not named while Off | KEEP |
 | Recommendations (admin Off) | Resident | Rarely | Listing page, Off | Same | – | As above | KEEP |
-| Events, going, take part, results, certificate, clubhouse letter (admin Off) | Host of a workshop | Rarely | Tool, Off | My page → Events | Your events → **Events** / इवेंट | "You're going" changes when an event is over or cancelled (G.6) | EXTRA TOOL |
+| Events, going, take part, results, certificate (admin Off) | Host of a workshop | Rarely | Tool, Off | My page → Events | Your events → **Events** / इवेंट | "You're going" changes when an event is over or cancelled (G.6) | EXTRA TOOL |
 | Extra tools | Host who has settled in | Rarely | More → More tools | More → Extra tools | More tools → **Extra tools** / एक्स्ट्रा टूल | One switch per tool; the first step opens | RENAME |
 | Offers at the right moment | Host | Rarely | Five places | Same places, one roof (§12) | – | – | IMPROVE |
 | "Want more tools?" one-time card | Host | Once | Today | The gentle reminder (§12) | – | – | MERGE |
@@ -265,7 +266,7 @@ One row for every feature and setting. I started from PRODUCT.md and checked aga
 | Order on WhatsApp, custom order | Buyer | Weekly | Food page | Same | – | The button is there before sign-in and says why it asks | KEEP |
 | Follow a kitchen | Regular customer | Rarely | Food page | Same | – | – | KEEP |
 | Request a service or a thing | Buyer | Rarely | Page | Same | – | – | KEEP |
-| My orders, tiffin, jobs | Buyer | Weekly for a few | My activities | My classes, under "Orders" | My activities → **My classes** / मेरी क्लास | Title turns into "My orders" for someone with only orders | RENAME |
+| My tiffin | Buyer | Weekly for a few | My activities | My classes, under "Orders" | My activities → **My classes** / मेरी क्लास | Title turns into "My orders" for someone with only orders. Today a buyer sees only a tiffin plan. A list of the buyer's own single orders or jobs doesn't exist, because the host writes those down without an account; it would need a database change and isn't planned | RENAME |
 | Event page, Going, Interested (admin Off) | Resident | Rarely | `/event/…` | Same | – | See G.6 | IMPROVE |
 | Report this page | Safety | Rarely | End of page | Same words and place | – | – | KEEP |
 | Share a page | Neighbour | Rarely | Page | Same | – | – | KEEP |
@@ -292,7 +293,7 @@ One row for every feature and setting. I started from PRODUCT.md and checked aga
 | Download my data | Your right | Rarely | Profile | Privacy & data | – | Host Agreement tick, food declaration, FSSAI checks, tiffin notices added (A.14) | KEEP |
 | What you agreed to | Your right | Rarely | Profile | Privacy & data | – | – | KEEP |
 | Delete my account | Your right | Once | More, in one list with business rows | Privacy & data | – | Reach 3 taps on purpose | MOVE |
-| Terms, Privacy, Complaints, Host Agreement | Your right | Rarely | Profile, foot of every host's page | Same, on **every** host's page, also before signing in | – | The prototype shows Terms · Privacy · Complaints; Host Agreement stays in the row as today | KEEP |
+| Terms, Privacy, Complaints, Host Agreement | Your right | Rarely | Profile, foot of every host's page | Same, on **every** host's page, also before signing in | – | All four, as today | KEEP |
 | Need help?, complaints | Everyone | Rarely | Three places | One button on More, Profile and error screens | Need help? – / मदद चाहिए? | Opens WhatsApp with the name of the screen, nothing else | IMPROVE |
 | See the welcome screens again | Nobody | Never | Settings | Gone | – | Plain: helps nobody | HIDE |
 | Switch between host and resident | Host | Weekly | More, 0.7 screens down | Pill at the top | – → **⇄ Resident**, **⇄ Host** | One tap | IMPROVE |
@@ -398,7 +399,7 @@ What isn't there on day one: waitlist, second class, pausing a fee, discounts, p
 | `/host/fees` | WEAKER | Names first; UPI ID small at the end |
 | `/host/fees/pause` | EXISTS | Tool |
 | `/host/trials`, `/host/trial` | EXISTS | – |
-| `/host/insights` | EXISTS | This month |
+| `/host/insights` | EXISTS | This month: the rest of the numbers, today's words |
 | `/host/bio`, `/host/photos`, `/host/states`, `/host/when` | EXISTS | Opened from My page |
 | `/host/poster` | EXISTS | Tool |
 | `/host/tips` | EXISTS | Learn for hosts |
@@ -406,7 +407,8 @@ What isn't there on day one: waitlist, second class, pausing a fee, discounts, p
 | `/host/publish` | WEAKER | "Send for checking" with the same ticks |
 | `/host/agreement` | EXISTS | Words untouched |
 | `/host/families`, `/host/campaigns`, `/host/ratings` | EXISTS | Tools, admin Off |
-| `/host/events` and `/new`, `/[id]`, `/[id]/edit`, `/[id]/results`, `/clubhouse` | EXISTS | Tool, admin Off |
+| `/host/events` and `/new`, `/[id]`, `/[id]/edit`, `/[id]/results` | EXISTS | Tool, admin Off |
+| `/host/events/clubhouse` | EXISTS | Opened from its own row on More, as today; not tied to Events |
 | `/host/catalog`, `/item`, `/away`, `/share` | EXISTS | Opened from My page |
 | `/host/catalog/jobs`, `/jobs/new` | WEAKER | The Jobs tab |
 | `/host/catalog/payments`, `/host/food/payments` | EXISTS | Bar shows Today as active, not "Your page" (a fault today) |
@@ -568,7 +570,7 @@ Counted by driving the app today; "after" was counted in the prototype. The tria
 | First visit to Home, until the first listing | 7 screens · 10 taps · 0 words | **1 screen · 0 taps** |
 | WhatsApp link, new person, trial sent | 10 screens · 16 taps · 3 words · 16 digits | **5 screens · 11 taps** · 3 words · 16 digits |
 | Host, from "I want to host" to a draft | 13 screens · 22 taps · 2 words · 16 digits | part of the next line |
-| Host, until the page is sent for checking | 21 screens · 52 taps · 2 words · 19 digits, **then come back later**, tick, publish (about 6 more) | **8 screens · 32 taps** · 4 words · 19 digits, then nothing more to do ★ |
+| Host, until the page is sent for checking | 21 screens · 52 taps · 2 words · 19 digits, **then come back later**, tick, publish (about 6 more) | **8 screens · 33 taps** · 9 words · 19 digits, then nothing more to do ★ |
 | Parent set-up | Part of the 7 screens above | None. Tower is asked with the first trial or order |
 
 ### What we cut, and why it is safe
@@ -592,14 +594,14 @@ Counted by driving the app today; "after" was counted in the prototype. The tria
 The child's name stays on the phone until step 5 is done. Nothing about a child is saved before the parent has agreed.
 
 ### "I want to host" to "Sent for checking" (8 screens)
-1. **What do you run?** Class · Food · Service · Made at home · Event.
+1. **What do you run?** Class · Food · Service · Made at home. *(Event joins the list when its admin switch is On.)*
 2. **Its name**, and what it is (picked from a list). A small copy of the page grows on top from here on.
-3. **Your first batch:** days, time, ages, seats, price. *(Food: first item. Service or made: first service or item.)*
-4. **Photos of the space.** "Later" is allowed; without photos the page can't be sent (as today).
+3. **Your first batch:** days, time, ages, seats, price. *(Food: first item, with veg or egg and its allergens, as today. Service or made: first service or item.)*
+4. **Photos of the space.** "Later" is allowed; without photos the page can't be sent (as today), so step 8 asks again.
 5. **Host states:** seven lines, word for word, each answered by hand.
 6. **Sign in** (mobile and code), then name and ticks. It comes here so that people see their page before we ask for anything.
 7. **Your flat:** tower, flat, one paper to show it is yours.
-8. **Check and send.** The page as neighbours will see it, the Host Agreement tick word for word (and the food declaration for food), and one button: **Send for checking**.
+8. **Check and send.** The page as neighbours will see it. A few lines about you (today's app needs them too). Not for classes: when you work. A parent whose flat is confirmed already skips step 7. For food: the FSSAI number and the six ticks of the Food Seller Declaration, word for word. The Host Agreement in short, then its tick word for word, and one button: **Send for checking**. *(In the food journey this is the longest screen. Counted for a class only.)*
 
 Then Today says: "Sent for checking. You'll get a message here. Nothing more to do." ★ When Aditya approves the page, its photos and the flat, it goes live by itself. Today the host must come back, tick and publish; the app also tells them that photos and flat are "still to do" when both are already sent.
 
@@ -801,7 +803,7 @@ Designed for **normal**: 3 batches with 12 students, 1 trial, 1 note, 6 fees ope
 | **My classes** | "No classes yet" · Find one | One card | Two cards | Trials and orders under their own heading | Grey | Last list | Try again |
 | **Orders** | "No orders yet" · Add order | One row | By day, by time | Grouped by time, find box from 15 | Grey | Last list | Try again |
 
-Heavy pictures are in `shots/`, and the prototype has a switch under "Look": Normal · Very full · Empty · Every tool on.
+Heavy pictures are in `shots/`, and the prototype has a switch under "Look": Normal · Very full · Empty · Every tool on · **Unusual days** (a class moved, cancelled or added, a trial outside the age range, a child who left, a photo not accepted). For a host, the same sheet also shows My page while it is a draft, being checked, paused, taken down or closed.
 
 ## 12. Extra tools, and one prompt at a time
 
@@ -854,7 +856,7 @@ Heavy pictures are in `shots/`, and the prototype has a switch under "Look": Nor
 
 - **At most one ask per visit** (a visit ends after 30 minutes without a tap). If the first in line isn't due, the next may ask; if none is, nobody asks.
 - It sits at one place: a slim card at the end of the first screen of Today or Home. Style 1 and 2 use a sheet, because a tool needs an answer.
-- **The box about what we keep about a child** ("Please confirm…") is not a prompt. It stands first on My classes, in full and word for word, one child after the other ("1 of 2"). On Home it is one line in the "waiting for you" colour that leads there, under the child's day, so that it no longer pushes "Can't come?" two screens down.
+- **The box about what we keep about a child** ("Please confirm…") and **"Is that you?"** are not prompts. They stand first on My classes, in full and word for word, one after the other ("1 of 2"). On Home it is one line in the "waiting for you" colour that leads there, under the child's day, so that it no longer pushes "Can't come?" two screens down.
 - **Never in the queue, never covered by it:** consent, "Is that you?", the updated terms, safety, a cancelled class, an unsent mark.
 - Memory: `host_extra` for tools; for the rest the phone's own storage, as install and passkey do today.
 
@@ -984,6 +986,29 @@ I tapped every job myself with a script at 320 × 640 in four settings (English,
 | 11 | Broken | A host's page | **Aditya found it:** Terms, Privacy and Complaints were gone | Back at the foot of every host's page. In the prototype they only show a note; the real texts stay as they are |
 | 12 | Broken | A host's page | **Aditya found it:** "On Aangan since … · … classes held" was gone, and had no row in part 3 | Back under the name, one line at 320 px (two in English with Bigger text); the row is there |
 | 13 | Broken | A host's page | **Aditya found it:** the WhatsApp button was an icon without its word, against the rule in part 10 | Icon and word |
+| 14 | Broken | Every main screen | Facts, prices and privacy lines of today's app were missing | Compared line by line, see part 19 |
+| 15 | Broken | Mark attendance | "Mark all present" also marked the child whose parent had written "sick" | That child is left out and the button counts the others, as today |
+| 16 | Broken | Parent's class page | Kabir's leave was shown on Riya's page | Each child has their own notes |
+| 17 | Broken | Change time | "Only this day" also changed the weekly time | Only that day changes |
+| 18 | Broken | Host with two pages | One UPI ID for both pages | Each page has its own, as today |
+| 19 | Broken | Message | The "new time" message was empty after saving | It is ready |
+| 20 | Broken | "Someone has asked for a trial" | It showed the parent's tower | First name only, as today |
+| 21 | Broken | Fees, parent's class page | With two unpaid months, "I've paid" for one month changed both | Each month is paid and taken back on its own |
+| 22 | Broken | Orders | "Orders today" went down each time one was collected | It counts all orders of the day; the prep list counts what is still to cook |
+| 23 | Broken | Message | "3 parents get an alert", although not everybody has turned alerts on | Today's words: "3 on Aangan · 2 on WhatsApp", then "Sent in the app to 3 parents" |
+| 24 | Broken | Trial on a host's page | Offered days on which that batch has no class | The next three real class days of a batch with a free seat |
+| 25 | Broken | Set-up | Food could be sent without the declaration, and a page without photos | Both are asked before "Send for checking", as today |
+| 26 | Broken | Host's page, visitor | WhatsApp opened without signing in | "Only neighbours who sign in can see the host's number", as today |
+| 27 | Broken | Numbers | Some sums didn't add up between Fees, Today and My page | They are computed from the same sample now |
+| 28 | Broken | Extra class | Saving a second class for one batch deleted another batch's second class; a third one never showed on Today | Each stands on Today with its own marks |
+| 29 | Broken | Change time, every week | The message said "from next week", but today's class moved at once | This week keeps its times |
+| 30 | Broken | Orders | An order written from Tomorrow's list was saved for today | It is saved for the day it is written from, and the message says which |
+| 31 | Broken | Parent and host | The same child had a different attendance and fee on the two sides | One record for both |
+| 32 | Broken | Payments | Tiffin money of November vanished when it was marked paid | It is counted and listed under Paid |
+| 33 | Broken | Set-up of one more page | It wiped the host's other pages and students, and asked for the flat again | Everything stays; a confirmed flat isn't asked for twice |
+| 34 | Broken | Close this page | Its classes, orders and questions carried on | They stop with the page, and come back with "Open again" |
+| 35 | Broken | Child-safety stop | A host's other page could still be published | None can, with today's words, until Aangan has looked |
+| 36 | Broken | Saving a page as a visitor | After signing in, the page was not saved | It is saved, and Saved opens |
 
 ### Read as a 65-year-old who sees it for the first time
 Fixed: nothing showed that a class name can be tapped (now "Change ›"). Extra class, the thing Aditya could not find in December, was hidden behind it.
@@ -1004,7 +1029,7 @@ Fixed: nothing showed that a class name can be tapped (now "Change ›"). Extra 
 |---|---|---|
 | 1 | Facts only, real numbers, children, money, no ranking, free | Holds |
 | 2 | Host screens: three actions, large targets, both languages | Holds. Four tabs need Aditya's yes (Q1) |
-| 3 | No dead ends | Holds. Tapping into the search box shows recent searches and what neighbours ask for, as today; not drawn in the prototype |
+| 3 | No dead ends | Holds. Tapping into the search box shows recent searches and what neighbours ask for, as today |
 | 4 | Buttons say what, when, how much | Holds |
 | 5 | Words on photos | Only the "1 / 4" counter, on a dark pill |
 | 6 | Value bigger than label, one set of corners | Holds |
@@ -1016,3 +1041,82 @@ Fixed: nothing showed that a class name can be tapped (now "Change ›"). Extra 
 - **Photo on a host's page:** a band of about a fifth of the screen, not 40 to 50%. The answers (which batch, when, how much, is there a seat) matter more in the first second. Tap the photo for all of them, full size.
 - **Three tabs for residents** instead of Home · Saved · My activities · Profile. The rule says "four at most", but it names these four.
 
+## 19. Line by line: today's screens against the new ones
+
+You found three lost lines on a host's page. A first check found four more. So on 24 Dec I put today's app beside the prototype and went through the main screens line by line: a host's page, host Today (class, food, two pages, service, made at home), Mark attendance, Fees and Payments, Students, Message, My page, parent Home, My classes and the parent's class page. **278 lines were missing or changed on the ten screens.** I put them back, had the result checked a second time by fresh eyes, and they found 158 more points: lines still missing, and faults in what I had just put back. A third check found 73 more, mostly things that went wrong after a few taps (rows 28 to 36 in part 18 are the worst). All of these are corrected; I checked the last round myself, not with fresh eyes. My sentence "every feature has a row" was true for features and not for lines. That was not enough.
+
+**The rule I used (Aditya, 24 Dec):** a fact, price, safety, privacy, consent or legal line goes back. Everything else is listed here as put back, or as cut and why. "Put back" means: it is in the prototype and in the build runs, in today's words. Where a word was already renamed in part 9 (batch, My classes, My page), the renamed word is used.
+
+### 19a. A host's page, as neighbours see it (your four)
+| Line | What was wrong | Now |
+|---|---|---|
+| Price | "₹1,800" stood without its unit | "per month", "per class", "one-time", or the pack ("500 g", "per blouse"), on every price. "Free" where it is free |
+| Host states | Only on the two class pages | On every page type where today's app shows them: seven lines for class pages (event pages have the same seven in the app; I didn't draw an event page), four for food, service and made at home. Today's words |
+| Food items | No word beside the green mark; "Contains: None of these" | "Veg" beside the mark on every item, and the clearer allergen line below |
+| "You pay the host directly" | Missing on service, made-at-home and yoga pages | On every page that has a price. A class page with a free trial says "Free trial · no payment now" there instead, as today |
+
+**Allergens, a suggestion for clearer words.** Today: "Allergens: Milk, Wheat (gluten)" and "No listed allergens". Suggested: **"Host states: contains milk, wheat (gluten)"** and **"Host states: none of the 8 allergens listed below"**, with one line under the menu that names the eight (milk, egg, wheat (gluten), peanuts, nuts, soy, sesame, mustard). Hindi: "होस्ट के अनुसार: इसमें दूध, गेहूँ (ग्लूटेन) है" and "होस्ट के अनुसार: नीचे लिखी 8 चीज़ों में से कोई नहीं". It stays what the host stated. It never says "allergen-free" or "safe". The Food Seller Declaration, the host's tick list and today's messages are not changed. If you like the words, they are built in R3a, after the lawyer has seen them.
+
+### 19b. Put back, screen by screen
+| Screen | Lines that are back |
+|---|---|
+| **Host Today** | The page's name beside the date · A cancelled class stays in the list as "Cancelled", with "Put the class back on" · "Time changed today", "Extra class", "2nd class · Chosen students" · "3 of 12 marked", "No students today" · Time of a class after it is marked · Parent's note on a later class · Leave dates for the next 7 days · Accepted trials still to come, and "Class cancelled" on a trial whose class is off · After a trial: "Enrol {child}?", also when the class is full, and "Done. Their details are deleted." · A child outside the age group · Asking parent by first name, never the tower · "An adult, for themselves" · "You can go back up to 30 days" · With no class today: Extra class today, Mark another day · Page name under a class for a host with two pages · What an alert shows on a locked phone (under "From parents") · Extra class: "Only on that day", "Only their parents see this class", and which day would be a second class |
+| **Orders** | Orders are deleted 180 days after pickup, download them any time · Tower of the person, and flat: only you see it · "No menu yet" and "no regular tiffin yet" when empty · Tiffin list: what a skip or pause is, who skips on which day, each month paid or not · Tiffin rows by month, paid by UPI, Cash or Other · The day an order is for · Items that are off, marked "Off" · "Paid" is your own record · Delete an order |
+| **Food Today** | "Your food page isn't live yet" · Earlier unpaid orders and tiffin dues in the Payments number · One count per dish for the whole day · Tiffins to make, and how many are off · Send today's menu, also for a host with two pages · Class fees and food payments named apart |
+| **Today of a host with a service, or things made at home** | Jobs or orders today and coming up, with dates · "3 not paid yet", an older one included · Your services or items with price and unit; for things made at home also how many days they take · Away until a date · "Your page isn't live yet" · Kept 180 days, download Excel · "Share my page: Copy or WhatsApp" as the third big action · Payments with the last 30 days, the ready message and "your own record". *In the prototype: Look → "Today and Payments of a host with…"* |
+| **Mark attendance** | "Mark other 9 present" leaves out children whose parent said absent · Count of present, absent, not marked · Trial child by name · Age group (said once when it is the same for all) · The parent's reason (Sick, Travel) · A word for each state, not only a colour · "Time changed", "Extra class" · Class cancelled that day, and put it back on · 30 days back, class days marked · Make-up: who can be added, "the day is full, add anyway?", the "Make-up" mark, remove it · Second class: which one, chosen students, the way to the usual class · "Number ending 4298" for a child without a name, or no parent's name yet · Date and time after saving · Tell absent parents: nothing goes until you tap send, "Opened" beside those done, date and names in the message |
+| **Fees and Payments** | "Check your UPI app or cash first" before confirming "says paid" · Money goes to you, Aangan never touches it · No fee this month, and its group with ₹0 · Mark as not paid · Paid another way · The lower fee and its reason · Classes × price for a per-class fee · Paused fee: on the row, in the reminder, and the pause screen with the new amount · A child who left and still owes · Parent's name before they join · Batch, parent and host in the reminder · Every paid child in the Paid list · Who gets a fee (not trials) · UPI ID: test with ₹1, copy, empty box, which page it belongs to · Excel has parents' numbers, keep it private · Payments: last 30 days, nothing unpaid, kitchen and date in the request, Copy, tiffin money of this month and the last |
+| **Students** | A parent removed a child's details · Excel has parents' numbers · Neighbours see only seats, never names or numbers · Add another batch · Fee by days a week, per class, one-time, free · Different times on some days, and the next class date · Coming changes, with Remove · Seats and fees don't change when a class is cancelled · Parent's number and name · Trial, and "make Active" · Left, with date · "This isn't us" · Comes only on some days · Discounted fee and why · Make-ups this month · Joining date · Parent confirmed · What parents see before signing in, the state of the link, stop the link, copy the invite · "Remove from list" deletes the number · Add only parents who agreed · First name only · Batch full: the page will show Full · Phone contacts: what is used · Waitlist: name, date, and that offering a seat shows the number · An adult student without a "parent" · Search also finds a child who left |
+| **Message** | The new-time message after a time change was blank · Same message to parents who aren't on Aangan · To some parents, or to one · Holiday: how many class days, which batch, extra classes removed too, seats and fees don't change · Cancelled, but the second class is still on · Someone has a trial in that class · 500 letters and how many are left · "Parents see it exactly like this" · No class yet: Add a class · Menu: portions left, "Order on WhatsApp", turn on an item first |
+| **A host's page, more lines** | Fee per class, one-time or free on each batch · Full, and join the waitlist · Services and items with price and unit; days only for things made at home · The request typed out for WhatsApp: items, date, your flat, total, nothing is saved · Where, When, For whom · Away until a date · Follow, and that nobody sees who follows · Made fresh, or how long it keeps · Egg mark with the words "Contains egg" · Left today, sold out today · Special menu, until when, and which items belong to it · Only neighbours who sign in see the host's number · In the order: nothing is saved, tower and flat, total · Host Agreement link |
+| **My page** | Paused, paused for a report, taken down, closed, or no page can be published: why, what to do, who to ask, when it is deleted · Draft: only you can see it, the checklist, the flat check, the FSSAI check · Photos being checked or not accepted · Host states and days for a food page · The FSSAI number itself · Openings by poster QR and by shared links · "Only you see these numbers" · The whole month in numbers, and last month's summary · Hide my page and Close this page, each with its question · Up to 3 pages, each with its own link · Page tower differs from the confirmed flat · UPI ID in full · The page's address in letters · Allergens, egg mark, how many left, on each menu line · Clubhouse as the place · Which number neighbours can WhatsApp · Food Seller Declaration, with its date · Child-safety stop, word for word, also on the host's other pages |
+| **Set-up** | Veg or egg, and allergens, with the first food item · FSSAI number and the six ticks of the declaration · The Host Agreement in short above its tick · Photos and "about you" before sending; for food, services and made at home also when you work |
+| **Sign-in** | Why we ask for the name, and who sees it · Complaints and contact · Alerts can be turned on or off anytime · For a host: why we ask for the mobile number |
+| **Profile** | "Your account will be deleted on …", with "Keep my account" · Flat confirmed or not · Kitchens you follow, with Unfollow |
+| **Alerts** | What an alert shows on a locked phone · The fee after the discount |
+| **Parent Home** | Sign in for a visitor · Read in Hindi · Host's first name, next class day and time, seats left or none, children from your tower, Save, on each card · Pages from your own tower first · A saved page that takes no more students · Recent searches, and what neighbours ask for · No children's names or flats in an ask · Face ID or fingerprint, on Profile |
+| **My classes** | "Is that you?" and "Please confirm what we keep about your child", word for word · Trial: which page and host, the address after yes, what to bring, WhatsApp, cancel, class cancelled · Place on a waitlist, and leaving it · Tiffin: plan, price, pauses · The next 7 days, day by day · Cancelled, extra, away, second class on a coming class · "… offered you a seat", reply on WhatsApp · Page, host, days and time on each card · "You left on …" · An empty page for a visitor, and for a host |
+| **Parent's class page** | Usual days and times, business and host name · Coming changes · Today cancelled: no absent or late buttons · "Seen" · Each child has their own note and leave · Reason · Also on WhatsApp · Leave: any dates, how many classes, at most 60 days · Why the fee is different, earlier unpaid months, how it was paid, no fee this month, take back "I've paid", the UPI ID in letters, the wrong app opened, paid in cash, no UPI ID yet · 90 days by date, in words, with reason and who wrote it · Only your own child's days · What "Remove us from this class" does |
+
+### 19c. Cut, and why
+None of these is a price, a safety line or a legal line. Three are facts that moved ("Your classes", "Active", "Parent confirmed"); each row says where the fact is now. One is a privacy line that isn't true today ("Only you see the discount").
+| Screen | Today's line | Why it goes |
+|---|---|---|
+| Host Today | "Your classes", every batch a second time | The Students tab holds the batches. The next class date moved there |
+| Host Today | What a batch is; three big tiles without a batch | A new host sees one next step instead: "Add your first batch" |
+| Host Today | Save an extra class without telling the parents | Saving and telling are one step, so nobody comes to a closed door. Saving sends the message in the app at once; after that you can copy it instead of opening WhatsApp |
+| Mark attendance | Hint "tap again for present" | The line above the names says it |
+| Mark attendance | WhatsApp button for a child whose parent wrote themselves | The parent already knows |
+| Students | "Active" on every row | Everybody is active. Trial, left and "parent hasn't joined" are still shown |
+| Students | "Parent confirmed" on every row | It is on the child's card. The row shows the exception: "parent hasn't joined" |
+| Students | "Only you see the discount" | It isn't true today: the parent sees the lower fee and its reason. The real app should lose this line too (R2b) |
+| Students | What a batch is, and how to add | The button says what comes next |
+| Fees | Page name under the month | For a host with one page |
+| Message (food) | "Share today's menu on your WhatsApp groups" | The button says it |
+| My page | "Add your first batch, optional" | The first batch is asked in set-up |
+| My page | "Want to start something new?" | Not on a live host's page. It is under More → Learn |
+| My page | Poster always there for food, service and made at home | It is an extra tool. **For pages that have it today the tool starts On** |
+| Parent Home | Trending this week | Hidden until there are 40 live pages |
+| Parent Home | Welcome cards with "Free for everyone" | The listings explain the app better |
+
+### 19d. Stays in the app, not drawn in the prototype
+Nothing is lost here: the build keeps today's words and behaviour. I didn't draw them because they are small answers, limits or errors, or because they can't be seen today.
+| Screen | Lines |
+|---|---|
+| A host's page | Paused, taken down, "menu coming soon", no photo yet, orders closed · Order or request from yesterday, once more ("Order again") · In a request: at her place or yours · A custom order (cakes, bulk) · Refusals (own page, already asked, no more today) |
+| Orders | Ready · Share the prep list · Any other day · Edit an order |
+| Tiffin list | Add a plan, add a subscriber (their flat: only you see it), the invite link (works once, 30 days), last tiffin date, cancel a notice |
+| Jobs and items (service, made at home) | Filter by day · Ready, collected · Edit or remove an item · Limits |
+| Host Today | "Add Thursday every week instead" · The question "Get a phone alert when a parent sends a note?" (in the queue, part 12), help for iPhone and for blocked alerts · Day limits and refusals for an extra class |
+| Mark attendance | Pick a reason · Clear a mark (Undo is drawn) · "Not saved · Retry" on the name · Extra classes of the last days to mark · "Nobody comes on this day" · Change batch at the top; choose a batch when no class runs · Tell absent parents before all are marked |
+| Students | Archive a batch · Change days, ages, seats, fee (the form as today) · "Not now" on the waitlist question · Change a child's days · Language of the invite · Edit names and age group · Parent's name box, age group, joined up to 60 days back · Check pasted numbers · A trial for an adult, or without a parent's name · Why a fee can't be paused (seven short reasons) · Limits and errors · Remove from the waitlist, and what comes after offering a seat |
+| Fees and Payments | Use the same UPI ID as my other page · UPI ID checked, saved, removed · Months before the last one · "{child} is away 9 days. Pause the fee?" (the offer, part 12) · A row whose details were taken back · "Couldn't save, check your internet" |
+| Message | All classes at once · A holiday of one day · Holiday limits (30 days long, 60 ahead) · Any other date up to 60 days ahead · Class is on after all · 20 messages a day · Couldn't send, couldn't copy, link no longer works |
+| My page | Flat or FSSAI number not accepted, or expired, with the reason · Closed while paused, and "leaving" · Add your mobile number · Numbers hidden while they are samples · My page of a service or made-at-home host (its Today is drawn) · Milestones · Before closing: fees in Excel and a note to parents · What happened after open again, close or delete · Delete this draft · Ask for the clubhouse (own row on More) · The phone's own Share button · Write in the app, or email · Empty parts ("Not added", "Off") · Face ID offer (in the queue) · Tell followers, once a day |
+| Parent Home | What the list is showing, with "Show everything" · Kinds of class under Learn & Play · The filters · Speak to search · Limit on asks per day · Invite someone who runs one · Install card (in the queue) · Email us |
+| My classes, class page | Other answers to a trial · Two children on the same day · No child's name yet · Today's class is over · "Paused" on a class of a page that is paused · Older months open to dates · Notice not sent, tap to retry · WhatsApp blocked or over the limit |
+| Profile | Alerts, Privacy & data and its downloads, as today |
+| **Behind an admin switch that is Off today** | Child's progress with its consent · Rate this class, stars on a card · Events you're going to, Events, Ratings, Recommendations · Families card. They come back with their switch, word for word |
+
+### 19e. For the build
+Every run now starts with this list: before a screen is replaced, its rows in 19b and 19d are the check list, and the run's report names any line that is not there. 19a, the front door and parent lines: R3a and R3b. Host lines: R2a, R2b and R4a.

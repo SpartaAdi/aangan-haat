@@ -4,20 +4,20 @@ Left: today's app, running on a test database. Right: the prototype. Both at 320
 
 | Screen | Today | New |
 |---|---|---|
-| [Host · Today](01-host-today.webp) | 1,896 | 816 |
-| [Host · Mark attendance](02-attendance.webp) | 1,684 | 689 |
-| [Host · Fees](03-fees.webp) | 5,061 | 921 |
-| [Host · a batch and its students](04-students.webp) | 2,087 | 1,281 |
-| [Host · Message](05-message.webp) | 673 | 640 |
-| [Host · Your page → My page](06-my-page.webp) | 1,983 | 949 |
-| [Food host · Today](07-food-today.webp) | 913 | 1,015 |
-| [Parent · Home](08-parent-home.webp) | 2,972 | 1,604 |
-| [Parent · My activities → My classes](09-my-classes.webp) | 1,986 | 665 |
-| [The page a WhatsApp link opens](10-host-page.webp) | 1,689 | 1,012 |
-| [Hindi, bigger text, very full · Today](11-hindi-full-today.webp) | 3,913 | 1,201 |
-| [Hindi, bigger text, very full · Attendance](12-hindi-full-attendance.webp) | 4,285 | 1,851 |
-| [Hindi, bigger text, very full · Fees](13-hindi-full-fees.webp) | 6,400 | 3,408 |
-| [Hindi, bigger text, very full · Parent Home](14-hindi-full-home.webp) | 6,063 | 1,912 |
+| [Host · Today](01-host-today.webp) | 1,896 | 823 |
+| [Host · Mark attendance](02-attendance.webp) | 1,684 | 743 |
+| [Host · Fees](03-fees.webp) | 5,061 | 1,048 |
+| [Host · a batch and its students](04-students.webp) | 2,087 | 1,418 |
+| [Host · Message](05-message.webp) | 673 | 665 |
+| [Host · Your page → My page](06-my-page.webp) | 1,983 | 1,300 |
+| [Food host · Today](07-food-today.webp) | 913 | 1,069 |
+| [Parent · Home](08-parent-home.webp) | 2,972 | 1,752 |
+| [Parent · My activities → My classes](09-my-classes.webp) | 1,986 | 1,164 |
+| [The page a WhatsApp link opens](10-host-page.webp) | 1,689 | 1,110 |
+| [Hindi, bigger text, very full · Today](11-hindi-full-today.webp) | 3,913 | 1,235 |
+| [Hindi, bigger text, very full · Attendance](12-hindi-full-attendance.webp) | 4,285 | 1,887 |
+| [Hindi, bigger text, very full · Fees](13-hindi-full-fees.webp) | 6,400 | 3,571 |
+| [Hindi, bigger text, very full · Parent Home](14-hindi-full-home.webp) | 6,063 | 2,107 |
 
 **Be fair to today's app when you compare:**
 - The two sides don't hold exactly the same data. The very full pictures (11 to 14) come from two different test sets.

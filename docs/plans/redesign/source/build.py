@@ -37,11 +37,27 @@ for m in (root / "node_modules/lucide-react/dist/esm/icons").glob("*.mjs"):
         out.append(f"<{tag} " + " ".join(f'{k}="{v}"' for k, v in a.items()) + "/>")
     icons[m.stem] = "".join(out)
 
+# words the prototype takes from today's app as they are: every quoted "a.b" in the script that is a key in messages/en.json; a key that ends in "." brings its whole group
+def has(m, k):
+    for p in k.split("."):
+        if not isinstance(m, dict) or p not in m: return False
+        m = m[p]
+    return True
+_en = json.loads((root / "messages/en.json").read_text())
+# keys the script puts together from two parts
+PARTS = {f"legalDoc.footer{x}" for x in ("Terms", "Privacy", "Contact", "Host")} | {f"legalDoc.host.s{i}" for i in range(1, 7)} | {f"food.decl{i}" for i in range(1, 7)} | {"slot.n2", "slot.n3"}
+WORDS = sorted(PARTS | {k.rstrip(".") for k in re.findall(r'"([A-Za-z][\w-]*(?:\.[\w-]+)*\.?)"', js) if "." in k and has(_en, k.rstrip("."))})
+def pick(m, out):
+    for k in WORDS:
+        *up, last = k.split("."); src, dst = m, out
+        for u in up: src, dst = src[u], dst.setdefault(u, {})
+        if last not in dst: dst[last] = src[last]
+    return out
 msg = {}
 for l in ("en", "hi"):
     m = json.loads((root / f"messages/{l}.json").read_text())
-    msg[l] = {k: m[k] for k in ("consentChild", "hostAgreement", "states")} | {"consent": {k: m["consent"][k] for k in ("launch-1", "cta", "optional", "logged", "termsRequired", "adultRequired")}, "publish": {"free": m["publish"]["free"]},
-        "trust": {k: m["trust"][k] for k in ("since", "classes")}, "legalDoc": {k: m["legalDoc"][k] for k in ("footerLabel", "footerTerms", "footerPrivacy", "footerContact")}}
+    base = {k: dict(m[k]) for k in ("consentChild", "hostAgreement", "states")} | {"consent": {k: m["consent"][k] for k in ("launch-1", "cta", "optional", "logged", "termsRequired", "adultRequired")}}
+    msg[l] = pick(m, base)
 D = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = f"""<!DOCTYPE html>
 <html lang="en" data-look="a"><head><meta charset="utf-8"><title>Aangan Haat redesign: try it (sample data)</title>
@@ -54,5 +70,5 @@ html = f"""<!DOCTYPE html>
 const MSG={D(msg)};const ICON={D(icons)};const GLYPH={D(glyph)};
 {js}}})()</script></body></html>"""
 (here.parent / "prototype.html").write_text(html)
-missing = [n for n in set(re.findall(r'ic\("([a-z0-9-]+)"', js)) if n not in icons]
+missing = [n for n in set(re.findall(r'\b(?:ic|nav|part)\("([a-z0-9-]+)"', js)) if n not in icons]
 print(f"prototype.html {len(html) / 1024:.0f} KB, {len(icons)} icons, missing: {missing}")

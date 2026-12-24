@@ -14,10 +14,10 @@
 
 | | Open as | Say it like this | They did it when |
 |---|---|---|---|
-| **1** | Class host | "आप डांस सिखाती हैं। आज की क्लास में सिर्फ़ Kiara नहीं आई। हाज़िरी लगाइए।" · *You teach dance. Only Kiara is missing today. Mark attendance.* | "11 present · 1 absent" is on the screen |
+| **1** | Class host | "आप डांस सिखाती हैं। आज की क्लास में Kiara नहीं आई। हाज़िरी लगाइए।" · *You teach dance. Kiara is missing today. Mark attendance.* | "10 present · 2 absent" is on the screen (Diya is the second: her parent had already written "sick") |
 | **2** | Class host | "Riya की मम्मी ने अभी कैश दिया। लिख लीजिए।" · *Riya's mother just paid in cash. Note it.* | Riya has left the "Not paid yet" list |
-| **3** | Class host | "सोमवार को Beginners की क्लास नहीं होगी। सबको बताइए।" · *No Beginners class on Monday. Tell everyone.* | "Saved. 9 parents got an alert." |
-| **4** | Parent | "Riya को बुख़ार है, आज नहीं जाएगी। टीचर को बताइए।" · *Riya has a fever and isn't going today. Tell the teacher.* | "Absent today · sent to Meera" |
+| **3** | Class host | "सोमवार को Beginners की क्लास नहीं होगी। सबको बताइए।" · *No Beginners class on Monday. Tell everyone.* | "Sent in the app to 9 parents" |
+| **4** | Parent | "Riya को बुख़ार है, आज नहीं जाएगी। टीचर को बताइए।" · *Riya has a fever and isn't going today. Tell the teacher.* | "Absent today · Sent to Meera" |
 | **5** | WhatsApp link | "पड़ोसी ने यह लिंक भेजा। बेटी 6 साल की है। पहली क्लास फ़्री में बुक कीजिए।" · *A neighbour sent this link. Your daughter is 6. Book the free first class.* | "Request sent". Any mobile number and any 6 digits work |
 | **6** | Parent | "आज रात के लिए घर का खाना ढूँढिए।" · *Find home-cooked food for tonight.* | A kitchen's page is open |
 
