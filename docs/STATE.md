@@ -1412,7 +1412,7 @@ Proved locally (Supabase CLI 3.2.0, auth server v2.198.0, supabase-js 2.118.0, P
 **Setup items (all done 28 Nov except the post-merge hook switch)**
 1. Vercel env vars (Preview + Production): NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID, NEXT_PUBLIC_FIREBASE_APP_ID, NEXT_PUBLIC_HELP_WHATSAPP; then redeploy the branch.
 2. Firebase → Authentication → Settings → Authorized domains: add `aangan-haat-git-seg-s2-firebase-sms-spartaadis-projects.vercel.app`.
-3. Firebase → Authentication → Sign-in method → Phone → Phone numbers for testing: +91 99999 00011, code 246810.
+3. Firebase → Authentication → Sign-in method → Phone → Phone numbers for testing: +91 99999 00011 (fixed code: in the Firebase console, never here).
 4. Supabase Send SMS Hook URL → the branch preview while testing; → production after merge (see report).
 5. Supabase → Authentication → Rate Limits → SMS messages per hour: 30 → 150 (every phone sign-in counts there even though Supabase sends nothing).
 6. Phone test (iPhone real number, second phone on another network, fallback, SMS wording) → PASS/FAIL.
@@ -1433,8 +1433,8 @@ Proved locally (Supabase CLI 3.2.0, auth server v2.198.0, supabase-js 2.118.0, P
 - Checks: lint ✓ · typecheck ✓ · 144 unit ✓ · pgTAP 53 ✓ · Playwright 60/60 locally (Chromium for both phone sizes; CI runs iPhone on WebKit) · first-load JS 147–162 KB gz on every S2 route incl. everything loaded until idle (budget 170).
 
 **Accounts progress**
-- Item 1 Supabase (Mumbai) ✓ 25 Nov: project created; migration applied by the Action (run #2); SMS hook → seg/S2 preview URL; phone on + test numbers 9999900001–03 (code 123456); URL config + SMS limit 30/h; Vercel env (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SEND_SMS_HOOK_SECRET) for Production + Preview.
-- Verified on the seg/S2 preview against the hosted project (25 Nov): language → tower B2 → test number 9999900001 + 123456 → name → consent → Home; Profile shows name, phone, tower B2 (towers seeded, profile trigger works); auth cookies httpOnly + Secure. Account "Test One" is a test user (remove with test numbers in S12). First redeploy didn't see the env vars until Aditya re-saved them with Preview ticked and redeployed.
+- Item 1 Supabase (Mumbai) ✓ 25 Nov: project created; migration applied by the Action (run #2); SMS hook → seg/S2 preview URL; phone on + test numbers 9999900001–03 (fixed code: in the Supabase dashboard); URL config + SMS limit 30/h; Vercel env (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SEND_SMS_HOOK_SECRET) for Production + Preview.
+- Verified on the seg/S2 preview against the hosted project (25 Nov): language → tower B2 → test number 9999900001 + its fixed code → name → consent → Home; Profile shows name, phone, tower B2 (towers seeded, profile trigger works); auth cookies httpOnly + Secure. Account "Test One" is a test user (remove with test numbers in S12). First redeploy didn't see the env vars until Aditya re-saved them with Preview ticked and redeployed.
 - Email templates are locked by Supabase until custom SMTP exists → set them in item 3 (Gmail). Until then email sign-in sends a link, not a code (won't work in the app).
 
 - Item 2 Google (25 Nov): client "Aangan Haat" under aanganhaat.app@gmail.com; Supabase Google provider on. First attempt failed "OAuth client was not found" — the pasted Client ID had lost its first digit; re-pasted, now opens Google's account chooser. Branding: no logo (a logo forces Google verification); home/privacy/terms links point at aangan-haat.vercel.app (live after merge). /terms and /privacy skip the first-open language screen.
