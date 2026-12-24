@@ -219,7 +219,7 @@ When the token is refused or expired the backup job goes **red**, and no databas
 3. Name `aangan backups`. Expiration: the longest offered. Repository access: **Only select repositories** → `aangan-backups`. Permissions → Repository → **Contents** → **Read and write**. **Generate token** → copy it.
 4. The `aangan-haat` repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** → name `BACKUP_REPO_TOKEN` → paste → **Add secret**. Never paste it anywhere else.
 5. **Actions** → **Database backup** → **Run workflow** (branch `main`) → wait for green.
-6. Only then: **Actions** → **Delete old backups (public repo)** → **Run workflow** → type `delete` → Run. It refuses if step 5 wasn't green.
+6. Only then: **Actions** → **Delete old backups (public repo)** → **Run workflow** → type `delete` → Run. It refuses if step 5 wasn't green. It deletes only the old backup files (152 on 24 Dec 2026), not the test reports.
 
 ### Look at a backup on your own computer (touches nothing live)
 Needs Docker, the Supabase CLI and this repo. Ask Claude to do it with you the first time.

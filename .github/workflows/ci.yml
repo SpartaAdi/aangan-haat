@@ -241,8 +241,27 @@ jobs:
           scripts/db-backup.sh dump "$RUNNER_TEMP/restore" "$DB" "$RUNNER_TEMP/plain"
           scripts/db-backup.sh encrypt "$RUNNER_TEMP/plain" "$RUNNER_TEMP/test.tar.gz.gpg"
           test ! -e "$RUNNER_TEMP/plain"
+          # S-AUDIT 2a: through a stand-in for the private repository, as on Production: sent, removed here, fetched
+          # back, and that copy is the one restored. Then a file past its 30 days goes, and a refused token is red.
+          node scripts/backup-store-standin.mjs 4599 & standin=$!
+          export BACKUP_API_URL=http://127.0.0.1:4599 BACKUP_REPO=me/aangan-backups BACKUP_REPO_TOKEN=good BACKUP_RETRY_MS=200
+          node scripts/wait-url.mjs http://127.0.0.1:4599
+          NAME="db-backup-$(date -u +%Y%m%dT%H%MZ)-${GITHUB_SHA::7}"
+          mv "$RUNNER_TEMP/test.tar.gz.gpg" "$RUNNER_TEMP/$NAME.tar.gz.gpg"
+          node scripts/backup-store.mjs place
+          node scripts/backup-store.mjs upload "$RUNNER_TEMP/$NAME.tar.gz.gpg"
+          rm "$RUNNER_TEMP/$NAME.tar.gz.gpg"
+          node scripts/backup-store.mjs download "$NAME" "$RUNNER_TEMP/test.tar.gz.gpg"
           scripts/db-backup.sh decrypt "$RUNNER_TEMP/test.tar.gz.gpg" "$RUNNER_TEMP/check"
           scripts/db-backup.sh restore-check "$RUNNER_TEMP/restore" "$RUNNER_TEMP/check"
+          node scripts/backup-store.mjs mark-proven "$NAME"
+          node scripts/backup-store.mjs proven
+          node scripts/backup-store.mjs prune 30 | tee "$RUNNER_TEMP/prune.txt"
+          grep -q ": 1 deleted" "$RUNNER_TEMP/prune.txt"
+          if BACKUP_REPO_TOKEN=expired node scripts/backup-store.mjs place; then
+            echo "::error::A refused token didn't stop the backup"; exit 1
+          fi
+          kill "$standin"
           echo "Backup path took $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
           # A wrong passphrase must not open it.
           if BACKUP_PASSPHRASE=wrong scripts/db-backup.sh decrypt "$RUNNER_TEMP/test.tar.gz.gpg" "$RUNNER_TEMP/nope" 2>/dev/null; then
