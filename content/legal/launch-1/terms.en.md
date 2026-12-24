@@ -64,7 +64,7 @@ You must not post, send or list anything that:
 
 ## 8. WhatsApp and other apps
 
-Messages you send from your own WhatsApp, including the ones Aangan fills in for you, are sent by you, from your number, under WhatsApp's own terms. Aangan does not send, read or store them. The same goes for payments you make in your own UPI app.
+Messages you send from your own WhatsApp, including the ones Aangan fills in for you, are sent by you, from your number, under WhatsApp's own terms. Aangan does not send them for you and never sees your WhatsApp chats. What you write in Aangan itself is stored for the time in the [Privacy Notice](/privacy): a class message from a host, for example, for 90 days. Payments you make in your own UPI app are also yours: Aangan does not send or see them.
 
 ## 9. Safety and reporting
 
@@ -74,7 +74,7 @@ Messages you send from your own WhatsApp, including the ones Aangan fills in for
 
 ## 10. Pausing and closing
 
-- We may pause a page or an account that breaks these terms. Except where a child's safety is at stake, we tell you the reason and give you a chance to reply before we remove anything.
+- We may pause a page that breaks these terms. Except where a child's safety is at stake, we tell you the reason and give you a chance to reply before we remove anything.
 - You can delete your account at any time: Profile → Privacy & data → **Delete my account**. There is a 7-day wait (sign in and tap **Keep my account** to change your mind); your pages close at once. If you can't use the button, ask us through Profile → Help and complaints, by email or on WhatsApp, and we do it within 15 days. Hosts can download their records to Excel first.
 - We may close Aangan. We will give at least 30 days' notice in the app and time to download your records, unless the law needs faster action.
 

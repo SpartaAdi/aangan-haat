@@ -189,7 +189,7 @@ test.describe("the class consent sentence", () => {
     test.setTimeout(90_000);
     const host = await fastSignIn(browser, baseURL!, "Meher", "Host", true);
     const mine = page(host.id, "class", "dance", `Meher Kathak ${RUN}`, "'live', now(), null");
-    const batch = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, fee_amount, fee_cycle) values ('${mine.id}', 'Evening', '{1,3}', '17:00', '18:00', 1500, 'monthly') returning id`));
+    const batch = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle) values ('${mine.id}', 'Evening', '{1,3}', '17:00', '18:00', '5-7', 10, 1500, 'monthly') returning id`));
     for (const [locale, words] of [["en", "Attendance is deleted 90 days after Tara leaves the class."], ["hi", "Tara के क्लास छोड़ने के 90 दिन बाद अटेंडेंस हटा दी जाएगी।"]] as const) {
       const parent = await fastSignIn(browser, baseURL!, "Paro", "Parent", false, { locale });
       const child = uuid(sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band) values ('${mine.id}', '${parent.mobile.replace(/\D/g, "")}', 'Paro', 'Tara', '5-7') returning id`));

@@ -23,7 +23,7 @@
 
 | What it's about | What we do | By when |
 |---|---|---|
-| A child's safety (any worry about a child's safety or abuse) | We can pause the page or account at once while we look into it, and tell the police where the law requires | First response within 6 hours during reply hours |
+| A child's safety (any worry about a child's safety or abuse) | We can pause the page at once while we look into it, and tell the police where the law requires | First response within 6 hours during reply hours |
 | A request to remove something (a page, a photo, text about you) | We look at it and remove it if it breaks the [Terms of Use](/terms) | Acted on within 72 hours |
 | Intimate images of a person, or someone pretending to be you | Removed or blocked | Within 24 hours |
 | Your personal data (see it, correct it, delete it, close your account) | Most of it you can do yourself in Profile → Privacy & data. Otherwise: done, or we tell you why not | Within 15 days |
