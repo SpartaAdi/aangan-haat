@@ -114,7 +114,7 @@ export type TiffinSub = { id: string; plan: string; name: string; tower: string;
 export type TiffinNotice = { id: string; sub?: string; kind: "skip" | "pause"; from: string; to: string; by_seller?: boolean };
 export type TiffinRoster = { plans: TiffinPlan[]; subs: TiffinSub[]; notices: TiffinNotice[] };
 export type TiffinMine = { id: string; kitchen: string; code: string; plan: string; meals: number; days: number[]; price: number; start_on: string; ends_on: string | null; notices: TiffinNotice[] };
-export type TiffinDue = { id: string; month: string; amount: number; name: string; tower: string; plan: string; paid_method: string | null };
+export type TiffinDue = { id: string; month: string; amount: number; name: string | null; tower: string | null; plan: string; paid_method: string | null };
 
 /** Seller: plans, subscribers (with the flat, seller-only) and notices from today on. */
 export async function loadTiffinRoster(supabase: SupabaseClient, businessId: string): Promise<TiffinRoster> {
@@ -129,7 +129,7 @@ export async function loadTiffinMine(supabase: SupabaseClient): Promise<TiffinMi
   return error || !Array.isArray(data) ? [] : (data as TiffinMine[]);
 }
 
-/** Seller › Payments: unpaid tiffin dues of this month and last (this month's rows are made on first look, Q2). */
+/** Seller › Payments: unpaid tiffin dues of this month and last (this month's rows are made on first look, Q2). No name = the customer deleted their account. */
 export async function loadTiffinDues(supabase: SupabaseClient, businessId: string): Promise<TiffinDue[]> {
   const { data, error } = await supabase.rpc("tiffin_dues", { p_business: businessId });
   return error || !Array.isArray(data) ? [] : (data as TiffinDue[]);

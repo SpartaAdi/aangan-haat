@@ -50,17 +50,17 @@ export default async function FoodPaymentsPage() {
             <ul className="space-y-2">
               {dues.map((d) => {
                 const month = monthName(d.month);
-                const vars = { name: d.name, page: page.name, month, total: rupees(d.amount) };
+                const vars = { name: d.name ?? "", page: page.name, month, total: rupees(d.amount) };
                 return (
                   <li key={d.id} className={cn(card, "space-y-2")} data-testid="due-row">
                     <p className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 break-words text-body-strong text-ink">
-                        {d.name} · {d.tower}
+                        {d.name ? `${d.name} · ${d.tower}` : t("removedCustomer")}
                       </span>
                       <span className="shrink-0 num-value text-h2 text-ink">{rupees(d.amount)}</span>
                     </p>
                     <p className="break-words text-small text-ink-2">{t("dueLine", { plan: d.plan, month })}</p>
-                    <CopyShare text={upi ? t("dueAskText", { ...vars, upi }) : t("dueAskTextNoUpi", vars)} testId="due-ask" />
+                    {d.name && <CopyShare text={upi ? t("dueAskText", { ...vars, upi }) : t("dueAskTextNoUpi", vars)} testId="due-ask" />}
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-small font-semibold text-ink-2">{t("paid")}:</span>
                       {(["upi", "cash", "other"] as const).map((m) => (
