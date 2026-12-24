@@ -46,9 +46,8 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <TopBar title={t("barAgreed")} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={t("agreedTitle")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("agreedTitle")}</h1>
         <p className="text-body text-ink-2">{t("agreedIntro")}</p>
         {(sp.done === "1" || sp.done === "progress" || sp.done === "entry") && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="consent-done">

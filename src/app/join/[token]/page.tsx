@@ -42,7 +42,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   const shell = (body: React.ReactNode) => (
     <>
       <TopBar title={t("bar")} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-4 pb-12">
         <SafariHint />
         {body}
         <HelpButton className="w-full" />

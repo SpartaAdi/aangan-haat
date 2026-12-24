@@ -32,9 +32,8 @@ export default async function DeletePage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <TopBar title={t("barDelete")} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={t("deleteTitle")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("deleteTitle")}</h1>
         {sp.kept === "1" && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="delete-kept">
             {t("kept")}

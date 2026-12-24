@@ -14,7 +14,7 @@ export const metadata = { title: "Your ratings and recommendations" };
 export const dynamic = "force-dynamic";
 
 const card = "rounded-card bg-surface p-4 shadow-card";
-const link = "pressable inline-flex min-h-11 items-center text-body font-semibold underline underline-offset-4";
+const link = "pressable inline-flex min-h-11 min-w-11 items-center text-body font-semibold underline underline-offset-4";
 
 /**
  * S13e · Profile → Privacy & data → Your ratings and recommendations: what this person gave (also while a switch is
@@ -40,12 +40,9 @@ export default async function MyRatingsPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <TopBar title={t("mineRatings")} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={t("mineTitle")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-5 px-4 pt-2 pb-32">
-        <div className="space-y-1">
-          <h1 className="break-words font-display text-h1 text-ink">{t("mineTitle")}</h1>
-          <p className="text-body text-ink-2">{t("mineIntro")}</p>
-        </div>
+        <p className="text-body text-ink-2">{t("mineIntro")}</p>
         {done && <p role="status" className="text-body font-semibold text-success-ink" data-testid="ratings-done">{done}</p>}
         {problem && <p role="alert" className="text-body font-semibold text-danger">{t("failed")}</p>}
 

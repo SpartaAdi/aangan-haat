@@ -2,7 +2,8 @@ import "server-only";
 import type { ReactNode } from "react";
 import type { Block, Inline } from "@/lib/legal/markdown";
 
-const linkClass = "font-semibold text-brand underline underline-offset-4 break-words";
+// py-2: a taller place to tap; an inline link's padding moves nothing around it.
+const linkClass = "py-2 font-semibold text-brand underline underline-offset-4 break-words";
 
 function plain(inl: Inline[]): string {
   return inl.map((x) => x.v).join("");

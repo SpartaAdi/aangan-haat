@@ -67,7 +67,7 @@ async function categoryText(page: { category: string; category_other: string | n
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { code } = await params;
   const page = await loadPublicPage(code);
-  if (page.state !== "live") return { title: page.state === "paused" ? page.name : undefined, robots: { index: false, follow: false } };
+  if (page.state !== "live") return { title: page.state === "paused" ? page.name : (await getTranslations("problemScreen"))("goneTitle"), robots: { index: false, follow: false } };
   const origin = await appOrigin();
   const description = `${await categoryText(page)} · ${await placeText(page)} · Tulip Violet`;
   const image = `${origin}/og/p/${page.code}?v=${shareKey(page)}`;
@@ -148,7 +148,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const place = await placeText(page);
   const audience = page.audience.includes("everyone")
     ? t("everyone")
-    : page.audience.map((a) => (a === "adults" ? t("adults") : t("ages", { band: a }))).join(" · ");
+    : page.audience.map((a) => (a === "adults" ? t("adults") : t("ages", { band: a.replace("-", "–") }))).join(" · ");
   const tStates = await getTranslations("states");
   const tWhen = await getTranslations("when");
   // Picked days / times read in the viewer's language; older pages fall back to the saved line.

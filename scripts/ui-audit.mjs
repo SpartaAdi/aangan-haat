@@ -276,6 +276,26 @@ try {
   console.error("admin sign-in failed (admin screens skipped):", String(e).slice(0, 200));
 }
 
+// R1: events (coming, over, cancelled, a competition with a result), levels, offers and stars, so their screens get shots.
+sql(`update private.app_setting set value = 'on' where key in ('events', 'competitions', 'levels_badges', 'ratings', 'recommendations', 'families_campaigns')`);
+sql(`insert into public.host_tool (profile_id, tool, enabled) select '${host.id}', t, true from unnest('{events,levels_badges,families_campaigns}'::text[]) t on conflict (profile_id, tool) do update set enabled = true`);
+const newEvent = (name, off, extra = {}) => sql(`insert into public.event (business_id, name, about, kind, start_date, end_date, start_time, end_time, place, age_band, seats, price, status, cancelled_at, competition)
+  values ('${biz}', ${q(name)}, 'Bring a dupatta and water. Parents may stay and watch.', 'event', '${addDays(TODAY, off)}', '${addDays(TODAY, off)}', '17:00', '19:00', 'clubhouse', '8-10', 40, 200, '${extra.off ? "cancelled" : "on"}', ${extra.off ? "now()" : "null"}, ${!!extra.competition}) returning id`);
+const evNext = newEvent(NORMAL ? "Winter dance evening" : "Tulip Violet Winter Festival: Dance, Music and Food Evening", 9);
+const evOver = newEvent("Diwali practice", -6);
+const evOff = newEvent("Terrace rehearsal", 4, { off: true });
+const evWon = newEvent("Kathak competition", -3, { competition: true });
+for (const e of [evNext, evOver, evOff]) sql(`insert into public.event_rsvp (event_id, profile_id, answer, adults, children) values ('${e}', '${parent.id}', 'going', 1, 1)`);
+const wonBy = sql(`insert into public.event_rsvp (event_id, profile_id, answer, adults, children) values ('${evWon}', '${parent.id}', 'going', 1, 1) returning id`);
+const entry = sql(`insert into public.event_entry (rsvp_id, child_first_name, text_version, locale, result, result_on) values ('${wonBy}', 'Riya', 'child-4', 'en', 'first', '${TODAY}') returning id`);
+["First steps", "Hands and footwork", "On stage"].forEach((n, i) => sql(`insert into public.batch_level (batch_id, sort, name) values ('${batch}', ${i + 1}, ${q(n)})`));
+sql(`insert into public.progress_consent (enrollment_id, profile_id, text_version, locale) values ('${enr}', '${parent.id}', 'child-3', 'en') on conflict do nothing;
+     insert into public.student_level select '${enr}', l.id, '${TODAY}' from public.batch_level l where l.batch_id = '${batch}' and l.sort <= 2;`);
+for (const [i, stars] of [5, 5, 4, 5, 4, 5].entries()) {
+  const id = i ? sql(`insert into auth.users (id, phone, phone_confirmed_at, aud, role) values (gen_random_uuid(), '91${mob()}', now(), 'authenticated', 'authenticated') returning id`) : parent.id;
+  sql(`insert into public.page_rating (business_id, profile_id, overall, teaching) values ('${biz}', '${id}', ${stars}, ${stars})`);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Screens
 // ---------------------------------------------------------------------------------------------------------------------
@@ -396,6 +416,32 @@ const list = [
   ["made-catalog", madeHost, "/host/catalog"],
   ["made-jobs", madeHost, "/host/catalog/jobs"],
   ["made-payments", madeHost, "/host/catalog/payments"],
+  // R1: screens no earlier run had a picture of.
+  ["event", parent, `/event/${evNext}`],
+  ["event-over", parent, `/event/${evOver}`],
+  ["event-off", parent, `/event/${evOff}`],
+  ["event-guest", guest, `/event/${evNext}`],
+  ["certificate", parent, `/event/certificate/${entry}`],
+  ["host-events", host, "/host/events"],
+  ["host-event", host, `/host/events/${evNext}`],
+  ["host-event-new", host, "/host/events/new"],
+  ["host-event-results", host, `/host/events/${evWon}/results`],
+  ["host-clubhouse", host, "/host/events/clubhouse"],
+  ["host-levels", host, `/host/batches/${batch}/levels`],
+  ["host-families", host, "/host/families"],
+  ["host-offers", host, "/host/campaigns"],
+  ["host-ratings", host, "/host/ratings"],
+  ["host-agreement", host, "/host/agreement"],
+  ["rate", parent, `/activities/rate/${code}`],
+  ["progress", parent, `/activities/progress/${enr}`],
+  ["profile-consents", parent, "/profile/consents"],
+  ["profile-data", parent, "/profile/data"],
+  ["profile-delete", parent, "/profile/delete"],
+  ["profile-ratings", parent, "/profile/ratings"],
+  ["report", parent, `/report/${code}`],
+  ["not-here", parent, "/nothing-here"],
+  ["not-here-page", guest, "/p/zzzzzz/gone"],
+  ["lang-sheet", parent, "/", { click: '[data-testid="lang-button"]' }],
   ...(adminOk
     ? [
         ["admin", admin, "/admin"],

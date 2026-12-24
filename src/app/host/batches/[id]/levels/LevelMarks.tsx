@@ -112,8 +112,8 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
         }[s.link];
         const phone = s.phone ? `91${s.phone}` : undefined;
         return (
-          <li key={s.id} className="rounded-card bg-surface shadow-card" data-testid="levels-student" data-link={s.link}>
-            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)} className="pressable flex min-h-14 w-full items-center gap-3 p-4 text-left" data-testid="levels-open">
+          <li key={s.id} data-testid="levels-student" data-link={s.link}>
+            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)} className="pressable flex min-h-14 w-full items-center gap-3 py-3 text-left" data-testid="levels-open">
               <span className="min-w-0 flex-1">
                 <span className="block break-words text-body-strong text-ink">{name}</span>
                 <span className={cn("block break-words text-body", s.link === "ok" && lv ? "font-semibold text-brand" : "text-ink-2")} data-testid="levels-now">
@@ -124,7 +124,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
               <ChevronDown className={cn("size-5 shrink-0 text-ink-3 transition-transform duration-150 motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden />
             </button>
             {isOpen && (
-              <div className="step-enter space-y-4 border-t border-line p-4" data-testid="levels-panel">
+              <div className="step-enter space-y-4 pt-1 pb-5" data-testid="levels-panel">
                 {s.link === "ok" && (
                   <>
                     <div role="group" aria-label={t("levelTitle")} className="space-y-2">
