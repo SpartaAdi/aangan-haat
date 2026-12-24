@@ -21,6 +21,14 @@ Try it: `prototype.html` (Aditya has a private link; the file itself opens in an
 - **Phone tests:** each run adds its numbered phone checks to `docs/PHONE-TESTS.md`. Aditya does them all after R4b, together with the neighbour test. No run waits for Aditya's phone. `TRY-IT.md` is written for the prototype; R4b rewrites its steps for the built app, on a preview with test data.
 - **Looks B and C, logos 2 and 3, and reminder style 1** stay in the prototype as a record. They are not built.
 
+## Aditya's answers for R1, 24 Dec 2026 ("Go with the defaults")
+| | Where the plan and the app disagreed | Answer |
+|---|---|---|
+| **1** | The bell renamed to "Alerts", while the consent screen and Privacy use "alerts" for phone alerts, "off unless you turn it on" | The bell stays **Updates / अपडेट**. Only Profile's "Settings" becomes **Alerts / अलर्ट**. (Changes the "Updates" row of §9.) |
+| **2** | Face ID asked after the second SMS code, while two `@critical` tests prove it is asked after the first sign-in | Today's moment, sheet and tests stay. It takes that visit's one ask, and stops after two "Not now". (Changes row 3 of §12.) |
+| **3** | "Hosts see what neighbours ask for": a topic shows only when 2 people asked | "Ask for it. When 2 neighbours want the same thing, it shows here. Never your name." (Changes C.7 in §15.) |
+| **4** | One prompt at a time needs a little memory on the phone that Privacy doesn't name | One phrase added to Privacy › "On your phone" inside `launch-1`, logged, lawyer row 79 |
+
 ## In plain English
 
 **What is wrong today.** The app can do almost everything, but it shows the answer one screen too late, keeps the same thing in two places, and asks questions before it gives anything. Each part was built well; nobody had drawn the whole.
