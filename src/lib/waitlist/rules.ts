@@ -5,7 +5,7 @@
 import type { DayTimes } from "@/lib/roster/format";
 import type { AgeBand } from "@/lib/trials/rules";
 
-/** The waitlist's own consent wording (messages › consentChild.boxWaitlist). Trials and invites stay on child-1. */
+/** The waitlist's own consent wording (messages › consentChild.boxWaitlist). Trials stay on child-1, classes on child-5 (lib/consent/child-versions). */
 export const WAITLIST_CONSENT_VERSION = "child-2";
 
 export type WaitlistInfo = {

@@ -153,14 +153,14 @@ set local role anon;
 select is((select row(state, business_name, host_first_name)::text from public.roster_invite_peek((select v from t where k = 'tok'))), '(ok,"Priya''s Dance Class",Priya)',
   'peek before sign-in: business name + host first name only');
 select is((select state from public.roster_invite_peek('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')), 'invalid', 'a made-up token: invalid');
-select throws_ok(format($$select public.roster_invite_accept_v2(%L, 'child-1', 'en')$$, (select v from t where k = 'tok')), '42501', null, 'anon cannot accept');
+select throws_ok(format($$select public.roster_invite_accept_v2(%L, 'child-5', 'en')$$, (select v from t where k = 'tok')), '42501', null, 'anon cannot accept');
 reset role;
 
 set local role authenticated;
 select pg_temp.as_user('e0000000-0000-0000-0000-00000000000e');
-select is(public.roster_invite_accept_v2((select v from t where k = 'tok'), 'child-1', 'en'), 'no_phone', 'no confirmed mobile → asked to add one');
+select is(public.roster_invite_accept_v2((select v from t where k = 'tok'), 'child-5', 'en'), 'no_phone', 'no confirmed mobile → asked to add one');
 select pg_temp.as_user('d0000000-0000-0000-0000-00000000000d');
-select is(public.roster_invite_accept_v2((select v from t where k = 'tok'), 'child-1', 'en'), 'mismatch', 'a different number → mismatch');
+select is(public.roster_invite_accept_v2((select v from t where k = 'tok'), 'child-5', 'en'), 'mismatch', 'a different number → mismatch');
 select is((select count(*)::int from public.student), 0, '…and links nothing (sees no rows)');
 reset role;
 select is((select parent_profile_id from public.student where id = (select v from t where k = 'neha_s')::uuid), null, 'row still unlinked');
@@ -168,13 +168,13 @@ select is((select consent_state from public.student where id = (select v from t 
 
 set local role authenticated;
 select pg_temp.as_user('c0000000-0000-0000-0000-00000000000c');
-select is(public.roster_invite_accept_v2((select v from t where k = 'tok'), 'child-1', 'en'), 'linked', 'the matching number → linked');
+select is(public.roster_invite_accept_v2((select v from t where k = 'tok'), 'child-5', 'en'), 'linked', 'the matching number → linked');
 select is((select consent_state from public.student where id = (select v from t where k = 'neha_s')::uuid), 'parent_confirmed', 'parent_confirmed');
 select is((select count(*)::int from public.student), 1, 'parent sees only her own row');
 select is((select count(*)::int from public.enrollment), 1, 'parent sees only her own enrollment');
 select is((select count(*)::int from public.batch), 1, 'parent sees her child''s batch');
 select is((select count(*)::int from public.my_classes()), 1, 'My activities: one class');
-select is(public.roster_invite_accept_v2((select v from t where k = 'tok'), 'child-1', 'en'), 'used', 'the link is single use');
+select is(public.roster_invite_accept_v2((select v from t where k = 'tok'), 'child-5', 'en'), 'used', 'the link is single use');
 select is((select state from public.roster_invite_peek((select v from t where k = 'tok'))), 'mine', 'the parent who used it sees "confirmed" on reload');
 select pg_temp.as_user('d0000000-0000-0000-0000-00000000000d');
 select is((select row(state, business_name)::text from public.roster_invite_peek((select v from t where k = 'tok'))), '(used,)', 'anyone else: used, no names');
@@ -188,8 +188,8 @@ set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-00000000000a');
 insert into t select 'tok2', token from public.roster_invite_create((select id from public.student where parent_phone = '9876500003'));
 select pg_temp.as_user('d0000000-0000-0000-0000-00000000000d');
-select public.roster_invite_accept_v2((select v from t where k = 'tok2'), 'child-1', 'en') from generate_series(1, 5);
-select is(public.roster_invite_accept_v2((select v from t where k = 'tok2'), 'child-1', 'en'), 'locked', '5 misses lock the link');
+select public.roster_invite_accept_v2((select v from t where k = 'tok2'), 'child-5', 'en') from generate_series(1, 5);
+select is(public.roster_invite_accept_v2((select v from t where k = 'tok2'), 'child-5', 'en'), 'locked', '5 misses lock the link');
 -- a new link kills the old one
 select pg_temp.as_user('a0000000-0000-0000-0000-00000000000a');
 insert into t select 'tok3', token from public.roster_invite_create((select id from public.student where parent_phone = '9876500004'));

@@ -50,11 +50,11 @@ insert into t select 'token', token from public.roster_invite_create(pg_temp.v('
 select pg_temp.as_user('c0000000-0000-0000-0000-000000000c03');
 select throws_ok($$ select public.roster_invite_accept(pg_temp.v('token')) $$, '42501', null, 'a signed-in parent calling v1 directly: refused');
 select is(public.roster_invite_accept_v2(pg_temp.v('token'), null, 'en'), 'consent', 'v2 invite link without the consent box: refused');
-select is(public.roster_invite_accept_v2(pg_temp.v('token'), 'child-1', 'en'), 'linked', 'v2 invite link with the consent box: linked');
+select is(public.roster_invite_accept_v2(pg_temp.v('token'), 'child-5', 'en'), 'linked', 'v2 invite link with the consent box: linked');
 select pg_temp.as_user('d0000000-0000-0000-0000-000000000c04');
 select throws_ok($$ select public.roster_match_answer(pg_temp.v('kiaan')::uuid, true) $$, '42501', null, '"Yes, that''s us" through v1: refused');
 select is(public.roster_match_answer_v2(pg_temp.v('kiaan')::uuid, true, null, 'en'), 'consent', '"Yes, that''s us" (v2) without consent: refused');
-select is(public.roster_match_answer_v2(pg_temp.v('kiaan')::uuid, true, 'child-1', 'en'), 'linked', '"Yes, that''s us" (v2) with consent: linked');
+select is(public.roster_match_answer_v2(pg_temp.v('kiaan')::uuid, true, 'child-5', 'en'), 'linked', '"Yes, that''s us" (v2) with consent: linked');
 reset role;
 select is((select count(*)::int from public.consent where purpose = 'child_data'
             and subject_ref in (pg_temp.v('aarav')::uuid, pg_temp.v('kiaan')::uuid)), 2, 'both links logged their consent');

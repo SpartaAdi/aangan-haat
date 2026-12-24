@@ -4,10 +4,6 @@
  */
 import { timeRange } from "@/lib/host/time-range";
 
-/** The consent wording version the screens show (messages/*.json › consentChild). Change the words → bump this, and
- * add the new version to private.child_consent_version_ok() in a migration. */
-export const CHILD_CONSENT_VERSION = "child-1";
-
 /** S13c: the trial whose Enrol was just refused as full (Trial requests › "Keep a waitlist?"). */
 export const FULL_TRIAL_COOKIE = "aangan_full_trial";
 

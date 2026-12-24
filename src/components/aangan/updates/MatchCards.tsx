@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { answerMatch } from "@/app/(resident)/updates/actions";
+import { CLASS_CONSENT_VERSION } from "@/lib/consent/child-versions";
 import { notify } from "@/lib/toast";
 
 type Card = { student: string; host: string | null; class: string; child: string | null };
@@ -31,7 +32,7 @@ export function MatchCards({ cards }: { cards: Card[] }) {
     if (yes && !ok) return setNeeds(c.student);
     setNeeds(null);
     setBusy(c.student);
-    const r = await answerMatch(c.student, yes, ok, locale).catch(() => "failed" as const);
+    const r = await answerMatch(c.student, yes, ok ? CLASS_CONSENT_VERSION : null, locale).catch(() => "failed" as const);
     setBusy(null);
     if (r === "consent") return setNeeds(c.student);
     if (r === "failed" || r === "busy") return void notify(t(r === "busy" ? "busy" : "failed"));

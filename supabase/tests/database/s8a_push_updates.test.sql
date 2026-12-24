@@ -200,8 +200,8 @@ select ok(not exists (select 1 from jsonb_array_elements(public.roster_match_car
 select pg_temp.as_user('e0000000-0000-0000-0000-0000000008a5');
 select is(public.roster_match_cards(), jsonb_build_array(jsonb_build_object('student', pg_temp.v('s_kabir'), 'host', 'Priya', 'class', 'Kathak · daily', 'child', 'Kabir')),
   'matching mobile: one card with host first name, class and child first name only');
-select is(public.roster_match_answer_v2(pg_temp.v('s_kabir')::uuid, true, 'child-1', 'en'), 'linked', 'Yes → linked');
-select is(public.roster_match_answer_v2(pg_temp.v('s_kabir')::uuid, true, 'child-1', 'en'), 'linked', 'Yes twice is harmless');
+select is(public.roster_match_answer_v2(pg_temp.v('s_kabir')::uuid, true, 'child-5', 'en'), 'linked', 'Yes → linked');
+select is(public.roster_match_answer_v2(pg_temp.v('s_kabir')::uuid, true, 'child-5', 'en'), 'linked', 'Yes twice is harmless');
 reset role;
 select is((select consent_state || ':' || parent_profile_id from public.student where id = pg_temp.v('s_kabir')::uuid),
   'parent_confirmed:e0000000-0000-0000-0000-0000000008a5', '… same result as the invite link');
@@ -209,7 +209,7 @@ select is((select consent_state || ':' || parent_profile_id from public.student 
 update auth.users set phone_confirmed_at = now() where id = 'f0000000-0000-0000-0000-0000000008a6';
 set local role authenticated;
 select pg_temp.as_user('f0000000-0000-0000-0000-0000000008a6');
-select is(public.roster_match_answer_v2(pg_temp.v('s_esha')::uuid, false, 'child-1', 'en'), 'not_us', 'Not us');
+select is(public.roster_match_answer_v2(pg_temp.v('s_esha')::uuid, false, 'child-5', 'en'), 'not_us', 'Not us');
 select is(jsonb_array_length(public.roster_match_cards()), 0, '… card hidden');
 reset role;
 select ok((select parent_not_them_at is not null and parent_phone = '9876500086' from public.student where id = pg_temp.v('s_esha')::uuid),

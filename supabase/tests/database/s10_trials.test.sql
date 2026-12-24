@@ -268,7 +268,7 @@ set local role authenticated;
 select pg_temp.as_user('d0000000-0000-0000-0000-000000000a04');
 select is(public.roster_match_answer_v2(pg_temp.v('kiaan')::uuid, true, null, 'en'), 'consent', '"Yes, that''s us" needs the consent box');
 select is((select parent_profile_id from public.student where id = pg_temp.v('kiaan')::uuid), null, '… nothing linked without it');
-select is(public.roster_match_answer_v2(pg_temp.v('kiaan')::uuid, true, 'child-1', 'en'), 'linked', 'with consent → linked');
+select is(public.roster_match_answer_v2(pg_temp.v('kiaan')::uuid, true, 'child-5', 'en'), 'linked', 'with consent → linked');
 select is((select count(*)::int from public.consent where profile_id = (select auth.uid()) and purpose = 'child_data' and subject_ref = pg_temp.v('kiaan')::uuid), 1, '… and logged for Kiaan');
 select is(public.roster_invite_accept_v2('x', null, 'en'), 'consent', 'the invite link needs the consent box');
 reset role;
@@ -279,11 +279,11 @@ insert into t select 'aarav', s.id::text from public.student s where s.child_fir
 set local role authenticated;
 select pg_temp.as_user('c0000000-0000-0000-0000-000000000a03');
 select is(public.my_consent_cards() -> 0 ->> 'child', 'Aarav', 'one-time card for a child linked before S10');
-select is(public.consent_child_answer(pg_temp.v('aarav')::uuid, false, 'child-1', 'en'), 'ok', '"Not now" is logged');
+select is(public.consent_child_answer(pg_temp.v('aarav')::uuid, false, 'child-5', 'en'), 'ok', '"Not now" is logged');
 select is(jsonb_array_length(public.my_consent_cards()), 0, '… and the card doesn''t come back');
 select is((select parent_profile_id::text from public.student where id = pg_temp.v('aarav')::uuid), 'c0000000-0000-0000-0000-000000000a03', '"Not now" deletes nothing');
 select pg_temp.as_user('d0000000-0000-0000-0000-000000000a04');
-select is(public.consent_child_answer(pg_temp.v('aarav')::uuid, true, 'child-1', 'en'), 'gone', 'only the child''s own parent answers');
+select is(public.consent_child_answer(pg_temp.v('aarav')::uuid, true, 'child-5', 'en'), 'gone', 'only the child''s own parent answers');
 reset role;
 
 -- ---------- Feed photo count ----------

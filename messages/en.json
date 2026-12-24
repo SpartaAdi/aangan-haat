@@ -2342,7 +2342,7 @@
   },
   "consentChild": {
     "box": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this trial. Attendance is kept only if we join. I can remove us any time.",
-    "boxClass": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this class. Attendance is kept only while {child} is in the class. I can remove us any time.",
+    "boxClass": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this class. Attendance is deleted 90 days after {child} leaves the class. I can remove us any time.",
     "myChild": "my child",
     "theHost": "the host",
     "privacy": "How we keep it (Privacy)",
@@ -2353,7 +2353,7 @@
     "cardNotNow": "Not now",
     "cardSaved": "Thanks. Saved.",
     "cardFailed": "Couldn't save. Please try again.",
-    "boxClassNoName": "I'm the parent or guardian of the child {host} added. I agree that Aangan keeps my child's first name and age group, and shares them with {host} for this class. Attendance is kept only while my child is in the class. I can remove us any time.",
+    "boxClassNoName": "I'm the parent or guardian of the child {host} added. I agree that Aangan keeps my child's first name and age group, and shares them with {host} for this class. Attendance is deleted 90 days after my child leaves the class. I can remove us any time.",
     "boxWaitlist": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this waitlist. {host} sees my mobile number only when they offer us a seat. Attendance is kept only if we join. I can leave any time."
   },
   "myTrials": {
