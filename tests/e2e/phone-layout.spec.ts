@@ -1,5 +1,6 @@
-import { expect, test, type Page, type TestInfo } from "./fixtures";
-import { hasLocalSupabase, settled } from "./helpers";
+import hi from "../../messages/hi.json";
+import { expect, test, type Locator, type Page, type TestInfo } from "./fixtures";
+import { hasLocalSupabase, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, expectFits, glance, istToday, layoutProblems, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
@@ -232,6 +233,99 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
     await expect(toast).toHaveCount(0);
     expect(status()).toBe(marked);
     await context.close();
+  });
+
+  // After S-AUDIT 2a: "सकता/सकती" broke at its slash in the class consent sentence (run 51543061894).
+  test("The child consent sentences in हिं + Bigger text: का/की and सकता/सकती stay on one line at every width; the words, the copied text and the screen-reader name are the message file's", async ({ browser, baseURL }, info) => {
+    test.setTimeout(90_000);
+    const teacher = await fastSignIn(browser, baseURL!, "Meena", "Iyer", true);
+    const mum = await fastSignIn(browser, baseURL!, "Paro", "Dhillon", false, { locale: "hi" });
+    const newcomer = await fastSignIn(browser, baseURL!, "Ritu", "Menon", false, { locale: "hi" }); // no child yet: the trial sheet asks for a name
+    const page = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, offers_trial)
+                           values ('${teacher.id}', 'class', 'dance', ${q(`Meena's Kathak ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2'), '{5-7}', 'Kathak for children.', 'Every day · evening', true) returning id`));
+    sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where id = '${page}'`);
+    sql(`insert into public.host_tool (profile_id, tool, enabled) values ('${teacher.id}', 'scheduling', true)`);
+    const batch = (name: string, seats: number) =>
+      uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+                values ('${page}', ${q(name)}, '{1,2,3,4,5,6,7}', '17:00', '18:00', '5-7', ${seats}, 2000, 'monthly') returning id`));
+    const [open, full] = [batch("Open", 20), batch("Full", 1)];
+    const child = (first: string | null, o: { linked?: boolean; phone?: string; into?: string } = {}) => {
+      const id = uuid(sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
+                           values ('${page}', '${o.phone ?? mum.mobile.replace(/\D/g, "")}', 'Paro', ${first ? q(first) : "null"}, '5-7', ${o.linked ? `'${mum.id}'` : "null"}, '${o.linked ? "parent_confirmed" : "host_only"}') returning id`));
+      sql(`insert into public.enrollment (batch_id, student_id, joined_on) values ('${o.into ?? open}', '${id}', '${addDays(istToday(), -40)}')`);
+      return id;
+    };
+    child("Aaradhya", { linked: true });
+    child("Ishaan", { phone: "9800000001", into: full });
+    const noName = child(null);
+    child("Meenakshi");
+    const token = `${RUN}${"k".repeat(32)}`.slice(0, 32);
+    sql(`insert into public.roster_invite (student_id, token_hash, created_by, expires_at) values ('${noName}', private.token_hash('${token}'), '${teacher.id}', now() + interval '1 day')`);
+    const code = sql(`select page_code from public.business where id = '${page}'`);
+
+    const c = hi.consentChild;
+    const say = (s: string, name = "") => `${s.replaceAll("{child}", name).replaceAll("{host}", "Meena")} ${c.privacy}`;
+    const small = { width: 320, locale: "hi", large: true } as const;
+    const [asMum, asNewcomer] = [await sameUser(browser, baseURL!, mum, small), await sameUser(browser, baseURL!, newcomer, small)];
+    const boxes: { name: string; page: Page; path: string; box: (p: Page) => Locator; words: string; first?: (p: Page) => Promise<void> }[] = [
+      { name: "one-time card", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("consent-card").locator("label"), words: say(c.boxClass, "Aaradhya") },
+      { name: "Yes, that's us", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("match-consent").filter({ hasText: "Meenakshi" }), words: say(c.boxClass, "Meenakshi") },
+      { name: "Yes, that's us, no name", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("match-consent").filter({ hasNotText: "Meenakshi" }), words: say(c.boxClassNoName) },
+      { name: "invite link", page: asMum.page, path: `/join/${token}`, box: (p) => p.getByTestId("join-consent"), words: say(c.boxClassNoName) },
+      {
+        name: "trial", page: asNewcomer.page, path: `/p/${code}`, box: (p) => p.getByTestId("trial-consent"), words: say(c.box, "Aaradhya"),
+        first: async (p) => {
+          await untilLive(p.getByTestId("trial-book"));
+          await p.getByTestId("trial-book").click();
+          await p.getByTestId("trial-child-name").fill("Aaradhya");
+        },
+      },
+      {
+        name: "waitlist", page: asNewcomer.page, path: `/waitlist/${full}`, box: (p) => p.getByTestId("waitlist-consent"), words: say(c.boxWaitlist, "Aaradhya"),
+        first: async (p) => {
+          await untilLive(p.getByTestId("waitlist-join"));
+          await p.getByTestId("waitlist-child").fill("Aaradhya");
+        },
+      },
+    ];
+    const broken: string[] = [];
+    for (const b of boxes) {
+      const p = b.page;
+      await p.setViewportSize({ width: 320, height: 740 });
+      await p.goto(b.path);
+      await b.first?.(p);
+      const box = b.box(p);
+      await expect(box, b.name).toBeVisible();
+      await expect(p.locator("html")).toHaveAttribute("data-text", "large");
+      expect(await box.evaluate((el) => el.textContent), `${b.name}: the words`).toBe(b.words);
+      expect(await box.evaluate((el) => { const s = getSelection()!; s.selectAllChildren(el); const t = s.toString().trim(); s.removeAllRanges(); return t; }), `${b.name}: copied text`).toBe(b.words);
+      await expect(box.getByRole("checkbox"), `${b.name}: screen-reader name`).toHaveAccessibleName(b.words);
+      for (let width = 320; width <= 430; width += 5) {
+        await p.setViewportSize({ width, height: 740 });
+        const pairs = await box.evaluate((el) => {
+          const found: { pair: string; lines: number }[] = [];
+          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode())
+            for (const m of (n.textContent ?? "").matchAll(/[\u0900-\u097f]+\/[\u0900-\u097f]+/g)) {
+              const r = document.createRange();
+              r.setStart(n, m.index!);
+              r.setEnd(n, m.index! + m[0].length);
+              const mid = [...r.getClientRects()].filter((x) => x.width > 0).map((x) => x.top + x.height / 2);
+              found.push({ pair: m[0], lines: mid.some((y) => Math.abs(y - mid[0]!) > 8) ? 2 : 1 });
+            }
+          return found;
+        });
+        expect(pairs.map((x) => x.pair), `${b.name}: both pairs are there`).toEqual(["का/की", "सकता/सकती"]);
+        for (const x of pairs) if (x.lines > 1) broken.push(`${b.name} at ${width} px: ${x.pair}`);
+        if (width === 320 || width === 390) {
+          await box.evaluate((el) => el.scrollIntoView({ block: "center" })); // clear of the top bar
+          await info.attach(`${b.name} ${width}.png`, { body: await box.screenshot({ scale: "css" }), contentType: "image/png" });
+          if (process.env.SHOTS) await box.screenshot({ path: `${process.env.SHOTS}/${b.name.toLowerCase().replace(/[^a-z]+/g, "-")}-${width}-hi-bigger.png` });
+        }
+      }
+    }
+    expect(broken).toEqual([]);
+    for (const who of [asMum, asNewcomer, teacher, mum, newcomer]) await who.context.close();
   });
 
   test.afterAll(async () => {

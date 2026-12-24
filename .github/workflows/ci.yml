@@ -43,6 +43,7 @@ jobs:
       suite: ${{ steps.diff.outputs.suite }}
       parts: ${{ steps.diff.outputs.parts }}
       total: ${{ steps.diff.outputs.total }}
+      weights: ${{ steps.diff.outputs.weights }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +65,12 @@ jobs:
           # The full suite (~2.5x the merge-blocking one) runs in 8 parts so each stays well inside the 14-min limit.
           # (6 parts until 23 Dec 2026: the last third of the iPhone tests alone reached 14 min, run 51338063119.)
           if [ "$suite" = full ]; then total=8; else total=4; fi
+          # How many tests each full part takes (whole files stay together). 24 Dec 2026, run 51543061894: with equal
+          # parts, part 3 (the iPhone's class, food and event files, the slowest) ran 13.6 of the 14 minutes. The iPhone
+          # has parts 1-4, the Pixel 5-8; these numbers bring the iPhone parts to about 7 to 9 minutes each. New tests
+          # shift every cut in proportion. When a part passes 11 minutes, count again: fewer for that part, more for a
+          # quicker one. The merge set stays in equal parts.
+          if [ "$suite" = full ]; then echo "weights=235:122:91:133:150:146:152:133" >> "$GITHUB_OUTPUT"; fi
           echo "total=$total" >> "$GITHUB_OUTPUT"
           echo "parts=$(seq -s, 1 $total | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
           code=true
@@ -121,6 +128,8 @@ jobs:
         shard: ${{ fromJSON(needs.gate.outputs.parts) }}
     env:
       SUITE: ${{ needs.gate.outputs.suite }}
+      # Playwright's own (undocumented) name; a version without it falls back to equal parts.
+      PWTEST_SHARD_WEIGHTS: ${{ needs.gate.outputs.weights }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -168,7 +177,7 @@ jobs:
         run: |
           grep=""; [ "$SUITE" = critical ] && grep="--grep @critical"
           docker run --rm --network host --ipc=host --init --user "$(id -u):$(id -g)" \
-            -e CI=1 -e HOME=/tmp -e E2E_SKIP_BUILD=1 -e GITHUB_ACTIONS -e CSP_ENFORCE=1 \
+            -e CI=1 -e HOME=/tmp -e E2E_SKIP_BUILD=1 -e GITHUB_ACTIONS -e CSP_ENFORCE=1 -e PWTEST_SHARD_WEIGHTS \
             -e PATH=/work/tests/e2e/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
             -v "$PWD:/work" -w /work "$PW_IMAGE" \
             node_modules/.bin/playwright test $grep --shard=${{ matrix.shard }}/${{ needs.gate.outputs.total }}

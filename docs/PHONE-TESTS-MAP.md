@@ -410,7 +410,7 @@ None. No test id was added to the app; every test finds its button or text witho
 |---|---|---|---|---|
 | 148 | Profile and Hindi attendance don't hang on a real iPhone | – | manual | Only a real iPhone shows it: 148 |
 | 149, 150 | One neutral alert to an admin phone for a report or complaint; a failed alert never stops the report | unit push/admin; pgTAP saudit2a_admin_alert | auto | The lock screen of a real phone: 149, 150 |
-| 151 | The class sentence, its version saved, both languages | s-audit-2a; unit consent/child-versions; pgTAP saudit2a_class_consent | auto | Reading: 151 |
+| 151 | The class sentence, its version saved, both languages; "का/की" and "सकता/सकती" never split at the slash | s-audit-2a; phone-layout › The child consent sentences; unit consent/child-versions, KeepPairs; pgTAP saudit2a_class_consent | auto | Reading: 151 |
 | 152, 153 | Page content rules, with a message that names the word | s-audit-2a; unit host/content; pgTAP saudit2a_page_content | auto | Real phone: 152, 153 |
 | 154, 155 | A reason before a full number or a document; a log line each | admin; pgTAP saudit2a_admin_why; unit open-file | auto | Real screen: 154, 155 |
 | 156 | Taking back alerts forgets every phone | s-audit-2a (@critical); pgTAP saudit2a_true_lines | auto | Real phone: 156 |

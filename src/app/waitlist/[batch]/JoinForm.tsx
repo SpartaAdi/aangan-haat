@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
+import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { joinWaitlist } from "@/lib/waitlist/actions";
 import { JOIN_PROBLEMS } from "@/lib/waitlist/rules";
 import { bandText, CHILD_BANDS, type AgeBand } from "@/lib/trials/rules";
@@ -80,7 +81,7 @@ export function JoinForm({ batch, adults, host, startBand }: { batch: string; ad
           <label className={`flex items-start gap-3 rounded-card border-[1.5px] p-3 ${p === "consent" ? "border-danger" : "border-ink-3/30"}`} data-testid="waitlist-consent">
             <input type="checkbox" name="consent" value="1" checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-1 size-6 shrink-0 accent-brand" data-testid="waitlist-consent-box" />
             <span className="min-w-0 break-words text-body text-ink">
-              {tc("boxWaitlist", { child: name, host })}{" "}
+              <KeepPairs text={tc("boxWaitlist", { child: name, host })} />{" "}
               <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-4">
                 {tc("privacy")}
               </a>

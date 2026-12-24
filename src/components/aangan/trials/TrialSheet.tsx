@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
+import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { dayDate } from "@/lib/attendance/format";
 import { timeRange } from "@/lib/host/time-range";
 import { requestTrial } from "@/lib/trials/actions";
@@ -245,7 +246,7 @@ export function TrialSheet(p: TrialSheetProps) {
                 data-testid="trial-consent-box"
               />
               <span className="min-w-0 text-body text-ink">
-                <span className="break-words">{tc("box", { child: childShown, host })}</span>{" "}
+                <span className="break-words"><KeepPairs text={tc("box", { child: childShown, host })} /></span>{" "}
                 <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-4">
                   {tc("privacy")}
                 </a>
