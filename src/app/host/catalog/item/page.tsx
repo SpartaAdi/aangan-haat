@@ -5,6 +5,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { loadCatalogMine } from "@/lib/catalog/load";
 import { chosenCatalogPage } from "@/lib/catalog/page";
+import { contentProblem } from "@/lib/host/content";
 import { photoUrl } from "@/lib/host/rules";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { Back, Problem, input, label } from "../../food/ui";
@@ -16,8 +17,7 @@ export const dynamic = "force-dynamic";
 const ERR = {
   name: "errName",
   price: "errPrice",
-  nogo: "errNoGo",
-  food: "errFood",
+  content: "errGeneric",
   mode: "errMode",
   stock_n: "errStockN",
   lead: "errLead",
@@ -34,10 +34,11 @@ const chip =
  */
 export default async function CatalogItemPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { supabase, page, kind } = await chosenCatalogPage("/host/catalog/item");
-  const [t, tf, sp, mine] = await Promise.all([getTranslations("catalog"), getTranslations("food"), searchParams, loadCatalogMine(supabase, page.id)]);
+  const [t, tf, tx, sp, mine] = await Promise.all([getTranslations("catalog"), getTranslations("food"), getTranslations("content"), searchParams, loadCatalogMine(supabase, page.id)]);
   const item = sp.id ? mine.items.find((m) => m.id === sp.id) : undefined;
   if (sp.id && !item) redirect("/host/catalog");
-  const err = sp.e && sp.e in ERR ? t(ERR[sp.e as keyof typeof ERR], { kind }) : null;
+  const bad = sp.e === "content" ? contentProblem(kind, sp.n, sp.u, sp.o) : null;
+  const err = bad ? tx(bad.kind, { word: bad.word }) : sp.e && sp.e in ERR ? t(ERR[sp.e as keyof typeof ERR], { kind }) : null;
   const title = item ? t("editItem", { kind }) : t("addItem", { kind });
   const back = sp.e ? sp : null;
   const v = {

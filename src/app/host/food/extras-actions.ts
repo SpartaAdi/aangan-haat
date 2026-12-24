@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { pushFollowLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { contentRefused } from "@/lib/host/content";
 
 /**
  * S11a Part F · host actions for festive / weekly drops and "Tell followers". Every write goes through a SECURITY
@@ -50,7 +51,7 @@ export async function saveDrop(form: FormData): Promise<void> {
     p_ends_on: ends,
     p_items: items,
   });
-  if (error) back("/host/food/drop", error.code === "22023" ? "dates" : "save", keep);
+  if (error) back("/host/food/drop", contentRefused(error) ? "content" : error.code === "22023" ? "dates" : "save", keep);
   revalidatePath("/host/food/drop");
   revalidatePath("/host/food/menu");
   redirect("/host/food/drop?saved=1");

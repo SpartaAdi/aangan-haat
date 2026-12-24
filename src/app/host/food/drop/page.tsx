@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { loadFollowCount, loadMenu, loadMyDrop } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { rupees } from "@/lib/food/rules";
+import { contentProblem } from "@/lib/host/content";
 import { endDrop, publishDrop, saveDrop } from "../extras-actions";
 import { Back, Problem, card, input, label } from "../ui";
 import { TellFollowers } from "./TellFollowers";
@@ -35,15 +36,17 @@ export default async function DropPage({
   searchParams: Promise<{ e?: string; saved?: string; live?: string; ended?: string; told?: string; n?: string; od?: string; ot?: string; e2?: string }>;
 }) {
   const { supabase, page } = await chosenFoodPage("/host/food/drop");
-  const [t, locale, items, drop, followers, sp] = await Promise.all([
+  const [t, tx, locale, items, drop, followers, sp] = await Promise.all([
     getTranslations("food"),
+    getTranslations("content"),
     getLocale(),
     loadMenu(supabase, page.id),
     loadMyDrop(supabase, page.id),
     loadFollowCount(supabase, page.id),
     searchParams,
   ]);
-  const err = ERRORS.includes(sp.e as Err) ? (sp.e as Err) : null;
+  const bad = sp.e === "content" ? contentProblem("food", sp.n) : null;
+  const err = sp.e === "content" ? "save" : ERRORS.includes(sp.e as Err) ? (sp.e as Err) : null;
   const fmt = (iso: string, time: boolean) =>
     new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata", ...(time ? { hour: "numeric", minute: "2-digit" } : {}) }).format(new Date(iso));
   const at = drop ? indiaParts(drop.order_by) : null;
@@ -66,7 +69,7 @@ export default async function DropPage({
             {status}
           </p>
         )}
-        <Problem text={err ? t(`dropErr.${err}`) : null} />
+        <Problem text={bad ? tx(bad.kind, { word: bad.word }) : err ? t(`dropErr.${err}`) : null} />
 
         {drop && (
           <p className={`${card} text-body font-semibold text-ink`} data-testid="drop-state" data-state={drop.published ? (drop.closed ? "closed" : "live") : "draft"}>

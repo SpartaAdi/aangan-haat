@@ -10,6 +10,7 @@ import { chosenFoodPage } from "@/lib/food/page";
 import { rupees } from "@/lib/food/rules";
 import { appOrigin } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { contentProblem } from "@/lib/host/content";
 import { CopyShare } from "../CopyShare";
 import { addSellerNotice, cancelSellerNotice, endSubscriber, makeInvite, savePlan, saveSubscriber } from "../tiffin-actions";
 import { Back, Problem, card, input, label } from "../ui";
@@ -29,10 +30,11 @@ const small = "pressable inline-flex min-h-11 items-center rounded-chip border-[
  * tower; flat optional and only here) · an invite link per subscriber (works once, 30 days) · skips / pauses, from the
  * subscriber's phone or added here. Counts go to the prep list; dues to Payments. Forms only, no client JS.
  */
-export default async function TiffinPage({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string; invite?: string; sub?: string }> }) {
+export default async function TiffinPage({ searchParams }: { searchParams: Promise<{ e?: string; n?: string; ok?: string; invite?: string; sub?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/tiffin");
-  const [t, locale, roster, sp, origin] = await Promise.all([getTranslations("food"), getLocale() as Promise<Locale>, loadTiffinRoster(supabase, page.id), searchParams, appOrigin()]);
-  const err = ERRORS.includes(sp.e as Err) ? (sp.e as Err) : null;
+  const [t, tx, locale, roster, sp, origin] = await Promise.all([getTranslations("food"), getTranslations("content"), getLocale() as Promise<Locale>, loadTiffinRoster(supabase, page.id), searchParams, appOrigin()]);
+  const bad = sp.e === "content" ? contentProblem("food", sp.n?.slice(0, 40)) : null;
+  const err = sp.e === "content" ? "plan" : ERRORS.includes(sp.e as Err) ? (sp.e as Err) : null;
   const today = indiaToday();
   const planOf = new Map(roster.plans.map((p) => [p.id, p]));
   const dayList = (p: TiffinPlan) => (p.days.length === 7 ? DAYS.map((d) => t(`day.${d}`)).join(" ") : p.days.map((d) => t(`day.${d as Day}`)).join(", "));
@@ -49,7 +51,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
             {t("tiffinSaved")}
           </p>
         )}
-        <Problem text={err ? t(`tiffinErr.${err}`) : null} />
+        <Problem text={bad ? tx(bad.kind, { word: bad.word }) : err ? t(`tiffinErr.${err}`) : null} />
 
         {invited && (
           <section className={cn(card, "space-y-2 border-[1.5px] border-brand/40")} data-testid="invite-ready">

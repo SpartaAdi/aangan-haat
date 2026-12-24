@@ -836,8 +836,6 @@
     "saved": "Saved.",
     "failed": "We couldn't save that. Check your internet and try again.",
     "back": "Back to your page",
-    "noFlat": "Please take out the flat number. Neighbours see your tower only; the flat is shared after a booking.",
-    "noPhone": "Please take out the phone number. Signed-in neighbours reach you with the WhatsApp button.",
     "change": "Change",
     "published": "Published",
     "rowTitle": "Your page",
@@ -2561,7 +2559,6 @@
     "errMark": "Pick Veg or Contains egg",
     "errAllergens": "Tick the allergens, or “None of these”",
     "errEggMark": "An item with egg is marked “Contains egg” (and egg is ticked).",
-    "errBlocked": "Meat, fish and baby food can't be listed on Aangan yet.",
     "errFull": "Your menu is full (60 items).",
     "errGeneric": "Couldn't save. Try again.",
     "markVeg": "Veg",
@@ -2841,7 +2838,8 @@
     "duesNote": "One row per subscriber per month, at the plan's price.",
     "dueLine": "{plan} · {month}",
     "dueAskText": "Hi {name}, your tiffin from {page} for {month}: {total}. You can pay by UPI to {upi}. Thank you!",
-    "dueAskTextNoUpi": "Hi {name}, your tiffin from {page} for {month}: {total}. Thank you!"
+    "dueAskTextNoUpi": "Hi {name}, your tiffin from {page} for {month}: {total}. Thank you!",
+    "removedCustomer": "Removed customer"
   },
   "catalog": {
     "listTitle": "{kind, select, service {Your services} other {Your items}}",
@@ -2891,8 +2889,6 @@
     "errGeneric": "That didn't save. Please try again.",
     "errName": "Add a name (up to 60 letters).",
     "errPrice": "Add a price in rupees, like 450.",
-    "errNoGo": "This isn't allowed on Aangan: daycare, medical or therapy services, medicines, alcohol, money services, renting a flat or second-hand selling.",
-    "errFood": "Food goes on a food page (FSSAI reg. no. needed).",
     "errMode": "Pick “I have some ready” or “Made to order”.",
     "errStockN": "Stock is a number from 0 to 999.",
     "errLead": "Days is a number from 1 to 60.",
@@ -3278,7 +3274,10 @@
     "progressTitle": "Levels and badges",
     "progressSelf": "You · {class}",
     "progressStopped": "Stopped. The level and badges are deleted.",
-    "entriesTitle": "Competitions"
+    "entriesTitle": "Competitions",
+    "deleteGoes4": "Your name, tower and flat on a tiffin list you confirmed (the seller keeps amounts and paid dates)",
+    "deleteStays3": "What a host typed on their own lists and you never confirmed: a name, number, tower or flat, yours or your child's. Ask the host to remove it, or write to us.",
+    "deleteStays4": "Reports about a page: 1 year after we close them, without who sent them"
   },
   "report": {
     "link": "Report this page",
@@ -3997,5 +3996,13 @@
       "flat": "Flat: ___",
       "thanks": "Please tell me if it's free. Thank you!"
     }
+  },
+  "content": {
+    "flat": "“{word}” looks like a flat number. Please take it out: neighbours see only your tower.",
+    "phone": "“{word}” looks like a phone number. Please take it out: neighbours use the WhatsApp button.",
+    "food_rules": "“{word}” can't go on Aangan yet: no meat, fish or baby food. Please take it out.",
+    "made_food": "“{word}” is food. Food goes on a food page, with an FSSAI number. Please take it out, or make a food page.",
+    "class_food": "“{word}” sounds like selling food. Teaching cooking is fine here; food for sale goes on a food page.",
+    "nogo": "“{word}” isn't allowed on Aangan: no daycare, medical, medicines, alcohol, money services, rentals or second-hand things."
   }
 }

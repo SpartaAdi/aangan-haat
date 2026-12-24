@@ -1,29 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isBlockedFood as importBlocked } from "@/lib/concierge/parse";
-import { FOOD_BLOCKED_WORDS, cleanFssai, isBlockedFood, orderMessage, orderTotal, rupees, splitFlat, toPaise } from "./rules";
-
-describe("food exclusions (one list)", () => {
-  it("refuses meat, fish and infant food as whole words", () => {
-    expect(isBlockedFood("Chicken biryani")).toBe(true);
-    expect(isBlockedFood("Fish fry")).toBe(true);
-    expect(isBlockedFood("Non-veg thali")).toBe(true);
-    expect(isBlockedFood("Baby food puree")).toBe(true);
-    expect(isBlockedFood("Fisherman's pie (veg)")).toBe(false);
-    expect(isBlockedFood("Eggless cake", null)).toBe(false);
-  });
-  it("the S3b import uses the same list", () => {
-    for (const s of ["Mutton curry", "Prawn pickle", "Paneer tikka"]) expect(importBlocked(s)).toBe(isBlockedFood(s));
-  });
-  it("matches the server's list word for word", () => {
-    const sql = readFileSync(join(process.cwd(), "supabase/migrations/20261223100000_s11a_food.sql"), "utf8");
-    const start = sql.indexOf("\\y(") + 3;
-    const list = sql.slice(start, sql.indexOf(")\\y", start));
-    const server = list.replace("non[[:space:]-]?veg", "non[\\s-]?veg").split("|");
-    expect(server).toEqual([...FOOD_BLOCKED_WORDS]);
-  });
-});
+import { cleanFssai, orderMessage, orderTotal, rupees, splitFlat, toPaise } from "./rules";
 
 describe("money and numbers", () => {
   it("rupees", () => {

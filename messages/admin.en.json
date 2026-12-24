@@ -275,6 +275,9 @@
         "date_future": "Date is in the future",
         "date_old": "Date is before 2020",
         "food_not_allowed": "Not allowed in V1: meat, fish or baby food",
+        "food_wrong_page": "Food for sale goes on a food page",
+        "flat_or_phone": "Take out the flat or phone number",
+        "not_listed": "Not listed on Aangan (daycare, medical, money services, second-hand…)",
         "duplicate_in_file": "Same phone and name as row {row}",
         "duplicate_existing": "Already a draft or page with this phone and name"
       },

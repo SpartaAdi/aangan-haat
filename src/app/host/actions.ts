@@ -5,7 +5,8 @@ import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { loadMyPage } from "@/lib/host/load";
 import { runPhotoWork } from "@/lib/host/photo-files";
-import { BIO_MAX, BIO_MIN, hostStateKeysFor, revealsPrivate, type HostAnswers } from "@/lib/host/rules";
+import { contentProblem, contentRefused, type ContentProblem } from "@/lib/host/content";
+import { BIO_MAX, BIO_MIN, hostStateKeysFor, type HostAnswers } from "@/lib/host/rules";
 import { cleanTimings, EN_LABELS, timingsLine, timingsValid, type Timings } from "@/lib/host/timings";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -104,14 +105,13 @@ export async function photoReorder(ids: string[]): Promise<{ ok: boolean }> {
   }
 }
 
-type SaveResult = { ok: true } | { ok: false; problem: "short" | "long" | "empty" | "flat" | "phone" | "nogo" | "made_food" | "failed" };
+type Refused = { ok: false; problem: "content"; content: ContentProblem };
+type SaveResult = { ok: true } | { ok: false; problem: "short" | "long" | "empty" | "failed" } | Refused;
 
 export async function saveBio(text: string): Promise<SaveResult> {
   const bio = String(text ?? "").replace(/\s+\n/g, "\n").trim();
   if (bio.length < BIO_MIN) return { ok: false, problem: "short" };
   if (bio.length > BIO_MAX) return { ok: false, problem: "long" };
-  const leak = revealsPrivate(bio);
-  if (leak) return { ok: false, problem: leak };
   return updatePage({ bio });
 }
 
@@ -126,14 +126,14 @@ export async function saveTimings(input: Timings): Promise<SaveResult> {
       note: typeof input?.note === "string" ? input.note : undefined,
     });
     if (!timingsValid(t)) return { ok: false, problem: "empty" };
-    if (t.note) {
-      const leak = revealsPrivate(t.note);
-      if (leak) return { ok: false, problem: leak };
-    }
     const supabase = await createSupabaseServer();
     const page = await loadMyPage(supabase);
     if (!page) return { ok: false, problem: "failed" };
+    const bad = contentProblem(page.type, t.note);
+    if (bad) return { ok: false, problem: "content", content: bad };
     const { error } = await supabase.rpc("timings_save", { p_business: page.id, p_timings: t, p_line: timingsLine(t, EN_LABELS) });
+    const refused = contentRefused(error);
+    if (refused) return { ok: false, problem: "content", content: refused };
     if (error) return { ok: false, problem: error.code === "22023" ? "empty" : "failed" };
     refresh(page.page_code);
     return { ok: true };
@@ -147,9 +147,12 @@ async function updatePage(fields: { bio?: string }): Promise<SaveResult> {
     const supabase = await createSupabaseServer();
     const page = await loadMyPage(supabase);
     if (!page) return { ok: false, problem: "failed" };
+    const bad = contentProblem(page.type, fields.bio);
+    if (bad) return { ok: false, problem: "content", content: bad };
     const { error } = await supabase.from("business").update(fields).eq("id", page.id);
-    // S11b: service / made pages refuse no-go words (and food words on made pages) with a clear sentence.
-    if (error) return { ok: false, problem: error.hint === "nogo" ? "nogo" : error.hint === "made_food" ? "made_food" : "failed" };
+    const refused = contentRefused(error);
+    if (refused) return { ok: false, problem: "content", content: refused };
+    if (error) return { ok: false, problem: "failed" };
     refresh(page.page_code);
     return { ok: true };
   } catch {
@@ -178,12 +181,14 @@ export async function saveHostAnswers(answers: Record<string, unknown>): Promise
   }
 }
 
-export async function publishPage(): Promise<{ ok: true } | { ok: false; problem: "not_ready" | "paused" | "stopped" | "leaving" | "agreement" | "failed" }> {
+export async function publishPage(): Promise<{ ok: true } | { ok: false; problem: "not_ready" | "paused" | "stopped" | "leaving" | "agreement" | "failed" } | Refused> {
   try {
     const supabase = await createSupabaseServer();
     const page = await loadMyPage(supabase);
     if (!page) return { ok: false, problem: "failed" };
     const { error } = await supabase.rpc("business_publish", { p_business: page.id });
+    const refused = contentRefused(error);
+    if (refused) return { ok: false, problem: "content", content: contentProblem(page.type, page.name, page.category_other, page.bio, page.timings_note) ?? refused };
     // S12b: P0H01 = the Host Agreement isn't ticked yet (the publish screen normally sends her there first).
     if (error) return { ok: false, problem: error.code === "23514" ? "not_ready" : error.hint === "stopped" || error.hint === "leaving" ? error.hint : error.code === "55000" ? "paused" : error.code === "P0H01" ? "agreement" : "failed" };
     // No revalidate here: it would re-render this screen as "live" and swap out "You're live!" + Share.

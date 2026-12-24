@@ -15,6 +15,7 @@ const choice = (on: boolean) =>
 
 export function TrialSettingForm({ page, on, note }: { page: string; on: boolean; note: string }) {
   const t = useTranslations("hostTrials");
+  const tx = useTranslations("content");
   const router = useRouter();
   const [isOn, setOn] = useState(on);
   const [text, setText] = useState(note);
@@ -26,7 +27,7 @@ export function TrialSettingForm({ page, on, note }: { page: string; on: boolean
       if (!trialNoteOk(text)) return setProblem(t("noteBad"));
       try {
         const r = await saveTrialSetting(page, isOn, text);
-        if (!r.ok) return setProblem(r.problem === "note" ? t("noteBad") : t("failed"));
+        if (!r.ok) return setProblem(r.content ? tx(r.content.kind, { word: r.content.word }) : r.problem === "note" ? t("noteBad") : t("failed"));
         router.push("/host");
       } catch {
         setProblem(t("failed"));

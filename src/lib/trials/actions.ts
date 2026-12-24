@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { pushTrialLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { contentProblem, contentRefused, type ContentProblem } from "@/lib/host/content";
 import { CHILD_BANDS, CHILD_CONSENT_VERSION, childNameOk, FULL_TRIAL_COOKIE, trialNoteOk, type RequestProblem } from "./rules";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -98,11 +99,13 @@ export async function finishTrial(id: string, enrol: boolean, allowOver = false)
 }
 
 /** Your page: the "Free first class" switch + "What to bring" note. */
-export async function saveTrialSetting(page: string, on: boolean, note: string): Promise<{ ok: boolean; problem?: string }> {
+export async function saveTrialSetting(page: string, on: boolean, note: string): Promise<{ ok: boolean; problem?: string; content?: ContentProblem }> {
   if (!UUID.test(page)) return { ok: false, problem: "failed" };
   if (!trialNoteOk(note)) return { ok: false, problem: "note" };
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase.rpc("business_trial_set", { p_business: page, p_on: on, p_note: note.trim() || null });
+  const refused = contentRefused(error);
+  if (refused) return { ok: false, problem: "content", content: contentProblem("class", note) ?? refused };
   if (error || !data) return { ok: false, problem: "failed" };
   const r = data as { ok: boolean; problem?: string };
   revalidatePath("/host");

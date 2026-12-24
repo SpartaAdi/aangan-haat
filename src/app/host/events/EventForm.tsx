@@ -10,6 +10,7 @@ import { KID_AGE_BANDS } from "@/lib/onboarding/catalog";
 import { addDays, indiaToday } from "@/lib/attendance/rules";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { contentProblem } from "@/lib/host/content";
 
 const chip =
   "pressable inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
@@ -21,14 +22,16 @@ const hint = "text-small text-ink-2";
  * button. "Last day" shows for a camp and the ages for children by CSS alone. The database checks every rule again.
  */
 export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | "location_kind">; event?: HostEvent; q: Record<string, string | undefined> }) {
-  const [t, te, tcat, tl, features, photos] = await Promise.all([
+  const [t, tx, te, tcat, tl, features, photos] = await Promise.all([
     getTranslations("events"),
+    getTranslations("content"),
     getTranslations("event"),
     getTranslations("catalog"),
     getTranslations("listing"),
     loadFeatures(),
     createSupabaseServer().then((s) => loadMyPhotos(s, page.id)),
   ]);
+  const bad = q.e === "content" ? contentProblem("event", q.name, q.about) : null;
   const problem = oneOf(SAVE_PROBLEMS, q.e);
   const kids = event && event.age_band !== "adults";
   const saved = {
@@ -60,7 +63,7 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
   const url = supabaseConfig()?.url;
   return (
     <>
-      <Problem text={problem ? t(`problem.${problem}`, { n: /^\d{1,3}$/.test(q.taken ?? "") ? Number(q.taken) : 0, days: CAMP_DAYS }) : null} />
+      <Problem text={bad ? tx(bad.kind, { word: bad.word }) : problem ? t(`problem.${problem}`, { n: /^\d{1,3}$/.test(q.taken ?? "") ? Number(q.taken) : 0, days: CAMP_DAYS }) : null} />
       <form action={saveEvent} className="group/form space-y-6" data-testid="event-form">
         <input type="hidden" name="page" value={page.id} />
         {event && <input type="hidden" name="event" value={event.id} />}

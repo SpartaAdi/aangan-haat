@@ -13,6 +13,7 @@ import { publishPage } from "../actions";
 export function PublishButton({ url, name }: { url: string; name: string }) {
   const t = useTranslations("publish");
   const tp = useTranslations("page");
+  const tx = useTranslations("content");
   const [done, setDone] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -51,6 +52,7 @@ export function PublishButton({ url, name }: { url: string; name: string }) {
             const r = await publishPage();
             if (r.ok) setDone(true);
             else if (r.problem === "agreement") router.push("/host/agreement?next=/host/publish");
+            else if (r.problem === "content") setProblem(tx(r.content.kind, { word: r.content.word }));
             else setProblem(r.problem === "paused" || r.problem === "stopped" || r.problem === "leaving" ? t(r.problem) : tp("failed"));
           })
         }

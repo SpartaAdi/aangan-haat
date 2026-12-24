@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { isMadeFood, isNoGo } from "@/lib/catalog/rules";
 import { toPaise } from "@/lib/food/rules";
+import { contentProblem, contentRefused } from "@/lib/host/content";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /**
@@ -28,8 +28,7 @@ function back(path: string, e: string, extra: Record<string, string> = {}): neve
 
 /** A refusal from the database, as one of the screen's error codes. */
 function refusal(error: { code?: string; hint?: string | null; message?: string }): string {
-  if (error.code === "23514" && error.hint === "nogo") return "nogo";
-  if (error.code === "23514" && error.hint === "made_food") return "food";
+  if (contentRefused(error)) return "content";
   if (error.code === "23514" && error.hint === "stock") return "stock";
   if (error.code === "54000") return "full";
   return "save";
@@ -60,8 +59,7 @@ export async function saveCatalogItem(form: FormData): Promise<void> {
   const note = str(form, "note").slice(0, 80);
   if (!name || name.length > 60) back(path, "name", keep);
   if (price === null) back(path, "price", keep);
-  if (isNoGo(name, unit, note)) back(path, "nogo", keep);
-  if (kind === "made" && isMadeFood(name)) back(path, "food", keep);
+  if (contentProblem(kind, name, unit, note)) back(path, "content", keep);
   let stock: number | null = null;
   let lead: number | null = null;
   if (kind === "made") {

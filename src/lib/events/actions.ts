@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/waitlist/rules";
+import { contentProblem } from "@/lib/host/content";
 import { ABOUT_MAX, ENTRY_PROBLEMS, eventPath, NAME_MAX, oneOf, RESULTS, RSVP_PROBLEMS, SAVE_PROBLEMS } from "./rules";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -120,6 +121,8 @@ export async function saveEvent(form: FormData): Promise<void> {
   const { who, from, to, comp, ...rest } = v;
   // S13d2: sent only when the form offered the tick (switches On), so an Off switch never changes a competition.
   const competition = form.get("comp_shown") === "1" ? { competition: String(comp === "1" && kids && v.kind === "event") } : {};
+  const again = (e: string, more: Record<string, string> = {}): never => redirect(`/host/events/${event ? `${event}/edit` : "new"}?${new URLSearchParams({ ...v, p: page, e, ...more })}`);
+  if (contentProblem("event", v.name, v.about)) again("content");
   const { data, error } = await (await createSupabaseServer()).rpc("host_event_save", {
     p_business: page,
     p_event: event || null,
@@ -128,8 +131,8 @@ export async function saveEvent(form: FormData): Promise<void> {
   const r = data as { ok: boolean; problem?: string; taken?: number; id?: string; changed?: boolean } | null;
   if (error || !r?.ok) {
     if (error?.code === "55000" || error?.code === "42501") redirect("/host/events");
-    const q = new URLSearchParams({ ...v, p: page, e: (!error && oneOf(SAVE_PROBLEMS, r?.problem)) || "failed", ...(r?.taken ? { taken: String(Number(r.taken)) } : {}) });
-    redirect(`/host/events/${event ? `${event}/edit` : "new"}?${q}`);
+    again((!error && oneOf(SAVE_PROBLEMS, r?.problem)) || "failed", r?.taken ? { taken: String(Number(r.taken)) } : {});
+    return;
   }
   refresh();
   redirect(`/host/events/${r.id}?${r.changed ? "m=change" : "saved=1"}`);

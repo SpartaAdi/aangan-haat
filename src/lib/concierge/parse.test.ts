@@ -3,7 +3,6 @@ import {
   applyExisting,
   csvCell,
   failedRowCount,
-  isBlockedFood,
   mapCategory,
   parseCsv,
   parseLanguage,
@@ -106,16 +105,6 @@ describe("fields", () => {
     expect(parseSeenOn("20-12-2026", NOW)).toEqual({ ok: false, reason: "date_future" });
     expect(parseSeenOn("01-01-2019", NOW)).toEqual({ ok: false, reason: "date_old" });
   });
-
-  it("food: no meat, fish or infant food in V1; eggless and egg cakes are fine", () => {
-    expect(isBlockedFood("Chicken biryani")).toBe(true);
-    expect(isBlockedFood("Fish curry")).toBe(true);
-    expect(isBlockedFood("Non-veg tiffin")).toBe(true);
-    expect(isBlockedFood("Baby food purees")).toBe(true);
-    expect(isBlockedFood("Egg cakes")).toBe(false);
-    expect(isBlockedFood("Veg thali")).toBe(false);
-    expect(isBlockedFood("Shellfish-free")).toBe(false);
-  });
 });
 
 describe("parseSheet", () => {
@@ -189,7 +178,16 @@ describe("parseSheet", () => {
 
   it("refuses meat / fish food rows", () => {
     const r = parseSheet([header, row({ ...good, business_name: "Sunday Chicken Curry", type: "food", category: "tiffin" })], NOW);
-    expect(r.failed).toEqual([{ row: 2, field: "category", reason: "food_not_allowed" }]);
+    expect(r.failed).toEqual([{ row: 2, field: "business_name", reason: "food_not_allowed" }]);
+  });
+
+  it("refuses the same words as the app and the database, by page type", () => {
+    const one = (o: object) => parseSheet([header, row({ ...good, ...o })], NOW).failed.map((f) => `${f.field}:${f.reason}`);
+    expect(one({ business_name: "Home Tiffin", type: "service", category: "tailoring" })).toEqual(["business_name:food_wrong_page"]);
+    expect(one({ business_name: "Baking class", type: "class", category: "Baking" })).toEqual([]);
+    expect(one({ business_name: "Art with Asha B2-102", type: "class", category: "art_craft" })).toEqual(["business_name:flat_or_phone"]);
+    expect(one({ business_name: "Little ones", type: "service", category: "Daycare" })).toEqual(["category:not_listed"]);
+    expect(one({ business_name: "Asha Snacks", type: "food", category: "snacks", timings_note: "Call 98765 43210" })).toEqual(["timings_note:flat_or_phone"]);
   });
 
   it("too long values fail, not truncate", () => {

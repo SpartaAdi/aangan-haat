@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { ALLERGENS, DECLARATION_LINES, DECLARATION_VERSION, cleanFssai, isBlockedFood, toPaise } from "@/lib/food/rules";
+import { ALLERGENS, DECLARATION_LINES, DECLARATION_VERSION, cleanFssai, toPaise } from "@/lib/food/rules";
+import { contentProblem, contentRefused } from "@/lib/host/content";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /**
@@ -55,7 +56,7 @@ export async function saveMenuItem(form: FormData): Promise<void> {
   if (veg !== "veg" && veg !== "egg") back("/host/food/menu/item", "mark", keep);
   if (!allergens.length || (allergens.includes("none") && allergens.length > 1)) back("/host/food/menu/item", "allergens", keep);
   if ((veg === "egg") !== allergens.includes("egg")) back("/host/food/menu/item", "eggmark", keep);
-  if (isBlockedFood(name, str(form, "unit"), shelf)) back("/host/food/menu/item", "blocked", keep);
+  if (contentProblem("food", name, str(form, "unit").slice(0, 20), shelf.slice(0, 60))) back("/host/food/menu/item", "content", keep);
   if (max !== null && !(Number.isInteger(max) && max >= 1 && max <= 500)) back("/host/food/menu/item", "max", keep);
   const supabase = await client();
   const { error } = await supabase.rpc("menu_item_save", {
@@ -70,7 +71,7 @@ export async function saveMenuItem(form: FormData): Promise<void> {
     p_max_per_day: max,
     p_is_on: null,
   });
-  if (error) back("/host/food/menu/item", error.code === "23514" && error.hint === "food_rules" ? "blocked" : error.code === "54000" ? "full" : "save", keep);
+  if (error) back("/host/food/menu/item", contentRefused(error) ? "content" : error.code === "54000" ? "full" : "save", keep);
   revalidatePath("/host/food/menu");
   redirect("/host/food/menu?saved=1");
 }

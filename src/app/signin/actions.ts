@@ -10,6 +10,7 @@ import { auth, currentStep, loadAccountFresh, readIntent } from "@/lib/auth/acco
 import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, ONBOARDED_COOKIE, STEP_PATH, TEXT_SIZE_COOKIE, safeNext, type SignInIntent } from "@/lib/auth/flow";
 import { CONSENT_VERSION, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/consent";
 import { asksAudience } from "@/lib/onboarding/catalog";
+import { contentProblem, contentRefused } from "@/lib/host/content";
 import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
 import { getTokenVerifier } from "@/lib/adapters/phone-verify";
 import { allow, claimToken, clientIp, countEvent, countEventLater } from "@/lib/auth/phone-guard";
@@ -308,6 +309,9 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
       // S6c: a 4th page is refused by the database (3 per person) → the page list says why.
       if (error) {
         if (error.code === "P0005") to = "/host/pages?full=1";
+        // S-AUDIT 2a: a word the page can't have: back to that step, which shows the word. A published page keeps its type.
+        else if (contentRefused(error)) to = `/onboarding/host?s=${contentProblem(draft.type, row.category_other) ? 2 : 3}`;
+        else if (error.hint === "type_fixed") to = "/host/pages";
         return;
       }
       await supabase.from("profile").update({ last_mode: "host" }).eq("id", uid);
