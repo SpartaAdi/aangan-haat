@@ -162,6 +162,8 @@ Added inside `launch-1` with Aditya's OK (Q5: yes, and "no real residents yet").
 5. LAWYER-CHECKS **row 69**. **The page isn't given to the RWA before the lawyer answers it.** Both lines say "may give", so they are true until then.
 
 ## S-AUDIT run 2a corrections to `launch-1` (24 Dec 2026), no re-accept
+**Live since 24 Dec 2026, 13:42 IST** (PR #49 merged as `2676f33`; the Production database changes and the Vercel deployment of that commit are green). This is the legal date of every line below, and of the class sentence `child-5`.
+
 Corrections of lines the pre-launch audit found untrue or missing (`docs/PRE-LAUNCH-AUDIT.md`, rows A.2, A.6, A.7, L.1 to L.9, L.12). The version stays `launch-1`: on 24 Dec Production had 3 accounts, all Aditya's or test accounts, and **0** yeses to `launch-1`, so nobody agreed to the old words. The lawyer hasn't answered yet (LAWYER-CHECKS rows 70 to 76: waiting).
 
 **New consent sentence `child-5`**, for the class box only. `child-1` stays on record with its old words and is still used on the trial box. Each yes saves the version of the sentence that was on the screen; a class box left open with older words is refused and shows the new one.
