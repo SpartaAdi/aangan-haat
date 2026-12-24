@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { Button } from "@/components/ui/button";
 import { CLASS_CONSENT_VERSION } from "@/lib/consent/child-versions";
 import type { InviteOutcome } from "@/lib/roster/invite";
@@ -60,7 +61,7 @@ export function JoinFlow({ token, host, done = false }: { token: string; host: s
       <label className="flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 bg-surface p-3" data-testid="join-consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 size-6 shrink-0 accent-brand" data-testid="join-consent-box" />
         <span className="min-w-0 text-body text-ink">
-          <span className="break-words">{tc("boxClassNoName", { host: host ?? tc("theHost") })}</span>{" "}
+          <span className="break-words"><KeepPairs text={tc("boxClassNoName", { host: host ?? tc("theHost") })} /></span>{" "}
           <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-4">{tc("privacy")}</a>
         </span>
       </label>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { answerMatch } from "@/app/(resident)/updates/actions";
+import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { CLASS_CONSENT_VERSION } from "@/lib/consent/child-versions";
 import { notify } from "@/lib/toast";
 
@@ -65,9 +66,13 @@ export function MatchCards({ cards }: { cards: Card[] }) {
             />
             <span className="min-w-0 text-body text-ink">
               <span className="break-words">
-                {c.child?.trim()
-                  ? tc("boxClass", { child: c.child.trim(), host: c.host?.trim() || tc("theHost") })
-                  : tc("boxClassNoName", { host: c.host?.trim() || tc("theHost") })}
+                <KeepPairs
+                  text={
+                    c.child?.trim()
+                      ? tc("boxClass", { child: c.child.trim(), host: c.host?.trim() || tc("theHost") })
+                      : tc("boxClassNoName", { host: c.host?.trim() || tc("theHost") })
+                  }
+                />
               </span>{" "}
               <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-4">{tc("privacy")}</a>
             </span>

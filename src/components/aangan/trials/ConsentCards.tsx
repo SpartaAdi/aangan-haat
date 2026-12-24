@@ -3,6 +3,7 @@
 import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { CLASS_CONSENT_VERSION } from "@/lib/consent/child-versions";
 import { answerChildConsent } from "@/lib/trials/actions";
 
@@ -54,7 +55,7 @@ function Card({ c, locale, onDone }: { c: ConsentCard; locale: "en" | "hi"; onDo
       <label className="mt-3 flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 p-3">
         <input type="checkbox" checked={ticked} onChange={(e) => setTicked(e.target.checked)} className="mt-1 size-6 shrink-0 accent-brand" data-testid="consent-card-box" />
         <span className="min-w-0 text-body text-ink">
-          <span className="break-words">{t("boxClass", { child, host })}</span>{" "}
+          <span className="break-words"><KeepPairs text={t("boxClass", { child, host })} /></span>{" "}
           <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-4">{t("privacy")}</a>
         </span>
       </label>

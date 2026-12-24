@@ -143,7 +143,7 @@ Stay signed in for 12 months on that phone.
 Google users are then asked for a mobile number (hosts: required and verified by SMS, because parents contact them on WhatsApp; residents: optional).
 
 ### 5.6 Accessibility switches (Profile)
-- **Bigger text** toggle: scales the whole type ramp by 1.2 (body 16 → 19 px). Layouts must hold at both sizes and in Hindi.
+- **Bigger text** toggle: scales the whole type ramp by 1.2 (body 16 → 19 px). Layouts must hold at both sizes and in Hindi. A pair with a slash ("सकता/सकती", "का/की") stays on one line: in a child's consent sentence, draw the text with `<KeepPairs>` (S-AUDIT clean-up, 24 Dec 2026). Never add an invisible character to the message file for this.
 - **Need help? WhatsApp Aditya** button on every home screen (resident Home and host Today) and in Profile: opens WhatsApp to the Aangan number with "Hi Aditya, I need help with: " pre-filled.
 
 ## 6. Key screens
