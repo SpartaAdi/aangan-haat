@@ -1,13 +1,10 @@
 -- S-AUDIT 2a · What the legal pages say about keeping and deleting is now what the database does. Additive: one new
--- nullable column, one new trigger, functions replaced with the same arguments.
+-- trigger, functions replaced with the same arguments.
 --   · Take-back of a child's details, and the 90-day clean-up: the host's typed discount reason goes too.
 --   · A tiffin customer's row goes 13 months after the last tiffin, like the dues.
 --   · No to alerts: every phone's alert address of that person is deleted, whichever screen it came from.
 --   · Page-open totals are kept 180 days.
 --   · my_consents also gives the Host Agreement tick.
-
-alter table public.tiffin_plan add column off_on date;
-comment on column public.tiffin_plan.off_on is 'Set by the nightly job: the day it found the plan switched off; null while it is on.';
 
 create or replace function private.child_remove(p_student uuid, p_actor uuid)
  RETURNS boolean
@@ -171,7 +168,8 @@ begin
   delete from public.tiffin_subscriber s using public.tiffin_plan p, public.business b
    where p.id = s.plan_id and b.id = s.business_id
      and date_trunc('month', least(s.ends_on, p.off_on, (b.closed_at at time zone 'Asia/Kolkata')::date))
-         < date_trunc('month', private.india_today()) - interval '13 months';
+         < date_trunc('month', private.india_today()) - interval '13 months'
+     and not exists (select 1 from public.tiffin_due d where d.subscriber_id = s.id);
   get diagnostics customers = row_count;
   if ended > 0 then perform private.audit_count(null, 'menu_drop.ended', null, ended); end if;
   if notices + dues + customers > 0 then perform private.audit_count(null, 'tiffin.purged', null, notices + dues + customers); end if;

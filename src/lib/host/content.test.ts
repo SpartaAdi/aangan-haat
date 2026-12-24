@@ -34,7 +34,7 @@ describe("page content rules (one list)", () => {
   const test = readFileSync(join(process.cwd(), "supabase/tests/database/saudit2a_page_content.test.sql"), "utf8");
   const rows = [...test.slice(test.indexOf("-- WORDS"), test.indexOf("-- END")).matchAll(/^ {2}\('(\w+)', '(.+)', (null|'\w+'), (null|'.+')\),?$/gm)];
   it("has the list of examples", () => expect(rows.length).toBeGreaterThan(95));
-  it.each(rows.map((r) => [r[1]!, r[2]!, r[3]!, r[4]!]))("%s: %s → %s", (type, text, kind, word) => {
+  it.each(rows.map((r) => [r[1]!, r[2]!.replaceAll("''", "'"), r[3]!, r[4]!]))("%s: %s → %s", (type, text, kind, word) => {
     const p = contentProblem(type, text);
     if (kind === "null") return expect(p).toBeNull();
     expect(p?.kind).toBe(kind.slice(1, -1));

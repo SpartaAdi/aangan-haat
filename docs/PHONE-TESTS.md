@@ -335,3 +335,18 @@ All six switches can stay Off. **Don't give the page to the RWA yet:** the lawye
 | Step | Who | Do | Expect |
 |---|---|---|---|
 | 147 | Laptop | Admin → **RWA page** (last group in the menu). Then tap **Print** and pick Save as PDF. | The title is last month ("December 2026" on 1–2 Jan). With fewer than 5 hosts: one sentence, no numbers. Otherwise totals only and no names. On paper: one page, without the menu. If the browser adds the web address at the edge, turn off "Headers and footers" in the print window. |
+
+## S-AUDIT · Before launch: two real-iPhone checks and the corrections (steps 148–156; two phones and the laptop)
+Step 148 comes from the audit (run 1). **Before 149:** on your iPhone, in the installed app, Profile → Phone alerts is on.
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 148 | iPhone | Open **Profile**. Then switch to हिं and open **Mark attendance**. | Both open and scroll at once. Neither hangs. |
+| 149 | Second phone, then your locked iPhone | Lock your iPhone. On the second phone: Profile → Help and complaints → send a test complaint. | Within a minute your iPhone shows "Aangan · Something new in Admin. Tap to see." It names no page, person or reason. Tapping it opens Admin (it may ask for your code first). |
+| 150 | Second phone | On your test page: **Report this page** → Child safety → send. Then Admin → Reports → Resume. | The phone says we reply within 6 hours, **during reply hours**. A second alert comes. The page is back only after Resume. |
+| 151 | Parent phone, English, then हिं | Open a class invite (or My activities, on a child the host just added). Read the sentence beside the box. | It ends: "Attendance is deleted 90 days after {child} leaves the class. I can remove us any time." In Hindi it says "उम्र का ग्रुप" (age group) and the same 90 days. Nothing cut off. |
+| 152 | Host phone | Make a new **service** page and call it "Home tiffin". | A kind message names the word and sends you to a food page. Now type "Kitchen cleaning": it goes through. |
+| 153 | Host phone | Make a new **class** page: "Biryani workshop". Then change the name to "Tiffin service". | The first is fine. The second is refused and says why. |
+| 154 | Laptop, admin | Admin → **Flat checks** → Show number. Then open the document. | Each asks why first. Then the full number, or the file, opens. Audit log has a line for each, with the reason. |
+| 155 | Laptop, admin | Admin → **FSSAI**. | Numbers end in 4 digits ("…1234") until you give a reason. |
+| 156 | Parent phone | Profile → Privacy & data → **What you agreed to** → phone alerts → Take back. Then send yourself step 149 again from the other phone. | Alerts are off on every phone of that account. (Turn yours on again afterwards.) |

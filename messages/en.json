@@ -409,7 +409,8 @@
     "last": "Last name",
     "needFirst": "Please add your first name.",
     "privacy": "Public pages show your name and tower — never your flat number.",
-    "cta": "Continue"
+    "cta": "Continue",
+    "number": "Just your name, please: no flat or phone number."
   },
   "consent": {
     "title": "Before you start",
@@ -3915,7 +3916,8 @@
       "competition": "A competition must be an Event that children can come to.",
       "entered": "A child is entered, so it stays an Event and a competition.",
       "scored": "A result is saved, so the date and start time stay.",
-      "fixed": "The type, date and start time can't change any more."
+      "fixed": "The type, date and start time can't change any more.",
+      "held": "One of your pages is paused for child safety, so events can't be added or changed right now."
     },
     "comp": "This is a competition",
     "compHint": "Parents can enter their child. You record who took part and who came 1st, 2nd or 3rd.",

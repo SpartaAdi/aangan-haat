@@ -21,7 +21,7 @@ export function NameForm({ first: f0, last: l0, edit }: { first: string; last: s
   const id = useId();
   const [first, setFirst] = useState(f0);
   const [last, setLast] = useState(l0);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"needFirst" | "number" | null>(null);
   const [pending, start] = useTransition();
   return (
     <form
@@ -32,11 +32,11 @@ export function NameForm({ first: f0, last: l0, edit }: { first: string; last: s
         const form = new FormData(e.currentTarget);
         const f = String(form.get("first") ?? first);
         const l = String(form.get("last") ?? last);
-        if (!f.trim()) return setError(true);
+        if (!f.trim()) return setError("needFirst");
         start(async () => {
           if (edit) {
-            const done = await updateName({ first: f, last: l }).catch(() => ({ ok: false }));
-            if (!done.ok) return setError(true);
+            const done: Awaited<ReturnType<typeof updateName>> = await updateName({ first: f, last: l }).catch(() => ({ ok: false }));
+            if (!done.ok) return setError(done.number ? "number" : "needFirst");
             router.replace("/profile");
             void notify(edit.saved);
             return;
@@ -46,7 +46,7 @@ export function NameForm({ first: f0, last: l0, edit }: { first: string; last: s
             afterSignInStep(res.to);
             router.replace(res.to ?? "/");
           }
-          else setError(true);
+          else setError(res.reason === "number" ? "number" : "needFirst");
         });
       }}
     >
@@ -54,17 +54,17 @@ export function NameForm({ first: f0, last: l0, edit }: { first: string; last: s
         <label htmlFor={`${id}-f`} className="block text-body font-semibold text-ink">
           {t("first")}
         </label>
-        <input id={`${id}-f`} name="first" value={first} onChange={(e) => { setFirst(e.target.value); setError(false); }} maxLength={40} autoComplete="given-name" autoCapitalize="words" aria-invalid={error || undefined} className={field} />
+        <input id={`${id}-f`} name="first" value={first} onChange={(e) => { setFirst(e.target.value); setError(null); }} maxLength={40} autoComplete="given-name" autoCapitalize="words" aria-invalid={!!error || undefined} className={field} />
       </div>
       <div>
         <label htmlFor={`${id}-l`} className="block text-body font-semibold text-ink">
           {t("last")}
         </label>
-        <input id={`${id}-l`} name="last" value={last} onChange={(e) => setLast(e.target.value)} maxLength={40} autoComplete="family-name" autoCapitalize="words" className={field} />
+        <input id={`${id}-l`} name="last" value={last} onChange={(e) => { setLast(e.target.value); setError(null); }} maxLength={40} autoComplete="family-name" autoCapitalize="words" className={field} />
       </div>
       {error && (
         <p role="alert" className="text-small text-danger">
-          {t("needFirst")}
+          {t(error)}
         </p>
       )}
       <p className="text-small text-ink-3">{t("privacy")}</p>

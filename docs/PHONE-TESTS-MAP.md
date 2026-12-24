@@ -403,3 +403,16 @@ None. No test id was added to the app; every test finds its button or text witho
 | 145 | A private note is never shown to the person; only the number in the file | s13g2-admin › 145 (@critical); pgTAP s13g2_admin | auto | Real phone: 145 |
 | 146 | The guide's saved words and "Checked on", both languages | s13g2-admin › 146; pgTAP s13g2_admin; unit food/guide | auto | Real phone: 146 |
 | 147 | Last month, totals only, no names; Print = one page without the menu; nobody else gets it | s13g2-rwa › 147 (3 tests, 2 @critical); pgTAP s13g2_rwa (47, fixed clock); unit RwaSheet, legal | auto | Real print window: 147 |
+
+## S-AUDIT · Two real-iPhone checks and the corrections (run 2a)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 148 | Profile and Hindi attendance don't hang on a real iPhone | – | manual | Only a real iPhone shows it: 148 |
+| 149, 150 | One neutral alert to an admin phone for a report or complaint; a failed alert never stops the report | unit push/admin; pgTAP saudit2a_admin_alert | auto | The lock screen of a real phone: 149, 150 |
+| 151 | The class sentence, its version saved, both languages | s-audit-2a; unit consent/child-versions; pgTAP saudit2a_class_consent | auto | Reading: 151 |
+| 152, 153 | Page content rules, with a message that names the word | s-audit-2a; unit host/content; pgTAP saudit2a_page_content | auto | Real phone: 152, 153 |
+| 154, 155 | A reason before a full number or a document; a log line each | admin; pgTAP saudit2a_admin_why; unit open-file | auto | Real screen: 154, 155 |
+| 156 | Taking back alerts forgets every phone | s-audit-2a (@critical); pgTAP saudit2a_true_lines | auto | Real phone: 156 |
+| – | Page status rules; deleting an account; the Host Agreement start date | pgTAP saudit2a_page_status, saudit2a_account_delete, saudit2a_host_agreement_since | auto | |
+| – | Backups: private place, restore, clean-up, refused token | unit backup-store; CI "Backup path (local database)" | auto | Aditya's clicks: `docs/RUNBOOK.md` › Backups |

@@ -126,7 +126,7 @@ begin
   end if;
   perform private.host_status_lock(uid);
   insert into public.account_deletion (profile_id, requested_at, due_at) values (uid, now(), due)
-    on conflict (profile_id) do update set requested_at = now(), due_at = excluded.due_at, cancelled_at = null;
+    on conflict (profile_id) do update set requested_at = now(), due_at = excluded.due_at, cancelled_at = null where public.account_deletion.started_at is null;
   for b in select x.id from public.business x where x.owner_id = uid and (x.closed_at is null or x.status <> 'draft') loop
     perform private.page_close_for_delete(b.id, uid);
   end loop;
@@ -138,6 +138,127 @@ begin
   return due;
 end;
 $$;
+
+-- Events (S13d1, S13d2): the same function, one line more.
+create or replace function public.host_event_save(p_business uuid, p_event uuid, p jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  uid uuid := (select auth.uid());
+  b public.business;
+  e public.event;
+  n public.event;
+  taken int := 0;
+  bad text;
+  comp boolean;
+  entered boolean := false;
+  scored boolean := false;
+begin
+  if uid is null then raise exception 'signed out' using errcode = '42501'; end if;
+  if p is null or jsonb_typeof(p) <> 'object' then raise exception 'bad event' using errcode = '22023'; end if;
+  -- One save at a time per page: the limit of 10 holds, and a pause can't slip in between.
+  select * into b from public.business z where z.id = p_business and z.owner_id = uid for update;
+  if not found then raise exception 'not your page' using errcode = '42501'; end if;
+  if not private.events_on(b) then raise exception 'off' using errcode = '55000'; end if;
+  if b.status <> 'live' then return jsonb_build_object('ok', false, 'problem', 'page'); end if;
+  -- S-AUDIT 2a: while Aangan checks a page of this host for child safety, their events stay as they are (Cancel still works).
+  if private.host_blocked(uid) = 'stopped' then return jsonb_build_object('ok', false, 'problem', 'held'); end if;
+  if p_event is not null then
+    select * into e from public.event x where x.id = p_event and x.business_id = b.id for update;
+    if not found then raise exception 'not yours' using errcode = '42501'; end if;
+    if e.status <> 'on' or private.event_ends(e) <= private.clock() then return jsonb_build_object('ok', false, 'problem', 'over'); end if;
+    taken := private.event_people(e.id);
+    -- S13d2 (the event row is locked: no entry or result can slip in)
+    select count(*) > 0, coalesce(bool_or(x.result is not null), false) into entered, scored
+      from public.event_entry x join public.event_rsvp r on r.id = x.rsvp_id where r.event_id = e.id;
+  end if;
+  comp := private.competitions_on(b);
+
+  n.name := btrim(coalesce(p ->> 'name', ''));
+  n.about := nullif(btrim(coalesce(p ->> 'about', '')), '');
+  n.kind := p ->> 'kind';
+  n.place := p ->> 'place';
+  n.age_band := p ->> 'age_band';
+  n.start_time := p ->> 'start_time';
+  n.end_time := p ->> 'end_time';
+  if not private.name_ok(n.name, 60) then bad := 'name';
+  elsif n.about is not null and not private.name_ok(n.about, 300) then bad := 'about';
+  elsif coalesce(n.kind, '') not in ('event', 'workshop', 'camp') then bad := 'kind';
+  elsif coalesce(p ->> 'start_date', '') !~ '^\d{4}-\d{2}-\d{2}$' or (n.kind = 'camp' and coalesce(p ->> 'end_date', '') !~ '^\d{4}-\d{2}-\d{2}$') then bad := 'date';
+  elsif coalesce(n.start_time, '') !~ '^([01]\d|2[0-3]):[0-5]\d$' or coalesce(n.end_time, '') !~ '^([01]\d|2[0-3]):[0-5]\d$' or n.end_time <= n.start_time then bad := 'time';
+  elsif coalesce(n.place, '') not in ('home', 'clubhouse') then bad := 'place';
+  elsif coalesce(n.age_band, '') not in ('2-4', '5-7', '8-10', '11-13', 'adults') then bad := 'ages';
+  elsif coalesce(p ->> 'seats', '') !~ '^\d{0,3}$' or (nullif(p ->> 'seats', '') is not null and (p ->> 'seats')::int not between 1 and 500) then bad := 'seats';
+  elsif coalesce(p ->> 'price', '') !~ '^\d{0,6}$' or coalesce(nullif(p ->> 'price', ''), '0')::int > 100000 then bad := 'price';
+  end if;
+  if bad is not null then return jsonb_build_object('ok', false, 'problem', bad); end if;
+  begin
+    n.start_date := (p ->> 'start_date')::date;
+    n.end_date := case when n.kind = 'camp' then (p ->> 'end_date')::date else n.start_date end;
+  exception when others then -- 31 February
+    return jsonb_build_object('ok', false, 'problem', 'date');
+  end;
+  n.age_band_to := private.band_to(n.age_band, p ->> 'age_band_to');
+  n.seats := nullif(p ->> 'seats', '')::int;
+  n.price := coalesce(nullif(p ->> 'price', '')::int, 0);
+  if n.end_date < n.start_date then return jsonb_build_object('ok', false, 'problem', 'date'); end if;
+  if n.end_date > n.start_date + 13 then return jsonb_build_object('ok', false, 'problem', 'days'); end if;
+  if n.start_date > private.india_today() + 365 then return jsonb_build_object('ok', false, 'problem', 'far'); end if;
+  -- S13d2: with a result saved, the day and the start stay. Off = the same rule in words that say nothing of competitions.
+  if scored and (n.start_date, n.start_time) is distinct from (e.start_date, e.start_time) then
+    return jsonb_build_object('ok', false, 'problem', case when comp then 'scored' else 'fixed' end);
+  end if;
+  -- A camp that has begun can still get a new end or a new time; its start can't move into the past.
+  if private.event_ends(n) <= private.clock()
+     or (private.event_starts(n) <= private.clock() and (p_event is null or private.event_starts(e) > private.clock() or n.start_date <> e.start_date)) then
+    return jsonb_build_object('ok', false, 'problem', 'past');
+  end if;
+  if n.age_band <> 'adults' and n.end_time::time - n.start_time::time > interval '4 hours' then return jsonb_build_object('ok', false, 'problem', 'hours'); end if;
+  if n.place = 'home' and b.tower_id is null and not exists (select 1 from public.profile q where q.id = uid and q.tower_id is not null) then
+    return jsonb_build_object('ok', false, 'problem', 'tower');
+  end if;
+  if n.seats is not null and n.seats < taken then return jsonb_build_object('ok', false, 'problem', 'taken', 'taken', taken); end if;
+  if p_event is not null and n.age_band = 'adults' and exists (select 1 from public.event_rsvp r where r.event_id = e.id and r.children > 0) then
+    return jsonb_build_object('ok', false, 'problem', 'children');
+  end if;
+  -- S13d2: a competition is one Event that children can come to. No `competition` sent, or the switch Off: it stays as it is.
+  n.competition := case when comp and p ? 'competition' then coalesce(p ->> 'competition' = 'true', false) else coalesce(e.competition, false) end;
+  if entered and (n.kind <> e.kind or not n.competition) then
+    return jsonb_build_object('ok', false, 'problem', case when comp then 'entered' else 'fixed' end);
+  end if;
+  if n.competition and (n.kind <> 'event' or n.age_band = 'adults') then
+    if comp and p ->> 'competition' = 'true' then return jsonb_build_object('ok', false, 'problem', 'competition'); end if;
+    n.competition := false;
+  end if;
+  if nullif(p ->> 'photo', '') is not null then
+    select ph.id into n.photo_id from public.business_photo ph
+     where ph.id::text = p ->> 'photo' and ph.business_id = b.id and ph.status = 'live' and ph.moved_at is not null;
+    if not found then return jsonb_build_object('ok', false, 'problem', 'photo'); end if;
+  end if;
+
+  if p_event is null then
+    if (select count(*) from public.event x where x.business_id = b.id and x.status = 'on' and private.event_ends(x) > private.clock()) >= 10 then
+      return jsonb_build_object('ok', false, 'problem', 'limit');
+    end if;
+    if not public.rate_limit_hit('event_new', md5(uid::text), 30, 86400) then return jsonb_build_object('ok', false, 'problem', 'daily'); end if;
+    insert into public.event (business_id, name, about, kind, start_date, end_date, start_time, end_time, place, age_band, age_band_to, seats, price, photo_id, competition)
+    values (b.id, n.name, n.about, n.kind, n.start_date, n.end_date, n.start_time, n.end_time, n.place, n.age_band, n.age_band_to, n.seats, n.price, n.photo_id, n.competition)
+    returning id into n.id;
+    perform private.audit_count(uid, 'event.added', 'business:' || b.id::text, 1);
+    return jsonb_build_object('ok', true, 'id', n.id, 'changed', false);
+  end if;
+  update public.event x set name = n.name, about = n.about, kind = n.kind, start_date = n.start_date, end_date = n.end_date, start_time = n.start_time,
+         end_time = n.end_time, place = n.place, age_band = n.age_band, age_band_to = n.age_band_to, seats = n.seats, price = n.price, photo_id = n.photo_id, competition = n.competition, updated_at = now()
+   where x.id = e.id;
+  perform private.audit_count(uid, 'event.changed', 'business:' || b.id::text, 1);
+  return jsonb_build_object('ok', true, 'id', e.id, 'changed',
+    taken > 0 and (e.start_date, e.end_date, e.start_time, e.end_time, e.place) is distinct from (n.start_date, n.end_date, n.start_time, n.end_time, n.place));
+end;
+$function$
+;
 
 -- ---------- 3. The admin's actions ----------
 create or replace function public.admin_page_status(p_business uuid, p_action text, p_reason text default null, p_note text default null) returns void
@@ -208,9 +329,19 @@ begin
       update public.business x set stop_reason = why, stop_note = null, stop_at = now(), status_reason = why, status_note = null
        where x.id = r.business_id and x.stop_reason is distinct from 'child_safety';
       perform private.audit(uid, 'page.paused', 'business:' || r.business_id::text, why);
+    elsif st = 'paused' and why = 'child_safety' then
+      -- Paused for something else already: the weightier reason takes over.
+      update public.business x set status_reason = why, status_note = null, status_at = now()
+       where x.id = r.business_id and x.status_reason is distinct from why;
+      if found then perform private.audit(uid, 'page.paused', 'business:' || r.business_id::text, why); end if;
     end if;
   elsif p_action = 'unpublish' then
-    if st in ('live', 'paused') then perform public.admin_page_status(r.business_id, 'unpublish', why); end if;
+    if st in ('live', 'paused') then perform public.admin_page_status(r.business_id, 'unpublish', why);
+    elsif st = 'draft' and why = 'child_safety' then
+      update public.business x set stop_reason = why, stop_note = null, stop_at = now(), status_reason = why, status_note = null
+       where x.id = r.business_id and x.stop_reason is distinct from why;
+      if found then perform private.audit(uid, 'page.unpublished', 'business:' || r.business_id::text, why); end if;
+    end if;
   end if;
   update public.page_report x
      set status = 'closed', closed_at = now(), closed_by = uid,

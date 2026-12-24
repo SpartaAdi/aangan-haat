@@ -22,7 +22,7 @@ export async function requestDelete(): Promise<void> {
 
 export async function keepAccount(): Promise<void> {
   if (!(await accountOrGuest())) redirect("/signin?next=/profile/delete");
-  const { error } = await (await createSupabaseServer()).rpc("account_delete_cancel");
+  const { data, error } = await (await createSupabaseServer()).rpc("account_delete_cancel");
   revalidatePath("/", "layout");
-  redirect(error ? "/profile/delete?e=keep" : "/profile/delete?kept=1");
+  redirect(error || data !== true ? "/profile/delete?e=keep" : "/profile/delete?kept=1");
 }

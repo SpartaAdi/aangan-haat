@@ -163,10 +163,14 @@ export async function verifyEmailCode(input: { email: string; code: string; loca
 }
 
 // ---------- name ----------
-export async function saveName(input: { first: string; last: string; local?: LocalAnswers }): Promise<ActionResult> {
+/** The first name shows on public pages, so a flat or phone number isn't a name. */
+const nameHasNumber = (name: string) => ["flat", "phone"].includes(contentProblem(null, name)?.kind ?? "");
+
+export async function saveName(input: { first: string; last: string; local?: LocalAnswers }): Promise<ActionResult | { ok: false; reason: "number" }> {
   const first = input.first.trim().replace(/\s+/g, " ");
   const last = input.last.trim().replace(/\s+/g, " ");
   if (!first || first.length > 40 || last.length > 40) return { ok: false, reason: "invalid_input" };
+  if (nameHasNumber(`${first} ${last}`)) return { ok: false, reason: "number" };
   const account = await loadAccountFresh();
   if (!account) return { ok: true, to: "/signin" };
   const supabase = await createSupabaseServer();
@@ -176,10 +180,11 @@ export async function saveName(input: { first: string; last: string; local?: Loc
 }
 
 /** Profile → Edit name (after sign-up). Same rules as the sign-up step; stays on Profile. */
-export async function updateName(input: { first: string; last: string }): Promise<{ ok: boolean }> {
+export async function updateName(input: { first: string; last: string }): Promise<{ ok: boolean; number?: boolean }> {
   const first = String(input.first ?? "").trim().replace(/\s+/g, " ");
   const last = String(input.last ?? "").trim().replace(/\s+/g, " ");
   if (!first || first.length > 40 || last.length > 40) return { ok: false };
+  if (nameHasNumber(`${first} ${last}`)) return { ok: false, number: true };
   const account = await loadAccountFresh();
   if (!account) return { ok: false };
   const supabase = await createSupabaseServer();

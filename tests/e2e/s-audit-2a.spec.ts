@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase, localEnv, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
+import { emailCode, hasLocalSupabase, localEnv, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
-import { q, sql, tag, uuid, type Person } from "./phone-helpers";
+import { expectFits, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { totp } from "./totp";
 
 /**
  * S-AUDIT run 2a — against the LOCAL Supabase. The rules themselves are pgTAP (saudit2a_*.test.sql); here is what a
@@ -12,7 +13,9 @@ import { q, sql, tag, uuid, type Person } from "./phone-helpers";
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
 
+// No surname that is also an everyday word ("Host"): the clean-up of typed notes would replace that word everywhere.
 const RUN = tag();
+const SHOTS = process.env.SHOTS;
 
 function page(owner: string, type: string, category: string, name: string, extra = "'draft', null, null"): { id: string; code: string } {
   const id = uuid(
@@ -137,6 +140,23 @@ type Sent = { profile: string; endpoint: string; title: string; body: string; ta
 const sentTo = (profile: string): Sent[] =>
   existsSync(PUSH_LOG) ? readFileSync(PUSH_LOG, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Sent).filter((s) => s.profile === profile) : [];
 
+test("@critical a host's name is a name: a phone or flat number is refused, by the app and by a direct call", async ({ browser, baseURL }) => {
+  const host = await fastSignIn(browser, baseURL!, "Kiran", "Fernandes", true);
+  const p = host.page;
+  await p.goto("/profile/name");
+  await untilLive(p.getByLabel("First name"));
+  for (const typed of ["9876543210", "B2-102"]) {
+    await p.getByLabel("First name").fill(typed);
+    await p.locator("form").getByRole("button").click();
+    await expect(p.locator("form").getByRole("alert")).toHaveText("Just your name, please: no flat or phone number.");
+  }
+  expect(sql(`select full_name from public.profile where id = '${host.id}'`)).toBe("Kiran Fernandes");
+  await p.getByLabel("First name").fill("Kiran J.");
+  await p.locator("form").getByRole("button").click();
+  await p.waitForURL(/\/profile$/);
+  expect(sql(`select full_name from public.profile where id = '${host.id}'`)).toBe("Kiran J. Fernandes");
+});
+
 test.describe("a report or complaint reaches an admin phone", () => {
   const phone = (profile: string, end: string, origin: string) =>
     sql(`insert into public.push_subscription (profile_id, endpoint, p256dh, auth, origin)
@@ -146,9 +166,9 @@ test.describe("a report or complaint reaches an admin phone", () => {
     test.setTimeout(90_000);
     const origin = new URL(baseURL!).origin;
     const [admin, host, neighbour] = await Promise.all([
-      fastSignIn(browser, baseURL!, "Asha", "Admin"),
-      fastSignIn(browser, baseURL!, "Hina", "Host", true),
-      fastSignIn(browser, baseURL!, "Nita", "Neighbour"),
+      fastSignIn(browser, baseURL!, "Asha", "Bhatnagar"),
+      fastSignIn(browser, baseURL!, "Hina", "Kulkarni", true),
+      fastSignIn(browser, baseURL!, "Nita", "Sodhi"),
     ]);
     sql(`update public.profile set roles = '{resident,admin}' where id = '${admin.id}'`);
     sql(`insert into public.consent (profile_id, purpose, granted, text_version, locale) values ('${admin.id}', 'alerts', true, 'launch-1', 'en')`);
@@ -186,7 +206,7 @@ test.describe("a report or complaint reaches an admin phone", () => {
 
 test.describe("What you agreed to", () => {
   test("@critical lists the Host Agreement; taking back alerts forgets every phone", async ({ browser, baseURL }) => {
-    const host = await fastSignIn(browser, baseURL!, "Rima", "Host", true);
+    const host = await fastSignIn(browser, baseURL!, "Rima", "Kulkarni", true);
     sql(`insert into public.host_agreement_acceptance (profile_id, version, locale) values ('${host.id}', 'launch-1', 'en')`);
     sql(`insert into public.consent (profile_id, purpose, granted, text_version, locale) values ('${host.id}', 'alerts', true, 'launch-1', 'en')`);
     for (const end of ["one", "two"])
@@ -207,11 +227,11 @@ test.describe("What you agreed to", () => {
 test.describe("the class consent sentence", () => {
   test("@critical the version saved is the version shown, in English and in Hindi", async ({ browser, baseURL }) => {
     test.setTimeout(90_000);
-    const host = await fastSignIn(browser, baseURL!, "Meher", "Host", true);
+    const host = await fastSignIn(browser, baseURL!, "Meher", "Kulkarni", true);
     const mine = page(host.id, "class", "dance", `Meher Kathak ${RUN}`, "'live', now(), null");
     const batch = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle) values ('${mine.id}', 'Evening', '{1,3}', '17:00', '18:00', '5-7', 10, 1500, 'monthly') returning id`));
     for (const [locale, words] of [["en", "Attendance is deleted 90 days after Tara leaves the class."], ["hi", "Tara के क्लास छोड़ने के 90 दिन बाद अटेंडेंस हटा दी जाएगी।"]] as const) {
-      const parent = await fastSignIn(browser, baseURL!, "Paro", "Parent", false, { locale });
+      const parent = await fastSignIn(browser, baseURL!, "Paro", "Dhillon", false, { locale });
       const child = uuid(sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band) values ('${mine.id}', '${parent.mobile.replace(/\D/g, "")}', 'Paro', 'Tara', '5-7') returning id`));
       sql(`insert into public.enrollment (batch_id, student_id) values ('${batch}', '${child}')`);
       const p = parent.page;
@@ -224,5 +244,84 @@ test.describe("the class consent sentence", () => {
       await expect(p.getByTestId("match-card")).toHaveCount(0);
       expect(sql(`select text_version || '|' || granted || '|' || locale from public.consent where profile_id = '${parent.id}' and purpose = 'child_data' and subject_ref = '${child}'`)).toBe(`child-5|true|${locale}`);
     }
+  });
+});
+
+test.describe("every changed screen at 320 px", () => {
+  const VIEWS = [{ locale: "en", large: false }, { locale: "hi", large: false }, { locale: "hi", large: true }] as const;
+  test("host, parent and the updated terms: English, Hindi, Bigger text", async ({ browser, baseURL }, info) => {
+    test.setTimeout(240_000);
+    const host = await fastSignIn(browser, baseURL!, "Lakshmi", "Venkataraman", true);
+    sql(`insert into public.host_agreement_acceptance (profile_id, version, locale) values ('${host.id}', 'launch-1', 'en')`);
+    page(host.id, "class", "dance", `Lakshmi Kathak ${RUN}`, "'paused', now(), 'child_safety'");
+    const second = page(host.id, "service", "tailoring", `Lakshmi Tailoring ${RUN}`);
+    await pick(host, baseURL!, second.id);
+    const parent = await fastSignIn(browser, baseURL!, "Paro", "Dhillon");
+    const cls = page(host.id, "class", "dance", `Lakshmi Evening ${RUN}`, "'live', now(), null");
+    const batch = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle) values ('${cls.id}', 'Evening', '{1,3}', '17:00', '18:00', '5-7', 10, 1500, 'monthly') returning id`));
+    const child = uuid(sql(`insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band) values ('${cls.id}', '${parent.mobile.replace(/\D/g, "")}', 'Paro', 'Tara', '5-7') returning id`));
+    sql(`insert into public.enrollment (batch_id, student_id) values ('${batch}', '${child}')`);
+    const older = await fastSignIn(browser, baseURL!, "Olga", "Fernandes");
+    sql(`insert into public.consent (profile_id, purpose, granted, text_version, locale) select '${older.id}', p, true, 'pilot-1', 'en' from unnest(array['adult_declaration','terms_privacy']) p`);
+    const screens = [
+      { who: host, path: "/host", name: "host-home", id: "" },
+      { who: host, path: "/host/pages", name: "your-pages", id: "" },
+      { who: host, path: "/host/publish", name: "publish-blocked", id: "publish-blocked" },
+      { who: host, path: "/profile/delete", name: "delete-account", id: "" },
+      { who: host, path: "/profile/consents", name: "what-you-agreed-to", id: "consent-host-agreement" },
+      { who: parent, path: "/activities", name: "class-consent", id: "match-consent" },
+      { who: older, path: "/signin/updated", name: "updated-terms", id: "reaccept-means" },
+    ];
+    for (const v of VIEWS)
+      for (const s of screens) {
+        const small = await sameUser(browser, baseURL!, s.who, { width: 320, ...v });
+        await small.page.goto(s.path);
+        if (s.id) await expect(small.page.getByTestId(s.id).first()).toBeVisible();
+        const label = `${s.name}-320-${v.locale}${v.large ? "-bigger" : ""}`;
+        await expectFits(small.page, info, label);
+        if (SHOTS) await small.page.screenshot({ path: `${SHOTS}/${label}.png`, fullPage: true });
+        await small.context.close();
+      }
+  });
+
+  test("Admin: the reason step on Flat checks, FSSAI and Pages", async ({ browser, baseURL }, info) => {
+    test.setTimeout(180_000);
+    const boss = await fastSignIn(browser, baseURL!, "Aditi", "Bhatnagar");
+    const long = await fastSignIn(browser, baseURL!, "Venkatalakshmi", "Subramanian", true);
+    sql(`insert into public.verification_request (profile_id, flat_no, method, file_kind, file_path, status, submitted_at) values ('${long.id}', 'B24-1902', 'maintenance_bill', 'image', '${long.id}/none.jpg', 'pending', now())`);
+    sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, fssai_no, fssai_status) values ('${long.id}', 'food', 'snacks', ${q(`Venkatalakshmi snacks ${RUN}`)}, 'tower', (select id from public.tower where code = 'B24'), '21225008000123', 'pending')`);
+    page(long.id, "class", "dance", `Venkatalakshmi Bharatanatyam ${RUN}`, "'paused', now(), 'child_safety'");
+    sql(`update public.profile set roles = '{resident,admin}' where id = '${boss.id}'`);
+    const a = boss.page;
+    const address = `s2a-${boss.mobile}@example.com`;
+    await a.goto("/admin");
+    await a.getByLabel("Email").fill(address);
+    await a.getByRole("button", { name: "Send a code to this email" }).click();
+    await a.getByLabel("Code from the email").fill(await emailCode(address));
+    await a.getByRole("button", { name: "Add this email" }).click();
+    await a.getByRole("button", { name: "Show the QR code" }).click();
+    const secret = (await a.locator("code").innerText()).trim();
+    await a.getByLabel("6-digit code").fill(totp(secret));
+    await a.getByRole("button", { name: "Confirm and open the console" }).click();
+    await expect(a.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+    for (const large of [false, true]) {
+      const small = await sameUser(browser, baseURL!, boss, { width: 320, locale: "en", large });
+      for (const [path, name] of [["/admin/flats", "admin-flats"], ["/admin/fssai", "admin-fssai"], ["/admin/pages", "admin-pages"]] as const) {
+        await small.page.goto(path);
+        const row = small.page.getByText(/Venkatalakshmi/).first();
+        await expect(row).toBeVisible();
+        const show = small.page.getByTestId("phone-show").first();
+        if (name !== "admin-pages") {
+          await untilLive(show);
+          await show.click();
+          await expect(small.page.getByTestId("phone-why").first()).toBeVisible();
+        }
+        const label = `${name}-320${large ? "-bigger" : ""}`;
+        await expectFits(small.page, info, label);
+        if (SHOTS) await small.page.screenshot({ path: `${SHOTS}/${label}.png` });
+      }
+      await small.context.close();
+    }
+    sql(`update public.profile set roles = '{resident}' where id = '${boss.id}'`);
   });
 });
