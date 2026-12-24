@@ -4,6 +4,8 @@
 import { chromium } from '@playwright/test';
 const U = new URL('../../prototype.html', import.meta.url).href + '#';
 const J = {
+  'host page keeps its facts, legal links and WhatsApp word': ['link', [], /On Aangan since Sep 2026 · 104 classes held[\s\S]*Terms[\s\S]*Privacy[\s\S]*Complaints[\s\S]*\nWhatsApp\n/],
+  'food page keeps its month, no classes': ['parent', ['go|p|anita'], /On Aangan since Oct 2026\n(?![\s\S]*classes held)[\s\S]*Terms[\s\S]*Privacy[\s\S]*Complaints/],
  'two absent': ['class', ['go|att|b1','mark|b1|s5','mark|b1|s6','rest|b1'], /10 present · 2 absent/],
  'later class': ['class', ['go|att|b2','rest|b2'], /present/],
  'correct a mark': ['class', ['go|att|b1','rest|b1','mark|b1|s5'], /1 absent|2 absent/],

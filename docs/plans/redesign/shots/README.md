@@ -13,7 +13,7 @@ Left: today's app, running on a test database. Right: the prototype. Both at 320
 | [Food host · Today](07-food-today.webp) | 913 | 1,015 |
 | [Parent · Home](08-parent-home.webp) | 2,972 | 1,604 |
 | [Parent · My activities → My classes](09-my-classes.webp) | 1,986 | 665 |
-| [The page a WhatsApp link opens](10-host-page.webp) | 1,689 | 938 |
+| [The page a WhatsApp link opens](10-host-page.webp) | 1,689 | 1,012 |
 | [Hindi, bigger text, very full · Today](11-hindi-full-today.webp) | 3,913 | 1,201 |
 | [Hindi, bigger text, very full · Attendance](12-hindi-full-attendance.webp) | 4,285 | 1,851 |
 | [Hindi, bigger text, very full · Fees](13-hindi-full-fees.webp) | 6,400 | 3,408 |

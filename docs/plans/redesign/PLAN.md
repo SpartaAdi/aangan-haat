@@ -1,6 +1,6 @@
 # Aangan Haat · Redesign plan (R0)
 
-**Status: waiting for Aditya's yes.** Nothing here is built. 24 Dec 2026.
+**Status: neighbours first (Aditya, 24 Dec 2026).** Q5 is answered: yes. Q1 to Q4 come after the test. Nothing here is built.
 Try it: `prototype.html` (Aditya has a private link; the file itself opens in any browser) · Test it on neighbours: `TRY-IT.md` · Before and after: `shots/`
 
 ## In plain English
@@ -259,6 +259,7 @@ One row for every feature and setting. I started from PRODUCT.md and checked aga
 | Demand box ("Didn't find it?") | Neighbour, hosts | Rarely | End of the list, empty searches | Same | Tell neighbours what you need → **Ask for it** / बताएं क्या चाहिए | "Hosts see what neighbours ask for. Never your name." (C.7) | RENAME |
 | Saved | Resident | Rarely | A whole tab | Chip on Home | Saved – / सेव किए | – | MOVE |
 | Listing page | Everyone | Weekly | `/p/…` | Same address | – | Who, when, how much, where, seats on the first screen | IMPROVE |
+| "On Aangan since … · … classes held" | Parent: facts instead of praise | Once | Listing page, under the name | Same place, one line | – / सितंबर 2026 से आंगन पर · 104 क्लास हुईं | Same rules as today: every live page shows its first month; classes only on a class page, and only from 10 | KEEP |
 | Free trial | Parent | Rarely | Sheet on the page | Same | Book free trial – | Remembers what you were booking through sign-in | IMPROVE |
 | Ask for a seat, batch-mates | Parent | Rarely | Listing page | Same | – | – | KEEP |
 | Order on WhatsApp, custom order | Buyer | Weekly | Food page | Same | – | The button is there before sign-in and says why it asks | KEEP |
@@ -291,7 +292,7 @@ One row for every feature and setting. I started from PRODUCT.md and checked aga
 | Download my data | Your right | Rarely | Profile | Privacy & data | – | Host Agreement tick, food declaration, FSSAI checks, tiffin notices added (A.14) | KEEP |
 | What you agreed to | Your right | Rarely | Profile | Privacy & data | – | – | KEEP |
 | Delete my account | Your right | Once | More, in one list with business rows | Privacy & data | – | Reach 3 taps on purpose | MOVE |
-| Terms, Privacy, Host Agreement, contact | Your right | Rarely | Profile, foot of pages | Same | – | – | KEEP |
+| Terms, Privacy, Complaints, Host Agreement | Your right | Rarely | Profile, foot of every host's page | Same, on **every** host's page, also before signing in | – | The prototype shows Terms · Privacy · Complaints; Host Agreement stays in the row as today | KEEP |
 | Need help?, complaints | Everyone | Rarely | Three places | One button on More, Profile and error screens | Need help? – / मदद चाहिए? | Opens WhatsApp with the name of the screen, nothing else | IMPROVE |
 | See the welcome screens again | Nobody | Never | Settings | Gone | – | Plain: helps nobody | HIDE |
 | Switch between host and resident | Host | Weekly | More, 0.7 screens down | Pill at the top | – → **⇄ Resident**, **⇄ Host** | One tap | IMPROVE |
@@ -348,7 +349,7 @@ What isn't there on day one: waitlist, second class, pausing a fee, discounts, p
 | `/profile/legal` | EXISTS | – |
 | `/profile/data`, `/profile/consents`, `/profile/delete` | EXISTS | Behind one row, "Privacy & data" (this name is in the legal text) |
 | `/profile/ratings` | EXISTS | – |
-| `/p/[code]/[[...slug]]` | WEAKER | The front door: who, when, how much, where, seats on the first screen |
+| `/p/[code]/[[...slug]]` | WEAKER | The front door: who, when, how much, where, seats on the first screen. Stays: "On Aangan since … · … classes held" under the name, Terms · Privacy · Complaints at the foot |
 | `/event/[id]` | WEAKER | G.6: an ended or cancelled event says so and no longer "You're going" |
 | `/event/certificate/[entry]` | EXISTS | – |
 | `/report/[code]` | EXISTS | – |
@@ -459,7 +460,7 @@ What someone wants next, without leaving. "Sheet" = slides up over the same page
 | | Pay | Shows on the strip when a fee is due |
 | | Only food, only weekends | Chips and Filter, the list changes under your finger |
 | **A host's page** | Which batch fits a 6-year-old | Batches show ages; the trial picks the one that fits |
-| | Ask before booking | WhatsApp beside the main button |
+| | Ask before booking | The green **WhatsApp** button beside the main one, icon and word. Not signed in: it asks for that first, as today, because only signed-in neighbours get a host's number. The prototype skips this step |
 | | Go back to this later | Save, or share it to yourself |
 | **My classes** | When is the next class, was she there | On the card |
 | | Older months | "Older months" opens in place |
@@ -582,7 +583,7 @@ Counted by driving the app today; "after" was counted in the prototype. The tria
 | Seven "Host states" taps, one screen each | One screen, seven lines, each still answered by hand. Nothing is pre-answered |
 
 ### WhatsApp link to trial (5 screens)
-1. **The page.** Who, ages, days, price, tower, seats on the first screen. One button: "Book free trial · Mon 5 PM".
+1. **The page.** Who, ages, days, price, tower, seats on the first screen. One main button: "Book free trial · Mon 5 PM"; beside it, smaller, "WhatsApp".
 2. **The trial.** Batch and day are already chosen (change with one tap); child's first name, age group, the consent tick.
 3. **Your mobile.** Above it: "Trial at Meera's Kathak, Mon 28 Dec, 5 PM", so nobody wonders where it went.
 4. **The code.** Fills itself from the SMS where the phone allows it.
@@ -912,7 +913,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **R1 · New clothes** | The look's colours, sizes and parts on every screen. Small button for language and text size. One-tap pill. One prompt at a time (without tools). All renames that don't move a screen. Dates in letters (G.5), ended events (G.6), the three accessibility faults (G.4), untrue lines (C.7), the full address in `more_row_tap` (E.3). Logo, icon, share picture, error, empty and offline screens. **Bars stay as they are** | None | Shared part 149.9 → ≤ 150; Mark attendance ≤ 161.4; class page ≤ 168.4 | `phone-layout`, a11y, icons, share picture, language, prompts, events | Sign-in, consent words unchanged, attendance, privacy pages |
 | **R2a · Today and Students** | Four host tabs. Today for the person. Students tab with find box and batch strip. Orders and Jobs in the same place for other hosts. Batch screen. Attendance in two columns. My page and More in their first new shape, so that no row is lost | None | Today ≤ 160; Students ≤ 160; Mark attendance ≤ 161.4 | host-today, batches, attendance, food-today, jobs, two-page host | Attendance, host sees only own students, RLS |
 | **R2b · Fees and messages** | Student card. Paid in the row with Undo. Remind all, one by one. Copy on both messages (C.3). Message in one screen. Change time with "Every week" and its message. Hint about the child's name (A.8). Tiffin payments in Excel | None | Fees ≤ 162; Message ≤ 163; student card ≤ 30 on tap | fees, message, time change, extra class, roster, exports | **Money**, message goes only to own parents, attendance |
-| **R3a · The front door** | Host's page. Trial that remembers. Mobile first sign-in. Name and ticks on one screen. Home without questions; tower when needed (G.1). Old set-up addresses open Home | None (columns stay, new rows leave them empty) | Page ≤ 159; Home ≤ 161; trial sheet ≤ 30 | listing, trial, sign-in, consent, onboarding, search | **Sign-in, consent, privacy, children** |
+| **R3a · The front door** | Host's page, with its facts line, the legal links at the foot and the word on the WhatsApp button (`legal.spec.ts` and `s13e-trust.spec.ts` hold the first two). Trial that remembers. Mobile first sign-in. Name and ticks on one screen. Home without questions; tower when needed (G.1). Old set-up addresses open Home | None (columns stay, new rows leave them empty) | Page ≤ 159; Home ≤ 161; trial sheet ≤ 30 | listing, trial, sign-in, consent, onboarding, search, legal, trust | **Sign-in, consent, privacy, children** |
 | **R3b · The parent's side** | Three resident tabs. Child strip. "Can't come?". My classes. Shorter class page. Alerts folded by day. One legal line renamed | None | Home ≤ 162; class page ≤ 166 (from 168.4) | activities, class page, updates, saved, deletion | Parent sees only own child, consent card, privacy |
 | **R4a · Becoming a host** | Set-up in 8 screens. My page final. Send for checking. More rows in Download my data (A.14); half-finished sign-ups (A.17) | 1 nullable column for "asked to go live", 1 for the tick's time and version if none fits | Set-up ≤ 163; My page ≤ 163 | onboarding-host, publish, claim, admin approve, data export | **Consent and Host Agreement tick, food can't go live without FSSAI**, admin rules |
 | **R4b · Extra tools and desktop** | Extra tools with one switch each. Reminder. Offers under one roof. Side rail above 1024 px. Poster and certificate in the new look | **New table `host_extra`** with its row rules, export, deletion, RETENTION | Extra tools ≤ 160; reminder ≤ 10 on tap | tools, offers, features, desktop, poster | RLS on the new table, deletion, hidden tools never named |
@@ -980,6 +981,9 @@ I tapped every job myself with a script at 320 × 640 in four settings (English,
 | 8 | Ugly | Child's name on the coloured card | 30 px high to tap | 44 px |
 | 9 | Broken on phones | Every box you type in | The prototype rebuilt the box at each letter, which can close the keyboard or spoil Hindi typing | The box stays the same one; only what changed is redrawn |
 | 10 | Ugly | Fees, very full | "Remind all" stood after 23 names, five screens down | It stands above the list |
+| 11 | Broken | A host's page | **Aditya found it:** Terms, Privacy and Complaints were gone | Back at the foot of every host's page. In the prototype they only show a note; the real texts stay as they are |
+| 12 | Broken | A host's page | **Aditya found it:** "On Aangan since … · … classes held" was gone, and had no row in part 3 | Back under the name, one line at 320 px (two in English with Bigger text); the row is there |
+| 13 | Broken | A host's page | **Aditya found it:** the WhatsApp button was an icon without its word, against the rule in part 10 | Icon and word |
 
 ### Read as a 65-year-old who sees it for the first time
 Fixed: nothing showed that a class name can be tapped (now "Change ›"). Extra class, the thing Aditya could not find in December, was hidden behind it.

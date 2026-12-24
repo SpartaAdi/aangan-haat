@@ -40,7 +40,8 @@ for m in (root / "node_modules/lucide-react/dist/esm/icons").glob("*.mjs"):
 msg = {}
 for l in ("en", "hi"):
     m = json.loads((root / f"messages/{l}.json").read_text())
-    msg[l] = {k: m[k] for k in ("consentChild", "hostAgreement", "states")} | {"consent": {k: m["consent"][k] for k in ("launch-1", "cta", "optional", "logged", "termsRequired", "adultRequired")}, "publish": {"free": m["publish"]["free"]}}
+    msg[l] = {k: m[k] for k in ("consentChild", "hostAgreement", "states")} | {"consent": {k: m["consent"][k] for k in ("launch-1", "cta", "optional", "logged", "termsRequired", "adultRequired")}, "publish": {"free": m["publish"]["free"]},
+        "trust": {k: m["trust"][k] for k in ("since", "classes")}, "legalDoc": {k: m["legalDoc"][k] for k in ("footerLabel", "footerTerms", "footerPrivacy", "footerContact")}}
 D = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = f"""<!DOCTYPE html>
 <html lang="en" data-look="a"><head><meta charset="utf-8"><title>Aangan Haat redesign: try it (sample data)</title>
