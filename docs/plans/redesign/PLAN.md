@@ -1,7 +1,25 @@
 # Aangan Haat · Redesign plan (R0)
 
-**Status: neighbours first (Aditya, 24 Dec 2026).** Q5 is answered: yes. Q1 to Q4 come after the test. Nothing here is built. On 24 Dec every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
-Try it: `prototype.html` (Aditya has a private link; the file itself opens in any browser) · Test it on neighbours: `TRY-IT.md` · Before and after: `shots/`
+**Status: APPROVED by Aditya, 24 Dec 2026.** Nothing here is built yet. R1 starts only when Aditya says so. Before the approval every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
+Try it: `prototype.html` (Aditya has a private link; the file itself opens in any browser) · Neighbour test, after the build runs: `TRY-IT.md` · Before and after: `shots/`
+
+## Aditya's answers, 24 Dec 2026
+| | Question | Answer, in Aditya's words |
+|---|---|---|
+| | The plan | "I approve the plan." |
+| **Q1** | Host bar | "Yes, the host bar has four tabs: Today, Students (Orders or Jobs), My page, More. The three big actions stay on Today. This changes rule 4." |
+| **Q2** | Look and logo | "Courtyard and logo 1." |
+| **Q3** | Reminder for extra tools | "Style 2, one tool with its reason, every 15 days." |
+| **Q4** | ★ ideas | "Yes to all ten ideas. Number 5 waits for the lawyer; until then keep one last "Go live" button." |
+| **Q5** | When to test | "Q5 changed: the neighbour test and my phone tests happen at the end, after the build runs." *(It was "neighbours first" earlier the same day.)* |
+| **Also yes** | | "The smaller photo on a host's page, three tabs for residents, the new table, the six usage counts, and the allergen words (the lawyer checks them before launch)." |
+
+**What this means for whoever builds it**
+- **Where these answers and `aangan-ui` differ, the answers win:** four host tabs instead of "everything else under More" (its §1), a photo of about a fifth of the screen instead of 40 to 50% (§3), three resident tabs instead of the four it names (§5). The run that builds each one also corrects that line of the skill: R2a, R3a, R3b.
+- **★5:** R4a builds the short set-up and "Send for checking", and the page goes live only when the host taps **Go live**. The prototype still shows it going live by itself. That step is built only after the lawyer's yes (`LAWYER-CHECKS.md`, row 77).
+- **Allergen words:** built in R3a. The lawyer must have seen them before launch (row 78).
+- **Phone tests:** each run adds its numbered phone checks to `docs/PHONE-TESTS.md`. Aditya does them all after R4b, together with the neighbour test. No run waits for Aditya's phone. `TRY-IT.md` is written for the prototype; R4b rewrites its steps for the built app, on a preview with test data.
+- **Looks B and C, logos 2 and 3, and reminder style 1** stay in the prototype as a record. They are not built.
 
 ## In plain English
 
@@ -14,11 +32,11 @@ Try it: `prototype.html` (Aditya has a private link; the file itself opens in an
 2. **Four places for a host:** Today · Students (or Orders, or Jobs) · My page · More. Tap any child's name and you have the fee, the attendance and the parent.
 3. **Parents see their child on Home,** with one button: "Can't come?"
 4. **The page that opens from WhatsApp answers everything on its first screen,** and a new parent books a trial in 11 taps instead of 16.
-5. **A new host needs 8 screens instead of 21,** and never has to come back to publish.
+5. **A new host needs 8 screens instead of 21,** and comes back only for one last tap, "Go live". Once the lawyer agrees, not even that (★5).
 
 **What stays exactly as it is:** the three big actions, "Mark other 11 present", Undo, WhatsApp and Copy everywhere, no money through Aangan, every consent word, every badge rule, every old link.
 
-**How sure I am.** The faults are measured in the running app: 9/10. That the new structure is easier: 7/10, because nobody outside has tried it. Five neighbours for 15 minutes would close that gap.
+**How sure I am.** The faults are measured in the running app: 9/10. That the new structure is easier: 7/10, because nobody outside has tried it. Five neighbours for 15 minutes would close that gap; Aditya decided to ask them after the build runs.
 
 *Everything below is detail for whoever builds it.*
 
@@ -482,13 +500,13 @@ Score = expected taps per week for reaching things, from any host screen. The we
 | Structure | Tabs | Taps a week to reach | Good | Bad |
 |---|---|---|---|---|
 | H0 · as today | Today · Your page · More | 25, plus about 12 screens of scrolling | Few tabs | Students have no home; the same batches twice on Today |
-| **H1 · recommended** | **Today · Students · My page · More** | **20.5** | Students one tap away; the three Today actions stay as Aditya likes them; every place has a name | Four tabs: needs a yes for rule 4 |
+| **H1 · chosen (Q1, 24 Dec)** | **Today · Students · My page · More** | **20.5** | Students one tap away; the three Today actions stay as Aditya likes them; every place has a name | Four tabs instead of three: changes rule 4 |
 | H2 · the diary | Today · Students · Fees · My page, account behind your name at the top | 20.5 | No "More" drawer to fill up again | Fees would sit twice (tab and Today action); help, privacy and settings hide behind a name in a corner, the worst place for people who aren't used to apps |
 | H3 · three tabs, better Today | Today · My page · More | 23.5 | No rule changes | "Where is Riya?" still starts with "which batch is she in?" |
 | H4 · one bar for everybody | Home · My classes · My work · Profile | 46.5 | No switching between host and neighbour, ever | One extra tap on every host job, every day |
 | H5 · Appendix A's first idea | Today · Students · Fees · More, My page as the first card in More | 22.5 | Fees always one tap away | Fees sits twice (tab and Today action), and Share and My page move one tap further |
 
-**I recommend H1.** It ties with H2 on taps, so findability decides: a door marked "More" is something anyone can find, and a name in a corner isn't. If the neighbours' test shows that nobody opens More, H2 is the next candidate.
+**H1 is chosen.** It ties with H2 on taps, so findability decides: a door marked "More" is something anyone can find, and a name in a corner isn't. If the neighbours' test shows that nobody opens More, H2 is the next candidate.
 
 **The second tab carries the word for what you run**, and never changes while you use the app:
 
@@ -497,7 +515,7 @@ Score = expected taps per week for reaching things, from any host screen. The we
 | Classes | Students / स्टूडेंट | Everyone, with a find box and one chip per batch |
 | Food, or things made at home | Orders / ऑर्डर | All orders by day, and the tiffin list if it is on |
 | Services | Jobs / काम | All jobs by day |
-| Two kinds of page | People / लोग | The same lists under two chips: Students · Orders |
+| Two kinds of page | People / लोग *(Q1 doesn't name this word; it is part of the approved plan)* | The same lists under two chips: Students · Orders |
 
 It changes once in a host's life: the day they add a second kind of page. The app says so in one line that day. Position and icon stay.
 
@@ -570,7 +588,7 @@ Counted by driving the app today; "after" was counted in the prototype. The tria
 | First visit to Home, until the first listing | 7 screens · 10 taps · 0 words | **1 screen · 0 taps** |
 | WhatsApp link, new person, trial sent | 10 screens · 16 taps · 3 words · 16 digits | **5 screens · 11 taps** · 3 words · 16 digits |
 | Host, from "I want to host" to a draft | 13 screens · 22 taps · 2 words · 16 digits | part of the next line |
-| Host, until the page is sent for checking | 21 screens · 52 taps · 2 words · 19 digits, **then come back later**, tick, publish (about 6 more) | **8 screens · 33 taps** · 9 words · 19 digits, then nothing more to do ★ |
+| Host, until the page is sent for checking | 21 screens · 52 taps · 2 words · 19 digits, **then come back later**, tick, publish (about 6 more) | **8 screens · 33 taps** · 9 words · 19 digits, then one tap on "Go live" when the page is approved. With ★5, after the lawyer's yes: nothing more |
 | Parent set-up | Part of the 7 screens above | None. Tower is asked with the first trial or order |
 
 ### What we cut, and why it is safe
@@ -605,9 +623,9 @@ The child's name stays on the phone until step 5 is done. Nothing about a child 
 
 Then Today says: "Sent for checking. You'll get a message here. Nothing more to do." ★ When Aditya approves the page, its photos and the flat, it goes live by itself. Today the host must come back, tick and publish; the app also tells them that photos and flat are "still to do" when both are already sent.
 
-**One legal line to settle first:** the Host Agreement says "nothing goes live until you publish it yourself" (line 8). See §9. If the answer is no, the host gets one last button, "Go live", in the message that says the page is approved: still far shorter than today.
+**One legal line to settle first:** the Host Agreement says "nothing goes live until you publish it yourself" (line 8). See §9. **Decided 24 Dec: ★5 waits for the lawyer.** Until then the host gets one last button, "Go live", in the message that says the page is approved: still far shorter than today. Today says "Sent for checking. You'll get a message here." and leaves out "Nothing more to do".
 
-**What this needs:** one new nullable column (when the host asked to go live), and the host's tick stored at sending time, with its version. The admin's checks stay the same, and food still needs an accepted FSSAI number. If the Host Agreement changes in between, the page waits for a new tick.
+**What this needs:** one new nullable column (when the host asked to go live), and the host's tick stored at sending time, with its version. The admin's checks stay the same, and food still needs an accepted FSSAI number. If the Host Agreement changes in between, the page waits for a new tick. *(The column may not be needed before ★5 is built; R4a checks that in its own plan.)*
 
 ## 9. Words
 
@@ -681,11 +699,11 @@ Nothing here changes a consent sentence, a tick or the food declaration. Product
 | Privacy | "WhatsApp {your name}" | No |
 | Terms, line 39 | "The publish screen shows the number" | No. The number is still shown on that screen |
 | Host Agreement, line 94 | "tick the new version before you publish again" | No |
-| **Host Agreement, line 8** | "**nothing goes live until you publish it yourself**, signed in to your own account" | **This is the one real question.** With the ★ idea "Send for checking goes live by itself", the host's last act is Send, not Publish. I would read Send as publishing, but that is the lawyer's call. Until answered, R4a can ship the short set-up and keep one last button, "Go live" |
+| **Host Agreement, line 8** | "**nothing goes live until you publish it yourself**, signed in to your own account" | **This is the one real question.** With the ★ idea "Send for checking goes live by itself", the host's last act is Send, not Publish. I would read Send as publishing, but that is the lawyer's call. Until answered, R4a ships the short set-up and keeps one last button, "Go live" (Aditya, 24 Dec) |
 | Privacy | "Stop levels and badges" | No |
 | Terms, "Money" (EN + HI) | "I've paid" and "Mark paid" are notes, not receipts | No. Both buttons keep exactly these words, also in Hindi ("मैंने पेमेंट कर दिया", "पेमेंट मिला") |
 
-New row for the lawyer list: **77**, "The host ticks the Host Agreement and taps Send for checking; the page goes live when the admin approves, without a second tap. Does that fit 'nothing goes live until you publish it yourself' (Host Agreement, line 8), and may that line say 'until you send it for checking yourself' inside `launch-1`?" It is added to `LAWYER-CHECKS.md` in R4a, only if Aditya says yes to that ★ idea.
+New row for the lawyer list: **77**, "The host ticks the Host Agreement and taps Send for checking; the page goes live when the admin approves, without a second tap. Does that fit 'nothing goes live until you publish it yourself' (Host Agreement, line 8), and may that line say 'until you send it for checking yourself' inside `launch-1`?" It is in `LAWYER-CHECKS.md` since 24 Dec, when Aditya said yes to that ★ idea. The allergen words are row **78**.
 
 ## 10. Look and motion
 
@@ -712,7 +730,7 @@ All three are in the prototype behind the small "Look" button.
 | Strong at | Known from the logo and the poster; warm | Best contrast in the sun; stands apart from the violet UPI apps | Fewest boxes, fits most on a small screen |
 | Weak at | Violet is also PhonePe's colour, and Fees sits next to money | A new colour for poster and icon; nearer to WhatsApp green, so the WhatsApp button needs its own green and always its word | Plainest; food and gifts look a little dry |
 
-**I recommend A.** It keeps what people have already seen (the icon and every shared page), and most of the gain comes from the calm, not from the colour. From C I took the ruled lists: names now stand on lines, not in 36 separate cards. That did more for calm than any colour.
+**A, Courtyard, is chosen (Q2, 24 Dec).** It keeps what people have already seen (the icon and every shared page), and most of the gain comes from the calm, not from the colour. From C I took the ruled lists: names now stand on lines, not in 36 separate cards. That did more for calm than any colour.
 
 ### The rules of the look (all three)
 - **Three layers, not one white card for everything:** (1) one *lead card* per screen in colour: the thing to do now; (2) *lists* on lines, straight on the page; (3) *quiet lines* in grey. A white card only where something can be opened or answered.
@@ -753,7 +771,7 @@ All pairs pass in all three looks. The switched-off main button (grey on sand) i
 | **2 · The courtyard** | A courtyard seen from above: a square ring with one open door, and a marigold dot in the middle | Yes | Yes | Yes |
 | **3 · The doorway** | An arch with "आ" standing in it | The letter gets small | Yes | Yes |
 
-**I recommend 1.** It says the name, it is already the app's icon, and people who can't read English know it. Logo 2 is the better sign and the better story ("aangan" means courtyard); if the neighbours say "what is that?" about 1, take 2. All were drawn by hand as vector shapes; the letter comes from Baloo 2, whose licence allows it. Not in the bars, not on Google's sign-in screen.
+**1, the tile, is chosen (Q2, 24 Dec).** It says the name, it is already the app's icon, and people who can't read English know it. Logo 2 is the better sign and the better story ("aangan" means courtyard). All were drawn by hand as vector shapes; the letter comes from Baloo 2, whose licence allows it. Not in the bars, not on Google's sign-in screen.
 
 ### Motion
 | Where | What moves | How long |
@@ -829,7 +847,7 @@ Heavy pictures are in `shots/`, and the prototype has a switch under "Look": Nor
 - **Style 1, Aditya's:** every 15 days a sheet with all tools that are still off, each with Turn on.
 - **Style 2:** the same rhythm, one tool that fits, with the reason from the host's own records ("Beginners is full: 12 of 12. Keep a waitlist?") and "See all extra tools".
 
-**I recommend style 2, every 15 days.** In style 1 the host sees five offers and no reason; the easy answer is to close it. Style 2 asks one question that can be answered without reading a list. If none of the tools has a reason, **nothing is shown that time**: no reason, no reminder.
+**Style 2, every 15 days, is chosen (Q3, 24 Dec).** In style 1 the host sees five offers and no reason; the easy answer is to close it. Style 2 asks one question that can be answered without reading a list. If none of the tools has a reason, **nothing is shown that time**: no reason, no reminder.
 
 ### The rules, for both
 1. First choice is always the moment of need, on the screen where it happens.
@@ -862,7 +880,7 @@ Heavy pictures are in `shots/`, and the prototype has a switch under "Look": Nor
 
 ## 13. Claude's ideas ★
 
-The best ten. "IN" ones carry a ★ in the prototype. Nothing here is built until Aditya says yes.
+The best ten. "IN" ones carry a ★ in the prototype. **Aditya said yes to all ten on 24 Dec 2026;** number 5 waits for the lawyer.
 
 | # | ★ Idea | Problem, for whom | Saves | Costs | Replaces | Risk | Call |
 |---|---|---|---|---|---|---|---|
@@ -870,7 +888,7 @@ The best ten. "IN" ones carry a ★ in the prototype. Nothing here is built unti
 | 2 | **One card per student,** opened from any name | "How much do I owe?" needs three screens today | 2 to 4 taps, 1.5 screens of scrolling | Medium. A sheet, ≤ 30 KB, no new data | Row buttons on three screens | None that I see | **IN** |
 | 3 | **Names in two columns** on Mark attendance, up to 12 names | A host with one free hand scrolls 2.6 screens | All the scrolling | Small. No code added: a style | The one-column list for small batches | Long names, big letters: then it goes back to one column by itself | **IN** |
 | 4 | **One after another.** After one WhatsApp opens, "Next: Dev's parent" waits | 6 reminders mean finding the next name each time | About 5 taps in 13, and all the searching | Small. No new data | Single buttons in a long list | Nobody can see if WhatsApp was really sent, so the app says "opened", not "sent" | **IN** |
-| 5 | **Send for checking, and it goes live by itself** | A new host waits, must notice, come back, tick and publish. Some never will | 6 taps and a day or more | One nullable column, a small change in approving | The second visit | The legal line in §9: needs the lawyer. Without it there is one last button | **IN, if the lawyer agrees** |
+| 5 | **Send for checking, and it goes live by itself** | A new host waits, must notice, come back, tick and publish. Some never will | 6 taps and a day or more | One nullable column, a small change in approving | The second visit | The legal line in §9: needs the lawyer. Without it there is one last button | **IN, waits for the lawyer.** Until then one last "Go live" button |
 | 6 | **Neighbours see the listings first.** No questions before Home | A 65-year-old meets 7 screens before the first kitchen | 6 screens, 10 taps | Small, it removes code | Welcome, three questions | We know less about them. Nobody used the answers | **IN** |
 | 7 | **"Can't come?" one button, three answers:** late, absent, away | Parents hunt for the right button on a page of 4 screens | 1 to 2 taps, up to 2.3 screens | Small, a sheet | Three buttons | – | **IN** |
 | 8 | **Last time.** Your own last message to this batch, ready to send again | Hosts who send the same words every week | A typed message | Small. The text is already stored (`host_message`) | – (adds one chip; the empty box is what it replaces) | An old date inside an old text: the app marks dates before sending | **IN** |
@@ -904,7 +922,7 @@ Look after 4 weeks with real hosts. Only counts, no names, no typed text. Each n
 | 7 | Reminder answers: Turn on, Not now, Don't remind me | **new** `prompt_shown` | Turn on beats Don't remind me |
 | 8 | Did people open More? | page view `/host/more` | If under 1 in 5 hosts in a month, look at structure H2 |
 
-**New events, for approval:** `trial_requested` · `fee_marked {method, from}` · `setup_step {step}` · `help_opened {screen}` · `prompt_shown {prompt, answer}` · `tool_turned_on {tool, from}`. None carries an amount, a name, a phone number or a typed word. And one fix to an old one: `more_row_tap` sends the whole address with its ids; it should send the row's name only (E.3).
+**Six new events, approved 24 Dec 2026:** `trial_requested` · `fee_marked {method, from}` · `setup_step {step}` · `help_opened {screen}` · `prompt_shown {prompt, answer}` · `tool_turned_on {tool, from}`. None carries an amount, a name, a phone number or a typed word. And one fix to an old one: `more_row_tap` sends the whole address with its ids; it should send the row's name only (E.3).
 
 ## 15. Build runs
 
@@ -917,10 +935,10 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **R2b · Fees and messages** | Student card. Paid in the row with Undo. Remind all, one by one. Copy on both messages (C.3). Message in one screen. Change time with "Every week" and its message. Hint about the child's name (A.8). Tiffin payments in Excel | None | Fees ≤ 162; Message ≤ 163; student card ≤ 30 on tap | fees, message, time change, extra class, roster, exports | **Money**, message goes only to own parents, attendance |
 | **R3a · The front door** | Host's page, with its facts line, the legal links at the foot and the word on the WhatsApp button (`legal.spec.ts` and `s13e-trust.spec.ts` hold the first two). Trial that remembers. Mobile first sign-in. Name and ticks on one screen. Home without questions; tower when needed (G.1). Old set-up addresses open Home | None (columns stay, new rows leave them empty) | Page ≤ 159; Home ≤ 161; trial sheet ≤ 30 | listing, trial, sign-in, consent, onboarding, search, legal, trust | **Sign-in, consent, privacy, children** |
 | **R3b · The parent's side** | Three resident tabs. Child strip. "Can't come?". My classes. Shorter class page. Alerts folded by day. One legal line renamed | None | Home ≤ 162; class page ≤ 166 (from 168.4) | activities, class page, updates, saved, deletion | Parent sees only own child, consent card, privacy |
-| **R4a · Becoming a host** | Set-up in 8 screens. My page final. Send for checking. More rows in Download my data (A.14); half-finished sign-ups (A.17) | 1 nullable column for "asked to go live", 1 for the tick's time and version if none fits | Set-up ≤ 163; My page ≤ 163 | onboarding-host, publish, claim, admin approve, data export | **Consent and Host Agreement tick, food can't go live without FSSAI**, admin rules |
-| **R4b · Extra tools and desktop** | Extra tools with one switch each. Reminder. Offers under one roof. Side rail above 1024 px. Poster and certificate in the new look | **New table `host_extra`** with its row rules, export, deletion, RETENTION | Extra tools ≤ 160; reminder ≤ 10 on tap | tools, offers, features, desktop, poster | RLS on the new table, deletion, hidden tools never named |
+| **R4a · Becoming a host** | Set-up in 8 screens. My page final. Send for checking, then one last "Go live" button (★5 waits for the lawyer). More rows in Download my data (A.14); half-finished sign-ups (A.17) | 1 nullable column for "asked to go live", 1 for the tick's time and version if none fits | Set-up ≤ 163; My page ≤ 163 | onboarding-host, publish, claim, admin approve, data export | **Consent and Host Agreement tick, food can't go live without FSSAI**, admin rules |
+| **R4b · Extra tools and desktop** | Extra tools with one switch each. Reminder. Offers under one roof. Side rail above 1024 px. Poster and certificate in the new look | **New table `host_extra`** (approved 24 Dec) with its row rules, export, deletion, RETENTION | Extra tools ≤ 160; reminder ≤ 10 on tap | tools, offers, features, desktop, poster | RLS on the new table, deletion, hidden tools never named |
 
-**Between the runs:** Aditya looks at each on a phone before the next starts. **After R4b:** the last run of the pre-launch audit (S-AUDIT run 3).
+**Between the runs:** nothing waits for a phone test (Q5, 24 Dec). Each run is tested on both phone sizes by script as always, and adds its numbered checks to `docs/PHONE-TESTS.md`. **After R4b:** Aditya's phone tests and the neighbour test (`TRY-IT.md`), then what they find is fixed. Then the last run of the pre-launch audit (S-AUDIT run 3). *(That order is my proposal: an audit before the fixes would have to be done twice.)*
 **The browser reports errors (E.1, Sentry)** once its key is set: a setting, added in R1.
 **Notes the audit left for docs** (test map rows 134 to 143, milestones in SEGMENTS, the old address in PHONE-TESTS lines 8 and 281, G.8): done in R1.
 
@@ -957,7 +975,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 
 ## 17. The strongest case against this plan
 
-1. **Nobody outside has used even the present app.** This is a second guess on top of a first guess. Five neighbours for 15 minutes could teach more than this whole document. *What would change my mind: TRY-IT.md. If two people fail the same task, that part changes first.*
+1. **Nobody outside has used even the present app.** This is a second guess on top of a first guess. Five neighbours for 15 minutes could teach more than this whole document. *What would change my mind: TRY-IT.md. If two people fail the same task, that part changes.* **Aditya decided on 24 Dec to test after the runs.** So a wrong guess is found later and costs more to change.
 2. **Seven runs delay the first real host by weeks,** while the present app works and waits only for the lawyer and one last audit. A host who gets three students from Aangan will forgive a long Today. *If Aditya has two hosts waiting now: build only R1, R2a and R3a, launch, and do the rest after.*
 3. **Four tabs is a third more than three.** Rule 4 exists because hosts are easily lost. I say a named door is easier than a hidden one, but I can't prove it. *If the older neighbour in the test can't say what "Students" and "More" are for: go back to three.*
 4. **It breaks the one habit that exists.** Aditya knows today's app by heart. After R2a they will reach for things that have moved, and will feel slower for a week.
@@ -1028,7 +1046,7 @@ Fixed: nothing showed that a class name can be tapped (now "Change ›"). Extra 
 | | Check | |
 |---|---|---|
 | 1 | Facts only, real numbers, children, money, no ranking, free | Holds |
-| 2 | Host screens: three actions, large targets, both languages | Holds. Four tabs need Aditya's yes (Q1) |
+| 2 | Host screens: three actions, large targets, both languages | Holds. Four tabs: Aditya said yes on 24 Dec (Q1) |
 | 3 | No dead ends | Holds. Tapping into the search box shows recent searches and what neighbours ask for, as today |
 | 4 | Buttons say what, when, how much | Holds |
 | 5 | Words on photos | Only the "1 / 4" counter, on a dark pill |
@@ -1037,7 +1055,7 @@ Fixed: nothing showed that a class name can be tapped (now "Change ›"). Extra 
 | 8 | Break it | The table above |
 | 9 | Short lines | Holds |
 
-**Two places where I leave our own design rules on purpose,** both to approve with this plan:
+**Two places where I leave our own design rules on purpose,** both approved by Aditya on 24 Dec 2026:
 - **Photo on a host's page:** a band of about a fifth of the screen, not 40 to 50%. The answers (which batch, when, how much, is there a seat) matter more in the first second. Tap the photo for all of them, full size.
 - **Three tabs for residents** instead of Home · Saved · My activities · Profile. The rule says "four at most", but it names these four.
 
@@ -1055,7 +1073,7 @@ You found three lost lines on a host's page. A first check found four more. So o
 | Food items | No word beside the green mark; "Contains: None of these" | "Veg" beside the mark on every item, and the clearer allergen line below |
 | "You pay the host directly" | Missing on service, made-at-home and yoga pages | On every page that has a price. A class page with a free trial says "Free trial · no payment now" there instead, as today |
 
-**Allergens, a suggestion for clearer words.** Today: "Allergens: Milk, Wheat (gluten)" and "No listed allergens". Suggested: **"Host states: contains milk, wheat (gluten)"** and **"Host states: none of the 8 allergens listed below"**, with one line under the menu that names the eight (milk, egg, wheat (gluten), peanuts, nuts, soy, sesame, mustard). Hindi: "होस्ट के अनुसार: इसमें दूध, गेहूँ (ग्लूटेन) है" and "होस्ट के अनुसार: नीचे लिखी 8 चीज़ों में से कोई नहीं". It stays what the host stated. It never says "allergen-free" or "safe". The Food Seller Declaration, the host's tick list and today's messages are not changed. If you like the words, they are built in R3a, after the lawyer has seen them.
+**Allergens, clearer words (Aditya said yes, 24 Dec 2026; the lawyer checks them before launch).** Today: "Allergens: Milk, Wheat (gluten)" and "No listed allergens". New: **"Host states: contains milk, wheat (gluten)"** and **"Host states: none of the 8 allergens listed below"**, with one line under the menu that names the eight (milk, egg, wheat (gluten), peanuts, nuts, soy, sesame, mustard). Hindi: "होस्ट के अनुसार: इसमें दूध, गेहूँ (ग्लूटेन) है" and "होस्ट के अनुसार: नीचे लिखी 8 चीज़ों में से कोई नहीं". It stays what the host stated. It never says "allergen-free" or "safe". The Food Seller Declaration, the host's tick list and today's messages are not changed. The words are built in R3a (`LAWYER-CHECKS.md`, row 78).
 
 ### 19b. Put back, screen by screen
 | Screen | Lines that are back |

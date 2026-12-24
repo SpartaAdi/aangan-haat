@@ -1,5 +1,7 @@
 # Try it with a neighbour · 15 minutes each
 
+**When:** after the last build run, R4b (Aditya, 24 Dec 2026). The steps below are written for the prototype. R4b rewrites them for the built app, with test data, before anyone is asked.
+
 **Who:** 3 to 5 people. At least one who runs something from home, one parent, one older person who mainly uses WhatsApp. One at a time.
 **You need:** your phone with the prototype open, and this page.
 
