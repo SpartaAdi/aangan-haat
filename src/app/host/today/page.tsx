@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarPlus, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX } from "lucide-react";
+import { CalendarCheck, CalendarPlus, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX, Wrench } from "lucide-react";
 import dynamic_ from "next/dynamic";
 import { loadHostTrials, loadHostTrialWaiting } from "@/lib/trials/load";
 import { loadYourClasses } from "@/lib/host/classes-load";
@@ -26,7 +26,8 @@ import { cookies } from "next/headers";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { SeenMarker } from "../attendance/SeenMarker";
-import { AlertsSlot } from "@/components/aangan/alerts/AlertsSlot";
+import { AskCard, askNo, askYes } from "@/components/aangan/prompts/AskCard";
+import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
 
 // S10d: the after-the-class Enrol rows load as their own chunk, only when there are some.
@@ -186,8 +187,6 @@ export default async function TodayPage() {
               })}
             </ul>
             <SeenMarker ids={notices.filter((n) => !n.seen).map((n) => n.id)} />
-            {/* S8: the first time a parent's note shows here, offer a phone alert for the next one. */}
-            <AlertsSlot mode={pushMode()} publicKey={vapidPublicKey()} who="host" className="mt-3" />
           </section>
         )}
 
@@ -272,23 +271,22 @@ export default async function TodayPage() {
 
         <YourClasses classes={classes} pages={new Map(classPages.map((p) => [p.id, p.name]))} today={today} locale={locale} />
 
-        {features.nudge && (
-          // S10d Part E: 4+ weeks AND attendance on 8+ days → one card, once. Dismiss = gone for good (feature_set nudge).
-          <section className="rounded-card bg-brand-tint p-4" data-testid="advanced-nudge">
-            <p className="text-body-strong text-ink">{t("nudgeTitle")}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4">
-              <Link href="/host/more/tools" prefetch={false} className="pressable inline-flex min-h-11 items-center gap-1 text-body font-semibold text-brand" data-testid="advanced-nudge-open">
+        {/* R1: the one place where Today may ask something. S8: once a parent's note shows here, a phone alert for the next
+            one; else the home screen; else, as before, S10d Part E's one-time card (4+ weeks and 8+ marked days). */}
+        <PromptSpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null}>
+          {features.nudge && (
+            <AskCard data-testid="advanced-nudge" icon={<Wrench />} title={t("nudgeTitle")}>
+              <Link href="/host/more/tools" prefetch={false} className={askYes} data-testid="advanced-nudge-open">
                 {t("nudgeOpen")}
-                <ChevronRight className="size-5" aria-hidden />
               </Link>
               <form action={dismissNudge}>
-                <button type="submit" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-ink-2 underline underline-offset-4" data-testid="advanced-nudge-dismiss">
+                <button type="submit" className={askNo} data-testid="advanced-nudge-dismiss">
                   {t("nudgeDismiss")}
                 </button>
               </form>
-            </div>
-          </section>
-        )}
+            </AskCard>
+          )}
+        </PromptSpot>
         <HelpButton className="w-full" />
       </main>
     </>

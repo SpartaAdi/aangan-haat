@@ -36,7 +36,7 @@ import { HidePage } from "./HidePage";
 import { reopenPage } from "./pages/actions";
 import { fixPageLocation } from "./actions";
 
-export const metadata = { title: "Your page" };
+export const metadata = { title: "My page" };
 // Links below are not prefetched: on a ₹12k phone the page must stay under the 170 KB JS budget
 // (prefetching /profile/flat + the resident layout pushed it to 171.5 KB). They load on tap instead.
 

@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { InstallPrompt } from "@/components/aangan/InstallPrompt";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
-import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
+import { passkeyOfferDue } from "@/components/aangan/PasskeyOfferSlot";
+import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
 import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
@@ -96,9 +96,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
         {track && <TrackOnce event={track.event} props={track.props} drop={["sv", "fu"]} />}
 
-        {account && <PasskeyOfferSlot userId={account.session.userId} />}
-        {/* S9c V-4/H-7: a quiet card, until installed or dismissed on this phone. */}
-        <InstallPrompt className="mt-6" />
+        {/* R1: one question per visit, at most: Face ID right after signing in, or the home screen from the third day. */}
+        <PromptSpot passkey={!!account && (await passkeyOfferDue(account.session.userId))} className="mt-6" />
         {/* S9c V-3: one "Need help?" → WhatsApp Aditya · Email us (no email line on Home). */}
         <NeedHelp className="mt-4 w-full" />
 

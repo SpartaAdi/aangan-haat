@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { passkeyOfferCheck, passkeyRegisterFinish, passkeyRegisterStart } from "@/app/signin/passkey-actions";
 import { Button } from "@/components/ui/button";
 import { OFFER_SNOOZE_KEY, offerSnoozed } from "@/lib/auth/passkey";
+import { track } from "@/lib/adapters/analytics/track";
+import { claim, mayAsk, notNow } from "@/lib/prompts/queue";
 import { platformPasskeyAvailable, rememberPasskeysHere, reportPasskeyEvent } from "@/lib/passkey/device";
 import { notify } from "@/lib/toast";
 
@@ -32,12 +34,12 @@ function snooze() {
  * "Sign in with Face ID or fingerprint next time?" (S2b). Rendered by the server only for a
  * signed-in, fully onboarded person the PASSKEYS flag allows, on a browser without the device hint.
  * It opens only if: the device can hold a passkey, the person has none yet, and they didn't tap
- * "Not now" in the last 30 days. It never blocks: "Not now" is one tap.
+ * "Not now" in the last 60 days (R1; after two "Not now" it stops). It never blocks: "Not now" is one tap.
  * Only its two buttons close it: on iPhone the tap that finished the code screen reached the new
  * sheet's backdrop and closed it at once (counted as dismissed), so tap-outside / drag are off,
  * and it opens a moment after Home has settled.
  */
-export function PasskeyOffer() {
+export function PasskeyOffer({ onSettled }: { /** R1: false = it won't ask now, so the next card in line may. */ onSettled?: (shown: boolean) => void }) {
   const t = useTranslations("passkey");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,28 +47,35 @@ export function PasskeyOffer() {
   useEffect(() => {
     let live = true;
     void (async () => {
-      if (snoozed() || !(await platformPasskeyAvailable())) return;
+      const no = () => live && onSettled?.(false);
+      if (snoozed() || !mayAsk("passkey") || !(await platformPasskeyAvailable())) return no();
       // Let the sign-in navigation and the on-screen keyboard settle first.
       await new Promise((r) => setTimeout(r, 700));
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       const { show } = await passkeyOfferCheck().catch(() => ({ show: false }));
-      if (!live || !show) return;
+      if (!live) return;
+      // R1: it keeps its moment right after signing in, and takes this visit's one place.
+      if (!show || !claim("passkey")) return no();
       setOpen(true);
+      track("prompt_shown", { prompt: "passkey", answer: "shown" });
       reportPasskeyEvent("pk_offer_shown");
     })();
     return () => {
       live = false;
     };
-  }, []);
+  }, [onSettled]);
 
   const later = () => {
     snooze();
+    notNow("passkey");
+    track("prompt_shown", { prompt: "passkey", answer: "not_now" });
     reportPasskeyEvent("pk_offer_dismissed");
     setOpen(false);
   };
 
   const turnOn = async () => {
     reportPasskeyEvent("pk_offer_accepted");
+    track("prompt_shown", { prompt: "passkey", answer: "yes" });
     setBusy(true);
     let message = t("offerFailed");
     try {
@@ -89,8 +98,9 @@ export function PasskeyOffer() {
     } catch {
       // falls through to "Couldn't turn it on…"
     }
-    // Whatever happened, don't ask again for 30 days (Profile → "Add this device" is always there).
+    // Whatever happened, don't ask again for a while (Profile → Alerts → "Add this device" is always there).
     snooze();
+    notNow("passkey", false);
     setBusy(false);
     setOpen(false);
     void notify(message);

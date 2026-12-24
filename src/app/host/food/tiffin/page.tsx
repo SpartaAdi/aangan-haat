@@ -16,7 +16,7 @@ import { addSellerNotice, cancelSellerNotice, endSubscriber, makeInvite, savePla
 import { Back, Problem, card, input, label } from "../ui";
 import { NoticeFields } from "./NoticeFields";
 
-export const metadata = { title: "Tiffin roster" };
+export const metadata = { title: "Tiffin list" };
 export const dynamic = "force-dynamic";
 
 const ERRORS = ["plan", "sub", "dates", "save", "linked"] as const;

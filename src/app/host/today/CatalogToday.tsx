@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ChevronRight, ClipboardList, IndianRupee, Share2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -104,6 +105,7 @@ export async function CatalogToday({ page, account }: { page: MyPage; account: A
             {t("openLog", { kind })}
           </Link>
         </section>
+        <PromptSpot />
         <HelpButton className="w-full" />
       </main>
     </>

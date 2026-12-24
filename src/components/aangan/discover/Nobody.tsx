@@ -17,10 +17,10 @@ export async function Nobody({ whole, testId = "nobody" }: { whole: boolean; tes
   const th = await getTranslations("home");
   const invite = whatsappMessaging.whatsappLink(t("inviteText", { link: await appOrigin() }));
   return (
-    <section className="rounded-card border border-dashed border-ink/20 p-5 text-center" data-testid={testId}>
-      {whole ? <Sparkles className="mx-auto size-7 text-marigold" aria-hidden /> : <SearchX className="mx-auto size-7 text-ink-3" aria-hidden />}
+    <section className="rounded-card bg-surface p-5 text-center shadow-card" data-testid={testId}>
+      {whole ? <Sparkles className="mx-auto size-7 text-brand" aria-hidden /> : <SearchX className="mx-auto size-7 text-ink-3" aria-hidden />}
       <h2 className="mt-2 font-display text-h2 text-ink">{whole ? th("emptyTitle") : t("nobodyTitle")}</h2>
-      <p className="mt-1 text-body text-ink-2">{whole ? th("emptyBody") : t("noMatchBody")}</p>
+      <p className="mt-1 text-body text-ink-2">{whole ? th("emptyBody") : t("nobodyBody")}</p>
       <div className="mt-4 flex flex-col items-stretch gap-1">
         <Link href="/search?need=1" prefetch={false} className="pressable inline-flex min-h-12 items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white" data-testid="tell-us">
           {t("tellNeed")}

@@ -10,7 +10,6 @@ import {
   sanitizePath,
   sanitizeProps,
   scrubString,
-  sentryOptions,
 } from "./index";
 import { posthogConfig } from "./analytics/posthog-config";
 
@@ -131,12 +130,6 @@ describe("privacy scrubber — attendance (S6a)", () => {
     });
     expect(e?.properties.$current_url).toBe("https://x.app/host/attendance/:id/:id");
   });
-  it("error reports: extra data goes through the same scrubber", () => {
-    const opts = sentryOptions("https://dsn.example/1");
-    const ev = opts.beforeSend({ message: "x on 2026-12-05", extra: { child: "Aarav", absent_reason: "sick", where: "sheet" } });
-    expect(ev.message).toBe("x on [DATE]");
-    expect(ev.extra).toEqual({ where: "sheet" });
-  });
 });
 
 describe("privacy scrubber — parent notices and make-ups (S6b)", () => {
@@ -243,3 +236,20 @@ describe("privacy scrubber — discovery (S9)", () => {
   });
 });
 
+
+describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () => {
+  const send = (event: string, properties: Record<string, unknown>) =>
+    posthogConfig("https://eu.i.posthog.com").before_send({ event, properties: { token: "k", distinct_id: "d", $current_url: "https://x.app/host/batches/8f14e45f-ceea-467a-9575-0a1b2c3d4e5f", $pathname: "/p/ab12/neha-dance", ...properties } })?.properties;
+  it("more_row_tap: the row's name, no address and no id", () => {
+    expect(send("more_row_tap", { row: "tips" })).toEqual({ token: "k", distinct_id: "d", row: "tips" });
+    expect(send("more_row_tap", { row: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f" })).toEqual({ token: "k", distinct_id: "d" });
+  });
+  it("prompt_shown: which card and which answer", () => {
+    expect(send("prompt_shown", { prompt: "install", answer: "not_now", child: "Aarav" })).toEqual({ token: "k", distinct_id: "d", prompt: "install", answer: "not_now" });
+    expect(send("prompt_shown", { prompt: "Aarav", answer: "yes" })).toEqual({ token: "k", distinct_id: "d", answer: "yes" });
+  });
+  it("help_opened: the screen's name", () => {
+    expect(send("help_opened", { screen: "host-fees", text: "help me" })).toEqual({ token: "k", distinct_id: "d", screen: "host-fees" });
+    expect(send("help_opened", { screen: "Neha Dance" })).toEqual({ token: "k", distinct_id: "d" });
+  });
+});

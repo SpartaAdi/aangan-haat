@@ -9,7 +9,7 @@ import { isClaimToken } from "@/lib/concierge/claim";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ClaimFlow, type ClaimPreview } from "./ClaimFlow";
 
-export const metadata = { title: "Your page", robots: { index: false, follow: false } };
+export const metadata = { title: "My page", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**

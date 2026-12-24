@@ -1,10 +1,12 @@
 "use client";
 
-import { Download, X } from "lucide-react";
+import { Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { getAnalytics } from "@/lib/adapters/analytics";
 import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { getAnalytics } from "@/lib/adapters/analytics";
+import { claim, mayAsk, notNow } from "@/lib/prompts/queue";
+import { AskCard, askNo, askYes } from "./prompts/AskCard";
 
 // The sheet (Vaul) only loads when an iPhone user taps Install. Shared with the S8 alerts card.
 const IosInstallSheet = dynamic(() => import("./alerts/IosInstallSheet").then((m) => m.IosInstallSheet), { ssr: false });
@@ -14,13 +16,11 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-type Mode = "hidden" | "android" | "ios" | "installed";
+type Mode = "hidden" | "android" | "ios";
 
-const noopSubscribe = () => () => {};
-
-/** S9c V-4: "Not now" is remembered on this phone; the card never comes back. */
+/** S9c V-4: whoever closed the old card "for good" is not asked again (R1 keeps that promise). */
 const DISMISS_KEY = "aangan.installCardHidden.v1";
-function wasDismissed(): boolean {
+function closedForGood(): boolean {
   try {
     return window.localStorage.getItem(DISMISS_KEY) === "1";
   } catch {
@@ -43,85 +43,86 @@ function isIosSafari(): boolean {
 }
 
 /**
- * Install card (S9c V-4/H-7: quiet, not a big button) — Android/Chrome uses the native prompt; iPhone Safari gets
- * 3 simple steps. Hidden when installed, when the browser can't install, or once "Not now" was tapped on this phone.
+ * "Put Aangan on your home screen" — Android/Chrome uses the phone's own prompt; iPhone Safari gets 3 simple steps.
+ * R1: from the third day someone opens the app, only when nothing else asked in this visit; "Not now" = 30 days,
+ * twice at most. Never when installed or when the browser can't.
  */
-export function InstallPrompt({ className }: { className?: string }) {
+export function InstallPrompt({ className, onSettled }: { className?: string; /** false = it won't ask now, so the next card in line may. */ onSettled?: (shown: boolean) => void }) {
   const t = useTranslations("install");
-  // What the browser can do, read once on the client (server render = nothing shown).
-  const platform = useSyncExternalStore(
-    noopSubscribe,
-    (): Mode => (isStandalone() ? "installed" : wasDismissed() ? "hidden" : isIosSafari() ? "ios" : "hidden"),
-    (): Mode => "hidden",
-  );
-  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const [gone, setGone] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [sheetMounted, setSheetMounted] = useState(false);
+  const [mode, setMode] = useState<Mode>("hidden");
+  const [sheet, setSheet] = useState<boolean | null>(null); // null = never opened: sheet code not loaded yet
+  const deferred = useRef<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
+    const show = (m: Mode) => {
+      if (isStandalone() || closedForGood() || !claim("install")) return false;
+      setMode(m);
+      getAnalytics().track("prompt_shown", { prompt: "install", answer: "shown" });
+      return true;
+    };
     const onPrompt = (e: Event) => {
       e.preventDefault();
-      setDeferred(e as BeforeInstallPromptEvent);
+      deferred.current = e as BeforeInstallPromptEvent;
+      show("android");
     };
     const onInstalled = () => {
-      setGone(true);
+      setMode("hidden");
       getAnalytics().track("app_installed");
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
+    const id = requestAnimationFrame(() => onSettled?.(isIosSafari() && mayAsk("install") && show("ios")));
     return () => {
+      cancelAnimationFrame(id);
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
     };
-  }, []);
+  }, [onSettled]);
 
-  const mode: Mode = gone || platform === "installed" || wasDismissedSafe() ? "hidden" : deferred ? "android" : platform;
-  if (mode !== "android" && mode !== "ios") return null;
+  if (mode === "hidden") return null;
 
-  const notNow = () => {
-    try {
-      window.localStorage.setItem(DISMISS_KEY, "1");
-    } catch {
-      /* private mode: hidden for this visit only */
-    }
-    setGone(true);
+  const answer = (a: "yes" | "not_now") => getAnalytics().track("prompt_shown", { prompt: "install", answer: a });
+  const later = () => {
+    notNow("install");
+    answer("not_now");
+    setMode("hidden");
+  };
+  const yes = async () => {
+    answer("yes");
+    if (mode === "android" && deferred.current) {
+      await deferred.current.prompt();
+      const { outcome } = await deferred.current.userChoice;
+      getAnalytics().track("install_prompt", { outcome });
+      deferred.current = null;
+      if (outcome === "dismissed") notNow("install");
+      setMode("hidden");
+    } else setSheet(true);
   };
 
   return (
-    <div className={`flex items-start gap-3 rounded-card border border-line bg-surface p-3.5 ${className ?? ""}`} data-testid="install-card">
-      <Download className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
-      <div className="min-w-0 flex-1">
-        <button
-          type="button"
-          className="pressable -my-2 inline-flex min-h-11 items-center text-left text-body font-semibold text-brand underline underline-offset-4"
-          data-testid="install-open"
-          onClick={async () => {
-            if (mode === "android" && deferred) {
-              await deferred.prompt();
-              const { outcome } = await deferred.userChoice;
-              getAnalytics().track("install_prompt", { outcome });
-              setDeferred(null);
-              if (outcome === "dismissed") setGone(true);
-            } else {
-              setSheetMounted(true);
-              setSheetOpen(true);
-            }
-          }}
-        >
-          {t("cardTitle")}
-        </button>
-        <p className="text-small text-ink-2">{t("reassure")}</p>
-      </div>
-      <button type="button" onClick={notNow} aria-label={t("notNowLabel")} className="pressable -m-1.5 grid size-11 shrink-0 place-items-center rounded-pill text-ink-3" data-testid="install-not-now">
-        <X className="size-5" aria-hidden />
+    <AskCard
+      className={className}
+      data-testid="install-card"
+      icon={<Smartphone />}
+      title={t("cardTitle")}
+      note={t("reassure")}
+    >
+      <button type="button" className={askYes} data-testid="install-open" onClick={() => void yes()}>
+        {t(mode === "ios" ? "cardHow" : "cardAdd")}
       </button>
-      {sheetMounted && <IosInstallSheet open={sheetOpen} onOpenChange={setSheetOpen} />}
-    </div>
+      <button type="button" onClick={later} className={askNo} data-testid="install-not-now">
+        {t("notNow")}
+      </button>
+      {sheet !== null && (
+        <IosInstallSheet
+          open={sheet}
+          onOpenChange={(open) => {
+            setSheet(open);
+            // They saw the steps: rest for a month, but it doesn't count as "Not now".
+            if (!open) notNow("install", false);
+          }}
+        />
+      )}
+    </AskCard>
   );
-}
-
-/** Read during render only on the client (useSyncExternalStore already gated the server render). */
-function wasDismissedSafe(): boolean {
-  return typeof window !== "undefined" && wasDismissed();
 }

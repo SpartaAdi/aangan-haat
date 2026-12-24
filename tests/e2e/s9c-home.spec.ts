@@ -72,7 +72,7 @@ test.describe("S9c · Home", () => {
     await p.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("q") === `karate${RUN}x`);
     const box = p.getByTestId("demand-box");
     await expect(box).toContainText("Didn't find it?");
-    await expect(box).toContainText("Tell neighbours who host what you're looking for.");
+    await expect(box).toContainText("Ask for it. When 2 neighbours want the same thing, it shows here. Never your name.");
     await expect(p.getByTestId("demand-privacy")).toHaveText("Please don't add children's names or flat numbers.");
     await expect(p.getByTestId("search-none").getByTestId("start-own")).toHaveAttribute("href", "/ideas");
     await p.getByTestId("demand-send").click();
@@ -108,16 +108,14 @@ test.describe("S9c · Home", () => {
     await g.context().close();
   });
 
-  test("S9c-3 · a card without a photo is a compact row (icon tile on the right), not a big empty picture", async ({ browser, baseURL }) => {
+  test("S9c-3 · a card without a photo has no picture box at all, and stays a compact row", async ({ browser, baseURL }) => {
     const p = await guestPage(browser, baseURL!, { width: 320 });
     await p.goto("/?c=learn&b=learning");
     const card = p.getByTestId("feed-card").filter({ hasText: CHESS });
     await expect(card).toBeVisible();
     const box = (await card.boundingBox())!;
     expect(box.height, "card height at 320 px").toBeLessThan(170);
-    const thumb = (await card.getByTestId("card-thumb").boundingBox())!;
-    expect(thumb.x).toBeGreaterThan(box.x + box.width / 2); // the picture tile sits on the right
-    expect(thumb.height).toBeLessThan(110);
+    await expect(card.getByTestId("card-thumb")).toHaveCount(0); // R1: never a big empty picture, not even a small one
     await expect(card.getByTestId("save-heart")).toBeVisible();
     await p.context().close();
   });

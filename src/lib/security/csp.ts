@@ -28,7 +28,6 @@ export type CspEnv = {
   supabaseUrl?: string;
   firebaseAuthDomain?: string;
   posthogHost?: string;
-  sentryDsn?: string;
   dev?: boolean;
 };
 
@@ -56,12 +55,11 @@ export function cspHosts(env: CspEnv) {
   const supabaseWs = supabase ? supabase.replace(/^http/, "ws") : null;
   const firebaseAuth = origin(env.firebaseAuthDomain);
   const posthog = origin(env.posthogHost) ?? "https://eu.i.posthog.com";
-  const sentry = env.sentryDsn ? origin(`https://${env.sentryDsn.split("@")[1]?.split("/")[0] ?? ""}`) : null;
   const google = ["https://www.google.com", "https://www.gstatic.com", "https://recaptcha.google.com"];
   const firebaseApis = ["https://identitytoolkit.googleapis.com", "https://securetoken.googleapis.com", "https://www.googleapis.com", "https://recaptchaenterprise.googleapis.com"];
   const ok = (xs: (string | null)[]) => xs.filter((x): x is string => !!x);
   return {
-    connect: ok([supabase, supabaseWs, ...firebaseApis, posthog, sentry, ...google]),
+    connect: ok([supabase, supabaseWs, ...firebaseApis, posthog, ...google]),
     img: ok([supabase, ...google]),
     frame: ok([firebaseAuth, ...google]),
   };
@@ -100,7 +98,6 @@ export function cspEnvFromProcess(env: NodeJS.ProcessEnv = process.env): CspEnv 
     supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL,
     firebaseAuthDomain: env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || (env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ? `${env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.firebaseapp.com` : undefined),
     posthogHost: env.NEXT_PUBLIC_POSTHOG_HOST,
-    sentryDsn: env.NEXT_PUBLIC_SENTRY_DSN,
     dev: env.NODE_ENV === "development",
   };
 }

@@ -6,6 +6,7 @@ import { useEffect, useId, useState } from "react";
 import { alertsDeviceState, alertsOff, alertsOn, sendTestAlert, type TestAlertResult } from "@/app/alerts/actions";
 import { iosNeedsInstall, pushAdapterFor } from "@/lib/adapters/push";
 import { track } from "@/lib/adapters/analytics/track";
+import { mayAsk } from "@/lib/prompts/queue";
 import { notify } from "@/lib/toast";
 import { Switch } from "../Switch";
 import { AlertsCard, alertsSnoozed, rememberAlertsOn, type AlertsMode } from "./AlertsCard";
@@ -75,7 +76,7 @@ export function AlertsSwitch({
       set(on ? "on" : "off");
       // S10c: this phone's alerts belong to another account signed in here before.
       if (live) setOther(device === "other");
-      if (live && !on && invite && !alertsSnoozed()) setAsking(true);
+      if (live && !on && invite && !alertsSnoozed() && mayAsk("alerts")) setAsking(true);
     })();
     return () => {
       live = false;
@@ -163,7 +164,7 @@ export function AlertsSwitch({
   };
 
   if (asking && state === "off") {
-    return <AlertsCard mode={mode} publicKey={publicKey} who={who} host={host} child={child} onDone={() => setAsking(false)} />;
+    return <AlertsCard mode={mode} publicKey={publicKey} who={who} host={host} child={child} onDone={() => setAsking(false)} onSettled={(shown) => shown || setAsking(false)} />;
   }
 
   const note =

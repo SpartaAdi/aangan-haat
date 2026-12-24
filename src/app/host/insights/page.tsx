@@ -15,7 +15,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToPage } from "../BackToPage";
 import { CopyShare } from "../food/CopyShare";
 
-export const metadata = { title: "How it's going" };
+export const metadata = { title: "This month" };
 export const dynamic = "force-dynamic";
 
 const card = "rounded-card bg-surface p-4 shadow-card";

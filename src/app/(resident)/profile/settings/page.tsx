@@ -13,7 +13,7 @@ import { pushMode, vapidPublicKey } from "@/lib/push/config";
 import { StopAllAlerts } from "./StopAllAlerts";
 import { PasskeySection, loadPasskeys } from "../PasskeySection";
 
-export const metadata = { title: "Settings" };
+export const metadata = { title: "Alerts" };
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 

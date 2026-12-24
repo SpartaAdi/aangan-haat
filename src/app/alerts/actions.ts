@@ -129,7 +129,7 @@ export async function sendTestAlert(endpoint: string): Promise<TestAlertResult> 
       (await cookies()).delete(PUSH_COOKIE);
       return { ok: false, problem: "gone", code: r.status, reason: r.reason };
     }
-    const [{ getErrorReporter }, { pushHost, pushRefusalLine }, { vapidSubjectStatus }] = await Promise.all([
+    const [{ getErrorReporter, ReportLine }, { pushHost, pushRefusalLine }, { vapidSubjectStatus }] = await Promise.all([
       import("@/lib/adapters/errors"),
       import("@/lib/push/send"),
       import("@/lib/push/config"),
@@ -137,7 +137,7 @@ export async function sendTestAlert(endpoint: string): Promise<TestAlertResult> 
     // Only in the fake (dev / CI) is there no real key pair to check.
     const keys = sender instanceof WebPushSender ? vapidKeysMatch() : "match";
     const subject = vapidSubjectStatus();
-    getErrorReporter().capture(new Error(`test ${pushRefusalLine({ status: r.status, reason: r.reason, host: pushHost(target.endpoint) })}`), { area: "push", keys, subject });
+    getErrorReporter().capture(new ReportLine(`test ${pushRefusalLine({ status: r.status, reason: r.reason, host: pushHost(target.endpoint) })}`), { area: "push", keys, subject });
     return { ok: false, problem: "refused", code: r.status, reason: r.reason, keys, subject };
   } catch {
     return { ok: false, problem: "failed" };

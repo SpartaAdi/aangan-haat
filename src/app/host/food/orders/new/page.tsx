@@ -10,7 +10,7 @@ import { TOWERS } from "@/lib/society";
 import { addFoodOrder } from "../../actions";
 import { Back, Problem, card, input, label } from "../../ui";
 
-export const metadata = { title: "Log an order" };
+export const metadata = { title: "Add order" };
 export const dynamic = "force-dynamic";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

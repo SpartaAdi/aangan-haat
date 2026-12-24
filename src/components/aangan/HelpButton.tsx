@@ -17,6 +17,7 @@ export async function HelpButton({ className, label }: { className?: string; lab
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      data-help
       className={cn(
         "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-whatsapp bg-surface px-4 py-2 text-body font-semibold text-whatsapp",
         className,

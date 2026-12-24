@@ -7,7 +7,7 @@ import { loadFeatures } from "@/lib/host/features";
 import { loadMyPagesOnce } from "@/lib/host/load";
 import { AdvancedCard } from "./AdvancedCard";
 
-export const metadata = { title: "More tools" };
+export const metadata = { title: "Extra tools" };
 export const dynamic = "force-dynamic";
 
 /**

@@ -256,10 +256,10 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     const p = host.page;
     await p.goto("/host/today");
     // S10d Part A: after the class, "Enrol Riya? / Not this time" sits right on Today (no "Trial requests" card for it).
-    await expect(p.getByTestId("today-trials-after")).toContainText("Enrol Riya?");
+    await expect(p.getByTestId("today-trials-after")).toContainText("Add Riya to the class?");
     await p.goto("/host/trials");
     const row = p.locator('[data-testid="trial-request"][data-decide="1"]');
-    await expect(row).toContainText("Enrol Riya?");
+    await expect(row).toContainText("Add Riya to the class?");
     await settled(p);
     await row.getByTestId("trial-enrol").click();
     await expect(row.getByTestId("trial-request-done")).toHaveAttribute("data-done", "enrolled");

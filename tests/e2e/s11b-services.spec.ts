@@ -315,7 +315,7 @@ test.describe("S11b · request, stock, away, job log", () => {
     const p = host.page;
     await p.goto("/host/today");
     await expect(p.getByTestId("catalog-today")).toBeVisible();
-    await expect(p.getByTestId("tile-jobs")).toContainText("Log jobs");
+    await expect(p.getByTestId("tile-jobs")).toContainText("Add job");
     await expect(p.getByTestId("tile-payments")).toBeVisible();
     await expect(p.getByTestId("tile-share")).toContainText("Share my page");
     await expect(p.getByTestId("tile-attendance")).toHaveCount(0);

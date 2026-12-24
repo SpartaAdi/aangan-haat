@@ -1,6 +1,6 @@
 import "server-only";
 import { after } from "next/server";
-import { getErrorReporter } from "@/lib/adapters/errors";
+import { getErrorReporter, ReportLine } from "@/lib/adapters/errors";
 import { pushSender, type PushSender } from "@/lib/adapters/push/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { pushDelayMs, pushOrigin } from "./config";
@@ -59,7 +59,7 @@ async function deliver(intents: Intent[], sender: PushSender, env: NodeJS.Proces
   if (refused.length) {
     await db.rpc("system_push_count", { p_event: "push_failed", p_n: refused.length });
     const first = refused[0]!;
-    getErrorReporter().capture(new Error(pushRefusalLine(first)), { area: "push", count: refused.length });
+    getErrorReporter().capture(new ReportLine(pushRefusalLine(first)), { area: "push", count: refused.length });
   }
 }
 

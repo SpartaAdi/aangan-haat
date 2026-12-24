@@ -11,7 +11,7 @@ import { endDrop, publishDrop, saveDrop } from "../extras-actions";
 import { Back, Problem, card, input, label } from "../ui";
 import { TellFollowers } from "./TellFollowers";
 
-export const metadata = { title: "Festive or weekly menu" };
+export const metadata = { title: "Special menu" };
 export const dynamic = "force-dynamic";
 
 const ERRORS = ["name", "dates", "order", "items", "save", "notlive"] as const;
