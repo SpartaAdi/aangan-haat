@@ -152,6 +152,67 @@ describe("S7c · legal text files", () => {
   });
 });
 
+describe("S-AUDIT 2a · every line the audit named is corrected, and the database tests prove the periods", () => {
+  const terms = read("terms");
+  const privacy = read("privacy");
+  const contact = read("contact");
+
+  it("only pages can be paused; class messages are kept 90 days; the 6 hours are during reply hours", () => {
+    expect(terms + contact).not.toMatch(/\baccount that breaks|pause the page or account/);
+    expect(terms).toContain("a class message from a host, for example, for 90 days");
+    expect(privacy).toContain("| Class messages from a host | Deleted after 90 days |");
+    for (const text of [terms, privacy, contact])
+      for (const line of text.split("\n").filter((l) => /6 hours/.test(l))) expect(line).toMatch(/reply hours/i);
+  });
+
+  it("names what the host keeps after a take-back, the tiffin customer's row and when an alert address goes", () => {
+    for (const line of [
+      "Attendance and notices for a class are deleted 90 days after the child leaves that class.",
+      "the host keeps only the age group, which class it was with the joining and leaving dates, and the fee records",
+      "The reason a host typed for a discount is erased with the names",
+      "The customer's row (first name, tower, flat, plan and dates) is deleted 13 months after the month of the last tiffin",
+      "when you take alerts back or tap \"Stop all alerts\" (then for every phone)",
+      "| Usage | Daily totals without names: 180 days.",
+    ])
+      expect(privacy).toContain(line);
+    expect(privacy).not.toContain("stays until the seller deletes it");
+  });
+
+  it("names everything we hold: open sign-ins, passkeys, the yes for a child, notes on orders, the scrambled name, the Host Agreement", () => {
+    for (const line of [
+      "| Each sign-in that is open:",
+      "a passkey: its ID and public key",
+      "your yes or no for each child's details",
+      "a short pickup note she types",
+      "a short note she types",
+      "a scrambled copy of the child's name",
+      "| Your yes to the Host Agreement | Until your account is deleted |",
+      "| A host's page: its name, words,",
+      "If Aangan had paused that page, it is kept, closed,",
+    ])
+      expect(privacy).toContain(line);
+  });
+
+  it("the Hindi food declaration says what the English one says", () => {
+    const e = en.food as unknown as Record<string, string>;
+    const h = hi.food as unknown as Record<string, string>;
+    const same: Array<[string, RegExp, RegExp]> = [
+      ["decl1", /Food Safety and Standards Act 2006/, /Food Safety and Standards Act 2006/],
+      ["decl2", /14-digit/, /14 अंकों/],
+      ["decl3", /label/, /लेबल/],
+      ["decl3", /does not take orders/, /ऑर्डर लेता/],
+      ["decl3", /store, deliver/, /न रखता है, न पहुँचाता है/],
+      ["decl4", /labelling/, /लेबल/],
+      ["decl4", /hygiene/, /साफ़-सफ़ाई/],
+      ["decl6", /24 hours/, /24 घंटे/],
+    ];
+    for (const [k, a, b] of same) {
+      expect(e[k], k).toMatch(a);
+      expect(h[k], k).toMatch(b);
+    }
+  });
+});
+
 describe("S7c · Markdown reader", () => {
   it("reads headings, paragraphs, lists, notes, tables, bold and links", () => {
     const blocks = parseMarkdown(

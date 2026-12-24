@@ -7,6 +7,7 @@ import Link from "next/link";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { takeBackEntry } from "@/lib/events/actions";
 import { certificatePath } from "@/lib/events/rules";
+import { LEGAL_PATH } from "@/lib/legal/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { progressStop } from "@/app/(resident)/progress-actions";
 import { takeBackAlerts, takeBackChild } from "./actions";
@@ -30,14 +31,14 @@ const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 export default async function ConsentsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/consents");
-  const [t, tp, te, tc, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("myProgress"), getTranslations("event.entry"), getTranslations("common"), getLocale(), searchParams, createSupabaseServer()]);
+  const [t, tp, te, tc, tl, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("myProgress"), getTranslations("event.entry"), getTranslations("common"), getTranslations("legalDoc"), getLocale(), searchParams, createSupabaseServer()]);
   // Purposes come from the database; an unknown one shows its raw name rather than a missing-key error.
   const purposeLabel = (p: string) => {
     const key = `purpose.${p}` as Parameters<typeof t>[0];
     return t.has(key) ? t(key) : p;
   };
   const { data } = await supabase.rpc("my_consents");
-  const mine = (data ?? { account: [], children: [] }) as { account: Row[]; children: Child[]; progress?: Progress[]; competitions?: Competition[] };
+  const mine = (data ?? { account: [], children: [] }) as { account: Row[]; children: Child[]; progress?: Progress[]; competitions?: Competition[]; host_agreement?: { version: string; at: string } | null };
   const progress = mine.progress ?? [];
   const competitions = mine.competitions ?? [];
   const fmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -76,6 +77,15 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
                 )}
               </li>
             ))}
+            {mine.host_agreement && (
+              <li className="space-y-1 py-3" data-testid="consent-host-agreement">
+                <a href={LEGAL_PATH.host} className="pressable flex min-h-11 w-fit items-center text-body font-semibold text-brand underline underline-offset-4">
+                  {tl("host.title")}
+                </a>
+                <p className="text-small text-ink-2">{t("stateYes", { date: when(mine.host_agreement.at), version: mine.host_agreement.version })}</p>
+                <p className="text-small text-ink-3">{t("hostAgreementNote")}</p>
+              </li>
+            )}
           </ul>
         </section>
 

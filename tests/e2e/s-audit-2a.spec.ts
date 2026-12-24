@@ -184,6 +184,26 @@ test.describe("a report or complaint reaches an admin phone", () => {
   });
 });
 
+test.describe("What you agreed to", () => {
+  test("@critical lists the Host Agreement; taking back alerts forgets every phone", async ({ browser, baseURL }) => {
+    const host = await fastSignIn(browser, baseURL!, "Rima", "Host", true);
+    sql(`insert into public.host_agreement_acceptance (profile_id, version, locale) values ('${host.id}', 'launch-1', 'en')`);
+    sql(`insert into public.consent (profile_id, purpose, granted, text_version, locale) values ('${host.id}', 'alerts', true, 'launch-1', 'en')`);
+    for (const end of ["one", "two"])
+      sql(`insert into public.push_subscription (profile_id, endpoint, p256dh, auth, origin)
+           values ('${host.id}', 'https://push.example.invalid/${host.id}/${end}', '${"k".repeat(64)}', '${"a".repeat(22)}', '${new URL(baseURL!).origin}')`);
+    const p = host.page;
+    await p.goto("/profile/consents");
+    await expect(p.getByTestId("consent-host-agreement")).toContainText("Host Agreement");
+    await expect(p.getByTestId("consent-host-agreement")).toContainText("version launch-1");
+    await p.getByTestId("take-back-alerts").locator("summary").click();
+    await p.getByTestId("take-back-alerts-yes").click();
+    await expect(p.getByTestId("consent-done")).toBeVisible();
+    expect(sql(`select count(*) from public.push_subscription where profile_id = '${host.id}'`)).toBe("0");
+    expect(await noHorizontalOverflow(p)).toBe(true);
+  });
+});
+
 test.describe("the class consent sentence", () => {
   test("@critical the version saved is the version shown, in English and in Hindi", async ({ browser, baseURL }) => {
     test.setTimeout(90_000);
