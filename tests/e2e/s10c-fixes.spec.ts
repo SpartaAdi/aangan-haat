@@ -168,12 +168,12 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
     await expect(p.getByTestId("att-counter")).toBeVisible();
     // A tap on an unmarked child = Absent, a second tap = Present (unchanged since S6a).
     const aarav = () => p.getByTestId("att-row").filter({ hasText: "Aarav" });
-    await aarav().getByRole("button", { name: /^Aarav:/ }).click();
+    await aarav().getByRole("button", { name: /^Aarav\b.*(Present|Absent|Not marked)/ }).click();
     await expect.poll(() => statusOf("Aarav")).toBe("absent");
-    await aarav().getByRole("button", { name: /^Aarav:/ }).click();
+    await aarav().getByRole("button", { name: /^Aarav\b.*(Present|Absent|Not marked)/ }).click();
     await expect.poll(() => statusOf("Aarav")).toBe("present");
     // Present → Absent → Not marked: two taps to clear.
-    await aarav().getByRole("button", { name: /^Aarav:/ }).click();
+    await aarav().getByRole("button", { name: /^Aarav\b.*(Present|Absent|Not marked)/ }).click();
     await expect.poll(() => statusOf("Aarav")).toBe("absent");
     await aarav().getByTestId("reason-none").click();
     await expect.poll(() => statusOf("Aarav")).toBe("none");
@@ -181,7 +181,7 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
     await expect(p.getByTestId("att-counter")).toContainText("2 not marked");
     // Absent → Not marked (Isha).
     const isha = () => p.getByTestId("att-row").filter({ hasText: "Isha" });
-    await isha().getByRole("button", { name: /^Isha:/ }).click();
+    await isha().getByRole("button", { name: /^Isha\b.*(Present|Absent|Not marked)/ }).click();
     await expect.poll(() => statusOf("Isha")).toBe("absent");
     await isha().getByTestId("reason-none").click();
     await expect.poll(() => statusOf("Isha")).toBe("none");

@@ -1,7 +1,8 @@
 # Aangan Haat — Design spec (V1)
 
 Source rules: `aangan-ui` skill (wins all conflicts) + `marketplace-ux-architect` toolkit (adopted where compatible, see §9).
-Visual reference: Aangan Haat Design canvas — https://claude.ai/artifact/1g7ELATA2kcPNGmsRQGeRV (S-01…S-09; layout examples, not data).
+**The look is Courtyard, logo 1, "आ" in a violet tile on a marigold line (Aditya, 24 Dec 2026; built in R1).** Pictures and reasons: `docs/plans/redesign/PLAN.md` §10 and `docs/plans/redesign/shots/`. Logo files: `docs/brand/BRAND.md`. Where an older line in this file disagrees with §2 and §3, §2 and §3 win.
+Older reference: Aangan Haat Design canvas, https://claude.ai/artifact/1g7ELATA2kcPNGmsRQGeRV (S-01…S-09; layout examples, not data, not the look).
 
 ## 1. Personality
 **"A festive courtyard market, run by neighbours."** Vibrant and warm, never childish or loud.
@@ -12,49 +13,65 @@ Visual reference: Aangan Haat Design canvas — https://claude.ai/artifact/1g7EL
 ## 2. Tokens
 
 ### Colour (light; dark tokens defined but dark mode ships V1.1)
+Only these exist (`src/app/globals.css`, mirrored in `src/design/tokens.ts`; a unit test keeps them the same).
 | Token | Hex | Use |
 |---|---|---|
-| `bg` | `#FFF9F1` | App background (warm cream) |
-| `surface` | `#FFFFFF` | Cards, sheets |
-| `ink` | `#1E1A2B` | Headlines, values |
-| `ink-2` | `#55506A` | Body text (softer than headlines) |
-| `ink-3` | `#6E6985` | Labels, meta (≥ 4.5:1 on white) |
-| `line` | `rgba(30,26,43,0.08)` | Hairline dividers |
-| `brand` | `#5B2EE0` | Primary CTA, active tab (Tulip **Violet**) |
-| `brand-press` | `#4A22C4` | Pressed CTA |
-| `brand-tint` | `#EFE9FF` | Selected chips, brand surfaces |
-| `marigold` | `#FFB020` | Festive accent, highlights, goal-gradient fill |
-| `success` | `#16834A` | Paid, present, done |
-| `warn` | `#B45309` | Due, late |
-| `success-ink` · `warn-ink` | `#0F6E3C` · `#8F4307` | Text on the pale `success`/`warn` chips (AA ≥ 4.5 on the tint; S7b) |
-| `danger` | `#C0262D` | Overdue, report, destructive |
+| `bg` | `#FFF9F1` | The page, and sheets (warm cream) |
+| `surface` | `#FFFFFF` | Cards, boxes you type in, second buttons |
+| `ink` | `#1E1A2B` | Names, values, titles |
+| `ink-2` (= `ink-3`) | `#55506A` | Quiet text. One grey for all of it |
+| `line` | `#EADFD3` | The edge of a card; the line between rows |
+| `field` | `#8D86A0` | The edge of anything you type in or tick (3.5:1: darker than a card on purpose) |
+| `brand` | `#5B2EE0` | Only where you can press: main button, link, the tab you are on (Tulip **Violet**) |
+| `brand-press` · `brand-tint` | `#4A22C4` · `#F0EBFF` | Pressed · a pale violet area |
+| `lead` · `lead-sub` · `lead-ink` | `#43209F` · `#DDD3FF` · `#3A1A9E` | The one lead card of a screen, its second line, violet words on a tint |
+| `marigold` · `wait` · `warn-ink` | `#FFB020` · `#FFF0D2` · `#7A3B00` | Only "waits for you" (and the line in the logo, the bunting) |
+| `success` · `success-tint` | `#0F6E3C` · `#E1F4E8` | Paid, present, done |
+| `danger` · `danger-tint` | `#A81F27` · `#FDE8E8` | Absent, overdue, delete |
+| `whatsapp` · `whatsapp-tint` | `#13804A` · `#E3F4EA` | Only what opens WhatsApp |
+| `chip-neutral` · `sand` | `#EADFD3` · `#F5EEE6` | A plain tag · a larger quiet area, loading shapes |
+
+A state is never only a colour: it always has a word or an icon too.
 
 **Category colours** (tile tint / ink on tint — all ink ≥ 4.5:1 on tint):
 | Category | Tint | Ink | Icon |
 |---|---|---|---|
-| Learn & Play | `#EFE9FF` | `#4A22C4` | `palette` |
+| Learn & Play | `#F0EBFF` | `#4A22C4` | `palette` |
 | Food | `#FFF0D4` | `#9A4A00` | `cooking-pot` |
 | Services | `#DDF5EE` | `#0B6B5C` | `scissors` |
 | Made at home | `#FFE3EC` | `#A61E57` | `gift` |
 | Events | `#E1F0FF` | `#1D5FA8` | `party-popper` |
 
-Shadows: tinted, never black — `0 1px 2px rgba(91,46,224,0.06), 0 8px 24px rgba(91,46,224,0.08)`.
+**A card is a drawn edge, not a shadow** (`shadow-card` = a 1.5 px line inside). The one soft warm shadow (`shadow-lead`, `shadow-sheet`) is for the lead card and for sheets.
 
 ### Type
 - UI: **Mukta** (Latin + Devanagari, one family, self-hosted, subset). Display: **Baloo 2** for H1, hero and big numbers only (also has Devanagari). *Deliberate exception to "one family" — a rounded display face carries the festive feel; body stays plain.*
-- Scale (px / line-height / weight): Display 32/38/800 · H1 26/32/700 · H2 20/26/700 · Body 16/24/400 · Body-strong 16/24/600 · Small 14/20/500 · Micro 12/16/600 uppercase +0.05em.
+- Scale (px / line-height / weight): Display 26/31/700 (the lead line, one hero number) · H1 21/26/700 (screen title; H2 beside a back arrow) · H2 18/23/700 · Body 17/24/400 · Body-strong 17/24/600 · Small 15/21 · Micro 13/17 (**only** the names in the bottom bar). Nothing smaller than 15 anywhere else. No uppercase labels.
 - Value > label: `₹1,500` in Display/H2, `per month` in Small `ink-3`. Never "Price:".
 
 ### Space, shape, touch
 - 4-pt grid. Screen margin 16. Card padding 16. Section gap 24.
-- Radius: **8** chips/inputs · **14** cards · **24** sheets · 999 pills. Nothing else.
-- Tap targets ≥ 44×44; primary buttons 52 high, full width, sentence case. Bottom safe-area padding `env(safe-area-inset-bottom)`.
+- Radius: **8** tags/inputs · **14** cards and buttons · **24** sheets · 999 pills and chips. Nothing else.
+- Tap targets ≥ 44×44; chips 46; boxes you type in 52; main buttons 52, full width, sentence case. Bottom safe-area padding `env(safe-area-inset-bottom)`.
+- **One lead card per screen**, for the thing to do now. Everything else is quieter.
+- **A list stands on the page, on lines** (`.lines`), its words aligned with the page's edge. A card is for one thing that belongs together, not for every row.
+- **An arrow stands only where a tap opens a screen.** A button that marks something shows an empty box first and a tick after (`MarkBox`): "Collected" alone reads as if it had happened.
+- **A title is said once:** in the top bar on a screen with a back arrow, else on the page. It is the page's one `h1`.
 
-### Motion (`motion` + LazyMotion)
-Press scale 0.97 / 120 ms · Chip select 160 ms ease-out · Sheet 300 ms ease-out in, 220 ms ease-in out · Page 220 ms fade+8px slide · Success tick: spring stiffness 500 damping 30. ≤ 400 ms everywhere. `prefers-reduced-motion` → fade only.
-**V2a (18 Dec 2026), CSS utilities in `globals.css`, no motion JS on any production screen:** `.stagger-in` (first 6 list items fade + 8 px, 30 ms apart, max 150 ms delay, 220 ms each; item 7+ at once) · `.tick-in` (CSS spring that overshoots to 1.08 like stiffness 500 / damping 30, 380 ms) · `.swap-in` (160 ms fade for two states in one place) · `.dot-grow` (active dot `scaleX(3)`, 200 ms). Reduced motion: each becomes a 160 ms fade, no delay, no scale. **Value > label:** `.num-value` = Baloo 2 + tabular figures; the caller sets the size (H2 in cards and batch rows, Display for one hero number); its label is Small `ink-3`. **Status text** uses `success-ink` / `warn-ink` (AA on white and on the pale tints); plain `success` / `warn` only for icons and solid fills. A category tint never stands in for a status. Unread dot = brand. EmptyState in a category: add `className="empty-cat-<key>"` (CSS only).
+### Motion (CSS only, `globals.css`; no motion library on any production screen)
+| What | How | Time |
+|---|---|---|
+| Press, anything you can tap (`.pressable`) | Down to 97%, at the touch, not at the release | 120 ms |
+| Sheet | Up from the bottom and back, on the drawer curve | 300 in, 220 out |
+| Another tab | A fade | 120 ms |
+| A card or a row → its page | The name travels from the row to the title (View Transitions, where the browser has them). Not on Back | 220 ms |
+| A tick after something is done (`.tick-in`) | Grows in once, with a ring | 400 ms, once |
+| First cards of a feed (`.stagger-in`) | Fade and 8 px, 30 ms apart, the first 6 | 220 ms |
+| Two states in one place (`.swap-in`), a check in a chip (`.chip-pop`) | A fade | 160 ms |
+| **Mark attendance** | **Only the press.** It is used every day, often with one hand | – |
 
-**V2b (18 Dec 2026):** `text-body-strong` (16 / 24 / 600, Hindi 1.7 line height) now has a CSS rule in `globals.css` `@theme`; before, its ~100 uses fell back to plain Body. Every `text-*` class in `src/` has a rule behind it (only admin's `font-mono` has none; admin is V1.1). `.chip-pop`: a check that is only rendered while a hand-made chip is on pops in 160 ms (`@starting-style`, transform + opacity; reduced = fade). Hand-made chips on host forms use the Chip look (`border-brand bg-brand-tint text-brand`); tiffin plan days are native checkboxes drawn as Chip-look circles (`:checked + .chip-check`). Tile notes on food / service / made Today put the count in `.num-value` H2 (`t.rich` `<num>` tag, server-rendered); prices and totals on host lists use `.num-value` H2, label Small `ink-3`. Ticks spring (`.tick-in`) only right after the tap: Fees "Paid" chip of the row just marked; never on a page load ("Your page is live" has no spring for that reason).
+Only `transform` and `opacity`. Nothing starts slowly (no ease-in): `--ease-out`, `--ease-in-out`, `--ease-drawer`. Hover only behind `(hover: hover) and (pointer: fine)`. **Reduce motion = fades only**, no travel, no scale. Loading shapes stand still then.
+**Value > label:** `.num-value` = Baloo 2 + tabular figures; its label is Small. A category tint never stands in for a status. Unread dot = brand. EmptyState in a category: `className="empty-cat-<key>"`. Every `text-*` class in `src/` has a rule behind it.
 
 ### Performance budget
 **Performance budget (adopted by Aditya, 13 Dec 2026, S9d Q1):** measured the S7/S9 way (Pixel 5 profile, gzip). (1) **First load** (until idle, before any tap) **≤ 170 KB gz per route.** (2) **Each on-tap chunk ≤ 30 KB gz**, and what it opens is **usable in < 300 ms** on throttled 4G (Pixel 5, Fast 4G + 4× CPU). (3) **Soft target ≤ 155 KB first load for Mark attendance and host Today**, so the daily host screens keep room. Check with `node scripts/perf/bundle-report.mjs` (flags all three) and `S9d-4` (the < 300 ms open). On 13 Dec: Mark attendance 160.4 KB, host Today 156.0 KB (both above the soft target, under the hard rule); Mark attendance after first tap 170.4 KB is now read as 160.4 first load + ~10 KB on tap, inside the rule.
@@ -67,18 +84,23 @@ Press scale 0.97 / 120 ms · Chip select 160 ms ease-out · Sheet 300 ms ease-ou
 - **No endless waits (S10e Part C1).** After 8 s with no answer, a page shows "Taking longer than usual." + **Try again** (re-opens the page), and a resident action shows the same line as a toast whose Try again reloads the screen. It never sends the action twice. Offline keeps the screen's own offline message.
 
 ## 3. Components (shadcn/ui base, restyled with tokens)
-Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; brand #25D366 fails AA with white)) · Chip (single / multi, with check) · ChoiceCard (icon tile + title + 1-line example, for onboarding) · ListingCard · CategoryTile · StatTile (value big, label small) · ProgressSteps (starts with step 1 ticked) · BottomSheet (Vaul) · Toast (Sonner) · EmptyState (icon + headline + 2–3 tips + 1 CTA) · FactChip (neutral grey, factual text only) · LangToggle (EN / हिं) · OTPInput (6 boxes, autofill `one-time-code`) · TowerPicker (block A/B, then number grid) · StickyCTA (price + specific action + reassurance line).
+Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; brand #25D366 fails AA with white)) · Chip (pill, 46 high; on = solid violet, white words, a check) · ChoiceCard (icon tile + title + 1-line example, for onboarding) · ListingCard · CategoryTile · StatTile (value big, label small) · ProgressSteps (starts with step 1 ticked) · BottomSheet (Vaul) · Toast (Sonner) · EmptyState (icon + headline + 2–3 tips + 1 CTA) · FactChip (neutral grey, factual text only) · LangToggle (one small button, top right: "हिं A+" in English, "En A+" in Hindi. It opens one sheet with the language and the text size; the page behind changes at once, the sheet stays open until Done) · OTPInput (6 boxes, autofill `one-time-code`) · TowerPicker (block A/B, then number grid) · StickyCTA (price + specific action + reassurance line).
+
+**New in R1:** `DateField` (a date in letters, "Thu, 24 Dec", on top of the phone's own date picker: never dd/mm or mm/dd, with limits; the picker opens on one tap) · `MarkBox` · `PlainScreen` (one shape for "No internet", "This didn't open", "This page isn't here": icon, one sentence, one button) · `ModePill` (one tap to the other side; it names the side it takes you to) · `PageSkeleton` · `Toran` (the bunting, only on Home and Welcome).
+
+**One question per visit (`src/lib/prompts/queue.ts`, PLAN.md §12).** Alerts, "put Aangan on your home screen" and Face ID share one place in line. At most one asks per visit (30 minutes without a tap ends a visit). "Not now" rests it for 30 days (Face ID 60); the second "Not now" is the last. The install card waits for the third day. Consent, "Is that you?", updated terms, safety, a cancelled class and an unsent mark never stand in this line.
 
 ## 4. Navigation
 - **Resident** bottom nav (4): Home · Saved · My activities · Profile.
-- **Host** bottom nav (3): Today · My page · More.
-- One account can be both. Switch in Profile: "Switch to host view" / "Switch to resident view". Last mode remembered.
-- **Host bar always visible (S10d, replaces S7d X11).** The Today · Your page · More bar shows on every host screen, task screens included. It slides away only while the phone keyboard is open (a text field has focus or the visual viewport shrinks), and comes back 0.3 s after. Pinned Save / Mark / Add bars sit just above it with `.above-host-nav`; toasts lift by the bar height too.
+- **Host** bottom nav (3): Today · My page · More (four from R2a, `docs/plans/redesign/PLAN.md`).
+- The tab you are on: its icon in a tinted pill with a bolder stroke, its name in violet. The icon never changes shape.
+- One account can be both. The **pill in the top bar** switches in one tap and names the other side ("Resident", "Host"). Profile keeps its switch. Last mode remembered.
+- **Host bar always visible (S10d, replaces S7d X11).** The Today · My page · More bar shows on every host screen, task screens included. It slides away only while the phone keyboard is open (a text field has focus or the visual viewport shrinks), and comes back 0.3 s after. Pinned Save / Mark / Add bars sit just above it with `.above-host-nav`; toasts lift by the bar height too.
 - **Two-taps rule (S10d).** A host's weekly work (mark attendance, see students, edit a class, extra class, trial Enrol) is ≤ 2 taps from Today; monthly ≤ 3; dangerous actions (close page, remove student) stay deeper. Context links sit at the **top** of a screen, never as changing tabs.
 - **Your classes (S10d).** Under the 3 tiles on host Today: one card per batch across every page, sorted by next class (ties: name), title leads with the time ("7–8:30 AM · Chess"); page name only when the host has 2+ pages. Actions: Students · Edit · Extra class. First 5 shown, the rest behind **See more**.
 - **See more (S10d).** One shared `SeeMore` component (native `<details>`, chevron turns): one short line per item, detail behind it. Use it on every screen we touch instead of long copy.
-- **Host / Parent pill (S10d).** Only for people who are both a host and a parent: a small pill in the top bar of host Today, Your page and My activities shows the current view; tapping opens the Profile view switch.
-- Top bar: back, title, LangToggle. No logo in nav bars. Guests on Home also get a small **Sign in** button just before LangToggle (S3c).
+- **Host / Resident pill (S10d, changed in R1).** On Today, My page and More for every host, and on Home, Saved, My activities and Profile for a resident who hosts. It names where the tap takes you, and takes you there: no stop at Profile.
+- Top bar: back, title, the small language button. A line appears under it only once something has scrolled beneath. No logo in nav bars. Guests on Home also get a small **Sign in** button just before LangToggle (S3c).
 - Profile shows an **Admin console** row only to accounts with the admin role (server-checked; `/admin` stays a 404 for everyone else and still asks for the authenticator code).
 
 ## 5. Onboarding — the flows
@@ -149,15 +171,15 @@ Google users are then asked for a mobile number (hosts: required and verified by
 ## 6. Key screens
 | ID | Screen | Must have |
 |---|---|---|
-| S-07 | **Host Today** | Greeting + date. **3 big action tiles**: Mark attendance · Fees · Message (food host: Log orders · Payments · Message). Nothing else above the fold except one "next up" line ("Kathak · 4:30 PM · 9 students"). |
+| S-07 | **Host Today** | Greeting + date. **3 big action tiles**: Mark attendance · Fees · Message (food host: Add order · Payments · Message). Nothing else above the fold except one "next up" line ("Kathak · 4:30 PM · 9 students"). |
 | S-08 | **Resident Home** | (S9c) Greeting line → **one** search ("Search dance, tiffin, tuition, tailoring…", mic button where supported, keyboard Search key submits) → "Showing …" line naming what the feed shows → one row of compact chips (≥ 44 px) Learn & Play · Food · Services & Made at home → feed of compact ListingCards. No results → "Didn't find it? Tell neighbours who host what you're looking for" + one send button (the demand box, with "Please don't add children's names or flat numbers."). |
 | S-09 | **Listing page** | Space photos (40–50% vh, "1/6" pill) · title + "4.6 ★ from 12 parents" (nothing below 5) · FactChips · "Host states: …" · batches with seats left · StickyCTA "Book free trial · Thu 4:30 PM" + "Free trial · no payment now". |
 | S-09a | **Trial sheet** (S10) | Bottom sheet from the listing CTA: class chips → day chips (next 3 open days in 14) → "For you" (adult class) or a saved child / "Another child" + first name + age band (warning, not a block, if outside the class's band) → consent box (`child-1`, names the child and the host) → **Request trial**. No mobile on file → "Add your mobile number first". Sent → "Request sent · {host} will reply here." Offline → "Not sent" + Retry. |
 | S-09b | **Trial requests** `/host/trials` (S10) | Reached from Today's card "Trial requests (N)" (above the 3 tiles, only while something waits; never a 4th tile). Rows: "Riya · 5–7 yrs", "Parent: Neha", class · day · time; Accept / Decline; after the class: "Enrol Riya?" Enrol / Not this time (Enrol anyway when full). Never the parent's phone, flat or surname. |
-| S-07f | **Food Today** (S11a) | Chosen page is food → the 3 tiles are **Log orders · Payments · Message** (never mixed with a class page's tiles; switching page switches them). Under them: today's prep list (item × qty), or a card "Not live yet" with the next step. Class Today is unchanged (separate component, +0 KB). |
-| S-07h | **Food extras** (S11a Part F) | Public food page: under "Menu", Follow (outlined, bell) / "Following · Unfollow" + one line on what an alert is; a tinted banner "Christmas menu · order by 22 Dec, 6 PM" (or "Orders closed" in red); drop items carry the drop name. Empty menu on a live page: "Menu coming soon". Seller: Your page rows "Festive or weekly menu" (live pages) and "Tiffin roster"; drop screen = name, order-by date + time, end date, item checkboxes, Save → Publish and tell followers → End it now, then the follower count card + "Tell followers". Tiffin roster = Plans · Subscribers (Invite link, Last tiffin on) · Coming up (skips / pauses, Cancel) · Add a skip or pause; forms in `<details>`. Prep list (Today and the day screen) adds "Tiffin · Lunch tiffin  N" with "1 off" underneath. Payments adds "Tiffin dues" rows like unpaid orders. Resident: My activities › Your tiffin card (plan, upcoming notices, skip/pause form, then "Also tell on WhatsApp"); Profile › Kitchens you follow. Server-rendered forms, no new client JS. |
+| S-07f | **Food Today** (S11a) | Chosen page is food → the 3 tiles are **Add order · Payments · Message** (never mixed with a class page's tiles; switching page switches them). Under them: today's prep list (item × qty), or a card "Not live yet" with the next step. Class Today is unchanged (separate component, +0 KB). |
+| S-07h | **Food extras** (S11a Part F) | Public food page: under "Menu", Follow (outlined, bell) / "Following · Unfollow" + one line on what an alert is; a tinted banner "Christmas menu · order by 22 Dec, 6 PM" (or "Orders closed" in red); drop items carry the drop name. Empty menu on a live page: "Menu coming soon". Seller: Your page rows "Special menu" (live pages) and "Tiffin list"; drop screen = name, order-by date + time, end date, item checkboxes, Save → Publish and tell followers → End it now, then the follower count card + "Tell followers". Tiffin roster = Plans · Subscribers (Invite link, Last tiffin on) · Coming up (skips / pauses, Cancel) · Add a skip or pause; forms in `<details>`. Prep list (Today and the day screen) adds "Tiffin · Lunch tiffin  N" with "1 off" underneath. Payments adds "Tiffin dues" rows like unpaid orders. Resident: My activities › Your tiffin card (plan, upcoming notices, skip/pause form, then "Also tell on WhatsApp"); Profile › Kitchens you follow. Server-rendered forms, no new client JS. |
 | S-07g | **Menu card** (S11a) | Resident: one row per item — name, **₹250 · 500 g** (value big, unit small), Veg (green square) / Contains egg (amber) mark, allergens in plain words always visible ("Contains: Milk, Egg"), "Keeps: …" or "Made fresh", "8 left today" / "Sold out". Above the menu: chip "FSSAI reg. no. on file · 12345678901234" (fact only). Sticky CTA "Order on WhatsApp" → bottom sheet: steppers, pickup, your flat, total, Send / Copy; "Custom order" and "Order again" are links in the sheet. Seller: same row + On/Off switch + Edit. |
-| S-07k | **Service / made Today** (S11b) | Chosen page is a service or made-at-home page → **Log jobs / Log orders · Payments · Share my page** (big brand tile first, two outline tiles; never mixed with class or food tiles). Under them: today's and upcoming open jobs (name · tower, items, date). Payments = unpaid of 30 days with a UPI ask to Copy / WhatsApp and Paid UPI / Cash / Other. Share my page = one line + link, Copy / WhatsApp (poster stays under More). Class and food Today unchanged (+0 KB). |
+| S-07k | **Service / made Today** (S11b) | Chosen page is a service or made-at-home page → **Add job / Add order · Payments · Share my page** (big brand tile first, two outline tiles; never mixed with class or food tiles). Under them: today's and upcoming open jobs (name · tower, items, date). Payments = unpaid of 30 days with a UPI ask to Copy / WhatsApp and Paid UPI / Cash / Other. Share my page = one line + link, Copy / WhatsApp (poster stays under More). Class and food Today unchanged (+0 KB). |
 | S-07l | **Catalogue** (S11b) | Host list: one card per item (name, **₹450 · per blouse**, note, "3 in stock" / "Sold out" / "Made to order · ready in 5 days", On/Off, Edit); Where card (services: At my home (Tower A3) / I come to your home); Away row. Item form: name, price, per-what, note; made adds Stock (N in stock **or** Made to order + days) and one optional page photo. Public: same row read-only, Where chips (tower only), "Away until 2 Jan" banner, or "Ask {host} on WhatsApp" when there are no items. |
 | S-07m | **Families list** `/host/families` (S13b run 2) | Jump chips with real counts, then four groups; one card per family: child · class, parent, number, **Message** (WhatsApp green) with "Add a tag" beside it. Tags open in place as four 44 px pills; closed, the set ones show as neutral chips. A line under Asked and Waiting says when the number will show. No tower, levels, attendance or fees. |
 | S-07n | **Offer text** `/host/campaigns` (S13b run 2) | Who (two pills with counts) → message → discount line → "What they get" preview → **Copy message** → the rule line → one row per family with **Share**. "Opened" on a shared family lives only on that screen. |
@@ -177,7 +199,7 @@ Google users are then asked for a mobile number (hosts: required and verified by
 | S-09g | **Asking chips** (S13f) | "Dance · 5 neighbours asked"; a second, lighter line "3 or more from Tower B2" when there is one, and the chip then has card corners. |
 | S-07m | **Request sheet** (S11b) | Sticky CTA "Request on WhatsApp" (services) / "Order on WhatsApp" (made) → bottom sheet (own chunk, loads on press): steppers per item (sold-out items left out, steppers capped at stock), preferred date (services), Where chips if she offers both, your flat, a note, total on the button → Open WhatsApp / Copy. "Aangan doesn't keep this" line. While Away: the CTA is a disabled grey button with the date. |
 | S-07a | **Extra class** `/host/today/extra` (S10b) | A page, not a sheet (keeps Today's code unchanged). One batch → no pick (0 taps); several → a list. "Which day?": radio chips, "Today · Sun, 13 Dec" picked; "Another day" shows every free date in the next 14 days (days the batch already runs are left out). Time: two selects prefilled with the usual time ("Usual time: 5–6 PM"). One primary button "Save extra class" (greys while saving). Refusals in one red card ("Sun, 13 Dec already has this class."). Quiet link under it: "Add {day} every week instead". After Save → Message step 2 with a green line "Extra class added for {date}. Tell the parents below, or skip." Elsewhere the date reads "Extra class" (chip on Today, line on Mark attendance) and "Extra class · Sun, 13 Dec, 5–6 PM" for parents. **S13c, Scheduling On:** first "Who is it for?" (Whole batch · Chosen students; the tick list opens under it with CSS only), days with a class read "Sat, 26 Dec · 2nd class" with one line saying what that means, and the time starts right after that day's last class. Off: exactly the screen above. |
-| S-07n | **How it's going** (S13a) | Reached from a card on Your page (live pages) and a row in More; never a tile on Today. Page name, one line "{month}, from what you've logged on Aangan. Only you see these numbers." Up to **4 insight cards**: big number (or "3 of 4") on top, one plain sentence under it, one small grey compare line ("8 on 1 Dec", "Nov: 5", "of ₹4,800 due"). Under 5 → a count, never a %; no charts. No records → EmptyState "Your numbers show up after your first week." 1st–7th of a month: a tinted **summary card** first ("Your November summary", the lines, Copy · WhatsApp, Download Excel). Then one **tip card** and "See all tips". |
+| S-07n | **This month** (S13a; "How it's going" until R1) | Reached from a card on My page (live pages) and a row in More; never a tile on Today. Page name, one line "{month}, from what you've logged on Aangan. Only you see these numbers." Up to **4 insight cards**: big number (or "3 of 4") on top, one plain sentence under it, one small grey compare line ("8 on 1 Dec", "Nov: 5", "of ₹4,800 due"). Under 5 → a count, never a %; no charts. No records → EmptyState "Your numbers show up after your first week." 1st–7th of a month: a tinted **summary card** first ("Your November summary", the lines, Copy · WhatsApp, Download Excel). Then one **tip card** and "See all tips". |
 | S-07p | **Tip card** (S13a) | Bulb icon in a tint circle, small "A tip" label, title (semibold), body clamped to 2 lines with "More" / "Less" (native `<details>`, no JS). Facts and habits only: no numbers about other hosts, no quotes, no earnings. |
 | S-07q | **Price sheet** (S13a) | Quiet link "Help me set a price" under a price field → bottom sheet: materials for one class / item (₹), your time (minutes), what an hour of your time is worth to you (₹, empty: "Your own choice. There is no right number."), other costs a month (₹) ÷ classes / items you expect a month, (monthly batch fee) classes a month. Result card: "Your cost: ₹X" and "To cover your time too: ₹Y", with the sum written out. Sticky "Use ₹Y" fills the field; she still saves. Never a market rate or anyone else's price. |
 | S-07r | **Create with AI** (S13a) | Section under the poster preview: intro "Copy a prompt and paste it into any AI app you use. Aangan doesn't send it anywhere." + "These show your tower, never your flat number." Three cards (Poster · WhatsApp status · Instagram post): the prompt text in full + one outline Copy button. In the poster's language. |
@@ -197,7 +219,8 @@ Google users are then asked for a mobile number (hosts: required and verified by
 One row, about 3 visible at 320 px: text on the left (title, host · tower, age band · day/time, ₹ price or "Free", seats left), **one** photo thumbnail on the right (~96 px, 14 px radius); no photo → the category icon on a soft tint in the same box. Text never on the photo; save heart in a contrast pill. Tap opens the listing page with the big gallery. No swipe inside the card. **S10:** a small "1/N" pill on the thumbnail when the page has 2 or more live photos (text-small, contrast pill), none with one photo.
 
 ## 7. Empty states (never dead ends)
-- Feed has nothing in a category → "Nobody offers this here yet" + one button "Tell neighbours what you need" + text links "Invite someone who runs one" · "Start one yourself: ideas and kits" (S9c).
+- **One sentence, one thing to do** (R1). Not three tips and two buttons. If a second way out matters, it is a text link.
+- Feed has nothing in a category → "Nobody offers this here yet" + one button "Ask for it" ("When 2 neighbours want the same thing, it shows here. Never your name.") + text links "Invite someone who runs one" · "Start one yourself: ideas and kits" (S9c).
 - Host with no students → "Add your first students" + Paste a list / Pick from contacts / Share your page link.
 - Search no results → "Didn't find it?" + one button that sends the searched words as a demand + the ideas link (S9c). Search focus → recent searches + "What neighbours are asking for" (real counts).
 - Host Today, no class → **"Extra class today"** (S10b: one date only) + a quiet "Add {day} every week instead" link (opens the batch editor with today ticked, the old S9c path) + "Mark another day" link.
@@ -205,7 +228,7 @@ One row, about 3 visible at 320 px: text on the left (title, host · tower, age 
 ## 8. Copy rules
 - Sentence case. Specific CTAs ("Pay ₹1,500 to Priya by UPI", never "Submit").
 - Dates humanised: "Thu, 4 Dec · 4:30–5:30 PM · 1 hr".
-- Brand and marketing copy may use Hinglish in Roman script ("Apne aangan ka haat"); in-app UI strings in Hindi mode use Devanagari Hinglish ("हाज़िरी लगाएं"). **One word per idea, neutral verbs (कर सकते हैं), nukta always: `docs/HINDI-GLOSSARY.md` (S12b) is the word list every Hindi string follows.**
+- Brand and marketing copy may use Hinglish in Roman script ("Apne aangan ka haat"); in-app UI strings in Hindi mode use Devanagari Hinglish ("हाज़िरी लगाएँ"). **One word per idea, neutral verbs (कर सकते हैं), nukta always: `docs/HINDI-GLOSSARY.md` (S12b) is the word list every Hindi string follows.**
 - **Examples to tap, everywhere** (Aditya, 2 Dec 2026): every place a person has to write or pick something offers 3–4 tap-to-start examples that are meaningful, realistic and practical for Tulip Violet (real class times, real tiffin habits, real wording) — tapping fills the field or the whole form, then they adjust. Prefer picking (chips, day/time pickers) over typing. Blank boxes with only a placeholder are a bug. S7b checks every screen built before S4 against this.
 - **Lean copy** (Aditya, 13 Dec 2026): every new line of copy is short. Detail goes behind a "More" link, never into the line itself. One idea per line.
 - Banned words on any badge/chip: verified, safe, certified, trusted, approved, compliant, top rated, bestseller, guaranteed.

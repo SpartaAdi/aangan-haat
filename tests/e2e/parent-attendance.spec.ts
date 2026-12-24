@@ -315,7 +315,7 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     await expect.poll(() => sql(`select status || ':' || is_makeup from public.attendance where enrollment_id = '${enrol("Chirag")}' and session_date = '${TODAY}'`)).toBe("present:true");
     expect(await seats()).toBe(seatsBefore);
     // The row cycles like any other.
-    await chirag.getByRole("button", { name: /^Chirag:/ }).click();
+    await chirag.getByRole("button", { name: /^Chirag\b.*(Present|Absent|Not marked)/ }).click();
     await expect.poll(() => statusOf("Chirag")).toBe("absent");
     await chirag.getByTestId("remove-makeup").click();
     await expect(p.getByTestId("att-row").filter({ hasText: "Chirag" })).toHaveCount(0);

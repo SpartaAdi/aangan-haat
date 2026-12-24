@@ -177,6 +177,15 @@
     font-size: max(16px, 1rem);
   }
 
+  /* A list to pick from looks like every other box, with our own arrow. Left alone, iPhones draw it grey (seen in WebKit). */
+  select:not([multiple]) {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355506A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.125rem;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
@@ -324,6 +333,11 @@
     transform: none;
     opacity: 0.85;
   }
+}
+
+/* Room for that arrow; outside the layers, so a box's own side padding doesn't win. */
+select:not([multiple]) {
+  padding-right: 2.25rem;
 }
 
 /* Vaul bottom sheet: up in 300ms, down in 220ms, on the drawer curve (DESIGN.md §2). Vaul's default is 500ms. */

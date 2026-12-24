@@ -1,14 +1,14 @@
 # Aangan Haat: logo and colours
 
 One page for anyone who prints, posts or builds something with the name on it.
-Logo 1, "A in a tile", chosen by Aditya on 24 Dec 2026.
+Logo 1, the tile: "आ" standing on a marigold line, the floor of the courtyard. Chosen by Aditya on 24 Dec 2026.
 
 ## Which file for what
 
 | You need | Take | Why |
 |---|---|---|
 | A profile picture, a sticker, a flyer | `mark-tile.svg` | The logo as people know it from their phone |
-| The sign on a light page, without the tile | `mark-no-tile.svg` | Violet letter, marigold dot |
+| The sign on a light page, without the tile | `mark-no-tile.svg` | Violet letter, marigold line |
 | The sign on violet, on a dark photo or a T-shirt | `mark-white.svg` | White only |
 | A stamp, a black-and-white print, an engraving | `mark-one-colour.svg` | One colour, no shades |
 | The name in English | `wordmark-en.svg` | "Aangan Haat" as shapes: no font needed |
@@ -24,13 +24,13 @@ SVG files stay sharp at any size. For Word or Canva, use a PNG from `icons/`.
 |---|---|---|
 | Violet | `#5B2EE0` | Tile, main buttons, links |
 | Deep violet | `#43209F` | The one big card on a screen |
-| Marigold | `#FFB020` | The dot in the logo; in the app only for "waits for you" |
+| Marigold | `#FFB020` | The line under the letter; in the app only for "waits for you" |
 | Cream | `#FFF9F1` | Page |
 | Ink | `#1E1A2B` | Words |
 
 ## Do
 
-- Keep free space around the logo: at least the width of the marigold dot on every side.
+- Keep free space around the logo: at least the height of the marigold line, twice, on every side.
 - Smallest size: tile 24 px on a screen, 8 mm in print.
 - Write the name as two words, "Aangan Haat", in Hindi "आंगन हाट".
 

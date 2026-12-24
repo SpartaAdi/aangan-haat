@@ -59,8 +59,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               {x.label}
             </Link>
           ))}
-          <form method="get" className="flex items-center gap-2">
-            <DateField name="d" defaultValue={day} quick={false} required aria-label={t("pickupDate")} className="w-40" data-testid="day-pick" />
+          <form method="get" className="flex max-w-full items-center gap-2">
+            <DateField name="d" defaultValue={day} quick={false} required aria-label={t("pickupDate")} className="w-40 min-w-0 shrink" data-testid="day-pick" />
             <Button type="submit" variant="secondary" size="md">
               {t("showDay")}
             </Button>

@@ -141,14 +141,20 @@ test.describe("S10d · host home two taps", () => {
     await expect(p.getByTestId("host-nav")).toBeVisible();
   });
 
-  test("S10d-5 · Host / Parent pill: shows the view; tap opens the switch in Profile", async () => {
+  // R1 (PLAN.md §6): the pill names the other side and goes there in one tap; before, it opened the switch in Profile.
+  test("S10d-5 · Host / Resident pill: names the other side; one tap goes there and is remembered; a parent has none", async () => {
     const p = host.page;
     await p.goto("/host/today");
     const pill = p.getByTestId("mode-pill");
     await expect(pill).toHaveAttribute("data-mode", "host");
+    await expect(pill).toHaveText("Resident");
     await pill.click();
-    await p.waitForURL((u) => u.pathname === "/profile");
-    await expect(p.getByTestId("switch-view")).toBeVisible();
+    await p.waitForURL((u) => u.pathname === "/");
+    await expect.poll(() => sql(`select last_mode from public.profile where id = '${host.id}'`)).toBe("resident");
+    await expect(pill).toHaveText("Host");
+    await pill.click();
+    await p.waitForURL((u) => u.pathname === "/host/today");
+    await expect.poll(() => sql(`select last_mode from public.profile where id = '${host.id}'`)).toBe("host");
     // A parent who isn't a host: no pill.
     await parent.page.goto("/activities");
     await expect(parent.page.getByTestId("open-class").or(parent.page.getByTestId("my-classes")).first()).toBeVisible();

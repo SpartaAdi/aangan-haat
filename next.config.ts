@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
   // The WhatsApp preview picture reads its two fonts from disk at run time.
   // S7c: the legal pages read their text (content/legal/<version>/*.md) from disk at run time.
   outputFileTracingIncludes: {
-    "/og/p/[code]": ["./src/app/og/fonts/*.woff"],
+    "/og/p/[code]": ["./src/app/og/fonts/*.woff", "./src/app/og/mark.svg"],
     "/terms": ["./content/legal/**/*.md"],
     "/privacy": ["./content/legal/**/*.md"],
     "/contact": ["./content/legal/**/*.md"],

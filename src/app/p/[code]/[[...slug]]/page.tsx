@@ -371,7 +371,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
           </Link>
           {/* S7c: plain links to the legal pages (no JS). */}
           <nav aria-label={tl("footerLabel")} className="flex flex-wrap items-center gap-x-1 text-small text-ink-3" data-testid="legal-footer">
-            <a href="/terms" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerTerms")}</a>
+            <a href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 underline underline-offset-4">{tl("footerTerms")}</a>
             <span aria-hidden>·</span>
             <a href="/privacy" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerPrivacy")}</a>
             <span aria-hidden>·</span>

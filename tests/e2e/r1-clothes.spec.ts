@@ -55,7 +55,7 @@ test("setup: a host with a live class page; Neha, a resident", async ({ browser,
   sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id = '${host.id}'`);
   const biz = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, host_states_at, status, published_at)
     values ('${host.id}', 'class', 'kathak', ${q(PAGE)}, 'tower', (select id from public.tower where code = 'B2'), '{everyone}', 'Kathak for beginners.', now(), 'live', now()) returning id`));
-  code = sql(`select code from public.business where id = '${biz}'`);
+  code = sql(`select page_code from public.business where id = '${biz}'`);
   batchId = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
     values ('${biz}', 'Beginners', '{1,2,3,4,5,6,7}', '17:00', '18:00', '8-10', 12, 1500, 'monthly') returning id`));
 });

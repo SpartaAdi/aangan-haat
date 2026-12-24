@@ -947,7 +947,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **R4b · Extra tools and desktop** | Extra tools with one switch each. Reminder. Offers under one roof. Side rail above 1024 px. Poster and certificate in the new look | **New table `host_extra`** (approved 24 Dec) with its row rules, export, deletion, RETENTION | Extra tools ≤ 160; reminder ≤ 10 on tap | tools, offers, features, desktop, poster | RLS on the new table, deletion, hidden tools never named |
 
 **Between the runs:** nothing waits for a phone test (Q5, 24 Dec). Each run is tested on both phone sizes by script as always, and adds its numbered checks to `docs/PHONE-TESTS.md`. **After R4b:** Aditya's phone tests and the neighbour test (`TRY-IT.md`), then what they find is fixed. Then the last run of the pre-launch audit (S-AUDIT run 3). *(That order is my proposal: an audit before the fixes would have to be done twice.)*
-**The browser reports errors (E.1, Sentry)** once its key is set: a setting, added in R1.
+**Error reports come from the server only (E.1, Sentry; corrected by Aditya, 24 Dec 2026).** R1 takes the browser start out and tests that no name, number, flat or child leaves the server. Aditya sets the key (`SENTRY_DSN`) after R1 is live.
 **Notes the audit left for docs** (test map rows 134 to 143, milestones in SEGMENTS, the old address in PHONE-TESTS lines 8 and 281, G.8): done in R1.
 
 ### The audit's findings, one row each
@@ -955,7 +955,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 |---|---|---|
 | **G.1** Set-up asks for interests and children's ages | Not asked any more. Columns `interests`, `kid_age_bands`, `no_kids` stay | R3a |
 | **C.7** "We show classes that fit" isn't true | The line goes with the question | R3a |
-| **C.7** "Tell neighbours" isn't true | "Ask for it. Hosts see what neighbours ask for. Never your name." | R1 |
+| **C.7** "Tell neighbours" isn't true | "Ask for it. When 2 neighbours want the same thing, it shows here. Never your name." (Aditya's answer 3) | R1 |
 | **C.3** No Copy on the absent-child message and the fee reminder | Copy beside WhatsApp on both, and in "one by one" | R2b |
 | **C.3** Tiffin payments are in no Excel | In the orders file | R2b |
 | **G.5** Dates that look like mm/dd | Always "Thu, 24 Dec"; own day chips; limits on the tiffin start date | R1 |
@@ -964,7 +964,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **G.4** Quick filters don't say if they are on | Say "on" or "off" | R1 |
 | **G.4** More has no main heading | Has one | R1 |
 | **A.8** The child's name before the parent joined | "Leave the name blank. The parent fills it in when they join." under the box | R2b |
-| **E.1** Errors in the browser aren't reported | Key set by Aditya, switched on | R1 |
+| **E.1** Error reports would start in the browser as soon as the key is set | Server only, no replay, a test that nothing personal leaves; then Aditya sets the key | R1 |
 | **E.3** `more_row_tap` carries an address with ids | Row name only | R1 |
 | **A.14** Download my data misses some rows | Agreement tick, food declaration, FSSAI checks, tiffin notices and money, order tower, flat and notes | R4a |
 | **A.17** Half-finished sign-ups keep the number | Deleted after 7 days by the nightly job | R4a |

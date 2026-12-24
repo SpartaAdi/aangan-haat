@@ -14,6 +14,7 @@ const fonts = Promise.all([
   readFile(join(process.cwd(), "src/app/og/fonts/baloo-2-latin-800-normal.woff")),
   readFile(join(process.cwd(), "src/app/og/fonts/baloo-2-latin-ext-800-normal.woff")),
   readFile(join(process.cwd(), "src/app/og/fonts/mukta-latin-600-normal.woff")),
+  readFile(join(process.cwd(), "src/app/og/mark.svg")),
 ]);
 
 /** The image renderer can't shape Devanagari (matras and conjuncts break), so only Latin text goes in the picture. */
@@ -44,14 +45,14 @@ const nameSize = (n: string) => (n.length <= 16 ? 84 : n.length <= 30 ? 70 : 58)
 export async function GET(req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const page = await loadPublicPage(code);
-  const [baloo, rupee, mukta] = await fonts;
+  const [baloo, rupee, mukta, mark] = await fonts;
   const live = page.state === "live" ? page : null;
   const base = supabaseConfig()?.url ?? "";
   const cover = live && live.photos[0] ? await asDataUrl(photoUrl(base, live.id, live.photos[0].id, "large")) : null;
   const place = live ? (live.location_kind === "clubhouse" ? "Clubhouse" : `Tower ${live.tower ?? ""}`) : "";
   const name = live && LATIN.test(live.name) ? live.name : null;
   const facts = live && req.nextUrl.searchParams.get("for") !== "event" ? shareFacts(live) : null;
-  const lines = [facts?.who, facts?.days].filter(Boolean) as string[];
+  const lines = [facts?.kind, facts?.who, facts?.days].filter((l): l is string => !!l && LATIN.test(l));
 
   return new ImageResponse(
     (
@@ -65,8 +66,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
             ))}
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            {facts?.price ? <div style={{ display: "flex", fontFamily: "Baloo 2", fontSize: 58, lineHeight: 1, color: colors.brand }}>{facts.price}</div> : <div style={{ display: "flex" }} />}
-            {!facts?.price && <div style={{ display: "flex", fontFamily: "Baloo 2", fontSize: 40, color: colors.brand }}>{BRAND}</div>}
+            <div style={{ display: "flex", fontFamily: "Baloo 2", fontSize: 58, lineHeight: 1, color: colors.brand }}>{facts?.price ?? ""}</div>
+            {/* The sign and the name; with a price beside a photo there is room for the sign only. */}
+            <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: "Baloo 2", fontSize: 40, lineHeight: 1 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- rendered to a PNG by next/og, not a page */}
+              <img src={`data:image/svg+xml;base64,${mark.toString("base64")}`} alt="" width={64} height={64} />
+              {!(cover && facts?.price) && <div style={{ display: "flex" }}>{BRAND}</div>}
+            </div>
           </div>
         </div>
         {cover && (
