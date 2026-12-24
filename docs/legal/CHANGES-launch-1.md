@@ -152,6 +152,8 @@ Added inside `launch-1` with Aditya's OK ("Go with defaults", which includes "no
 7. LAWYER-CHECKS **row 68**. The two lines about the RWA's monthly page (Host Agreement §3, Privacy §4) are run 2, below.
 
 ## S13g2 run 2 additions to `launch-1` (written 23 Dec 2026), no re-accept
+**Live since 23 Dec 2026, 22:34 IST** (PR #47 merged as `fc8e8c9`; the Vercel Production deployment of that commit is ready). This is the legal date of the two lines below.
+
 Added inside `launch-1` with Aditya's OK (Q5: yes, and "no real residents yet"). It must be live **before 3 Jan 2027**. Nobody is asked again; no consent sentence, box, version or saved yes changed. Two lines:
 1. **Host Agreement §3.** Both old sentences stay, word for word: "Aangan does not send the RWA any report about you or your page. If that ever changes, you will be asked first." **New line right after them:** "Aditya Singh may give the RWA a monthly page of totals for the whole society, such as how many classes were held. It never names or points to a host, a page, a tower or a family, and a total that comes from fewer than 5 hosts is left out."
 2. **Privacy §4, who sees what. New row "The RWA":** "Aditya Singh may give it a monthly page of totals for the whole society, such as how many classes were held. A total that comes from fewer than 5 hosts is left out. Never a name, number, flat, tower, page, fee or child."
