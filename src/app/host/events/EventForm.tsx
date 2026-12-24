@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import { Problem, input, label } from "@/app/host/food/ui";
 import { SubmitButton } from "@/components/aangan/SubmitButton";
@@ -90,13 +91,9 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
         </div>
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-            <div className="min-w-0 space-y-1.5">
-              <label htmlFor="start_date" className={label}>{t("date")}</label>
-              <input id="start_date" name="start_date" type="date" className={input} defaultValue={scored ? saved.start_date : v.start_date} min={event && event.start_date < today ? event.start_date : today} max={addDays(today, 365)} readOnly={scored} required />
-            </div>
+            <DateField id="start_date" name="start_date" label={t("date")} labelClassName={label} defaultValue={scored ? saved.start_date : v.start_date} min={event && event.start_date < today ? event.start_date : today} max={addDays(today, 365)} readOnly={scored} required />
             <div className="hidden min-w-0 space-y-1.5 group-has-[[value=camp]:checked]/form:block" data-testid="last-day">
-              <label htmlFor="end_date" className={label}>{t("lastDay")}</label>
-              <input id="end_date" name="end_date" type="date" className={input} defaultValue={v.end_date} min={today} max={addDays(today, 365 + CAMP_DAYS)} />
+              <DateField id="end_date" name="end_date" label={t("lastDay")} labelClassName={label} defaultValue={v.end_date} min={today} max={addDays(today, 365 + CAMP_DAYS)} />
             </div>
           </div>
           <p className={`${hint} hidden group-has-[[value=camp]:checked]/form:block`}>{t("campHint", { n: CAMP_DAYS })}</p>

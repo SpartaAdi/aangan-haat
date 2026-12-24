@@ -80,6 +80,8 @@ export default async function EventPage({ params, searchParams }: Params) {
   const interested = e.mine?.answer === "interested";
   const problem = oneOf(RSVP_PROBLEMS, q.e);
   const base = supabaseConfig()?.url;
+  // G.6: an event that is over or cancelled never says "You're going".
+  const still = open || e.state === "started";
   const status = e.state === "open" ? null : t(`state.${e.state}`);
 
   const form = (
@@ -171,9 +173,9 @@ export default async function EventPage({ params, searchParams }: Params) {
         {going && (
           <section className="space-y-2 rounded-card bg-surface p-4 shadow-card" data-testid="going-now">
             <div className="flex items-start gap-2" role="status">
-              <CheckCircle2 className={`mt-0.5 size-6 shrink-0 text-success ${q.done === "going" ? "tick-in" : ""}`} aria-hidden />
+              {still && <CheckCircle2 className={`mt-0.5 size-6 shrink-0 text-success ${q.done === "going" ? "tick-in" : ""}`} aria-hidden />}
               <div className="min-w-0">
-                <h2 className="font-display text-h2 text-ink">{t("youreGoing")}</h2>
+                <h2 className="font-display text-h2 text-ink">{t(still ? "youreGoing" : "youSaidGoing")}</h2>
                 <p className="break-words text-body text-ink-2">{t("people", { adults: going.adults, children: going.children })}</p>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -89,10 +90,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
           </ul>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="pickup_on" className={label}>{t("pickupDate")}</label>
-              <input id="pickup_on" name="pickup_on" type="date" className={input} defaultValue={day} min={addDays(today, -7)} max={addDays(today, 60)} required />
-            </div>
+            <DateField id="pickup_on" name="pickup_on" label={t("pickupDate")} labelClassName={label} defaultValue={day} min={addDays(today, -7)} max={addDays(today, 60)} required />
             <div className="space-y-1.5">
               <label htmlFor="pickup_note" className={label}>{t("pickupTime")}</label>
               <input id="pickup_note" name="pickup_note" className={input} maxLength={40} placeholder={t("pickupTimeHint")} />

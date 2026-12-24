@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { ClipboardList, Download, Plus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -59,7 +60,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             </Link>
           ))}
           <form method="get" className="flex items-center gap-2">
-            <input type="date" name="d" defaultValue={day} aria-label={t("pickupDate")} className="min-h-11 rounded-chip border-[1.5px] border-field bg-surface px-2 text-body text-ink" data-testid="day-pick" />
+            <DateField name="d" defaultValue={day} quick={false} required aria-label={t("pickupDate")} className="w-40" data-testid="day-pick" />
             <Button type="submit" variant="secondary" size="md">
               {t("showDay")}
             </Button>

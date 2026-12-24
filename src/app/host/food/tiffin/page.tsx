@@ -1,13 +1,14 @@
+import { DateField } from "@/components/aangan/DateField";
 import { Check, Soup } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { dayMonth } from "@/lib/attendance/format";
-import { indiaToday } from "@/lib/attendance/rules";
+import { addDays, indiaToday } from "@/lib/attendance/rules";
 import { loadTiffinRoster, type TiffinPlan } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
-import { rupees } from "@/lib/food/rules";
+import { rupees, SUB_AHEAD_DAYS } from "@/lib/food/rules";
 import { appOrigin } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { contentProblem } from "@/lib/host/content";
@@ -19,7 +20,7 @@ import { NoticeFields } from "./NoticeFields";
 export const metadata = { title: "Tiffin list" };
 export const dynamic = "force-dynamic";
 
-const ERRORS = ["plan", "sub", "dates", "save", "linked"] as const;
+const ERRORS = ["plan", "sub", "dates", "start", "save", "linked"] as const;
 type Err = (typeof ERRORS)[number];
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 type Day = (typeof DAYS)[number];
@@ -149,10 +150,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
                     <form action={endSubscriber} className="flex flex-wrap items-end gap-2">
                       <input type="hidden" name="page" value={page.id} />
                       <input type="hidden" name="sub" value={s.id} />
-                      <label className="block space-y-1">
-                        <span className="block text-small font-semibold text-ink-2">{t("subEndLabel")}</span>
-                        <input type="date" name="ends_on" defaultValue={s.ends_on ?? ""} min={s.start_on} className={cn(input, "min-h-11 w-auto")} data-testid="sub-ends" />
-                      </label>
+                      <DateField name="ends_on" label={t("subEndLabel")} labelClassName="block text-small font-semibold text-ink-2" defaultValue={s.ends_on ?? ""} min={s.start_on} className="min-w-44 flex-1" data-testid="sub-ends" />
                       <button type="submit" className={small} data-testid="sub-end-save">
                         {t("subEndSave")}
                       </button>
@@ -193,10 +191,8 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
                     <input name="flat" inputMode="numeric" maxLength={4} pattern="[0-9]{2,4}" className={input} data-testid="sub-flat" />
                   </label>
                 </div>
-                <label className="block space-y-1">
-                  <span className={label}>{t("subStart")}</span>
-                  <input type="date" name="start_on" required defaultValue={today} className={input} data-testid="sub-start" />
-                </label>
+                {/* G.5: from today, at most 60 days ahead (tiffin-actions.ts checks it too). */}
+                <DateField name="start_on" label={t("subStart")} labelClassName={label} required defaultValue={today} min={today} max={addDays(today, SUB_AHEAD_DAYS)} data-testid="sub-start" />
                 <Button type="submit" className="w-full" data-testid="sub-save">
                   {t("subSave")}
                 </Button>

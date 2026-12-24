@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/aangan/DateField";
 import { Copy, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
@@ -143,10 +144,7 @@ export function CatalogRequestSheet(p: CatalogRequestSheetProps) {
           })}
         </ul>
         {service && (
-          <label className="block space-y-1.5">
-            <span className="block text-body-strong text-ink">{t("reqDate")}</span>
-            <input type="date" className={field} value={date} min={p.today} onChange={(e) => setDate(e.target.value)} data-testid="req-date" />
-          </label>
+          <DateField label={t("reqDate")} value={date} min={p.today} onValue={setDate} data-testid="req-date" />
         )}
         {service && p.serves.length > 1 && (
           <fieldset className="space-y-1.5">

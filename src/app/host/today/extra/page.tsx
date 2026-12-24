@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -245,17 +246,7 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
             {more ? (
               <>
                 <p className="mt-2 text-small text-ink-3">{t("anotherHint")}</p>
-                <label htmlFor="extra-later" className="mt-3 mb-1 block text-small font-semibold text-ink-2">{t("laterDate")}</label>
-                <input
-                  id="extra-later"
-                  type="date"
-                  name="later"
-                  min={addDays(last, 1)}
-                  max={farthest}
-                  defaultValue={laterWanted}
-                  className={input}
-                  data-testid="extra-later"
-                />
+                <DateField id="extra-later" name="later" label={t("laterDate")} labelClassName="mt-3 block text-small font-semibold text-ink-2" quick={false} min={addDays(last, 1)} max={farthest} defaultValue={laterWanted} data-testid="extra-later" />
                 <p className="mt-1 text-small text-ink-3">{t("laterHint", { date: dayDate(farthest, locale) })}</p>
               </>
             ) : (

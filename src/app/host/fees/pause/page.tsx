@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -43,7 +44,6 @@ const ARROW = "→";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A real calendar date ("2026-02-31" isn't one: the database would refuse the whole read). */
 const day = (v: string | undefined) => (v && DAY.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v) ? v : null);
-const input = "min-h-[52px] w-full min-w-0 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 const primary = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white disabled:opacity-60";
 const outline = "pressable inline-flex min-h-12 w-full items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-4 text-center text-body font-semibold text-ink disabled:opacity-60";
 
@@ -97,10 +97,7 @@ export default async function PauseFeePage({ searchParams }: { searchParams: Pro
             {hidden}
             <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
               {(["from", "to"] as const).map((k) => (
-                <label key={k} className="block min-w-0">
-                  <span className="mb-1 block text-body text-ink">{t(k)}</span>
-                  <input type="date" name={k} required min={s.month} max={s.month_end} defaultValue={s[k] ?? ""} className={input} data-testid={`pause-${k}`} />
-                </label>
+                <DateField key={k} name={k} label={t(k)} labelClassName="block text-body text-ink" required min={s.month} max={s.month_end} defaultValue={s[k] ?? ""} data-testid={`pause-${k}`} />
               ))}
             </div>
             {s.from_leave && <p className="text-small text-ink-3" data-testid="pause-from-leave">{t("fromLeave")}</p>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/aangan/DateField";
 import { CalendarPlus, CalendarRange, CalendarX2, Check, Clock, Copy, MessageCircle, Pencil, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -210,14 +211,8 @@ export function MessageFlow({
             {classPicker(true)}
           </section>
           <section className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor={`${ids}-from`} className="mb-1 block text-small font-semibold text-ink-2">{t("from")}</label>
-              <input id={`${ids}-from`} type="date" min={today} max={addDays(today, AHEAD_DAYS)} value={from} onChange={(e) => (setFrom(e.target.value), !to || to < e.target.value ? setTo(e.target.value) : null)} className={input} data-testid="msg-from" />
-            </div>
-            <div>
-              <label htmlFor={`${ids}-to`} className="mb-1 block text-small font-semibold text-ink-2">{t("to")}</label>
-              <input id={`${ids}-to`} type="date" min={from || today} max={addDays(today, AHEAD_DAYS)} value={to} onChange={(e) => setTo(e.target.value)} className={input} data-testid="msg-to" />
-            </div>
+            <DateField label={t("from")} labelClassName="block text-small font-semibold text-ink-2" min={today} max={addDays(today, AHEAD_DAYS)} value={from} onValue={(v) => (setFrom(v), !to || to < v ? setTo(v) : null)} data-testid="msg-from" />
+            <DateField label={t("to")} labelClassName="block text-small font-semibold text-ink-2" min={from || today} max={addDays(today, AHEAD_DAYS)} value={to} onValue={setTo} data-testid="msg-to" />
           </section>
           {from && to && batch && batch !== ALL && current && !holidayProblem(from, to, today) && (
             <p className="text-small text-ink-2" data-testid="msg-holiday-days">{t("holidayDays", { n: classDaysBetween(current.days, from, to).length })}</p>

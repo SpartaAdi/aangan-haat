@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
@@ -80,8 +81,8 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                   data-testid={`chip-${c}`}
                   className={cn(
                     "pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-pill border-[1.5px] px-3 py-1 text-left text-small font-semibold leading-tight",
-                    // V2a: the category's own colours: icon in its ink; picked = its tint + ink (border in ink too).
-                    on ? cn("border-current", categoryClasses[CHIP_ICON[c]].tint, categoryClasses[CHIP_ICON[c]].ink) : "border-line bg-surface text-ink-2",
+                    // R1: chosen = solid violet, like every chip in the app; the category keeps its colour in the icon.
+                    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
                   )}
                 >
                   <CategoryIcon category={CHIP_ICON[c]} className={cn("size-5 shrink-0", !on && categoryClasses[CHIP_ICON[c]].ink)} />
@@ -105,7 +106,7 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                   prefetch={false}
                   aria-current={on ? "page" : undefined}
                   data-testid={`bucket-${b}`}
-                  className={cn("pressable inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border px-3.5 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-ink/10 bg-surface text-ink-2")}
+                  className={cn("pressable inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border px-3.5 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
                 >
                   {t(`buckets.${b}`)}
                 </Link>
@@ -130,11 +131,15 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                 href={on ? viewHref(toggled(view, o)) : withFu(viewHref(toggled(view, o)), o.group)}
                 scroll={false}
                 prefetch={false}
-                aria-pressed={on}
+                aria-current={on ? "true" : undefined}
                 data-testid={`qf-${o.group}-${o.value}`}
-                className={cn("pressable inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-pill border-[1.5px] px-3 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-2")}
+                className={cn("pressable inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-pill border-[1.5px] px-3 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
               >
+                {on && <Check className="-ml-0.5 mr-1 size-4" strokeWidth={3} aria-hidden />}
                 {o.label}
+                {/* G.4: these are links, so "pressed" isn't theirs to say; the word is. */}
+                {" "}
+                <span className="sr-only">{t(on ? "filters.on" : "filters.off")}</span>
               </Link>
             );
           })}

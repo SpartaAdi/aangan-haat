@@ -1872,6 +1872,8 @@
   "discover.filters.free": "Free",
   "discover.filters.upTo": "Up to ₹{amount}/month",
   "discover.filters.seats": "Open seats",
+  "discover.filters.on": "on",
+  "discover.filters.off": "off",
   "discover.host": "Host",
   "discover.adults": "Adults",
   "discover.nobodyTitle": "Nobody offers this here yet",
@@ -2438,6 +2440,7 @@
   "food.tiffinErr.dates": "Pick today or a later date. A pause can be up to 90 days.",
   "food.tiffinErr.save": "Couldn't save. Check your internet and try again.",
   "food.tiffinErr.linked": "Already on Aangan. No new link needed.",
+  "food.tiffinErr.start": "Pick a first day from today to 60 days ahead.",
   "food.tiffinMineTitle": "Your tiffin",
   "food.tiffinMineLine": "{plan} from {kitchen}",
   "food.tiffinSent": "Sent to {kitchen}. It's a notice, not an order.",
@@ -3350,6 +3353,7 @@
   "event.entry.problem.count": "You've entered every child you said is coming.",
   "event.entry.problem.daily": "Too many entries today. Try again tomorrow.",
   "event.entry.problem.failed": "That didn't save. Check your internet and try again.",
+  "event.youSaidGoing": "You had said you're coming",
   "events.title": "Your events",
   "events.oneTitle": "Your event",
   "events.addTitle": "Add an event",
@@ -3521,5 +3525,11 @@
   "content.food_rules": "“{word}” can't go on Aangan yet: no meat, fish or baby food. Please take it out.",
   "content.made_food": "“{word}” is food. Food goes on a food page, with an FSSAI number. Please take it out, or make a food page.",
   "content.class_food": "“{word}” sounds like selling food. Teaching cooking is fine here; food for sale goes on a food page.",
-  "content.nogo": "“{word}” isn't allowed on Aangan: no daycare, medical, medicines, alcohol, money services, rentals or second-hand things."
+  "content.nogo": "“{word}” isn't allowed on Aangan: no daycare, medical, medicines, alcohol, money services, rentals or second-hand things.",
+  "dateField.today": "Today",
+  "dateField.tomorrow": "Tomorrow",
+  "dateField.yesterday": "Yesterday",
+  "dateField.another": "Another day",
+  "dateField.choose": "Choose a day",
+  "dateField.none": "No date"
 }

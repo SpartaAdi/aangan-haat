@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/aangan/DateField";
 import { Copy, MessageCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -189,20 +190,8 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
           )}
 
           <section data-testid="joined-section">
-            <label htmlFor={`${ids}-joined`} className="block text-body font-semibold text-ink">
-              {t("joinedLabel")}
-            </label>
-            <p className="mb-2 text-small text-ink-3">{t("joinedEditHint")}</p>
-            <input
-              id={`${ids}-joined`}
-              type="date"
-              data-testid="edit-joined"
-              value={joined}
-              min={joinedMin}
-              max={today}
-              onChange={(e) => setJoinedPicked(e.target.value || row.joined_on)}
-              className={input}
-            />
+            <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={joinedMin} max={today} required onValue={(v) => setJoinedPicked(v || row.joined_on)} data-testid="edit-joined" />
+            <p className="mt-1.5 text-small text-ink-3">{t("joinedEditHint")}</p>
           </section>
 
           {showDays && (

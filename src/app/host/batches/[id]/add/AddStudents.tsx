@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/aangan/DateField";
 import { ClipboardPaste, Contact, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -287,19 +288,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
           </div>
         )}
         <section className="mt-2 space-y-1.5" data-testid="joined-field">
-          <label htmlFor={`${ids}-joined`} className="block text-body font-semibold text-ink">
-            {t("joinedLabel")}
-          </label>
-          <input
-            id={`${ids}-joined`}
-            type="date"
-            data-testid="joined-date"
-            value={joined}
-            min={earliest}
-            max={today}
-            onChange={(e) => setJoined(e.target.value || today)}
-            className={input}
-          />
+          <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={earliest} max={today} required onValue={(v) => setJoined(v || today)} data-testid="joined-date" />
           <p className="text-small text-ink-3">{t("joinedHint")}</p>
           {!joinedOk && (
             <p role="alert" className="text-small font-semibold text-warn-ink">

@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import type { ComponentProps } from "react";
@@ -70,7 +71,7 @@ export default async function ClubhousePage({ searchParams }: { searchParams: Pr
         </header>
         <AskClubhouse key={e?.id ?? "new"} start={start} words={{ en, hi }} me={me} lang={locale} max={MESSAGE_MAX}>
           <Field name="what" label={t("what")} value={start.what} maxLength={NAME_MAX} placeholder={t("whatHint")} />
-          <Field name="date" label={t("date")} value={start.date} type="date" min={indiaToday()} />
+          <DateField id="ask-date" name="date" label={t("date")} defaultValue={start.date} min={indiaToday()} data-testid="ask-date" />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
             <Field name="from" label={t("from")} value={start.from} type="time" />
             <Field name="until" label={t("until")} value={start.until} type="time" />

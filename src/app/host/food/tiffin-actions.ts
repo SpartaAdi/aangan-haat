@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { addDays, indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { SUB_AHEAD_DAYS } from "@/lib/food/rules";
 import { contentRefused } from "@/lib/host/content";
 
 /**
@@ -63,7 +65,8 @@ export async function saveSubscriber(form: FormData): Promise<void> {
   const flat = str(form, "flat");
   const start = str(form, "start_on");
   if (!UUID.test(plan) || !first || first.length > 30 || /\d/.test(first) || !TOWER.test(tower) || (flat && !/^\d{2,4}$/.test(flat))) fail("sub");
-  if (!DAY.test(start)) fail("dates");
+  const today = indiaToday();
+  if (!DAY.test(start) || start < today || start > addDays(today, SUB_AHEAD_DAYS)) fail("start");
   const supabase = await db();
   const { error } = await supabase.rpc("tiffin_sub_save", { p_business: page, p_sub: null, p_plan: plan, p_first: first, p_tower: tower, p_flat: flat, p_start_on: start });
   if (error) fail(error.code === "22023" || error.code === "23514" ? "sub" : "save");

@@ -743,3 +743,17 @@ html[lang="hi"] .time-pair-row > :first-child {
 main:has(~ [data-testid="att-bar"]) {
   padding-bottom: calc(var(--toast-above, 13rem) + 6rem);
 }
+
+/* ---------- R1 · the date box (components/aangan/DateField.tsx) ---------- */
+/* Two date boxes side by side: the one that is open takes the whole row, so its days have room. */
+.date-col[data-dates="open"] {
+  grid-column: 1 / -1;
+}
+.date-col[data-dates="open"] .date-box {
+  border-color: var(--color-brand);
+}
+/* The real box is see-through; whoever reaches it with a keyboard sees the ring on the box around it. */
+.date-col:has(.date-real:focus-visible) .date-box {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/aangan/DateField";
 import { MessageCircle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -144,17 +145,7 @@ export function TimeChange({
             </button>
           ))}
         </div>
-        <label htmlFor={`${ids}-date`} className="mt-3 mb-1 block text-small font-semibold text-ink-2">{t("otherDate")}</label>
-        <input
-          id={`${ids}-date`}
-          type="date"
-          min={today}
-          max={last}
-          value={date}
-          onChange={(e) => pickDate(e.target.value)}
-          className={input}
-          data-testid="time-date"
-        />
+        <DateField className="mt-3" label={t("otherDate")} labelClassName="block text-small font-semibold text-ink-2" quick={false} required min={today} max={last} value={date} onValue={pickDate} data-testid="time-date" />
       </section>
 
       {date && mode === "time" && (

@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import type { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { input, label } from "../ui";
@@ -31,14 +32,8 @@ export function NoticeFields({ action, subs, today, t, submit }: { action: (f: F
         ))}
       </fieldset>
       <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-        <label className="block space-y-1">
-          <span className={label}>{t("noticeFrom")}</span>
-          <input type="date" name="from" required min={today} className={input} data-testid="notice-from" />
-        </label>
-        <label className="block space-y-1">
-          <span className={label}>{t("noticeTo")}</span>
-          <input type="date" name="to" min={today} className={input} data-testid="notice-to" />
-        </label>
+        <DateField name="from" label={t("noticeFrom")} labelClassName={label} required min={today} data-testid="notice-from" />
+        <DateField name="to" label={t("noticeTo")} labelClassName={label} min={today} data-testid="notice-to" />
       </div>
       <Button type="submit" className="w-full" data-testid="notice-save">
         {submit}
