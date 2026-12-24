@@ -178,14 +178,14 @@ export async function saveHostAnswers(answers: Record<string, unknown>): Promise
   }
 }
 
-export async function publishPage(): Promise<{ ok: true } | { ok: false; problem: "not_ready" | "paused" | "agreement" | "failed" }> {
+export async function publishPage(): Promise<{ ok: true } | { ok: false; problem: "not_ready" | "paused" | "stopped" | "leaving" | "agreement" | "failed" }> {
   try {
     const supabase = await createSupabaseServer();
     const page = await loadMyPage(supabase);
     if (!page) return { ok: false, problem: "failed" };
     const { error } = await supabase.rpc("business_publish", { p_business: page.id });
     // S12b: P0H01 = the Host Agreement isn't ticked yet (the publish screen normally sends her there first).
-    if (error) return { ok: false, problem: error.code === "23514" ? "not_ready" : error.code === "55000" ? "paused" : error.code === "P0H01" ? "agreement" : "failed" };
+    if (error) return { ok: false, problem: error.code === "23514" ? "not_ready" : error.hint === "stopped" || error.hint === "leaving" ? error.hint : error.code === "55000" ? "paused" : error.code === "P0H01" ? "agreement" : "failed" };
     // No revalidate here: it would re-render this screen as "live" and swap out "You're live!" + Share.
     // /host and /p/* are rendered fresh on every visit anyway.
     return { ok: true };

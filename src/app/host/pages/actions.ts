@@ -57,14 +57,14 @@ export async function closePage(id: string): Promise<void> {
   redirect(error ? "/host/pages?closeFailed=1" : "/host/pages?closed=1");
 }
 
-/** S7d: open a closed page again (closed_at cleared; it stays a draft, batches stay ended). Refused at 3 open pages. */
+/** S7d: open a closed page again (closed_at cleared; it stays a draft, batches stay ended; one Aangan paused comes back paused). Refused at 3 open pages, or while the account waits to be deleted. */
 export async function reopenPage(id: string): Promise<void> {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host");
   if (!UUID.test(id)) redirect("/host/pages");
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("business_reopen", { p_business: id });
-  if (error) redirect(error.code === "P0005" ? "/host/pages?reopenFull=1" : "/host/pages?reopenFailed=1");
+  if (error) redirect(error.code === "P0005" ? "/host/pages?reopenFull=1" : error.hint === "leaving" ? "/host/pages?leaving=1" : "/host/pages?reopenFailed=1");
   (await cookies()).set(PAGE_COOKIE, id, { ...(await cookieBase()), maxAge: YEAR });
   redirect("/host?reopened=1");
 }

@@ -32,20 +32,22 @@ const card = "rounded-card bg-surface p-4 shadow-card";
  * end today, invite links stop. Closed pages sit in a "Closed" group at the bottom with Open again; the nightly job deletes
  * them for good 90 days later. A closed page doesn't count toward the 3.
  */
-type Params = { full?: string; deleted?: string; failed?: string; del?: string; close?: string; closed?: string; closeFailed?: string; reopenFull?: string; reopenFailed?: string };
+type Params = { full?: string; deleted?: string; failed?: string; del?: string; close?: string; closed?: string; closeFailed?: string; reopenFull?: string; reopenFailed?: string; leaving?: string };
 export default async function MyPagesScreen({ searchParams }: { searchParams: Promise<Params> }) {
-  const { full, deleted, failed, del, close, closed, closeFailed, reopenFull, reopenFailed } = await searchParams;
+  const { full, deleted, failed, del, close, closed, closeFailed, reopenFull, reopenFailed, leaving } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/pages");
   const supabase = await createSupabaseServer();
-  const [all, chosen, t, tp, th, locale] = await Promise.all([
+  const [all, chosen, t, tp, th, locale, stopped] = await Promise.all([
     loadHostPages(supabase),
     loadMyPage(supabase),
     getTranslations("myPages"),
     getTranslations("page"),
     getTranslations("host.type"),
     getLocale(),
+    supabase.from("business").select("id").not("stop_reason", "is", null),
   ]);
+  const isStopped = new Set((stopped.data ?? []).map((r) => r.id as string));
   if (all.length === 0) redirect("/onboarding/host?s=1");
   const pages = all.filter((p) => !p.closed_at);
   const closedPages = all.filter((p) => p.closed_at);
@@ -96,6 +98,12 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
         {reopenFull === "1" && (
           <p className={cn(card, "text-body text-warn-ink")} role="status" data-testid="pages-reopen-full">
             {t("reopenFull", { max: MAX_PAGES })}
+          </p>
+        )}
+
+        {leaving === "1" && (
+          <p className={cn(card, "text-body text-warn-ink")} role="status" data-testid="pages-leaving">
+            {t("reopenLeaving")}
           </p>
         )}
 
@@ -230,7 +238,7 @@ export default async function MyPagesScreen({ searchParams }: { searchParams: Pr
                 return (
                   <li key={p.id} className={cn(card, "space-y-2")} data-testid="pages-closed-item">
                     <span className="block break-words text-body-strong text-ink-2">{p.name}</span>
-                    <span className="block break-words text-small text-ink-3">{t("closedLine", { closed: dateFmt.format(at), gone: dateFmt.format(new Date(at.getTime() + DAYS_90)) })}</span>
+                    <span className="block break-words text-small text-ink-3">{isStopped.has(p.id) ? t("closedLineStopped", { closed: dateFmt.format(at) }) : t("closedLine", { closed: dateFmt.format(at), gone: dateFmt.format(new Date(at.getTime() + DAYS_90)) })}</span>
                     <form action={reopenPage.bind(null, p.id)}>
                       <Button type="submit" variant="secondary" size="md" data-testid="pages-reopen">
                         <RotateCcw aria-hidden />

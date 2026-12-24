@@ -48,7 +48,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     );
   };
 
-  const act = (r: R, action: "resume" | "keep" | "unpublish" | "no_action", danger = false, label: "pause" | null = null) => (
+  const act = (r: R, action: "resume" | "keep" | "unpublish" | "no_action", danger = false, label: "pause" | "keepOff" | null = null) => (
     <form action={adminReportDecide}>
       <input type="hidden" name="id" value={r.id} />
       <input type="hidden" name="action" value={action} />
@@ -104,6 +104,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                         {r.page_status === "paused" && act(r, "resume")}
                         {r.page_status === "paused" && act(r, "keep")}
                         {r.page_status === "live" && act(r, "keep", false, "pause")}
+                        {(r.page_status === "draft" || r.page_status === "closed") && act(r, "keep", false, "keepOff")}
                         {(r.page_status === "paused" || r.page_status === "live") && act(r, "unpublish", true)}
                         {act(r, "no_action")}
                       </div>

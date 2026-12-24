@@ -473,7 +473,7 @@
     },
     "pages": {
       "title": "Host pages",
-      "hint": "Pages that belong to a host. Pause hides a live page until you resume it. Unpublish puts it back to draft; the host can publish again after fixing it. The host sees the reason.",
+      "hint": "Pages that belong to a host. Pause hides a live page until you resume it. Unpublish puts it back to draft; the host can publish again after fixing it. After a child-safety pause or unpublish, none of that host's pages can be published until you lift it. The host sees the reason.",
       "empty": "No host pages yet.",
       "col": {
         "page": "Page",
@@ -559,7 +559,11 @@
         "counts": "{going} going, {interested} interested",
         "cancelled": "cancelled",
         "gone": "counts deleted"
-      }
+      },
+      "lift": "Lift the pause",
+      "stopped": "Waits for you: {reason}. The host can't publish until you lift it.",
+      "closedOn": "Closed {date}",
+      "leavingOn": "Account will be deleted {date}"
     },
     "demand": {
       "title": "What neighbours asked for",
@@ -728,7 +732,8 @@
         "keep": "Keep paused",
         "unpublish": "Unpublish",
         "no_action": "Close, no action",
-        "pause": "Pause page"
+        "pause": "Pause page",
+        "keepOff": "Keep it off Aangan"
       },
       "done": "Done. Closed {count, plural, one {# report} other {# reports}} for this page.",
       "failed": "That didn't work. Sign in again with your authenticator code and retry.",

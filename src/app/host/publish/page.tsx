@@ -6,7 +6,7 @@ import { ListingCard } from "@/components/aangan/ListingCard";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { hostAgreementDone } from "@/lib/host/agreement";
-import { loadChecklist, loadMyPage } from "@/lib/host/load";
+import { loadChecklist, loadMyPage, loadPublishBlock } from "@/lib/host/load";
 import { last4, openItems, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { appOrigin } from "@/lib/site";
@@ -42,7 +42,7 @@ export default async function PublishPage() {
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
   if (page.status === "live") redirect("/host");
-  const [t, tp, td, tf, tcat, check, origin] = await Promise.all([
+  const [t, tp, td, tf, tcat, check, origin, block] = await Promise.all([
     getTranslations("publish"),
     getTranslations("page"),
     getTranslations("draft"),
@@ -50,11 +50,13 @@ export default async function PublishPage() {
     getTranslations("catalog"),
     loadChecklist(supabase, page.id),
     appOrigin(),
+    loadPublishBlock(supabase),
   ]);
+  const blocked = page.stop_reason ? (block ?? "stopped") : block;
   const open = check ? openItems(check) : [];
   // S12b (Q3): once everything else is done, the one-time Host Agreement tick comes before the Publish button
   // (business_publish re-checks it). While items are still open she sees the list as before.
-  if (page.status === "draft" && check && open.length === 0 && !(await hostAgreementDone(supabase))) redirect("/host/agreement?next=/host/publish");
+  if (page.status === "draft" && !blocked && check && open.length === 0 && !(await hostAgreementDone(supabase))) redirect("/host/agreement?next=/host/publish");
   const digits = last4(account.phone);
 
   return (
@@ -64,6 +66,13 @@ export default async function PublishPage() {
         <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         {page.status === "paused" ? (
           <p className="rounded-card bg-surface p-4 text-body text-warn-ink shadow-card">{t("paused")}</p>
+        ) : blocked ? (
+          <section className="rounded-card bg-surface p-4 shadow-card" data-testid="publish-blocked">
+            <p className="text-body text-warn-ink">{t(blocked)}</p>
+            <Link href={blocked === "leaving" ? "/profile/delete" : "/profile/help#ask"} prefetch={false} className="pressable mt-1 inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+              {blocked === "leaving" ? t("leavingLink") : tp("askAbout")}
+            </Link>
+          </section>
         ) : open.length > 0 || !check ? (
           <section className="rounded-card bg-surface p-4 shadow-card" data-testid="publish-open">
             <p className="text-body font-semibold text-ink">{t("notReady")}</p>

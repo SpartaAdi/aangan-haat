@@ -72,7 +72,7 @@ reset role;
 
 -- ---------- Who is on it ----------
 select is((select array_agg(x ->> 'name' order by x ->> 'name') from jsonb_array_elements(pg_temp.board()) x where (x ->> 'id')::uuid in (select pg_temp.id(p) from unnest(array['Kathak', 'Chess', 'Leaving', 'Closed', 'Quiet', 'Draft', 'Tiffin']) p)),
-          array['Chess', 'Draft', 'Kathak', 'Quiet', 'Tiffin'], 'not closed, not leaving');
+          array['Chess', 'Draft', 'Kathak', 'Leaving', 'Quiet', 'Tiffin'], 'not closed; a live page is always listed (S-AUDIT 2a)');
 select is((select concat_ws(' ', x ->> 'type', x ->> 'tower', x ->> 'host', x ->> 'status', x ->> 'students', x ->> 'waiting', coalesce(x ->> 'last_class', 'never'), x ->> 'has_phone') from pg_temp.pg('Kathak') x),
           'class B2 Priya live 1 0 never true', 'the facts of one page: active students only');
 select is(pg_temp.pg('Quiet') ->> 'has_phone', 'false', 'a host without a mobile');

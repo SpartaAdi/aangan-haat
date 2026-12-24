@@ -51,7 +51,7 @@ export function PublishButton({ url, name }: { url: string; name: string }) {
             const r = await publishPage();
             if (r.ok) setDone(true);
             else if (r.problem === "agreement") router.push("/host/agreement?next=/host/publish");
-            else setProblem(r.problem === "paused" ? t("paused") : tp("failed"));
+            else setProblem(r.problem === "paused" || r.problem === "stopped" || r.problem === "leaving" ? t(r.problem) : tp("failed"));
           })
         }
       >

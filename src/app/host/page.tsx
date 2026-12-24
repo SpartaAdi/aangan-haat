@@ -106,7 +106,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const whenHref = fromBatches ? "/host/batches" : "/host/when";
   const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
   const url = pageUrl(origin, page.page_code, page.name);
-  const reason = page.status_reason ? tp(`reason.${page.status_reason}`) : null;
+  const why = page.stop_reason ?? page.status_reason;
+  const reason = why ? tp(`reason.${why}`) : null;
   // S12a Part 6: paused by a report → say so plainly; never who reported. Only asked when the page is paused.
   const reportHold = page.status === "paused" ? (await supabase.rpc("page_report_hold", { p_business: page.id })).data === true : false;
   const trep = reportHold ? await getTranslations("report") : null;
@@ -292,7 +293,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         {page.status === "draft" && reason && (
           <section className={card} data-testid="page-unpublished" aria-live="polite">
             <p className="text-body font-semibold text-danger">{tp("unpublishedTitle")}</p>
-            <p className="mt-1 text-body text-ink-2">{tp("unpublishedBody", { reason })}</p>
+            <p className="mt-1 text-body text-ink-2">{tp(page.stop_reason ? "unpublishedStop" : "unpublishedBody", { reason })}</p>
             {page.status_note && <p className="mt-1 break-words text-body text-ink">{tp("note", { note: page.status_note })}</p>}
             <Link href="/profile/help#ask" prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="ask-about">
               <LifeBuoy className="size-4 shrink-0" aria-hidden />
@@ -489,7 +490,7 @@ async function ClosedPage({ page, several }: { page: MyPage; several: boolean })
             {tm("closedTitle")}
           </p>
           <p className="mt-1 break-words text-body-strong text-ink">{page.name}</p>
-          <p className="mt-1 text-body text-ink-2">{tm("closedBody", { gone })}</p>
+          <p className="mt-1 text-body text-ink-2">{page.stop_reason ? tm("closedBodyStopped") : tm("closedBody", { gone })}</p>
           <form action={reopenPage.bind(null, page.id)} className="mt-3">
             <Button type="submit" variant="secondary" data-testid="page-reopen">
               <RotateCcw aria-hidden />
