@@ -1,7 +1,9 @@
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { adminDate, adminT as t } from "@/lib/admin/t";
+import { adminDate, adminST, adminT as t } from "@/lib/admin/t";
 import { loadAdminGate } from "@/lib/admin/session";
+import { PhoneReveal } from "../PhoneReveal";
 import { QueueRow, type QueueStrings } from "../QueueRow";
+import { phoneWhy } from "../phone-why";
 
 type Item = {
   request_id: string;
@@ -15,13 +17,13 @@ type Item = {
   reason_note: string | null;
   file_deleted_at: string | null;
   full_name: string | null;
+  /** The last 4 digits, "…1234" (S-AUDIT 2a). */
   phone: string | null;
   decided_by_name: string | null;
 };
 
 const th = "px-3 py-2 text-left text-micro font-semibold uppercase tracking-micro text-ink-3";
 const td = "px-3 py-3 align-top text-body text-ink";
-const phoneText = (p: string | null) => (p ? `+${p.replace(/\D/g, "")}` : null);
 
 /** Flat checks: waiting (oldest first) + recent decisions. */
 export default async function AdminFlatsPage() {
@@ -64,6 +66,12 @@ export default async function AdminFlatsPage() {
       not_admin: t("flats.notAdmin"),
       failed: t("flats.saveFailed"),
     },
+    why: {
+      ask: adminST("why.fileAsk"),
+      logged: adminST("why.logged"),
+      cancel: adminST("why.cancel"),
+      reasons: (["check_flat", "second_look", "they_asked"] as const).map((key) => ({ key, label: adminST(`why.file.${key}`) })),
+    },
   };
 
   return (
@@ -94,7 +102,7 @@ export default async function AdminFlatsPage() {
                   <tr key={r.request_id} className="border-b border-line last:border-0" data-testid="flat-check">
                     <td className={td}>
                       <span className="block break-words font-semibold">{r.full_name ?? "—"}</span>
-                      <span className="block text-small text-ink-3">{phoneText(r.phone) ?? t("flats.noPhone")}</span>
+                      {r.phone ? <PhoneReveal kind="flat_check" id={r.request_id} masked={r.phone} {...phoneWhy("flat_check")} /> : <span className="block text-small text-ink-3">{t("flats.noPhone")}</span>}
                     </td>
                     <td data-label={t("flats.col.flat")} className={`${td} font-display text-h2`}>{r.flat_no}</td>
                     <td data-label={t("flats.col.method")} className={td}>
