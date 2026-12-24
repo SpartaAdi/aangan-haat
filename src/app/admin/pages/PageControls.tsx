@@ -7,11 +7,12 @@ import { PAGE_REASONS, type PageReason } from "@/lib/host/rules";
 import { adminPageStatus } from "../page-actions";
 
 export type PageStrings = {
-  pause: string; resume: string; unpublish: string; reasonLabel: string; reasons: Record<PageReason, string>; noteLabel: string;
+  pause: string; resume: string; lift: string; unpublish: string; reasonLabel: string; reasons: Record<PageReason, string>; noteLabel: string;
   confirmPause: string; confirmUnpublish: string; cancel: string; working: string; failed: string; resumeFailed: string;
 };
 
-export function PageControls({ id, status, strings: s }: { id: string; status: "draft" | "live" | "paused"; strings: PageStrings }) {
+/** `stopped` (S-AUDIT 2a): the pause outlived a close or an unpublish. Lifting it gives the host a draft to publish again. */
+export function PageControls({ id, status, stopped, strings: s }: { id: string; status: "draft" | "live" | "paused"; stopped: boolean; strings: PageStrings }) {
   const router = useRouter();
   const ids = useId();
   const [asking, setAsking] = useState<"pause" | "unpublish" | null>(null);
@@ -30,7 +31,7 @@ export function PageControls({ id, status, strings: s }: { id: string; status: "
       router.refresh();
     });
 
-  if (status === "draft") return null;
+  if (status === "draft" && !stopped) return null;
 
   if (asking) {
     return (
@@ -58,8 +59,8 @@ export function PageControls({ id, status, strings: s }: { id: string; status: "
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {status === "live" && <Button size="md" variant="secondary" onClick={() => setAsking("pause")}>{s.pause}</Button>}
-        {status === "paused" && <Button size="md" disabled={pending} onClick={() => run("resume")}>{pending ? s.working : s.resume}</Button>}
-        <Button size="md" variant="ghost" onClick={() => setAsking("unpublish")}>{s.unpublish}</Button>
+        {(status === "paused" || stopped) && <Button size="md" disabled={pending} onClick={() => run("resume")}>{pending ? s.working : stopped ? s.lift : s.resume}</Button>}
+        {status !== "draft" && <Button size="md" variant="ghost" onClick={() => setAsking("unpublish")}>{s.unpublish}</Button>}
       </div>
       {problem && <p role="alert" className="text-small text-danger">{problem}</p>}
     </div>

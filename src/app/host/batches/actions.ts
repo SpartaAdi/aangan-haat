@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
+import { contentProblem, contentRefused, type ContentProblem } from "@/lib/host/content";
 import { loadMyPage } from "@/lib/host/load";
 import { pushTrialChangesLater } from "@/lib/push/send";
 import { batchProblem, type BatchDraft } from "@/lib/roster/batch-name";
@@ -40,6 +41,7 @@ function refresh(code: string, batchId?: string) {
 export type SaveBatchResult =
   | { ok: true; id: string; reset: number }
   | { ok: false; problem: "over"; live: number; capacity: number }
+  | { ok: false; problem: "content"; content: ContentProblem }
   | Fail<"invalid" | "too_many">;
 
 /**
@@ -64,6 +66,8 @@ export async function saveBatch(
       p_id: id,
       p: { name: draft.name.trim(), days: draft.days, start: draft.start, end: draft.end, age_band: draft.age_band, age_band_to: draft.age_band_to ?? null, capacity: draft.capacity, fee: draft.fee, cycle: draft.cycle, allow_over: allowOver === true },
     });
+    const refused = contentRefused(error);
+    if (refused) return { ok: false, problem: "content", content: contentProblem("class", draft.name) ?? refused };
     if (error) return { ok: false, problem: error.code === "54000" ? "too_many" : error.code === "22023" || error.code === "23514" ? "invalid" : "failed" };
     const r = data as { ok: boolean; id?: string; reset?: number; problem?: string; live?: number; capacity?: number };
     if (!r.ok) return { ok: false, problem: "over", live: r.live ?? 0, capacity: r.capacity ?? 0 };

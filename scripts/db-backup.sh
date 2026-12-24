@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# S7c · Encrypted, restore-tested database backups (docs/PILOT.md "Backups").
+# S7c · Encrypted, restore-tested database backups (docs/RUNBOOK.md "Backups").
 #
 # One script, used three ways, so the path tested in CI is the path that runs on Production:
 #   .github/workflows/db-backup.yml  nightly 02:30 IST + "Run workflow" + called by db-push.yml before migrations
 #   .github/workflows/ci.yml         job "Backup path (local database)" with a throwaway passphrase
-#   by hand                          docs/PILOT.md restore runbook (decrypt + look at it locally)
+#   by hand                          docs/RUNBOOK.md, "Look at a backup" (decrypt + look at it locally)
 #
 # Method = Supabase's documented CLI backup and restore
 # (https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore):
@@ -13,7 +13,8 @@
 # pg_dump and psql run inside Supabase's own Postgres image for the server's major version (never the runner's
 # older psql), and the restore goes into a throwaway local Supabase (auth + storage schemas included).
 #
-# Never prints rows, emails or phone numbers: only table names and row counts. The passphrase comes from the
+# Never prints rows, emails or phone numbers: only table names and row counts, and with BACKUP_QUIET=1 (the job on
+# Production, whose log is public) no row counts either. The passphrase comes from the
 # BACKUP_PASSPHRASE environment variable and is passed to gpg on stdin, never on a command line.
 #
 # Subcommands:
@@ -89,7 +90,7 @@ case "$cmd" in
     ' "$out/data.sql" | tr -d '"' | sort > "$out/counts.tsv"
     tables=$(wc -l < "$out/counts.tsv"); rows=$(awk -F'\t' '{ s += $2 } END { print s + 0 }' "$out/counts.tsv")
     [ "$tables" -gt 0 ] || die "The dump has no tables."
-    echo "Dumped $tables tables, $rows rows."
+    if [ -n "${BACKUP_QUIET:-}" ]; then echo "Dumped $tables tables."; else echo "Dumped $tables tables, $rows rows."; fi
     ;;
 
   encrypt)
@@ -130,8 +131,10 @@ case "$cmd" in
     {
       echo "### Restore check"
       echo
-      echo "| Table | Rows in backup | Rows restored | |"
-      echo "|---|---:|---:|---|"
+      if [ -z "${BACKUP_QUIET:-}" ]; then
+        echo "| Table | Rows in backup | Rows restored | |"
+        echo "|---|---:|---:|---|"
+      fi
     } > "$proj/summary.md"
     while IFS=$'\t' read -r table want; do
       schema="${table%%.*}"; name="${table#*.}"
@@ -139,7 +142,8 @@ case "$cmd" in
         -c "select count(*) from \"$schema\".\"$name\"" 2>/dev/null || echo "missing")
       n=$((n + 1))
       if [ "$got" = "$want" ]; then mark="✓"; else mark="✗ differs"; bad=$((bad + 1)); fi
-      echo "| \`$table\` | $want | $got | $mark |" >> "$proj/summary.md"
+      if [ -z "${BACKUP_QUIET:-}" ]; then echo "| \`$table\` | $want | $got | $mark |" >> "$proj/summary.md"
+      elif [ "$got" != "$want" ]; then echo "- \`$table\` $mark" >> "$proj/summary.md"; fi
     done < "$dir/counts.tsv"
     echo >> "$proj/summary.md"
     if [ "$bad" -eq 0 ]; then

@@ -22,6 +22,8 @@ export type MyPage = {
   status: "draft" | "live" | "paused";
   status_reason: PageReason | null;
   status_note: string | null;
+  /** S-AUDIT 2a: a pause by Aangan that stays with a closed or unpublished page until an admin lifts it. */
+  stop_reason: PageReason | null;
   page_code: string;
   published_at: string | null;
   /** S7d: set while the host has closed the page (off Aangan; deleted for good 90 days later). */
@@ -42,7 +44,7 @@ export type MyPhoto = {
 };
 
 const PAGE_COLUMNS =
-  "id, type, category, category_other, name, bio, timings_note, timings, host_answers, host_states_at, location_kind, status, status_reason, status_note, page_code, published_at, closed_at, tower:tower_id(code)";
+  "id, type, category, category_other, name, bio, timings_note, timings, host_answers, host_states_at, location_kind, status, status_reason, status_note, stop_reason, page_code, published_at, closed_at, tower:tower_id(code)";
 
 /** S6c: the page the host chose to work on (several pages per login). Checked against her own pages every read. */
 export const PAGE_COOKIE = "aangan_page";
@@ -103,6 +105,12 @@ export async function loadHostPages(supabase: SupabaseClient): Promise<HostPageI
   const { data, error } = await supabase.rpc("host_pages");
   if (error) throw new Error("host_pages failed");
   return (data ?? []) as HostPageItem[];
+}
+
+/** S-AUDIT 2a: why no page of hers can be published now (business_publish re-checks it). null = nothing in the way. */
+export async function loadPublishBlock(supabase: SupabaseClient): Promise<"leaving" | "stopped" | null> {
+  const { data } = await supabase.rpc("host_publish_block");
+  return data === "leaving" || data === "stopped" ? data : null;
 }
 
 export async function loadChecklist(supabase: SupabaseClient, businessId: string): Promise<Checklist | null> {

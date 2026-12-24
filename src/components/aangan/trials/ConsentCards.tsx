@@ -3,13 +3,14 @@
 import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { CLASS_CONSENT_VERSION } from "@/lib/consent/child-versions";
 import { answerChildConsent } from "@/lib/trials/actions";
 
 export type ConsentCard = { student: string; child: string | null; age_band: string; page: string; host: string | null };
 
 /**
  * S10 · for children linked before the consent box existed: "Please confirm what we keep about {child}". One card per
- * child, once. Confirm / Not now are both logged (consent, child_data, child-1); Not now changes nothing else.
+ * child, once. Confirm / Not now are both logged (consent, child_data, child-5); Not now changes nothing else.
  */
 export function ConsentCards({ cards, locale }: { cards: ConsentCard[]; locale: "en" | "hi" }) {
   const [left, setLeft] = useState(cards);
@@ -35,7 +36,7 @@ function Card({ c, locale, onDone }: { c: ConsentCard; locale: "en" | "hi"; onDo
       setProblem(null);
       if (granted && !ticked) return setProblem(t("needed"));
       try {
-        const r = await answerChildConsent(c.student, granted, locale);
+        const r = await answerChildConsent(c.student, granted, CLASS_CONSENT_VERSION, locale);
         if (r.ok) onDone();
         else setProblem(t("cardFailed"));
       } catch {

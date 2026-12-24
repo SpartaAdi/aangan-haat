@@ -176,6 +176,8 @@ test.describe("S7c · links and consent (launch-1)", { tag: "@critical" }, () =>
       }
       await expect(page.getByRole("heading", { level: 1, name: "We've updated our terms" })).toBeVisible();
       await expect(page.getByTestId("reaccept-lines").getByRole("listitem")).toHaveCount(5);
+      // S-AUDIT 2a: the two sentences "I agree" saves are both on the screen.
+      await expect(page.getByTestId("reaccept-means").getByRole("listitem")).toHaveText(["I am 18 or older", "I accept the Terms of Use and Privacy Notice"]);
       await page.getByTestId("reaccept-agree").click();
       await expect(page).toHaveURL(/\/activities$/);
       expect(Number(sql(`select count(*) from public.consent c join public.profile p on p.id = c.profile_id where p.phone = '91${mobile}'`))).toBe(before + 2);

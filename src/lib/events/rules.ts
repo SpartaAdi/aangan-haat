@@ -97,7 +97,7 @@ export type HostEvent = EventCard & {
   can_enter?: boolean;
 };
 
-export const SAVE_PROBLEMS = ["page", "over", "name", "about", "kind", "date", "time", "place", "ages", "seats", "price", "days", "far", "past", "hours", "tower", "taken", "children", "photo", "limit", "daily", "failed", "competition", "entered", "scored", "fixed"] as const;
+export const SAVE_PROBLEMS = ["page", "held", "over", "name", "about", "kind", "date", "time", "place", "ages", "seats", "price", "days", "far", "past", "hours", "tower", "taken", "children", "photo", "limit", "daily", "failed", "competition", "entered", "scored", "fixed"] as const;
 export type SaveProblem = (typeof SAVE_PROBLEMS)[number];
 export const RSVP_PROBLEMS = ["gone", "own", "started", "no_phone", "people", "adults_only", "daily", "full", "seats", "failed", "entries"] as const;
 export type RsvpProblem = (typeof RSVP_PROBLEMS)[number];

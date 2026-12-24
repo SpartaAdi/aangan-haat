@@ -336,7 +336,7 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     await card.getByTestId("match-yes").click();
     await expect(p.getByTestId("match-card")).toHaveCount(0);
     expect(sql(`select parent_profile_id::text from public.student where id = '${ira}'`)).toBe(other.id);
-    expect(sql(`select text_version || '|' || granted from public.consent where profile_id = '${other.id}' and purpose = 'child_data' and subject_ref = '${ira}'`)).toBe("child-1|true");
+    expect(sql(`select text_version || '|' || granted from public.consent where profile_id = '${other.id}' and purpose = 'child_data' and subject_ref = '${ira}'`)).toBe("child-5|true");
     await p.goto("/activities");
     await expect(p.getByTestId("consent-card")).toHaveCount(0); // consent given on the card: no second ask
 

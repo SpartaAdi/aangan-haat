@@ -3,20 +3,6 @@
  * Locked rule 9: Aangan lists and directs; an order is placed on WhatsApp, never inside the app.
  */
 
-/**
- * V1: no meat, fish or infant food. One list for the S3b import and the server
- * (private.food_blocked in supabase/migrations/20261223100000_s11a_food.sql); rules.test.ts fails if they differ.
- */
-export const FOOD_BLOCKED_WORDS = [
-  "chicken", "mutton", "meat", "keema", "fish", "prawns?", "shrimp", "crab", "non[\\s-]?veg", "nonveg", "pork", "beef",
-  "lamb", "seafood", "baby food", "infant", "cerelac", "weaning",
-] as const;
-const FOOD_BLOCKED = new RegExp(`\\b(${FOOD_BLOCKED_WORDS.join("|")})\\b`, "i");
-
-export function isBlockedFood(...texts: (string | null | undefined)[]): boolean {
-  return texts.some((t) => !!t && FOOD_BLOCKED.test(t));
-}
-
 /** The fixed allergen chips; "none" = "None of these" and stands alone (same list as the menu_item check). */
 export const ALLERGENS = ["milk", "egg", "gluten", "peanuts", "tree_nuts", "soy", "sesame", "mustard"] as const;
 export type Allergen = (typeof ALLERGENS)[number] | "none";

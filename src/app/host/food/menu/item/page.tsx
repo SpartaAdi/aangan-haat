@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { loadMenu } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { ALLERGENS } from "@/lib/food/rules";
+import { contentProblem } from "@/lib/host/content";
 import { deleteMenuItem, saveMenuItem } from "../../actions";
 import { Back, Problem, VegMark, input, label } from "../../ui";
 
 export const metadata = { title: "Menu item" };
 export const dynamic = "force-dynamic";
 
-const ERR = { name: "errName", price: "errPrice", mark: "errMark", allergens: "errAllergens", eggmark: "errEggMark", blocked: "errBlocked", full: "errFull", save: "errGeneric", max: "errGeneric" } as const;
+const ERR = { name: "errName", price: "errPrice", mark: "errMark", allergens: "errAllergens", eggmark: "errEggMark", content: "errGeneric", full: "errFull", save: "errGeneric", max: "errGeneric" } as const;
 
 const chip =
   "pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
@@ -23,10 +24,11 @@ const chip =
  */
 export default async function MenuItemPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/menu/item");
-  const [t, sp, items] = await Promise.all([getTranslations("food"), searchParams, loadMenu(supabase, page.id)]);
+  const [t, tx, sp, items] = await Promise.all([getTranslations("food"), getTranslations("content"), searchParams, loadMenu(supabase, page.id)]);
   const item = sp.id ? items.find((m) => m.id === sp.id) : undefined;
   if (sp.id && !item) redirect("/host/food/menu");
-  const err = sp.e && sp.e in ERR ? t(ERR[sp.e as keyof typeof ERR]) : null;
+  const bad = sp.e === "content" ? contentProblem("food", sp.n, sp.u, sp.sn) : null;
+  const err = bad ? tx(bad.kind, { word: bad.word }) : sp.e && sp.e in ERR ? t(ERR[sp.e as keyof typeof ERR]) : null;
   const title = item ? t("editItem") : t("addItem");
   // Back from a problem: what she typed wins over the saved item.
   const back = sp.e ? sp : null;

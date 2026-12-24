@@ -27,6 +27,9 @@ type Row = {
   photos_pending: number;
 };
 
+/** S-AUDIT 2a: a page that is closed, waiting for you, or whose account is being deleted. */
+type Flags = { business_id: string; stop_reason: (typeof PAGE_REASONS)[number] | null; stop_note: string | null; closed_at: string | null; leaving_on: string | null };
+
 /** S13e: totals and ratings per day (a sudden burst is the sign of organised ones). Never a name or a single rating. */
 function Ratings({ r }: { r: AdminRatings["pages"][string] | undefined }) {
   if (!r || (r.n === 0 && !r.hidden)) return <span className="block text-ink-3">{t("pages.trust.none")}</span>;
@@ -48,14 +51,28 @@ function Ratings({ r }: { r: AdminRatings["pages"][string] | undefined }) {
   );
 }
 
+function PageFlags({ f }: { f: Flags | undefined }) {
+  if (!f) return null;
+  return (
+    <>
+      {f.closed_at && <span className="block text-small text-ink-3">{t("pages.closedOn", { date: adminDay(f.closed_at) })}</span>}
+      {f.leaving_on && <span className="block text-small text-ink-3">{t("pages.leavingOn", { date: adminDay(f.leaving_on) })}</span>}
+      {f.stop_reason && <span className="block text-small font-semibold text-warn-ink" data-testid="admin-page-stopped">{t("pages.stopped", { reason: t(`pages.reason.${f.stop_reason}`) })}</span>}
+    </>
+  );
+}
+
 /** /admin/pages (S4): host pages, live first. Pause / resume / unpublish with a reason the host sees. */
 export default async function AdminPagesPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
-  const [{ data }, trust, levels, families, events] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_list"), loadAdminRatings(), loadAdminLevels(), loadAdminFamilies(), loadAdminEvents()]);
+  const s = await createSupabaseServer();
+  const [{ data }, flagged, trust, levels, families, events] = await Promise.all([s.rpc("admin_page_list"), s.rpc("admin_page_flags"), loadAdminRatings(), loadAdminLevels(), loadAdminFamilies(), loadAdminEvents()]);
   const rows = (data ?? []) as Row[];
+  const flags = new Map(((flagged.data ?? []) as Flags[]).map((f) => [f.business_id, f]));
   const strings: PageStrings = {
     pause: t("pages.pause"),
     resume: t("pages.resume"),
+    lift: t("pages.lift"),
     unpublish: t("pages.unpublish"),
     reasonLabel: t("pages.reasonLabel"),
     reasons: Object.fromEntries(PAGE_REASONS.map((r) => [r, t(`pages.reason.${r}`)])) as PageStrings["reasons"],
@@ -143,6 +160,7 @@ export default async function AdminPagesPage() {
                     <span className={r.status === "live" ? "font-semibold text-success" : r.status === "paused" ? "font-semibold text-warn" : "text-ink-2"}>{t(`pages.status.${r.status}`)}</span>
                     {r.status === "live" && r.published_at && <span className="block text-small text-ink-3">{t("pages.since", { date: adminDay(r.published_at) })}</span>}
                     {r.status_reason && <span className="block text-small text-ink-3">{t(`pages.reason.${r.status_reason as (typeof PAGE_REASONS)[number]}`)}</span>}
+                    <PageFlags f={flags.get(r.business_id)} />
                     {r.status_note && <span className="block break-words text-small text-ink-3">{r.status_note}</span>}
                   </td>
                   <td data-label={t("pages.col.photos")} className={`${td} text-small`}>{t("pages.photosCount", { live: r.photos_live, pending: r.photos_pending })}</td>
@@ -151,7 +169,7 @@ export default async function AdminPagesPage() {
                     {r.type === "class" && r.status !== "draft" && <StarsControl id={r.business_id} hidden={!!trust?.pages[r.business_id]?.hidden} strings={stars} />}
                   </td>
                   <td className={`${td} w-[340px]`}>
-                    <PageControls id={r.business_id} status={r.status} strings={strings} />
+                    <PageControls id={r.business_id} status={r.status} stopped={!!flags.get(r.business_id)?.stop_reason} strings={strings} />
                   </td>
                 </tr>
               ))}

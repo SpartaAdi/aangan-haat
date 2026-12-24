@@ -11,7 +11,7 @@ For each account below: sign in on a phone → Profile → Privacy & data → **
 |---|---|---|
 | Firebase test number +91 99999 00011 | SMS (fixed code, Firebase test list) | Used as parent/resident in the phone tests. Has a page from 4 Dec (see §2). |
 | Firebase test number +91 99999 00022 | SMS (fixed code) | Second parent (S5 invites). |
-| Supabase test numbers 9999900001, 9999900002, 9999900003 | SMS code 123456 (Supabase test list; never reach the hook) | Most were deleted by hand on 30 Nov. Run the count query to see if any still exist. |
+| Supabase test numbers 9999900001, 9999900002, 9999900003 | SMS (fixed code, Supabase test list; never reach the hook). **The code used until 24 Dec 2026 was in this public file: change it in the dashboard, or remove the numbers** (§3) | Most were deleted by hand on 30 Nov. Run the count query to see if any still exist. |
 | Any other sign-up Aditya made only to test | as used | Check Profile → name. Keep Aditya's own admin account. |
 
 If an account can't sign in any more (number already removed from a test list), use `/admin` → the account's request flow, or ask in the next segment for a one-off admin action that writes `audit_log`. Never delete rows by hand (CLAUDE.md).

@@ -5,7 +5,9 @@ import { cookies } from "next/headers";
 import { loadAccountFresh } from "@/lib/auth/account";
 import { pushTrialLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { CHILD_BANDS, CHILD_CONSENT_VERSION, childNameOk, FULL_TRIAL_COOKIE, trialNoteOk, type RequestProblem } from "./rules";
+import { contentProblem, contentRefused, type ContentProblem } from "@/lib/host/content";
+import { CLASS_CONSENT_VERSION, TRIAL_CONSENT_VERSION } from "@/lib/consent/child-versions";
+import { CHILD_BANDS, childNameOk, FULL_TRIAL_COOKIE, trialNoteOk, type RequestProblem } from "./rules";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -39,7 +41,7 @@ export async function requestTrial(input: RequestInput): Promise<RequestResult> 
     p_for_self: input.forSelf,
     p_child: input.forSelf ? null : input.child!.trim(),
     p_band: input.forSelf ? null : input.band,
-    p_version: input.forSelf ? null : CHILD_CONSENT_VERSION,
+    p_version: input.forSelf ? null : TRIAL_CONSENT_VERSION,
     p_locale: input.locale === "hi" ? "hi" : "en",
   });
   if (error || !data) return { ok: false, problem: "failed" };
@@ -98,25 +100,28 @@ export async function finishTrial(id: string, enrol: boolean, allowOver = false)
 }
 
 /** Your page: the "Free first class" switch + "What to bring" note. */
-export async function saveTrialSetting(page: string, on: boolean, note: string): Promise<{ ok: boolean; problem?: string }> {
+export async function saveTrialSetting(page: string, on: boolean, note: string): Promise<{ ok: boolean; problem?: string; content?: ContentProblem }> {
   if (!UUID.test(page)) return { ok: false, problem: "failed" };
   if (!trialNoteOk(note)) return { ok: false, problem: "note" };
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase.rpc("business_trial_set", { p_business: page, p_on: on, p_note: note.trim() || null });
+  const refused = contentRefused(error);
+  if (refused) return { ok: false, problem: "content", content: contentProblem("class", note) ?? refused };
   if (error || !data) return { ok: false, problem: "failed" };
   const r = data as { ok: boolean; problem?: string };
   revalidatePath("/host");
   return r.ok ? { ok: true } : { ok: false, problem: r.problem ?? "failed" };
 }
 
-/** The one-time "Please confirm what we keep" card (Confirm / Not now; logged either way, nothing deleted). */
-export async function answerChildConsent(student: string, granted: boolean, locale: "en" | "hi"): Promise<{ ok: boolean }> {
-  if (!UUID.test(student)) return { ok: false };
+/** The one-time "Please confirm what we keep" card (Confirm / Not now; logged either way, nothing deleted). `version` is
+ * the one of the words on the screen: a page left open from before a change of words is refused, not saved as the new. */
+export async function answerChildConsent(student: string, granted: boolean, version: string, locale: "en" | "hi"): Promise<{ ok: boolean }> {
+  if (!UUID.test(student) || version !== CLASS_CONSENT_VERSION) return { ok: false };
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase.rpc("consent_child_answer", {
     p_student: student,
     p_granted: granted,
-    p_version: CHILD_CONSENT_VERSION,
+    p_version: version,
     p_locale: locale === "hi" ? "hi" : "en",
   });
   if (error) return { ok: false };

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { contentRefused } from "@/lib/host/content";
 
 /**
  * S11a Part F · the seller's tiffin roster. Every write goes through a SECURITY DEFINER function that checks the page
@@ -48,6 +49,7 @@ export async function savePlan(form: FormData): Promise<void> {
     p_days: [...new Set(days)].sort(),
     p_price_paise: Math.round(rupees * 100),
   });
+  if (contentRefused(error)) redirect(`${PATH}?${new URLSearchParams({ e: "content", n: name })}`);
   if (error) fail(error.code === "22023" || error.code === "23514" ? "plan" : "save");
   done();
 }

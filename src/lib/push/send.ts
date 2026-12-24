@@ -4,7 +4,8 @@ import { getErrorReporter } from "@/lib/adapters/errors";
 import { pushSender, type PushSender } from "@/lib/adapters/push/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { pushDelayMs, pushOrigin } from "./config";
-import { attendanceAlert, followAlert, messageAlert, noticeAlert, trialAlert, trialChangeAlert, type AlertTexts, type FollowAlertTexts, type PushPayload, type TrialAlertTexts } from "./texts";
+import { adminAlert, attendanceAlert, followAlert, messageAlert, noticeAlert, trialAlert, trialChangeAlert, type AlertTexts, type FollowAlertTexts, type PushPayload, type TrialAlertTexts } from "./texts";
+import { adminST } from "@/lib/admin/t";
 import { dayDate } from "@/lib/attendance/format";
 import { timeRange } from "@/lib/host/timings";
 import { slotShort } from "@/lib/trials/rules";
@@ -76,14 +77,14 @@ export function pushHost(endpoint: string): string {
   }
 }
 
-/** Runs `work` after the reply, after the Undo window. Safe to call anywhere on the server; never throws. */
-export function pushLater(work: (sender: PushSender, env: NodeJS.ProcessEnv) => Promise<void>, env: NodeJS.ProcessEnv = process.env): void {
+/** Runs `work` after the reply, after the Undo window (`wait` false = at once). Safe to call anywhere on the server; never throws. */
+export function pushLater(work: (sender: PushSender, env: NodeJS.ProcessEnv) => Promise<void>, env: NodeJS.ProcessEnv = process.env, wait = true): void {
   const sender = pushSender(env);
   if (!sender) return;
   const run = async () => {
     try {
-      const wait = pushDelayMs(env);
-      if (wait) await new Promise((r) => setTimeout(r, wait));
+      const ms = wait ? pushDelayMs(env) : 0;
+      if (ms) await new Promise((r) => setTimeout(r, ms));
       await work(sender, env);
     } catch (e) {
       getErrorReporter().capture(e instanceof Error ? e : new Error("push failed"), { area: "push" });
@@ -94,6 +95,23 @@ export function pushLater(work: (sender: PushSender, env: NodeJS.ProcessEnv) => 
   } catch {
     void run();
   }
+}
+
+/**
+ * S-AUDIT 2a · a report or a complaint was saved: one alert to every admin phone with alerts on, at once, at any hour.
+ * `id` only keeps two alerts apart (R-12, G-0004); it is not shown. If it can't be sent, the count in Admin still shows.
+ */
+export function pushAdminsNow(id: string): void {
+  pushLater(
+    async (sender, env) => {
+      const { data, error } = await createSupabaseAdmin(env).rpc("system_push_admins");
+      if (error) throw new Error(`push admins: ${error.code}`);
+      const payload = adminAlert({ title: adminST("alert.title"), body: adminST("alert.body") }, id);
+      await deliver(((data ?? []) as string[]).map((profile) => ({ profile, build: () => payload })), sender, env);
+    },
+    process.env,
+    false,
+  );
 }
 
 /** A host saved marks for a class on a date. Present / Present→Absent alerts to linked parents (database rules). */

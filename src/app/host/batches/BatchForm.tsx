@@ -101,6 +101,7 @@ export function BatchForm({
   );
   const [style, setStyle] = useState<string | null>(null);
   const [nameTouched, setNameTouched] = useState(initial !== null);
+  const tx = useTranslations("content");
   const [problem, setProblem] = useState<string | null>(null);
   // S9c E-3: the length of a long class, shown once with Yes / Fix before saving.
   const [long, setLong] = useState<string | null>(null);
@@ -172,6 +173,7 @@ export function BatchForm({
     start(async () => {
       const r = await saveBatch(id, { ...v, name: v.name.trim() }, allowOver, sendTimes, sendFees);
       if (!r.ok && r.problem === "over") return setOver({ live: r.live, capacity: r.capacity, open: true });
+      if (!r.ok && r.problem === "content") return setProblem(tx(r.content.kind, { word: r.content.word }));
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.name" : r.problem === "too_many" ? "problem.too_many" : "problem.failed"));
       setOver(null);
       void notify(r.reset > 0 ? `${t("saved")}. ${t("daysReset", { n: r.reset })}` : t("saved"), r.reset > 0 ? { duration: 8000 } : {});

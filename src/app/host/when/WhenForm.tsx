@@ -27,6 +27,7 @@ const SHORTCUTS = [
 export function WhenForm({ type, initial }: { type: BusinessType; initial: Timings | null }) {
   const t = useTranslations("when");
   const tp = useTranslations("page");
+  const tx = useTranslations("content");
   const router = useRouter();
   const ids = useId();
   const labels = useMemo(() => labelsFrom((k, v) => t(k as never, v as never)), [t]);
@@ -48,7 +49,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
     if (!timingsValid(clean)) return setProblem(clean.note && clean.note.length > NOTE_MAX ? t("long", { max: NOTE_MAX }) : t("needPick"));
     start(async () => {
       const r = await saveTimings(clean);
-      if (!r.ok) return setProblem(r.problem === "flat" ? tp("noFlat") : r.problem === "phone" ? tp("noPhone") : r.problem === "empty" ? t("needPick") : tp("failed"));
+      if (!r.ok) return setProblem(r.problem === "content" ? tx(r.content.kind, { word: r.content.word }) : r.problem === "empty" ? t("needPick") : tp("failed"));
       void notify(tp("saved"));
       router.push("/host");
       router.refresh();

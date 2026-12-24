@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { CHILD_CONSENT_VERSION } from "@/lib/trials/rules";
+import { CLASS_CONSENT_VERSION } from "@/lib/consent/child-versions";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -21,16 +21,16 @@ export async function markUpdatesRead(): Promise<boolean> {
 export type MatchAnswer = "linked" | "not_us" | "gone" | "busy" | "consent" | "failed";
 
 /** "Yes, that's us" / "Not us" — the database links only when this account's confirmed mobile matches. */
-/** S10: "Yes" needs the consent box (child-1); nothing links without it. */
-export async function answerMatch(student: string, yes: boolean, consent = false, locale: "en" | "hi" = "en"): Promise<MatchAnswer> {
+/** S10: "Yes" needs the consent box; `consent` is the version of the words that were ticked (child-5). Nothing links without it. */
+export async function answerMatch(student: string, yes: boolean, consent: string | null = null, locale: "en" | "hi" = "en"): Promise<MatchAnswer> {
   try {
     if (!UUID.test(student) || typeof yes !== "boolean") return "failed";
-    if (yes && consent !== true) return "consent";
+    if (yes && consent !== CLASS_CONSENT_VERSION) return "consent";
     if (!(await accountOrGuest())) return "failed";
     const { data, error } = await (await createSupabaseServer()).rpc("roster_match_answer_v2", {
       p_student: student,
       p_yes: yes,
-      p_version: yes ? CHILD_CONSENT_VERSION : null,
+      p_version: yes ? consent : null,
       p_locale: locale === "hi" ? "hi" : "en",
     });
     if (error) return "failed";

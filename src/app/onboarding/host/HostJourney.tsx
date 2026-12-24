@@ -3,7 +3,7 @@
 import { Building2, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CategoryIcon } from "@/components/aangan/CategoryIcon";
 import { Chip } from "@/components/aangan/Chip";
 import { ChoiceCard } from "@/components/aangan/ChoiceCard";
@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { AUDIENCE, BUSINESS_TYPES, CATEGORIES, INTERESTS, TYPE_TO_CARD_CATEGORY, asksAudience, type AudienceBand, type BusinessType, type Category } from "@/lib/onboarding/catalog";
 import { HOST_KEY, RESIDENT_KEY, isDraftComplete, loadResident, newHostDraft, parseHostDraft, parseResident, saveHostDraft, saveResident, type HostDraft } from "@/lib/onboarding/local";
 import { useStored } from "@/lib/onboarding/useStored";
-import { isMadeFood, isNoGo } from "@/lib/catalog/rules";
+import type { contentProblem } from "@/lib/host/content";
 
 // The preview card is only needed on step 4: load it then, not with the first screen.
 const ListingCard = dynamic(() => import("@/components/aangan/ListingCard").then((m) => m.ListingCard), {
@@ -49,7 +49,7 @@ export function HostJourney({
 }) {
   const t = useTranslations("host");
   const tCat = useTranslations("hostCategories");
-  const tCatalog = useTranslations("catalog");
+  const tContent = useTranslations("content");
   const tInt = useTranslations("categories");
   const router = useRouter();
   const nameId = useId();
@@ -78,6 +78,12 @@ export function HostJourney({
     if (homeTower && stored && stored.location === "tower" && stored.tower !== homeTower) saveHostDraft({ ...stored, tower: homeTower });
   }, [homeTower, stored]);
 
+  // The word lists load with the first screen that has a text box, not with the first screen.
+  const [check, setCheck] = useState<typeof contentProblem | null>(null);
+  useEffect(() => {
+    if (step > 1) void import("@/lib/host/content").then((m) => setCheck(() => m.contentProblem), () => undefined);
+  }, [step]);
+
   const d = stored;
   if (!d) return <main className="mx-auto min-h-dvh max-w-lg" aria-busy />;
 
@@ -88,9 +94,11 @@ export function HostJourney({
 
   const q = (n: number) => `/onboarding/host?s=${n}${both ? "&both=1" : ""}`;
   const total = both ? 5 : 4;
-  // S11b: the server refuses no-go words on service / made pages (and food words on made pages); say so here first.
-  const refuse = (text: string) =>
-    (d.type === "service" || d.type === "made") && isNoGo(text) ? tCatalog("errNoGo") : d.type === "made" && isMadeFood(text) ? tCatalog("errFood") : null;
+  // S-AUDIT 2a: the database refuses the same words; say so here first.
+  const refuse = (text: string) => {
+    const bad = check?.(d.type, text);
+    return bad ? tContent(bad.kind, { word: bad.word }) : null;
+  };
   const otherProblem = d.category === "other" ? refuse(d.categoryOther) : null;
   const nameProblem = refuse(d.name);
   const canContinue =

@@ -3,6 +3,7 @@ import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { Button } from "@/components/ui/button";
 import { requireStep } from "@/lib/auth/guard";
 import { safeNext } from "@/lib/auth/flow";
+import { CONSENT_VERSION } from "@/lib/consent";
 import { LEGAL_PATH } from "@/lib/legal/config";
 import { acceptUpdatedTerms, signOut } from "../actions";
 
@@ -13,14 +14,14 @@ const PAGES = ["terms", "privacy", "host"] as const;
 
 /**
  * S12b · re-accept (Q1). Shown once to anyone whose latest Terms + Privacy agreement is on an earlier wording
- * (draft-1 / pilot-1). "I agree" logs the two required purposes at the current wording and goes back to where they
- * were; "Not now" signs out (no half-access). Plain forms: no client JS of its own.
+ * (draft-1 / pilot-1). "I agree" logs the two required purposes at the current wording, so both sentences are shown
+ * above the button (S-AUDIT 2a), and goes back to where they were; "Not now" signs out (no half-access). Plain forms: no client JS of its own.
  */
 export default async function UpdatedTermsPage({ searchParams }: { searchParams: Promise<{ next?: string; failed?: string }> }) {
   await requireStep("reaccept");
   const sp = await searchParams;
   const next = safeNext(sp.next);
-  const [t, tl] = await Promise.all([getTranslations("reaccept"), getTranslations("legalDoc")]);
+  const [t, tl, tw] = await Promise.all([getTranslations("reaccept"), getTranslations("legalDoc"), getTranslations(`consent.${CONSENT_VERSION}`)]);
   return (
     <>
       <SignInBar />
@@ -47,6 +48,13 @@ export default async function UpdatedTermsPage({ searchParams }: { searchParams:
             ))}
           </ul>
         </nav>
+        <section className="space-y-2 rounded-card bg-brand-tint p-4" data-testid="reaccept-means">
+          <p className="text-small text-ink-2">{t("means")}</p>
+          <ul className="space-y-2 text-body font-semibold text-ink">
+            <li className="break-words">{tw("adultTitle")}</li>
+            <li className="break-words">{tw("termsTitle")}</li>
+          </ul>
+        </section>
         {sp.failed === "1" && (
           <p role="alert" className="text-body text-danger" data-testid="reaccept-failed">
             {t("failed")}

@@ -1,34 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MADE_FOOD_WORDS, NO_GO_WORDS, isAway, isMadeFood, isNoGo, requestMessage, requestTotal } from "./rules";
-
-const sql = readFileSync(join(process.cwd(), "supabase/migrations/20261225100000_s11b_services.sql"), "utf8");
-const serverList = (fn: string) => {
-  const at = sql.indexOf(`function private.${fn}(`);
-  const start = sql.indexOf("\\y(", at) + 3;
-  return sql.slice(start, sql.indexOf(")\\y", start)).split("|");
-};
-
-describe("S11b word lists", () => {
-  it("are the same on the phone and in the database", () => {
-    expect(serverList("service_blocked")).toEqual([...NO_GO_WORDS]);
-    expect(serverList("made_food")).toEqual([...MADE_FOOD_WORDS]);
-  });
-  it("refuse whole words only", () => {
-    expect(isNoGo("Physiotherapy at home")).toBe(true);
-    expect(isNoGo("Evening daycare")).toBe(true);
-    expect(isNoGo("Day care for toddlers")).toBe(true);
-    expect(isNoGo("Crèche")).toBe(true);
-    expect(isNoGo("Second-hand books")).toBe(true);
-    expect(isNoGo("Aromatherapy candles")).toBe(false);
-    expect(isNoGo("Blouse stitching", null, undefined)).toBe(false);
-    expect(isMadeFood("Mango achaar")).toBe(true);
-    expect(isMadeFood("Chocolate cake")).toBe(true);
-    expect(isMadeFood("Soy candles")).toBe(false);
-    expect(isMadeFood("Cakewalk-style planter")).toBe(false);
-  });
-});
+import { isAway, requestMessage, requestTotal } from "./rules";
 
 describe("away and request", () => {
   it("away covers its own date, then clears", () => {

@@ -3,6 +3,8 @@ import { loadAdminGate } from "@/lib/admin/session";
 import { adminDate, adminT as t } from "@/lib/admin/t";
 import { card, td, th } from "@/lib/admin/ui";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { PhoneReveal } from "../PhoneReveal";
+import { phoneWhy } from "../phone-why";
 import { decideFssai } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,7 @@ type Row = {
   fssai_no: string;
   fssai_status: "pending" | "checked" | "rejected";
   owner_name: string | null;
+  /** The last 4 digits, "…1234" (S-AUDIT 2a). */
   owner_phone: string | null;
   submitted_at: string | null;
   decided_at: string | null;
@@ -62,7 +65,7 @@ export default async function FssaiQueuePage({ searchParams }: { searchParams: P
                     </td>
                     <td className={td}>
                       {r.owner_name}
-                      {r.owner_phone && <span className="block text-small text-ink-3">{r.owner_phone}</span>}
+                      {r.owner_phone && <PhoneReveal kind="fssai" id={r.business_id} masked={r.owner_phone} {...phoneWhy("fssai")} />}
                     </td>
                     <td className={`${td} font-mono tabular-nums`} data-testid="fssai-no">{r.fssai_no}</td>
                     <td className={td}>

@@ -125,7 +125,15 @@ test.describe("S3a · admin + flat verification", { tag: "@critical" }, () => {
     const row = adminPage.getByTestId("flat-check").filter({ hasText: `${rhea} T` });
     await expect(row).toContainText("B2-102");
     await expect(row).toContainText("Maintenance bill");
-    const [tab] = await Promise.all([adminPage.waitForEvent("popup"), row.getByRole("button", { name: "Open file" }).click()]);
+    // S-AUDIT 2a: only the last 4 digits; the full number and the document each ask why, and each is logged.
+    await expect(row.getByTestId("phone-reveal")).toContainText(`…${r.mobile.slice(-4)}`);
+    expect(await adminPage.content()).not.toContain(r.mobile);
+    await row.getByTestId("phone-show").click();
+    await row.getByTestId("phone-why").getByRole("button", { name: "Document isn't clear" }).click();
+    await expect(row.getByTestId("phone-reveal")).toContainText(`+91 ${r.mobile.slice(0, 5)} ${r.mobile.slice(5)}`);
+    await row.getByRole("button", { name: "Open file" }).click();
+    await expect(row.getByTestId("file-why")).toContainText("Why are you opening it?");
+    const [tab] = await Promise.all([adminPage.waitForEvent("popup"), row.getByRole("button", { name: "To check the flat" }).click()]);
     await tab.waitForURL(/\/storage\/v1\/object\/sign\/verification\//);
     expect(new URL(tab.url()).searchParams.get("token")).toBeTruthy();
     // View-only in the browser: never served as a download (S3b housekeeping).

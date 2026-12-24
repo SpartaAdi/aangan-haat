@@ -3,6 +3,7 @@
  * Pure (no I/O) so every rule is unit-tested. The server re-runs it on confirm; the database
  * checks again (constraints + duplicates) inside one transaction.
  */
+import { contentProblem, type ContentKind } from "@/lib/host/content";
 import { CATEGORIES, type BusinessType } from "@/lib/onboarding/catalog";
 import { isTower } from "@/lib/society";
 import { COLUMNS, LIMITS, REQUIRED, type Column } from "./template";
@@ -37,6 +38,9 @@ export type Reason =
   | "date_future"
   | "date_old"
   | "food_not_allowed"
+  | "food_wrong_page"
+  | "flat_or_phone"
+  | "not_listed"
   | "duplicate_in_file"
   | "duplicate_existing";
 
@@ -230,10 +234,10 @@ export function mapCategory(type: BusinessType, v: Cell): { category: string; ca
   return { category: "other", category_other: text };
 }
 
-// V1: no meat, fish or infant food (CLAUDE.md rule 9). Checked on the name + category of food rows.
-// S11a: one list for the import, the app and the server (src/lib/food/rules.ts).
-import { isBlockedFood } from "@/lib/food/rules";
-export { isBlockedFood };
+// S-AUDIT 2a: the words a page can't have, by page type: one list for the import, the app and the database.
+const CONTENT_REASON: Record<ContentKind, Reason> = {
+  flat: "flat_or_phone", phone: "flat_or_phone", food_rules: "food_not_allowed", made_food: "food_wrong_page", class_food: "food_wrong_page", nogo: "not_listed",
+};
 
 export const nameKey = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -285,7 +289,13 @@ export function parseSheet(rows: Cell[][], now = new Date()): ParseResult {
     const catRaw = clean(col(r, "category"));
     const cat = type && catRaw ? mapCategory(type, catRaw) : null;
     if (cat?.category_other && cat.category_other.length > LIMITS.category_other) fail("category", "too_long");
-    if (type === "food" && isBlockedFood(name, catRaw)) fail("category", "food_not_allowed");
+    const refuse = (field: Column, text: string | null | undefined) => {
+      const bad = type ? contentProblem(type, text) : null;
+      if (bad) fail(field, CONTENT_REASON[bad.kind]);
+    };
+    refuse("business_name", name);
+    // A food word on a food page maps to one of our categories; the typed word is still looked at.
+    refuse("category", type === "food" ? catRaw : cat?.category_other);
 
     const towerRaw = clean(col(r, "tower"));
     const tower = parseTower(towerRaw);
@@ -301,6 +311,7 @@ export function parseSheet(rows: Cell[][], now = new Date()): ParseResult {
 
     const timings = clean(col(r, "timings_note"));
     if (timings.length > LIMITS.timings_note) fail("timings_note", "too_long");
+    refuse("timings_note", timings);
 
     const lang = parseLanguage(col(r, "claim_language"));
     if (!lang) fail("claim_language", "language_invalid");
@@ -396,13 +407,4 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-/** One CSV cell, safe to open in Excel (no formula injection). */
-export function csvCell(v: string | number): string {
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-export function toCsv(rows: (string | number)[][]): string {
-  return "﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
-}
+export { csvCell, toCsv } from "./csv";

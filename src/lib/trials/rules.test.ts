@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CHILD_CONSENT_VERSION, childNameOk, slotShort, soonest, trialNoteOk, trialsBetween, bandText, type HostTrial } from "./rules";
+import { childNameOk, slotShort, soonest, trialNoteOk, trialsBetween, bandText, type HostTrial } from "./rules";
 
 describe("trial rules", () => {
-  it("consent wording version is child-1 (the database accepts only known versions)", () => {
-    expect(CHILD_CONSENT_VERSION).toBe("child-1");
-  });
   it("words a slot as weekday + time", () => {
     // 17 Dec 2026 is a Thursday.
     expect(slotShort({ date: "2026-12-17", start: "16:30" }, "en")).toBe("Thu 4:30 PM");

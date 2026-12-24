@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { toCsv } from "@/lib/concierge/parse";
+import { toCsv } from "@/lib/concierge/csv";
 import { at } from "../client-t";
 import { adminImportConfirm, adminImportPreview, type Preview } from "../concierge-actions";
 

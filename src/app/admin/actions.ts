@@ -89,18 +89,28 @@ async function pendingRow(id: string): Promise<Row | null> {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** A ≤ 2-minute link to the file. Logged (who opened which request), the link itself never is. */
-export async function adminOpenFile(id: string): Promise<{ ok: true; url: string } | { ok: false; problem: "not_admin" | "gone" | "failed" }> {
+/** A ≤ 2-minute link to the file, after a stated reason. Logged (who, which request, why); the link itself never is. */
+export async function adminOpenFile(id: string, reason: string): Promise<{ ok: true; url: string } | { ok: false; problem: "not_admin" | "gone" | "failed" }> {
   if (!UUID.test(id)) return { ok: false, problem: "failed" };
   if ((await loadAdminGate()).gate !== "ok") return { ok: false, problem: "not_admin" };
   const row = await pendingRow(id);
   if (!row?.file_path) return { ok: false, problem: "gone" };
   // S12b F8: log first. If the audit row can't be written, no link is made (admin actions never bypass audit_log).
-  const logged = await (await createSupabaseServer()).rpc("admin_note_file_opened", { p_request: id });
+  const logged = await (await createSupabaseServer()).rpc("admin_file_opened", { p_request: id, p_reason: String(reason) });
   if (logged.error) return { ok: false, problem: "failed" };
   const link = await new SupabaseStorageAdapter().signedReadUrl("verification", row.file_path, SIGNED_READ_SECONDS);
   if (!link.ok) return { ok: false, problem: "failed" };
   return { ok: true, url: link.url };
+}
+
+/** S-AUDIT 2a · the full number of a person waiting on Flat checks or FSSAI. The database wants a listed reason and logs it. */
+export async function adminShowPhone(kind: "flat_check" | "fssai", id: string, reason: string): Promise<{ ok: true; phone: string } | { ok: false }> {
+  if (!UUID.test(String(id)) || (kind !== "flat_check" && kind !== "fssai")) return { ok: false };
+  if ((await loadAdminGate()).gate !== "ok") return { ok: false };
+  const { data, error } = await (await createSupabaseServer()).rpc("admin_contact_phone", { p_kind: kind, p_id: id, p_reason: String(reason) });
+  const phone = ((data ?? []) as { phone: string }[])[0]?.phone.replace(/\D/g, "");
+  if (error || !phone) return { ok: false };
+  return { ok: true, phone: phone.replace(/^(91)(\d{5})(\d{5})$/, "+$1 $2 $3") };
 }
 
 export type DecideResult =
@@ -149,8 +159,11 @@ export async function adminDecide(input: { id: string; decision: "approved" | "r
         ? t("wa.rejectedNote", { name, note })
         : t("wa.rejected", { name, reason: t(`reason.${reason as "unclear" | "mismatch" | "wrong_document"}`) });
   let whatsapp: string | null = null;
+  // The list has only the last 4 digits; the number for this message is opened here, and logged as that.
+  const opened = row.phone ? await supabase.rpc("admin_contact_phone", { p_kind: "flat_decision", p_id: id, p_reason: "flat_decision" }) : null;
+  const phone = ((opened?.data ?? []) as { phone: string }[])[0]?.phone;
   try {
-    whatsapp = row.phone ? whatsappMessaging.whatsappLink(text, row.phone) : null;
+    whatsapp = phone ? whatsappMessaging.whatsappLink(text, phone) : null;
   } catch {
     whatsapp = null;
   }

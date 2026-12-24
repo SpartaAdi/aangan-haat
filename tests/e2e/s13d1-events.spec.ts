@@ -200,7 +200,7 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     await h.locator("#end_time").fill("12:00");
     await h.locator("#name").fill("Clay, call 9811122233");
     await h.getByTestId("event-save").click();
-    await expect(h.getByTestId("food-error")).toHaveText("Add a name, without phone or flat numbers.");
+    await expect(h.getByTestId("food-error")).toContainText("“9811122233” looks like a phone number");
     await h.locator("#name").fill(`Clay ${RUN}`);
     await h.getByTestId("event-save").click();
     await expect(h.getByTestId("event-note")).toHaveText("Saved. It's on your page.");

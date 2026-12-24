@@ -409,7 +409,8 @@
     "last": "Last name",
     "needFirst": "Please add your first name.",
     "privacy": "Public pages show your name and tower — never your flat number.",
-    "cta": "Continue"
+    "cta": "Continue",
+    "number": "Just your name, please: no flat or phone number."
   },
   "consent": {
     "title": "Before you start",
@@ -836,8 +837,6 @@
     "saved": "Saved.",
     "failed": "We couldn't save that. Check your internet and try again.",
     "back": "Back to your page",
-    "noFlat": "Please take out the flat number. Neighbours see your tower only; the flat is shared after a booking.",
-    "noPhone": "Please take out the phone number. Signed-in neighbours reach you with the WhatsApp button.",
     "change": "Change",
     "published": "Published",
     "rowTitle": "Your page",
@@ -867,7 +866,8 @@
       "useMine": "Use {flat}",
       "clubhouse": "It's at the clubhouse"
     },
-    "editStatesN": "Host states"
+    "editStatesN": "Host states",
+    "unpublishedStop": "Reason: {reason}. Aangan has to look at it before it can be published again. Write to us."
   },
   "photos": {
     "title": "Photos of the space",
@@ -1032,7 +1032,10 @@
     "going": "Publishing…",
     "paused": "Aangan has paused your page. Ask Aangan to look at it again.",
     "doneTitle": "You're live!",
-    "doneBody": "Share your link in your society WhatsApp groups so neighbours find you."
+    "doneBody": "Share your link in your society WhatsApp groups so neighbours find you.",
+    "stopped": "One of your pages is paused for child safety, so no page of yours can be published right now. Write to us and we'll look at it.",
+    "leaving": "You asked us to delete your account, so pages can't be published. To carry on, tap “Keep my account” first.",
+    "leavingLink": "Keep my account"
   },
   "share": {
     "copy": "Copy link",
@@ -1750,7 +1753,10 @@
     "closedTitle": "This page is closed",
     "closedBody": "It's off Aangan and its batches have ended. It is deleted for good on {gone} unless you open it again.",
     "reopened": "Page open again. It's a draft: publish it when you're ready and make new batches.",
-    "cardLink": "Switch page · Make another (up to 3)"
+    "cardLink": "Switch page · Make another (up to 3)",
+    "closedLineStopped": "Closed on {closed} · Aangan has paused it, so it comes back paused",
+    "closedBodyStopped": "It's off Aangan and its batches have ended. Aangan has paused this page, so if you open it again it comes back paused. Write to us to have it looked at.",
+    "reopenLeaving": "You asked us to delete your account, so this page can't be opened. To carry on, tap “Keep my account” first."
   },
   "classTime": {
     "title": "Change time for one day",
@@ -2337,7 +2343,7 @@
   },
   "consentChild": {
     "box": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this trial. Attendance is kept only if we join. I can remove us any time.",
-    "boxClass": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this class. Attendance is kept only while {child} is in the class. I can remove us any time.",
+    "boxClass": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this class. Attendance is deleted 90 days after {child} leaves the class. I can remove us any time.",
     "myChild": "my child",
     "theHost": "the host",
     "privacy": "How we keep it (Privacy)",
@@ -2348,7 +2354,7 @@
     "cardNotNow": "Not now",
     "cardSaved": "Thanks. Saved.",
     "cardFailed": "Couldn't save. Please try again.",
-    "boxClassNoName": "I'm the parent or guardian of the child {host} added. I agree that Aangan keeps my child's first name and age group, and shares them with {host} for this class. Attendance is kept only while my child is in the class. I can remove us any time.",
+    "boxClassNoName": "I'm the parent or guardian of the child {host} added. I agree that Aangan keeps my child's first name and age group, and shares them with {host} for this class. Attendance is deleted 90 days after my child leaves the class. I can remove us any time.",
     "boxWaitlist": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this waitlist. {host} sees my mobile number only when they offer us a seat. Attendance is kept only if we join. I can leave any time."
   },
   "myTrials": {
@@ -2554,7 +2560,6 @@
     "errMark": "Pick Veg or Contains egg",
     "errAllergens": "Tick the allergens, or “None of these”",
     "errEggMark": "An item with egg is marked “Contains egg” (and egg is ticked).",
-    "errBlocked": "Meat, fish and baby food can't be listed on Aangan yet.",
     "errFull": "Your menu is full (60 items).",
     "errGeneric": "Couldn't save. Try again.",
     "markVeg": "Veg",
@@ -2595,7 +2600,7 @@
     "chip": "FSSAI reg. no. on file",
     "chipNo": "FSSAI reg. no. {no}",
     "declTitle": "Food Seller Declaration",
-    "declIntro": "Tick every line to publish. Part of the Host Agreement (§7A).",
+    "declIntro": "Tick every line to publish. Part of the Host Agreement (section 7).",
     "decl1": "I have read the FSSAI guide in Aangan Haat. I follow the Food Safety and Standards Act 2006 and the regulations that apply to my food business.",
     "decl2": "My FSSAI registration is valid and the 14-digit number I entered is mine.",
     "decl3": "I alone make, pack, label, price and sell my food. Aangan Haat does not make, check, store, deliver or sell it, and does not take orders for it.",
@@ -2834,7 +2839,8 @@
     "duesNote": "One row per subscriber per month, at the plan's price.",
     "dueLine": "{plan} · {month}",
     "dueAskText": "Hi {name}, your tiffin from {page} for {month}: {total}. You can pay by UPI to {upi}. Thank you!",
-    "dueAskTextNoUpi": "Hi {name}, your tiffin from {page} for {month}: {total}. Thank you!"
+    "dueAskTextNoUpi": "Hi {name}, your tiffin from {page} for {month}: {total}. Thank you!",
+    "removedCustomer": "Removed customer"
   },
   "catalog": {
     "listTitle": "{kind, select, service {Your services} other {Your items}}",
@@ -2884,8 +2890,6 @@
     "errGeneric": "That didn't save. Please try again.",
     "errName": "Add a name (up to 60 letters).",
     "errPrice": "Add a price in rupees, like 450.",
-    "errNoGo": "This isn't allowed on Aangan: daycare, medical or therapy services, medicines, alcohol, money services, renting a flat or second-hand selling.",
-    "errFood": "Food goes on a food page (FSSAI reg. no. needed).",
     "errMode": "Pick “I have some ready” or “Made to order”.",
     "errStockN": "Stock is a number from 0 to 999.",
     "errLead": "Days is a number from 1 to 60.",
@@ -3238,13 +3242,13 @@
     "childTrial": "Trial request",
     "childNoChoice": "Added by the host. No choice saved yet.",
     "childSure": "Take back {child}'s details?",
-    "childSureBody": "{page} will no longer see {child}'s name, attendance or notices. The host keeps fee amounts and paid dates as “Removed student”. This can't be undone.",
+    "childSureBody": "{page} will no longer see {child}'s name, attendance or notices. The host keeps the age group, class dates, fee amounts and paid dates as “Removed student”. This can't be undone.",
     "childYes": "Yes, take back",
     "deleteTitle": "Delete my account",
     "deleteGoes": "What we delete",
     "deleteGoes1": "Your profile, name, tower and flat",
     "deleteGoes2": "Your choices, saved pages, requests and complaints",
-    "deleteGoes3": "Your children's details on hosts' lists (hosts keep fee amounts and paid dates)",
+    "deleteGoes3": "Your children's details on hosts' lists (hosts keep the age group, class dates, fee amounts and paid dates)",
     "deleteGoesHost": "Your pages, classes, students, fees, menus and orders",
     "deleteStays": "What stays, and why",
     "deleteStays1": "The admin log: account IDs and actions only, never names or numbers",
@@ -3271,7 +3275,11 @@
     "progressTitle": "Levels and badges",
     "progressSelf": "You · {class}",
     "progressStopped": "Stopped. The level and badges are deleted.",
-    "entriesTitle": "Competitions"
+    "entriesTitle": "Competitions",
+    "deleteGoes4": "Your name, tower and flat on a tiffin list you confirmed (the seller keeps amounts and paid dates)",
+    "deleteStays3": "What a host typed on their own lists and you never confirmed: a name, number, tower or flat, yours or your child's. Ask the host to remove it, or write to us.",
+    "deleteStays4": "Reports about a page: 1 year after we close them, without who sent them",
+    "hostAgreementNote": "Needed to run a page. To stop, close your pages."
   },
   "report": {
     "link": "Report this page",
@@ -3290,7 +3298,7 @@
     "send": "Send report",
     "sentPaused": "Thanks. The page is paused while we check. Reference R-{ref}.",
     "sent": "Thanks. We'll look at it within 24 hours. Reference R-{ref}.",
-    "sentChild": "Thanks. We'll check it within 6 hours. Reference R-{ref}.",
+    "sentChild": "Thanks. We'll check it within 6 hours, during reply hours. Reference R-{ref}.",
     "already": "You've already reported this page. Reference R-{ref}.",
     "own": "This is your own page.",
     "limit": "Too many reports today. Try again tomorrow.",
@@ -3305,7 +3313,7 @@
     "back": "Back to the page",
     "complaints": "Complaints & contact",
     "hostPausedTitle": "Paused while we check a report",
-    "hostPausedBody": "Aangan got a report about this page. We look within 6 hours. We never share who reported."
+    "hostPausedBody": "Aangan got a report about this page. We look within 6 hours, during reply hours. We never share who reported."
   },
   "reaccept": {
     "title": "We've updated our terms",
@@ -3319,7 +3327,8 @@
     "agree": "I agree",
     "later": "Not now (sign out)",
     "laterNote": "You can't use your account until you agree. You can still browse pages without signing in.",
-    "failed": "Couldn't save. Check your internet and try again."
+    "failed": "Couldn't save. Check your internet and try again.",
+    "means": "Tapping I agree means both of these:"
   },
   "hostAgreement": {
     "title": "Before your page goes live",
@@ -3907,7 +3916,8 @@
       "competition": "A competition must be an Event that children can come to.",
       "entered": "A child is entered, so it stays an Event and a competition.",
       "scored": "A result is saved, so the date and start time stay.",
-      "fixed": "The type, date and start time can't change any more."
+      "fixed": "The type, date and start time can't change any more.",
+      "held": "One of your pages is paused for child safety, so events can't be added or changed right now."
     },
     "comp": "This is a competition",
     "compHint": "Parents can enter their child. You record who took part and who came 1st, 2nd or 3rd.",
@@ -3990,5 +4000,13 @@
       "flat": "Flat: ___",
       "thanks": "Please tell me if it's free. Thank you!"
     }
+  },
+  "content": {
+    "flat": "“{word}” looks like a flat number. Please take it out: neighbours see only your tower.",
+    "phone": "“{word}” looks like a phone number. Please take it out: neighbours use the WhatsApp button.",
+    "food_rules": "“{word}” can't go on Aangan yet: no meat, fish or baby food. Please take it out.",
+    "made_food": "“{word}” is food. Food goes on a food page, with an FSSAI number. Please take it out, or make a food page.",
+    "class_food": "“{word}” sounds like selling food. Teaching cooking is fine here; food for sale goes on a food page.",
+    "nogo": "“{word}” isn't allowed on Aangan: no daycare, medical, medicines, alcohol, money services, rentals or second-hand things."
   }
 }

@@ -116,6 +116,33 @@
       "held": "In {month}",
       "heldHint": "Counted where the host marked attendance, on pages live on {day}.",
       "footer": "Totals only. Counted by Aangan on {day}. This is not a check, an approval or a permission."
+    },
+    "why": {
+      "fileAsk": "Why are you opening it?",
+      "phoneAsk": "Why do you need the number?",
+      "logged": "The reason goes into the admin log.",
+      "cancel": "Cancel",
+      "show": "Show number",
+      "failed": "Couldn't show it. Reload the page and try again.",
+      "file": {
+        "check_flat": "To check the flat",
+        "second_look": "To look again",
+        "they_asked": "They asked me to"
+      },
+      "flat_check": {
+        "document_unclear": "Document isn't clear",
+        "details_differ": "Name or flat differs",
+        "they_asked": "They asked for help"
+      },
+      "fssai": {
+        "number_not_found": "Not found on FoSCoS",
+        "details_differ": "Name differs",
+        "they_asked": "They asked for help"
+      }
+    },
+    "alert": {
+      "title": "Aangan",
+      "body": "Something new in Admin. Tap to see."
     }
   }
 }

@@ -4,37 +4,6 @@
  */
 import { rupees } from "@/lib/food/rules";
 
-/**
- * PRD "Still out of scope", refused on service and made-at-home pages (name, bio, "Other", item names). One list for
- * the screens and the server (private.service_blocked in supabase/migrations/20261225100000_s11b_services.sql);
- * rules.test.ts fails if they differ. Whole words only: "aromatherapy" passes, "therapy" doesn't.
- */
-export const NO_GO_WORDS = [
-  "day ?care", "creche", "crèche", "pre-?school", "play ?school", "medical", "clinic", "clinical", "physio", "physiotherapy",
-  "physiotherapist", "therapy", "therapist", "medicines?", "supplements?", "alcohol", "liquor", "investments?", "mutual funds?",
-  "loans?", "insurance", "to-?let", "flat for rent", "room for rent", "second-?hand", "pre-?owned",
-] as const;
-
-/** Food goes on a food page (FSSAI gate, locked rule 9): refused on made-at-home pages (name, "Other", item names). */
-export const MADE_FOOD_WORDS = [
-  "food", "foods", "pickles?", "achaar", "achar", "chutneys?", "jams?", "cakes?", "cupcakes?", "cookies?", "biscuits?", "brownies?",
-  "muffins?", "bread", "chocolates?", "sweets?", "mithai", "ladoo", "laddoo", "laddu", "barfi", "halwa", "chikki", "namkeen",
-  "snacks?", "mathri", "khakhra", "papad", "masala", "spices?", "ghee", "honey", "tiffin", "meals?",
-] as const;
-
-// Postgres \y is a word boundary on both sides; JS \b is ASCII-only, so "crèche" needs lookarounds on letters.
-const words = (list: readonly string[]) => new RegExp(`(?<![\\p{L}\\p{N}_])(${list.join("|")})(?![\\p{L}\\p{N}_])`, "iu");
-const NO_GO = words(NO_GO_WORDS);
-const MADE_FOOD = words(MADE_FOOD_WORDS);
-
-export function isNoGo(...texts: (string | null | undefined)[]): boolean {
-  return texts.some((t) => !!t && NO_GO.test(t));
-}
-
-export function isMadeFood(...texts: (string | null | undefined)[]): boolean {
-  return texts.some((t) => !!t && MADE_FOOD.test(t));
-}
-
 export type CatalogKind = "service" | "made";
 export type Serves = "home" | "visit";
 

@@ -184,7 +184,7 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 **In:** Close this page (off Aangan, batches end, invites stop, Open again within 90 days, nightly delete after); one Save on the student sheet (all-or-nothing, Discard changes?); host bar (Today · Your page · More) on every host screen except the five task screens with their own pinned buttons.
 **Out:** notifications corner for parents and the "Yes, that's us" card (S8); logo and Help order (kept as they are).
 
-**→ MILESTONE M2: put 1–3 real hosts on it for two weeks before S8.** Runbook: `docs/PILOT.md`.
+**→ MILESTONE M2: put 1–3 real hosts on it for two weeks before S8.** Runbook then: `docs/PILOT.md`; since S-AUDIT run 2a: [`docs/LAUNCH.md`](LAUNCH.md) and [`docs/RUNBOOK.md`](RUNBOOK.md).
 
 ## S8 · Messages + WhatsApp bridge
 **In:** push notifications (moved from S6, 5 Dec: e.g. "Aarav marked present, 4:32 PM" to an installed parent app); Message tile: templates (cancel, reschedule, holiday, fee reminder, custom), recipients (batch / selected / one), in-app delivery + **Share to WhatsApp** + Copy; parents not on the app get a pre-filled chat from the host's WhatsApp, one by one; session cancel/reschedule notifies everyone.

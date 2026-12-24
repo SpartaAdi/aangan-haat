@@ -70,12 +70,15 @@ export default async function DeletePage({ searchParams }: { searchParams: Promi
             <li>{t("deleteGoes1")}</li>
             <li>{t("deleteGoes2")}</li>
             <li>{t("deleteGoes3")}</li>
+            <li>{t("deleteGoes4")}</li>
             {isHost && <li>{t("deleteGoesHost")}</li>}
           </ul>
           <h2 className="mt-4 text-body-strong text-ink">{t("deleteStays")}</h2>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-body text-ink-2">
             <li>{t("deleteStays1")}</li>
             <li>{t("deleteStays2")}</li>
+            <li data-testid="delete-stays-typed">{t("deleteStays3")}</li>
+            <li>{t("deleteStays4")}</li>
           </ul>
         </section>
 

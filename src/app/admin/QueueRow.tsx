@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { NOTE_MAX, REASONS, type Reason } from "@/lib/verification/rules";
 import { adminDecide, adminOpenFile, type DecideResult } from "./actions";
+import { WhyStep, type WhyReason, type WhyStrings } from "./WhyStep";
 
 type Problem = Extract<DecideResult, { ok: false }>["problem"];
 export type QueueStrings = {
@@ -14,9 +15,10 @@ export type QueueStrings = {
   noteLabel: string; notePlaceholder: string; confirmReject: string; cancel: string; close: string; working: string;
   fileDeleted: string; approved: string; rejected: string; whatsapp: string; noPhone: string;
   problems: Record<Problem, string>;
+  why: WhyStrings & { reasons: WhyReason[] };
 };
 
-/** One waiting request: open the file (≤ 2 min link), then approve or reject with a reason. */
+/** One waiting request: open the file (why → ≤ 2 min link), then approve or reject with a reason. */
 export function QueueRow({ id, hasPhone, strings: s }: { id: string; hasPhone: boolean; strings: QueueStrings }) {
   const router = useRouter();
   const ids = useId();
@@ -30,13 +32,13 @@ export function QueueRow({ id, hasPhone, strings: s }: { id: string; hasPhone: b
   const [problem, setProblem] = useState<Problem | null>(null);
   const [done, setDone] = useState<{ decision: "approved" | "rejected"; whatsapp: string | null } | null>(null);
 
-  const open = async () => {
+  const open = async (why: string) => {
     setOpening(true);
     setOpenProblem(false);
     setFallback(null);
     // Open the tab inside the click, then point it at the link (browsers block tabs opened later).
     const tab = window.open("about:blank", "_blank");
-    const res = await adminOpenFile(id).catch(() => ({ ok: false as const }));
+    const res = await adminOpenFile(id, why).catch(() => ({ ok: false as const }));
     setOpening(false);
     if (!res.ok) {
       tab?.close();
@@ -84,9 +86,18 @@ export function QueueRow({ id, hasPhone, strings: s }: { id: string; hasPhone: b
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Button size="md" variant="secondary" onClick={open} disabled={opening || busy}>
-          {opening ? s.opening : s.open}
-        </Button>
+        <WhyStep
+          reasons={s.why.reasons}
+          strings={s.why}
+          busy={opening || busy}
+          onPick={(r) => void open(r)}
+          testId="file-why"
+          trigger={(ask) => (
+            <Button size="md" variant="secondary" onClick={ask} disabled={opening || busy}>
+              {opening ? s.opening : s.open}
+            </Button>
+          )}
+        />
         {!rejecting && (
           <>
             <Button size="md" onClick={() => decide("approved")} disabled={busy}>

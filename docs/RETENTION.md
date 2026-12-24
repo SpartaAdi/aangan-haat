@@ -3,21 +3,22 @@
 S12a, 19 Dec 2026. One row per table that can hold something about a person. "Nightly" = the 03:00 IST Vercel cron
 `/api/cron/verification-expiry` (it calls each `system_*` function with the server key). "Account deletion" = the
 S12a flow: Profile → Delete my account → 7 days → the same nightly job deletes the sign-in user, and the database
-cascade removes everything that hangs off the profile. **"Privacy §5"** = `content/legal/pilot-1/privacy.en.md` § 5.
+cascade removes everything that hangs off the profile. **"Privacy §5"** = `content/legal/launch-1/privacy.en.md` § 5.
 
 No period below was changed in S12a (brief: the DPDP 1-year question is lawyer item §7 Q4). S12a added jobs only
 where a row had none: marked **NEW**.
+S-AUDIT run 2a (24 Dec 2026) corrected the rows marked (2a), so that this table, Privacy §5 and the jobs say the same.
 
 ## People and accounts
 
 | Table | Personal data | Kept | Deleted by | Privacy §5 says |
 |---|---|---|---|---|
-| `auth.users` (+ passkeys, sessions) | phone, email | until account deletion | **NEW** nightly `runAccountDeletion` → `auth.admin.deleteUser` | "Your account … until your account is deleted" |
+| `auth.users` (+ passkeys; sessions with browser type, IP and times) | phone, email | until account deletion; a session until sign-out. Supabase's own sign-in log: 24 hours (free plan) (2a) | **NEW** nightly `runAccountDeletion` → `auth.admin.deleteUser` | "Your account … until your account is deleted" |
 | `profile` | name, phone, email, tower, flat | until account deletion | cascade from `auth.users` | same |
 | `account_deletion` | profile id, dates | while waiting (7 days); a cancelled request 30 days | cascade with the account; **NEW** `system_purge_closed_records` (cancelled > 30 days) | *new line needed (S12b)* |
-| `consent` | purpose, yes/no, version, date | until account deletion (history: take-back adds a row, never edits) | cascade | "consent records … until your account is deleted" |
+| `consent`, `host_agreement_acceptance` | purpose, yes/no, version, language, date, which child's record; the Host Agreement's version | until account deletion (history: take-back adds a row, never edits) | cascade | "consent records … until your account is deleted" |
 | `resident_prefs`, `saved_listing`, `kitchen_follow`, `profile_feature`, `host_tool` (S-IA build), `private.updates_seen` | choices, saved pages, follows | until account deletion (a saved page also goes when that page is deleted) | cascade | (account row); "Pages you save" (added S13f) |
-| `push_subscription` | device endpoint + keys | 60 days without a working alert; else until account deletion | nightly `system_purge_push`; cascade | Alerts paragraph |
+| `push_subscription` | device endpoint + keys | until alerts are turned off or signed out on that phone, or the service says it is gone; **every phone at once on any No to alerts** (2a); 60 days without a working alert; account deletion | trigger `consent_alerts_no`; nightly `system_purge_push`; cascade | Privacy §2, the phone's alert address |
 | `private.push_log` | alert de-duplication keys (ids) | 3 days | nightly `system_purge_push` | — (ids only) |
 | `verification_request` | flat number typed, document path, result | file: decided or 30 days (1 day if never finished); record until account deletion | nightly `runVerificationExpiry`; account deletion removes the files first, then the cascade | "Flat document", "Record of the flat check" |
 | `demand_request` | "What are you looking for?" text (scrubbed), who asked (never shown; the tower only from 3 people, S13f) | 180 days | nightly `system_purge_demand`; cascade | "What you told us you need" (added S13f) |
@@ -35,12 +36,12 @@ where a row had none: marked **NEW**.
 
 | Table | Personal data | Kept | Deleted by | Privacy §5 says |
 |---|---|---|---|---|
-| `business` (+ `business_photo`, `menu_item`, `catalog_item`, `menu_drop`, `batch`, `food_declaration`, `fssai_check`, `tiffin_plan`) | the host's page, photos, FSSAI no. | while the page exists; a closed page 90 days after closing (once no child's details are kept) | nightly `system_delete_closed_pages`; photo files via `runPhotoWork`; **account deletion closes every page at once**, then the cascade | "FSSAI checks … until the page is deleted" |
-| `student` | child first name, age band, parent name + phone (as the host typed) | while the child is in the host's classes; 90 days after leaving, names + phone erased (stub keeps counts) | nightly `system_purge_left_students`; **NEW** at once when the parent takes back `child_data` (Q3) | "A child on a host's list …" (+ take-back line, S12b) |
-| `enrollment`, `enrollment_days`, `attendance`, `roster_invite` | which child, which days, present/absent | as `student`; deleted with the 90-day purge | nightly `system_purge_left_students`; **NEW** at once on take-back | same |
-| `attendance_extra`, `extra_slot_student` (S13c) | which child in a second class or a chosen-students class, present/absent | as `attendance`; deleted with the 90-day purge | nightly `system_purge_left_students`; at once on take-back | same |
+| `business` (+ `business_photo`, `menu_item`, `catalog_item`, `menu_drop`, `batch`, `food_declaration`, `fssai_check`, `tiffin_plan`) | the host's page, photos, FSSAI no. | while the page exists; a closed page 90 days after closing (once no child's details are kept). A closed page with a pause by Aangan stays, closed, until an admin lifts the pause or the account is deleted; its people's rows still go on time (2a) | nightly `system_delete_closed_pages`; photo files via `runPhotoWork`; **account deletion closes every page at once**, then the cascade | "A host's page …", "FSSAI checks … until the page is deleted" |
+| `student` | child first name, age band, parent name + phone (as the host typed) | while the child is in the host's classes; 90 days after leaving all of them, names + phone erased. The stub keeps age group, class, joining and leaving dates | nightly `system_purge_left_students`; **NEW** at once when the parent takes back `child_data` (Q3) | "A child on a host's list …" (+ take-back line, S12b) |
+| `enrollment`, `enrollment_days`, `attendance`, `roster_invite` | which child, which days, present/absent; a typed discount reason | attendance and its notices: 90 days after the child left **that class** (consent `child-5`) (2a); days and invites with `student`; the enrolment's dates and amounts stay on the stub, **the typed discount reason is erased with the names** (2a) | nightly `system_purge_left_students`; **NEW** at once on take-back | same |
+| `attendance_extra`, `extra_slot_student` (S13c) | which child in a second class or a chosen-students class, present/absent | as `attendance` | nightly `system_purge_left_students`; at once on take-back | same |
 | `waitlist_entry` (S13c) | child first name, age band (or "for me"), who asked, dates | name wiped at once when it closes (joined, left, removed, taken back, class closed); still waiting after 180 days closes by itself; **row deleted 90 days after closing** | host / parent actions, trigger `waitlist_batch_closed`; nightly `system_purge_scheduling`; cascade with the account | yes |
-| `fee_pause` (S13c) | two dates in a month | with that month's `due` row (host's money record, no name) | host Remove; with the enrolment / page | "Fee pauses" |
+| `fee_pause` (S13c) | two dates in a month | until the child's 90-day clean-up or a take-back; the `due` row keeps its amount | host Remove; nightly `system_purge_left_students`; at once on take-back; with the page | "Fee pauses" |
 | `page_rating` (S13e) | who rated which page, 1–5 stars (overall + 3 optional), the class it came from, dates | until the person removes it, their account or the page goes. Leaving a class doesn't delete it; taking back a child's details does, unless another child of theirs is still linked there | person: Remove (works with the switch Off too); at once on take-back; cascade with the account / page | "Your ratings and recommendations" |
 | `page_recommendation` (S13e) | who recommends which page, date | until the person removes it, their account or the page goes | person: tap again or Remove; cascade | same |
 | `page_stars_hidden` (S13e) | none (page, reason code, date) | while the stars are hidden | admin Show stars; cascade with the page | — |
@@ -63,28 +64,28 @@ where a row had none: marked **NEW**.
 | *(not stored)* attendance badges, 10 / 25 / 50 / 100 | counted from `private.attendance_all` when the parent opens the screen | — | — | "…doesn't save the count" |
 | `host_offer` (S13c) | which suggestion the host closed, how often | until account deletion; rows for a class or leave note that is gone | nightly `system_purge_scheduling`; cascade | (account row) |
 | `attendance_notice` | parent's leave note | 30 days after its last day | nightly `system_purge_notices`; at once on take-back | "Parent notices" |
-| `due` | fee amount, paid date, method | while the page exists (host's money records; a removed child's rows stay as "Removed student") | with the page / account | *(S12b: say fees stay as "Removed student")* |
+| `due` | fee amount, discount, paid date, method; a typed discount reason | while the page exists (host's money records; a removed child's rows stay as "Removed student"); **the typed reason is erased with the names** (2a) | with the page / account; reason: `private.child_remove`, nightly `system_purge_left_students` | "Fee records" |
 | `host_message`, `host_message_to` | class messages, who they were for, whether opened, whether WhatsApp was tapped | 90 days | nightly `system_purge_messages` | "Class messages from a host" (added S13f) |
 | `batch_cancel`, `batch_time_change`, `batch_extra_session` | dates only | 30 days after the date; a `batch_cancel` date stays up to 400 days while a paused month counts on it (S13c) | nightly `system_purge_messages` / host actions | — |
 | `batch_extra_slot` (S13c) | date and times only | 30 days after the date, but never while a mark points to it (then until its last mark goes) | nightly `system_purge_messages` / host Remove | — |
-| `trial_request` | child first name, age band | name wiped when settled, at the latest 7 days after the class; row 400 days | nightly `system_purge_trials`; take-back wipes the name at once | "Trial requests" (added S13f) |
+| `trial_request` | child first name, age band, a scrambled copy of the name (`child_key`) | name wiped when settled, at the latest 8 days after the class; scrambled copy 1 year after it settled; row 400 days | nightly `system_purge_trials`; take-back wipes the name at once | "Trial requests" (added S13f) |
 | *(not stored)* This week (S13f) | worked out from the rows above when My activities opens | — | — | — |
 | `food_order`, `food_order_line` | customer name + tower/flat as the seller typed | 180 days after pickup | nightly `system_purge_food_orders` | yes |
 | `catalog_job`, `catalog_job_line` | customer as typed | 180 days after the job date | nightly `system_purge_catalog_jobs` | yes |
-| `tiffin_subscriber`, `tiffin_notice`, `tiffin_due` | subscriber, flat (seller-only) | notices 180 days after they end; dues 13 months; roster until the seller deletes it or the page goes | nightly `system_food_extras_nightly` | yes |
+| `tiffin_subscriber`, `tiffin_notice`, `tiffin_due` | subscriber, flat (seller-only) | notices 180 days after they end; dues 13 months after their month; **the customer's row 13 months after the month of the last tiffin** (end date, plan switched off, or page closed) (2a); a confirmed customer who deletes their account: name, tower and flat blanked at once with it, shown as "Removed customer" (2a) | nightly `system_food_extras_nightly`; account deletion; with the page | yes |
 | `import_batch`, `draft_contact`, `claim_token` | owner's phone + first name in a noticeboard draft | 60 days unclaimed; phone + name deleted at once on claim | nightly `system_expire_drafts` | "Noticeboard drafts" |
-| `page_open_count` | counts per page per day | with the page | with the page | — (no person) |
+| `page_open_count` | counts per page per day | **180 days** (2a) | nightly `system_purge_closed_records`; with the page | "Usage" |
 | `private.photo_file_purge` | file paths queued for deletion | until the file is gone | `runPhotoWork` | — |
 
 ## No personal data
 
-`society`, `tower`, `idea`, `growth_tip`, `private.app_setting`, `private.auth_event_count` (counts only).
+`society`, `tower`, `idea`, `growth_tip`, `private.app_setting`, `private.auth_event_count` (counts only, 180 days, hourly job `aangan-auth-sweep`), `private.csp_report_count` (90 days).
 
 ## Download, take back, delete (S12a)
 
 - **Download my data** (Profile → Privacy & data): one Excel file, built on the server, 3 a day (audit `data.exported`,
   counts only). Never another adult's phone, email or flat.
-- **Take back** (What you agreed to): optional purposes (alerts) and each child's `child_data`. A child's take-back
+- **Take back** (What you agreed to): optional purposes (alerts; every phone's alert address goes too) and each child's `child_data`. A child's take-back
   deletes the name, attendance, notices, days and invites at once and ends the enrolment; fee rows stay as "Removed
   student" (host's money records, Q3). Required terms can't be taken back alone: "To stop, delete your account".
 - **Delete my account**: 7-day wait (Q2), pages close at once, children unlinked; the nightly job deletes flat-proof

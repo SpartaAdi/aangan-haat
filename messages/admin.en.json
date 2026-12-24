@@ -275,6 +275,9 @@
         "date_future": "Date is in the future",
         "date_old": "Date is before 2020",
         "food_not_allowed": "Not allowed in V1: meat, fish or baby food",
+        "food_wrong_page": "Food for sale goes on a food page",
+        "flat_or_phone": "Take out the flat or phone number",
+        "not_listed": "Not listed on Aangan (daycare, medical, money services, second-hand…)",
         "duplicate_in_file": "Same phone and name as row {row}",
         "duplicate_existing": "Already a draft or page with this phone and name"
       },
@@ -473,7 +476,7 @@
     },
     "pages": {
       "title": "Host pages",
-      "hint": "Pages that belong to a host. Pause hides a live page until you resume it. Unpublish puts it back to draft; the host can publish again after fixing it. The host sees the reason.",
+      "hint": "Pages that belong to a host. Pause hides a live page until you resume it. Unpublish puts it back to draft; the host can publish again after fixing it. After a child-safety pause or unpublish, none of that host's pages can be published until you lift it. The host sees the reason.",
       "empty": "No host pages yet.",
       "col": {
         "page": "Page",
@@ -559,7 +562,11 @@
         "counts": "{going} going, {interested} interested",
         "cancelled": "cancelled",
         "gone": "counts deleted"
-      }
+      },
+      "lift": "Lift the pause",
+      "stopped": "Waits for you: {reason}. The host can't publish until you lift it.",
+      "closedOn": "Closed {date}",
+      "leavingOn": "Account will be deleted {date}"
     },
     "demand": {
       "title": "What neighbours asked for",
@@ -698,7 +705,7 @@
     },
     "reports": {
       "title": "Page reports",
-      "intro": "Residents report a page from its foot. Child safety pauses the page at once (reply within 6 hours); the rest wait here with the page live (24 hours). The reporter is never shown, here or to the host.",
+      "intro": "Residents report a page from its foot. Child safety pauses the page at once (reply within 6 hours, during reply hours); the rest wait here with the page live (24 hours). The reporter is never shown, here or to the host.",
       "empty": "No reports in the last 30 days.",
       "reason": {
         "child_safety": "Child safety",
@@ -728,7 +735,8 @@
         "keep": "Keep paused",
         "unpublish": "Unpublish",
         "no_action": "Close, no action",
-        "pause": "Pause page"
+        "pause": "Pause page",
+        "keepOff": "Keep it off Aangan"
       },
       "done": "Done. Closed {count, plural, one {# report} other {# reports}} for this page.",
       "failed": "That didn't work. Sign in again with your authenticator code and retry.",

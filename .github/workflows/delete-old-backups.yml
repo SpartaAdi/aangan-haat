@@ -1,0 +1,40 @@
+name: Delete old backups (public repo)
+
+# S-AUDIT 2a · Manual only: Actions → this workflow → Run workflow → type "delete". Deletes every backup file
+# ("db-backup-…" artifact) kept in THIS repository; test reports stay. It refuses unless the private repository
+# holds a backup made in the last 2 days that passed its restore check. docs/RUNBOOK.md "Backups".
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "delete" to confirm'
+        required: true
+
+concurrency:
+  group: delete-old-backups
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  delete:
+    name: Delete the old files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Check the word
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: |
+          [ "$CONFIRM" = "delete" ] || { echo "::error::Nothing deleted: type exactly \"delete\"."; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Delete them, only if the private place has a restored backup
+        env:
+          BACKUP_REPO: ${{ github.repository_owner }}/aangan-backups
+          BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/backup-store.mjs delete-public

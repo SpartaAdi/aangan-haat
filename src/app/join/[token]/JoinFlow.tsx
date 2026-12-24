@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { CLASS_CONSENT_VERSION } from "@/lib/consent/child-versions";
 import type { InviteOutcome } from "@/lib/roster/invite";
 import { acceptInvite } from "../actions";
 
@@ -55,7 +56,7 @@ export function JoinFlow({ token, host, done = false }: { token: string; host: s
 
   return (
     <>
-      {/* S10: the consent box before linking (child-1). Nothing links without it. */}
+      {/* S10: the consent box before linking (child-5). Nothing links without it. */}
       <label className="flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 bg-surface p-3" data-testid="join-consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 size-6 shrink-0 accent-brand" data-testid="join-consent-box" />
         <span className="min-w-0 text-body text-ink">
@@ -71,7 +72,7 @@ export function JoinFlow({ token, host, done = false }: { token: string; host: s
           {t(`state.${out === "busy" || out === "paused" || out === "used" || out === "expired" || out === "revoked" || out === "locked" || out === "invalid" ? out : "failed"}`)}
         </p>
       )}
-      <Button type="button" disabled={pending} aria-busy={pending} data-testid="join-confirm" onClick={() => start(async () => setOut(consent ? await acceptInvite(token, true, locale) : "consent"))}>
+      <Button type="button" disabled={pending} aria-busy={pending} data-testid="join-confirm" onClick={() => start(async () => setOut(consent ? await acceptInvite(token, CLASS_CONSENT_VERSION, locale) : "consent"))}>
         {pending ? t("confirming") : t("confirm")}
       </Button>
       <p className="text-small text-ink-3">{t("reassure")}</p>

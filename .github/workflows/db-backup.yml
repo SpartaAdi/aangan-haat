@@ -1,11 +1,14 @@
 name: Database backup
 
-# S7c · Encrypted, restore-tested backup of the hosted aangan-haat database (Mumbai). docs/PILOT.md "Backups".
+# S7c · Encrypted, restore-tested backup of the hosted aangan-haat database (Mumbai). docs/RUNBOOK.md "Backups".
 # Runs every night at 02:30 IST, on demand (Actions → "Database backup" → Run workflow), and before every
 # migration (db-push.yml calls it; a failed backup stops the migration).
 # Dumps roles + schema + data of every schema (app tables, auth users, storage metadata — not the photo files),
-# encrypts with gpg AES256 using BACKUP_PASSPHRASE, keeps it 30 days as an artifact, then proves it: decrypts it,
-# restores it into a throwaway database on this runner and compares row counts per table.
+# encrypts with gpg AES256 using BACKUP_PASSPHRASE, keeps it 30 days, then proves it: decrypts it, restores it into a
+# throwaway database on this runner and compares row counts per table.
+# S-AUDIT 2a · Where it is kept (scripts/backup-store.mjs): with the secret BACKUP_REPO_TOKEN, ONLY in the private
+# repository <owner>/aangan-backups, and the copy that is restored is the one fetched back from there. Without it, as an
+# artifact of this repository, as before, with a loud warning. A token that is refused or expired fails this job.
 # Needs repo secrets: BACKUP_PASSPHRASE + the three db-push secrets (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF,
 # SUPABASE_DB_PASSWORD). Without BACKUP_PASSPHRASE it warns and skips, so migrations keep working until it is added.
 # Note: GitHub runs the nightly schedule and shows the Run workflow button only from the default branch (main).
@@ -24,6 +27,8 @@ on:
         required: false
       SUPABASE_DB_PASSWORD:
         required: false
+      BACKUP_REPO_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -38,12 +43,15 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      BACKUP_REPO: ${{ github.repository_owner }}/aangan-backups
+      # This log can be read by anyone, so it names no row counts (tables that differ are still named).
+      BACKUP_QUIET: "1"
     steps:
       - name: Check the secrets are set
         id: secrets
         run: |
           if [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "::warning::No backup made: repo secret BACKUP_PASSPHRASE is not set yet (docs/PILOT.md → Backups). Migrations still run."
+            echo "::warning::No backup made: repo secret BACKUP_PASSPHRASE is not set yet (docs/RUNBOOK.md → Backups). Migrations still run."
             echo "### No backup made" >> "$GITHUB_STEP_SUMMARY"
             echo "Repo secret \`BACKUP_PASSPHRASE\` is not set yet. Add it (Settings → Secrets and variables → Actions) to switch backups on." >> "$GITHUB_STEP_SUMMARY"
             echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
@@ -61,6 +69,14 @@ jobs:
 
       - uses: actions/checkout@v4
         if: steps.secrets.outputs.ready == 'true'
+
+      # First, so a refused token turns the job red before anything is read from the database.
+      - name: Where is it kept? (private repository, or here until its token is set)
+        id: store
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: node scripts/backup-store.mjs place
 
       - uses: supabase/setup-cli@v1
         if: steps.secrets.outputs.ready == 'true'
@@ -124,7 +140,7 @@ jobs:
 
       # Only the encrypted file leaves the runner.
       - uses: actions/upload-artifact@v4
-        if: steps.secrets.outputs.ready == 'true'
+        if: steps.store.outputs.place == 'public'
         with:
           name: ${{ env.NAME }}
           path: ${{ runner.temp }}/${{ env.NAME }}.tar.gz.gpg
@@ -132,11 +148,29 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+      # The runner's own copy is removed, so the restore check below can only use the copy that was kept.
+      - name: Send it to the private repository and fetch it back
+        if: steps.store.outputs.place == 'private'
+        env:
+          BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          node scripts/backup-store.mjs upload "$RUNNER_TEMP/$NAME.tar.gz.gpg"
+          rm "$RUNNER_TEMP/$NAME.tar.gz.gpg"
+          node scripts/backup-store.mjs download "$NAME" "$RUNNER_TEMP/$NAME.tar.gz.gpg"
+
       - name: Prove it restores (decrypt → throwaway database → compare row counts)
         if: steps.secrets.outputs.ready == 'true'
         run: |
           scripts/db-backup.sh decrypt "$RUNNER_TEMP/$NAME.tar.gz.gpg" "$RUNNER_TEMP/check"
           scripts/db-backup.sh restore-check "$RUNNER_TEMP/restore" "$RUNNER_TEMP/check"
+
+      - name: Mark it as checked, delete files older than 30 days
+        if: steps.store.outputs.place == 'private'
+        env:
+          BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          node scripts/backup-store.mjs mark-proven "$NAME"
+          node scripts/backup-store.mjs prune 30
 
       - name: Clean up
         if: always() && steps.secrets.outputs.ready == 'true'
