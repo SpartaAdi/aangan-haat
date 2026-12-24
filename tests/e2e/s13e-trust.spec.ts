@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
+import { animationsDone, emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -289,6 +289,8 @@ test.describe("S13e · Trust", () => {
     for (const [who, url] of [[p, `/activities/rate/${code}`], [p, "/profile/ratings"], [host.page, "/host/ratings"]] as const) {
       await who.goto(url);
       await settled(who);
+      // The screen fades in (R1, 120 ms): read its colours when it stands there whole, as a person does.
+      await animationsDone(who.locator("body"));
       const { violations } = await new AxeBuilder({ page: who }).withTags(["wcag2a", "wcag2aa"]).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`), url).toEqual([]);
     }

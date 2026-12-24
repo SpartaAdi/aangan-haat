@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
+import { animationsDone, emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -711,6 +711,8 @@ test.describe("S13d2 · Competitions and the clubhouse", () => {
         await p.goto(url);
         await expect(p.getByTestId(ready).first()).toBeVisible();
         await settled(p);
+        // The screen fades in (R1, 120 ms): read its colours when it stands there whole, as a person does.
+        await animationsDone(p.locator("body"));
         const axe = new AxeBuilder({ page: p });
         if (["more", "activities", "consents"].includes(name)) axe.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
         if (label === "en") expect((await axe.analyze()).violations.map((v) => v.id), name).toEqual([]);

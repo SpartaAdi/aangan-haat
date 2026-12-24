@@ -70,7 +70,9 @@ jobs:
           # has parts 1-4, the Pixel 5-8; these numbers bring the iPhone parts to about 7 to 9 minutes each. New tests
           # shift every cut in proportion. When a part passes 11 minutes, count again: fewer for that part, more for a
           # quicker one. The merge set stays in equal parts.
-          if [ "$suite" = full ]; then echo "weights=235:122:91:133:150:146:152:133" >> "$GITHUB_OUTPUT"; fi
+          # R1, 24 Dec 2026, run 51559380793: part 1 took 13.2 minutes and parts 2 to 4 took 7.6 to 9.5, so 40 of its
+          # tests go to part 2 (files from phone-resident on).
+          if [ "$suite" = full ]; then echo "weights=195:162:91:133:150:146:152:133" >> "$GITHUB_OUTPUT"; fi
           echo "total=$total" >> "$GITHUB_OUTPUT"
           echo "parts=$(seq -s, 1 $total | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
           code=true

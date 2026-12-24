@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled } from "./helpers";
+import { animationsDone, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
@@ -234,6 +234,8 @@ test.describe("S13f · This week", () => {
         await expect(c.page.getByTestId(ready)).toBeVisible();
         if (url === "/activities") await openAll(c.page);
         await settled(c.page);
+        // The screen fades in (R1, 120 ms): read its colours when it stands there whole, as a person does.
+        await animationsDone(c.page.locator("body"));
         if (label === "en") expect((await new AxeBuilder({ page: c.page }).include(`[data-testid="${ready}"]`).analyze()).violations.map((v) => v.id), url).toEqual([]);
         expect(await noHorizontalOverflow(c.page), `${label} ${url}`).toBe(true);
         await expectFits(c.page, info, `${label} ${url.slice(1)}`);
