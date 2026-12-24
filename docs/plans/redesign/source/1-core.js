@@ -1,0 +1,143 @@
+/* eslint-disable */ // one inline script split in four parts; build.py joins them
+// Prototype only. Not app code. Built into ../prototype.html by build.py.
+const S = { lang: "en", big: false, look: "a", logo: 1, data: "normal", star: true, bare: false, persona: null, side: "host", stack: [], sheet: null, panel: false, f: {}, fee: null, bf: "all", q: "", cat: "all" };
+let D = {};
+const T = (e, h) => (S.lang === "hi" ? h : e);
+const M = (p) => p.split(".").reduce((o, k) => o[k], MSG[S.lang]);
+const desk = () => matchMedia("(min-width:1024px)").matches;
+const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ic = (n, z = 22, w = 2) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const rs = (n) => "₹" + n.toLocaleString("en-IN");
+const WD = [["Thu", "गुरु"], ["Fri", "शुक्र"], ["Sat", "शनि"], ["Sun", "रवि"], ["Mon", "सोम"], ["Tue", "मंगल"], ["Wed", "बुध"]];
+// day(o): o days after today, Thu 24 Dec 2026
+const day = (o, short) => { const w = WD[((o % 7) + 7) % 7], n = 24 + o, d = n > 31 ? n - 31 : n, m = n > 31 ? T("Jan", "जन") : T("Dec", "दिस"); return short ? `${T(...w)} ${d}` : `${T(...w)}, ${d} ${m}`; };
+const btn = (t, a, c = "", i = "") => `<button class="btn ${c}" data-a="${a}">${i ? ic(i, 20) : ""}<span>${t}</span></button>`;
+const link = (t, a, i = "") => `<button class="lk" data-a="${a}">${i ? ic(i, 18) : ""}<span>${t}</span></button>`;
+const chip = (t, a, on, i = "") => `<button class="chip ${on ? "on" : ""}" aria-pressed="${!!on}" data-a="${a}">${i ? ic(i, 18) : ""}<span>${t}</span></button>`;
+const h2 = (t, n = "", r = "") => `<h2><span>${t}</span>${n !== "" ? `<span class="n">${n}</span>` : ""}${r ? `<span class="r">${r}</span>` : ""}</h2>`;
+const star = (n) => `<button class="star" data-a="star|${n}" aria-label="${T("New idea", "नया आइडिया")} ${n}">★ ${T("idea", "आइडिया")}</button>`;
+const li = (g, r = "", a = "") => `<li class="li">${a ? `<button class="g" data-a="${a}">${g}</button>` : `<div class="g">${g}</div>`}${r}</li>`;
+const nav = (i, t, s, a, r = "") => `<li><button class="li" data-a="${a}">${ic(i)}<span class="g"><span class="nm">${t}</span>${s ? `<span class="xs">${s}</span>` : ""}</span>${r || `<span class="ch">${ic("chevron-right", 20)}</span>`}</button></li>`;
+const inp = (k, ph, x = "") => `<input type="text" data-k="${k}" value="${E(S.f[k] || "")}" placeholder="${E(ph)}" ${x}>`;
+const plural = (n, a, b) => (n === 1 ? a : b);
+
+/* ---------- sample data ---------- */
+const PAR = "Neha Rao,Sonal Mehta,Asha Pillai,Ritu Bansal,Farah Khan,Kiran Joshi,Latika Sen,Pallavi Nair,Gauri Das,Mona Gill,Ruchi Arora,Simran Kaur,Jaya Iyer,Nandita Roy,Swati Kulkarni,Deepa Shah,Leela Menon,Preeti Suri,Anu Thomas,Vidya Hegde,Hema Patil,Isha Malik,Pooja Jain,Rekha Saini,Neha Rao,Tripti Goel,Gauri Das,Shalu Vohra,Bina Dutta,Zara Sheikh,Kavya Reddy,Mitali Bose,Seema Lal,Uma Shetty,Divya Kapoor,Namrata Ojha".split(",");
+const NM = ["Riya,Aarav,Diya,Ishaan,Kiara,Vihaan,Anaya,Reyansh,Myra,Advik,Sara,Zoya".split(","), "Tara,Arjun,Pihu,Dev,Navya,Yug,Ira,Rohan,Mahi,Yash,Aditi,Om".split(","), "Kabir,Nisha,Veer,Avni,Siya,Ayaan,Jiya,Krish,Rhea,Shaurya,Tanvi,Neel".split(",")];
+const LONG = "Venkatasubramaniam,Om,Anushka-Priyadarshini,Aleksandra,Yug,Mohammed Rayyan,Shivanya,आराध्या,Ira,Lakshmi Narayani,Zoravar,Ed,Gurmehar,Sai Praneeth,Jo,Harshvardhan,Meenakshi,Kritika,Abdulrahman,Tejaswini,Nia,Raghunandan,Ayushmaan,Oviya,Bartholomew".split(",");
+let sid = 0;
+function mkBatch(id, name, days, time, fee, ages, seats, names, unpaid, parents, today, next) {
+  return { id, name, days, time, fee, ages, seats, today, next, kids: names.map((n, i) => ({ id: "s" + ++sid, n, par: parents[i % parents.length], paid: !unpaid.includes(n), how: "UPI", says: false, joined: ![4, 7, 10].includes(i), b: id, note: "" })) };
+}
+const DY = { mwt: ["Mon, Wed, Thu", "सोम, बुध, गुरु"], tt: ["Tue, Thu", "मंगल, गुरु"], ss: ["Sat, Sun", "शनि, रवि"], all: ["Mon, Tue, Wed, Thu, Fri", "सोम, मंगल, बुध, गुरु, शुक्र"], sa: ["Sat", "शनि"] };
+function seed(p) {
+  sid = 0; const dm = S.data;
+  D = { p, today: [], batches: [], orders: [], menu: [], wait: [], att: {}, marks: {}, told: {}, tools: { wait: false, second: false, pause: false, disc: false, perc: false, poster: false, tiffin: false, special: false }, fresh: {}, status: "live", child: null, trialsOK: 0, reg: [], pages: [], waitl: false, note: { Riya: null }, pfee: "due", kfee: "paid", sent: null, saved: ["anita"], alerts: "ask", prompt: true };
+  if (p === "class" || p === "parent" || p === "link") {
+    D.me = ["Meera", "Meera Sethi", "B2"]; D.pages = [["Meera's Kathak", "class"]]; D.upi = "meera.kathak@okaxis";
+    if (dm === "heavy") {
+      const L = (i, k) => LONG.slice(i, i + k).concat(LONG.slice(0, Math.max(0, i + k - 25)));
+      D.batches = [mkBatch("b1", "Bharatanatyam and semi-classical, Level 2 (weekday evening)", DY.mwt, "4:30–5:30 PM", 12500, "5–7", 25, L(0, 25), L(0, 9), PAR, 1, 0), mkBatch("b2", "बच्चों की कथक और लोक नृत्य क्लास, शाम का बैच", DY.tt, "6:15–7:15 PM", 2000, "8–10", 25, L(3, 25), L(5, 8), PAR, 1, 0), mkBatch("b3", "Weekend batch", DY.ss, "10–11:30 AM", 2200, "8–13", 30, L(6, 25), L(8, 4), PAR, 0, 2), mkBatch("b4", "Adults", DY.all, "7–8:30 AM", 2500, "18+", 25, L(9, 25), [], PAR, 1, 0), mkBatch("b5", "Show practice for the Diwali evening, seniors only", DY.sa, "5–7 PM", 900, "11–13", 25, L(12, 25), L(12, 3), PAR, 0, 2), mkBatch("b6", "Toddlers", DY.tt, "3–3:45 PM", 1500, "2–4", 25, L(15, 25), [], PAR, 1, 0)];
+      D.batches[0].kids[2].note = "absent"; D.batches[0].kids[5].note = "late";
+    } else if (dm !== "empty") {
+      D.batches = [mkBatch("b1", "Beginners", DY.mwt, "5–6 PM", 1800, "5–7", 14, NM[0], ["Riya", "Myra", "Zoya"], PAR, 1, 0), mkBatch("b2", "Juniors", DY.tt, "6:15–7:15 PM", 2000, "8–10", 12, NM[1], ["Dev", "Aditi"], PAR.slice(12), 1, 0), mkBatch("b3", "Weekend batch", DY.ss, "10–11:30 AM", 2200, "8–13", 15, NM[2], ["Veer"], PAR.slice(24), 0, 2)];
+      D.batches[0].kids[2].note = "absent"; D.batches[0].kids[8].says = true;
+    } else D.status = "new";
+    if (dm !== "empty") { D.wait = [{ t: "trial", n: "Aisha", age: "5–7", by: "Tara", tw: "B9", b: "b1", o: 4 }, { t: "paid" }]; if (dm === "heavy") D.batches[0].kids[4].says = true, D.wait.push({ t: "trial", n: "Aleksandra-Krishnaveni", age: "8–10", by: "Bhuvaneshwari", tw: "A4", b: "b2", o: 5 }, { t: "trial", n: "Om", age: "2–4", by: "Jo", tw: "B24", b: "b3", o: 2 }); }
+  }
+  const dish = [["Dal, sabzi, 4 rotis, rice", "दाल, सब्ज़ी, 4 रोटी, चावल", 120, "", "Milk, Wheat"], ["Rajma chawal", "राजमा चावल", 110, "", "None of these"], ["Besan ladoo", "बेसन लड्डू", 250, "500 g", "Milk, Nuts"]];
+  const O = (who, tw, it, at, paid, o = 0) => ({ id: "o" + ++sid, who, tw, it, at, paid, done: false, o, amt: it.reduce((a, [d, q]) => a + D.menu[d].pr * q, 0) });
+  const mkMenu = () => (D.menu = dish.map(([en, hi, pr, u, al]) => ({ en, hi, pr, u, al, on: true })));
+  if (p === "food") {
+    D.me = ["Anita", "Anita Joshi", "A3"]; D.pages = [["Anita's Kitchen", "food"]]; D.upi = "anita.kitchen@okaxis"; mkMenu();
+    if (dm === "heavy") { D.menu.unshift({ en: "Undhiyu, puri, kadhi, jeera rice, kachumber and two sweets (festival thali)", hi: "उंधियू, पूरी, कढ़ी, जीरा राइस, कचूमर और दो मिठाई (त्योहार की थाली)", pr: 12500, u: "10 plates", al: "Milk, Wheat, Nuts, Sesame, Mustard", on: true }); D.orders = PAR.slice(0, 18).map((w, i) => O(i % 5 ? w : "Bhuvaneshwari Krishnamurthy-Subramaniam", "B" + (i + 1), i % 3 ? [[1, 2], [2, 1]] : [[0, 1], [1, 3], [3, 2]], i < 10 ? "1 PM" : "7 PM", i % 2 === 0)); }
+    else if (dm !== "empty") D.orders = [O("Kapil", "B4", [[0, 2]], "1 PM", false), O("Shalini", "A2", [[0, 1], [2, 1]], "1 PM", true), O("Farhan", "B12", [[1, 2]], "1 PM", false), O("Mrs Bhalla", "B7", [[0, 3], [1, 1]], "7 PM", false), O("Joy", "A5", [[2, 1]], "7 PM", true), O("Kapil", "B4", [[0, 2]], "1 PM", false, 1)];
+    else D.status = "new";
+    if (dm !== "empty") D.reg = [["Kapil", "B4", [[dm === "heavy" ? 1 : 0, 2]]], ["Mrs Bhalla", "B7", [[0, 3], [1, 1]]], ["Shalini", "A2", [[0, 1]]]];
+  }
+  if (p === "two") {
+    D.me = ["Kavita", "Kavita Menon", "B11"]; D.pages = [["Colour Corner", "class"], ["Kavita's Tiffin", "food"]]; D.upi = "kavita.b11@okaxis"; mkMenu(); D.menu.pop();
+    D.batches = [mkBatch("b1", "Little Artists", DY.tt, "5:30–6:30 PM", 1500, "5–8", 12, ["Myra", "Yug", "Sara", "Om", "Navya", "Ayaan", "Jiya", "Neel"], ["Yug", "Om", "Jiya"], PAR.slice(8), 1, 0), mkBatch("b2", "Sketch club", DY.sa, "11 AM–12:30 PM", 1800, "9–13", 10, ["Rohan", "Avni", "Dev", "Tanvi", "Krish", "Ira"], ["Avni"], PAR.slice(16), 0, 2)];
+    D.orders = [O("Kapil", "B4", [[0, 2]], "7:30 PM", false), O("Uma", "B10", [[0, 1]], "7:30 PM", false), O("Joy", "A5", [[1, 2]], "7:30 PM", true), O("Ritu", "B12", [[0, 1], [1, 1]], "8 PM", false), O("Mrs Bhalla", "B7", [[0, 2]], "8 PM", false)];
+    D.reg = [["Kapil", "B4", [[0, 2]]], ["Uma", "B10", [[0, 1]]]];
+    D.child = ["Aarav", T("Chess", "चेस"), "6 PM"];
+    D.batches[0].kids[1].note = "late";
+  }
+  if (dm === "all") { for (const k in D.tools) D.tools[k] = true; D.fresh = {}; D.waitl = true; }
+}
+const B = (id) => D.batches.find((b) => b.id === id);
+const K = (id) => D.batches.flatMap((b) => b.kids).find((k) => k.id === id);
+const kids = () => D.batches.flatMap((b) => b.kids);
+const hasC = () => D.pages.some((p) => p[1] === "class"), hasF = () => D.pages.some((p) => p[1] === "food");
+const unpaidK = () => kids().filter((k) => !k.paid), unpaidO = () => D.orders.filter((o) => !o.paid && o.o === 0);
+const dish = (i) => T(D.menu[i].en, D.menu[i].hi);
+const items = (o) => o.it.map(([d, q]) => `${q} × ${dish(d)}`).join(", ");
+const joined = (b) => b.kids.filter((k) => k.joined).length;
+
+/* ---------- moving around ---------- */
+const cur = () => S.stack[S.stack.length - 1];
+function go(n, ...a) { const c = cur(); if (c) c.y = scr.scrollTop; S.stack.push({ n, a, y: 0 }); S.sheet = null; draw(true); }
+function tab(n) { S.stack = [{ n, a: [], y: 0 }]; S.sheet = null; draw(true); }
+function back() { if (S.stack.length > 1) S.stack.pop(); else S.stack = [{ n: "start", a: [], y: 0 }]; S.sheet = null; draw(true); }
+function sheet(n, ...a) { S.sheet = { n, a }; draw(); const h = $("sheet").querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); h.style.outline = "none"; } $("sheet").scrollTop = 0; }
+let tt; function toast(m, u) { S.undo = u; const t = $("toast"); t.innerHTML = `<span>${m}</span>${u ? `<button data-a="undo">${T("Undo", "वापस लें")}</button>` : ""}`; t.classList.toggle("hi", !!S.sheet); t.style.setProperty("--up", $("foot").offsetHeight + $("bar").offsetHeight + 8 + "px"); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), u ? 6000 : 3500); }
+const $ = (i) => document.getElementById(i);
+const PATHS = {}; // screens
+const SH = {}; // sheets
+const A = { go, tab, back, sheet, undo() { if (S.undo) S.undo(); S.undo = null; $("toast").classList.remove("on"); draw(); }, close() { S.sheet = null; draw(); }, star(n) { sheet("star", n); }, set(k, v) { S.f[k] = v; draw(); }, tog(k) { S.f[k] = !S.f[k]; draw(); } };
+
+function bar() {
+  const c = S.stack[0]; if (!c || ["start", "setup", "p"].includes(c.n) && S.persona === "link" && !S.signed || c.n === "start" || cur().n === "setup" || cur().n === "signin") return "";
+  const t2 = hasC() && hasF() ? ["people", "users", T("People", "लोग")] : hasF() ? ["people", "clipboard-list", T("Orders", "ऑर्डर")] : ["people", "users", T("Students", "स्टूडेंट")];
+  const L = S.side === "host" ? [["today", "calendar-check", T("Today", "आज")], t2, ["page", "store", T("My page", "मेरा पेज")], ["more", "menu", T("More", "और")]] : [["home", "house", T("Home", "होम")], ["classes", "calendar-check", T("My classes", "मेरी क्लास")], ["profile", "user", T("Profile", "प्रोफ़ाइल")]];
+  return L.map(([n, i, t]) => `<button class="${c.n === n ? "on" : ""}" ${c.n === n ? 'aria-current="page"' : ""} data-a="tab|${n}"><i>${ic(i, 23, c.n === n ? 2.4 : 2)}</i><span>${t}</span></button>`).join("");
+}
+const lt = () => `<button class="lt" data-a="sheet|lang" aria-label="${T("Language and text size", "भाषा और अक्षरों का साइज़")}">${S.lang === "hi" ? "En" : "हिं"}<b>&nbsp;A+</b></button>`;
+const HOST = ["class", "food", "two"];
+function top(s) {
+  if (!s.t && !s.sub) return "";
+  if (s.sub) return `<button class="ib" data-a="back" aria-label="${T("Back", "वापस")}">${ic("arrow-left", 24)}</button><h1>${s.t || ""}</h1>${lt()}`;
+  const pill = HOST.includes(S.persona) ? `<button class="pill" data-a="flip">${ic("arrow-left-right", 17)}${S.side === "host" ? T("Resident", "निवासी") : T("Host", "होस्ट")}</button>` : "";
+  const bell = S.side === "res" && S.signed ? `<button class="ib" data-a="go|alerts" aria-label="${T("Alerts, 1 new", "अलर्ट, 1 नया")}">${ic("bell", 23)}<span class="dot"></span></button>` : "";
+  return `<h1>${s.t}</h1>${pill}${bell}${lt()}`;
+}
+A.flip = () => { S.side = S.side === "host" ? "res" : "host"; tab(S.side === "host" ? "today" : "home"); };
+let lastSheet = "";
+function draw(fresh) {
+  const r = document.documentElement; r.classList.toggle("big", S.big); r.lang = S.lang; r.dataset.look = S.look;
+  const w = document.body.classList; w.toggle("bare", S.bare); w.toggle("nostar", !S.star); w.toggle("desk", desk());
+  const act = document.activeElement, key = act && act.dataset ? act.dataset.k : null, pos = key ? act.selectionStart : 0;
+  const c = cur(), s = PATHS[c.n](...c.a), keep = scr.scrollTop;
+  $("top").innerHTML = top(s); $("top").className = s.sub ? "sub" : "";
+  scr.innerHTML = s.b; $("foot").innerHTML = s.f || ""; $("bar").innerHTML = bar(); $("bar").setAttribute("aria-label", T("Main", "मुख्य"));
+  scr.scrollTop = fresh ? c.y : keep;
+  if (fresh) { scr.classList.remove("fade"); void scr.offsetWidth; if (!s.still) scr.classList.add("fade"); }
+  const sh = $("sheet"), on = !!S.sheet;
+  if (on) sh.innerHTML = SH[S.sheet.n](...S.sheet.a);
+  sh.classList.toggle("on", on); $("scrim").classList.toggle("on", on); sh.setAttribute("aria-hidden", !on);
+  $("demo").innerHTML = `<span>${T("Sample data. Not the real app.", "नमूना डेटा। असली ऐप नहीं।")}</span><button data-a="sheet|panel">${T("Look", "रूप")}</button><button data-a="restart">${T("Restart", "फिर से")}</button>`;
+  if (key) { const el = document.querySelector(`[data-k="${key}"]`); if (el && el !== document.activeElement) { el.focus({ preventScroll: true }); try { el.setSelectionRange(pos, pos); } catch { /* number boxes have no caret */ } } }
+}
+let scr;
+function start() {
+  scr = $("scr");
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    window.__taps = (window.__taps || 0) + 1;
+    const [f, ...a] = b.dataset.a.split("|"); if (A[f]) A[f](...a); else console.error("no action", f);
+  });
+  document.addEventListener("input", (e) => { const k = e.target.dataset.k; if (!k) return; S.f[k] = e.target.value; if (e.target.dataset.live !== undefined) draw(); if (k === "code" && e.target.value.replace(/\D/g, "").length === 6) A.codeOK(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sheet) A.close(); });
+  matchMedia("(min-width:1024px)").addEventListener("change", () => draw());
+  const h = new URLSearchParams(location.hash.slice(1));
+  for (const k of ["lang", "look", "data"]) if (h.get(k)) S[k] = h.get(k);
+  if (h.get("logo")) S.logo = +h.get("logo"); S.big = h.get("big") === "1"; if (h.get("star") === "0") S.star = false; S.bare = h.get("bare") === "1";
+  if (h.get("p")) A.as(h.get("p")); else tab("start");
+  if (h.get("s")) { const [n, ...a] = h.get("s").split("|"); if (["today", "people", "page", "more", "home", "classes", "profile"].includes(n)) tab(n); else go(n, ...a); }
+  if (h.get("sh")) sheet(...h.get("sh").split("|"));
+}
+A.restart = () => { S.persona = null; S.signed = false; S.f = {}; tab("start"); };
+A.as = (p) => { S.persona = p; S.f = {}; S.fee = null; S.bf = "all"; S.q = ""; S.cat = "all"; S.signed = p !== "link"; seed(p); S.side = HOST.includes(p) ? "host" : "res"; if (p === "link") { S.stack = [{ n: "p", a: ["meera"], y: 0 }]; S.sheet = null; draw(true); } else tab(S.side === "host" ? "today" : "home"); };
+
+/* a single long name shrinks instead of breaking in the middle */
+const fit = (t) => (Math.max(...String(t).replace(/<[^>]*>/g, "").split(/[\s-]+/).map((w) => w.length)) > 13 || String(t).length > 40 ? ' style="font-size:1.1875rem"' : "");

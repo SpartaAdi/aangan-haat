@@ -1,7 +1,7 @@
 # Aangan Haat · Redesign plan (R0)
 
 **Status: waiting for Aditya's yes.** Nothing here is built. 24 Dec 2026.
-Try it: `prototype.html` (link in the pull request) · Test it on neighbours: `TRY-IT.md` · Before and after: `shots/`
+Try it: `prototype.html` (the private link is in the pull request) · Test it on neighbours: `TRY-IT.md` · Before and after: `shots/`
 
 ## In plain English
 
@@ -68,29 +68,29 @@ What each person needs, in which second, and what today's app makes them do. Tim
 | Know which class is next, and who won't come | D | 0 / 0 | 1.4 | 0 | 0 / 0 | **0** | 0 |
 | Mark the next class, all present | D | 1 / 2 | 0 | 0 | 1 / 2 | 0 | 0 |
 | Mark the next class, two absent | D | 1 / 4 | 1.0 | 0 | 1 / 4 | **0** | 0 |
-| Mark a later class today | D | 1 / 2 | 1.6 | 0 | 1 / 2 | **0.2** | 0 |
+| Mark a later class today | D | 1 / 2 | 1.6 | 0 | 1 / 2 | **0.3** | 0 |
 | Correct a mark | W | 1 / 2 | 0 to 1 | 0 | 1 / 2 | 0 | 0 |
-| Tell the parent of an absent child | W | 2 / 3, no Copy | 0 | 0 | 2 / 3, **Copy added** | 0 | 0 |
+| Tell the parent of an absent child | W | 2 / 3, no Copy | 0 | 0 | 1 / **2**, Copy added | 0 | 0 |
 | Read a parent's note | D | 0 / 0 | 0.5 | 0 | 0 / 0 | **0** | 0 |
 | Accept a trial | W | 1 / 2 | 0 | 0 | 1 / 2 | 0 | 0 |
 | Enrol after the trial | W | 1 / 2 | 0 | 0 | 1 / 2 (d) | 0 | 0 |
 | Message a batch in your own words | W | 1 / 6 | 0 | as typed | 1 / **3** | 0 | as typed, or 0 with "Last time" |
 | Cancel a class and tell parents | M | 1 / 7 | 0 | 0 | 1 / **3** | 0 | 0 |
 | Move one class to another time and tell | M | 3 / 8 | 0 | 0 | 2 / **4** | 0 | 0 |
-| Change the weekly time | R | 1 / 3, and **parents are not told** | 1.2 | 0 | 2 / 4, **message ready** | 0 | 0 |
+| Change the weekly time | R | 1 / 3, and **parents are not told** | 1.2 | 0 | 2 / 5, **parents are told** | 0 | 0 |
 | Extra class and tell parents | M | 1 / 4 | 1.4 | 0 | 2 / **3** | 0 | 0 |
-| Holiday and tell parents | M | 2 / 8 | 0 | 0 | 2 / 5 (d) | 0 | 0 |
+| Holiday and tell parents | M | 2 / 8 | 0 | 0 | 2 / **3** | 0 | 0 |
 | Mark one fee paid | W | 1 / 3 | 1.1 | 0 | 1 / 3 | **0** | 0 |
 | Mark six fees paid in one sitting | M | 1 / 13 | 2 to 3 | 0 | 1 / 13 | **0.5** | 0 |
-| Confirm "I've paid" from a parent | W | 1 / 3 | 0.8 | 0 | 1 / **2** | 0 | 0 |
+| Confirm "I've paid" from a parent | W | 1 / 3 | 0.8 | 0 | **0 / 2** (still asks UPI or cash) | 0 | 0 |
 | Remind one parent about a fee | M | 1 / 3, no Copy | 0.5 | 0 | 1 / 3, **Copy added** | 0 | 0 |
-| Remind all six | M | 1 / 13 | 3 | 0 | 1 / **8** | 0 | 0 |
-| Find a student | W | 2, only if you know the batch | 1.5 | 0 | **1** / 2 | 0 to 0.4 | 0 or 1 |
-| Add a student | M | 2 / 5 | 4.0 | 1 | 2 / 5 (d) | **0** | 1 |
-| A student left | M | 2 / 3 | 1.5 | 0 | 2 / 3 | **0** | 0 |
+| Remind all six | M | 1 / 13 | 3 | 0 | 1 / **8** ★ | 0 | 0 |
+| Find a student | W | 2, only if you know the batch | 1.5 | 0 | **1** / 2, or 3 with the find box | 0 to 0.4 | 0 or 1 |
+| Add a student | M | 2 / 5 | 4.0 | 1 | 2 / **4** | **0** | **0** (name can stay blank) |
+| A student left | M | 2 / 3 | 1.5 | 0 | 2 / 3 | 0 to 0.4 | 0 |
 | Share my page | W | 1 / 2 | 1.2 | 0 | 1 / 2 | **0** | 0 |
 | Change a photo, words, or price | M | 2 / 4 | 0.5 | 0 | 2 / 4 (d) | 0.2 | 0 |
-| See this month's numbers | M | 2 | 0.9 | 0 | **1** (on My page) | 0.5 | 0 |
+| See this month's numbers | M | 2 | 0.9 | 0 | **1** (on My page) | 0 | 0 |
 | Turn on an extra tool | R | 2 / 3, then find where it went | 0.6 | 0 | 2 / 3, **its first step opens** | 0 | 0 |
 | Download the fees in Excel | M | 1 / 2 | 6.5 | 0 | 1 / 2 | **0** | 0 |
 | Look at the neighbour side | W | 1 / 2 | 0.7 | 0 | **0 / 1** | 0 | 0 |
@@ -100,13 +100,13 @@ What each person needs, in which second, and what today's app makes them do. Tim
 | Job | How often | Today: reach / finish | Scroll | Words | After: reach / finish | Scroll | Words |
 |---|---|---|---|---|---|---|---|
 | See how many to make, by when | D | 0 to 1 | 0.4 | 0 | 0 | **0** | 0 |
-| Write down an order, new person | D | 2 / 6 | 0.4 | 1 | **1** / 5 | 0 | 1 |
-| Write down an order, a regular | D | 2 / 6 | 0.4 | 1 | **1 / 4** ★ | 0 | **0** |
+| Write down an order, new person | D | 2 / 6 | 0.4 | 1 | **1 / 4** | 0 | 1 |
+| Write down an order, a regular | D | 2 / 6 | 0.4 | 1 | **1 / 3** ★ | 0 | **0** |
 | Mark an order paid | D | 1 / 2 | 0.3 | 0 | 1 / 2 | 0 | 0 |
-| Mark an order collected | D | 2 / 3 | 0.5 | 0 | 0 / **1** | 0.2 | 0 |
+| Mark an order collected | D | 2 / 3 | 0.5 | 0 | 0 / **1** | 0 | 0 |
 | Send today's menu | D | 1 / 2 | 0 | 0 | 1 / 2 | 0 | 0 |
-| Switch an item off for today | W | 2 / 3 | 0.1 | 0 | 1 / **2** | 0.2 | 0 |
-| Ask someone to pay | W | 1 / 3 | 0.3 | 0 | 1 / 3 (d) | 0 | 0 |
+| Switch an item off for today | W | 2 / 3 | 0.1 | 0 | 1 / **2** | 0 | 0 |
+| Ask someone to pay | W | 1 / 3 | 0.3 | 0 | 1 / 3 | 0 | 0 |
 | Host with two pages: see the other page's work | D | 3 / 4 | 0.7 | 0 | **0 / 0** ★ | 0 | 0 |
 | Services: note a job, mark it done, mark it paid | W | same screens as food, counted there | | | same as food (d) | | |
 | Away until a date (services) | R | 2 / 4 | 0.5 | 0 | 2 / 4 (d) | 0 | 0 |
@@ -118,23 +118,23 @@ What each person needs, in which second, and what today's app makes them do. Tim
 | Is there a class today? Is my child there? | D | 1 | 0 to 1 | 0 | **0** | 0 | 0 |
 | Say "absent today" | W | 1 / 2 | 0 to 2.3 | 0 | 1 / 2 | **0** | 0 |
 | Say "running late" | W | 2 / 3 | 0 to 2.3 | 0 | 1 / **2** | 0 | 0 |
-| On leave for some days | R | 3 / 5 | 0.1 | 0 | 2 / 4 (d) | 0 | 0 |
+| On leave for some days | R | 3 / 5 | 0.1 | 0 | 2 / **3** | 0 | 0 |
 | Pay the host by UPI | M | 2 / 3 | 0 to 2.2 | 0 | 1 / **2** | 0 | 0 |
-| See this month's attendance | M | 2 | 1.3 | 0 | **1** | 0.6 | 0 |
+| See this month's attendance | M | 2 | 1.3 | 0 | **1** | 0 | 0 |
 | Book a trial, signed in | R | 1 / 3 | 0.5 | 0 | 1 / 3 | **0** | 0 |
 | Book a trial from a WhatsApp link, new person | once | 1 / 16 | 0.5 | 3 + 16 digits | 1 / **11** | 0 | 3 + 16 digits |
 | First visit to Home, until the first listing | once | 10, over 7 screens | 0 | 0 | **0, over 1 screen** ★ | 0 | 0 |
 | Find tiffin | W | 1 | 0.3 | 0 | 1 | **0** | 0 |
 | Search | W | 2 | 0 | 1 | 2 | 0 | 1 |
-| Order food (opens WhatsApp) | W | 1 / 4 | 0 | 0 | 1 / 4 (d) | 0 | 0 |
+| Order food (opens WhatsApp) | W | 1 / 4 | 0 | 0 | 1 / 4 | 0.4 | 0 |
 | Save a page, see saved pages | W | 1, then 1 | 0 | 0 | 1, then 1 | 0 | 0 |
 | Make the text bigger | once | 1 / 2 | 0.4 | 0 | 1 / 2, **from any screen** | 0 | 0 |
 | Change the language | once | 0 / 1 | 0 | 0 | 1 / 2 (see §7, a small loss) | 0 | 0 |
-| Get help | R | 1 / 2 | 0.9 | 0 | 1 / 2 | 0.2 | 0 |
-| Start hosting | R | 1 / 2 | 0.1 | 0 | **0 / 1** | 0.8 | 0 |
+| Get help | R | 1 / 2 | 0.9 | 0 | 1 / 2 | 0 | 0 |
+| Start hosting | R | 1 / 2 | 0.1 | 0 | **0 / 1** | 0.5 | 0 |
 
 **The two-taps rule holds.** Every weekly host job is reached in ≤ 2 taps from Today, every monthly one in ≤ 3.
-**No daily or weekly job takes more taps to finish than today.** Two rare ones do, on purpose: changing the *weekly* time is 4 taps where it was 3, because the parents' message now comes with it (before, telling them was another 6 taps, and nothing reminded the host). Changing the language is 2 where it was 1, because the same small button now also holds Bigger text (§7).
+**No daily or weekly job takes more taps to finish than today.** Two rare ones do, on purpose: changing the *weekly* time is 5 taps where it was 3, because the parents are told in the same step (today that is another 6 taps, and nothing reminds the host). Changing the language is 2 where it was 1, because the same small button now also holds Bigger text (§7).
 
 ## 3. Feature review
 
@@ -560,14 +560,14 @@ The same tabs, the same words, in a rail on the left. Lists use the width: Today
 
 ## 8. First ten minutes
 
-Counted by driving the app today; "after" was counted in the prototype for the trial and the host set-up, and in the drawing for the rest.
+Counted by driving the app today; "after" was counted in the prototype. The trial is 10 taps where the phone opens the keyboard by itself and 11 where it doesn't (iPhone).
 
 | Journey | Today | After |
 |---|---|---|
 | First visit to Home, until the first listing | 7 screens · 10 taps · 0 words | **1 screen · 0 taps** |
 | WhatsApp link, new person, trial sent | 10 screens · 16 taps · 3 words · 16 digits | **5 screens · 11 taps** · 3 words · 16 digits |
 | Host, from "I want to host" to a draft | 13 screens · 22 taps · 2 words · 16 digits | part of the next line |
-| Host, until the page is sent for checking | 21 screens · 52 taps · 2 words · 19 digits, **then come back later**, tick, publish (about 6 more) | **8 screens · about 36 taps** · 2 words · 19 digits, then nothing more to do ★ |
+| Host, until the page is sent for checking | 21 screens · 52 taps · 2 words · 19 digits, **then come back later**, tick, publish (about 6 more) | **8 screens · 32 taps** · 4 words · 19 digits, then nothing more to do ★ |
 | Parent set-up | Part of the 7 screens above | None. Tower is asked with the first trial or order |
 
 ### What we cut, and why it is safe
@@ -635,7 +635,9 @@ One word per idea, everywhere. A button says what happens when you press it.
 | My activities / मेरी ऐक्टिविटी | **My classes** (or My orders) | मेरी क्लास (मेरे ऑर्डर) | Resident tab |
 | Updates / अपडेट | **Alerts** | अलर्ट | Bell |
 | Today's classes, Your classes | **Next up**, Later today | अगली क्लास, आज बाद में | Today |
-| Mark paid | **Paid** | पेमेंट मिला | Fees row |
+| "Paid" · "Mark paid", two forms today | **Mark paid**, with an empty box in front | पेमेंट मिला | Fees row. A button that only says "Paid" reads as if the money had come (I stumbled over it myself) |
+| Collected (orders) | **Collected**, with an empty box in front | ले गए | Orders |
+| Says paid | **Parents say they paid** | माता-पिता: “पेमेंट कर दिया” | Fees |
 | Parents pay to | **Your UPI ID** | आपकी UPI ID | Fees, Payments |
 | Class cancelled (message) | **No class** | क्लास नहीं | Message |
 | Change time for one day · Edit | **Change time** → Only this day · Every week | समय बदलें → सिर्फ़ इस दिन · हर हफ़्ते | Batch |
@@ -653,6 +655,8 @@ One word per idea, everywhere. A button says what happens when you press it.
 | Campaign text (admin Off) | **Offer** | ऑफ़र | Message |
 | Active (chip) | *gone* | | Student row |
 | Settings (Profile) | **Alerts** | अलर्ट | Profile |
+
+**The same thing has several Hindi names today.** "My activities" has four spellings (मेरी ऐक्टिविटी, मेरी एक्टिविटी, मेरी गतिविधियाँ, मेरी गतिविधियों पर वापस), "free trial" two (मुफ़्त, फ़्री), attendance two (हाज़िरी, अटेंडेंस). R1 brings each down to one.
 
 "My" on a door, "your" in a sentence: the tab says **My page**, the sentence says "Your page is live."
 
@@ -676,6 +680,332 @@ Nothing here changes a consent sentence, a tick or the food declaration. Product
 | Host Agreement, line 94 | "tick the new version before you publish again" | No |
 | **Host Agreement, line 8** | "**nothing goes live until you publish it yourself**, signed in to your own account" | **This is the one real question.** With the ★ idea "Send for checking goes live by itself", the host's last act is Send, not Publish. I would read Send as publishing, but that is the lawyer's call. Until answered, R4a can ship the short set-up and keep one last button, "Go live" |
 | Privacy | "Stop levels and badges" | No |
+| Terms, "Money" (EN + HI) | "I've paid" and "Mark paid" are notes, not receipts | No. Both buttons keep exactly these words, also in Hindi ("मैंने पेमेंट कर दिया", "पेमेंट मिला") |
 
 New row for the lawyer list: **77**, "The host ticks the Host Agreement and taps Send for checking; the page goes live when the admin approves, without a second tap. Does that fit 'nothing goes live until you publish it yourself' (Host Agreement, line 8), and may that line say 'until you send it for checking yourself' inside `launch-1`?" It is added to `LAWYER-CHECKS.md` in R4a, only if Aditya says yes to that ★ idea.
+
+## 10. Look and motion
+
+### What "2026 standard" means for these people
+**How I studied:** this machine can't open the sites of PhonePe, Google Design, Nielsen Norman Group or Apple, so I read **search extracts only**, not the articles. What I write about how WhatsApp, a UPI app, MyGate and a food app behave on screen is partly from memory. Treat it as a hint.
+
+- **WhatsApp** moved its tabs to the bottom in 2024, with four labelled tabs. So four labelled tabs is something every neighbour already does all day (gsmarena, 9to5google).
+- **A UPI app** (PhonePe's 2025 redesign) kept its main actions in exactly the same place, because people reach for them without reading. So: Mark attendance, Fees and Message never move.
+- **MyGate** puts "let this visitor in" on its first screen (its own help pages). So: what waits for you is on Today, and you answer it there.
+- **A food app** (from memory) shows veg, price and a button on every line, before you sign in. Our food page does too.
+- **Google's research on bolder design:** 46 studies, over 18,000 people; the main button was found up to four times faster, and people over 45 caught up with younger ones. It is Google testing its own design. The brief's second point, that removing text labels made things harder, I could not confirm in the extract; I follow it anyway, because it costs nothing.
+- **Pop-ups** (Nielsen Norman Group): not before people have got something, best after a finished job, and never several on a small screen.
+- **Apple's design awards 2026** (Tide Guide, Moonlitt, Grug among them): one strong idea per screen, big numbers, few boxes.
+
+**So for this audience "2026" is not glass and glow. It is:** one big clear thing per screen · numbers and names large, everything else quiet · fewer boxes, more space · the answer before the tap · the same place every time · it answers your finger at once · it works in the sun and in big letters.
+
+### Three looks, on the same screens
+All three are in the prototype behind the small "Look" button.
+
+| | **A · Courtyard** | **B · Peacock** | **C · Diary** |
+|---|---|---|---|
+| Idea | Today's violet, marigold and cream, made calmer. Violet only where you can press; marigold only for "waits for you" | Deep blue-green and marigold on a cool white | Ink on warm white, ruled lines instead of boxes, a marigold marker for what matters |
+| Feels like | A friendly neighbour | A calm, serious tool | The diary the host already uses |
+| Strong at | Known from the logo and the poster; warm | Best contrast in the sun; stands apart from the violet UPI apps | Fewest boxes, fits most on a small screen |
+| Weak at | Violet is also PhonePe's colour, and Fees sits next to money | A new colour for poster and icon; nearer to WhatsApp green, so the WhatsApp button needs its own green and always its word | Plainest; food and gifts look a little dry |
+
+**I recommend A.** It keeps what people have already seen (the icon and every shared page), and most of the gain comes from the calm, not from the colour. From C I took the ruled lists: names now stand on lines, not in 36 separate cards. That did more for calm than any colour.
+
+### The rules of the look (all three)
+- **Three layers, not one white card for everything:** (1) one *lead card* per screen in colour: the thing to do now; (2) *lists* on lines, straight on the page; (3) *quiet lines* in grey. A white card only where something can be opened or answered.
+- **An arrow only where a tap opens another screen.** Buttons have words. Where a name can be tapped, something shows it: an arrow, or the word "Change" beside it.
+- **A button that marks something shows an empty box** ("☐ Mark paid", "☐ Collected"), a finished one shows a tick. Without the box, "Paid" reads as done.
+- **Sizes:** screen title 21 · lead line 26 · names and body 17 (16 at least) · small lines 14 to 15, never for the only copy of something you need · tab names 13. Bigger text: ×1.2 on all.
+- **Touch:** every target ≥ 44 px, main buttons 52 to 56, in the lower half where the screen allows it.
+- **Corners:** 8, 14, 24, round. **Shadow:** one soft one, only on the lead card and on sheets.
+- **State is never only a colour:** paid has a tick and the word, absent has a cross and the word, late has the word.
+- **Batches are told apart by their name, never by a colour code**, so nobody has to learn colours.
+- **Pictures:** real photos of the space or nothing. No photo: no picture box at all, instead of 180 px of empty violet. The pictures in the prototype are drawings that stand in for photos.
+
+### Contrast (measured, WCAG; body text needs 4.5, large text and signs 3.0)
+| Pair | Courtyard | Peacock | Diary | Needs |
+|---|---|---|---|---|
+| Text on the page | 16.2 | 14.9 | 16.1 | 4.5 |
+| Small grey text on the page | 7.3 | 7.2 | 7.4 | 4.5 |
+| Small grey text on white | 7.7 | 7.6 | 7.8 | 4.5 |
+| Link on the page | 6.9 | 7.5 | 16.1 | 4.5 |
+| Main button text | 7.2 | 7.9 | 17.2 | 4.5 |
+| Light button text | 6.2 | 6.7 | 14.3 | 4.5 |
+| Lead card text | 10.8 | 10.5 | 16.9 | 4.5 |
+| Lead card small text | 7.6 | 7.7 | 7.8 | 4.5 |
+| Lead card button text | 11.5 | 9.3 | 17.2 | 4.5 |
+| WhatsApp button text | 5.0 | 5.7 | 5.0 | 4.5 |
+| Waiting card text | 15.1 | 14.0 | 15.3 | 4.5 |
+| Waiting card small text | 6.8 | 6.8 | 7.0 | 4.5 |
+| "Not paid yet" tag | 7.6 | 7.6 | 7.6 | 4.5 |
+| "Paid" tag | 5.5 | 5.5 | 5.5 | 4.5 |
+| Red word or sign | 6.2 | 6.2 | 6.2 | 4.5 |
+
+All pairs pass in all three looks. The switched-off main button (grey on sand) is 5.2 to 1 or better, so it can still be read.
+
+### Logo
+| | Idea | 48 px | Round crop | One colour |
+|---|---|---|---|---|
+| **1 · The tile** | Today's "आ", redrawn: heavier, optically centred, with a marigold line that is the floor of the courtyard | Yes | Yes | Yes |
+| **2 · The courtyard** | A courtyard seen from above: a square ring with one open door, and a marigold dot in the middle | Yes | Yes | Yes |
+| **3 · The doorway** | An arch with "आ" standing in it | The letter gets small | Yes | Yes |
+
+**I recommend 1.** It says the name, it is already the app's icon, and people who can't read English know it. Logo 2 is the better sign and the better story ("aangan" means courtyard); if the neighbours say "what is that?" about 1, take 2. All were drawn by hand as vector shapes; the letter comes from Baloo 2, whose licence allows it. Not in the bars, not on Google's sign-in screen.
+
+### Motion
+| Where | What moves | How long |
+|---|---|---|
+| Any press | Shrinks to 97% | 120 ms |
+| Sheet | Up from the bottom, back down | 300 in, 220 out |
+| Fee row turns into UPI / Cash | The two buttons slide in from the right, the name stays | 180 ms |
+| Paid | The row leaves the list; a line below says who, how much, how, with Undo | 220 ms |
+| Changing tabs | Short fade only | 120 ms |
+| Opening a page from a card | Browser view transition where it exists; nothing where it doesn't | 220 ms |
+| Page sent for checking, first trial accepted | One small tick with a ring, once | 400 ms |
+| **Mark attendance** | **Nothing but the press** | 0 |
+
+Only position and opacity move. "Reduce motion" on the phone leaves fades only. View transitions don't play on the phone's own Back gesture, and a tap can get lost while one runs, so they are used only from a card to its page, and the prototype and the app must both work the same without them.
+
+**Later:** dark mode (the colours are already named by job, so it is a second list, not a rebuild) · a Diwali or Holi strip on Home, nothing more.
+
+### Every surface people see
+| Surface | What it becomes |
+|---|---|
+| Sign in | One question, one box, "what you were doing" above it |
+| Empty | One sentence, one thing to do. Never a blank box, never a sad face |
+| Loading | The shape of the screen in soft grey, at once; no spinner |
+| Error | What happened, "Try again", and "I'm stuck" (WhatsApp with the screen's name) |
+| Offline | "No internet. Pages you opened lately still work." and Try again, as today |
+| Alerts on the phone | Name first, then the fact: "Riya is present · Beginners, 5:04 PM". No emoji, no exclamation mark |
+| Share picture (WhatsApp) | Name, ages, days and price in big letters, readable in a chat bubble |
+| Poster and QR | Same letters and colours; the QR stays black on white |
+| Certificate | Same frame, first name only, as today |
+| Install icon | The tile, also as a one-colour version for Android |
+| Bars and status bar | Page colour, no logo |
+
+## 11. States
+
+Designed for **normal**: 3 batches with 12 students, 1 trial, 1 note, 6 fees open. Heavy: 6 batches with long names, 25 students each, Hindi, Bigger text.
+
+| Screen | Empty | One | Normal | Very full | Loading | Offline | Error |
+|---|---|---|---|---|---|---|---|
+| **Today** | New host: "Add your first batch". No class today: when the next is, "Extra class today" | One class, no "Later today" | First screen holds next class, Fees, Message, what waits | At most 3 lines wait, then "3 more"; later classes in lines | Grey next-up card and two tiles | The last opened copy, with "No internet" on top (pages opened lately work offline today) | "Couldn't load today" · Try again |
+| **Mark attendance** | "No students yet" · Add students | One name, full width | Two columns, 12 names on one screen of a normal phone (10 at 320 × 640) | One column from 13 names, or when a name is longer than 9 letters; button stays in reach | Grey rows | The mark says "Not saved · Try again" on the name, as today. Nothing pretends to be saved | The mark goes back, with a line that says so |
+| **Students** | "Add your first students" · Paste numbers | No find box, no chips | Chips, 36 names on lines, find box | Find box on top stays; 150 names load in pieces of 40 | Grey lines | Last list, no changes | Try again |
+| **Fees** | "Everybody has paid." when all are paid; "No students yet" for a new host | One row | 4 to 6 names on the first screen | Says-paid first, then not paid; paid ones folded | Grey rows | Reading only, says so | The row goes back to not paid |
+| **Message** | "Add students first" | Batch chosen | Batch chosen, message ready | Batch chips scroll sideways, chosen one first | Grey | No alert can go out, and it says so; Copy still works | What went out and what didn't |
+| **My page** | Set-up checklist | – | Status, share, numbers, parts | Long names wrap to two lines, then cut | Grey | Reading only | Try again |
+| **Home** | "No pages here yet" · Ask for it | One card, no filters | Strip, chips, two cards on the first screen | Two children: one line each; three classes: the next, "2 more today" | Grey cards | Last list | Try again |
+| **A host's page** | A closed page: "This page isn't open right now", other pages below | One batch: no list | Two or three batches | Six batches: the first three, "3 more" | Grey | "No internet" with WhatsApp link if known | Page not found, search |
+| **My classes** | "No classes yet" · Find one | One card | Two cards | Trials and orders under their own heading | Grey | Last list | Try again |
+| **Orders** | "No orders yet" · Add order | One row | By day, by time | Grouped by time, find box from 15 | Grey | Last list | Try again |
+
+Heavy pictures are in `shots/`, and the prototype has a switch under "Look": Normal · Very full · Empty · Every tool on.
+
+## 12. Extra tools, and one prompt at a time
+
+### The tools
+"Extra tools. Free, like everything here." That line stands once, at the top of the list. Never "locked", "unlock", "upgrade", never a padlock.
+
+**For class hosts**
+| Tool EN / HI | One line | Moment of need | First step that opens | Where it lives then |
+|---|---|---|---|---|
+| **Waitlist** / वेटलिस्ट | Keep names when a batch is full | A batch reaches its seats, or an add is refused as full | That batch's waitlist, with its link to share | Batch, one line |
+| **Second class, or a few students** / दूसरी क्लास, या कुछ स्टूडेंट | Practise twice a day, or with some only | Host picks a day that already has the class | Extra class with that choice open | Extra class |
+| **Pause a fee** / फ़ीस रोकें | Ask for less when a child is away for long | A parent's leave covers 7 days or more in this fee month | That child's pause | Student card → Fee |
+| **Discounts** / छूट | Sibling, early or your own reason | Two children with the same parent; or a fee changed by hand twice | Pick the kind | Student card → Fee |
+| **Per-class and one-time fees** / हर क्लास या एक बार की फ़ीस | For drop-ins and workshops | Host puts "0" or "per class" words into the fee | The batch's fee | Batch → Fee |
+| **Poster and QR** / पोस्टर और QR | Print it for the notice board | After "Share my page" is used 3 times | The poster, ready | My page → Share |
+| *Levels and badges, Families, Offer, Events* | | | | *Shown only if Aditya's admin switch is On. Off today, so never named* |
+
+**For food hosts:** Tiffin list / टिफ़िन लिस्ट ("Monthly customers, pause days, dues"; moment: the same person ordered on 5 days in two weeks; lives in Orders) · Special menu / ख़ास मेन्यू ("For Diwali or for the week"; moment: from 14 days before a festival in the app's fixed list; lives on My page) · Poster and QR.
+**For services and things made at home:** Poster and QR only, so they get no regular reminder; the offer appears after the third share.
+**Parents and residents:** nothing. Their app is simply simple.
+
+### The two reminder styles, both in the prototype
+- **Style 1, Aditya's:** every 15 days a sheet with all tools that are still off, each with Turn on.
+- **Style 2:** the same rhythm, one tool that fits, with the reason from the host's own records ("Beginners is full: 12 of 12. Keep a waitlist?") and "See all extra tools".
+
+**I recommend style 2, every 15 days.** In style 1 the host sees five offers and no reason; the easy answer is to close it. Style 2 asks one question that can be answered without reading a list. If none of the tools has a reason, **nothing is shown that time**: no reason, no reminder.
+
+### The rules, for both
+1. First choice is always the moment of need, on the screen where it happens.
+2. The regular one: at most every 15 days, only after a finished job and back on Today. Never on opening the app, on Mark attendance, offline, or while a trial or a parent's note waits.
+3. **Turn on · Not now · Don't remind me.** Starts after 14 days and 5 days of real use. Two "Not now" in a row: 30 days. A third: it stops. Extra tools stays in More. (These numbers are proposals, not research.)
+4. Turn on opens the tool's first step.
+5. The tool sits on the screen of its job, marked "New" until it has been opened once. **Today never grows.** With every tool on, Today looks exactly the same; the batch has one more line, the student card two more, My page two more. That case is in the prototype ("Look" → "Every tool on").
+6. On, but not used for 30 days: one offer to hide it. Hiding never deletes anything.
+7. Only the host's own records. Never "hosts like you".
+8. A tool whose admin switch is Off is never shown or named.
+9. Never an extra tool: attendance, students, fees, message, trials, share, Excel, language, help, privacy, consent, report, delete account, anything that keeps money right.
+
+### Where the memory lives
+`tool_offer` can hold "Not now", but its function accepts only `levels`, and three tables with fixed lists (`profile_feature`, `host_tool`, `host_offer`) each hold a part. Widening their lists would mean dropping a check, which rule 2 forbids. So: **one new additive table, `host_extra`**: profile, tool (a short name, no fixed list in the database; the app's own list decides), on or off, switched on at, opened at, last used at, "not now" count, quiet until. A first read fills it from the old tables, which stay. It is covered by Download my data, is deleted with the account, and gets a row in `docs/RETENTION.md`. Row rules: only the owner reads or writes, with its own database test.
+
+### One prompt at a time
+| Place in the queue | Prompt | When it may ask | "Not now" |
+|---|---|---|---|
+| 1 | Phone alerts | Right after something worth an alert exists: first class joined, first trial or order | 30 days, twice at most |
+| 2 | Put Aangan on your home screen | Third visit on another day | 30 days, twice at most |
+| 3 | Face ID or fingerprint | After the second SMS code on the same phone | 60 days, twice at most |
+| 4 | Extra tool | See above | 15, then 30 days, then never |
+| 5 | A tip, or an idea to start something | A quiet Today, no class within the hour | Next one after 15 days |
+
+- **At most one ask per visit** (a visit ends after 30 minutes without a tap). If the first in line isn't due, the next may ask; if none is, nobody asks.
+- It sits at one place: a slim card at the end of the first screen of Today or Home. Style 1 and 2 use a sheet, because a tool needs an answer.
+- **Never in the queue, never covered by it:** consent, "Is that you?", the updated terms, safety, a cancelled class, an unsent mark.
+- Memory: `host_extra` for tools; for the rest the phone's own storage, as install and passkey do today.
+
+## 13. Claude's ideas ★
+
+The best ten. "IN" ones carry a ★ in the prototype. Nothing here is built until Aditya says yes.
+
+| # | ★ Idea | Problem, for whom | Saves | Costs | Replaces | Risk | Call |
+|---|---|---|---|---|---|---|---|
+| 1 | **Today is for you, not for one page.** Classes and orders of all your pages in one list, by time | A host with two kinds of page doesn't see tonight's orders while the class page is chosen | 4 taps, several times a day; one kind of mistake | Medium. No new data; Today reads up to three pages | Page switching for daily work | A very full Today. Drawn and checked | **IN** |
+| 2 | **One card per student,** opened from any name | "How much do I owe?" needs three screens today | 2 to 4 taps, 1.5 screens of scrolling | Medium. A sheet, ≤ 30 KB, no new data | Row buttons on three screens | None that I see | **IN** |
+| 3 | **Names in two columns** on Mark attendance, up to 12 names | A host with one free hand scrolls 2.6 screens | All the scrolling | Small. No code added: a style | The one-column list for small batches | Long names, big letters: then it goes back to one column by itself | **IN** |
+| 4 | **One after another.** After one WhatsApp opens, "Next: Dev's parent" waits | 6 reminders mean finding the next name each time | About 5 taps in 13, and all the searching | Small. No new data | Single buttons in a long list | Nobody can see if WhatsApp was really sent, so the app says "opened", not "sent" | **IN** |
+| 5 | **Send for checking, and it goes live by itself** | A new host waits, must notice, come back, tick and publish. Some never will | 6 taps and a day or more | One nullable column, a small change in approving | The second visit | The legal line in §9: needs the lawyer. Without it there is one last button | **IN, if the lawyer agrees** |
+| 6 | **Neighbours see the listings first.** No questions before Home | A 65-year-old meets 7 screens before the first kitchen | 6 screens, 10 taps | Small, it removes code | Welcome, three questions | We know less about them. Nobody used the answers | **IN** |
+| 7 | **"Can't come?" one button, three answers:** late, absent, away | Parents hunt for the right button on a page of 4 screens | 1 to 2 taps, up to 2.3 screens | Small, a sheet | Three buttons | – | **IN** |
+| 8 | **Last time.** Your own last message to this batch, ready to send again | Hosts who send the same words every week | A typed message | Small. The text is already stored (`host_message`) | – (adds one chip; the empty box is what it replaces) | An old date inside an old text: the app marks dates before sending | **IN** |
+| 9 | **Regular customers as names.** "Kapil · Dal ×2, as last time" | A cook writes the same order every morning | 1 tap and the typed name | Small. From the host's own orders | – (adds a row of names above the empty name box) | An old order repeated by mistake: it opens filled in, it isn't saved at once | **IN** |
+| 10 | **Your child, on your host Today.** One quiet line | A host who is also a parent switches sides at the busiest hour | 2 taps | Small | Switching | One more line on Today. Only when the child has a class today | **IN** |
+
+**The rest, for later or on request**
+- LATER · Voice note into a message ("say it, we write it"): lovely for hosts who don't type, but it needs a paid or on-phone service and a privacy line.
+- LATER · A paper register to print for one batch and month. Helps hosts who don't trust the phone yet.
+- LATER · "Who hasn't paid" as one message to the group without names ("Six fees are open"), so nobody is named in a group.
+- LATER · A tiny line on Alerts, "You're all caught up", once everything is read.
+- LATER · Long-press on a batch chip for Message. Hidden, so never the only way.
+- LATER · Calendar file for a parent ("Add to my calendar").
+- LATER · Marks made without internet are kept on the phone and sent later. Today a mark says "Not saved · Try again". Helpful in the basement, but it is real building work.
+- LATER · Admin: approve page, photos and flat on one screen (§3f).
+- QUESTION, touches money · A true one-tap "Paid" on the row, for hosts who turn it on themselves. Aditya said no on 13 Dec because of mis-taps, and I agree: the row turning into UPI / Cash costs the same three taps as today without any reading. Not drawn.
+- QUESTION, touches children's data · Letting a second parent see the same child. Many families need it. It needs its own consent and a lawyer's answer. Not drawn.
+
+## 14. How we will know it worked
+
+Look after 4 weeks with real hosts. Only counts, no names, no typed text. Each needs a starting number from the first week.
+
+| # | Measure | From | Good sign (my guess) |
+|---|---|---|---|
+| 1 | Hosts who mark attendance in 3 of 4 weeks | `attendance_marked` | 7 of 10 class hosts |
+| 2 | Share of marked classes that are marked on the same day | database count | 8 of 10 |
+| 3 | Fees marked in the app, per host and month | **new** `fee_marked` | 6 of 10 fees |
+| 4 | Trial requests per 100 openings of a page from a link | page view + **new** `trial_requested` | Twice the first week |
+| 5 | New hosts who get from the first question to "sent" | **new** `setup_step` | 6 of 10, same day |
+| 6 | "Need help?" from the same screen | **new** `help_opened` with the screen's name | No screen above 1 in 5 |
+| 7 | Reminder answers: Turn on, Not now, Don't remind me | **new** `prompt_shown` | Turn on beats Don't remind me |
+| 8 | Did people open More? | page view `/host/more` | If under 1 in 5 hosts in a month, look at structure H2 |
+
+**New events, for approval:** `trial_requested` · `fee_marked {method, from}` · `setup_step {step}` · `help_opened {screen}` · `prompt_shown {prompt, answer}` · `tool_turned_on {tool, from}`. None carries an amount, a name, a phone number or a typed word. And one fix to an old one: `more_row_tap` sends the whole address with its ids; it should send the row's name only (E.3).
+
+## 15. Build runs
+
+Seven runs instead of six: R4 is split, because host set-up touches publishing and legal text and shouldn't share a run with the tools. **After each run the app is whole:** no tab or button leads to something a later run builds, and every old address opens something. Every run changes words, so every run runs **`phone-layout.spec.ts` whole on both phones**, plus all `@critical` tests.
+
+| Run | What it builds | Database | Size limits (KB gz) | Tests touched | `@critical` guards |
+|---|---|---|---|---|---|
+| **R1 · New clothes** | The look's colours, sizes and parts on every screen. Small button for language and text size. One-tap pill. One prompt at a time (without tools). All renames that don't move a screen. Dates in letters (G.5), ended events (G.6), the three accessibility faults (G.4), untrue lines (C.7), the full address in `more_row_tap` (E.3). Logo, icon, share picture, error, empty and offline screens. **Bars stay as they are** | None | Shared part 149.9 → ≤ 150; Mark attendance ≤ 161.4; class page ≤ 168.4 | `phone-layout`, a11y, icons, share picture, language, prompts, events | Sign-in, consent words unchanged, attendance, privacy pages |
+| **R2a · Today and Students** | Four host tabs. Today for the person. Students tab with find box and batch strip. Orders and Jobs in the same place for other hosts. Batch screen. Attendance in two columns. My page and More in their first new shape, so that no row is lost | None | Today ≤ 160; Students ≤ 160; Mark attendance ≤ 161.4 | host-today, batches, attendance, food-today, jobs, two-page host | Attendance, host sees only own students, RLS |
+| **R2b · Fees and messages** | Student card. Paid in the row with Undo. Remind all, one by one. Copy on both messages (C.3). Message in one screen. Change time with "Every week" and its message. Hint about the child's name (A.8). Tiffin payments in Excel | None | Fees ≤ 162; Message ≤ 163; student card ≤ 30 on tap | fees, message, time change, extra class, roster, exports | **Money**, message goes only to own parents, attendance |
+| **R3a · The front door** | Host's page. Trial that remembers. Mobile first sign-in. Name and ticks on one screen. Home without questions; tower when needed (G.1). Old set-up addresses open Home | None (columns stay, new rows leave them empty) | Page ≤ 159; Home ≤ 161; trial sheet ≤ 30 | listing, trial, sign-in, consent, onboarding, search | **Sign-in, consent, privacy, children** |
+| **R3b · The parent's side** | Three resident tabs. Child strip. "Can't come?". My classes. Shorter class page. Alerts folded by day. One legal line renamed | None | Home ≤ 162; class page ≤ 166 (from 168.4) | activities, class page, updates, saved, deletion | Parent sees only own child, consent card, privacy |
+| **R4a · Becoming a host** | Set-up in 8 screens. My page final. Send for checking. More rows in Download my data (A.14); half-finished sign-ups (A.17) | 1 nullable column for "asked to go live", 1 for the tick's time and version if none fits | Set-up ≤ 163; My page ≤ 163 | onboarding-host, publish, claim, admin approve, data export | **Consent and Host Agreement tick, food can't go live without FSSAI**, admin rules |
+| **R4b · Extra tools and desktop** | Extra tools with one switch each. Reminder. Offers under one roof. Side rail above 1024 px. Poster and certificate in the new look | **New table `host_extra`** with its row rules, export, deletion, RETENTION | Extra tools ≤ 160; reminder ≤ 10 on tap | tools, offers, features, desktop, poster | RLS on the new table, deletion, hidden tools never named |
+
+**Between the runs:** Aditya looks at each on a phone before the next starts. **After R4b:** the last run of the pre-launch audit (S-AUDIT run 3).
+**The browser reports errors (E.1, Sentry)** once its key is set: a setting, added in R1.
+**Notes the audit left for docs** (test map rows 134 to 143, milestones in SEGMENTS, the old address in PHONE-TESTS lines 8 and 281, G.8): done in R1.
+
+### The audit's findings, one row each
+| Finding | Answer | Run |
+|---|---|---|
+| **G.1** Set-up asks for interests and children's ages | Not asked any more. Columns `interests`, `kid_age_bands`, `no_kids` stay | R3a |
+| **C.7** "We show classes that fit" isn't true | The line goes with the question | R3a |
+| **C.7** "Tell neighbours" isn't true | "Ask for it. Hosts see what neighbours ask for. Never your name." | R1 |
+| **C.3** No Copy on the absent-child message and the fee reminder | Copy beside WhatsApp on both, and in "one by one" | R2b |
+| **C.3** Tiffin payments are in no Excel | In the orders file | R2b |
+| **G.5** Dates that look like mm/dd | Always "Thu, 24 Dec"; own day chips; limits on the tiffin start date | R1 |
+| **G.6** Ended or cancelled event says "You're going" | "This event is over" or "Cancelled by the host"; the unused line `page.food` goes | R1 |
+| **G.4** Attendance rows hide the parent's note from screen readers | The note is part of the row's spoken name | R1 |
+| **G.4** Quick filters don't say if they are on | Say "on" or "off" | R1 |
+| **G.4** More has no main heading | Has one | R1 |
+| **A.8** The child's name before the parent joined | "Leave the name blank. The parent fills it in when they join." under the box | R2b |
+| **E.1** Errors in the browser aren't reported | Key set by Aditya, switched on | R1 |
+| **E.3** `more_row_tap` carries an address with ids | Row name only | R1 |
+| **A.14** Download my data misses some rows | Agreement tick, food declaration, FSSAI checks, tiffin notices and money, order tower, flat and notes | R4a |
+| **A.17** Half-finished sign-ups keep the number | Deleted after 7 days by the nightly job | R4a |
+| **G.8** Three stale places in the docs | Corrected | R1 |
+
+## 16. Costs
+
+| Item | Cost |
+|---|---|
+| Fonts (Mukta, Baloo 2), already in the app, open licence | ₹0 |
+| Logo, drawn by hand as vector shapes | ₹0 |
+| Icons, the free set already in the app | ₹0 |
+| Hosting, database, SMS: same plans; mobile-first sign-in may send a few more SMS than today, inside the present plan as long as sign-ups stay in the hundreds | ₹0 expected |
+| New services or tools | None |
+| **Total** | **₹0** |
+
+## 17. The strongest case against this plan
+
+1. **Nobody outside has used even the present app.** This is a second guess on top of a first guess. Five neighbours for 15 minutes could teach more than this whole document. *What would change my mind: TRY-IT.md. If two people fail the same task, that part changes first.*
+2. **Seven runs delay the first real host by weeks,** while the present app works and waits only for the lawyer and one last audit. A host who gets three students from Aangan will forgive a long Today. *If Aditya has two hosts waiting now: build only R1, R2a and R3a, launch, and do the rest after.*
+3. **Four tabs is a third more than three.** Rule 4 exists because hosts are easily lost. I say a named door is easier than a hidden one, but I can't prove it. *If the older neighbour in the test can't say what "Students" and "More" are for: go back to three.*
+4. **It breaks the one habit that exists.** Aditya knows today's app by heart. After R2a they will reach for things that have moved, and will feel slower for a week.
+5. **My numbers flatter me.** I counted taps in a prototype that I built and know. A new person hesitates; taps don't show that.
+6. **Fewer questions means knowing less.** Without interests and ages there is nothing to suggest later. I think that is right for a society with 30 to 60 pages and right for children's data, but it can't be made good later.
+7. **"Goes live by itself" removes the host's last look.** The page they sent is what appears. If Aditya corrects a word while checking, the host sees it only afterwards. *The message that says "You're live" shows the page and has "Change" beside it.*
+8. **Every run changes words in two languages on many screens,** and words are where the last faults came from (a Hindi word breaking at a slash turned `main` red). That is why `phone-layout.spec.ts` runs whole in every run.
+
+## 18. What broke when I attacked the prototype
+
+I tapped every job myself with a script at 320 × 640 in four settings (English, Hindi, Hindi with Bigger text and very full data, English with Bigger text), then looked at the pictures. After every single tap the script checked for sideways scrolling, targets under 44 px, words wider than their button, tiny text and raw values. **Only in a desktop browser. No real phone has been used yet:** the keyboard, the swipe back and the sunlight need Aditya's hand.
+
+### What broke, and is fixed
+| # | How bad | Where | What happened | Now |
+|---|---|---|---|---|
+| 1 | Broken | Remind all | The black "opened" line lay over the next button, so the second reminder couldn't be tapped | The line stands inside the sheet; other lines move to the top while a sheet is open |
+| 2 | Broken | "Yes, received" on Today | It wrote "UPI" without asking. The database needs to know UPI or cash, and the parent doesn't say which | The same two buttons as everywhere: UPI, Cash |
+| 3 | Broken | Today, very full | A class from this morning stood as "Next up" while the 4:30 class was running | The running or next class leads; older ones stand below as "not marked yet" |
+| 4 | Broken | Correct a mark | One tap more than today | After saving, the names stay on the screen: "Wrong mark? Tap the name." |
+| 5 | Broken | Start hosting | One tap, but two screens down | After the second page on Home, half a screen down |
+| 6 | Ugly | One long name (Venkatasubramaniam) | Broke in the middle of the word | The name gets smaller instead |
+| 7 | Ugly | "Paid", "Collected" | A button that looks like an answer | An empty box in front, and "Mark paid" |
+| 8 | Ugly | Child's name on the coloured card | 30 px high to tap | 44 px |
+
+### Read as a 65-year-old who sees it for the first time
+Fixed: nothing showed that a class name can be tapped (now "Change ›"). Extra class, the thing Aditya could not find in December, was hidden behind it.
+**Still open. Watch for these with the neighbours:**
+1. **"हिं A+"** is one button for two things. Is it read as "language"?
+2. **"Resident"** at the top: does a host know it means "see the app as a neighbour"?
+3. **Attendance starts from absent.** A paper register starts from present. The button says it, but the hand has a habit.
+4. **"Extra tools":** does it sound like something to pay for?
+5. **Where do I change my fee?** I put it with the batch (Students). Some will look on My page. Both lead there.
+6. **"Saved"** is the fourth chip on Home and needs a swipe to be seen on a small phone.
+7. **After WhatsApp opens,** does the person find the way back?
+
+### What held up
+150 students, ₹1,25,000, a thali with a 70-letter name, two-letter and hyphenated names, Hindi with Bigger text, an empty app, a host with two pages, and every tool switched on.
+
+### Our own rule list (`aangan-ui` §7)
+| | Check | |
+|---|---|---|
+| 1 | Facts only, real numbers, children, money, no ranking, free | Holds |
+| 2 | Host screens: three actions, large targets, both languages | Holds. Four tabs need Aditya's yes (Q1) |
+| 3 | No dead ends | Holds. Tapping into the search box shows recent searches and what neighbours ask for, as today; not drawn in the prototype |
+| 4 | Buttons say what, when, how much | Holds |
+| 5 | Words on photos | Only the "1 / 4" counter, on a dark pill |
+| 6 | Value bigger than label, one set of corners | Holds |
+| 7 | Motion | Holds; "Reduce motion" leaves fades only |
+| 8 | Break it | The table above |
+| 9 | Short lines | Holds |
+
+**Two places where I leave our own design rules on purpose,** both to approve with this plan:
+- **Photo on a host's page:** a band of about a fifth of the screen, not 40 to 50%. The answers (which batch, when, how much, is there a seat) matter more in the first second. Tap the photo for all of them, full size.
+- **Three tabs for residents** instead of Home · Saved · My activities · Profile. The rule says "four at most", but it names these four.
 
