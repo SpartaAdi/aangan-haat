@@ -147,7 +147,7 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
     await expect(p.getByTestId("food-error")).toContainText("Tick the allergens");
     await expect(p.getByLabel("Item name")).toHaveValue("Plain cake"); // what she typed comes back
     await addItem(p, { name: "Chicken biryani", price: "250", mark: "veg", allergens: ["none"] });
-    await expect(p.getByTestId("food-error")).toContainText("Meat, fish and baby food");
+    await expect(p.getByTestId("food-error")).toContainText("“Chicken” can't go on Aangan yet");
     await addItem(p, { name: "Chocolate cake", price: "450", unit: "500 g", mark: "egg", allergens: ["egg", "milk", "gluten"] });
     await p.waitForURL(/\/host\/food\/menu\?saved=1/);
     await addItem(p, { name: "Besan laddoo", price: "40", unit: "1 piece", mark: "veg", allergens: ["milk"], max: "5" });

@@ -206,7 +206,7 @@ jobs:
 
   # S7c · The backup path the nightly "Database backup" runs on Production, here against a fresh local database
   # with a throwaway passphrase: dump → encrypt → decrypt → restore into a second throwaway database → compare
-  # row counts per table. Production is backed up only once BACKUP_PASSPHRASE is set (docs/PILOT.md).
+  # row counts per table. Production is backed up only once BACKUP_PASSPHRASE is set (docs/RUNBOOK.md).
   backup-path:
     name: Backup path (local database)
     needs: gate
