@@ -10,28 +10,20 @@ import { copyText } from "@/lib/clipboard";
 import type { PayItem } from "@/lib/fees/pay";
 import { notify } from "@/lib/toast";
 
-/** Which reminders WhatsApp was opened for today, on this phone only: the ids of the fees, never a name or a number. */
-const KEY = "aangan-reminded";
-const read = (day: string): string[] => {
-  try {
-    const v = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { day?: string; ids?: unknown } | null;
-    return v?.day === day && Array.isArray(v.ids) ? v.ids.filter((x): x is string => typeof x === "string") : [];
-  } catch {
-    return [];
-  }
-};
+/**
+ * Which reminders WhatsApp was opened for today: the ids of the fees, only while the app is open. Nothing is stored on
+ * the phone, because Privacy › "On your phone" doesn't name it (★ R2b-a in PLAN.md asks Aditya).
+ */
+let memory: { day: string; ids: string[] } = { day: "", ids: [] };
+const read = (day: string): string[] => (memory.day === day ? memory.ids : []);
 const write = (day: string, ids: string[]) => {
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify({ day, ids }));
-  } catch {
-    // Private mode: it just isn't remembered.
-  }
+  memory = { day, ids };
 };
 
 /**
  * ★4 · Remind all, one parent after another. She sees whom it goes to and what it says, opens WhatsApp, and finds the
  * next one here when she comes back. The app knows that WhatsApp opened, not that she sent it: so it says "opened".
- * A phone may close the app while WhatsApp is in front; then it goes on with the parents that are left.
+ * Closed and opened again, it goes on with the parents that are left.
  */
 export function RemindSheet({ items, day, onClose }: { items: PayItem[]; /** Today in India. */ day: string; onClose: () => void }) {
   const t = useTranslations("remind");

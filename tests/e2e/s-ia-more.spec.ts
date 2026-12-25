@@ -108,6 +108,7 @@ test.describe("S-IA build · host More", () => {
     await expect.poll(() => sql(`select enabled::text from public.profile_feature where profile_id = '${host.id}' and feature = 'discounts'`)).toBe("true");
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Ira" }).click();
+    await p.getByTestId("card-edit").click();
     await expect(p.getByTestId("discount-part")).toBeVisible();
     await p.goto("/host/more");
     await expect(p.getByTestId("more-tools")).toContainText("1 on");
@@ -116,7 +117,8 @@ test.describe("S-IA build · host More", () => {
     await expect.poll(() => sql(`select enabled::text from public.profile_feature where profile_id = '${host.id}' and feature = 'discounts'`)).toBe("false");
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Ira" }).click();
-    await expect(p.getByTestId("save-student").or(p.getByRole("dialog")).first()).toBeVisible();
+    await p.getByTestId("card-edit").click();
+    await expect(p.getByTestId("save-student")).toBeVisible();
     await expect(p.getByTestId("discount-part")).toHaveCount(0);
     // Back from More tools → More.
     await p.goto("/host/more/tools");

@@ -210,7 +210,8 @@ test.describe("S10d · host home two taps", () => {
     await expect(p.getByTestId("fee-cycle")).toHaveCount(0);
     await p.goto(`/host/batches/${kathak}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Diya" }).click();
-    await expect(p.getByTestId("save-student").or(p.getByRole("dialog")).first()).toBeVisible();
+    await p.getByTestId("card-edit").click();
+    await expect(p.getByTestId("save-student")).toBeVisible();
     await expect(p.getByTestId("discount-part")).toHaveCount(0);
     // Turn Discounts and Poster on.
     await p.goto("/host/more/tools"); // S-IA build: the switches moved from Profile to More › More tools
@@ -220,6 +221,7 @@ test.describe("S10d · host home two taps", () => {
     await expect.poll(() => sql(`select count(*) from public.profile_feature where profile_id = '${host.id}' and enabled`)).toBe("2");
     await p.goto(`/host/batches/${kathak}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Diya" }).click();
+    await p.getByTestId("card-edit").click();
     await expect(p.getByTestId("discount-part")).toBeVisible();
     await p.goto("/host");
     await expect(p.getByTestId("poster-link")).toBeVisible();

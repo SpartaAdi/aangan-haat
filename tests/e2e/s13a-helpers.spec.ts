@@ -91,6 +91,7 @@ test.describe("S13a · host helpers", () => {
     const p = asha.page;
     await choose(asha, baseURL!, ids.kitchen);
     await p.goto("/host/food/payments");
+    await p.getByTestId("upi-open").click();
     const chip = p.getByTestId("upi-same");
     await expect(chip).toHaveText(`Use the same as ${CHESS}`);
     await expect(p.getByTestId("upi-input")).toHaveValue("");
@@ -165,7 +166,7 @@ test.describe("S13a · host helpers", () => {
     const p = asha.page;
     await choose(asha, baseURL!, ids.kitchen);
     await p.goto("/host/food/payments");
-    await expect(p.getByTestId("unpaid-row")).toHaveCount(3);
+    await expect(p.getByTestId("unpaid-list").getByTestId("fee-row")).toHaveCount(3);
     await p.goto("/host/today");
     // R2a: she also has a class page, so the button is "Fees" and says each number by its name (Aditya, 25 Dec 2026).
     await expect(p.getByTestId("tile-fees")).toContainText("3 food payments not paid yet");

@@ -1,13 +1,13 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { PayItem } from "@/lib/fees/pay";
+import { onTap } from "@/lib/on-tap";
 import { cn } from "@/lib/utils";
 import { PayButtons, usePay } from "../fees/usePay";
 
-const StudentCard = dynamic(() => import("../students/StudentCard").then((m) => m.StudentCard), { ssr: false });
+const StudentCard = onTap(() => import("../students/StudentCard").then((m) => m.StudentCard));
 
 export type SaidItem = PayItem & { title: string };
 
@@ -25,7 +25,7 @@ export function SaidRows({ items }: { items: SaidItem[] }) {
       <ul className="lines">
         {items.map((i) => (
           <li key={i.id} className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2 first:pt-0", pay.chosen?.id === i.id && "opacity-60 transition-opacity duration-200")} data-testid="today-said">
-            <button type="button" onClick={() => setOpenId(i.id)} disabled={!i.student} className="pressable min-h-12 min-w-0 flex-[1_1_7.5rem] text-left" data-testid="today-said-open">
+            <button type="button" onPointerDown={StudentCard.warm} onClick={() => setOpenId(i.id)} disabled={!i.student} className="pressable min-h-12 min-w-0 flex-[1_1_7.5rem] text-left" data-testid="today-said-open">
               <span className="block break-words text-body-strong text-ink">{i.title}</span>
               <span className="block break-words text-small text-ink-2">{i.facts}</span>
             </button>

@@ -34,7 +34,8 @@ export async function feeWords(): Promise<DueWords> {
 export async function feeItems(rows: (FeeRow & { period?: string })[], page: FeePage, month: string, host: string, severalMonths = false): Promise<PayItem[]> {
   const [t, tr, tp, td, locale, words] = await Promise.all([getTranslations("fees"), getTranslations("roster"), getTranslations("pay"), getTranslations("myData"), getLocale() as Promise<Locale>, feeWords()]);
   const nameOf = (r: FeeRow) => r.child ?? r.parent ?? (r.phone ? t("noName", { tail: r.phone.slice(-4) }) : td("removedStudent"));
-  // Two children with the same first name in one batch: the parent's name tells them apart, so nobody marks the wrong one.
+  // Two children with the same first name in one batch: the parent's name on the line tells them apart, so nobody marks
+  // the wrong one. When no parent's name is known, the last digits of the number do.
   const seen = new Map<string, Set<string>>();
   for (const r of rows) seen.set(`${nameOf(r)}|${r.batch}`, (seen.get(`${nameOf(r)}|${r.batch}`) ?? new Set()).add(r.enrollment));
   return rows.map((r) => {
@@ -58,7 +59,8 @@ export async function feeItems(rows: (FeeRow & { period?: string })[], page: Fee
       severalMonths ? monthName(period, locale) : null,
       none ? formatINR(0, locale) : money,
       r.status === "waived" && r.amount > 0 ? tp("usually", { amount: formatINR(r.amount, locale) }) : null,
-      twins && r.child && r.parent ? r.parent : null,
+      // Money arrives under the parent's name, so the line names the parent, as it always did.
+      r.child && r.parent ? r.parent : twins && r.phone ? t("noName", { tail: r.phone.slice(-4) }) : null,
       r.batch,
       r.left ? tr("status.left") : null,
     ];

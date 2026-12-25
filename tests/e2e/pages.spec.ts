@@ -206,6 +206,7 @@ test.describe("S6c · Several pages per login", () => {
          select batch_id, id, student_id, '${addDays(TODAY, -5)}', 'present' from public.enrollment where id = '${e}'`);
     await p.goto(`/host/batches/${A.batch}`);
     await p.getByTestId("student-row").filter({ hasText: "Kabir" }).click();
+    await p.getByTestId("card-edit").click(); // R2b: the name opens the card, Edit the changes
     await p.getByTestId("edit-joined").fill(addDays(TODAY, -2));
     await p.getByTestId("save-student").click(); // S7d: one Save; the refusal shows in the pinned bar
     await expect(p.getByTestId("student-problem")).toHaveText(/Attendance is already marked on .*The joining date can't be after that\./);

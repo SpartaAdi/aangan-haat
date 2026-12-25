@@ -1,7 +1,6 @@
 "use client";
 
 import { Check, ChevronRight, LogOut, MessageCircle, Pencil, Repeat, RotateCcw, Send, Trash2, UserPlus, X } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
@@ -14,6 +13,7 @@ import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { copyLater } from "@/lib/copy-later";
 import type { PayItem } from "@/lib/fees/pay";
 import type { StudentCardData } from "@/lib/roster/card";
+import { onTap } from "@/lib/on-tap";
 import type { RosterRow } from "@/lib/roster/load";
 import { showPhone } from "@/lib/roster/phone";
 import { notify } from "@/lib/toast";
@@ -25,8 +25,8 @@ import { loadCard } from "./actions";
 import type { RosterBatch } from "./StudentRow";
 
 // What a second tap opens loads then.
-const StudentEdit = dynamic(() => import("./StudentEdit").then((m) => m.StudentEdit), { ssr: false });
-const MoveSheet = dynamic(() => import("./MoveSheet").then((m) => m.MoveSheet), { ssr: false });
+const StudentEdit = onTap(() => import("./sheets").then((m) => m.StudentEdit));
+const MoveSheet = onTap(() => import("./sheets").then((m) => m.MoveSheet));
 
 const box = "rounded-card bg-surface p-4 shadow-card";
 const quiet = "pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-ink-2 underline underline-offset-4";
@@ -134,10 +134,8 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
         batch={batch}
         locale={locale}
         discounts={data?.discounts ?? false}
-        onClose={(saved) => {
-          setView("card");
-          if (saved) void load();
-        }}
+        // Saved or discarded: back to the list, as before. Closed without a change: one step back, to the card.
+        onClose={(done) => (done ? onClose() : setView("card"))}
       />
     );
   if (view === "move" && batch)
@@ -280,8 +278,8 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
 
           {row && batch && (
             <ul className="row-group px-4" data-testid="card-actions">
-              <Act icon={<Pencil />} title={t("edit")} note={t("editNote")} onClick={() => setView("edit")} disabled={!data} testId="card-edit" />
-              {data?.canMove && <Act icon={<Repeat />} title={t("move")} onClick={() => setView("move")} testId="card-move" />}
+              <Act icon={<Pencil />} title={t("edit")} note={t("editNote")} onPointerDown={StudentEdit.warm} onClick={() => setView("edit")} disabled={!data} testId="card-edit" />
+              {data?.canMove && <Act icon={<Repeat />} title={t("move")} onPointerDown={MoveSheet.warm} onClick={() => setView("move")} testId="card-move" />}
               {left ? (
                 <Act icon={<UserPlus />} title={t("backIn")} onClick={() => setStatus("active", t("isBack", { name: title }))} disabled={pending} testId="card-back-in" />
               ) : (
@@ -319,7 +317,7 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
 
 const Waiting = ({ className }: { className: string }) => <div aria-hidden className={cn("rounded-card bg-chip-neutral", className)} data-testid="card-waiting" />;
 
-function Act({ icon, title, note, danger = false, testId, ...rest }: { icon: ReactNode; title: string; note?: string; danger?: boolean; testId: string; onClick: () => void; disabled?: boolean }) {
+function Act({ icon, title, note, danger = false, testId, ...rest }: { icon: ReactNode; title: string; note?: string; danger?: boolean; testId: string; onPointerDown?: () => void; onClick: () => void; disabled?: boolean }) {
   return (
     <li>
       <button type="button" className={cn("pressable flex min-h-14 w-full items-center gap-3 py-2.5 text-left [&>svg:first-child]:size-5.5 [&>svg:first-child]:shrink-0", danger ? "text-danger" : "text-ink [&>svg:first-child]:text-brand")} data-testid={testId} {...rest}>

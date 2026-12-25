@@ -31,7 +31,7 @@ const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-s
  * What changes rarely on a student: names and age group, days, joining date, discount, trial or active. Opened from the
  * student card; one Save for all of it (S7d), and closing with something unsaved asks first.
  */
-export function StudentEdit({ row, batch, locale, discounts, onClose }: { row: RosterRow; batch: RosterBatch; locale: Locale; discounts: boolean; onClose: (saved: boolean) => void }) {
+export function StudentEdit({ row, batch, locale, discounts, onClose }: { row: RosterRow; batch: RosterBatch; locale: Locale; discounts: boolean; onClose: (done: boolean) => void }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
   const router = useRouter();
@@ -276,7 +276,7 @@ export function StudentEdit({ row, batch, locale, discounts, onClose }: { row: R
         stayOpen
         onConfirm={() => {
           setDiscarding(false);
-          onClose(false);
+          onClose(true);
         }}
       />
     </>

@@ -260,9 +260,10 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
     await p.getByTestId("order-row").filter({ hasText: "Asha" }).getByTestId("order-paid-upi").click();
     await expect(p.getByTestId("order-row").filter({ hasText: "Asha" })).toHaveAttribute("data-paid", "1");
     await p.goto("/host/food/payments");
-    await expect(p.getByTestId("unpaid-row")).toHaveCount(2);
-    await expect(p.getByTestId("unpaid-row").filter({ hasText: "Asha" })).toHaveCount(0);
-    const ask = await p.getByTestId("unpaid-row").first().getByTestId("pay-ask-wa").getAttribute("href");
+    await expect(p.getByTestId("unpaid-list").getByTestId("fee-row")).toHaveCount(2);
+    await expect(p.getByTestId("unpaid-list").getByTestId("fee-row").filter({ hasText: "Asha" })).toHaveCount(0);
+    await p.getByTestId("unpaid-list").getByTestId("fee-row").first().getByTestId("fee-open").click();
+    const ask = await p.getByTestId("pay-sheet").getByTestId("ask-wa").getAttribute("href");
     expect(decodeURIComponent(ask!)).toContain(NAME);
   });
 

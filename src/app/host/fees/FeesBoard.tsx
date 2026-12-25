@@ -1,11 +1,11 @@
 "use client";
 
 import { ChevronDown, Download, MessageCircle } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
+import { onTap } from "@/lib/on-tap";
 import type { PayItem } from "@/lib/fees/pay";
 import type { SameUpi } from "@/lib/host/upi";
 import { formatINR } from "@/lib/rules/format";
@@ -13,10 +13,10 @@ import { cn } from "@/lib/utils";
 import { PayButtons, usePay, type Pay } from "./usePay";
 
 // What opens on a tap loads on the first tap.
-const StudentCard = dynamic(() => import("../students/StudentCard").then((m) => m.StudentCard), { ssr: false });
-const PaySheet = dynamic(() => import("./PaySheet").then((m) => m.PaySheet), { ssr: false });
-const RemindSheet = dynamic(() => import("./RemindSheet").then((m) => m.RemindSheet), { ssr: false });
-const UpiSheet = dynamic(() => import("./UpiSheet").then((m) => m.UpiSheet), { ssr: false });
+const StudentCard = onTap(() => import("../students/StudentCard").then((m) => m.StudentCard));
+const PaySheet = onTap(() => import("./sheets").then((m) => m.PaySheet));
+const RemindSheet = onTap(() => import("./sheets").then((m) => m.RemindSheet));
+const UpiSheet = onTap(() => import("./sheets").then((m) => m.UpiSheet));
 
 export type BoardPage = {
   id: string;
@@ -34,6 +34,11 @@ export type BoardPage = {
 };
 
 const link = "pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4";
+/** The chosen page's chip is always in sight, also when an old Payments link chose the last one. */
+const inSight = (chip: HTMLElement | null) => {
+  const row = chip?.closest("ul");
+  if (row && chip) row.scrollLeft += chip.getBoundingClientRect().left - row.getBoundingClientRect().left - 48;
+};
 const tag = "inline-flex shrink-0 items-center rounded-chip px-2.5 py-1 text-small font-semibold";
 
 /**
@@ -82,6 +87,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
   const chip = (id: string | null, name: string) => (
     <li key={id ?? "all"} className="shrink-0">
       <a
+        ref={only === id ? inSight : undefined}
         href={id ? `?p=${id}` : "/host/fees"}
         aria-current={only === id ? "true" : undefined}
         onClick={(e) => {
@@ -143,7 +149,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
           <section key={p.id} className="space-y-1" aria-labelledby={`due-${p.id}`} data-testid="fees-due" data-page={p.id}>
             <Title id={`due-${p.id}`} n={due.length}>{here.length > 1 ? t("notPaidOn", { page: nameOf(p) }) : t("notPaid")}</Title>
             {ask.length > 0 && (
-              <button type="button" onClick={() => setRemind(ask)} className={link} data-testid="remind-all">
+              <button type="button" onPointerDown={RemindSheet.warm} onClick={() => setRemind(ask)} className={link} data-testid="remind-all">
                 <MessageCircle className="size-5 shrink-0" aria-hidden />
                 {ask.length === 1 ? t("remind") : t("remindAll", { n: ask.length })}
               </button>
@@ -238,7 +244,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
                 <p className="break-words text-body text-ink-2">
                   {several ? tf("upiFor", { page: p.name }) : tf("upiTitle")}: <b className="break-all text-ink" data-testid="upi-id">{p.upi}</b>
                 </p>
-                <button type="button" onClick={() => setUpiOf(p.id)} aria-label={t("upiMoreLabel", { id: p.upi })} className={link} data-testid="upi-open">
+                <button type="button" onPointerDown={UpiSheet.warm} onClick={() => setUpiOf(p.id)} aria-label={t("upiMoreLabel", { id: p.upi })} className={link} data-testid="upi-open">
                   {t("upiMore")}
                 </button>
               </div>
@@ -248,7 +254,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
                   <p className="break-words text-body-strong text-ink">{several ? t("upiAddFor", { page: p.name }) : t("upiAdd")}</p>
                   <p className="mt-1 text-small text-ink-2">{t("upiAddNote")}</p>
                 </div>
-                <button type="button" onClick={() => setUpiOf(p.id)} className="pressable min-h-12 w-full rounded-card bg-brand-tint px-4 text-body font-bold text-lead-ink" data-testid="upi-open">
+                <button type="button" onPointerDown={UpiSheet.warm} onClick={() => setUpiOf(p.id)} className="pressable min-h-12 w-full rounded-card bg-brand-tint px-4 text-body font-bold text-lead-ink" data-testid="upi-open">
                   {t("upiAdd")}
                 </button>
               </div>
@@ -306,9 +312,12 @@ function PayRow({ item, pay, said = false, onOpen }: { item: PayItem; pay: Pay; 
       data-status={item.state}
       data-kind={item.kind}
     >
-      <button type="button" onClick={onOpen} className="pressable min-h-13 min-w-0 flex-[1_1_7.5rem] text-left" data-testid="fee-open">
+      <button type="button" onPointerDown={item.student ? StudentCard.warm : PaySheet.warm} onClick={onOpen} className="pressable min-h-13 min-w-0 flex-[1_1_7.5rem] text-left" data-testid="fee-open">
         <span className="block break-words text-body-strong text-ink">{item.name}</span>
-        <span className="block break-words text-small text-ink-2">{item.facts}</span>
+        <span className="block break-words text-small text-ink-2">
+          {/* The amount is the one dark word of the line. */}
+          {item.facts.split(/(₹[\d,]+)/).map((x, i) => (i === 1 ? <span key={i} className="num-value text-ink">{x}</span> : x))}
+        </span>
         {item.why && <span className="block break-words text-small text-ink-3">{item.why}</span>}
       </button>
       {done ? (

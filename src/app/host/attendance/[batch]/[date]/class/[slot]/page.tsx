@@ -1,3 +1,4 @@
+import { CalendarDays } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import type { Locale } from "@/i18n/config";
@@ -80,6 +81,7 @@ export default async function MarkSlotPage({ params }: { params: Promise<{ batch
         otherDay={<OtherDay dateText={dayDate(date, locale)} />}
         save={saveSlotMarks.bind(null, slot)}
         base={base}
+        emptyIcon={<CalendarDays />}
       />
       <DaySheets batches={batches} batchId={batch} days={sheet.batch.days} date={date} today={today} locale={locale} />
     </>

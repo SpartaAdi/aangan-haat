@@ -1,16 +1,14 @@
 "use client";
 
 import { Search, UserPlus, X } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { findStudents } from "./find";
-import { StudentRow, useFreshList, type RosterBatch, type StudentItem } from "./StudentRow";
+import { StudentCard, StudentRow, useFreshList, type RosterBatch, type StudentItem } from "./StudentRow";
 
 // The card (a sheet) loads on the first tap on a name.
-const StudentCard = dynamic(() => import("./StudentCard").then((m) => m.StudentCard), { ssr: false });
 
 /** The find box shows from this many students; a shorter list is read faster than it is searched. */
 const FIND_FROM = 9;

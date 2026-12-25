@@ -252,8 +252,11 @@ test("R2b-25 · Edit: every typed word is saved, also after “no internet”; t
   await expect(boxes.getByRole("textbox").nth(1)).toHaveValue("Aanya R");
   await p.unroute("**/host/students**");
   await save.click();
-  await ready(p);
+  await expect(toast(p, "Saved")).toBeVisible();
+  await expect(p.getByRole("dialog")).toHaveCount(0); // back to the list
   expect(sql(`select concat_ws('|', s.parent_name, s.child_first_name, e.discount_pct, e.discount_reason) from public.enrollment e join public.student s on s.id = e.student_id where e.id = '${kid.Aanya}'`)).toBe("Sunita Rao|Aanya R|10|sibling");
+  await settled(p);
+  await openCard(p, "Aanya R");
   await expect(card(p).getByTestId("card-fee")).toContainText("₹1,350");
   await expect(card(p).getByTestId("card-why")).toHaveText("₹1,500 → ₹1,350 · 10% Sibling");
 });

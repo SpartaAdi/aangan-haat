@@ -1,6 +1,6 @@
 # Aangan Haat · Redesign plan (R0)
 
-**Status: APPROVED by Aditya, 24 Dec 2026.** Built so far: **R1** and **R2a** (part 15 says which run is BUILT). Each run starts only when Aditya says so. Before the approval every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
+**Status: APPROVED by Aditya, 24 Dec 2026.** Built so far: **R1**, **R2a** and **R2b part 1** (part 15 says which run is BUILT). Each run starts only when Aditya says so. Before the approval every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
 Try it: `prototype.html` (Aditya has a private link; the file itself opens in any browser) · Neighbour test, after the build runs: `TRY-IT.md` · Before and after: `shots/`
 
 ## Aditya's answers, 24 Dec 2026
@@ -46,6 +46,21 @@ Try it: `prototype.html` (Aditya has a private link; the file itself opens in an
 | **4** | §7 joins Fees and Payments for a host with two kinds of page | The Fees tile shows both numbers. Fees and Message open today's screens, with two buttons at the top to switch: "Class fees · Food payments" and "Parents · Today's menu". The joint list: **R2b** |
 
 Told Aditya at the same time, no objection: a host with classes and services sees **People**; food and things made at home share **Orders**; a host with only events still has no bar; "Add your first batch" stays on My page until R4a; a tap on a student opens today's student sheet until R2b.
+
+## Aditya's answers after R2a, 25 Dec 2026 ("Yes")
+| | Question | Answer |
+|---|---|---|
+| **The weak `@critical` check** | `s13a-helpers.spec.ts` › "insights: class cards…" counts the number inside each card too, and passes only before the page has loaded | **May be fixed:** wait for the list, count only the cards, keep the limit of 4. Nothing else in it changes. Done in R2b |
+| **★ R2a-a** | Tabs for a host with only events | **Yes, but only together with switching Events on.** Not in any redesign run |
+
+## Aditya's answers for R2b, 25 Dec 2026 ("Go with the defaults")
+| | Where the plan and the app disagreed | Answer |
+|---|---|---|
+| **1** | "Move" on the student card: neither the app nor the database could move a student | Build it, only between batches of the same page. Past attendance and this month's fee stay with the old batch; the new batch's fee starts on the 1st of next month, so nobody pays twice. The parent's yes (`child-5`) stays valid: same host, same page, same data |
+| **2** | Fees showed one month at a time, so an older unpaid month was easy to miss | A small group under this month's list: "Earlier months · not paid yet", each month with its own UPI / Cash. The count on Today stays this month's |
+| **3** | "Database: none" for R2b, but safe paying, Undo and Move need functions | Small additive functions: yes. No new table, no changed data; the old app keeps working |
+| **4** | "Every week" on Change time leaves this week as it is; Edit batch changes the time at once | "Every week" starts next Monday. If a batch has different times on different days, the host picks the day. Edit batch still changes the time at once, with the line "This changes this week too." **(R2b part 2)** |
+| **5** | One run or two | Two sessions, split as the brief says: part 1 Fees and the student card, part 2 Message, Change time and Extra class |
 
 ## In plain English
 
@@ -958,7 +973,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 |---|---|---|---|---|---|
 | **R1 · New clothes** · **BUILT** (24–25 Dec 2026; `docs/handoff-R1-2026-12-25.md`) | The look's colours, sizes and parts on every screen. Small button for language and text size. One-tap pill. One prompt at a time (without tools). All renames that don't move a screen. Dates in letters (G.5), ended events (G.6), the three accessibility faults (G.4), untrue lines (C.7), the full address in `more_row_tap` (E.3). Logo, icon, share picture, error, empty and offline screens. **Bars stay as they are** | None | Shared part 149.9 → ≤ 150; Mark attendance ≤ 161.4; class page ≤ 168.4 | `phone-layout`, a11y, icons, share picture, language, prompts, events | Sign-in, consent words unchanged, attendance, privacy pages |
 | **R2a · Today and Students** · **BUILT** (25 Dec 2026; `docs/handoff-R2a-2026-12-25.md`) | Four host tabs. Today for the person. Students tab with find box and batch strip. Orders and Jobs in the same place for other hosts. Batch screen. Attendance in two columns. My page and More in their first new shape, so that no row is lost | None | Today ≤ 160; Students ≤ 160; Mark attendance ≤ 161.4 | host-today, batches, attendance, food-today, jobs, two-page host | Attendance, host sees only own students, RLS |
-| **R2b · Fees and messages** | Student card. Paid in the row with Undo. Remind all, one by one. Copy on both messages (C.3). Message in one screen. Change time with "Every week" and its message. Hint about the child's name (A.8). Tiffin payments in Excel | None | Fees ≤ 162; Message ≤ 163; student card ≤ 30 on tap | fees, message, time change, extra class, roster, exports | **Money**, message goes only to own parents, attendance |
+| **R2b · Fees and messages** · **part 1 BUILT** (25 Dec 2026; `docs/handoff-R2b-part1-2026-12-25.md`): student card with Move, one Fees list, paid in the row with Undo, Remind all, Copy, earlier months, tiffin in Excel, A.8. **Part 2 to come:** Message, Change time, Extra class | Student card. Paid in the row with Undo. Remind all, one by one. Copy on both messages (C.3). Message in one screen. Change time with "Every week" and its message. Hint about the child's name (A.8). Tiffin payments in Excel | None planned; Aditya's answer 3 (25 Dec): small additive functions, `20270113100000_r2b_fees.sql` | Fees ≤ 162; Message ≤ 163; student card ≤ 30 on tap | fees, message, time change, extra class, roster, exports | **Money**, message goes only to own parents, attendance |
 | **R3a · The front door** | Host's page, with its facts line, the legal links at the foot and the word on the WhatsApp button (`legal.spec.ts` and `s13e-trust.spec.ts` hold the first two). Trial that remembers. Mobile first sign-in. Name and ticks on one screen. Home without questions; tower when needed (G.1). Old set-up addresses open Home | None (columns stay, new rows leave them empty) | Page ≤ 159; Home ≤ 161; trial sheet ≤ 30 | listing, trial, sign-in, consent, onboarding, search, legal, trust | **Sign-in, consent, privacy, children** |
 | **R3b · The parent's side** | Three resident tabs. Child strip. "Can't come?". My classes. Shorter class page. Alerts folded by day. One legal line renamed | None | Home ≤ 162; class page ≤ 166 (from 168.4) | activities, class page, updates, saved, deletion | Parent sees only own child, consent card, privacy |
 | **R4a · Becoming a host** | Set-up in 8 screens. My page final. Send for checking, then one last "Go live" button (★5 waits for the lawyer). More rows in Download my data (A.14); half-finished sign-ups (A.17) | 1 nullable column for "asked to go live", 1 for the tick's time and version if none fits | Set-up ≤ 163; My page ≤ 163 | onboarding-host, publish, claim, admin approve, data export | **Consent and Host Agreement tick, food can't go live without FSSAI**, admin rules |
@@ -974,14 +989,14 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **G.1** Set-up asks for interests and children's ages | Not asked any more. Columns `interests`, `kid_age_bands`, `no_kids` stay | R3a |
 | **C.7** "We show classes that fit" isn't true | The line goes with the question | R3a |
 | **C.7** "Tell neighbours" isn't true | "Ask for it. When 2 neighbours want the same thing, it shows here. Never your name." (Aditya's answer 3) | R1 |
-| **C.3** No Copy on the absent-child message and the fee reminder | Copy beside WhatsApp on both, and in "one by one" | R2b |
-| **C.3** Tiffin payments are in no Excel | In the orders file | R2b |
+| **C.3** No Copy on the absent-child message and the fee reminder | Copy beside WhatsApp on both, and in "one by one" | R2b, done 25 Dec |
+| **C.3** Tiffin payments are in no Excel | In the orders file | R2b, done 25 Dec |
 | **G.5** Dates that look like mm/dd | Always "Thu, 24 Dec"; own day chips; limits on the tiffin start date | R1 |
 | **G.6** Ended or cancelled event says "You're going" | "This event is over" or "Cancelled by the host"; the unused line `page.food` goes | R1 |
 | **G.4** Attendance rows hide the parent's note from screen readers | The note is part of the row's spoken name | R1 |
 | **G.4** Quick filters don't say if they are on | Say "on" or "off" | R1 |
 | **G.4** More has no main heading | Has one | R1 |
-| **A.8** The child's name before the parent joined | "Leave the name blank. The parent fills it in when they join." under the box | R2b |
+| **A.8** The child's name before the parent joined | "Leave the name blank. The parent fills it in when they join." under the box | R2b, done 25 Dec |
 | **E.1** Error reports would start in the browser as soon as the key is set | Server only, no replay, a test that nothing personal leaves; then Aditya sets the key | R1 |
 | **E.3** `more_row_tap` carries an address with ids | Row name only | R1 |
 | **A.14** Download my data misses some rows | Agreement tick, food declaration, FSSAI checks, tiffin notices and money, order tower, flat and notes | R4a |
@@ -995,7 +1010,8 @@ Each waits for Aditya's yes (level 2 in the brief). The last column has the answ
 |---|---|---|---|---|---|
 | **★ R1-a · No price talk on a finished event** | R1 | A cancelled or finished event still shows "₹200 per person" and "For the whole event. Pay the host directly." under "Cancelled by the host" | Nobody pays for something that isn't happening. The words are about money, so they were left alone | Small: hide two lines when the event is over or cancelled; one test | **Aditya, 25 Dec 2026: yes, in R3b** |
 | **★ R1-b · Sheets that open faster** | R1 | On a slow phone (Pixel 5 profile, Fast 4G, 4× slower processor) the trial sheet and the date sheet in Mark attendance take about 0.4 s to open; the target is 0.3 s. It was the same before R1 (measured side by side) | The two most used sheets feel instant | Medium: a lighter sheet, or draw the first line before the rest loads. No new tool | **Aditya, 25 Dec 2026: yes. The date sheet in R2a, the trial sheet in R3a** |
-| **★ R2a-a · Tabs for a host with only events** | R2a | A host whose only page is an event page has no bar at the bottom, so there are no tabs; they reach everything from My page. It was so before R2a, and Events is still switched off | Every host's app has the same shape, and Today can show the next event and how many are coming | Small to medium: "Events" as the word on the second tab, one card on Today; no new data | **Yes, but only together with switching Events on.** Nobody has such a page today. Waits for Aditya |
+| **★ R2a-a · Tabs for a host with only events** | R2a | A host whose only page is an event page has no bar at the bottom, so there are no tabs; they reach everything from My page. It was so before R2a, and Events is still switched off | Every host's app has the same shape, and Today can show the next event and how many are coming | Small to medium: "Events" as the word on the second tab, one card on Today; no new data | **Aditya, 25 Dec 2026: yes, but only together with switching Events on.** Not in any redesign run |
+| **★ R2b-a · Remind all goes on where you stopped, also after the phone closed the app** | R2b | "Remind all" knows for whom WhatsApp was opened only while the app is open. A phone short of memory may close Aangan while WhatsApp is in front; then the list starts again at the first parent, and the host taps **Skip**. Remembering it on the phone needs a phrase in Privacy › "On your phone", which lists what is kept there. The same list also doesn't name an older memory: "Opened ✓" at an absent child's parent (since S6a) | Nobody is reminded twice by mistake | Small: a few lines of code, numbers of fees only, for one day, never sent to us. One phrase inside `launch-1`, "for which parents you opened WhatsApp today" (HI, for the record: "आज आपने किन माता-पिता के लिए WhatsApp खोला"), logged, lawyer row 80 | Advice: yes, both memories with the one phrase, while there are no real residents (8/10). **Waiting for Aditya** |
 
 ## 16. Costs
 

@@ -1,23 +1,22 @@
 "use client";
 
 import { UserPlus, Users } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { Button } from "@/components/ui/button";
+import { onTap } from "@/lib/on-tap";
 import { notify } from "@/lib/toast";
-import { StudentRow, useFreshList, type RosterBatch, type StudentItem } from "../../students/StudentRow";
+import { StudentCard, StudentRow, useFreshList, type RosterBatch, type StudentItem } from "../../students/StudentRow";
 import { archiveBatch } from "../actions";
 
 export type { RosterBatch };
 
 // Sheets load on first open: the roster screen itself stays small on a ₹12k phone.
 // The sheet library (Vaul) loads on first use, so the roster stays under the 170 KB budget.
-const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
-const StudentCard = dynamic(() => import("../../students/StudentCard").then((m) => m.StudentCard), { ssr: false });
+const ConfirmSheet = onTap(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet));
 
 export function RosterView({ batch, rows }: { batch: RosterBatch; rows: Omit<StudentItem, "batch">[] }) {
   const t = useTranslations("roster");

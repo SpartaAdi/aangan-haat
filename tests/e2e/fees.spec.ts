@@ -96,8 +96,8 @@ test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {
     await p.getByTestId("tile-fees").click();
     await p.waitForURL("**/host/fees");
     await expect(p.getByTestId("fees-month-name")).toHaveText(new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${MONTH}-01T00:00:00Z`)));
-    await expect(p.getByText("Collected").locator("..")).toContainText("₹0");
-    await expect(p.getByText("Not paid yet").first().locator("..")).toContainText("₹2,850");
+    await expect(p.getByTestId("fees-received")).toContainText("₹0");
+    await expect(p.getByTestId("fees-to-come")).toContainText("₹2,850");
     const a = p.getByTestId("fee-row").filter({ hasText: "Aarav" });
     await expect(a).toContainText("₹1,500 → ₹1,350 · 10% Sibling");
     await expect(p.getByTestId("fees-next")).toHaveAttribute("aria-disabled", "true");
@@ -106,12 +106,14 @@ test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {
 
   test("2 · UPI ID: a wrong one is refused; priya@okicici saves; the ₹1 test link pays her own ID", async () => {
     const p = host.page;
+    await p.getByTestId("upi-open").click();
     await p.getByTestId("upi-input").fill("priya");
     await p.getByTestId("upi-save").click();
     await expect(p.getByTestId("upi-problem")).toContainText("doesn't look like a UPI ID");
     await p.getByTestId("upi-input").fill("priya@okicici");
     await p.getByTestId("upi-save").click();
     await expect(p.getByTestId("upi-id")).toHaveText("priya@okicici");
+    await p.getByTestId("upi-open").click();
     await expect(p.getByTestId("upi-test")).toHaveAttribute("href", /^upi:\/\/pay\?pa=priya%40okicici&pn=Test&am=1.00&cu=INR/);
     await p.getByTestId("upi-copy").click();
     await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Copied" })).toBeVisible();
@@ -148,31 +150,39 @@ test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {
     const said = p.getByTestId("fees-said").getByTestId("fee-row");
     await expect(said).toHaveCount(1);
     await expect(said).toContainText("Aarav");
-    await said.click();
-    await expect(p.getByTestId("fee-said")).toBeVisible();
-    await p.getByTestId("fee-paid-upi").click();
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Marked paid · ₹1,350" })).toBeVisible();
+    await said.getByTestId("fee-open").click();
+    await expect(p.getByTestId("card-said")).toBeVisible();
+    await p.getByTestId("card-fee").getByTestId("pay-ask").click();
+    await p.getByTestId("card-fee").getByTestId("pay-upi").click();
+    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Aarav · ₹1,350 paid by UPI" })).toBeVisible();
     await expect.poll(() => due(aarav, "status") + ":" + due(aarav, "paid_method")).toBe("paid:upi");
-    await expect(p.getByText("Collected").locator("..")).toContainText("₹1,350");
+    await expect(p.getByTestId("fees-received")).toContainText("₹1,350");
+    await p.keyboard.press("Escape"); // R2b: the student card stays open after paying
+    await p.getByTestId("fees-paid").locator("summary").click();
     await expect(p.getByTestId("fees-paid").getByTestId("fee-status")).toHaveText("Paid · UPI");
   });
 
   test("5 · Bina: WhatsApp reminder to her parent's number with the amount and UPI ID; cash → ₹0 not paid; undo", async () => {
     const p = host.page;
-    await p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Bina" }).click();
-    const href = (await p.getByTestId("fee-remind").getAttribute("href"))!;
+    await p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Bina" }).getByTestId("fee-open").click();
+    const href = (await p.getByTestId("fee-remind-wa").getAttribute("href"))!;
     expect(href).toContain(`91${binaPhone}`);
     const text = decodeURIComponent(href.split("text=")[1]!);
     expect(text).toContain("Hello Ritu! A gentle reminder: Bina's");
     expect(text).toContain("₹1,500");
     expect(text).toContain("priya@okicici");
     expect(text).toContain("— Priya");
-    await p.getByTestId("fee-paid-cash").click();
-    await expect(p.getByText("Not paid yet").first().locator("..")).toContainText("₹0");
-    await expect(p.getByText("Collected").locator("..")).toContainText("₹2,850");
-    await p.getByTestId("fees-paid").getByTestId("fee-row").filter({ hasText: "Bina" }).click();
-    await p.getByTestId("fee-undo").click();
-    await expect(p.getByText("Not paid yet").first().locator("..")).toContainText("₹1,500");
+    await p.getByTestId("card-fee").getByTestId("pay-ask").click();
+    await p.getByTestId("card-fee").getByTestId("pay-cash").click();
+    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Bina · ₹1,500 paid in cash" })).toBeVisible();
+    await expect(p.getByTestId("fees-to-come")).toContainText("₹0");
+    await expect(p.getByTestId("fees-received")).toContainText("₹2,850");
+    await p.keyboard.press("Escape");
+    // "Paid" is a closed line at the end; it may still be open from the step before.
+    if ((await p.getByTestId("fees-paid").getAttribute("open")) === null) await p.getByTestId("fees-paid").locator("summary").click();
+    await p.getByTestId("fees-paid").getByTestId("fee-row").filter({ hasText: "Bina" }).getByTestId("fee-open").click();
+    await p.getByTestId("card-fee").getByTestId("pay-back").click();
+    await expect(p.getByTestId("fees-to-come")).toContainText("₹1,500");
   });
 
   test("6 · Parent sees Paid · UPI", async () => {
@@ -199,9 +209,10 @@ test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {
   test("8 · Excel download; audit keeps the count only; the month switcher goes back and forward", async () => {
     const p = host.page;
     // S7c bug: a waived ("No fee this month") row exported its stored amount; now Amount = 0, Fee = the usual fee.
-    await p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Bina" }).click();
-    await p.getByTestId("fee-waive").click();
+    await p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Bina" }).getByTestId("fee-open").click();
+    await p.getByTestId("card-fee").getByTestId("pay-waive").click();
     await expect(p.getByTestId("fees-waived").getByTestId("fee-row").filter({ hasText: "Bina" })).toContainText("₹0");
+    await p.keyboard.press("Escape");
     const [download] = await Promise.all([p.waitForEvent("download"), p.getByTestId("fees-export").click()]);
     expect(download.suggestedFilename()).toBe(`aangan-fees-${MONTH}.xlsx`);
     const rows = await sheet((await download.path())!);
@@ -246,27 +257,32 @@ test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {
          insert into public.enrollment (batch_id, student_id, joined_on) select '${b2}', s.id, '${addDays(TODAY, -40)}' from s`);
     const p = host.page;
     await p.goto("/host/fees");
-    const groups = p.getByTestId("fees-page");
+    // R2b: one list with a chip per page; each page's own group and its own UPI line stand in it.
+    const groups = p.getByTestId("upi-line");
+    const due2 = p.locator(`[data-testid="fees-due"][data-page="${second}"]`);
     await expect(groups).toHaveCount(2);
-    await expect(p.getByTestId("fees-page-name")).toHaveText([PAGE, PAGE2]);
+    await expect(p.getByTestId("page-chip")).toHaveText(["All", PAGE, PAGE2]);
+    await expect(due2).toContainText(PAGE2);
     // Page 1: Aarav waived (₹0), Bina waived (₹0) → nothing collected, nothing pending; page 2: Chirag ₹800 pending.
-    await expect(p.getByText("Not paid yet").first().locator("..")).toContainText("₹800");
-    await expect(groups.nth(1).getByTestId("fee-row").filter({ hasText: "Chirag" })).toContainText("₹800");
+    await expect(p.getByTestId("fees-to-come")).toContainText("₹800");
+    await expect(due2.getByTestId("fee-row").filter({ hasText: "Chirag" })).toContainText("₹800");
     await expect(groups.nth(0).getByTestId("upi-id")).toHaveText("priya@okicici");
     // The second page has no UPI ID yet: its own card asks for one, and saves it to that page only.
     // On WebKit a tap or text before the screen has started up is lost (same class as the S3a flat box): wait until
     // the Save button is live, and check the value before saving.
-    await untilLive(groups.nth(1).getByTestId("upi-save"));
-    await groups.nth(1).getByTestId("upi-input").fill("artcorner@okaxis");
-    await expect(groups.nth(1).getByTestId("upi-input")).toHaveValue("artcorner@okaxis");
-    await groups.nth(1).getByTestId("upi-save").click();
+    await untilLive(groups.nth(1).getByTestId("upi-open"));
+    await groups.nth(1).getByTestId("upi-open").click();
+    await p.getByTestId("upi-input").fill("artcorner@okaxis");
+    await expect(p.getByTestId("upi-input")).toHaveValue("artcorner@okaxis");
+    await p.getByTestId("upi-save").click();
     await expect(groups.nth(1).getByTestId("upi-id")).toHaveText("artcorner@okaxis");
     expect(sql(`select upi_id from public.business where id = '${second}'`)).toBe("artcorner@okaxis");
     expect(sql(`select upi_id from public.business where id = '${businessId}'`)).toBe("priya@okicici");
     // The reminder for Chirag asks for the second page's UPI ID.
-    await groups.nth(1).getByTestId("fee-row").filter({ hasText: "Chirag" }).click();
-    expect(decodeURIComponent((await p.getByTestId("fee-remind").getAttribute("href"))!.split("text=")[1]!)).toContain("artcorner@okaxis");
+    await due2.getByTestId("fee-row").filter({ hasText: "Chirag" }).getByTestId("fee-open").click();
+    expect(decodeURIComponent((await p.getByTestId("fee-remind-wa").getAttribute("href"))!.split("text=")[1]!)).toContain("artcorner@okaxis");
     expect(await noHorizontalOverflow(p)).toBe(true);
+    await p.keyboard.press("Escape");
     const before = Number(sql(`select coalesce(sum(hits), 0) from private.rate_hit where bucket = 'fees_export' and key_hash = md5('${host.id}')`));
     const [download] = await Promise.all([p.waitForEvent("download"), p.getByTestId("fees-export").click()]);
     const rows = await sheet((await download.path())!);

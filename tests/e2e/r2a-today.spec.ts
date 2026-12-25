@@ -221,13 +221,14 @@ test("R2a-6 · classes and a kitchen: People; both on Today in 0 taps; Fees says
   await p.waitForURL("**/host/students");
   await p.getByTestId("door-switch").getByRole("link", { name: "Orders" }).click();
   await expect(p.getByTestId("order-row").filter({ hasText: "Sana" })).toBeVisible();
-  // Fees and Message open today's screens, with the other one on top.
+  // Fees is one list with a chip per page (R2b); Message still has the other one on top.
   await p.goto("/host/today");
   await p.getByTestId("tile-fees").click();
   await p.waitForURL("**/host/fees");
-  await expect(p.getByTestId("door-switch")).toContainText("Class fees");
-  await p.getByTestId("door-switch").getByRole("link", { name: "Food payments" }).click();
-  await expect(p.getByTestId("unpaid-row").filter({ hasText: "Sana" })).toBeVisible();
+  await expect(p.getByTestId("fees-due").first()).toBeVisible();
+  await expect(p.getByTestId("unpaid-list").getByTestId("fee-row").filter({ hasText: "Sana" })).toBeVisible();
+  await p.locator(`[data-testid="page-chip"][href*="p="]`).last().click();
+  await expect(p.getByTestId("unpaid-list").getByTestId("fee-row").filter({ hasText: "Sana" })).toBeVisible();
   await p.goto("/host/today");
   await p.getByTestId("tile-message").click();
   await p.waitForURL("**/host/message");

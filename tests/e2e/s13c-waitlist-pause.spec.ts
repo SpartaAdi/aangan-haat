@@ -167,8 +167,8 @@ test.describe("S13c · Waitlist and pause", () => {
     const p = host.page;
     await p.goto("/host/fees");
     const row = p.getByTestId("fee-row").filter({ hasText: "Kabir" });
-    await untilLive(row);
-    await row.click();
+    await untilLive(row.getByTestId("fee-open"));
+    await row.getByTestId("fee-open").click();
     await expect(p.getByTestId("fee-pause")).toHaveText("Pause for some days");
     await p.getByTestId("fee-pause").click();
     await p.waitForURL((u) => u.pathname === "/host/fees/pause");

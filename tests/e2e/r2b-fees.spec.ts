@@ -280,6 +280,7 @@ test("R2b-6 · a class page and a kitchen in one list: own chip, own UPI ID, own
   await p.goto("/host/food/payments");
   await expect(p).toHaveURL(new RegExp(`/host/fees\\?p=${food}$`));
   await expect(p.getByTestId("fees-summary")).toContainText("The last 30 days");
+  await expect(p.getByTestId("page-chip").filter({ hasText: KITCHEN }), "the chosen chip isn't cut off").toBeInViewport({ ratio: 0.95 });
   await expect(p.getByTestId("unpaid-list").getByTestId("fee-row")).toHaveCount(2); // 29 days old still counts
   await expect(p.getByTestId("dues").getByTestId("fee-row")).toHaveCount(2);
 
@@ -365,7 +366,15 @@ test("R2b-8 · Remind all: above the list, one parent after another, “opened�
   expect(seen.size, "six different parents").toBe(6);
   await expect(p.getByTestId("remind-done")).toBeVisible();
   await expect(p.getByRole("dialog")).not.toContainText(/\bsent\b/i);
-  // Nobody is marked paid by a reminder, and today's list is remembered.
+  // Opened again: nobody is asked twice by accident, and she can still start over. Nothing about it stays on the phone.
+  await p.getByTestId("remind-close").click();
+  await expect(p.getByRole("dialog")).toHaveCount(0);
+  await all.click();
+  await expect(p.getByTestId("remind-today")).toContainText("already opened for 6 parents today");
+  await p.getByTestId("remind-again").click();
+  await expect(p.getByTestId("remind")).toHaveAttribute("data-at", "1");
+  expect(await p.evaluate(() => Object.keys(window.localStorage).filter((k) => /remind/i.test(k))), "Privacy names no such memory").toEqual([]);
+  // Nobody is marked paid by a reminder.
   expect(sql(`select count(*) from public.due where business_id = '${dance}' and period = '${MONTH}' and status = 'due'`)).toBe("6");
 });
 

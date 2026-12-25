@@ -175,6 +175,7 @@ test.describe("S5 · batches + roster", { tag: "@critical" }, () => {
     const p = host.page;
     await p.goto(batchUrl);
     await openStudent(p, others[0]!.slice(-4));
+    await p.getByTestId("card-edit").click(); // R2b: the name opens the card, Edit the changes
     // S7d: one "Save changes" pinned at the bottom, off until something changes; status chips wait for it too.
     const save = p.getByTestId("save-student");
     await expect(save).toBeDisabled();
@@ -322,13 +323,14 @@ test.describe("S5 · batches + roster", { tag: "@critical" }, () => {
     await q.goto(batchUrl);
     await expect(q.locator("html")).toHaveAttribute("data-text", "large");
     await q.getByTestId("student-row").first().click();
+    await q.getByTestId("card-edit").click();
     const saveBtn = q.getByTestId("save-student");
     await expect(saveBtn).toHaveText("बदलाव सेव करें");
     await expect(saveBtn).toBeInViewport();
     const fits = (sel: string) => q.locator(sel).evaluateAll((els) => els.every((el) => el.scrollWidth <= el.clientWidth + 1));
     expect(await fits("[data-vaul-drawer] button, [data-vaul-drawer] h2, [data-vaul-drawer] p")).toBe(true);
     expect((await saveBtn.boundingBox())!.height).toBeGreaterThanOrEqual(52);
-    await q.getByTestId("status-left").click(); // the first row is never Left: this is a change
+    await q.locator('[data-testid^="status-"][aria-checked="false"]').first().click(); // Trial or Active, whichever it isn't: a change ("Left" is a row on the card since R2b)
     await q.keyboard.press("Escape");
     await expect(q.getByText("बदलाव छोड़ दें?")).toBeVisible();
     expect(await fits("[data-vaul-drawer] button")).toBe(true);

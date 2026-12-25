@@ -1,4 +1,4 @@
-import { CalendarX2 } from "lucide-react";
+import { CalendarDays, CalendarX2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -151,6 +151,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
         otherDay={<OtherDay dateText={dayDate(date, locale)} />}
         save={saveMarks.bind(null, batch, date)}
         base={`/host/attendance/${batch}/${date}`}
+        emptyIcon={<CalendarDays />}
         makeupText={[
           t("addFromOther"),
           <>
