@@ -88,3 +88,19 @@ Fees and Message keep working exactly as today until R2b; only their doors chang
 
 ## Old addresses
 `/host/batches` → `/host/students` · `/host/today/add` → `/host/today/extra`. All other addresses stay.
+
+## Checked after building (25 Dec 2026)
+All words, buttons and links of the old host screens (`5435faa`) were compared by script with the new code, then walked in the running app. **Every fact, price, safety, privacy, consent and legal line is there.** What is not there any more:
+
+| Line | Why |
+|---|---|
+| "Your classes", every batch a second time on Today, with "See all" and "Show fewer" | PLAN.md 19c: the Students tab holds the batches |
+| What a batch is, and how to add students (two tips) | 19c: the button says what comes next |
+| "Tap again for present" on Mark attendance | 19c: the line above the names says it |
+| "Active" and "Parent confirmed" on every row | 19c: only the exception shows. Both facts are on the student's sheet |
+| "Want to start something new?" on a live page | 19c: More → Learn for hosts |
+| "Your batches run on other days" | Said better: the next class with its day |
+| "All present", "Change date", "Today and coming up", "None today" | New words for the same button or fact: "Mark all 12 present", "Other day", the days themselves, a number |
+| "12 of 14 seats taken · **2 seats left**" | The first half says it; the page for neighbours still says how many are left |
+
+Still there on purpose until R2b: "Only you see the discount", saving an extra class and telling parents as two steps.

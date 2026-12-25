@@ -137,7 +137,8 @@ test.describe("S9c · host", () => {
     const rows = p.getByTestId("batch-actions").getByRole("link");
     const ids = await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
     expect(ids.filter((x) => x !== "attendance-link")).toEqual(["change-time-link", "cancel-day-link", "extra-class-link", "message-link", "edit-batch-link"]);
-    for (let i = 0; i < ids.length; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // 44 px, measured to a hundredth: the browser reports 43.99998 for a 44 px row at some positions.
+    for (let i = 0; i < ids.length; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThan(43.99);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
   });
 

@@ -160,8 +160,7 @@ test.describe("S9d · bundle diet", () => {
     // ★ R1-b: the two lists are in the page already, so opening them asks the network for no code at all.
     // (The first finger on the screen also fetches the message box, for "Saved" and Undo; that is taken out first.)
     await p.getByTestId("att-row").first().dispatchEvent("pointerdown");
-    await expect.poll(() => got.length).toBeGreaterThan(0);
-    await p.waitForTimeout(400);
+    await expect(p.locator('section[aria-live="polite"][aria-relevant]')).toBeAttached(); // the message box stands: its code is here
     await settled(got);
     const before = got.length;
     const ms: Record<string, number[]> = {};

@@ -20,6 +20,7 @@ Rules
 | page (a host's page) | पेज | Not पन्ना |
 | your page | आपका पेज | In a sentence |
 | My page (the tab, titles) | मेरा पेज | R1 |
+| Students / Orders / Jobs / People (the second tab of a host) | स्टूडेंट / ऑर्डर / काम / लोग | R2a: one word that fits the host's work. People = two kinds of work |
 | My activities (the tab, titles) | मेरी ऐक्टिविटी | R1: one spelling, ऐ- not ए-. Becomes My classes in R3b |
 | free | फ़्री | R1: not मुफ़्त. Legal texts keep theirs |
 | class / classes | क्लास | Said in English, written in Devanagari |

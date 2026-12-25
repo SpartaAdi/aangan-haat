@@ -29,3 +29,16 @@ Left: today's app, running on a test database. Right: the prototype. Both at 320
 Left: the app before R1. Right: R1. Both 390 px wide, on a test database with invented names. The dates differ by a day because the pictures were taken a day apart. "After" is the iPhone's engine, except Home (Chrome's, because the iPhone engine on this machine has no microphone button).
 
 [Today](r1/01-today.webp) · [Mark attendance](r1/02-attendance.webp) · [Home](r1/03-home.webp) · [A host's page](r1/04-public-page.webp) · [Fees](r1/05-fees.webp) · [Sign in](r1/06-signin.webp) · [Profile](r1/07-profile.webp) · [No internet](r1/08-offline.webp)
+
+## R2a · the real app, before and after (`r2a/`)
+Left: the app before R2a. Right: R2a. Both 390 px wide in the iPhone's engine, on the same test database with invented names, minutes apart. Long screens are cut at the bottom; the full height stands above each picture. The bottom bar appears in the middle of the tall ones because the whole screen is one picture.
+
+| Screen | Before (px high) | After |
+|---|---|---|
+| [Today, a class host](r2a/01-today.webp) | 2,018 | 1,585 |
+| [Batches → Students](r2a/02-students.webp) | 755 | 3,168: all 36 students now stand on it |
+| [Mark attendance](r2a/03-attendance.webp) | first phone screen | first phone screen |
+| [Today, a food host](r2a/04-food-today.webp) | 913 | 1,362: the day's orders now stand on it |
+| [My page](r2a/05-my-page.webp) | 1,850 | 1,359 |
+| [More](r2a/06-more.webp) | 1,899 | 1,141 |
+| [Today in Hindi with Bigger text](r2a/07-hindi-today.webp) | 2,726 | 2,139 |

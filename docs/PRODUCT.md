@@ -20,7 +20,10 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
 4. **Host sets up**: host journey builds the page first, signs in to save → page basics (bio, timings, photos, tower) →
    batches (days, time, seats) → add children (first name + age band) → publish (admin checks before it goes live; food also
    needs an FSSAI number and the Food Seller Declaration).
-5. **Host's day** (Today = 3 big actions): **Mark attendance** (one tap per child, Undo bar, "All present", reasons,
+5. **Host's day (R2a, 25 Dec 2026).** Four tabs: **Today · Students · My page · More**. The second tab reads **Orders** for food and things made at home, **Jobs** for services, **People** for a host with two kinds of work (with a switch at the top); a host with only events has no bar yet.
+   **Today is for the person, not the page:** all their pages together. First the class that runs now or next, with its notes from parents and **Mark attendance**; then Fees and Message; then **Waiting for you** (trial requests, "Neha says paid", photos not accepted, trials to finish); then the day's other classes, each with its own Mark. A kitchen leads with **To make** and Add order; services and things made at home with today's jobs or orders and Share my page. A host with classes and a kitchen sees both, and the Fees tile shows both numbers.
+   **Students:** a find box, a chip for every batch, one line per student ("parent hasn't joined", "Not paid yet" only where true). A batch chip shows the batch's card: days, time, fee, seats, next class, Mark attendance, Change time, Extra class, Message, Edit.
+   The three big actions: **Mark attendance** (one tap per child, Undo bar, "All present", reasons,
    make-up child from another day, tell parents on WhatsApp) · **Fees** (dues, mark paid cash/UPI/other, WhatsApp reminder,
    Excel) · **Message** (template → recipients → Share to WhatsApp / Copy).
    **Extra class (S10b)**: Today with no class → "Extra class today" → (batch) → day (today, or "Another day" up to 60 days
@@ -28,8 +31,7 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
    days stay the same. Undo: Message → Class cancelled on that date.
    **Clear a mark (S10c)**: an Absent child's reason row has "Not marked" (a Present child: tap → Absent → Not marked).
    No alert. **Back from Message (S10c)**: Message → Class cancelled / Time changed → ← returns to Message.
-   **Your classes (S10d)**: under the 3 tiles, one card per batch from every page, by next class, title leads with the time
-   ("7–8:30 AM · Chess"); each card: Students · Edit · Extra class (any date ≤ 60 days). Message also offers "Extra class".
+   **Your classes (S10d)** moved from Today to the Students tab in R2a: Students · Edit · Extra class (any date ≤ 60 days) on each batch's card. Message also offers "Extra class".
    **Scheduling (S13c, Extra tools, Off by default, class hosts)**: Extra class also offers days that already have the class
    ("2nd class", at most 2 extra a day, never overlapping) and **Chosen students** (tick list; only they are on the list, only
    their parents see it and only those parents are ticked in Message). Each second class is its own line on Today and in Mark
@@ -71,8 +73,9 @@ New shared parts: the **हिं A+** button and its sheet (language, Bigger te
 **one card that asks something per visit** (home screen from the third day, phone alerts, Face ID; "Not now" rests, the
 second "Not now" is the last; consent, safety and "Is that you?" are never in that line); one date box that shows the day in
 words; friendly screens for a missing page, no internet and a screen that didn't open._
+_R2a (25 Dec 2026): the host's side has four tabs. Every row that moved, with its new place: `docs/plans/redesign/R2a-rows.md`._
 _V2a (18 Dec 2026): look and feel only (colours, number style, CSS motion). No screen, flow, tap count or wording changed._
-Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab host bar. "Guest" = signed out.
+Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab host bar (R2a; three tabs until 25 Dec 2026). "Guest" = signed out.
 
 | Route | Screen | Who | Notes |
 |---|---|---|---|
@@ -92,7 +95,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/ideas`, `/ideas/[slug]` | Ideas to host | resident | S13f: the same "What neighbours are asking for" list under the ideas; left out when nobody has asked |
 | `/updates` | Updates | resident | S13g1: a cancelled trial class shows here too, without the address |
 | `/profile` | Profile | resident, host | order: you · switch view (hosts) · ideas card (no page yet) · kitchens you follow · tower · Bigger text · Alerts · Privacy & data · Help · Need help · Sign out. S-IA build: page card, This month, Tips and Advanced features moved to `/host/more`; account + privacy rows are one component (`AccountGroups`) shared with `/host/more` |
-| `/host/more` | Host More (S-IA build) | host | the host bar's More tab; 4 groups in a fixed order, an empty group has no heading: **Your business** (page card · This month) · **Grow** (Tips · Poster and QR code when Poster is On · Offer text while Families list is On) · **Families & events** (Families list, S13b run 2 · Your events, S13d1; each only while its own two switches are On · **Ask for the clubhouse**, S13d2: any host with a class or event page, whatever is Off) · **Help & account** (Extra tools *(n on)* · Edit profile · Switch to resident view · the `AccountGroups` rows). Basic class host: 18 rows. One `more_row_tap` event per tap (row id only) |
+| `/host/more` | Host More (S-IA build, R2a) | host | the fourth tab; 3 groups: **tools** (Extra tools *(n on)* for a class host · Offer text and Families list, S13b · Your events, S13d1, each only while its own two switches are On · Learn for hosts · **Ask for the clubhouse**, S13d2 · Start another page) · **You** (name · tower · flat · Alerts · Bigger text) · **Help and your data** (Need help · Help, complaints & terms · Privacy & data, one door for download, what you agreed to and delete · Admin for the admin · Sign out). The page's card, This month and Ratings moved to My page in R2a. One `more_row_tap` event per tap (row id only) |
 | `/host/more/tools` | Extra tools (S-IA build) | class host | one switch per group: Discounts · Per-class and one-time fees · Poster and QR code (`profile_feature`, unchanged). The 4 new groups (`host_tool`: Levels & badges · Families list & campaigns · Scheduling, **live since S13c** · Events; Levels & badges and Families list & campaigns **live since S13b**, Events **since S13d1**, each only while its admin switch is On) show only once their segment adds them to `TOOL_GROUPS_LIVE`. No class page → back to More |
 | `/profile/settings` | Alerts | resident, host | alerts, Face ID (passkeys), admin row |
 | `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
@@ -104,9 +107,10 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/signin/updated` | "We've updated our terms" (S12b) | resident, host | anyone whose terms consent is `draft-1` / `pilot-1` sees it once before any signed-in screen: 5 lines, links, **I agree** (logs `launch-1` adult + terms rows) or **Not now** (signs out) |
 | `/host/agreement` | Host Agreement tick (S12b) | host | once before the first publish, and once for hosts whose page was live before S12b; 6-line summary, full text at `/host-agreement`, one box; the database refuses a publish without it. Food keeps its own §7A declaration |
 | `/host-agreement` · `/ideas/disclaimer` | Host Agreement, Ideas disclaimer (S12b, `launch-1`) | guest | full English text + Hindi summary, as `/terms` |
-| `/host/today` | Host Today (S-07) | host | 3 big actions; S10d: Your classes, trials until done, Advanced nudge (→ Extra tools since S-IA build), mode pill |
-| `/host/go/[batch]` | Batch shortcut (S10d) | host | sets the right page, then opens Students / Edit / Extra class |
-| `/host/today/add` | Add to today | host | "Add {day} every week instead" (S9c path) |
+| `/host/today` | Host Today (S-07, R2a) | host | all pages of the person together: the class now or next (or To make, or today's jobs) with its big action · two tiles · Waiting for you · later today · next days · one question per visit · help. "Change" on the first card opens that batch |
+| `/host/students` | **Students** (R2a), the second tab | class host | find box · batch chips (`?b=<batch>`) · one line per student · Add students · Add a batch · Excel. A tap on a student opens the student sheet |
+| `/host/go/[batch]` · `/host/go/page/[id]` | Shortcuts (S10d, R2a) | host | set the right page, then open Students / Edit / Extra class, or that page's My page, list, Fees, Payments, Message or Add a batch. Own pages only |
+| `/host/today/add` | old address | host | opens `/host/today/extra` (R2a) |
 | `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d); then Message step 2 prefilled. Scheduling On (S13c): 2nd class on a class day, or Chosen students |
 | `/host/attendance` | Attendance entry | host | opens the running batch |
 | `/host/attendance/[batch]/[date]` | **Mark attendance** (S-10) | host | Undo bar; date / batch / make-up sheets |
@@ -129,9 +133,9 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 3-tab hos
 | `/host/fees` | Fees | host | |
 | `/host/fees/pause?e=&m=` | Pause the fee (S13c) | host | monthly fees, part of one month; dates → sum → Save; frozen once paid, waived or "I've paid" |
 | `/host/message` | Message | host | S13g1: after a cancel, holiday or new time, one line says how many people have a free trial then |
-| `/host` | My page | host | share, poster, hide/close; S10c tower card when the page's tower ≠ the confirmed flat's |
+| `/host` | My page | host | R2a order: a chip per page · the page's state with Share, See it, Copy link · This month · What neighbours see · Page settings (UPI ID, poster, hide / close, another page). A draft shows its check list first; S10c tower card when the page's tower ≠ the confirmed flat's |
 | `/host/pages` | Your pages (several per login) | host | |
-| `/host/batches` · `/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches + students | host | |
+| `/host/batches/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches | host | `/[id]`: the batch's card, its students, changes that are coming, waitlist, archive. `/host/batches` is an old address and opens `/host/students` (R2a) |
 | `/host/bio` · `/host/when` · `/host/photos` · `/host/states` · `/host/publish` · `/host/poster` | Page set-up | host | |
 | `/host/catalog` · `/item` · `/away` · `/jobs` · `/jobs/new` · `/payments` · `/share` | Services + made-at-home (S11b) | host | catalogue, Where, Away, job / order log, Payments, Share my page; Today shows Add job / order · Payments · Share for these pages; `POST /host/catalog/jobs/export` = Excel |
 | `/host/food/menu` · `/menu/item` · `/fssai` · `/declaration` · `/orders` · `/orders/new` · `/payments` · `/message` · `/drop` · `/tiffin` (+ `POST /host/food/orders/export`) | Food host screens (S11a, Part F) | host | menu, FSSAI guide + number, Food Seller Declaration, order log, Payments, food Message, special menu, tiffin list; Today shows Add order · Payments · Message |

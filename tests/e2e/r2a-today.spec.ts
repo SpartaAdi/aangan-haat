@@ -80,7 +80,7 @@ test.beforeAll(async () => {
   await notNearIstMidnight(10);
 });
 
-test("setup: a class host with 3 batches × 12, a cook, a tailor, another class host, a parent", async ({ browser, baseURL }) => {
+test("setup: a class host with 3 batches × 12, a cook, a tailor, another class host, a parent", { tag: "@critical" }, async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
   host = await fastSignIn(browser, baseURL!, "Meera", "Iyer", true);
   cook = await fastSignIn(browser, baseURL!, "Kavita", "Rao", true);
@@ -393,4 +393,47 @@ test("R2a-12 · old addresses land on the new screens; 320 px, Hindi, Bigger tex
     expect(await noHorizontalOverflow(small.page), path).toBe(true);
   }
   await small.context.close();
+});
+
+test("R2a-13 · taps: a regular's order 3, a new person's 5, accept a trial 2, Add students 2 taps away", async () => {
+  const p = cook.page;
+  const orders = () => sql(`select customer_name || ':' || coalesce((select sum(qty) from public.food_order_line l where l.order_id = o.id), 0) from public.food_order o where business_id = '${ids.food}' and created_at > now() - interval '1 minute' and customer_name in ('Leela', 'Rohan') and status = 'open' order by created_at desc limit 1`);
+  await p.goto("/host/today");
+  const fresh = counted();
+  await fresh.tap(p.getByTestId("tile-orders"));
+  await p.waitForURL("**/host/food/orders/new**");
+  await fresh.tap(p.locator("#name"));
+  await p.keyboard.type("Leela");
+  await p.locator("#tower").selectOption("A3"); // the phone's own list: one tap to open it
+  await fresh.tap(p.getByTestId("order-qty").first());
+  await p.keyboard.type("2");
+  await fresh.tap(p.getByTestId("save-order"));
+  await expect.poll(orders).toBe("Leela:2");
+  expect(fresh.taps() + 1).toBe(5);
+  // Whoever ordered at least twice is offered by name: Rohan had one more order yesterday.
+  sql(`insert into public.food_order (business_id, customer_name, tower_id, customer_flat, pickup_on, status, created_at) values ('${ids.food}', 'Rohan', (select id from public.tower where code = 'B2'), '102', '${addDays(TODAY, -1)}', 'collected', now() - interval '1 day')`);
+  await p.goto("/host/today");
+  const known = counted();
+  await known.tap(p.getByTestId("tile-orders"));
+  await known.tap(p.getByTestId("regular").filter({ hasText: "Rohan" }));
+  await expect(p.locator("#name")).toHaveValue("Rohan");
+  await known.tap(p.getByTestId("save-order"));
+  await expect.poll(orders).toBe("Rohan:2"); // as last time
+  expect(known.taps()).toBe(3);
+
+  const h = host.page;
+  await h.goto("/host/today");
+  const yes = counted();
+  await yes.tap(h.getByTestId("today-trials"));
+  await h.waitForURL("**/host/trials");
+  await yes.tap(h.getByTestId("trial-request").filter({ hasText: "Om" }).getByTestId("trial-accept"));
+  await expect.poll(() => sql(`select status from public.trial_request where business_id = '${ids.dance}' and child_first_name = 'Om'`)).toBe("accepted");
+  expect(yes.taps()).toBe(2);
+  await h.goto("/host/today");
+  const add = counted();
+  await add.tap(h.getByTestId("lead-batch"));
+  await h.waitForURL(`**/host/batches/${ids.kathak}`);
+  await add.tap(h.getByTestId("add-students"));
+  await h.waitForURL(`**/host/batches/${ids.kathak}/add`);
+  expect(add.taps()).toBe(2);
 });
