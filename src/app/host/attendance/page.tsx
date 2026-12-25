@@ -73,7 +73,7 @@ export default async function AttendanceEntry({ searchParams }: { searchParams: 
                     <Link href={`/host/attendance/${b.id}/${day}`} prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="pick-batch">
                       <span className="min-w-0 flex-1">
                         <span className="block break-words text-body-strong text-ink">{b.name}</span>
-                        <span className="block break-words text-small text-ink-2">{several ? `${b.page} · ${batchWhen(b.days, b.base_start ?? b.start, b.base_end ?? b.end, L, b.day_times)}` : batchWhen(b.days, b.base_start ?? b.start, b.base_end ?? b.end, L, b.day_times)}</span>
+                        <span className="block break-words text-small text-ink-2">{[several ? b.page : null, batchWhen(b.days, b.base_start ?? b.start, b.base_end ?? b.end, L, b.day_times), b.new_from ? tw("fromDay", { date: dayDate(b.new_from, locale) }) : null].filter(Boolean).join(" · ")}</span>
                         <span className="mt-0.5 block text-small font-semibold text-brand">{day === today ? t("today") : dayDate(day, locale)}</span>
                       </span>
                       <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />

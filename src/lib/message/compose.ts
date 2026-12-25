@@ -2,7 +2,7 @@
  * S8 · Message tile: the pure rules (shared by the screen, the server action and the unit tests).
  * Kinds match host_message.kind (the "fee" kind is reserved: fee reminders stay on the Fees screen).
  */
-import { addDays, weekday, type IsoDate } from "@/lib/attendance/rules";
+import { addDays, type IsoDate } from "@/lib/attendance/rules";
 
 export const MESSAGE_KINDS = ["cancel", "time", "holiday", "custom"] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
@@ -20,13 +20,6 @@ export function holidayProblem(from: IsoDate, to: IsoDate, today: IsoDate): null
   if (to > addDays(today, AHEAD_DAYS)) return "far";
   if (to > addDays(from, HOLIDAY_MAX_DAYS - 1)) return "long";
   return null;
-}
-
-/** The class days (ISO weekdays `days`) from … to, inclusive. */
-export function classDaysBetween(days: number[], from: IsoDate, to: IsoDate): IsoDate[] {
-  const out: IsoDate[] = [];
-  for (let d = from; d <= to && out.length <= HOLIDAY_MAX_DAYS; d = addDays(d, 1)) if (days.includes(weekday(d))) out.push(d);
-  return out;
 }
 
 export type Recipient = { e: string; child: string | null; parent: string | null; tail: string; app: boolean };

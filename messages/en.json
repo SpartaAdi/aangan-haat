@@ -1033,7 +1033,8 @@
     "from": "from {time}",
     "long": "That note is too long: {max} characters at most.",
     "modeTitle": "How does it work?",
-    "modeTimes": "Fixed days and time"
+    "modeTimes": "Fixed days and time",
+    "fromDay": "From {date}"
   },
   "states": {
     "title": "Host states",
@@ -1805,43 +1806,44 @@
     "title": "Change time for one day",
     "intro": "Only that date changes. Every other class stays at its usual time.",
     "whichDay": "Which class?",
-    "otherDate": "Another date (up to 60 days ahead)",
     "newTime": "New time",
     "usually": "Usually {time}",
     "save": "Save new time",
     "saved": "New time saved. Parents see it in the app.",
-    "backToUsual": "Back to the usual time",
     "removed": "Time change removed",
     "tellTitle": "Tell parents",
     "tellWa": "Send on WhatsApp",
     "copy": "Copy message",
     "tellNote": "Pick your class group in WhatsApp. The message has no names or numbers.",
     "wa": "Hello! {batch} on {date} will be at {time} (usually {usual}). See you then! — {page}",
-    "waBack": "Hello! {batch} on {date} is back at the usual time, {time}. See you then! — {page}",
     "upcoming": "Coming up",
     "none": "No time changes coming up.",
     "remove": "Remove",
     "removeLabel": "Remove the time change on {date}",
     "problem": {
-      "pickDate": "Pick a date first.",
       "times": "The class has to end after it starts.",
       "range": "Pick a date from today up to 60 days ahead.",
       "notClassDay": "This batch has no class that day. Pick one of its class days.",
       "failed": "Couldn't save. Check your internet and try again.",
-      "copy": "Couldn't copy. Press and hold the message to copy it.",
       "marked": "Someone is already marked for that day, so it can't be cancelled."
     },
-    "cancelTitle": "Cancel one day",
-    "cancelIntro": "Only that date is off. Seats and fees don't change. Next you can tell parents.",
-    "cancelSave": "Cancel class on {date}",
-    "cancelSaveNoDate": "Cancel class",
-    "cancelSaved": "Class cancelled for that day",
-    "cancelRemoved": "The class is back on",
     "cancelledWord": "Cancelled",
-    "tellAfterRemove": "Tell parents",
     "extraWord": "Extra class",
-    "extraRemoved": "Extra class removed",
-    "stillOn": "Class cancelled. The {time} class is still on."
+    "stillOn": "Class cancelled. The {time} class is still on.",
+    "changeTitle": "Change time",
+    "now": "Now: {when}",
+    "scope": "For how long?",
+    "scopeDay": "Only this day",
+    "scopeWeek": "Every week",
+    "weekNote": "From {date}. This week stays as it is.",
+    "weekDay": "Which day changes?",
+    "newStart": "New start time",
+    "otherTime": "Other time",
+    "thatDay": "On that day now: {time}",
+    "usualChip": "Usual time",
+    "kept": "{date} keeps its own time, {time}.",
+    "editNow": "This changes this week too.",
+    "editWeek": "To start next week: Change time › Every week."
   },
   "fees": {
     "title": "Fees",
@@ -2090,23 +2092,11 @@
   },
   "message": {
     "title": "Message",
-    "whatAbout": "What's it about?",
-    "whichClass": "Which class?",
-    "pickClassFirst": "Pick the class first.",
-    "kinds": {
-      "cancel": "Class cancelled",
-      "time": "Time changed",
-      "holiday": "Holiday",
-      "custom": "Custom",
-      "extra": "Extra class"
-    },
-    "holidayTitle": "Holiday",
     "allClasses": "All my classes",
     "from": "From",
     "to": "To",
     "holidayDays": "{n, plural, =0 {No class days in these dates} one {# class day off} other {# class days off}}",
     "holidayNote": "Seats and fees don't change. Days someone is already marked for stay as they are.",
-    "holidaySave": "Save holiday",
     "holidaySaved": "{n, plural, =0 {Saved. No class days in these dates.} one {Holiday saved · # class day off} other {Holiday saved · # class days off}}",
     "holidayProblem": {
       "order": "Pick a start date and an end date after it.",
@@ -2115,7 +2105,6 @@
       "far": "Pick dates in the next 60 days."
     },
     "saving": "Saving…",
-    "composeTitle": "Who gets it?",
     "toWhom": "Send to",
     "who": {
       "all": "Whole class",
@@ -2123,7 +2112,6 @@
       "one": "One"
     },
     "pickWho": "Pick who gets it.",
-    "toAllClasses": "Every parent in all your classes.",
     "onApp": "On Aangan",
     "onWhatsApp": "WhatsApp",
     "noName": "{parent} · {tail}",
@@ -2162,7 +2150,9 @@
       "holidayOne": "Hello! No class on {date} — holiday. — {page}",
       "extra": "Hello! Extra class: {batch} · {date}, {time}. See you then! — {page}",
       "cancelStill": "Hello! {batch} on {date}: the {usual} class is cancelled. The {time} class is still on. — {page}",
-      "slotOff": "Hello! The extra {batch} class on {date}, {time} is cancelled. — {page}"
+      "slotOff": "Hello! The extra {batch} class on {date}, {time} is cancelled. — {page}",
+      "week": "Hello! New time for {batch} from {from}: {when}. Until then it stays as it is. — {page}",
+      "weekStays": "Hello! {batch} stays at its usual time: {when}. — {page}"
     },
     "holidaySlots": "{n, plural, one {# extra class on those days is removed too.} other {# extra classes on those days are removed too.}} Undoing the holiday won't bring them back.",
     "trialNote": "{n, plural, one {1 person has a free trial in this class.} other {# people have a free trial in this class.}} Aangan shows them the change. They can message you on WhatsApp.",
@@ -2469,18 +2459,12 @@
     "whichDay": "Which day?",
     "todayChip": "Today · {date}",
     "anotherDay": "Another day",
-    "anotherHint": "Any day in the next 14 days.",
     "noDays": "No free day in the next 14 days for this batch.",
     "time": "Time",
     "usually": "Usual time: {time}",
     "save": "Save extra class",
-    "savedBanner": "Extra class added for {date}. Tell the parents below, or skip.",
-    "everyWeek": "Add {day} every week instead",
     "problem": {
       "taken": "{date} already has this class.",
-      "invalid": "Pick a day from today up to 14 days ahead.",
-      "times": "The class has to end after it starts.",
-      "failed": "Couldn't save. Check your internet and try again.",
       "pick": "Tick at least one student.",
       "overlap": "This time overlaps another class of this batch that day.",
       "full": "{date} already has 2 extra classes."
@@ -4318,5 +4302,82 @@
     "text": "{hello} {who} will come to {batch} from now on: {when}.",
     "textYou": "{hello} From now on you come to {batch}: {when}.",
     "close": "Done"
+  },
+  "tell": {
+    "to": "To",
+    "toAll": "Every parent in all classes of {page}.",
+    "sayLabel": "What do you want to say?",
+    "say": {
+      "own": "Write my own",
+      "no": "No class",
+      "time": "New time",
+      "extra": "Extra class",
+      "hol": "Holiday"
+    },
+    "whichDay": "Which day?",
+    "today": "Today · {date}",
+    "noNote": "Only that date is off. Seats and fees don't change.",
+    "marked": "Someone is already marked today, so today's class can't be cancelled.",
+    "last": "Last time",
+    "lastOld": "{n, plural, one {This date is over: {dates}} other {These dates are over: {dates}}}",
+    "ready": "Parents get this",
+    "change": "Change the words",
+    "useReady": "Use the ready words",
+    "checkWords": "You changed the words. Check that the day and time are still right.",
+    "yourWords": "Your message",
+    "btn": {
+      "own": "Send to {n, plural, one {# parent} other {# parents}}",
+      "no": "Cancel class and tell {n, plural, one {# parent} other {# parents}}",
+      "hol": "Save holiday and tell {n, plural, one {# parent} other {# parents}}",
+      "save": "Save and tell {n, plural, one {# parent} other {# parents}}",
+      "on": "Put the class back and tell {n, plural, one {# parent} other {# parents}}",
+      "off": "Remove this class and tell {n, plural, one {# parent} other {# parents}}",
+      "offSome": "Remove this class and tell their parents"
+    },
+    "btn0": {
+      "own": "Send",
+      "no": "Cancel class",
+      "hol": "Save holiday",
+      "save": "Save",
+      "on": "Put the class back",
+      "off": "Remove this class"
+    },
+    "nobody": "Nobody in this class yet.",
+    "problem": {
+      "text": "Write a message first.",
+      "pickTime": "Pick a new time first.",
+      "same": "That is already the time. Pick another one.",
+      "gone": "This has changed since you opened the screen. Go back and look again.",
+      "pickDay": "Pick the day first."
+    },
+    "did": {
+      "own": "Message sent",
+      "day": "New time for {date}",
+      "week": "New time every week, from {date}",
+      "extra": "Extra class on {date}",
+      "no": "No class on {date}",
+      "on": "The class on {date} is on",
+      "back": "{date} is back at the usual time",
+      "off": "Extra class on {date} removed"
+    },
+    "saved": {
+      "busy": "Saved. No alert went out: you've sent 20 messages today. Send it on WhatsApp or copy it.",
+      "nobody": "Saved. Nobody is in this class yet, so there was nobody to tell."
+    },
+    "onAfterAll": "Class is on after all",
+    "on": {
+      "title": "Class is on after all",
+      "note": "The class on {date} comes back at its usual time."
+    },
+    "back": {
+      "title": "Back to the usual time",
+      "note": "The class on {date} goes back to {time}."
+    },
+    "off": {
+      "title": "Remove extra class",
+      "note": "Only this class goes: {date}, {time}."
+    },
+    "addStudents": "Add students",
+    "offSomeNote": "Only the chosen students' parents hear about it."
   }
 }

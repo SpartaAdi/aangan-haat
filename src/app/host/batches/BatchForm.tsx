@@ -6,7 +6,7 @@ import { Check, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useId, useMemo, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { TIME_OPTIONS, timeRange } from "@/lib/host/timings";
 import {
@@ -71,6 +71,7 @@ export function BatchForm({
   fallbackStyle,
   addDay = null,
   feeTypes = true,
+  timeNote,
 }: {
   id: string | null;
   initial: BatchDraft | null;
@@ -85,6 +86,8 @@ export function BatchForm({
   /** S10d Part E: Advanced › fee types. Off: only monthly, so the "how often" chips are not shown (a batch that
    *  already has another fee type keeps the chips, so it can still be changed back). */
   feeTypes?: boolean;
+  /** R2b: under the times of a batch that exists: they change this week too (the page draws it). */
+  timeNote?: ReactNode;
 }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
@@ -359,6 +362,7 @@ export function BatchForm({
             )}
           </div>
         )}
+        {timeNote && <div className="mt-3">{timeNote}</div>}
       </section>
 
       <section>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
 import hi from "../../../messages/hi.json";
-import { charsLeft, classDaysBetween, holidayProblem, isMessageKind, MESSAGE_MAX, reach } from "./compose";
+import { charsLeft, holidayProblem, isMessageKind, MESSAGE_MAX, reach } from "./compose";
 
 describe("Message tile rules (S8)", () => {
   it("only the four template kinds; fee stays on the Fees screen", () => {
@@ -16,9 +16,6 @@ describe("Message tile rules (S8)", () => {
     expect(holidayProblem("2026-12-11", "2027-01-09", today)).toBeNull(); // 30 days
     expect(holidayProblem("2026-12-11", "2027-01-10", today)).toBe("long"); // 31 days
     expect(holidayProblem("2027-02-01", "2027-02-10", today)).toBe("far");
-  });
-  it("class days between two dates (Sat 12 Dec … Fri 18 Dec, Mon/Wed/Sat class)", () => {
-    expect(classDaysBetween([1, 3, 6], "2026-12-12", "2026-12-18")).toEqual(["2026-12-12", "2026-12-14", "2026-12-16"]);
   });
   it("reach: siblings on one WhatsApp number count once", () => {
     expect(
@@ -36,7 +33,7 @@ describe("Message tile rules (S8)", () => {
   for (const [lang, m] of [["en", en], ["hi", hi]] as const) {
     it(`${lang}: every template has no flat number, phone or child placeholder`, () => {
       const tpl = (m as unknown as { message: { tpl: Record<string, string> } }).message.tpl;
-      expect(Object.keys(tpl).sort()).toEqual(["back", "cancel", "cancelStill", "extra", "holiday", "holidayAll", "holidayOne", "on", "slotOff", "time"]);
+      expect(Object.keys(tpl).sort()).toEqual(["back", "cancel", "cancelStill", "extra", "holiday", "holidayAll", "holidayOne", "on", "slotOff", "time", "week", "weekStays"]);
       for (const v of Object.values(tpl)) {
         expect(v).not.toMatch(/\{(child|flat|phone|tower)\}/);
         expect(v).toContain("{page}");

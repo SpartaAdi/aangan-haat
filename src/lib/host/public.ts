@@ -15,6 +15,8 @@ export type PublicBatch = {
   end: string;
   /** S6d: a different time on some weekdays. */
   day_times?: DayTimes | null;
+  /** R2b: the Monday these times start on, while they wait. Until then the classes run at the old ones. */
+  new_from?: string | null;
   age_band: string;
   /** S10d Part F: upper end of the age range, or null/absent. */
   age_band_to?: string | null;

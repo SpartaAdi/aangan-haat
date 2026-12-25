@@ -1,363 +1,233 @@
 "use client";
 
-import { DateField } from "@/components/aangan/DateField";
-import { CalendarPlus, CalendarRange, CalendarX2, Check, Clock, Copy, MessageCircle, Pencil, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { useRef, useState, type ReactNode } from "react";
+import { DayChips, Pick, pickChip } from "@/components/aangan/PickChips";
+import { Segmented } from "@/components/aangan/Segmented";
 import type { Locale } from "@/i18n/config";
-import { track } from "@/lib/adapters/analytics/track";
-import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { dayDate } from "@/lib/attendance/format";
 import { addDays, type IsoDate } from "@/lib/attendance/rules";
-import { AHEAD_DAYS, charsLeft, classDaysBetween, holidayProblem, MESSAGE_MAX, reach, type MessageKind, type Recipient } from "@/lib/message/compose";
-import { notify } from "@/lib/toast";
-import { cn } from "@/lib/utils";
-import { sendMessage, setHoliday, type WaRow } from "./actions";
+import { AHEAD_DAYS, charsLeft, holidayProblem, type Recipient } from "@/lib/message/compose";
+import { readyText } from "@/lib/message/ready";
+import { onTap } from "@/lib/on-tap";
+import type { DayClass } from "./load";
+import { TellForm, useTell } from "./TellForm";
+import type { TellProblem } from "./tell";
+import { Ready, Words } from "./words";
 
-export type FlowBatch = { id: string; name: string; days: number[]; people: Recipient[] };
+export type FlowBatch = { id: string; name: string; people: Recipient[]; on: Record<IsoDate, DayClass>; marked: boolean };
+/** ★8: her last own message to a batch (batch "all" = to all of them), and the dates in it that are over. */
+export type Last = { batch: string; body: string; old: { said: string; text: string }[] };
+type Kind = "own" | "no" | "hol";
 type Who = "all" | "some" | "one";
 const ALL = "all";
-
-const chip = (on: boolean) =>
-  cn(
-    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
-  );
-const card = "rounded-card bg-surface p-4 shadow-card";
-const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
-const outline = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 py-2 text-body font-semibold text-ink";
-const tile = "pressable flex min-h-20 flex-col items-start justify-between gap-2 rounded-card border-[1.5px] border-line bg-surface p-4 text-left text-ink";
+const later = () => import("./later");
+const HolidayDates = onTap(() => later().then((m) => m.HolidayDates));
+const People = onTap(() => later().then((m) => m.People));
 
 /**
- * S8 · Message: 1 template chip → 2 recipients + editable preview (≤ 500) → Send → 3 what happened: "Sent in the app
- * to N parents"; parents not on Aangan get one "Send on WhatsApp" link each (the number is fetched only on tap); Share
- * to WhatsApp (no number) and Copy. Class cancelled / Time changed open their own screen and come back to step 2.
+ * R2b (part 2) · Message on one screen: to whom (the next batch is chosen), what to say, one button. "No class" and
+ * "Holiday" change the class and tell the parents in the same step; "New time" and "Extra class" open their own screen
+ * with this batch.
  */
-export function MessageFlow({
-  batches,
-  page,
-  pageId,
-  first = "",
-  today,
-  locale,
-  start,
-  linkGone,
-}: {
+export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, batch: batch0, date: date0, today, locale }: {
+  nonce: string;
+  page: { id: string; name: string };
+  /** The chosen one first. */
   batches: FlowBatch[];
-  page: string;
-  /** Whose parents "All my classes" are. */
-  pageId: string;
-  /** R2a: opened from a batch, that batch is already chosen. */
-  first?: string;
+  last: Last[];
+  /** Drawn by the server: as code here they would travel twice. */
+  icons: Record<Kind | "time" | "extra" | "last", ReactNode>;
+  kind: Kind;
+  batch: string;
+  date?: IsoDate;
   today: IsoDate;
   locale: Locale;
-  start: { kind: MessageKind; batch: string; text: string; /** S13c: only these students' parents. */ chosen?: string[] } | null;
-  linkGone: boolean;
 }) {
-  const t = useTranslations("message");
-  const router = useRouter();
-  const ids = useId();
-  const [step, setStep] = useState<"pick" | "holiday" | "compose" | "sent">(start?.text ? "compose" : start?.kind === "holiday" ? "holiday" : "pick");
-  const [kind, setKind] = useState<MessageKind>(start?.kind ?? "custom");
-  const [batch, setBatch] = useState<string>(start?.batch ?? (batches.length === 1 ? batches[0]!.id : first));
-  const [who, setWho] = useState<Who>(start?.chosen ? "some" : "all");
-  const [chosen, setChosen] = useState<string[]>(start?.chosen ?? []);
-  /** S13c: second classes a holiday removed. */
-  const [gone, setGone] = useState(0);
-  const [text, setText] = useState(start?.text ?? "");
-  const [problem, setProblem] = useState<string | null>(null);
-  const [result, setResult] = useState<{ app: number; whatsapp: WaRow[] } | null>(null);
-  const [tapped, setTapped] = useState<Set<string>>(new Set());
-  const [from, setFrom] = useState<IsoDate>("");
-  const [to, setTo] = useState<IsoDate>("");
-  const [pending, run] = useTransition();
+  const t = useTranslations("tell");
+  const tm = useTranslations("message");
+  const state = useTell();
+  const kept = state.kept;
+  const [kind, setKind] = useState<Kind>((kept?.say as Kind) ?? kind0);
+  const [batchId, setBatch] = useState(kept?.batch || batch0);
+  const [who, setWho] = useState<Who>("all");
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [picked, setPicked] = useState<IsoDate | undefined>(date0);
+  const [[from, to], setDates] = useState<[IsoDate, IsoDate]>(["", ""]);
+  const [text, setText] = useState(kept?.text ?? "");
+  const box = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    if (linkGone) void notify(t("linkGone"));
-  }, [linkGone, t]);
+  const all = batchId === ALL && kind !== "no";
+  const batch = batches.find((b) => b.id === batchId) ?? batches[0]!;
+  const end = addDays(today, AHEAD_DAYS);
+  const people = all ? batches.flatMap((b) => b.people) : kind === "own" && who !== "all" ? batch.people.filter((p) => chosen.includes(p.e)) : batch.people;
+  const facts = { batch: batch.name, page: page.name };
 
-  const current = batches.find((b) => b.id === batch);
-  const people = useMemo(() => current?.people ?? [], [current]);
-  const picked = batch === ALL ? batches.flatMap((b) => b.people) : who === "all" ? people : people.filter((p) => chosen.includes(p.e));
-  const counts = reach(picked);
-  const left = charsLeft(text);
-  const nameOf = (p: Recipient) => p.child ?? t("noName", { parent: p.parent ?? "", tail: p.tail });
+  // No class: her next three class days. Today's is no choice any more once someone is marked.
+  const days = Object.keys(batch.on);
+  const chips = days.slice(0, 3).map((d) => ({ d, label: d === today ? t("today", { date: dayDate(d, locale) }) : dayDate(d, locale) }));
+  const date = picked && picked >= today && picked <= end ? picked : (days.find((d) => d !== today || !batch.marked) ?? "");
+  const off = batch.on[date];
+  const gone = batch.marked && date === today;
 
-  if (batches.length === 0) {
-    return (
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <section className={card} data-testid="msg-no-batches">
-          <h1 className="font-display text-h2 text-ink">{t("noBatchesTitle")}</h1>
-          <p className="mt-1 text-body text-ink-2">{t("noBatchesTip")}</p>
-          <Link href="/host/students" prefetch={false} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
-            {t("noBatchesCta")}
-          </Link>
-        </section>
-      </main>
-    );
-  }
+  const badDates = from ? holidayProblem(from, to, today) : "order";
+  const inside = (b: FlowBatch) => Object.entries(b.on).filter(([d, c]) => d >= from && d <= to && !c.x && !(b.marked && d === today)).length;
+  const daysOff = badDates ? 0 : (all ? batches : [batch]).reduce((n, b) => n + inside(b), 0);
 
-  const openFlow = (k: "cancel" | "time" | "extra") => {
-    const one = batches.length === 1 ? batches[0]!.id : batch && batch !== ALL ? batch : "";
-    // S10d Part B: Extra class picks the class on its own screen when none is picked here.
-    if (k === "extra") return router.push(one ? `/host/today/extra?batch=${one}&more=1` : "/host/today/extra");
-    if (!one) return setProblem(t("pickClassFirst"));
-    // S10c: opened from Message, ← comes back to Message (the page reads "from" against an allow-list).
-    router.push(`/host/batches/${one}/time?${k === "cancel" ? "cancel=1&" : ""}from=message`);
+  const again = kind === "own" ? last.find((l) => l.batch === (all ? ALL : batch.id)) : undefined;
+  const old = again?.old.filter((o) => text.includes(o.said)) ?? [];
+
+  const pickBatch = (id: string) => {
+    setBatch(id);
+    setChosen([]);
+    setPicked(undefined);
+    if (id === ALL) setWho("all");
+  };
+  const check = (form: FormData): TellProblem | null => {
+    const words = String(form.get("text") ?? "");
+    if (charsLeft(words) < 0) return "long";
+    if (kind === "own") return !words.trim() ? "text" : who !== "all" && !all && !chosen.length ? "who" : null;
+    if (kind === "no") return !date ? "noDay" : gone ? "marked" : !off ? "notClassDay" : null;
+    return badDates === "long" ? "longHoliday" : badDates;
   };
 
-  const saveHoliday = () => {
-    const p = holidayProblem(from, to, today);
-    if (p) return setProblem(t(`holidayProblem.${p}`));
-    if (!batch) return setProblem(t("pickClassFirst"));
-    run(async () => {
-      const r = await setHoliday(pageId, batch === ALL ? null : batch, from, to);
-      if (!r.ok) return setProblem(t(r.problem === "invalid" ? "holidayProblem.order" : "failed"));
-      void notify(t("holidaySaved", { n: r.days }));
-      setGone(r.slots);
-      const v = { page, from: dayDate(from, locale), to: dayDate(to, locale), date: dayDate(from, locale), batch: current?.name ?? "" };
-      setKind("holiday");
-      setWho("all");
-      setText(from === to ? t("tpl.holidayOne", v) : batch === ALL ? t("tpl.holidayAll", v) : t("tpl.holiday", v));
-      setProblem(null);
-      setStep("compose");
-    });
-  };
-
-  const send = () => {
-    if (!batch) return setProblem(t("pickClassFirst"));
-    if (!text.trim() || left < 0) return setProblem(t("tooLong"));
-    if (who !== "all" && picked.length === 0) return setProblem(t("pickWho"));
-    run(async () => {
-      const r = await sendMessage({ page: pageId, batch: batch === ALL ? null : batch, enrollments: batch === ALL || who === "all" ? null : chosen, kind, body: text });
-      if (!r.ok) return setProblem(t(r.problem === "busy" ? "busy" : r.problem === "nobody" ? "nobody" : "failed"));
-      track("message_sent", { kind, n_app: r.app, n_whatsapp: r.whatsapp.length });
-      setResult({ app: r.app, whatsapp: r.whatsapp });
-      setProblem(null);
-      setStep("sent");
-    });
-  };
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text.trim());
-      void notify(t("copied"));
-    } catch {
-      void notify(t("copyFailed"));
-    }
-  };
-
-  const problemLine = problem && (
-    <p role="alert" className="rounded-card bg-surface p-4 text-body text-danger shadow-card" data-testid="msg-problem">
-      {problem}
-    </p>
+  const kinds: { v: Kind | "time" | "extra"; href?: string }[] = [
+    { v: "own" },
+    { v: "no" },
+    { v: "time", href: `/host/batches/${batch.id}/time?from=message` },
+    { v: "extra", href: `/host/today/extra?batch=${batch.id}&from=message` },
+    { v: "hol" },
+  ];
+  const label = (k: (typeof kinds)[number]) => (
+    <span className="flex items-center gap-1.5">
+      {icons[k.v]}
+      {t(`say.${k.v}`)}
+    </span>
   );
 
-  const classPicker = (allowAll: boolean) =>
-    batches.length > 1 || allowAll ? (
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("whichClass")}>
-        {batches.map((b) => (
-          <button key={b.id} type="button" role="radio" aria-checked={batch === b.id} onClick={() => (setBatch(b.id), setChosen([]))} className={chip(batch === b.id)} data-testid="msg-batch">
-            <span className="break-words">{b.name}</span>
-          </button>
-        ))}
-        {allowAll && batches.length > 1 && (
-          <button type="button" role="radio" aria-checked={batch === ALL} onClick={() => (setBatch(ALL), setWho("all"))} className={chip(batch === ALL)} data-testid="msg-batch-all">
-            {t("allClasses")}
-          </button>
-        )}
-      </div>
-    ) : null;
-
   return (
-    <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12">
-      {step === "pick" && (
-        <>
-          <h1 className="font-display text-h2 text-ink">{t("whatAbout")}</h1>
-          {batches.length > 1 && (
-            <section className="space-y-2">
-              <h2 className="text-body font-semibold text-ink">{t("whichClass")}</h2>
-              {classPicker(false)}
-            </section>
-          )}
-          <div className="grid grid-cols-2 gap-3" data-testid="msg-kinds">
-            <button type="button" className={tile} onClick={() => openFlow("cancel")} data-testid="msg-kind-cancel">
-              <CalendarX2 className="size-7" aria-hidden />
-              <span className="text-body-strong leading-tight text-ink">{t("kinds.cancel")}</span>
-            </button>
-            <button type="button" className={tile} onClick={() => openFlow("time")} data-testid="msg-kind-time">
-              <Clock className="size-7" aria-hidden />
-              <span className="text-body-strong leading-tight text-ink">{t("kinds.time")}</span>
-            </button>
-            <button type="button" className={tile} onClick={() => openFlow("extra")} data-testid="msg-kind-extra">
-              <CalendarPlus className="size-7" aria-hidden />
-              <span className="text-body-strong leading-tight text-ink">{t("kinds.extra")}</span>
-            </button>
-            <button type="button" className={tile} onClick={() => (setProblem(null), setStep("holiday"))} data-testid="msg-kind-holiday">
-              <CalendarRange className="size-7" aria-hidden />
-              <span className="text-body-strong leading-tight text-ink">{t("kinds.holiday")}</span>
-            </button>
-            <button type="button" className={`${tile} col-span-2`} onClick={() => (setKind("custom"), setText(""), setProblem(null), setStep("compose"))} data-testid="msg-kind-custom">
-              <Pencil className="size-7" aria-hidden />
-              <span className="text-body-strong leading-tight text-ink">{t("kinds.custom")}</span>
-            </button>
-          </div>
-          {problemLine}
-        </>
-      )}
-
-      {step === "holiday" && (
-        <>
-          <h1 className="font-display text-h2 text-ink">{t("holidayTitle")}</h1>
-          <section className="space-y-2">
-            <h2 className="text-body font-semibold text-ink">{t("whichClass")}</h2>
-            {classPicker(true)}
-          </section>
-          <section className="grid grid-cols-2 gap-3">
-            <DateField label={t("from")} labelClassName="block text-small font-semibold text-ink-2" min={today} max={addDays(today, AHEAD_DAYS)} value={from} onValue={(v) => (setFrom(v), !to || to < v ? setTo(v) : null)} data-testid="msg-from" />
-            <DateField label={t("to")} labelClassName="block text-small font-semibold text-ink-2" min={from || today} max={addDays(today, AHEAD_DAYS)} value={to} onValue={setTo} data-testid="msg-to" />
-          </section>
-          {from && to && batch && batch !== ALL && current && !holidayProblem(from, to, today) && (
-            <p className="text-small text-ink-2" data-testid="msg-holiday-days">{t("holidayDays", { n: classDaysBetween(current.days, from, to).length })}</p>
-          )}
-          <p className="text-small text-ink-3">{t("holidayNote")}</p>
-          {problemLine}
-          <Button type="button" onClick={saveHoliday} disabled={pending || !from || !to || !batch} aria-busy={pending} data-testid="msg-holiday-save">
-            {pending ? t("saving") : t("holidaySave")}
-          </Button>
-        </>
-      )}
-
-      {step === "compose" && (
-        <>
-          <h1 className="font-display text-h2 text-ink">{t("composeTitle")}</h1>
-          {gone > 0 && kind === "holiday" && (
-            <p role="status" className="rounded-card bg-wait p-3 text-body text-warn-ink" data-testid="msg-holiday-slots">{t("holidaySlots", { n: gone })}</p>
-          )}
-          {batch !== ALL && (
-            <section className="space-y-2">
-              <h2 className="text-body font-semibold text-ink">{t("toWhom")}</h2>
-              {classPicker(false)}
-              {current && (
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("toWhom")}>
-                  {(["all", "some", "one"] as const).map((w) => (
-                    <button key={w} type="button" role="radio" aria-checked={who === w} onClick={() => (setWho(w), setChosen([]))} className={chip(who === w)} data-testid={`msg-who-${w}`}>
-                      {t(`who.${w}`)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {current && who !== "all" && (
-                <ul className={cn(card, "space-y-1 p-2")} data-testid="msg-people">
-                  {people.map((p) => {
-                    const on = chosen.includes(p.e);
-                    return (
-                      <li key={p.e}>
-                        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-chip px-2">
-                          <input
-                            type={who === "one" ? "radio" : "checkbox"}
-                            name={`${ids}-who`}
-                            checked={on}
-                            onChange={() => setChosen(who === "one" ? [p.e] : on ? chosen.filter((x) => x !== p.e) : [...chosen, p.e])}
-                            className="size-5 accent-brand"
-                            data-testid="msg-person"
-                          />
-                          <span className="min-w-0 flex-1 break-words text-body text-ink">{nameOf(p)}</span>
-                          <span className="shrink-0 text-small text-ink-3">{p.app ? t("onApp") : t("onWhatsApp")}</span>
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          )}
-          {batch === ALL && <p className="text-body text-ink-2" data-testid="msg-all-classes">{t("toAllClasses")}</p>}
-          <section>
-            <label htmlFor={`${ids}-text`} className="mb-1 block text-body font-semibold text-ink">{t("preview")}</label>
-            <textarea
-              id={`${ids}-text`}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={6}
-              maxLength={MESSAGE_MAX + 50}
-              placeholder={t("placeholder")}
-              className={cn(input, "min-h-36 py-3 leading-relaxed")}
-              data-testid="msg-text"
+    <TellForm
+      state={state}
+      nonce={nonce}
+      page={page.id}
+      to={people}
+      locale={locale}
+      verb={kind}
+      check={check}
+      none={kind === "own" && !all && who !== "all" && batch.people.length ? tm("pickWho") : undefined}
+      add={kind === "own" && !all && !batch.people.length ? `/host/batches/${batch.id}/add` : undefined}
+    >
+      {batches.length > 1 ? (
+        <fieldset className="min-w-0">
+          <legend className="mb-1.5 text-body font-semibold text-ink">{t("to")}</legend>
+          <div className="snap-row -mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5" data-testid="msg-to">
+            <Pick
+              // "All my classes" is no choice for one day off: the row starts again on a batch.
+              key={kind === "no" ? "one" : "all"}
+              row
+              name="batch"
+              value={all ? ALL : batch.id}
+              options={[...batches.map((b) => ({ v: b.id, label: b.name })), ...(kind === "no" ? [] : [{ v: ALL, label: tm("allClasses") }])]}
+              onPick={pickBatch}
+              testId="msg-batch"
             />
-            <p className={cn("mt-1 text-right text-small", left < 0 ? "font-semibold text-danger" : "text-ink-3")} data-testid="msg-left">
-              {t("charsLeft", { n: Math.max(left, 0), max: MESSAGE_MAX })}
-            </p>
-          </section>
-          {batch && picked.length > 0 && (
-            <p className="text-small text-ink-2" data-testid="msg-reach">
-              {t("reach", { app: counts.app, whatsapp: counts.whatsapp })}
-            </p>
+          </div>
+          {all && <p className="mt-1.5 text-small break-words text-ink-2" data-testid="msg-all-classes">{t("toAll", { page: page.name })}</p>}
+        </fieldset>
+      ) : (
+        <p className="text-body break-words text-ink-2">
+          <input type="hidden" name="batch" value={batch.id} />
+          {t("to")}: <span className="font-semibold text-ink">{batch.name}</span>
+        </p>
+      )}
+
+      <fieldset className="min-w-0">
+        <legend className="mb-1.5 text-body font-semibold text-ink">{t("sayLabel")}</legend>
+        <div className="flex flex-wrap gap-2" onPointerDown={HolidayDates.warm} data-testid="msg-kinds">
+          {kinds.map((k) =>
+            k.href ? (
+              <Link key={k.v} href={k.href} prefetch={false} className={pickChip} data-testid={`msg-kind-${k.v}`}>
+                {label(k)}
+              </Link>
+            ) : (
+              <Pick key={k.v} name="say" value={kind} options={[{ v: k.v, label: label(k) }]} onPick={(v) => setKind(v as Kind)} testId={`msg-kind-${k.v}`} />
+            ),
           )}
-          {problemLine}
-          <Button type="button" onClick={send} disabled={pending || !text.trim() || left < 0 || !batch} aria-busy={pending} data-testid="msg-send">
-            <Send aria-hidden />
-            {pending ? t("sending") : t("send")}
-          </Button>
+        </div>
+      </fieldset>
+
+      {kind === "own" && (
+        <>
+          <div>
+            <Words label={t("yourWords")} start={text} box={box} onText={setText} />
+            {again && !text && (
+              <button
+                type="button"
+                onClick={() => {
+                  box.current!.value = again.body;
+                  box.current!.dispatchEvent(new Event("input", { bubbles: true }));
+                }}
+                className="pressable mt-1 flex w-full items-start gap-2.5 rounded-card border-[1.5px] border-line bg-surface p-3 text-left text-body text-ink"
+                data-testid="msg-last"
+              >
+                {icons.last}
+                <span className="min-w-0">
+                  <span className="block font-semibold">{t("last")}</span>
+                  <span className="line-clamp-3 break-words text-ink-2">{again.body}</span>
+                </span>
+              </button>
+            )}
+            {old.length > 0 && (
+              <p role="status" className="mt-1 rounded-chip bg-wait px-3 py-2 text-body font-semibold break-words text-warn-ink" data-testid="msg-old">
+                {t("lastOld", { n: old.length, dates: old.map((o) => o.text).join(" · ") })}
+              </p>
+            )}
+          </div>
+          {!all && batch.people.length > 0 && (
+            <div className="space-y-3">
+              <input type="hidden" name="who" value={who} />
+              <Segmented
+                label={tm("toWhom")}
+                value={who}
+                onChange={(v) => {
+                  setWho(v);
+                  setChosen([]);
+                }}
+                options={(["all", "some", "one"] as const).map((value) => ({ value, label: tm(`who.${value}`) }))}
+              />
+              {who !== "all" && <People people={batch.people} one={who === "one"} chosen={chosen} onChosen={setChosen} />}
+            </div>
+          )}
         </>
       )}
 
-      {step === "sent" && result && (
+      {kind === "no" && (
         <>
-          {result.app > 0 && (
-            <section className={cn(card, "flex items-start gap-3")} data-testid="msg-sent-app">
-              <Check className="mt-0.5 size-6 shrink-0 text-success" aria-hidden />
-              <p className="text-body-strong text-ink">{t("sentApp", { n: result.app })}</p>
-            </section>
+          <div>
+            <DayChips key={batch.id} label={t("whichDay")} days={chips} value={date} min={today} max={end} onDay={setPicked} />
+            <p className="mt-2 text-small text-ink-2">{t("noNote")}</p>
+          </div>
+          {gone ? (
+            <p className="rounded-chip bg-wait px-3 py-2 text-body font-semibold text-warn-ink" data-testid="msg-marked">{t("marked")}</p>
+          ) : (
+            off && <Ready key={batch.id} text={readyText(tm, locale, "no", { ...facts, date, usual: off.t, still: off.still })} />
           )}
-          {result.whatsapp.length > 0 && (
-            <section className={cn(card, "space-y-2")} data-testid="msg-wa">
-              <h2 className="text-body-strong text-ink">{t("notOnApp", { n: result.whatsapp.length })}</h2>
-              <p className="text-small text-ink-2">{t("notOnAppTip")}</p>
-              <ul className="space-y-2">
-                {result.whatsapp.map((w) => {
-                  const done = tapped.has(w.e);
-                  return (
-                    <li key={w.e} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-chip bg-bg p-2" data-testid="msg-wa-row" data-tapped={done ? "1" : "0"}>
-                      <span className="min-w-[9rem] flex-1 break-words text-body text-ink">
-                        {w.parent ? t("waWho", { parent: w.parent, child: w.child ?? "" }) : nameOf({ ...w, app: false })}
-                      </span>
-                      <a
-                        href={w.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setTapped((s) => new Set(s).add(w.e))}
-                        className={cn(
-                          "pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-card px-3 text-body font-semibold",
-                          done ? "bg-success-tint text-success-ink" : "bg-whatsapp text-white",
-                        )}
-                        data-testid="msg-wa-send"
-                      >
-                        {done ? <Check className="size-4" aria-hidden /> : <MessageCircle className="size-4" aria-hidden />}
-                        {done ? t("waDone") : t("waSend")}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-          <a href={whatsappMessaging.whatsappLink(text.trim())} target="_blank" rel="noopener noreferrer" className={outline} data-testid="msg-share">
-            <MessageCircle className="size-5" aria-hidden />
-            {t("share")}
-          </a>
-          <button type="button" onClick={() => void copy()} className={outline} data-testid="msg-copy">
-            <Copy className="size-4" aria-hidden />
-            {t("copy")}
-          </button>
-          <Link href="/host/today" prefetch={false} className="pressable inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" data-testid="msg-done">
-            {t("done")}
-          </Link>
         </>
       )}
-    </main>
+
+      {kind === "hol" && (
+        <>
+          <div className="space-y-2">
+            <div className="min-h-20">
+              <HolidayDates from={from} to={to} today={today} onDates={setDates} />
+            </div>
+            {!badDates && <p className="text-body font-semibold text-ink" data-testid="msg-holiday-days">{tm("holidayDays", { n: daysOff })}</p>}
+            <p className="text-small text-ink-2">{tm("holidayNote")}</p>
+          </div>
+          {!badDates && <Ready key={batchId} text={readyText(tm, locale, "hol", { ...facts, from, to, all })} />}
+        </>
+      )}
+    </TellForm>
   );
 }

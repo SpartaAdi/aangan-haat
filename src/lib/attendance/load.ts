@@ -22,6 +22,8 @@ export type DayBatch = {
   /** S10b: a one-off extra class on this date (everyone in the batch expected). */
   extra?: boolean;
   day_times?: DayTimes | null;
+  /** R2b: the Monday a new weekly time starts on, while it waits. */
+  new_from?: string | null;
   /** S6d: the batch's own time (before weekday / one-date changes). */
   base_start?: string;
   base_end?: string;

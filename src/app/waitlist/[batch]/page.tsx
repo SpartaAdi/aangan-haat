@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { pagePath } from "@/lib/host/rules";
 import { labelsFrom } from "@/lib/host/timings";
+import { dayDate } from "@/lib/attendance/format";
 import { batchWhen } from "@/lib/roster/format";
 import { rangeText } from "@/lib/rules/age-range";
 import { createSupabaseServer, getUser } from "@/lib/supabase/server";
@@ -58,7 +59,7 @@ export default async function JoinWaitlistPage({ params, searchParams }: { param
           <h1 className="break-words font-display text-h1 text-ink">{w.batch}</h1>
           <p className="mt-1 break-words text-body text-ink-2">{w.page}</p>
           <p className="break-words text-small text-ink-2">
-            {when} · {adults ? tp("adults") : tp("ages", { band: rangeText(w.age_band, w.age_band_to) })}
+            {when}{w.new_from && ` · ${tw("fromDay", { date: dayDate(w.new_from, locale) })}`} · {adults ? tp("adults") : tp("ages", { band: rangeText(w.age_band, w.age_band_to) })}
           </p>
         </header>
         {joined ? (

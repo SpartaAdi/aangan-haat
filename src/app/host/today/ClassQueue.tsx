@@ -131,7 +131,7 @@ export async function ClassLead({ queue, notes, several, locale }: { queue: Queu
 }
 
 /** No class to mark: a class without students, everything marked, or no class today. */
-export async function QuietLead({ queue, next, addHref, day }: { queue: Queue; next: string | null; addHref: string; day: string }) {
+export async function QuietLead({ queue, next, addHref, day, today }: { queue: Queue; next: string | null; addHref: string; day: string; today: string }) {
   const [t, tt] = await Promise.all([getTranslations("queue"), getTranslations("today")]);
   const e = queue.empty;
   if (e)
@@ -154,7 +154,7 @@ export async function QuietLead({ queue, next, addHref, day }: { queue: Queue; n
       {next && <LeadNote data-testid="today-next">{next}</LeadNote>}
       {!done && <LeadNote>{tt("noClassesTip2")}</LeadNote>}
       <div className="space-y-2 pt-1.5">
-        <LeadButton href="/host/today/extra" quiet={done} icon={<CalendarPlus aria-hidden />} data-testid="lead-extra">
+        <LeadButton href={done ? "/host/today/extra" : `/host/today/extra?date=${today}`} quiet={done} icon={<CalendarPlus aria-hidden />} data-testid="lead-extra">
           {done ? t("extra") : tt("extraToday")}
         </LeadButton>
         <LeadButton href="/host/attendance?pick=1" quiet icon={<CalendarCheck aria-hidden />} data-testid="tile-attendance">

@@ -37,6 +37,20 @@ export function timeOnDay(dow: number, start: string, end: string, dayTimes?: Da
   return dayTimes?.[String(dow)] ?? [start, end];
 }
 
+/** R2b: this week's old times while a new weekly time waits for its Monday (`batch.times_before`). */
+export type TimesBefore = { until: string; days: DayTimes };
+type Timed = { start_time: string; end_time: string; day_times?: DayTimes | null; times_before?: TimesBefore | null };
+
+/** A batch's weekly time on one date. The same rule as private.usual_start / usual_end in the database. */
+export function timeOnDate(date: string, b: Timed): [string, string] {
+  const dow = String(new Date(`${date}T00:00:00Z`).getUTCDay() || 7);
+  const before = b.times_before && date < b.times_before.until ? b.times_before.days[dow] : undefined;
+  return before ?? b.day_times?.[dow] ?? [b.start_time, b.end_time];
+}
+
+/** The Monday a waiting weekly time starts on; null when nothing waits any more. */
+export const newTimesFrom = (b: Timed, today: string): string | null => (b.times_before && b.times_before.until > today ? b.times_before.until : null);
+
 /** "3 Dec" (India time) from a yyyy-mm-dd date. */
 export function shortDate(isoDate: string, locale: Locale): string {
   const d = new Date(`${isoDate}T12:00:00+05:30`);

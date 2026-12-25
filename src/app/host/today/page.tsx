@@ -186,6 +186,7 @@ export default async function TodayPage() {
           next={nextWords ? t("nextLine", nextWords) : tt("classNothingSoon")}
           addHref={batches.length === 1 ? `/host/batches/${batches[0]!.id}/edit?day=${weekday(today)}` : "/host/today/extra?every=1"}
           day={weekdayName(today, locale)}
+          today={today}
         />
       )
     ) : lead === "food" ? (

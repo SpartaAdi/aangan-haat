@@ -19,7 +19,7 @@ export async function loadClassesAndChanges(
   if (!pageIds.length) return none;
   const { data } = await supabase
     .from("batch")
-    .select("id, name, business_id, days, start_time, end_time, day_times")
+    .select("id, name, business_id, days, start_time, end_time, day_times, times_before")
     .in("business_id", pageIds)
     .eq("active", true);
   const batches = (data ?? []) as ClassBatch[];
