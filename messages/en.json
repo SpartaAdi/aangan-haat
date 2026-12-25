@@ -1357,7 +1357,6 @@
     "studentTitle": "Student",
     "statusTitle": "Status",
     "discountTitle": "Discount",
-    "discountNote": "Only you see this for now.",
     "pct": "{n}%",
     "off": "₹ off",
     "offLabel": "Amount off (₹)",
@@ -1468,7 +1467,8 @@
     "cardCountN": "{batches, plural, one {# batch} other {# batches}} · {students, plural, one {# student} other {# students}}",
     "extraClass": "Extra class on another day",
     "ageToTitle": "Up to (optional)",
-    "ageToNone": "Just this group"
+    "ageToNone": "Just this group",
+    "childBlank": "Leave the name blank. The parent fills it in when they join."
   },
   "join": {
     "bar": "Class invite",
@@ -1675,7 +1675,8 @@
     "hintDone": "Wrong mark? Tap the name.",
     "otherDay": "Other day",
     "markAll": "Mark all {n} present",
-    "save": "Save"
+    "save": "Save",
+    "tellCopy": "Copy the message for {name}"
   },
   "parentClass": {
     "title": "Class",
@@ -4262,7 +4263,8 @@
     "upiAdd": "Add your UPI ID",
     "upiAddFor": "Add a UPI ID for {page}",
     "upiAddNote": "So people can pay you from their UPI app. The money goes straight to you.",
-    "upiHint": "People pay you straight from their UPI app. The money goes to you; Aangan never touches it."
+    "upiHint": "People pay you straight from their UPI app. The money goes to you; Aangan never touches it.",
+    "tiffinRow": "Tiffin {plan}, {month}"
   },
   "remind": {
     "to": "To: <b>{name}</b>",

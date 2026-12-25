@@ -3,9 +3,12 @@
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
+import { CopyIcon } from "@/components/aangan/CopyIcon";
 import { EmptyState } from "@/components/aangan/EmptyState";
+import { copyText } from "@/lib/clipboard";
+import { notify } from "@/lib/toast";
 
-type Row = { e: string; title: string; sub: string; href: string };
+type Row = { e: string; title: string; sub: string; href: string; /** The same message, to copy. */ text: string };
 
 const EVENT = "aangan-told";
 const subscribe = (cb: () => void) => {
@@ -32,6 +35,7 @@ const read = (key: string): string[] => {
  */
 export function TellList({ storeKey, rows, backHref }: { storeKey: string; rows: Row[]; backHref: string }) {
   const t = useTranslations("attendance");
+  const tm = useTranslations("message");
   // Read from this phone's storage after hydration (the server has no idea what was opened here).
   const raw = useSyncExternalStore(
     subscribe,
@@ -63,8 +67,8 @@ export function TellList({ storeKey, rows, backHref }: { storeKey: string; rows:
       {rows.map((r) => {
         const done = opened.includes(r.e);
         return (
-          <li key={r.e} className="flex items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="tell-row">
-            <span className="min-w-0 flex-1">
+          <li key={r.e} className="flex flex-wrap items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="tell-row">
+            <span className="min-w-0 flex-[1_1_7.5rem]">
               <span className="block break-words text-body-strong text-ink">{r.title}</span>
               {r.sub && <span className="block break-words text-small text-ink-2">{r.sub}</span>}
               {done && (
@@ -73,6 +77,7 @@ export function TellList({ storeKey, rows, backHref }: { storeKey: string; rows:
                 </span>
               )}
             </span>
+            <span className="flex gap-2">
             <a
               href={r.href}
               target="_blank"
@@ -80,11 +85,13 @@ export function TellList({ storeKey, rows, backHref }: { storeKey: string; rows:
               onClick={() => mark(r.e)}
               aria-label={t("tellAria", { name: r.title })}
               data-testid="tell-wa"
-              className="pressable inline-flex min-h-12 shrink-0 items-center gap-2 rounded-card bg-whatsapp px-4 text-body font-semibold text-white"
+              className="pressable inline-flex min-h-13 shrink-0 items-center gap-2 rounded-card bg-whatsapp px-4 text-body font-semibold text-white"
             >
               <MessageCircle className="size-5" aria-hidden />
               {t("tellButton")}
             </a>
+            <CopyIcon label={t("tellCopy", { name: r.title })} onClick={() => void copyText(r.text).then((ok) => notify(tm(ok ? "copied" : "copyFailed")))} testId="tell-copy" />
+            </span>
           </li>
         );
       })}

@@ -81,6 +81,23 @@ export async function feeItems(rows: (FeeRow & { period?: string })[], page: Fee
   });
 }
 
+/** R2b · "Neha says paid" on Today: who says so, and for whom, how much and which class. An earlier month is named. */
+export async function saidItems(rows: (FeeRow & { period?: string })[], month: string): Promise<(PayItem & { title: string })[]> {
+  if (!rows.length) return [];
+  const t = await getTranslations("queue");
+  // The page's UPI ID isn't at hand here, so no reminder: the card brings it with the right one.
+  const items = await feeItems(rows, { id: "", name: "", upi: null }, month, "");
+  return items.map((i, k) => {
+    const r = rows[k]!;
+    return {
+      ...i,
+      ask: null,
+      title: r.parent ? t("saysPaid", { name: firstName(r.parent) || r.parent }) : t("parentSaysPaid"),
+      facts: [r.child, i.money, i.period !== month ? i.month : null, r.batch].filter(Boolean).join(" · "),
+    };
+  });
+}
+
 type Order = Pick<FoodOrder, "id" | "name" | "tower" | "paid_method" | "total" | "lines"> & { on: string };
 
 /**

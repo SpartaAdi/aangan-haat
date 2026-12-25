@@ -1,6 +1,7 @@
 import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { KeepForm } from "@/components/aangan/KeepForm";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { addDays, indiaToday } from "@/lib/attendance/rules";
@@ -8,34 +9,31 @@ import { loadCatalogMine } from "@/lib/catalog/load";
 import { chosenCatalogPage } from "@/lib/catalog/page";
 import { rupees } from "@/lib/food/rules";
 import { TOWERS } from "@/lib/society";
-import { Back, Problem, card, input, label } from "../../../food/ui";
+import { Back, card, input, label } from "../../../food/ui";
 import { addCatalogJob } from "../../actions";
 
 export const metadata = { title: "Log" };
 export const dynamic = "force-dynamic";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const ERR = { items: "errJobItems", name: "errJobName", tower: "errJobTower", flat: "errJobFlat", save: "errGeneric", stock: "errStock", full: "errGeneric", nogo: "errGeneric", food: "errGeneric" } as const;
 
 /**
  * S11b Part 5 · log a job / order she got on WhatsApp (≤ 3 taps: Log → fill → Save): first name + tower (typed, not
  * linked to an account), flat optional and seen only by her, quantities, date, note. Made: stock goes down here.
  */
-export default async function NewJobPage({ searchParams }: { searchParams: Promise<{ d?: string; e?: string; sn?: string; sl?: string }> }) {
+export default async function NewJobPage({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
   const { supabase, page, kind } = await chosenCatalogPage("/host/catalog/jobs/new");
   const [t, tf, mine, sp] = await Promise.all([getTranslations("catalog"), getTranslations("food"), loadCatalogMine(supabase, page.id), searchParams]);
   if (!mine.items.length) redirect("/host/catalog");
   const today = indiaToday();
   const day = sp.d && DAY.test(sp.d) ? sp.d : today;
-  const err = sp.e && sp.e in ERR ? (sp.e === "stock" ? t("errStock", { name: sp.sn ?? "", n: Number(sp.sl ?? 0) }) : t(ERR[sp.e as keyof typeof ERR], { kind })) : null;
   const items = [...mine.items].sort((a, b) => Number(b.on) - Number(a.on));
   const title = t("logOne", { kind });
   return (
     <>
       <TopBar main title={title} start={<Back href="/host/catalog/jobs" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <Problem text={err} />
-        <form action={addCatalogJob} className="space-y-4" data-testid="job-form">
+        <KeepForm action={addCatalogJob} save={<Button type="submit" data-testid="save-job">{t("saveJob", { kind })}</Button>} className="space-y-4" data-testid="job-form">
           <input type="hidden" name="page" value={page.id} />
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">
@@ -96,8 +94,7 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
               <input id="note" name="note" className={input} maxLength={80} placeholder={t("jobNoteHint", { kind })} />
             </div>
           </div>
-          <Button type="submit" data-testid="save-job">{t("saveJob", { kind })}</Button>
-        </form>
+        </KeepForm>
       </main>
     </>
   );

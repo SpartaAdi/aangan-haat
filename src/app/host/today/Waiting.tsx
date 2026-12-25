@@ -4,12 +4,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
-import { firstName } from "@/lib/attendance/rules";
-import type { FeeRow } from "@/lib/fees/format";
 import { inRange, rangeText } from "@/lib/rules/age-range";
-import { formatINR } from "@/lib/rules/format";
 import { bandText, type HostTrial } from "@/lib/trials/rules";
 import { AfterTrials } from "./AfterTrials";
+import { Said } from "./Said";
+import type { SaidItem } from "./SaidRows";
 
 /** "Neha says paid" lines before "3 more" (at most three lines wait on Today, PLAN.md §11). */
 const SAID = 2;
@@ -29,9 +28,9 @@ function Row({ href, testId, title, action, children }: { href: string; testId: 
 
 /**
  * R2a · Waiting for you: right below the three big actions (Aditya, 25 Dec 2026). A trial request, a trial whose class is
- * over, a parent who says they paid, a photo that wasn't accepted. Nothing waits = nothing here.
+ * over, a parent who says they paid (R2b: answered right here), a photo that wasn't accepted. Nothing waits = nothing here.
  */
-export async function Waiting({ trials, said, photo, locale }: { trials: HostTrial[]; said: FeeRow[]; photo: string | null; locale: Locale }) {
+export async function Waiting({ trials, said, photo, locale }: { trials: HostTrial[]; said: SaidItem[]; photo: string | null; locale: Locale }) {
   const [t, tt] = await Promise.all([getTranslations("queue"), getTranslations("hostTrials")]);
   const asked = trials.filter((r) => r.state === "requested" && !r.off);
   const after = trials.filter((r) => r.state === "accepted" && r.decide);
@@ -64,17 +63,7 @@ export async function Waiting({ trials, said, photo, locale }: { trials: HostTri
         </Row>
       )}
       {after.length > 0 && <AfterTrials rows={after} locale={locale} only="after" />}
-      {said.slice(0, SAID).map((r) => (
-        <Row
-          key={r.id}
-          href="/host/fees"
-          testId="today-said"
-          title={r.parent ? t("saysPaid", { name: firstName(r.parent) || r.parent }) : t("parentSaysPaid")}
-          action={t("see")}
-        >
-          <span className="block break-words text-small text-ink-2">{[r.child, formatINR(r.amount, locale)].filter(Boolean).join(" · ")}</span>
-        </Row>
-      ))}
+      {said.length > 0 && <Said items={said.slice(0, SAID)} />}
       {said.length > SAID && (
         <Link href="/host/fees" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="today-said-more">
           {t("more", { n: said.length - SAID })}

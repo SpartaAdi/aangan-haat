@@ -1,10 +1,13 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { ALLERGENS, DECLARATION_LINES, DECLARATION_VERSION, cleanFssai, toPaise } from "@/lib/food/rules";
+import type { Kept } from "@/components/aangan/KeepForm";
 import { contentProblem, contentRefused } from "@/lib/host/content";
+import { kept } from "@/lib/host/kept";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /**
@@ -125,11 +128,12 @@ export async function acceptDeclaration(form: FormData): Promise<void> {
 
 // ── Orders (her own records) ────────────────────────────────────────────────────────────────────────────────────
 
-export async function addFoodOrder(form: FormData): Promise<void> {
+/** Answers with the problem and every typed word (R2b), or goes to that day's orders. */
+export async function addFoodOrder(_before: Kept, form: FormData): Promise<Kept> {
   const page = str(form, "page");
   const day = str(form, "pickup_on");
   if (!UUID.test(page)) redirect("/host/food/orders");
-  const keep: Record<string, string> = DAY.test(day) ? { d: day } : {};
+  const t = await getTranslations("food");
   const name = str(form, "name");
   const tower = str(form, "tower");
   const flat = str(form, "flat");
@@ -139,11 +143,11 @@ export async function addFoodOrder(form: FormData): Promise<void> {
     .filter((id) => UUID.test(id))
     .map((id) => ({ item: id, qty: Number(form.get(`qty_${id}`) ?? 0) }))
     .filter((l) => Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= 99);
-  if (!name || name.length > 40) back("/host/food/orders/new", "name", keep);
-  if (!tower) back("/host/food/orders/new", "tower", keep);
-  if (flat && !/^\d{2,4}$/.test(flat)) back("/host/food/orders/new", "flat", keep);
-  if (!DAY.test(day)) back("/host/food/orders/new", "save", keep);
-  if (!lines.length) back("/host/food/orders/new", "items", keep);
+  if (!name || name.length > 40) return kept(form, t("errOrderName"));
+  if (!tower) return kept(form, t("errOrderTower"));
+  if (flat && !/^\d{2,4}$/.test(flat)) return kept(form, t("errOrderFlat"));
+  if (!DAY.test(day)) return kept(form, t("errGeneric"));
+  if (!lines.length) return kept(form, t("errOrderItems"));
   const supabase = await client();
   const { error } = await supabase.rpc("food_order_add", {
     p_business: page,
@@ -154,13 +158,13 @@ export async function addFoodOrder(form: FormData): Promise<void> {
     p_pickup_note: str(form, "pickup_note").slice(0, 40) || null,
     p_lines: lines,
   });
-  if (error) back("/host/food/orders/new", "save", keep);
+  if (error) return kept(form, t("errGeneric"));
   revalidatePath("/host/food/orders");
   revalidatePath("/host/today");
   redirect(`/host/food/orders?d=${day}&added=1`);
 }
 
-/** Payments' own forms go back to Payments. Everywhere else the screen refreshes in place, so she keeps her spot in the list. */
+/** The screen refreshes in place, so she keeps her spot in the list. */
 function refreshOrders(): void {
   for (const path of ["/host/food/orders", "/host/fees", "/host/today"]) revalidatePath(path);
 }

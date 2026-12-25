@@ -2,6 +2,7 @@ import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { KeepForm } from "@/components/aangan/KeepForm";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { addDays, indiaToday } from "@/lib/attendance/rules";
@@ -11,19 +12,18 @@ import { rupees } from "@/lib/food/rules";
 import { TOWERS } from "@/lib/society";
 import { cn } from "@/lib/utils";
 import { addFoodOrder } from "../../actions";
-import { Back, Problem, card, input, label } from "../../ui";
+import { Back, card, input, label } from "../../ui";
 
 export const metadata = { title: "Add order" };
 export const dynamic = "force-dynamic";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const ERR = { items: "errOrderItems", name: "errOrderName", tower: "errOrderTower", flat: "errOrderFlat", save: "errGeneric" } as const;
 
 /**
  * S11a Part D · log an order she got on WhatsApp: first name + tower (typed, not linked to an account: Q4), flat
  * optional and seen only by her, quantities from her menu, pickup date. One screen, one Save.
  */
-export default async function NewOrderPage({ searchParams }: { searchParams: Promise<{ d?: string; e?: string; r?: string }> }) {
+export default async function NewOrderPage({ searchParams }: { searchParams: Promise<{ d?: string; r?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/orders/new");
   const [t, to, menu, sp] = await Promise.all([getTranslations("food"), getTranslations("orders"), loadMenu(supabase, page.id), searchParams]);
   if (!menu.length) redirect("/host/food/menu");
@@ -32,13 +32,11 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
   const known = await loadRegulars(supabase, page.id, today, menu);
   // ★9: one tap on a name fills the form in as last time. Nothing is saved until she taps Save.
   const last = known.find((r) => r.id === sp.r) ?? null;
-  const err = sp.e && sp.e in ERR ? t(ERR[sp.e as keyof typeof ERR]) : null;
   const items = [...menu].sort((a, b) => Number(b.on) - Number(a.on));
   return (
     <>
       <TopBar main title={t("logOrder")} start={<Back href={`/host/food/orders?d=${day}`} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <Problem text={err} />
         {known.length > 0 && (
           <nav className="space-y-2" aria-labelledby="regulars-h" data-testid="regulars">
             <p id="regulars-h" className={label}>{to("regulars")}</p>
@@ -64,7 +62,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
           </nav>
         )}
         {/* The key starts a fresh form when a name is tapped: the boxes themselves are never controlled by script. */}
-        <form key={last?.id ?? "new"} action={addFoodOrder} className="space-y-4" data-testid="order-form">
+        <KeepForm key={last?.id ?? "new"} action={addFoodOrder} save={<Button type="submit" data-testid="save-order">{t("saveOrder")}</Button>} className="space-y-4" data-testid="order-form">
           <input type="hidden" name="page" value={page.id} />
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">
@@ -126,8 +124,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
               <input id="pickup_note" name="pickup_note" className={input} maxLength={40} placeholder={t("pickupTimeHint")} defaultValue={last?.pickup_note ?? undefined} />
             </div>
           </div>
-          <Button type="submit" data-testid="save-order">{t("saveOrder")}</Button>
-        </form>
+        </KeepForm>
       </main>
     </>
   );

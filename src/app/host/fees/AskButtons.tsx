@@ -1,7 +1,8 @@
 "use client";
 
-import { Copy, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { CopyIcon } from "@/components/aangan/CopyIcon";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { copyText } from "@/lib/clipboard";
 import type { PayItem } from "@/lib/fees/pay";
@@ -25,14 +26,5 @@ export function AskButtons({ ask, label, testId = "ask" }: { ask: NonNullable<Pa
       </a>
       <CopyIcon label={tm("copy")} onClick={() => void copyText(ask.text).then((ok) => notify(tm(ok ? "copied" : "copyFailed")))} testId={`${testId}-copy`} />
     </div>
-  );
-}
-
-/** Copy, as a square beside a WhatsApp button. */
-export function CopyIcon({ label, testId, ...rest }: { label: string; testId: string; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button type="button" aria-label={label} className="pressable grid min-h-13 w-13 shrink-0 place-items-center rounded-card border-[1.5px] border-line bg-surface text-ink" data-testid={testId} {...rest}>
-      <Copy className="size-5" aria-hidden />
-    </button>
   );
 }
