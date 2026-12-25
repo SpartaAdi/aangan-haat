@@ -8,7 +8,7 @@ Fees and Message keep working exactly as today until R2b; only their doors chang
 |---|---|
 | Host / Resident pill, हिं A+ | Same, at the top |
 | "Namaste, Priya", the date | One line at the top |
-| Trial requests (1) | Today › Waiting for you (its place: opening question 1, a `@critical` test holds it above the three big actions today) |
+| Trial requests (1) | Today › Waiting for you, right below the three big actions (Aditya's answer 1) |
 | After a trial: Enrol / Not this time | Today › Waiting for you |
 | **Mark attendance** (first big action) | Button on the Next-up card; also on each later class |
 | **Fees** (second) | Tile, with the number not paid. Opens today's Fees |

@@ -37,6 +37,16 @@ Try it: `prototype.html` (Aditya has a private link; the file itself opens in an
 | **★ R1-a** | No price talk on an ended or cancelled event | **Yes**, in **R3b** |
 | | `/review-animations` | Once, after R4b. Only Aditya can start it. No run waits for it or reports it as missing |
 
+## Aditya's answers for R2a, 25 Dec 2026 ("Go with the defaults")
+| | Where the plan and the app disagreed | Answer |
+|---|---|---|
+| **1** | A waiting trial stands **above** the three big actions today, and a `@critical` test holds it there; §7 puts it below them | As in the plan: "Waiting for you", right below the three big actions. There are still exactly three. `s10-trials.spec.ts` proves the new place; its privacy checks stay as they are |
+| **2** | `admin.spec.ts` (`@critical`) counts rows before the filter has loaded | One wait for the address first. It proves the same |
+| **3** | §7 lets a host confirm "Neha says paid" on Today and save an extra class in one step; Fees and Message stay as they are until R2b | R2a shows the line, and a tap opens today's Fees. Extra class keeps today's two steps. Both change in **R2b** |
+| **4** | §7 joins Fees and Payments for a host with two kinds of page | The Fees tile shows both numbers. Fees and Message open today's screens, with two buttons at the top to switch: "Class fees · Food payments" and "Parents · Today's menu". The joint list: **R2b** |
+
+Told Aditya at the same time, no objection: a host with classes and services sees **People**; food and things made at home share **Orders**; a host with only events still has no bar; "Add your first batch" stays on My page until R4a; a tap on a student opens today's student sheet until R2b.
+
 ## In plain English
 
 **What is wrong today.** The app can do almost everything, but it shows the answer one screen too late, keeps the same thing in two places, and asks questions before it gives anything. Each part was built well; nobody had drawn the whole.
