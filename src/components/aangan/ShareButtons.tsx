@@ -2,7 +2,7 @@
 
 import { Copy, MessageCircle, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { type OpenSource, withSource } from "@/lib/host/rules";
 import { notify } from "@/lib/toast";
@@ -20,7 +20,11 @@ const noop = () => () => {};
  * it. The address shown on screen stays clean.
  */
 /** `quiet`: green outline instead of filled, for screens whose main button is something else (public page, S7b audit). */
-export function ShareButtons({ url, name, className, source, quiet = false }: { url: string; name: string; className?: string; source?: OpenSource; quiet?: boolean }) {
+/**
+ * `onLead` (R2a): on the violet first card of My page. One white button, the phone's own Share beside it as a sign, then
+ * `children` ("See it") and Copy link with an edge only.
+ */
+export function ShareButtons({ url, name, className, source, quiet = false, onLead = false, children }: { url: string; name: string; className?: string; source?: OpenSource; quiet?: boolean; onLead?: boolean; children?: ReactNode }) {
   const t = useTranslations("share");
   // false on the server, the real answer in the browser (no flash, no effect).
   const canNative = useSyncExternalStore(
@@ -48,6 +52,36 @@ export function ShareButtons({ url, name, className, source, quiet = false }: { 
     }
     void notify(t("copied"));
   };
+
+  const native = () => void navigator.share({ title: name, text: t("message", { name, url: "" }).trim(), url: shared }).catch(() => undefined);
+
+  if (onLead) {
+    const edge = "pressable flex min-h-[52px] items-center justify-center gap-2 rounded-card border-[1.5px] border-white/40 px-3 text-center text-body font-bold leading-tight text-white";
+    return (
+      <div className={cn("space-y-2", className)}>
+        <div className="flex gap-2">
+          <a href={whatsappMessaging.whatsappLink(text)} target="_blank" rel="noopener noreferrer" data-testid="share-whatsapp" className="pressable flex min-h-[52px] min-w-0 flex-1 items-center justify-center gap-2 rounded-card bg-surface px-4 py-3 text-center text-body font-bold leading-tight text-lead-ink">
+            <MessageCircle className="size-5 shrink-0" aria-hidden />
+            {t("whatsapp")}
+          </a>
+          {canNative && (
+            <button type="button" onClick={native} aria-label={t("native")} className={cn(edge, "min-w-13 shrink-0")} data-testid="share-native">
+              <Share2 className="size-5" aria-hidden />
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {children}
+          <button type="button" onClick={() => void copy()} data-testid="share-copy" className={edge}>
+            {t("copy")}
+          </button>
+        </div>
+        <p className="break-all text-small text-lead-sub" data-testid="share-url">
+          {url}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("space-y-2", className)}>
@@ -77,7 +111,7 @@ export function ShareButtons({ url, name, className, source, quiet = false }: { 
         {canNative && (
           <button
             type="button"
-            onClick={() => void navigator.share({ title: name, text: t("message", { name, url: "" }).trim(), url: shared }).catch(() => undefined)}
+            onClick={native}
             className="pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-3 py-2 text-body font-semibold text-ink"
           >
             <Share2 className="size-5 shrink-0" aria-hidden />

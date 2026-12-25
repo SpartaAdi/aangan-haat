@@ -30,33 +30,74 @@ export async function SwitchView({ account }: { account: Account }) {
   );
 }
 
+/** What she can do with her own details, and what the rules are: the same five rows on Profile and on host More. */
+export async function PrivacyRows({ account }: { account: Account | null }) {
+  const [td, tt, trust] = await Promise.all([getTranslations("myData"), getTranslations("trust"), account ? loadMyTrust() : null]);
+  return (
+    <>
+      {account && (
+        <>
+          <Link href="/profile/data" prefetch={false} className={row} data-testid="data-row" data-more-row="data">
+            <Download className="size-5 shrink-0 text-brand" aria-hidden />
+            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("downloadRow")}</span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+          <Link href="/profile/consents" prefetch={false} className={`${row} border-t border-line`} data-testid="consents-row" data-more-row="consents">
+            <ListChecks className="size-5 shrink-0 text-brand" aria-hidden />
+            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("agreedRow")}</span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+          {hasTrust(trust) && (
+            <Link href="/profile/ratings" prefetch={false} className={`${row} border-t border-line`} data-testid="ratings-row" data-more-row="my-ratings">
+              <Star className="size-5 shrink-0 text-brand" aria-hidden />
+              <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{tt("mineTitle")}</span>
+              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+            </Link>
+          )}
+          <Link href="/profile/delete" prefetch={false} className={`${row} border-t border-line`} data-testid="delete-row" data-more-row="delete">
+            <Trash2 className="size-5 shrink-0 text-danger" aria-hidden />
+            <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("deleteRow")}</span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+          </Link>
+        </>
+      )}
+      <Link href="/profile/legal" prefetch={false} className={`${row} ${account ? "border-t border-line" : ""}`} data-testid="legal-profile-row" data-more-row="legal">
+        <FileText className="size-5 shrink-0 text-brand" aria-hidden />
+        <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("legalRowShort")}</span>
+        <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+      </Link>
+    </>
+  );
+}
+
+/** The Alerts row names only what else is inside it (no "Face ID" while passkeys are off for this person). */
+export async function alertsRowNote(account: Account | null, isAdmin: boolean): Promise<string> {
+  const t = await getTranslations("profile");
+  const pk = passkeysAllowedFor(account?.session.userId);
+  return isAdmin ? (pk ? t("settingsBodyAdmin") : t("settingsBodyAdminBasicN")) : pk ? t("settingsBody") : t("settingsBodyBasicN");
+}
+
 /**
- * S-IA build · the account, privacy and help rows, one component for Profile and host More (plan B.2), so the two
- * screens can never drift apart. Profile shows its 3 group headings (S12a, BUILD-SUMMARY §5.3); host More shows them
- * under its own "Help & account" heading, so `headings` is off there. Every row is the same on both screens.
+ * S-IA build · the account, privacy and help rows, for Profile (R2a: host More has its own short list; the
+ * privacy rows, the tower, the text size and the help sheet are the same parts on both, so they can't drift apart).
  */
 export async function AccountGroups({
   account,
   flat,
   isAdmin,
   large,
-  headings = true,
 }: {
   account: Account | null;
   flat: ResidentView | null;
   isAdmin: boolean;
   large: boolean;
-  headings?: boolean;
 }) {
-  const [t, tf, td, tt, trust] = await Promise.all([getTranslations("profile"), getTranslations("flat"), getTranslations("myData"), getTranslations("trust"), account ? loadMyTrust() : null]);
+  const [t, tf, td, settingsBody] = await Promise.all([getTranslations("profile"), getTranslations("flat"), getTranslations("myData"), alertsRowNote(account, isAdmin)]);
   const confirmed = flat?.state === "confirmed";
-  // The Settings row names only what is inside it (no "Face ID" while passkeys are off for this person).
-  const pk = passkeysAllowedFor(account?.session.userId);
-  const settingsBody = isAdmin ? (pk ? t("settingsBodyAdmin") : t("settingsBodyAdminBasicN")) : pk ? t("settingsBody") : t("settingsBodyBasicN");
 
   return (
     <>
-      {headings && <h2 className={groupHead}>{td("groupAccount")}</h2>}
+      <h2 className={groupHead}>{td("groupAccount")}</h2>
       <div className="row-group">
       <section className={card} data-more-row="tower">
         <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />
@@ -93,42 +134,12 @@ export async function AccountGroups({
       )}
       </div>
 
-      {headings && <h2 className={groupHead}>{td("groupPrivacy")}</h2>}
+      <h2 className={groupHead}>{td("groupPrivacy")}</h2>
       <section className={card} data-testid="privacy-group">
-        {account && (
-          <>
-            <Link href="/profile/data" prefetch={false} className={row} data-testid="data-row" data-more-row="data">
-              <Download className="size-5 shrink-0 text-brand" aria-hidden />
-              <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("downloadRow")}</span>
-              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-            </Link>
-            <Link href="/profile/consents" prefetch={false} className={`${row} border-t border-line`} data-testid="consents-row" data-more-row="consents">
-              <ListChecks className="size-5 shrink-0 text-brand" aria-hidden />
-              <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("agreedRow")}</span>
-              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-            </Link>
-            {hasTrust(trust) && (
-              <Link href="/profile/ratings" prefetch={false} className={`${row} border-t border-line`} data-testid="ratings-row" data-more-row="my-ratings">
-                <Star className="size-5 shrink-0 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{tt("mineTitle")}</span>
-                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-              </Link>
-            )}
-            <Link href="/profile/delete" prefetch={false} className={`${row} border-t border-line`} data-testid="delete-row" data-more-row="delete">
-              <Trash2 className="size-5 shrink-0 text-danger" aria-hidden />
-              <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("deleteRow")}</span>
-              <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-            </Link>
-          </>
-        )}
-        <Link href="/profile/legal" prefetch={false} className={`${row} ${account ? "border-t border-line" : ""}`} data-testid="legal-profile-row" data-more-row="legal">
-          <FileText className="size-5 shrink-0 text-brand" aria-hidden />
-          <span className="min-w-0 flex-1 break-words text-body font-semibold text-ink">{td("legalRowShort")}</span>
-          <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-        </Link>
+        <PrivacyRows account={account} />
       </section>
 
-      {headings && <h2 className={groupHead}>{td("groupHelp")}</h2>}
+      <h2 className={groupHead}>{td("groupHelp")}</h2>
       <section className={card}>
         <Link href="/profile/help" className={row} data-testid="help-row" data-more-row="help">
           <LifeBuoy className="size-5 shrink-0 text-brand" aria-hidden />

@@ -9,8 +9,8 @@ import { HelpSheetButton } from "./HelpSheetButton";
  * Replaces the "Need help? WhatsApp Aditya" button + the "Or email us: …" line. Complaints pages keep their email
  * (a legal contact route in the Terms).
  */
-export async function NeedHelp({ className }: { className?: string }) {
+export async function NeedHelp({ className, asRow }: { className?: string; asRow?: boolean }) {
   const t = await getTranslations("help");
   const phone = normalizeIndianMobile(process.env.NEXT_PUBLIC_HELP_WHATSAPP ?? "");
-  return <HelpSheetButton className={className} whatsappHref={whatsappMessaging.whatsappLink(t("prefill"), phone)} email={SUPPORT_EMAIL} write={false} />;
+  return <HelpSheetButton className={className} asRow={asRow} whatsappHref={whatsappMessaging.whatsappLink(t("prefill"), phone)} email={SUPPORT_EMAIL} write={false} />;
 }

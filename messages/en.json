@@ -875,7 +875,33 @@
       "clubhouse": "It's at the clubhouse"
     },
     "editStatesN": "Host states",
-    "unpublishedStop": "Reason: {reason}. Aangan has to look at it before it can be published again. Write to us."
+    "unpublishedStop": "Reason: {reason}. Aangan has to look at it before it can be published again. Write to us.",
+    "see": "See it",
+    "opened": "{n, plural, one {Opened # time in the last 7 days} other {Opened # times in the last 7 days}}",
+    "state": {
+      "draft": "Draft",
+      "paused": "Paused",
+      "closed": "Closed"
+    },
+    "monthNote": "Counted from your own records. Only you see these.",
+    "wholeMonth": "See the whole month",
+    "neighboursSee": "What neighbours see",
+    "cardLook": "How your card looks",
+    "settings": "Page settings",
+    "batchesRow": "Batches, times and fees",
+    "posterNote": "Print it for the notice board",
+    "addPage": "Add another page",
+    "addPageNote": "Up to {max} pages. Each has its own link, photos, batches and students.",
+    "month": {
+      "students": "students",
+      "attendance": "present",
+      "trials": "free trials",
+      "fees": "fees marked paid",
+      "orders": "orders",
+      "jobs": "jobs",
+      "unpaid": "not paid yet",
+      "tiffin": "tiffin customers"
+    }
   },
   "photos": {
     "title": "Photos of the space",
@@ -3375,7 +3401,13 @@
     "eventsRow": "Your events",
     "eventsNote": "Add a workshop or camp. See who's coming.",
     "clubhouseRow": "Ask for the clubhouse",
-    "clubhouseNote": "A ready message for the society office."
+    "clubhouseNote": "A ready message for the society office.",
+    "groupYou": "You",
+    "groupHelp": "Help and your data",
+    "toolsNote": "Waitlist, poster and more",
+    "learnRow": "Learn for hosts",
+    "learnNote": "Short tips and ideas",
+    "privacyNote": "Download, what you agreed to, delete"
   },
   "slot": {
     "n1": "Extra class",
