@@ -407,6 +407,7 @@ test("R2b-9 · another host and a parent see nothing and change nothing", { tag:
   await other.page.goto(`/host/fees?p=${dance}`);
   expect(await shows(other.page, "Zeba")).toBe(false);
   await neha.page.goto("/host/fees");
+  await settled(neha.page); // no page of her own: she is forwarded, and only then is there a screen to read
   expect(await shows(neha.page, "Zeba")).toBe(false);
   await p.goto("/host/fees");
   expect(await shows(p, "Secret")).toBe(false);

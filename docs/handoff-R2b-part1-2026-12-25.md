@@ -74,6 +74,9 @@ How a test finds things changed, not what it proves.
 | `s13a-helpers` UPI | same ID for a second page | the same, one tap on the UPI line first |
 | `r1-clothes` R1-3 | one question per visit | the same; its helper now waits until the phone can offer the install |
 
+**After the first CI run (#408, red), no app code changed:** R2b-23 leaned on the parent's "I've paid" that the untagged R2b-20 writes, and a pull request runs only `@critical` tests; it writes that mark itself now. It also counted every consent in the database, which other test files change by signing in; it counts the parent's and the host's now (Aditya's yes, 25 Dec 2026). The shared helper `settled()` waits while a screen is still forwarding to another one.
+**Rule from it:** a touched test file also runs once with only its `@critical` tests, on a fresh database, as GitHub does.
+
 New: `r2b-fees.spec.ts` (setup and 12 tests), `r2b-card.spec.ts` (setup and 7), `r2b_fees.test.sql` (96 database checks), unit tests for paying, states and the find box.
 
 **The faults of the prototype (PLAN.md part 18), each with a test here:** rows 1, 2, 7, 10, 18, 21, 27 and 32. Rows 17, 19, 23, 28 and 29 belong to part 2.

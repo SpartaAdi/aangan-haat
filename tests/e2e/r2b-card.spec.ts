@@ -175,7 +175,12 @@ test("R2b-22 · left the class: 3 taps, with Undo; a trial child who leaves is n
 
 test("R2b-23 · Move: this month's fee and the attendance stay, nobody pays twice, the parent's yes stays", { tag: "@critical" }, async () => {
   const p = host.page;
-  const yes = sql(`select concat_ws('|', s.consent_state, s.parent_profile_id, (select count(*) from public.consent)) from public.student s join public.enrollment e on e.student_id = s.id where e.id = '${kid.Diya}'`);
+  // The parent's "I've paid" is this test's own: a pull request runs only the @critical tests, so R2b-20 may not have run.
+  await p.goto("/host/fees"); // opening Fees writes this month's fees
+  await untilLive(p.getByTestId("pay-ask").first());
+  sql(`update public.due set parent_said_at = now() where enrollment_id = '${kid.Diya}' and period = '${MONTH}'`);
+  expect(dueOf(kid.Diya!), "the parent's word is there before the move").toBe("due 1500 said");
+  const yes = sql(`select concat_ws('|', s.consent_state, s.parent_profile_id, (select count(*) from public.consent where profile_id in ('${neha.id}', '${host.id}'))) from public.student s join public.enrollment e on e.student_id = s.id where e.id = '${kid.Diya}'`);
   await openCard(p, "Diya");
   await card(p).getByTestId("card-move").click();
   await expect(p.getByTestId("move-to")).toHaveCount(2);
@@ -194,7 +199,7 @@ test("R2b-23 · Move: this month's fee and the attendance stay, nobody pays twic
   expect(fresh).toMatch(/^[0-9a-f-]{36}$/); // one place, not two
   expect(dueOf(kid.Diya!), "this month stays with the old batch").toBe("due 1500 said");
   expect(sql(`select count(*) from public.attendance where enrollment_id = '${kid.Diya}'`)).toBe("3");
-  expect(sql(`select concat_ws('|', s.consent_state, s.parent_profile_id, (select count(*) from public.consent)) from public.student s join public.enrollment e on e.student_id = s.id where e.id = '${fresh}'`)).toBe(yes);
+  expect(sql(`select concat_ws('|', s.consent_state, s.parent_profile_id, (select count(*) from public.consent where profile_id in ('${neha.id}', '${host.id}'))) from public.student s join public.enrollment e on e.student_id = s.id where e.id = '${fresh}'`)).toBe(yes);
   // The parent hears it with one tap, or by Copy.
   expect(decodeURIComponent((await p.getByTestId("move-tell-wa").getAttribute("href"))!)).toContain(JUNIOR);
   await p.getByTestId("move-tell-copy").click();
