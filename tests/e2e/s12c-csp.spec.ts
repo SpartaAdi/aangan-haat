@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "./fixtures";
 import { cspFrom, ENFORCED, watchCsp } from "./csp-helpers";
-import { emailCode, hasLocalSupabase, nameAndConsent, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { emailCode, hasLocalSupabase, nameAndConsent, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
 import { digits, q, sql, tag, uuid } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -136,7 +136,12 @@ test.describe("S12c · blocking CSP: everything people use still works", { tag: 
     none(host, "photo upload");
 
     await p.goto("/host/fees");
+    const upi = p.getByTestId("upi-open").and(p.getByLabel(/kiran@okicici/)); // the class page's line; the service has no ID yet
+    await untilLive(upi);
+    await upi.click();
     await expect(p.getByTestId("upi-test")).toHaveAttribute("href", /^upi:\/\/pay\?/);
+    await p.keyboard.press("Escape");
+    await expect(p.getByTestId("upi-sheet")).toHaveCount(0);
     const [fees] = await Promise.all([p.waitForEvent("download"), p.getByTestId("fees-export").click()]);
     expect(fees.suggestedFilename()).toMatch(/\.xlsx$/);
     none(host, "Fees Excel");
