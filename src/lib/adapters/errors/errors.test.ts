@@ -70,11 +70,15 @@ describe("error reports · what really goes over the wire", () => {
   it("a crash on a screen and one in a job, through the real SDK", async () => {
     const Sentry = await import("@sentry/nextjs");
     const sent: string[] = [];
+    const types: string[] = [];
     Sentry.init({
       ...sentryOptions("https://key@o1.ingest.example/1"),
+      // As on GitHub and Vercel, where the SDK finds a release by itself. Only then does it send its "session" messages.
+      release: "test-release",
       transport: () => ({
         send: async (envelope: unknown) => {
           sent.push(JSON.stringify(envelope));
+          for (const [head] of (envelope as [unknown, [{ type: string }, unknown][]])[1]) types.push(head.type);
           return { statusCode: 200 };
         },
         flush: async () => true,
@@ -96,5 +100,8 @@ describe("error reports · what really goes over the wire", () => {
     expect(all).toContain("TypeError");
     expect(clean(all)).toEqual([]);
     await Sentry.close(500);
+    // Read again after closing, which can send a last message. Only events pass through safeEvent, so nothing else may go.
+    expect(clean(sent.join("\n"))).toEqual([]);
+    expect([...new Set(types)]).toEqual(["event"]);
   });
 });

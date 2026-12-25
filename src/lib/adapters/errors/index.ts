@@ -79,6 +79,8 @@ export function sentryOptions(dsn: string) {
     // The trail before an error holds addresses of database calls (a phone number can be in one).
     maxBreadcrumbs: 0,
     beforeBreadcrumb: () => null,
+    // ProcessSession sends a "session" message with the person's id in it, and that one never passes through beforeSend.
+    integrations: <T extends { name: string }>(defaults: T[]) => defaults.filter((i) => i.name !== "ProcessSession"),
     beforeSend<E>(event: E, hint?: { originalException?: unknown }): E {
       return safeEvent(event as ErrorEvent, hint?.originalException) as E;
     },
