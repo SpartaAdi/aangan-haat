@@ -210,7 +210,7 @@ export async function LaterToday({ queue, notes, several, locale }: { queue: Que
                     <span data-testid="today-batch-title">{timeRange(r.start, r.end)}</span>
                     {!r.cancelled && (
                       <>
-                        {" · "}
+                        {"\u00a0· "}
                         <span data-testid="today-batch-status">{status[i]}</span>
                       </>
                     )}

@@ -236,7 +236,8 @@ export function BatchForm({
           }}
           className={input}
         />
-        <p className="mt-1 text-small text-ink-3" data-testid="name-hint">{shortened ? t("nameShortened") : t("nameHint")}</p>
+        {/* Said only once a name stands there: an empty box isn't "filled in for you". */}
+        {v.name && <p className="mt-1 text-small text-ink-3" data-testid="name-hint">{shortened ? t("nameShortened") : t("nameHint")}</p>}
         {styles.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="name-ideas">
             <span className="text-small font-semibold text-ink-2">{t("ideasLabel")}</span>

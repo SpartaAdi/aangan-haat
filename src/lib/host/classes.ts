@@ -37,6 +37,10 @@ export function comingChanges(id: string, extras: DatedTime[], changes: DatedTim
   ].sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
 }
 
+/** Is (or was) there a class of this batch on this day? Also true once it is over: that is when a host marks it. */
+export const classOn = (days: number[], coming: ComingChange[], day: IsoDate) =>
+  coming.some((c) => c.date === day && (c.kind === "extra" || c.kind === "slot")) || (days.includes(weekday(day)) && !coming.some((c) => c.date === day && c.kind === "off"));
+
 export function nextClass(
   b: ClassBatch,
   today: IsoDate,

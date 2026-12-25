@@ -100,29 +100,31 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         ) : (
           <StudentsList batches={list} items={items} strips={strips} start={list.some((x) => x.id === b) ? b! : null} locale={locale} discounts={features.discounts} />
         )}
-        <footer className="space-y-1 border-t border-line pt-3">
-          {batches.length > 0 &&
-            // A new batch belongs to one page: with several class pages, one line for each.
-            pages.map((p) => (
-              <p key={p.id}>
-                <a href={several ? `/host/go/page/${p.id}?to=batch` : "/host/batches/new"} className={quiet} data-testid="add-batch">
-                  <Plus className="size-5 shrink-0" aria-hidden />
-                  <span className="min-w-0 break-words">{several ? ts("onPage", { page: p.name }) : t("addBatch")}</span>
-                </a>
-              </p>
-            ))}
-          {counts.some((n) => n > 0) && (
-            // POST only (never prefetched or opened by a link preview); the route sends Cache-Control: no-store.
-            <form method="post" action="/host/batches/export">
-              <button type="submit" className={quiet} data-testid="export">
-                <Download className="size-5 shrink-0" aria-hidden />
-                {ts("excel")}
-              </button>
-              <p className="text-small text-ink-3">{t("exportNote")}</p>
-            </form>
-          )}
-          {batches.length > 0 && <p className="text-small text-ink-3">{ts("seatsOnly")}</p>}
-        </footer>
+        {(batches.length > 0 || counts.some((n) => n > 0)) && (
+          <footer className="space-y-1 border-t border-line pt-3">
+            {batches.length > 0 &&
+              // A new batch belongs to one page: with several class pages, one line for each.
+              pages.map((p) => (
+                <p key={p.id}>
+                  <a href={several ? `/host/go/page/${p.id}?to=batch` : "/host/batches/new"} className={quiet} data-testid="add-batch">
+                    <Plus className="size-5 shrink-0" aria-hidden />
+                    <span className="min-w-0 break-words">{several ? ts("onPage", { page: p.name }) : t("addBatch")}</span>
+                  </a>
+                </p>
+              ))}
+            {counts.some((n) => n > 0) && (
+              // POST only (never prefetched or opened by a link preview); the route sends Cache-Control: no-store.
+              <form method="post" action="/host/batches/export">
+                <button type="submit" className={quiet} data-testid="export">
+                  <Download className="size-5 shrink-0" aria-hidden />
+                  {ts("excel")}
+                </button>
+                <p className="text-small text-ink-3">{t("exportNote")}</p>
+              </form>
+            )}
+            {batches.length > 0 && <p className="text-small text-ink-3">{ts("seatsOnly")}</p>}
+          </footer>
+        )}
         {testToolsOn() && <RetentionTest />}
       </main>
     </>

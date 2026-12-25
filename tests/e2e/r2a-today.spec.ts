@@ -366,7 +366,7 @@ test("R2a-11 · nothing got lost: cancelled, moved, extra, leave, an accepted tr
   // The cancelled class still opens, and can be put back on.
   await line(JUNIOR).getByTestId("today-batch-open").click();
   await p.waitForURL(`**/host/attendance/${ids.junior}/${TODAY}`);
-  await expect(p.getByRole("button", { name: "Put the class back on" })).toBeVisible();
+  await expect(p.getByTestId("att-cancelled-undo")).toBeVisible();
   // Students: what the file holds, what neighbours see, a second way to a new batch.
   await p.goto("/host/students");
   await expect(p.getByText("The file has parents' numbers", { exact: false })).toBeVisible();

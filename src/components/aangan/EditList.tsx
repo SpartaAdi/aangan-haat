@@ -9,6 +9,8 @@ export type EditRow = {
   href: string;
   /** Nothing saved yet ("Not added"): shown lighter. */
   empty?: boolean;
+  /** Never cut with "…": it holds a time or a number. */
+  whole?: boolean;
   testId?: string;
 };
 
@@ -19,7 +21,7 @@ export function EditList({ title, rows, children }: { title: string; rows: EditR
       <h2 className="font-display text-h2 text-ink">{title}</h2>
       <ul className="lines">
         {rows.map((r) => (
-          <ListRow key={r.label} href={r.href} icon={r.icon} title={r.label} note={r.value} soft={r.empty} data-testid={r.testId} />
+          <ListRow key={r.label} href={r.href} icon={r.icon} title={r.label} note={r.value} soft={r.empty} whole={r.whole} data-testid={r.testId} />
         ))}
       </ul>
       {children}

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
-import type { ComingChange, NextClass } from "@/lib/host/classes";
+import { classOn, type ComingChange, type NextClass } from "@/lib/host/classes";
 import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { levelsPath } from "@/lib/levels/rules";
 import { batchWhen } from "@/lib/roster/format";
@@ -52,7 +52,7 @@ export async function BatchCard({ batch: b, next, coming, today, locale, page, f
   };
   const edit = `/host/batches/${b.id}`;
   const actions = [
-    ...(full && isToday ? [{ href: `/host/attendance/${b.id}/${today}`, icon: CalendarCheck, label: ts("attendance"), testId: "attendance-link" }] : []),
+    ...(full && classOn(b.days, coming, today) ? [{ href: `/host/attendance/${b.id}/${today}`, icon: CalendarCheck, label: ts("attendance"), testId: "attendance-link" }] : []),
     { href: `${edit}/time`, icon: Clock, label: ts("changeTime"), testId: "change-time-link" },
     ...(full ? [{ href: `${edit}/time?cancel=1`, icon: CalendarX2, label: ts("noClass"), testId: "cancel-day-link" }] : []),
     { href: `/host/today/extra?batch=${b.id}&more=1`, icon: CalendarPlus, label: ts("extra"), testId: "extra-class-link" },

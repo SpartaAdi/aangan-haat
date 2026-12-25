@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextClass, yourClasses, type ClassBatch } from "./classes";
+import { classOn, nextClass, yourClasses, type ClassBatch } from "./classes";
 
 // 2026-12-14 is a Monday (weekday 1).
 const MON = "2026-12-14";
@@ -36,5 +36,17 @@ describe("S10d · Your classes order", () => {
     );
     expect(rows.map((r) => r.name)).toEqual(["Abacus", "Art", "Zumba", "Old"]);
     expect(rows.at(-1)?.next).toBeNull();
+  });
+});
+
+describe("R2a · is there a class of this batch today (its Attendance button)", () => {
+  const off = { date: MON, kind: "off" as const, start: "", end: "" };
+  const extra = { date: MON, kind: "extra" as const, start: "10:00", end: "11:00" };
+  it("a class day counts all day long, also after the class; a cancelled one doesn't; an extra or second class does", () => {
+    expect(classOn([1, 3], [], MON)).toBe(true);
+    expect(classOn([2], [], MON)).toBe(false);
+    expect(classOn([1], [off], MON)).toBe(false);
+    expect(classOn([2], [extra], MON)).toBe(true);
+    expect(classOn([2], [{ ...extra, date: "2026-12-15" }], MON)).toBe(false);
   });
 });

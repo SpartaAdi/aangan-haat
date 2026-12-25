@@ -10,7 +10,13 @@ import type { ComponentProps, ReactNode } from "react";
  * The browser keeps focus inside, closes it on Escape and returns focus; globals.css (.quick-sheet) does look and motion.
  */
 export function OpenSheet({ sheet, ...rest }: { sheet: string } & ComponentProps<"button">) {
-  return <button type="button" aria-haspopup="dialog" {...rest} onClick={() => (document.getElementById(sheet) as HTMLDialogElement | null)?.showModal()} />;
+  const open = () => {
+    const d = document.getElementById(sheet) as HTMLDialogElement;
+    d.showModal();
+    // Focus on the sheet itself (its title is read out), not a ring around ✕ that looks like something is chosen.
+    (d.firstChild as HTMLElement).focus();
+  };
+  return <button type="button" aria-haspopup="dialog" {...rest} onClick={open} />;
 }
 
 export function QuickSheet({ id, close, children }: { id: string; /** "Close" */ close: string; children: ReactNode }) {
@@ -31,7 +37,7 @@ export function QuickSheet({ id, close, children }: { id: string; /** "Close" */
         if (link || e.target === e.currentTarget) e.currentTarget.close();
       }}
     >
-      <div className="flex max-h-[85dvh] flex-col">
+      <div tabIndex={-1} className="quick-body flex max-h-[85dvh] flex-col">
         <button type="button" aria-label={close} onClick={(e) => e.currentTarget.closest("dialog")!.close()} className="pressable absolute top-2.5 right-2.5 grid size-11 place-items-center rounded-pill text-ink-2" data-testid="sheet-close">
           <X className="size-6" aria-hidden />
         </button>

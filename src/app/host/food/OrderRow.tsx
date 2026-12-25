@@ -23,7 +23,7 @@ export async function OrderRow({ order: o, showTime = true }: { order: FoodOrder
       status={o.status}
       who={o.name}
       where={`${o.tower}${o.flat ? `-${o.flat}` : ""}`}
-      what={o.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}
+      what={o.lines.map((l) => `${l.qty}\u00a0×\u00a0${l.name}`).join(", ")}
       when={showTime ? o.pickup_note : null}
       total={rupees(o.total)}
       paid={{ yes: !!o.paid_method, label: o.paid_method ? t("paid") : to("notPaid") }}

@@ -150,7 +150,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const batchesRow: EditRow = {
     icon: <Users aria-hidden />,
     label: roster?.batches === 0 ? tr("nudge") : tp("batchesRow"),
-    value: roster?.batches === 0 ? tr("nudgeNote") : [tr("cardCountN", { batches: roster?.batches ?? 0, students: roster?.students ?? 0 }), whenText].filter(Boolean).join(" · "),
+    value: roster?.batches === 0 ? tr("nudgeNote") : [tr("cardCountN", { batches: roster?.batches ?? 0, students: roster?.students ?? 0 }), whenText].filter(Boolean).join(" · ").replaceAll(" · ", "\u00a0· "),
+    whole: true,
     href: "/host/students",
     testId: "batches-card",
   };

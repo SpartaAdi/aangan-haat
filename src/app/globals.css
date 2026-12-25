@@ -880,24 +880,28 @@ label.rounded-pill:has(input:checked) input {
     display 160ms allow-discrete;
 }
 .quick-sheet::backdrop {
-  background: rgb(0 0 0 / 0);
+  background: color-mix(in srgb, var(--color-ink) 50%, transparent);
+  opacity: 0;
   transition:
-    background-color 160ms,
+    opacity 160ms,
     overlay 160ms allow-discrete,
     display 160ms allow-discrete;
 }
 .quick-sheet[open] {
   transform: none;
 }
+.quick-body:focus-visible {
+  outline: none;
+}
 .quick-sheet[open]::backdrop {
-  background: color-mix(in srgb, var(--color-ink) 50%, transparent);
+  opacity: 1;
 }
 @starting-style {
   .quick-sheet[open] {
     transform: translateY(100%);
   }
   .quick-sheet[open]::backdrop {
-    background: rgb(0 0 0 / 0);
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

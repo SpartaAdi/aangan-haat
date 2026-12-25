@@ -249,7 +249,7 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
             {second && shown.some((d) => classesOn(d) > 0) && <p className="mt-2 text-small text-ink-3" data-testid="extra-second-hint">{t("secondHint")}</p>}
             {more ? (
               <>
-                <p className="mt-2 text-small text-ink-3">{t("anotherHint")}</p>
+                {shown.length > 0 && <p className="mt-2 text-small text-ink-3">{t("anotherHint")}</p>}
                 <DateField id="extra-later" name="later" label={t("laterDate")} labelClassName="mt-3 block text-small font-semibold text-ink-2" quick={false} min={addDays(last, 1)} max={farthest} defaultValue={laterWanted} data-testid="extra-later" />
                 <p className="mt-1 text-small text-ink-3">{t("laterHint", { date: dayDate(farthest, locale) })}</p>
               </>

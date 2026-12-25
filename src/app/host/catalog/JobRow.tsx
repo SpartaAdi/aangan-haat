@@ -16,7 +16,7 @@ export async function JobRow({ job: j, kind, today }: { job: CatalogJob; kind: "
       status={j.status}
       who={j.name}
       where={`${j.tower}${j.flat ? `-${j.flat}` : ""}`}
-      what={`${j.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}${j.note ? ` · ${j.note}` : ""}`}
+      what={`${j.lines.map((l) => `${l.qty}\u00a0×\u00a0${l.name}`).join(", ")}${j.note ? ` · ${j.note}` : ""}`}
       when={j.on === today ? t("today") : dayDate(j.on, locale)}
       total={rupees(j.total)}
       paid={{ yes: !!j.paid_method, label: j.paid_method ? tf("paid") : to("notPaid") }}

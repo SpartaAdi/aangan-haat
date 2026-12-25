@@ -50,7 +50,7 @@ export function RecordRow({
   const facts = (
     <>
       <span className="block break-words text-body-strong text-ink">
-        {who} <span className="text-small font-normal text-ink-3">{where}</span>
+        {who} <span className="text-small font-normal whitespace-nowrap text-ink-3">{where}</span>
       </span>
       <span className="block break-words text-body text-ink-2">{what}</span>
       <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-ink-2">
@@ -135,8 +135,8 @@ export function MakeLine({ items, className }: { items: { name: string; qty: num
     <p className={cn("break-words text-small text-ink-2", className)}>
       {items.map((x, i) => (
         <span key={x.name}>
-          {i > 0 && " · "}
           <b className="text-ink tabular-nums">{x.qty}</b> × {x.name}
+          {i < items.length - 1 && "\u00a0· "}
         </span>
       ))}
     </p>

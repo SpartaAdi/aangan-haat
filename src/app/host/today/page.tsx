@@ -83,9 +83,9 @@ export default async function TodayPage() {
   const hello = (
     <p className="text-small text-ink-2">
       <span className="font-semibold text-ink">{name ? tt("greeting", { name }) : tt("greetingNoName")}</span>
-      {" · "}
+      {"\u00a0· "}
       <span data-testid="today-date">{dayDate(today, locale)}</span>
-      {pages.length === 1 && <span className="break-words"> · {pages[0]!.name}</span>}
+      {pages.length === 1 && <span className="break-words">{"\u00a0· "}{pages[0]!.name}</span>}
     </p>
   );
   // Her only pages are events (no Today yet) → My page. All of them closed → say so, and the way back.
@@ -163,7 +163,7 @@ export default async function TodayPage() {
   const nextWords = next?.next && {
     when: next.next.date === addDays(today, 1) ? tt("classTomorrow") : dayDate(next.next.date, locale),
     batch: next.name,
-    time: timeRange(next.next.start, next.next.end),
+    time: timeRange(next.next.start, next.next.end).replaceAll(" ", "\u00a0"),
   };
   const missed = todayRows(before, yesterday).filter((r) => !r.cancelled && r.expected > 0 && r.present + r.absent === 0);
   const toMark = queue.lead ?? queue.empty;
