@@ -237,6 +237,17 @@ test("R2b2-4 · No class: 3 taps from Today; the next class is chosen, both pare
   expect(sql(`select count(*) from public.batch_cancel where batch_id = '${batch}'`)).toBe("0");
 });
 
+test("R2b2-4b · own words: 3 taps from Today, the next batch is chosen already", async () => {
+  const p = host.page;
+  const words = `Bring a water bottle ${RUN}`;
+  const job = await fromToday(p);
+  await job.tap(p.getByTestId("msg-text"));
+  await p.keyboard.type(words);
+  await job.done(p);
+  expect(job.taps()).toBe(3);
+  expect(sql(`select count(*) from public.host_message where business_id = '${dance}' and body = '${words}'`)).toBe("1");
+});
+
 test("R2b2-5 · part 18, rows 17, 19 and 23 · Only this day: 4 taps, only that day; the message is ready; “on Aangan · on WhatsApp”, never “everybody gets an alert”", async () => {
   const p = host.page;
   const was = weekly(kathak);
