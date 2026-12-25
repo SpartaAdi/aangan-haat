@@ -33,7 +33,7 @@ export type BoardPage = {
   toCome: number;
 };
 
-const link = "pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4";
+const link = "pressable inline-flex min-h-11 max-w-full items-center gap-2 text-body font-semibold text-brand underline underline-offset-4";
 /** The chosen page's chip is always in sight, also when an old Payments link chose the last one. */
 const inSight = (chip: HTMLElement | null) => {
   const row = chip?.closest("ul");
@@ -68,6 +68,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
   const earlier = here.flatMap((p) => p.earlier).filter((i) => i.state === "due");
   const none = items.filter((i) => i.state === "waived");
   const paid = items.filter((i) => i.state === "paid");
+  const unpaid = items.filter((i) => i.state === "due" || i.state === "said").length;
   const top = classes.length ? classes : sales;
   const received = top.reduce((n, p) => n + p.received, 0);
   const toCome = top.reduce((n, p) => n + p.toCome, 0);
@@ -111,6 +112,8 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
 
   return (
     <>
+      {/* Its height stays, so the chips don't move when a page with nothing open is chosen. */}
+      {several && <p className="mb-2 min-h-6 text-body font-semibold text-ink-2" data-testid="fees-open">{unpaid > 0 && t("open", { n: unpaid })}</p>}
       {several && (
         <ul className="snap-row -mx-4 flex gap-2 overflow-x-auto px-4" aria-label={t("pages")} data-testid="page-chips">
           {chip(null, t("all"))}
@@ -242,7 +245,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
             p.upi ? (
               <div key={p.id} data-testid="upi-line">
                 <p className="break-words text-body text-ink-2">
-                  {several ? tf("upiFor", { page: p.name }) : tf("upiTitle")}: <b className="break-all text-ink" data-testid="upi-id">{p.upi}</b>
+                  {several ? tf("upiFor", { page: p.name }) : tf("upiTitle")}: <b className="inline-block max-w-full break-words text-ink" data-testid="upi-id">{p.upi}</b>
                 </p>
                 <button type="button" onPointerDown={UpiSheet.warm} onClick={() => setUpiOf(p.id)} aria-label={t("upiMoreLabel", { id: p.upi })} className={link} data-testid="upi-open">
                   {t("upiMore")}
@@ -265,7 +268,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
             <input type="hidden" name="m" value={month} />
             <button type="submit" className={link} data-testid="fees-export">
               <Download className="size-5 shrink-0" aria-hidden />
-              {here.length > classes.length ? t("excelFees", { month: monthName }) : tf("export")}
+              <span className="min-w-0 break-words text-left">{here.length > classes.length ? t("excelFees", { month: monthName }) : tf("export")}</span>
             </button>
             <p className="text-small text-ink-3">{tf("exportNote")}</p>
           </form>

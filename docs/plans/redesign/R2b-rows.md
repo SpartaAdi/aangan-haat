@@ -7,7 +7,7 @@ Listed from the app's code on `main` (`bdafe91`), 25 Dec 2026. It is the check l
 ## Fees (a host with classes)
 | Today's row, button or line | New place |
 |---|---|
-| Title "Fees", Back | "Fees"; "Fees and payments · 9 not paid yet" for a host with classes and food or jobs |
+| Title "Fees", Back | "Fees"; "Fees and payments" for a host with classes and food or jobs, with "9 not paid yet" right under it |
 | Switch "Class fees · Food payments" (R2a) | Gone. One list, one chip per page; "All" first |
 | Month with ‹ and ›; › greyed on this month | Same |
 | Collected ₹0 · Not paid yet ₹4,350 | One line under the month: "₹0 received · ₹4,350 to come", with a bar |
@@ -44,7 +44,7 @@ The old addresses `/host/food/payments` and `/host/catalog/payments` open Fees w
 | Tiffin dues, "One row per subscriber per month, at the plan's price." | "Tiffin payments", same line |
 | Tiffin months of this month and the last | Same. A month marked paid stays under **Paid** |
 | Nothing unpaid in the last 30 days, and what to do | Same, with a button to Orders or Jobs |
-| "“Paid” is your own record. Aangan doesn't handle money." | Same, at the end |
+| "“Paid” is your own record. Aangan never handles money." | Same, at the end |
 | Your UPI ID card | One line per page at the end, as for Fees |
 | Orders Excel (on Orders) | Also here, one per page. **Tiffin payments are in it now** |
 

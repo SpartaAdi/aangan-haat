@@ -42,3 +42,8 @@ Left: the app before R2a. Right: R2a. Both 390 px wide in the iPhone's engine, o
 | [My page](r2a/05-my-page.webp) | 1,850 | 1,359 |
 | [More](r2a/06-more.webp) | 1,899 | 1,141 |
 | [Today in Hindi with Bigger text](r2a/07-hindi-today.webp) | 2,726 | 2,139 |
+
+## R2b part 1 · the real app, before and after (`r2b/`)
+Left: the app before R2b. Right: R2b. The iPhone's engine, the same data, invented names, phone numbers covered. 390 px wide, picture 7 is 320 px.
+
+[Fees of a class and a kitchen](r2b/01-fees.webp) · [Mark paid](r2b/02-mark-paid.webp) · [The student card](r2b/03-student-card.webp) · [Food payments](r2b/04-food-payments.webp) · [Remind all, new](r2b/05-remind-all.webp) · [Today: a parent says paid](r2b/06-today-says-paid.webp) · [Hindi with Bigger text](r2b/07-hindi-bigger-text.webp)

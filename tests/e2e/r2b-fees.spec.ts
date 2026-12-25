@@ -3,7 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
-import { addDays, crossedMidnightCheck, notNearIstMidnight, sql, tag, type Person } from "./phone-helpers";
+import { addDays, crossedMidnightCheck, notNearIstMidnight, sameUser, sql, tag, type Person } from "./phone-helpers";
 import { BEFORE, MONTH, NAMES, TODAY, dueOf, newBatch, newDue, newJob, newOrder, newPage, newStudent, newTiffin } from "./r2b-seed";
 
 test.afterEach(crossedMidnightCheck);
@@ -284,6 +284,8 @@ test("R2b-6 · a class page and a kitchen in one list: own chip, own UPI ID, own
   await expect(p.getByTestId("unpaid-list").getByTestId("fee-row")).toHaveCount(2); // 29 days old still counts
   await expect(p.getByTestId("dues").getByTestId("fee-row")).toHaveCount(2);
 
+  await expect(p.getByTestId("fees-open")).toHaveText("4 not paid yet");
+
   // Tiffin money marked paid stays, counted and listed under Paid (part 18, row 32).
   const [got, open1] = await amounts(p);
   expect([got, open1]).toEqual(["₹0", "₹5,590"]);
@@ -293,6 +295,7 @@ test("R2b-6 · a class page and a kitchen in one list: own chip, own UPI ID, own
   await ravi.getByTestId("pay-upi").click();
   await expect.poll(() => sql(`select concat_ws(' ', d.paid_method, d.amount_paise) from public.tiffin_due d join public.tiffin_subscriber s on s.id = d.subscriber_id where s.business_id = '${food}' and s.first_name = 'Ravi'`)).toBe("upi 260000");
   await expect.poll(() => amounts(p)).toEqual(["₹2,600", "₹2,990"]);
+  await expect(p.getByTestId("fees-open")).toHaveText("3 not paid yet");
   await p.getByTestId("fees-paid").locator("summary").click();
   await expect(p.getByTestId("fees-paid").getByTestId("fee-row")).toContainText(["Ravi"]);
 
@@ -317,6 +320,7 @@ test("R2b-7 · the sums agree: Fees, Today and My page", { tag: "@critical" }, a
   expect([received, toCome]).toEqual([inr(sum("paid")), inr(sum("due"))]);
   const rows = (await p.getByTestId("fees-due").getByTestId("fee-row").count()) + (await p.getByTestId("fees-said").getByTestId("fee-row").count());
   const sales = await p.getByTestId("sales-due").getByTestId("fee-row").count();
+  await expect(p.getByTestId("fees-open")).toHaveText(`${rows + sales} not paid yet`);
   await p.goto("/host/today");
   await expect(p.getByTestId("tile-fees")).toContainText(`${rows} fees, ${sales} food payments not paid yet`);
   // My page → See the whole month: the same two numbers.
@@ -474,4 +478,36 @@ test("R2b-11 · Add job keeps every typed word too; the made-at-home page has it
   await expect.poll(() => sql(`select paid_method from public.catalog_job where business_id = '${made}' and customer_name = 'Meena'`)).toBe("cash");
   await undo(p, "Meena · ₹500 paid in cash").click();
   await expect.poll(() => sql(`select coalesce(paid_method, 'none') from public.catalog_job where business_id = '${made}' and customer_name = 'Meena'`)).toBe("none");
+});
+
+test("R2b-12 · the longest names the database takes, Hindi with Bigger text at 320 px: nothing is wider than the phone", async ({ browser, baseURL }) => {
+  const h = await fastSignIn(browser, baseURL!, "Lakshmi", "Iyer", true);
+  sql(`update public.profile set roles = '{resident,host}', last_mode = 'host' where id = '${h.id}'`);
+  const long = newPage(h.id, "class", "dance", "Srinivasa Ramanujan Mathematics and Olympiad Coaching Centre", "lakshmivenkataraman.subrahmanyaiyer.classes@okhdfcbank");
+  const kitchen = newPage(h.id, "food", "tiffin_meals", "Thiruvananthapuramspecialsadhyakitchen");
+  const b = newBatch(long, "Advanced Bharatanatyam and Carnatic theory, weekend evenings", { fee: 99999 });
+  newStudent(long, b, "Thiruvananthapuramkrishnaswamy", { parent: "Lakshmi Venkataraman Subrahmanya-Krishnamurthy Iyer Chandras" });
+  newStudent(long, b, "O", { parent: null });
+  newOrder(kitchen, "Annapoorna Balasubramaniam-Krishnamurthy", "Special Kerala sadhya with eleven curries and two payasams", 99, 999900, TODAY);
+  const { page: p, context } = await sameUser(browser, baseURL!, h, { width: 320, height: 640, locale: "hi", large: true });
+  await open(p);
+  const fits = async (what: string) => expect(await noHorizontalOverflow(p), what).toBe(true);
+  await fits("the list");
+  const box = async (id: string) => (await p.getByTestId(id).boundingBox())!;
+  const [line, chips] = [await box("fees-open"), await box("page-chips")];
+  expect(line.y + line.height, "the total stands above the chips, not behind them").toBeLessThanOrEqual(chips.y + 1);
+  await p.getByTestId("fees-due").getByTestId("fee-open").first().click();
+  await expect(p.getByTestId("student-card")).toHaveAttribute("data-ready", "yes");
+  await fits("the student card");
+  await p.keyboard.press("Escape");
+  await expect(p.getByTestId("student-card")).toHaveCount(0);
+  await p.getByTestId("remind-all").click();
+  await expect(p.getByTestId("remind-text")).toBeVisible();
+  await fits("Remind all");
+  await p.keyboard.press("Escape");
+  await expect(p.getByTestId("remind-text")).toHaveCount(0);
+  await p.getByTestId("sales-due").getByTestId("fee-open").click();
+  await expect(p.getByTestId("pay-sheet")).toBeVisible();
+  await fits("an order");
+  await context.close();
 });
