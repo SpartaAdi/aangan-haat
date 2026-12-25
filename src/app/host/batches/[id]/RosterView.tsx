@@ -34,9 +34,7 @@ export function RosterView({ batch, rows, locale, discounts = true }: { batch: R
   const left = rows.filter((r) => r.row.status === "left");
   const open = rows.find((r) => r.row.enrollment_id === openId)?.row ?? null;
   const row = (r: Omit<StudentItem, "batch">) => (
-    <li key={r.row.enrollment_id}>
-      <StudentRow item={{ ...r, batch }} locale={locale} onOpen={() => setOpenId(r.row.enrollment_id)} />
-    </li>
+    <StudentRow key={r.row.enrollment_id} facts={r.facts} onOpen={() => setOpenId(r.row.enrollment_id)} />
   );
 
   return (

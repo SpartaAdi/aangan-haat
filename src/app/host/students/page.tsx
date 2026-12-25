@@ -18,8 +18,9 @@ import { testToolsOn } from "@/lib/roster/invite";
 import { loadPageRoster, loadStudentCount } from "@/lib/roster/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadWaitlistState } from "@/lib/waitlist/load";
-import { RetentionTest } from "../batches/RetentionTest";
+import { RetentionTest } from "../batches/RetentionTestLazy";
 import { BatchCard } from "./BatchCard";
+import { StudentFacts } from "./StudentFacts";
 import type { RosterBatch, StudentItem } from "./StudentRow";
 import { StudentsList } from "./StudentsList";
 
@@ -80,7 +81,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   });
   const list: RosterBatch[] = batches.map((x) => ({ id: x.id, name: x.name, capacity: x.capacity, live: x.live, fee: x.fee_amount, age_band: x.age_band, days: x.days }));
   const rows = new Map(rosters.flatMap((r) => [...r.rows]));
-  const items: StudentItem[] = list.flatMap((batch) => (rows.get(batch.id) ?? []).map((row) => ({ row, batch, fee: fees.states.get(row.enrollment_id) ?? null })));
+  const items: StudentItem[] = list.flatMap((batch) =>
+    (rows.get(batch.id) ?? []).map((row) => ({ row, batch, facts: <StudentFacts key={row.enrollment_id} row={row} batch={batch} fee={fees.states.get(row.enrollment_id) ?? null} locale={locale} /> })),
+  );
 
   return (
     <>

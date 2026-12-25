@@ -15,7 +15,8 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadWaitlistState } from "@/lib/waitlist/load";
 import { BatchCard } from "../../students/BatchCard";
 import { BackToBatches } from "../BackToBatches";
-import { RosterView } from "./RosterView";
+import { StudentFacts } from "../../students/StudentFacts";
+import { RosterView, type RosterBatch } from "./RosterView";
 
 export const metadata = { title: "Batch" };
 export const dynamic = "force-dynamic";
@@ -47,6 +48,8 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
     loadMyPagesOnce(),
   ]);
 
+  const card: RosterBatch = { id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days };
+
   return (
     <>
       <TopBar title={t("batch")} start={<BackToBatches href={`/host/students?b=${batch.id}`} />} />
@@ -68,8 +71,8 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
         {wait?.offer && <WaitlistOffer batch={{ id: batch.id, name: batch.name }} back={`/host/batches/${batch.id}`} />}
         {!wait?.offer && lv?.offer && <LevelsOffer batch={batch.id} back={`/host/batches/${batch.id}`} />}
         <RosterView
-          batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}
-          rows={rows.map((row) => ({ row, fee: fees.states.get(row.enrollment_id) ?? null }))}
+          batch={card}
+          rows={rows.map((row) => ({ row, facts: <StudentFacts key={row.enrollment_id} row={row} batch={card} fee={fees.states.get(row.enrollment_id) ?? null} locale={locale} /> }))}
           locale={locale}
           discounts={features.discounts}
         />

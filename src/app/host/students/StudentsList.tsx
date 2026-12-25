@@ -45,10 +45,9 @@ export function StudentsList({ batches, items, strips, start, locale, discounts 
     setShown(PIECE);
     window.history.replaceState(null, "", id ? `?b=${id}` : window.location.pathname);
   };
+  const q = asked.trim().toLowerCase();
   const row = (i: StudentItem) => (
-    <li key={i.row.enrollment_id}>
-      <StudentRow item={i} inAll={!only} asked={asked.trim().toLowerCase()} locale={locale} onOpen={() => setOpenId(i.row.enrollment_id)} />
-    </li>
+    <StudentRow key={i.row.enrollment_id} facts={i.facts} byParent={!!q && !i.row.student.child_first_name?.toLowerCase().includes(q)} onOpen={() => setOpenId(i.row.enrollment_id)} />
   );
   const chip = (id: string | null, name: string) => (
     <li key={id ?? "all"} className="shrink-0">
@@ -145,7 +144,7 @@ export function StudentsList({ batches, items, strips, start, locale, discounts 
           )}
         </div>
         {here.length > 0 ? (
-          <ul className="lines" data-testid="students">
+          <ul className="group/list lines" data-all={!only || undefined} data-testid="students">
             {here.slice(0, shown).map(row)}
           </ul>
         ) : asked ? (
@@ -166,7 +165,7 @@ export function StudentsList({ batches, items, strips, start, locale, discounts 
       {left.length > 0 && (
         <section data-testid="students-left">
           <h2 className="text-body-strong text-ink">{t("leftTitle")}</h2>
-          <ul className="lines">{left.map(row)}</ul>
+          <ul className="group/list lines" data-all={!only || undefined}>{left.map(row)}</ul>
         </section>
       )}
       {open && (
