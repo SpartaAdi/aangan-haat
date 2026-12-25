@@ -1,10 +1,13 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { toPaise } from "@/lib/food/rules";
+import type { Kept } from "@/components/aangan/KeepForm";
 import { contentProblem, contentRefused } from "@/lib/host/content";
+import { kept } from "@/lib/host/kept";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /**
@@ -140,12 +143,12 @@ export async function setAway(form: FormData): Promise<void> {
 
 // ── Job / order log (her own records) ───────────────────────────────────────────────────────────────────────────
 
-export async function addCatalogJob(form: FormData): Promise<void> {
+/** Answers with the problem and every typed word (R2b), or goes to the list. */
+export async function addCatalogJob(_before: Kept, form: FormData): Promise<Kept> {
   const page = str(form, "page");
   const day = str(form, "on");
   if (!UUID.test(page)) redirect("/host/catalog/jobs");
-  const path = "/host/catalog/jobs/new";
-  const keep: Record<string, string> = DAY.test(day) ? { d: day } : {};
+  const t = await getTranslations("catalog");
   const name = str(form, "name");
   const tower = str(form, "tower");
   const flat = str(form, "flat");
@@ -155,11 +158,11 @@ export async function addCatalogJob(form: FormData): Promise<void> {
     .filter((id) => UUID.test(id))
     .map((id) => ({ item: id, qty: Number(form.get(`qty_${id}`) ?? 0) }))
     .filter((l) => Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= 99);
-  if (!name || name.length > 40) back(path, "name", keep);
-  if (!tower) back(path, "tower", keep);
-  if (flat && !/^\d{2,4}$/.test(flat)) back(path, "flat", keep);
-  if (!DAY.test(day)) back(path, "save", keep);
-  if (!lines.length) back(path, "items", keep);
+  if (!name || name.length > 40) return kept(form, t("errJobName"));
+  if (!tower) return kept(form, t("errJobTower"));
+  if (flat && !/^\d{2,4}$/.test(flat)) return kept(form, t("errJobFlat"));
+  if (!DAY.test(day)) return kept(form, t("errGeneric"));
+  if (!lines.length) return kept(form, t("errJobItems"));
   const supabase = await client();
   const { error } = await supabase.rpc("catalog_job_add", {
     p_business: page,
@@ -170,16 +173,15 @@ export async function addCatalogJob(form: FormData): Promise<void> {
     p_note: str(form, "note").slice(0, 80) || null,
     p_lines: lines,
   });
-  if (error) back(path, refusal(error), error.hint === "stock" ? { ...keep, sn: (error.details ?? "").slice(0, 60), sl: (/\d+/.exec(error.message ?? "") ?? ["0"])[0] } : keep);
+  if (error) return kept(form, error.hint === "stock" ? t("errStock", { name: (error.details ?? "").slice(0, 60), n: Number(/\d+/.exec(error.message ?? "")?.[0] ?? 0) }) : t("errGeneric"));
   revalidatePath("/host/catalog/jobs");
   revalidatePath("/host/catalog");
   redirect("/host/catalog/jobs?added=1");
 }
 
-/** Payments' own forms go back to Payments. Everywhere else the screen refreshes in place, so she keeps her spot in the list. */
-function refreshJobs(form: FormData): void {
-  for (const path of ["/host/catalog/jobs", "/host/catalog/payments", "/host/catalog", "/host/today"]) revalidatePath(path);
-  if (str(form, "from") === "payments") redirect("/host/catalog/payments");
+/** The screen refreshes in place, so she keeps her spot in the list. */
+function refreshJobs(): void {
+  for (const path of ["/host/catalog/jobs", "/host/fees", "/host/catalog", "/host/today"]) revalidatePath(path);
 }
 
 export async function setCatalogJobStatus(form: FormData): Promise<void> {
@@ -189,7 +191,7 @@ export async function setCatalogJobStatus(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("catalog_job_set_status", { p_job: job, p_status: status });
   }
-  refreshJobs(form);
+  refreshJobs();
 }
 
 export async function setCatalogJobPaid(form: FormData): Promise<void> {
@@ -199,7 +201,7 @@ export async function setCatalogJobPaid(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("catalog_job_set_paid", { p_job: job, p_method: method || null });
   }
-  refreshJobs(form);
+  refreshJobs();
 }
 
 export async function deleteCatalogJob(form: FormData): Promise<void> {
@@ -208,5 +210,5 @@ export async function deleteCatalogJob(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("catalog_job_delete", { p_job: job });
   }
-  refreshJobs(form);
+  refreshJobs();
 }

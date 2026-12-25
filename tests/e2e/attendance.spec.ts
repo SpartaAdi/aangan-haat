@@ -230,6 +230,7 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Aarav" }).click();
+    await p.getByTestId("card-edit").click(); // R2b: the name opens the card, Edit the changes
     await expect(p.getByTestId("days-note")).toHaveText("Applies from today. Past attendance doesn't change.");
     for (const d of [2, 3, 4, 5, 6, 7]) await p.getByTestId(`day-${d}`).click();
     await expect(p.getByTestId("day-1")).toHaveAttribute("aria-pressed", "true");

@@ -10,5 +10,8 @@ export function findStudents(items: StudentItem[], batch: string | null, asked: 
   const hit = ({ row: { student: s } }: StudentItem) =>
     !q || plain(`${s.child_first_name ?? ""} ${s.parent_name ?? ""}`).includes(q) || (byNumber && s.parent_phone.replace(/\D/g, "").includes(digits));
   const found = items.filter((i) => (!batch || i.batch.id === batch) && hit(i));
-  return { here: found.filter((i) => i.row.status !== "left"), left: found.filter((i) => i.row.status === "left") };
+  const live = (i: StudentItem) => i.row.status !== "left";
+  // R2b: moved to another batch = one line in "All", where the child is now. In the old batch the line says so.
+  const elsewhere = new Set(items.filter(live).map((i) => i.row.student.id));
+  return { here: found.filter(live), left: found.filter((i) => !live(i) && (batch || !elsewhere.has(i.row.student.id))) };
 }

@@ -19,7 +19,7 @@ const line = "block break-words text-small text-ink-2";
  * discount, an open fee. Two lines wait for the list to ask: the batch's name (everyone in one list, `data-all`) and the
  * parent's name (found by it, `data-by-parent`).
  */
-export async function StudentFacts({ row: r, batch, fee, locale }: { row: RosterRow; batch: RosterBatch; fee: FeeState | null; locale: Locale }) {
+export async function StudentFacts({ row: r, batch, fee, locale, now = null }: { row: RosterRow; batch: RosterBatch; fee: FeeState | null; locale: Locale; /** Left this batch, and is in this one now. */ now?: string | null }) {
   const [t, ts, tw, tf] = await Promise.all([getTranslations("roster"), getTranslations("students"), getTranslations("when"), getTranslations("fees")]);
   const s = r.student;
   const adult = s.age_band === "adults";
@@ -27,7 +27,7 @@ export async function StudentFacts({ row: r, batch, fee, locale }: { row: Roster
   const disc = discountText(r, locale, t("offWord"), (x) => (x === "sibling" || x === "early_joiner" ? t(`reasons.${x}`) : x));
   const words = { days: [1, 2, 3, 4, 5, 6, 7].map((n) => tw(`d${n}` as "d1")), weekdays: tw("weekdays"), weekends: tw("weekends"), everyDay: tw("everyDay") };
   const small = [
-    left && r.left_on ? t("leftOn", { date: shortDate(r.left_on, locale) }) : null,
+    left && now ? ts("nowIn", { batch: now }) : left && r.left_on ? t("leftOn", { date: shortDate(r.left_on, locale) }) : null,
     // No child's name yet: the parent's number tells two rows apart.
     s.child_first_name ? null : adult ? (s.parent_name ? null : showPhone(s.parent_phone)) : `${ts("noName")} · ${showPhone(s.parent_phone)}`,
     left || s.consent_state === "parent_confirmed" ? null : ts(adult ? "notJoinedAdult" : "notJoined"),

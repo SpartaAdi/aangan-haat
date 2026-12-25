@@ -35,6 +35,15 @@ step (e.g. "❌ F7 failed"). **You only do the steps below.** They need a real p
 > | Your page → Edit your page | **My page** → What neighbours see · Page settings |
 > | More → your page's card, Your pages | **My page** |
 > | More → Tips | **More** → Learn for hosts |
+>
+> | In an older step (money and students) | On the phone since R2b |
+> |---|---|
+> | Fees → tap a row → Yes, got ₹… by UPI · Paid by UPI · Paid in cash | the button in the row: **Mark paid** (or **Yes, received**) → **UPI** or **Cash** |
+> | Fees → tap a row → Paid another way · No fee this month · Pause · Send reminder | tap the **name**: the student card |
+> | Collected · Not paid yet (the two sums) | "… received · … to come", under the month |
+> | The UPI card on top of Fees or Payments | the last lines of Fees: **Test, copy or change** |
+> | Payments of a food, service or made page | the same screen as Fees; one chip per page |
+> | Batches → a student → the sheet with Trial, days, discount, names | tap the student → **Edit** |
 
 **A · Every segment (~15 min, iPhone).** The deferred retest before M2 is this list too.
 | # | Steps | Do this | Why a machine can't |
@@ -152,10 +161,10 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | F4 | H (iPhone ✓ 11 Dec; **Android** later) | Tap **Test: pay ₹1 to yourself**. | A UPI app opens paying your own ID ₹1 (on iPhone, whichever app iPhone picks — WhatsApp in Aditya's test). Pay or cancel. |
 | F5 | P (iPhone + **Android** later) | My activities → the class → Fees → **Pay ₹… to {your name} by UPI**. | A UPI app opens with your UPI ID, amount and note. Under the button: the UPI ID as text and **Copy UPI ID** for any other app. |
 | F6 | P | Tap **I've paid**. | "You told {you} you've paid. Waiting for {you} to confirm." |
-| F7 | H | Fees. Tap that child (first, under "Parents say paid — please check") → **Yes, got ₹… by UPI**. | "Marked paid". Collected goes up and Not paid yet goes down by that amount. |
+| F7 | H | **Replaced by R5** (steps 172 to 175; the screen is new since R2b). Fees. Tap that child (first, under "Parents say paid — please check") → **Yes, got ₹… by UPI**. | "Marked paid". Collected goes up and Not paid yet goes down by that amount. |
 | F8 | P | Reopen the class screen → Fees. | "Paid · UPI". |
-| F9 | H | Another student → **Send reminder on WhatsApp**. Come back → tap the student → **Paid in cash**. | WhatsApp opens that parent's chat with the amount and your UPI ID. Back in the app the row moves to Paid · cash. |
-| F10 | H | Tap that paid student → **Mark as not paid**. | It moves back under Not paid yet. |
+| F9 | H | **Replaced by R5** (steps 172 to 175; the screen is new since R2b). Another student → **Send reminder on WhatsApp**. Come back → tap the student → **Paid in cash**. | WhatsApp opens that parent's chat with the amount and your UPI ID. Back in the app the row moves to Paid · cash. |
+| F10 | H | **Replaced by R5** (steps 172 to 175; the screen is new since R2b). Tap that paid student → **Mark as not paid**. | It moves back under Not paid yet. |
 | F11 | H | A student → **No fee this month**. | Moves to "No fee this month". The row shows **₹0**, with the usual fee in the small line under it. Not paid yet drops by that amount. |
 | F12 | H | A monthly batch → Edit → **Fee by days a week?** → set a fee for the number of days your students come → Save. Then open Fees. | The batch shows "N days ₹…". Fees shows the new amount for **unpaid** students; paid ones keep the old amount. |
 | F13 | H | Fees → **Download this month (Excel)**. | A file opens with batch, child, parent, phone, fee, amount, status. |
@@ -186,7 +195,7 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 |---|---|---|---|
 | R1 | H | Your pages → **Open** on a never-published draft (e.g. Home food) → Your page. | A red **Delete this draft** link under the checklist. Tap it → "Delete …? This can't be undone." → **Delete** → "Draft deleted." |
 | R2 | H | Open a live page (Your page and Your pages). | No Delete anywhere on it. |
-| R3 | H | Today → **Fees** (with 2 class pages that have students). | Both pages on one screen, each with its name as a heading and its own UPI card; Collected / Not paid yet add up both. |
+| R3 | H | **Replaced by R5** (steps 172 to 175; the screen is new since R2b). Today → **Fees** (with 2 class pages that have students). | Both pages on one screen, each with its name as a heading and its own UPI card; Collected / Not paid yet add up both. |
 | R4 | H | Fees → a student → **No fee this month** → **Download this month (Excel)**. | That row's Amount is **0**; with 2+ pages there's a Page column. |
 | R5 | H | Fees → UPI card → **Copy**. | "Copied"; paste in Notes shows your UPI ID. |
 | R6 | P | My activities → the class → Fees (unpaid month). | Under **Pay …**: the host's UPI ID as text + **Copy UPI ID** + a line on paying in any UPI app. A "No fee this month" month shows **₹0**. |
@@ -207,7 +216,7 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | X5 | Any | Open the closed page's old public link (/p/…). P: My activities. | Public link: not found. The parent sees the class as ended, as for any ended batch. |
 | X6 | H | **Open again** on the closed page. | Your page: "Page open again. It's a draft: publish it when you're ready and make new batches." Old batches stay ended. |
 | X7 | H | हिं + Bigger text, repeat X2–X3. | All Hindi; the note says "नमस्ते! आज से <page> Aangan पर बंद हो रहा है। …" (no "रही/रहा"); 1 batch reads "इसका 1 बैच …"; nothing runs off the side. |
-| X8 | H | Batches → a batch → tap a student. Tap Trial, pick 10% + Sibling, set joining date a few days earlier → **Save changes**. | Save starts greyed out and turns on after the first change. One "Saved", sheet closes, row shows Trial and "₹… → ₹… · 10% Sibling". |
+| X8 | H | **Replaced by R5** (steps 172 to 175; the screen is new since R2b). Batches → a batch → tap a student. Tap Trial, pick 10% + Sibling, set joining date a few days earlier → **Save changes**. | Save starts greyed out and turns on after the first change. One "Saved", sheet closes, row shows Trial and "₹… → ₹… · 10% Sibling". |
 | X9 | H | Open a student, change one thing, drag the sheet down → **Keep editing** → drag down → **Discard**. Then: on a student with attendance, set joining date after a marked day + change discount → Save. | "Discard changes?" — Keep editing keeps your change; Discard closes and nothing saved. The attendance case: a red line above Save ("Attendance is already marked on …") and the discount did not change either. Invite / Copy link / Stop link / Remove still act at once. |
 | X10 | H | **Replaced by R5** (four tabs since R2a, step 165). Today → Fees → Your page → Batches → a batch → Photos / Bio / Poster / My pages. | The **Today · Your page · More** bar is on every one, with the right tab lit; **Add students** sits just above it; on iPhone the bar clears the home bar. |
 | X11 | H | Mark attendance, batch Edit, Change time, Add students; on each, tap into a text box, then tap away. Then sign in as a food-or-service-only host. | (Changed in S10d.) The bar is on all four, with the pinned button just above it; it slides away while the keyboard is open and comes back after. Food/service-only host: no bar, as before. हिं + Bigger text: tab labels fit, nothing overlaps. |
@@ -406,4 +415,16 @@ Step 148 comes from the audit (run 1). **Before 149:** on your iPhone, in the in
 | 168 | Android, then iPhone, in the sun | Mark attendance with 8 to 12 children: read the names in two columns, tap two, then **Other day** → yesterday. | You can read every name at arm's length and don't hit the wrong child. The list of days is there at once. |
 | 169 | Android as a parent, iPhone as the host | Parent: My activities → the class → **Absent today** → a reason. Host: open Today. | The note stands on that class on Today, with the reason. In Mark attendance the child is at the top, and "Mark other … present" leaves the child out. |
 | 170 | iPhone, food host | Add an order on Today. Then **Orders** → tap **Collected** on it. Tap it again. | One tap marks it, the next one takes it back, and the list never jumps to the top. |
-| 171 | iPhone, a host with a class page and a food page | Open Today. Then **Fees** → tap **Food payments** at the top. Then **Message** → **Today's menu**. | Today shows the classes and the kitchen together, and the second tab says **People**. Each switch shows the right list, and ← brings you back to Today. |
+| 171 | iPhone, a host with a class page and a food page | **Its Fees part is replaced by R5** (step 174: one list, no switch). Open Today. Then **Fees** → tap **Food payments** at the top. Then **Message** → **Today's menu**. | Today shows the classes and the kitchen together, and the second tab says **People**. Each switch shows the right list, and ← brings you back to Today. |
+
+### R2b part 1 · Fees and the student card (steps 172–178; iPhone as a host with a class page and a food page, the borrowed Android as a parent, one person who only uses WhatsApp)
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 172 | Someone who only uses WhatsApp, on your host phone | Say only: "Neha gave you ₹1,500 in cash. Write that down." Then: "Oh, it was Ritu, not Neha." Don't help. | They tap **Mark paid** beside Neha, then **Cash**. For the second part they find **Undo**, or later **Paid** → Neha → Mark as not paid. If not, tell me where they looked. |
+| 173 | iPhone, then Android, one hand | Fees with 8 or more names: mark three children paid, one after another, quickly. | You hit the right name every time. UPI and Cash are easy to tell apart with the thumb. The list doesn't jump. |
+| 174 | iPhone, host | Fees → **Remind all** → **Open WhatsApp, then next** → send → come back to Aangan. Do two parents, then **Skip** one. | WhatsApp opens the right parent's chat with that child's name, amount and your UPI ID. Coming back, the next parent waits. It says "opened", never "sent". |
+| 175 | Android as a parent, iPhone as the host | Parent: the class → **I've paid**. Host: open Today, look at the line, then your real UPI app, then **Yes, received** → **UPI**. | The name stands on Today with "Check your UPI app or cash first". After two taps the parent's phone says "Paid · UPI". |
+| 176 | iPhone, host | Fees → the UPI line at the end → **Test, copy or change** → **Test: pay ₹1 to yourself**, for both pages. | Your UPI app opens with that page's own ID each time. The keyboard doesn't cover the box or Save. |
+| 177 | iPhone, host | **Students** → a child → drag the card up and down, then **Edit** → change the name → **Save changes**. Then a child → **Move to another batch** → pick one → read the lines → Move → **Tell the parent**. | The card opens at once, also the first time after starting the app. The page behind stays still. You understand from the lines what happens to the fee. WhatsApp opens with the new days and time. |
+| 178 | iPhone, host, in the installed app | Turn on airplane mode. Fees → **Mark paid** → **Cash**. Turn it off and tap again. | First "Couldn't save", nothing is marked. Then it is paid once. |

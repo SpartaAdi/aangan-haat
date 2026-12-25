@@ -29,6 +29,11 @@ let batchId = "";
 const e: Record<string, string> = {};
 
 const student = (p: Page, name: string) => p.getByTestId("student-row").filter({ hasText: name });
+/** R2b: a name opens the student card; what can be changed stands one tap further, behind Edit. */
+const openEdit = async (p: Page, name: string) => {
+  await student(p, name).click();
+  await p.getByTestId("card-edit").click();
+};
 const enrolment = (id: string, cols: string) => sql(`select ${cols} from public.enrollment where id = '${id}'`);
 
 test.describe("Phone steps · pages, student sheet, Close this page", () => {
@@ -115,7 +120,7 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
   test("X8 · student sheet: Save starts greyed; Trial + 10% Sibling + an earlier joining date → one “Saved”, sheet closes, row shows Trial and the discount", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
-    await student(p, "Aarav").click();
+    await openEdit(p, "Aarav");
     const save = p.getByTestId("save-student");
     await expect(save).toBeDisabled();
     await p.getByTestId("status-trial").click();
@@ -134,7 +139,7 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
   test("X9 · a change + drag down → “Discard changes?”: stays open until a choice; Keep editing or the background keeps it, Discard closes and saves nothing", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
-    await student(p, "Bina").click();
+    await openEdit(p, "Bina");
     // "Open" = the question's sheet is open, not just still on screen while it slides away. "Gone" = out of the page,
     // not just hidden: for ~220 ms after closing it is still there and still takes Escape, and on a busy machine the
     // old one swallowed the next step.
@@ -169,7 +174,7 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
 
   test("X9 C11 · joining date after a marked day + a discount → red line above Save; neither change is saved", async () => {
     const p = host.page;
-    await student(p, "Kabir").click();
+    await openEdit(p, "Kabir");
     await p.getByTestId("edit-joined").fill(addDays(TODAY, -2));
     await p.getByTestId("pct-10").click();
     await p.getByTestId("reason-sibling").click();
@@ -184,7 +189,7 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
   test("C12 · the same child, an earlier joining date → Save → “Saved”", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
-    await student(p, "Kabir").click();
+    await openEdit(p, "Kabir");
     await p.getByTestId("edit-joined").fill(addDays(TODAY, -20));
     await p.getByTestId("save-student").click();
     await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Saved" })).toBeVisible();

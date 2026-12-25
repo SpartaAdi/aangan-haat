@@ -32,6 +32,7 @@ export async function TellView({ list, date, today, base, storeKey, time }: { li
       title: r.child ?? r.parent ?? t("noName", { tail: r.phone.slice(-4) }),
       sub: [r.child && r.parent ? t("parentOf", { name: r.parent }) : null, band(r.age_band)].filter(Boolean).join(" · "),
       href: whatsappMessaging.whatsappLink(text, r.phone),
+      text,
     };
   });
 

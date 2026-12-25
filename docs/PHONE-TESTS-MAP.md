@@ -451,3 +451,29 @@ None. No test id was added to the app; every test finds its button or text witho
 | 164 | Back returns to the same place; a double tap opens a page once | r1-clothes › R1-7 | partial | Swipe-back with a finger: 164 |
 | – | The Host / Resident pill: one tap each way, remembered | r1-clothes › R1-2; s10d-host-home › S10d-5 | auto | |
 | – | One question per visit; two "Not now" end it | r1-clothes › R1-3; unit prompts/queue | auto | |
+
+## R2a · Today and Students (25 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 165 | Two absent children written down, a mother's number found | r2a-today › R2a-3, R2a-7; r2b-card › R2b-20 | partial | Whether a person finds it without help: 165 |
+| 166 | Four tabs, Back | r2a-today › R2a-1 | partial | Swipe-back with a finger, the line at the bottom: 166 |
+| 167 | The find box, then a child's card | r2a-today › R2a-7, R2a-10; r2b-card › R2b-20 | partial | The keyboard, the list behind the card: 167 |
+| 168 | Attendance in two columns, another day | r2a-today › R2a-2, R2a-3; attendance | partial | Reading in the sun, the thumb: 168 |
+| 169 | A parent's "Absent today" on the host's Today | r2a-today › R2a-2, R2a-11; parent-attendance | auto | Two real phones: 169 |
+| 170 | Order collected in one tap | r2a-today › R2a-5, R2a-13 | auto | |
+| 171 | Classes and a kitchen together | r2a-today › R2a-6; r2b-fees › R2b-6 | auto | Its Fees part is now step 174 |
+
+## R2b part 1 · Fees and the student card (25 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 172 | A fee marked, and taken back | r2b-fees › R2b-1, R2b-5; r2b-card › R2b-21; fees | partial | Whether a person finds Undo and "Mark as not paid": 172 |
+| 173 | Three fees in a row, the right child each time | r2b-fees › R2b-1, R2b-3 | partial | The thumb, UPI beside Cash: 173 |
+| 174 | Remind all, one parent after another; one list for two pages | r2b-fees › R2b-6, R2b-8 | partial | The way to the real WhatsApp and back: 174 |
+| 175 | "I've paid", confirmed on Today | r2b-fees › R2b-2, R2b-9 | partial | Two real phones, a real UPI app: 175 |
+| 176 | Each page's own UPI ID, tested | r2b-fees › R2b-6; s13a-helpers › UPI | partial | A real UPI app opens only on a phone: 176 |
+| 177 | The student card: Edit, Move | r2b-card › R2b-20 to R2b-25 | partial | The sheet under the finger, whether the fee lines are understood: 177 |
+| 178 | No internet: not paid, later paid once | r2b-fees › R2b-3; r2b-card › R2b-25, R2b-26 | partial | A real network going away: 178 |
+| – | Tiffin payments in the orders Excel; a tiffin month stays under Paid | r2b-fees › R2b-6; pgTAP `r2b_fees` | auto | |
+| – | Add order and Add job keep what was typed; nothing private in the address | r2b-fees › R2b-10, R2b-11 | auto | |

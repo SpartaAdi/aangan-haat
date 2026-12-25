@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { PAGE_COOKIE, loadMyPages } from "@/lib/host/load";
-import { doorPath, type PageDoor } from "@/lib/host/work";
+import { doorPath, feesDoor, type PageDoor } from "@/lib/host/work";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /**
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!DOORS.includes(to)) return NextResponse.redirect(home);
   const page = (await loadMyPages(await createSupabaseServer())).find((p) => p.id === id);
   if (!page) return NextResponse.redirect(home);
-  const path = page.closed_at || to === "page" ? "/host" : doorPath(page.type, to);
+  const path = page.closed_at || to === "page" ? "/host" : to === "pay" && page.type !== "event" ? feesDoor(page.id) : doorPath(page.type, to);
   (await cookies()).set(PAGE_COOKIE, page.id, { path: "/", sameSite: "lax", secure: req.nextUrl.protocol === "https:", httpOnly: true, maxAge: 60 * 60 * 24 * 365 });
   const res = NextResponse.redirect(new URL(path, req.url), 303);
   res.headers.set("Cache-Control", "no-store");

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { payAnswer, payAsked, type PayHow, type PayKind, type PayResult } from "@/lib/fees/pay";
 import { isValidVpa } from "@/lib/rules/links";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -27,17 +28,41 @@ export async function saveUpi(pageId: string, upi: string): Promise<{ ok: boolea
   }
 }
 
-/** Paid (UPI / cash / other), waived, or back to not paid. Only the page owner's dues (checked in SQL). */
-export async function markDue(dueId: string, status: "paid" | "waived" | "due", method: "upi" | "cash" | "other" | null = null): Promise<boolean> {
+/** Every screen that shows whether something is paid. */
+function settled(): void {
+  for (const path of ["/host/fees", "/host/today", "/host/students", "/host/food/orders", "/host/catalog/jobs"]) revalidatePath(path);
+  revalidatePath("/host/batches/[id]", "page");
+}
+
+async function payCall(fn: "pay_mark" | "pay_undo" | "due_mark", args: Record<string, unknown>): Promise<PayResult> {
   try {
-    if (!UUID.test(dueId) || !["paid", "waived", "due"].includes(status)) return false;
-    if ((status === "paid") !== (method !== null) || (method !== null && !["upi", "cash", "other"].includes(method))) return false;
-    if (!(await accountOrGuest())) return false;
-    const { error } = await (await createSupabaseServer()).rpc("due_mark", { p_due: dueId, p_status: status, p_method: method });
-    if (error) return false;
-    revalidatePath("/host/fees");
-    return true;
+    if (!(await accountOrGuest())) return { ok: false, problem: "failed" };
+    const { data, error } = await (await createSupabaseServer()).rpc(fn, args);
+    // The list is read again either way: when something else happened meanwhile, she sees what stands now.
+    settled();
+    return error ? { ok: false, problem: "failed" } : fn === "due_mark" ? { ok: true } : payAnswer(data);
   } catch {
-    return false;
+    return { ok: false, problem: "failed" };
   }
+}
+
+/** Paid by UPI, cash or another way, or no fee this month. Only her own, only the amount she saw, never twice (SQL pay_mark). */
+export async function pay(kind: PayKind, id: string, how: PayHow, amount: number): Promise<PayResult> {
+  if (!payAsked(kind, id, how) || !Number.isInteger(amount) || amount < 0) return { ok: false, problem: "failed" };
+  return payCall("pay_mark", { p_kind: kind, p_id: id, p_how: how, p_amount: amount });
+}
+
+/** Takes back exactly that mark; what the parent said before stays (SQL pay_undo). */
+export async function unpay(kind: PayKind, id: string, how: PayHow): Promise<PayResult> {
+  if (!payAsked(kind, id, how)) return { ok: false, problem: "failed" };
+  return payCall("pay_undo", { p_kind: kind, p_id: id, p_how: how });
+}
+
+/**
+ * "Mark as not paid", later. A class fee starts again as it did before R2b: the parent's "I've paid" goes too, so they
+ * can say it again. An order, a tiffin month or a job has no such note.
+ */
+export async function reopen(kind: PayKind, id: string, how: PayHow): Promise<PayResult> {
+  if (kind !== "fee") return unpay(kind, id, how);
+  return payAsked(kind, id, how) ? payCall("due_mark", { p_due: id, p_status: "due", p_method: null }) : { ok: false, problem: "failed" };
 }

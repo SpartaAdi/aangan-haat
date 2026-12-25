@@ -31,7 +31,14 @@ Rules
 | present / absent | हाज़िर / नहीं आए | Counts read "{n} आए · {n} नहीं आए" (Mark attendance) |
 | fee / fees | फ़ीस | |
 | payment | पेमेंट | |
-| paid / mark paid | पेमेंट मिला / पेमेंट मिला मार्क करें | "पेड" only in tight chips |
+| paid / Mark paid (the button) | पेमेंट मिला | R2b: the button is just "पेमेंट मिला"; Terms name it. "पेड" only in tight chips |
+| Yes, received | हाँ, मिल गया | R2b: the answer to "I've paid" (मैंने पेमेंट कर दिया) |
+| not paid yet | पेमेंट बाकी | R2b: never बकाया |
+| received / to come (sums on Fees) | मिले / बाकी | R2b |
+| Remind / Remind all | याद दिलाएँ / सभी को याद दिलाएँ | R2b |
+| Undo | वापस लें | |
+| Move to another batch | दूसरे बैच में ले जाएँ | R2b |
+| Left the class / Back in the class | क्लास छोड़ दी / क्लास में वापस | R2b |
 | cash | कैश | |
 | price | दाम | Not कीमत |
 | order | ऑर्डर | |

@@ -1,27 +1,24 @@
 "use client";
 
 import { UserPlus, Users } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { Button } from "@/components/ui/button";
-import type { Locale } from "@/i18n/config";
+import { onTap } from "@/lib/on-tap";
 import { notify } from "@/lib/toast";
-import { StudentRow, useFreshList, type RosterBatch, type StudentItem } from "../../students/StudentRow";
+import { StudentCard, StudentRow, useFreshList, type RosterBatch, type StudentItem } from "../../students/StudentRow";
 import { archiveBatch } from "../actions";
 
 export type { RosterBatch };
 
 // Sheets load on first open: the roster screen itself stays small on a ₹12k phone.
 // The sheet library (Vaul) loads on first use, so the roster stays under the 170 KB budget.
-const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
-const StudentSheet = dynamic(() => import("./StudentSheet").then((m) => m.StudentSheet), { ssr: false });
+const ConfirmSheet = onTap(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet));
 
-/** S10d Part E: `discounts` = Advanced › Discounts (Off: the student sheet has no discount part; saved discounts stay). */
-export function RosterView({ batch, rows, locale, discounts = true }: { batch: RosterBatch; rows: Omit<StudentItem, "batch">[]; locale: Locale; discounts?: boolean }) {
+export function RosterView({ batch, rows }: { batch: RosterBatch; rows: Omit<StudentItem, "batch">[] }) {
   const t = useTranslations("roster");
   const ts = useTranslations("students");
   const router = useRouter();
@@ -74,15 +71,7 @@ export function RosterView({ batch, rows, locale, discounts = true }: { batch: R
       </div>
 
       {open && (
-        <StudentSheet
-          key={open.enrollment_id}
-          open={!!open}
-          onOpenChange={(o) => !o && setOpenId(null)}
-          row={open}
-          batch={batch}
-          locale={locale}
-          discounts={discounts}
-        />
+        <StudentCard key={open.enrollment_id} enrollment={open.enrollment_id} name={open.student.child_first_name ?? ""} row={open} batch={batch} onClose={() => setOpenId(null)} />
       )}
       {archiving !== null && (
         <ConfirmSheet
@@ -96,7 +85,7 @@ export function RosterView({ batch, rows, locale, discounts = true }: { batch: R
           pending={pending}
           onConfirm={() =>
             start(async () => {
-              const r = await archiveBatch(batch.id);
+              const r = await archiveBatch(batch.id).catch(() => ({ ok: false }));
               if (!r.ok) return void notify(t("failed"));
               void notify(t("archived"));
               router.push("/host/students");

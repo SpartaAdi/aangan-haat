@@ -18,8 +18,8 @@ const isCatalog = (t: BusinessType) => t === "service" || t === "made";
 
 const WORK_PATHS = {
   class: { work: "/host/students", add: "/host/today/extra", pay: "/host/fees", message: "/host/message" },
-  food: { work: "/host/food/orders", add: "/host/food/orders/new", pay: "/host/food/payments", message: "/host/food/message" },
-  catalog: { work: "/host/catalog/jobs", add: "/host/catalog/jobs/new", pay: "/host/catalog/payments", message: "/host/catalog/share" },
+  food: { work: "/host/food/orders", add: "/host/food/orders/new", pay: "/host/fees", message: "/host/food/message" },
+  catalog: { work: "/host/catalog/jobs", add: "/host/catalog/jobs/new", pay: "/host/fees", message: "/host/catalog/share" },
 } as const;
 
 const kindOf = (t: BusinessType) => (t === "class" ? "class" : isFood(t) ? "food" : isCatalog(t) ? "catalog" : null);
@@ -31,11 +31,15 @@ export function doorPath(type: BusinessType, door: Exclude<PageDoor, "page">): s
   return kind ? WORK_PATHS[kind][door] : "/host";
 }
 
+/** R2b · Fees and payments is one screen for every page; `?p=` opens it on one page's chip (left out: all together). */
+export const feesDoor = (page: string): string => `/host/fees?p=${page}`;
+
 /**
  * Where one page's screen is. These screens show the chosen page when it fits, else her first page of that kind. So a
  * second page of the same kind needs /host/go/page/…, which chooses it first.
  */
 export function pageDoor(pages: WorkPage[], p: WorkPage, door: "work" | "add" | "pay" | "message"): string {
+  if (door === "pay") return feesDoor(p.id);
   const same = pages.filter((x) => !x.closed_at && kindOf(x.type) === kindOf(p.type));
   return same.length > 1 ? `/host/go/page/${p.id}?to=${door}` : doorPath(p.type, door);
 }
@@ -59,26 +63,18 @@ export function workTab(pages: WorkPage[]): { word: WorkWord; href: string } | n
   return { word: words.size > 1 ? "people" : lists[0].word, href: lists[0].href };
 }
 
-/** One button on top of Payments or Message: which screen it opens and for which page (null = all class pages together). */
-export type SideDoor = { word: "fees" | "food" | "orders" | "jobs" | "parents" | "menu" | "share"; page: string | null; name: string | null; href: string };
+/** One button on top of Message: which screen it opens and for which page. */
+export type SideDoor = { word: "parents" | "menu" | "share"; page: string; name: string; href: string };
 
 /**
- * Aditya's answer 4 (25 Dec 2026) · the screens behind the Fees (or Message) button. Class fees of all class pages stand
- * on one screen; a message goes to the parents of one page, so two class pages are two doors.
+ * Aditya's answer 4 (25 Dec 2026) · the screens behind the Message button: a message goes to the parents of one page, so
+ * two class pages are two doors. (Fees and payments need no doors: one list with a chip per page, R2b.)
  */
-export function sideDoors(pages: WorkPage[], door: "pay" | "message"): SideDoor[] {
+export function sideDoors(pages: WorkPage[]): SideDoor[] {
   const open = pages.filter((p) => !p.closed_at).sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "") || a.id.localeCompare(b.id));
-  const classes = open.filter((p) => p.type === "class");
-  const doors: SideDoor[] =
-    door === "pay"
-      ? classes.length ? [{ word: "fees", page: null, name: null, href: "/host/fees" }] : []
-      : classes.map((p) => ({ word: "parents", page: p.id, name: p.name, href: pageDoor(open, p, "message") }));
-  for (const p of open) {
-    if (!isFood(p.type) && !isCatalog(p.type)) continue;
-    const word = door === "message" ? (isFood(p.type) ? "menu" : "share") : isFood(p.type) ? "food" : p.type === "service" ? "jobs" : "orders";
-    doors.push({ word, page: p.id, name: p.name, href: pageDoor(open, p, door) });
-  }
-  return doors;
+  const word = (p: WorkPage): SideDoor["word"] | null => (p.type === "class" ? "parents" : isFood(p.type) ? "menu" : isCatalog(p.type) ? "share" : null);
+  const doors = open.flatMap((p) => (word(p) ? [{ word: word(p)!, page: p.id, name: p.name, href: pageDoor(open, p, "message") }] : []));
+  return [...doors.filter((d) => d.word === "parents"), ...doors.filter((d) => d.word !== "parents")];
 }
 
 /** The word changes once in a host's life: the day (India time) her second kind of page is added. Said once, that day. */

@@ -14,6 +14,7 @@ import { loadDayBatches, loadHostNotices } from "@/lib/attendance/load";
 import { addDays, firstName, indiaMinutes, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadCatalogJobs, loadCatalogMine, loadCatalogUnpaid } from "@/lib/catalog/load";
+import { saidItems } from "@/lib/fees/items";
 import { loadFeeStates } from "@/lib/fees/open";
 import { loadFoodDay, loadFoodUnpaid, loadMenu, loadTiffinDues } from "@/lib/food/load";
 import { loadClassesAndChanges } from "@/lib/host/classes-load";
@@ -124,7 +125,7 @@ export default async function TodayPage() {
     hasClasses ? loadHostTrials(supabase) : [],
     // The next class after today, for "Next: …": asked as if today were over.
     loadClassesAndChanges(supabase, classIds, today, new Date(`${today}T23:59:00+05:30`)),
-    loadFeeStates(supabase, classIds, today),
+    loadFeeStates(supabase, classIds, today, true),
     loadFeatures(),
     loadMyWeek(supabase),
     supabase
@@ -225,8 +226,9 @@ export default async function TodayPage() {
               {t("notPaid")}
             </>
           );
-  const payDoor = hasClasses ? "/host/fees" : (sideDoors(open, "pay")[0]?.href ?? "/host");
-  const sayDoor = hasClasses ? "/host/message" : (sideDoors(open, "message")[0]?.href ?? "/host");
+  const payDoor = "/host/fees";
+  const said = await saidItems(fees.said, `${today.slice(0, 7)}-01`);
+  const sayDoor = hasClasses ? "/host/message" : (sideDoors(open)[0]?.href ?? "/host");
   const onlyShare = !hasClasses && !foods.length;
   const sayNote = hasClasses
     ? foods.length
@@ -275,7 +277,7 @@ export default async function TodayPage() {
           {isNew && <p className="text-body text-ink-2">{lead === "class" ? t("newClass") : t("newOrders")}</p>}
         </div>
 
-        <Waiting trials={trials} said={fees.said} photo={photo} locale={locale} />
+        <Waiting trials={trials} said={said} photo={photo} locale={locale} />
 
         {lead !== "class" && hasClasses && !newBatch && (
           <p className="text-body text-ink-2" data-testid="no-class-line">

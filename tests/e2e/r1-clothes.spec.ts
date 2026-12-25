@@ -36,13 +36,19 @@ const counted = () => {
 const remember = (page: Page, m: object) => page.evaluate((v) => localStorage.setItem("aangan.prompts.v1", JSON.stringify(v)), m);
 const memory = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("aangan.prompts.v1") ?? "null"));
 /** Android says "this can be installed" with an event; here the test says it, once the page listens. */
+/** Android tells the page that it can install. Told again until the page has heard it (it stops the phone's own bar): before that, "no card" would prove nothing. */
 const canInstall = (page: Page) =>
-  page.evaluate(() => {
-    const e = new Event("beforeinstallprompt", { cancelable: true }) as Event & { prompt?: () => Promise<void>; userChoice?: Promise<{ outcome: string }> };
-    e.prompt = async () => {};
-    e.userChoice = Promise.resolve({ outcome: "accepted" });
-    window.dispatchEvent(e);
-  });
+  expect
+    .poll(() =>
+      page.evaluate(() => {
+        const e = new Event("beforeinstallprompt", { cancelable: true }) as Event & { prompt?: () => Promise<void>; userChoice?: Promise<{ outcome: string }> };
+        e.prompt = async () => {};
+        e.userChoice = Promise.resolve({ outcome: "accepted" });
+        window.dispatchEvent(e);
+        return e.defaultPrevented;
+      }),
+    )
+    .toBe(true);
 
 test.beforeAll(async () => {
   await notNearIstMidnight();

@@ -24,7 +24,7 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
    **Today is for the person, not the page:** all their pages together. First the class that runs now or next, with its notes from parents and **Mark attendance**; then Fees and Message; then **Waiting for you** (trial requests, "Neha says paid", photos not accepted, trials to finish); then the day's other classes, each with its own Mark. A kitchen leads with **To make** and Add order; services and things made at home with today's jobs or orders and Share my page. A host with classes and a kitchen sees both, and the Fees tile shows both numbers.
    **Students:** a find box, a chip for every batch, one line per student ("parent hasn't joined", "Not paid yet" only where true). A batch chip shows the batch's card: days, time, fee, seats, next class, Mark attendance, Change time, Extra class, Message, Edit.
    The three big actions: **Mark attendance** (one tap per child, Undo bar, "All present", reasons,
-   make-up child from another day, tell parents on WhatsApp) · **Fees** (dues, mark paid cash/UPI/other, WhatsApp reminder,
+   make-up child from another day, tell parents on WhatsApp) · **Fees** (dues; **Mark paid** turns into UPI / Cash, with Undo; remind one or all on WhatsApp or by Copy; earlier months;
    Excel) · **Message** (template → recipients → Share to WhatsApp / Copy).
    **Extra class (S10b)**: Today with no class → "Extra class today" → (batch) → day (today, or "Another day" up to 60 days
    ahead since S10d) → time → Save → Message step 2 prefilled → parents see "Extra class · {date}, {time}". One date only; the weekly
@@ -108,7 +108,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/host/agreement` | Host Agreement tick (S12b) | host | once before the first publish, and once for hosts whose page was live before S12b; 6-line summary, full text at `/host-agreement`, one box; the database refuses a publish without it. Food keeps its own §7A declaration |
 | `/host-agreement` · `/ideas/disclaimer` | Host Agreement, Ideas disclaimer (S12b, `launch-1`) | guest | full English text + Hindi summary, as `/terms` |
 | `/host/today` | Host Today (S-07, R2a) | host | all pages of the person together: the class now or next (or To make, or today's jobs) with its big action · two tiles · Waiting for you · later today · next days · one question per visit · help. "Change" on the first card opens that batch |
-| `/host/students` | **Students** (R2a), the second tab | class host | find box · batch chips (`?b=<batch>`) · one line per student · Add students · Add a batch · Excel. A tap on a student opens the student sheet |
+| `/host/students` | **Students** (R2a), the second tab | class host | find box · batch chips (`?b=<batch>`) · one line per student · Add students · Add a batch · Excel. A tap on a student opens the **student card** (R2b): this month's fee and other unpaid months, attendance this month, the parent's WhatsApp or the join link, Edit, **Move to another batch** (same page only), Left the class, Remove from list |
 | `/host/go/[batch]` · `/host/go/page/[id]` | Shortcuts (S10d, R2a) | host | set the right page, then open Students / Edit / Extra class, or that page's My page, list, Fees, Payments, Message or Add a batch. Own pages only |
 | `/host/today/add` | old address | host | opens `/host/today/extra` (R2a) |
 | `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d); then Message step 2 prefilled. Scheduling On (S13c): 2nd class on a class day, or Chosen students |
@@ -130,15 +130,15 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/event/certificate/[entry]` | Certificate (S13d2) | only the parent who made the entry | child's first name, "Took part in" / "1st place in", event, date, "Recorded by {host}, {page}", Tulip Violet. **Save certificate** draws a picture on the phone (`aangan-certificate.jpg`). Everyone else, the host and the admin included: "not here". Gone 90 days after the event |
 | `/host/trial` | Free first class switch + note (S10) | host | from My page |
 | `/trial/mobile` | Add mobile before a trial (S10) | resident | sets the return step, then the sign-in mobile screen |
-| `/host/fees` | Fees | host | |
+| `/host/fees` | **Fees**, **Payments** or **Fees and payments** (R2b) | host | one list for all pages, a chip per page (`?p=<page>`), the month (`?m=`) for class fees, the last 30 days for orders, jobs and tiffin. Mark paid → UPI / Cash → Undo for 6 s · Parents say they paid · Remind all · Earlier months · Paid · No fee this month · one UPI ID per page · one Excel per page. A name opens the student card, or the order's details |
 | `/host/fees/pause?e=&m=` | Pause the fee (S13c) | host | monthly fees, part of one month; dates → sum → Save; frozen once paid, waived or "I've paid" |
 | `/host/message` | Message | host | S13g1: after a cancel, holiday or new time, one line says how many people have a free trial then |
 | `/host` | My page | host | R2a order: a chip per page · the page's state with Share, See it, Copy link · This month · What neighbours see · Page settings (UPI ID, poster, hide / close, another page). A draft shows its check list first; S10c tower card when the page's tower ≠ the confirmed flat's |
 | `/host/pages` | Your pages (several per login) | host | |
 | `/host/batches/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches | host | `/[id]`: the batch's card, its students, changes that are coming, waitlist, archive. `/host/batches` is an old address and opens `/host/students` (R2a) |
 | `/host/bio` · `/host/when` · `/host/photos` · `/host/states` · `/host/publish` · `/host/poster` | Page set-up | host | |
-| `/host/catalog` · `/item` · `/away` · `/jobs` · `/jobs/new` · `/payments` · `/share` | Services + made-at-home (S11b) | host | catalogue, Where, Away, job / order log, Payments, Share my page; Today shows Add job / order · Payments · Share for these pages; `POST /host/catalog/jobs/export` = Excel |
-| `/host/food/menu` · `/menu/item` · `/fssai` · `/declaration` · `/orders` · `/orders/new` · `/payments` · `/message` · `/drop` · `/tiffin` (+ `POST /host/food/orders/export`) | Food host screens (S11a, Part F) | host | menu, FSSAI guide + number, Food Seller Declaration, order log, Payments, food Message, special menu, tiffin list; Today shows Add order · Payments · Message |
+| `/host/catalog` · `/item` · `/away` · `/jobs` · `/jobs/new` · `/payments` · `/share` | Services + made-at-home (S11b) | host | catalogue, Where, Away, job / order log, Share my page (`/payments` is an old address: it opens Fees with that page's chip, R2b); Today shows Add job / order · Payments · Share for these pages; `POST /host/catalog/jobs/export` = Excel |
+| `/host/food/menu` · `/menu/item` · `/fssai` · `/declaration` · `/orders` · `/orders/new` · `/payments` · `/message` · `/drop` · `/tiffin` (+ `POST /host/food/orders/export`) | Food host screens (S11a, Part F) | host | menu, FSSAI guide + number, Food Seller Declaration, order log, food Message (`/payments` is an old address: it opens Fees with that page's chip, R2b), special menu, tiffin list; Today shows Add order · Payments · Message |
 | `/tiffin/[token]` | Tiffin invite | invited resident | joins a seller's tiffin plan (S11a Part F) |
 | `/host/batches/export` · `/host/fees/export` | Excel downloads | host | POST, no screen |
 | `/host/qr` | QR code download (PNG / SVG) | host | from Poster; the code holds `/p/<code>?s=qr` |
@@ -161,9 +161,16 @@ decision log, 12 Dec 2026.
 
 
 ### "Unpaid" (V2b, Aditya 18 Dec 2026: one meaning everywhere it shows now)
-Unpaid = **what the Payments screen lists**: orders / jobs not marked paid with a date in the last 30 days (upcoming pre-orders included) and, for food, unpaid tiffin dues of this month and last. No database change: every screen reads the same functions (`food_unpaid`, `tiffin_dues`, `catalog_unpaid`).
-- Food / Catalogue **Payments**: lists them ("… last 30 days" in the intro).
+Unpaid = **what Fees and payments lists for that page** (R2b: one screen, one chip per page): orders / jobs not marked paid with a date in the last 30 days (upcoming pre-orders included) and, for food, unpaid tiffin dues of this month and last. No database change: every screen reads the same functions (`food_unpaid`, `tiffin_dues`, `catalog_unpaid`).
+- **Fees and payments**, a food, service or made page: lists them under "The last 30 days".
 - Food / Service / Made **Today › Payments tile**: "N not paid" = the count of those rows.
 - **This month** (current month view): "Not marked paid, last 30 days · N on Payments" with the ₹ total of the same rows.
 - **Monthly summary** (1st–7th): keeps last month's own figure ("Not marked paid, from {month}"), labelled as that month.
 - **Fees** (class): monthly dues ("Not paid yet" for the month shown); a monthly bill, not part of this rule.
+- **Months before (R2b):** class fees still open from earlier months stand under "Earlier months · not paid yet" (months kept while the app ran, or where the parent says they paid). They are not in the number on Today; that is this month's.
+
+### Paying, Undo and Move (R2b, Aditya 25 Dec 2026)
+- **Never one tap.** "Mark paid" or "Yes, received" asks UPI or Cash. A second tap, or a second try after a lost connection, never pays twice: the database answers "already marked". If the amount changed in between, it asks again with the new amount.
+- **Undo** (6 seconds, or later through Paid → the name) puts back exactly what was there, also that the parent said they paid.
+- **Move to another batch:** only between batches of the same page. Attendance and this month's fee stay with the old batch; the new batch's fee starts on the 1st of next month. A student added today is simply switched. A full batch asks first. The parent's yes stays valid. The host can tell the parent on WhatsApp or by Copy.
+- **A trial child marked Left** owes nothing for that month.

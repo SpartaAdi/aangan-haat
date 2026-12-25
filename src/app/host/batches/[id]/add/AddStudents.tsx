@@ -81,7 +81,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
     start(async () => {
       setProblem(null);
       if (!joinedOk) return setProblem(t("joinedRange"));
-      const r = await addStudents(batch.id, rows, allowOver, joined === today ? null : joined);
+      const r = await addStudents(batch.id, rows, allowOver, joined === today ? null : joined).catch(() => ({ ok: false, problem: "failed" }) as const); // no internet: every typed name stays
       if (!r.ok) {
         if (r.problem === "over") return setOver({ rows, live: r.live, capacity: r.capacity });
         return setProblem(t(`addProblem.${r.problem === "cap" || r.problem === "daily" || r.problem === "invalid" ? r.problem : "failed"}`));
@@ -278,7 +278,8 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
               <div>
                 <label htmlFor={`${ids}-cn`} className="mb-1 block text-body font-semibold text-ink">{t("childName")}</label>
                 <input id={`${ids}-cn`} data-testid="one-child" value={one.child} maxLength={CHILD_NAME_MAX} autoComplete="off" onChange={(e) => setOne({ ...one, child: e.target.value })} className={input} />
-                <p className="mt-1 text-small text-ink-3">{t("childHint")}</p>
+                <p className="mt-1 text-small text-ink-2" data-testid="child-blank">{t("childBlank")}</p>
+                <p className="text-small text-ink-3">{t("childHint")}</p>
               </div>
             )}
             <div>

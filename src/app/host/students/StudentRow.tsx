@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { onTap } from "@/lib/on-tap";
 import type { AgeBand } from "@/lib/roster/batch-name";
 import type { RosterRow } from "@/lib/roster/load";
 
@@ -9,11 +10,14 @@ export type RosterBatch = { id: string; name: string; capacity: number; live: nu
 /** `facts` = what the row says (StudentFacts), ready from the server: only the tap and the find box need code here. */
 export type StudentItem = { row: RosterRow; batch: RosterBatch; facts: ReactNode };
 
+/** The student's card: loaded when a finger comes down on a name. */
+export const StudentCard = onTap(() => import("./StudentCard").then((m) => m.StudentCard));
+
 /** R2a · one student, on Students and on the batch's own screen. A tap opens the student's card. */
 export function StudentRow({ facts, byParent = false, onOpen }: { facts: ReactNode; /** Found by the parent's name: say whose parent that is. */ byParent?: boolean; onOpen: () => void }) {
   return (
     <li>
-      <button type="button" onClick={onOpen} data-by-parent={byParent || undefined} className="group/row pressable flex min-h-15 w-full items-center gap-3 py-2.5 text-left" data-testid="student-row">
+      <button type="button" onPointerDown={StudentCard.warm} onClick={onOpen} data-by-parent={byParent || undefined} className="group/row pressable flex min-h-15 w-full items-center gap-3 py-2.5 text-left" data-testid="student-row">
         {facts}
       </button>
     </li>

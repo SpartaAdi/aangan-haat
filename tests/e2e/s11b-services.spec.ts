@@ -341,10 +341,10 @@ test.describe("S11b · request, stock, away, job log", () => {
     await expect(asha()).toHaveAttribute("data-status", "done");
 
     await p.goto("/host/catalog/payments");
-    await expect(p.getByTestId("catalog-unpaid-row").filter({ hasText: "Asha" })).toHaveCount(1);
-    await p.getByTestId("catalog-unpaid-row").filter({ hasText: "Asha" }).getByTestId("catalog-pay-upi").click();
-    await p.waitForURL(/\/host\/catalog\/payments/);
-    await expect(p.getByTestId("catalog-unpaid-row").filter({ hasText: "Asha" })).toHaveCount(0);
+    await expect(p.getByTestId("unpaid-list").getByTestId("fee-row").filter({ hasText: "Asha" })).toHaveCount(1);
+    await p.getByTestId("unpaid-list").getByTestId("fee-row").filter({ hasText: "Asha" }).getByTestId("pay-ask").click();
+    await p.getByTestId("unpaid-list").getByTestId("fee-row").filter({ hasText: "Asha" }).getByTestId("pay-upi").click();
+    await expect(p.getByTestId("unpaid-list").getByTestId("fee-row").filter({ hasText: "Asha" })).toHaveCount(0);
     expect(sql(`select paid_method from public.catalog_job where business_id = '${ids.svc}' and customer_name = 'Asha'`)).toBe("upi");
 
     await p.goto("/host/catalog/jobs");

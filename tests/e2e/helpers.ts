@@ -73,8 +73,15 @@ export async function nameAndConsent(page: Page, first = "Asha", last = "K") {
  */
 export async function settled(page: Page, anchor?: import("@playwright/test").Locator) {
   await page.waitForLoadState("load");
+  // R2b: a screen that forwards (an old address, someone without a page) loads first and then opens the next one by
+  // itself. Next.js marks it with #__next-page-redirect. Reading it at that moment fails: wait for the last screen.
+  let type = "";
+  await expect(async () => {
+    type = await page.evaluate(() => (document.readyState !== "complete" || document.getElementById("__next-page-redirect") ? "" : document.contentType));
+    expect(type, "still forwarding to another screen").not.toBe("");
+  }).toPass({ timeout: 15_000 });
   // A JSON or text response (e.g. /api/feed-count) has no page to start: loaded is settled.
-  if ((await page.evaluate(() => document.contentType)) !== "text/html") return;
+  if (type !== "text/html") return;
   await untilLive(page.locator("body"));
   const main = anchor ?? page.locator("main, h1").first();
   if (anchor || (await page.locator("main, h1").count()) > 0) await expect(main).toBeVisible();

@@ -291,10 +291,11 @@ test.describe("S11a-F · tiffin roster", { tag: "@critical" }, () => {
   test("dues: one row per subscriber this month in Payments; mark paid by UPI like orders", async () => {
     const p = host.page;
     await p.goto("/host/food/payments");
-    await expect(p.getByTestId("due-row")).toHaveCount(2);
-    await expect(p.getByTestId("due-row").filter({ hasText: "Farah" })).toContainText("₹3,000");
-    await p.getByTestId("due-row").filter({ hasText: "Farah" }).getByTestId("due-paid-upi").click();
-    await expect(p.getByTestId("due-row")).toHaveCount(1);
+    await expect(p.getByTestId("dues").getByTestId("fee-row")).toHaveCount(2);
+    await expect(p.getByTestId("dues").getByTestId("fee-row").filter({ hasText: "Farah" })).toContainText("₹3,000");
+    await p.getByTestId("dues").getByTestId("fee-row").filter({ hasText: "Farah" }).getByTestId("pay-ask").click();
+    await p.getByTestId("dues").getByTestId("fee-row").filter({ hasText: "Farah" }).getByTestId("pay-upi").click();
+    await expect(p.getByTestId("dues").getByTestId("fee-row")).toHaveCount(1);
     expect(sql(`select d.paid_method from public.tiffin_due d join public.tiffin_subscriber s on s.id = d.subscriber_id
                 where s.business_id = '${ids.biz}' and s.first_name = 'Farah'`)).toBe("upi");
   });

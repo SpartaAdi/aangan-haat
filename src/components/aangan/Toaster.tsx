@@ -26,8 +26,9 @@ export function Toaster() {
       toastOptions={{
         closeButtonAriaLabel: t("dismissMessage"),
         classNames: {
+          // pointer-events: an open sheet switches taps off for the whole page behind it; Undo must still work (R2b).
           toast:
-            "!rounded-card !border-0 !bg-ink !text-white !shadow-lead !font-sans !text-body !gap-3 !px-4 !py-3",
+            "!pointer-events-auto !rounded-card !border-0 !bg-ink !text-white !shadow-lead !font-sans !text-body !gap-3 !px-4 !py-3",
           actionButton: "!bg-white/20 !text-white !font-bold !rounded-chip !min-h-11 !px-3.5 !text-body",
           title: "!font-semibold",
           closeButton:

@@ -248,6 +248,10 @@ describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () =>
     expect(send("prompt_shown", { prompt: "install", answer: "not_now", child: "Aarav" })).toEqual({ token: "k", distinct_id: "d", prompt: "install", answer: "not_now" });
     expect(send("prompt_shown", { prompt: "Aarav", answer: "yes" })).toEqual({ token: "k", distinct_id: "d", answer: "yes" });
   });
+  it("fee_marked (R2b): how and where, never who or how much", () => {
+    expect(send("fee_marked", { method: "upi", from: "today", name: "Aarav", amount: 1500, enrollment: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f" })).toEqual({ token: "k", distinct_id: "d", method: "upi", from: "today" });
+    expect(send("fee_marked", { method: "Neha gave cash", from: "/host/fees" })).toEqual({ token: "k", distinct_id: "d" });
+  });
   it("help_opened: the screen's name", () => {
     expect(send("help_opened", { screen: "host-fees", text: "help me" })).toEqual({ token: "k", distinct_id: "d", screen: "host-fees" });
     expect(send("help_opened", { screen: "Neha Dance" })).toEqual({ token: "k", distinct_id: "d" });

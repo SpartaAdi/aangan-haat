@@ -531,6 +531,17 @@ html[data-text="large"] {
   animation: aangan-fade-in 160ms var(--ease-out) both;
 }
 
+/* R2b · "Mark paid" turns into UPI | Cash in its place: they come in from the right, 180ms. */
+.pay-in {
+  animation: aangan-pay-in 180ms var(--ease-out) backwards;
+}
+@keyframes aangan-pay-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
 /* Gallery / welcome dots: the active dot grows sideways (scaleX), 200ms. */
 .dot-grow {
   transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
@@ -553,7 +564,8 @@ html[data-text="large"] {
     animation-delay: 0ms;
   }
   .tick-in,
-  .swap-in {
+  .swap-in,
+  .pay-in {
     animation: aangan-fade-in 160ms linear both;
   }
   .dot-grow {

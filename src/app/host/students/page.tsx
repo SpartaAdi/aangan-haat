@@ -81,8 +81,10 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   });
   const list: RosterBatch[] = batches.map((x) => ({ id: x.id, name: x.name, capacity: x.capacity, live: x.live, fee: x.fee_amount, age_band: x.age_band, days: x.days }));
   const rows = new Map(rosters.flatMap((r) => [...r.rows]));
+  // A child who moved: the old batch's line says where they are now.
+  const nowIn = new Map(list.flatMap((x) => (rows.get(x.id) ?? []).filter((r) => r.status !== "left").map((r) => [r.student.id, x.name] as const)));
   const items: StudentItem[] = list.flatMap((batch) =>
-    (rows.get(batch.id) ?? []).map((row) => ({ row, batch, facts: <StudentFacts key={row.enrollment_id} row={row} batch={batch} fee={fees.states.get(row.enrollment_id) ?? null} locale={locale} /> })),
+    (rows.get(batch.id) ?? []).map((row) => ({ row, batch, facts: <StudentFacts key={row.enrollment_id} row={row} batch={batch} fee={fees.states.get(row.enrollment_id) ?? null} locale={locale} now={row.status === "left" ? (nowIn.get(row.student.id) ?? null) : null} /> })),
   );
 
   return (
@@ -98,7 +100,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         {batches.length === 0 ? (
           <EmptyState icon={<Users />} title={ts("emptyTitle")} tips={[ts("emptyBody"), t("tip3")]} cta={{ label: t("addBatch"), href: "/host/batches/new" }} />
         ) : (
-          <StudentsList batches={list} items={items} strips={strips} start={list.some((x) => x.id === b) ? b! : null} locale={locale} discounts={features.discounts} />
+          <StudentsList batches={list} items={items} strips={strips} start={list.some((x) => x.id === b) ? b! : null} />
         )}
         {(batches.length > 0 || counts.some((n) => n > 0)) && (
           <footer className="space-y-1 border-t border-line pt-3">

@@ -23,7 +23,8 @@ let businessId = "";
 const ids: Record<string, string> = {};
 const phones: Record<string, string> = {};
 
-const total = (p: Page, label: "Collected" | "Not paid yet") => p.getByText(label).first().locator("..");
+/** R2b: "₹0 received · ₹4,350 to come", the same two sums that stood beside "Collected" and "Not paid yet". */
+const total = (p: Page, label: "Collected" | "Not paid yet") => p.getByTestId(label === "Collected" ? "fees-received" : "fees-to-come");
 const row = (p: Page, name: string) => p.getByTestId("fee-row").filter({ hasText: name });
 const dueOf = (child: string, col: string) => sql(`select coalesce(${col}::text, '-') from public.due where enrollment_id = '${ids[child]}' and period = '${MONTH}-01'`);
 
@@ -75,10 +76,10 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
     for (const child of ["Aarav", "Bina"]) {
       const r = row(p, child);
       const shape = await r.evaluate((el) => {
-        const text = el.querySelector("span.min-w-0")!;
+        const text = el.querySelector('[data-testid="fee-open"]')!; // the row's text block
         const title = text.querySelector("span")!;
         const amount = text.querySelector("span.num-value")!; // V2b: the amount is .num-value (Baloo) now
-        const chip = el.querySelector('[data-testid="fee-status"]')!;
+        const chip = el.querySelector('[data-testid="pay-ask"]')!; // R2b: an open fee's state is its button, "Mark paid"
         const [t, a, c, block] = [title, amount, chip, text].map((x) => x.getBoundingClientRect());
         return { title: title.textContent, titleBottom: t!.bottom, titleWidth: t!.width, blockWidth: block!.width, amountTop: a!.top, amountBottom: a!.bottom, chipTop: c!.top, chipBottom: c!.bottom, all: el.textContent ?? "" };
       });
@@ -94,9 +95,11 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
 
   test("F4 R5 · UPI card: the ₹1 test link pays the host's own ID (pa, am, tn); Copy puts the UPI ID on the clipboard", async ({ browserName }) => {
     const p = host.page;
+    await p.getByTestId("upi-open").click();
     await p.getByTestId("upi-input").fill("priya@okicici");
     await p.getByTestId("upi-save").click();
     await expect(p.getByTestId("upi-id")).toHaveText("priya@okicici");
+    await p.getByTestId("upi-open").click();
     const href = new URL((await p.getByTestId("upi-test").getAttribute("href"))!.replace("upi://pay", "upi://x/pay"));
     expect(href.searchParams.get("pa")).toBe("priya@okicici");
     expect(href.searchParams.get("am")).toBe("1.00");
@@ -116,9 +119,9 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
     const said = p.getByTestId("fees-said").getByTestId("fee-row");
     await expect(said).toHaveCount(1);
     await expect(said).toContainText("Aarav");
-    await said.click();
-    await p.getByTestId("fee-paid-upi").click();
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Marked paid · ₹1,350" })).toBeVisible();
+    await said.getByTestId("pay-ask").click();
+    await said.getByTestId("pay-upi").click();
+    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Aarav · ₹1,350 paid by UPI" })).toBeVisible();
     await expect(total(p, "Collected")).toContainText("₹1,350");
     await expect(total(p, "Not paid yet")).toContainText("₹3,000");
     await expect.poll(() => dueOf("Aarav", "status") + ":" + dueOf("Aarav", "paid_method")).toBe("paid:upi");
@@ -126,13 +129,16 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
 
   test("F9 · reminder: that parent's chat, the amount and the UPI ID; Paid in cash → the row moves to Paid · cash", async () => {
     const p = host.page;
-    await p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Bina" }).click();
-    const href = (await p.getByTestId("fee-remind").getAttribute("href"))!;
+    await p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Bina" }).getByTestId("fee-open").click();
+    const href = (await p.getByTestId("fee-remind-wa").getAttribute("href"))!;
     expect(href).toMatch(new RegExp(`^https://wa\\.me/91${phones.Bina}\\?text=`));
     const text = decodeURIComponent(href.split("text=")[1]!);
     expect(text).toContain("₹1,500");
     expect(text).toContain("priya@okicici");
-    await p.getByTestId("fee-paid-cash").click();
+    await p.getByTestId("card-fee").getByTestId("pay-ask").click();
+    await p.getByTestId("card-fee").getByTestId("pay-cash").click();
+    await p.keyboard.press("Escape");
+    await p.getByTestId("fees-paid").locator("summary").click(); // R2b: "Paid · 2" is one closed line
     const paid = p.getByTestId("fees-paid").getByTestId("fee-row").filter({ hasText: "Bina" });
     await expect(paid.getByTestId("fee-status")).toHaveText("Paid · cash");
     await expect(p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Bina" })).toHaveCount(0);
@@ -141,8 +147,8 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
 
   test("F11 · No fee this month: the row moves there and shows ₹0 with the usual fee in the small line; Not paid yet drops by it", async () => {
     const p = host.page;
-    await p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Esha" }).click();
-    await p.getByTestId("fee-waive").click();
+    await p.getByTestId("fees-due").getByTestId("fee-row").filter({ hasText: "Esha" }).getByTestId("fee-open").click();
+    await p.getByTestId("card-fee").getByTestId("pay-waive").click();
     const waived = p.getByTestId("fees-waived").getByTestId("fee-row").filter({ hasText: "Esha" });
     await expect(waived).toBeVisible();
     await expect(waived.locator("span.num-value")).toHaveText("₹0");

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { feesXlsx } from "@/lib/fees/export";
-import { loadMyPageOf } from "@/lib/host/load";
+import { exportPage } from "@/lib/host/export-page";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   const account = await accountOrGuest().catch(() => null);
   if (!account) return new NextResponse(null, { status: 401, headers: NO_STORE });
   const supabase = await createSupabaseServer();
-  const page = await loadMyPageOf(supabase, ["service", "made"], true);
+  const page = await exportPage(req, supabase, ["service", "made"]);
   if (!page || (page.type !== "service" && page.type !== "made")) return new NextResponse(null, { status: 404, headers: NO_STORE });
   // catalog_export checks ownership and writes audit_log (count only, like fees).
   const { data, error } = await supabase.rpc("catalog_export", { p_business: page.id });

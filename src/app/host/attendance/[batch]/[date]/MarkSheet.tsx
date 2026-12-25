@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Check, MessageCircle, RotateCw, UserPlus, X } from "lucide-react";
+import { Check, MessageCircle, RotateCw, UserPlus, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -58,6 +58,7 @@ export function MarkSheet({
   capacity,
   otherDay,
   makeupText,
+  emptyIcon,
   save,
   base,
 }: {
@@ -76,6 +77,8 @@ export function MarkSheet({
   otherDay: React.ReactNode;
   /** S9c V-11 / M-1: the make-up link's words and the line under it, rendered on the server ([label, note]). */
   makeupText?: [React.ReactNode, React.ReactNode];
+  /** The picture for "nobody on the list", drawn on the server: rarely needed, so not in this screen's code. */
+  emptyIcon: React.ReactNode;
   /** S13c: the save, already tied on the server to one class of one date (saveMarks or saveSlotMarks), so a mark, Undo
       or "All present" can only ever reach the class this screen was opened for. No make-ups in a second class. */
   save: (changes: MarkChange[]) => Promise<SaveMarksResult>;
@@ -236,7 +239,7 @@ export function MarkSheet({
 
         {rows.length === 0 ? (
           <EmptyState
-            icon={<CalendarDays />}
+            icon={emptyIcon}
             title={t("noneTitle")}
             tips={[...(onBatchDay ? [] : [t("noneTip1", { day: dayName })]), t("noneTip2")]}
             cta={{ label: t("goToday"), href: date === today ? "/host/today" : `/host/attendance/${batch.id}/${today}` }}

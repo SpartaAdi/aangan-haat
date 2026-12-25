@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { feesXlsx } from "@/lib/fees/export";
-import { loadMyPageOf } from "@/lib/host/load";
+import { monthName } from "@/lib/fees/format";
+import { exportPage } from "@/lib/host/export-page";
 import { indiaToday } from "@/lib/attendance/rules";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -22,7 +24,9 @@ type Row = {
   paid_method: "upi" | "cash" | "other" | null;
 };
 
-/** S11a · Excel of her food orders (every order still kept, 180 days). POST from this site only, like the fees export. */
+type Tiffin = { month: string; customer: string | null; tower: string | null; flat: string | null; plan: string; amount_paise: number; paid_method: Row["paid_method"] };
+
+/** S11a · Excel of her food orders (every order still kept, 180 days) and, since R2b, the tiffin months below them. POST from this site only, like the fees export. */
 export function GET() {
   return new NextResponse(null, { status: 405, headers: { ...NO_STORE, allow: "POST" } });
 }
@@ -34,12 +38,15 @@ export async function POST(req: NextRequest) {
   const account = await accountOrGuest().catch(() => null);
   if (!account) return new NextResponse(null, { status: 401, headers: NO_STORE });
   const supabase = await createSupabaseServer();
-  const page = await loadMyPageOf(supabase, ["food"], true);
+  const page = await exportPage(req, supabase, ["food"]);
   if (!page || page.type !== "food") return new NextResponse(null, { status: 404, headers: NO_STORE });
   // food_export checks ownership and writes audit_log (count only, like fees).
   const { data, error } = await supabase.rpc("food_export", { p_business: page.id });
   if (error) return new NextResponse(null, { status: error.code === "54000" ? 429 : 500, headers: NO_STORE });
-  const t = await getTranslations("food");
+  const tiffin = await supabase.rpc("tiffin_export", { p_business: page.id });
+  // Never a file that looks complete and isn't.
+  if (tiffin.error) return new NextResponse(null, { status: 500, headers: NO_STORE });
+  const [t, tp, locale] = await Promise.all([getTranslations("food"), getTranslations("pay"), getLocale() as Promise<Locale>]);
   const head = {
     pickup: t("exportHead.pickup"),
     customer: t("exportHead.customer"),
@@ -62,7 +69,19 @@ export async function POST(req: NextRequest) {
     status: r.status === "open" ? t("statusOpen") : t(r.status),
     paid: r.paid_method ? t(`method.${r.paid_method}`) : "",
   }));
-  const file = await feesXlsx(`${page.name} · ${t("exportWarning")}  ·  ${t("exportWarningHi")}`, head, rows, ["flat"]);
+  // A tiffin month in the same columns, so one file holds everything she was paid for. Not paid = the last box is empty.
+  const months = ((tiffin.data ?? []) as Tiffin[]).map((r) => ({
+    pickup: r.month.slice(0, 7),
+    customer: r.customer ?? t("removedCustomer"),
+    tower: r.tower ?? "",
+    flat: r.flat ?? "",
+    item: tp("tiffinRow", { plan: r.plan, month: monthName(r.month, locale) }),
+    qty: 1,
+    price: r.amount_paise / 100,
+    status: "",
+    paid: r.paid_method ? t(`method.${r.paid_method}`) : "",
+  }));
+  const file = await feesXlsx(`${page.name} · ${t("exportWarning")}  ·  ${t("exportWarningHi")}`, head, [...rows, ...months], ["flat"]);
   return new NextResponse(new Uint8Array(file), {
     headers: {
       ...NO_STORE,
