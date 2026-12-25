@@ -7,7 +7,7 @@ import { LangToggle } from "./LangToggle";
  * On a tab the title is the big one; behind a back arrow it is one step smaller. It wraps instead of being cut:
  * clipping would cut Devanagari matras. `main` = this title is the screen's main heading (screens with no h1 below).
  */
-export function TopBar({ title, start, action, main = false, className }: { title?: string; start?: ReactNode; /** e.g. "Sign in" for guests, just before the small button */ action?: ReactNode; main?: boolean; className?: string }) {
+export function TopBar({ title, start, action, main = false, className }: { title?: ReactNode; start?: ReactNode; /** e.g. "Sign in" for guests, just before the small button */ action?: ReactNode; main?: boolean; className?: string }) {
   const Title = main ? "h1" : "p";
   return (
     <header className={cn("pt-safe top-line sticky top-0 z-20 bg-bg", className)}>

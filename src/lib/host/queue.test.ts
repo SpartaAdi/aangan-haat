@@ -24,6 +24,12 @@ describe("what to mark next", () => {
     expect(q).toMatchObject({ lead: b, when: "now", heading: "also" });
     expect(keys(q.later)).toEqual(["a", "c"]);
   });
+  it("a class that has just ended stays on top for an hour, until the next one is 30 minutes away", () => {
+    const late = row("late", "19:00", "20:00");
+    expect(dayQueue([a, late], at(17, 20))).toMatchObject({ lead: a, when: "ended", heading: "later" });
+    expect(dayQueue([a, late], at(18, 5))).toMatchObject({ lead: late, when: "next", heading: "also" });
+    expect(dayQueue([a, b], at(16, 40)).lead).toBe(a);
+  });
   it("in the evening the last unmarked class is still on top, and says that it is over", () => {
     expect(dayQueue([a, b, c], at(21))).toMatchObject({ lead: c, when: "ended" });
   });

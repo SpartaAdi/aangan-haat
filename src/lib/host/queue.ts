@@ -42,7 +42,11 @@ export function todayRows(batches: (DayBatch & { page: string })[], today: IsoDa
 }
 
 export type Queue = {
-  /** The class on the first card: the next one still to mark, else the last one that is over and not marked. */
+  /**
+   * The class on the first card, of those not marked yet: the one going on, else one that starts within 30 minutes,
+   * else one that ended within the last hour (the Mark attendance button always waited that long), else the next one,
+   * else the last one that is over.
+   */
   lead: TodayRow | null;
   when: "ended" | "now" | "next";
   /** Nothing to mark, nothing marked, but a class without students runs today. */
@@ -58,7 +62,14 @@ export function dayQueue(rows: TodayRow[], now: number): Queue {
   const done = on.filter((r) => dayState(r) === "done");
   const todo = on.filter((r) => dayState(r) !== "done");
   const over = (r: TodayRow) => minutes(r.end) <= now;
-  const lead = todo.find((r) => !over(r)) ?? todo[todo.length - 1] ?? null;
+  const next = todo.find((r) => minutes(r.start) > now);
+  const lead =
+    todo.findLast((r) => minutes(r.start) <= now && !over(r)) ??
+    (next && minutes(next.start) - now <= 30 ? next : null) ??
+    todo.findLast((r) => over(r) && now - minutes(r.end) <= 60) ??
+    next ??
+    todo.at(-1) ??
+    null;
   const rest = rows.filter((r) => !on.includes(r));
   const empty = !lead && !done.length ? (rest.find((r) => !r.cancelled) ?? null) : null;
   const top = lead ?? empty;

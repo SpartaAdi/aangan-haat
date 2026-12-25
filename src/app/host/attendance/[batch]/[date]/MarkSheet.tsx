@@ -1,11 +1,10 @@
 "use client";
 
-import { CalendarDays, Check, ChevronDown, MessageCircle, Plus, RotateCw, X } from "lucide-react";
+import { CalendarDays, Check, MessageCircle, RotateCw, UserPlus, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import type { Locale } from "@/i18n/config";
 import { track } from "@/lib/adapters/analytics/track";
 import type { OtherRow, SheetRow } from "@/lib/attendance/load";
 import { allPresentChanges } from "@/lib/attendance/host-notices";
@@ -16,12 +15,9 @@ import { optional } from "@/lib/optional";
 import type { MarkChange, SaveMarksResult } from "../../actions";
 import type { MakeupCtx } from "./MakeupSheet";
 
-// The batch / date pickers load on first open (Vaul + the lists), so the screen itself stays small.
-// S9d: each sheet starts downloading when its button is pressed or focused; the Undo bar's code on the first touch of
-// the screen (below). Never on load: the 170 KB first-load rule.
-const loadPickers = () => import("./Pickers");
-const Pickers = dynamic(() => loadPickers().then((m) => m.Pickers), { ssr: false });
-// S6b: the make-up picker (and its "full that day" question) loads on first open.
+// R2a: the day and batch lists are in the page already (DaySheets), so they open without loading anything.
+// S6b: the make-up picker (and its "full that day" question) loads on first open; S9d: the download starts when its
+// button is pressed. The Undo bar's code comes on the first touch of the screen (below). Never on load: 170 KB rule.
 const loadMakeup = () => import("./MakeupSheet");
 const MakeupSheet = dynamic(() => loadMakeup().then((m) => m.MakeupSheet), { ssr: false });
 // The Undo bar: the first touch asks the app's toast host (components/aangan/ToasterLazy) to load and mount now; it
@@ -34,7 +30,6 @@ const EmptyState = dynamic(() => import("@/components/aangan/EmptyState").then((
 const BOTTOM = { position: "bottom-center" } as const;
 
 export type Row = SheetRow & { failed?: boolean };
-export type PickerBatch = { id: string; name: string; when: string; days: number[] };
 
 // The button bar's two buttons: the shared Button's exact classes (components/ui/button.tsx, size lg), written out
 // so this screen doesn't load Radix Slot + cva for two buttons (S6b, 170 KB budget after the first tap).
@@ -61,12 +56,12 @@ export function MarkSheet({
   rows: initial,
   others: initialOthers,
   capacity,
-  batches,
+  otherDay,
   makeupText,
   save,
   base,
 }: {
-  batch: PickerBatch;
+  batch: { id: string; name: string; when: string };
   date: IsoDate;
   today: IsoDate;
   dateText: string;
@@ -77,8 +72,8 @@ export function MarkSheet({
   rows: SheetRow[];
   others: OtherRow[];
   capacity: number;
-  batches: PickerBatch[];
-  locale: Locale;
+  /** "Other day": opens the list of days (DaySheets). */
+  otherDay: React.ReactNode;
   /** S9c V-11 / M-1: the make-up link's words and the line under it, rendered on the server ([label, note]). */
   makeupText?: [React.ReactNode, React.ReactNode];
   /** S13c: the save, already tied on the server to one class of one date (saveMarks or saveSlotMarks), so a mark, Undo
@@ -92,8 +87,6 @@ export function MarkSheet({
   // Saves go one after another, in tap order, so a later tap can never be overtaken by an earlier one.
   const queue = useRef<Promise<void>>(Promise.resolve());
   const tracked = useRef(false);
-  // null = never opened (picker code not loaded yet).
-  const [picker, setPicker] = useState<{ kind: "date" | "batch"; open: boolean } | null>(null);
   const [others, setOthers] = useState<OtherRow[]>(initialOthers);
   // null = never opened (make-up code not loaded yet).
   const [makeup, setMakeup] = useState<boolean | null>(null);
@@ -103,7 +96,7 @@ export function MarkSheet({
   const shown = rows.some((r) => r.notice) ? [...rows].sort((a, b) => Number(!!b.notice) - Number(!!a.notice)) : rows;
   // S10d 3.8: "Mark other {n} present": n = the children the button marks present (noted Absent / On leave go absent).
   const otherN = rows.filter((r) => r.status === null && !(r.notice && (r.notice.kind === "absent" || r.notice.kind === "leave"))).length;
-  const showBar = rows.length > 0 && (c.unmarked > 0 || c.absent > 0);
+  const showBar = rows.length > 0;
 
   // The bottom Undo message sits above the button bar: tell the toast host the bar's height (safe area included).
   useEffect(() => {
@@ -125,6 +118,11 @@ export function MarkSheet({
   }, [showBar]);
 
   const nameOf = (r: Pick<SheetRow, "child" | "parent" | "tail">) => r.child ?? r.parent ?? t("noName", { tail: r.tail ?? "" });
+  // One age group for all of them stands in the line above; mixed ages stand on the names.
+  const mixed = rows.some((r) => r.age_band !== rows[0]!.age_band);
+  // Two names side by side, up to 12 of them. More names, or a long one: one under the other (CSS does the same for
+  // Bigger text on a small phone).
+  const one = rows.length > 12 || rows.some((r) => nameOf(r).length > 9);
   const band = (b: string) => (b === "adults" ? t("adults") : t("ages", { band: b.replace("-", "–") }));
 
   const noticeLine = (r: Row) =>
@@ -212,46 +210,27 @@ export function MarkSheet({
 
   const retry = (r: Row) => send([undoOf(r)]);
 
-  // S9d · preload on intent: pressing a sheet's button starts its download; once it's in, the sheet is mounted closed
+  // S9d · preload on intent: pressing the sheet's button starts its download; once it's in, the sheet is mounted closed
   // (draws nothing), so the tap only opens it (React holds a lazy part back ~300 ms on its first reveal).
-  const warmPickers = () => void loadPickers().then(() => setPicker((p) => p ?? { kind: "date", open: false }), () => {});
   const warmMakeup = () => void loadMakeup().then(() => setMakeup((m) => m ?? false), () => {});
 
   return (
     <>
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48" onPointerDownCapture={warmToasts}>
-        <header className="border-b border-line pb-3">
-          <button
-            onPointerDown={warmPickers}
-            type="button"
-            onClick={() => setPicker({ kind: "batch", open: true })}
-            className="pressable -mx-1 flex min-h-11 w-full items-center gap-1 rounded-chip px-1 text-left"
-            aria-label={`${batch.name}. ${t("changeBatch")}`}
-            data-testid="batch-switch"
-          >
-            <h1 className="min-w-0 flex-1 break-words font-display text-h2 text-ink">{batch.name}</h1>
-            <ChevronDown className="size-5 shrink-0 text-brand" aria-hidden />
-          </button>
-          <p className="text-small text-ink-2">{batch.when}</p>
-          <button
-            onPointerDown={warmPickers}
-            type="button"
-            onClick={() => setPicker({ kind: "date", open: true })}
-            className="pressable mt-2 inline-flex min-h-11 items-center gap-2 rounded-pill border-[1.5px] border-brand/30 bg-brand-tint px-3 text-body font-semibold text-brand"
-            aria-label={`${dateText}. ${t("changeDate")}`}
-            data-testid="date-switch"
-          >
-            <CalendarDays className="size-5" aria-hidden />
+        <header>
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <p className="text-body-strong text-ink">{rows.length > 0 && t(c.unmarked > 0 ? "hint" : "hintDone")}</p>
+            {otherDay}
+          </div>
+          <p className="text-small text-ink-2">
             <span data-testid="date-text">{dateText}</span>
-            <ChevronDown className="size-4" aria-hidden />
-          </button>
+            {["", batch.when, ...(rows.length > 0 && !mixed ? [band(rows[0]!.age_band)] : [])].join(" · ")}
+          </p>
           {rows.length > 0 && (
-            <>
-              <p className="mt-3 text-body-strong text-ink" aria-live="polite" data-testid="att-counter">
-                {t("counter", c)}
-              </p>
-              <p className="mt-0.5 text-small text-ink-3">{t("hint")}</p>
-            </>
+            <p className={cn("flex items-center gap-1.5 text-small font-semibold", c.unmarked > 0 ? "text-ink-2" : "text-success-ink")} aria-live="polite">
+              {c.unmarked === 0 && <Check className="size-5 shrink-0" strokeWidth={3} aria-hidden />}
+              <span data-testid="att-counter">{t("counter", c)}</span>
+            </p>
           )}
         </header>
 
@@ -263,89 +242,80 @@ export function MarkSheet({
             cta={{ label: t("goToday"), href: date === today ? "/host/today" : `/host/attendance/${batch.id}/${today}` }}
           />
         ) : (
-          <ul className="lines" data-testid="att-list">
-            {shown.map((r) => {
-              const word = r.status === "present" ? t("present") : r.status === "absent" ? t("absent") : t("notMarked");
-              return (
-                <li key={r.e} data-testid="att-row" data-status={r.status ?? "none"}>
-                  <button type="button" onClick={() => toggle(r)} className="pressable flex min-h-16 w-full items-center gap-3 py-2.5 text-left">
-                    <span
-                      key={r.status ?? "none"}
-                      aria-hidden
-                      className={cn(
-                        "grid size-10 shrink-0 place-items-center rounded-pill",
-                        r.status === "present" ? "bg-success text-white" : r.status === "absent" ? "bg-danger text-white" : "border-2 border-dashed border-field text-ink-3",
-                      )}
-                    >
-                      {r.status === "present" ? <Check className="size-6" strokeWidth={3} /> : r.status === "absent" ? <X className="size-6" strokeWidth={3} /> : <span className="block size-4" />}
+          <ul className="names" data-one={one || undefined} data-testid="att-list">
+            {shown.map((r) => (
+              // The cell keeps its place; what belongs to a marked name (reasons, remove) takes the full line under it.
+              <li key={r.e} className="contents" data-testid="att-row" data-status={r.status ?? "none"}>
+                <div className="name-cell">
+                  <button type="button" onClick={() => toggle(r)} className="pressable flex w-full flex-1 items-center gap-2 px-2.5 py-1.5 text-left">
+                    <span aria-hidden className="name-mark">
+                      {r.status === "present" ? <Check className="size-4.5" strokeWidth={3} /> : r.status === "absent" ? <X className="size-4.5" strokeWidth={3} /> : null}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={cn("block break-words text-body-strong", r.child || r.parent ? "text-ink" : "text-ink-3")} data-testid="att-name">
+                    <span className="min-w-0 flex-1 text-small leading-tight">
+                      <span className={cn("block break-words text-body-strong leading-tight", r.child || r.parent ? "text-ink" : "text-ink-3")} data-testid="att-name">
                         {nameOf(r)}
                       </span>
-                      <span className="block text-small text-ink-2">
-                        {band(r.age_band)}
-                        {r.trial && <span className="ml-2 rounded-chip bg-chip-neutral px-1.5 py-0.5 font-semibold text-ink-2">{t("trial")}</span>}
-                        {r.makeup && (
-                          <span className="ml-2 rounded-chip bg-brand-tint px-1.5 py-0.5 font-semibold text-brand" data-testid="att-makeup">
-                            {t("makeupLabel")}
-                          </span>
-                        )}
-                      </span>
+                      {(r.trial || r.makeup || mixed) && (
+                        <span className="block text-ink-2">
+                          {r.trial && <b>{t("trial")} </b>}
+                          {r.makeup && (
+                            <b className="text-brand" data-testid="att-makeup">
+                              {t("makeupLabel")}
+                            </b>
+                          )}
+                          {mixed && ` ${band(r.age_band)}`}
+                        </span>
+                      )}
                       {r.notice && (
-                        <span className="mt-0.5 flex items-start gap-1 break-words text-small font-semibold text-ink" data-testid="att-notice" data-kind={r.notice.kind}>
-                          <MessageCircle className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+                        <span className="block break-words font-semibold text-warn-ink" data-testid="att-notice" data-kind={r.notice.kind}>
                           {noticeLine(r)}
                         </span>
                       )}
-                    </span>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-chip px-2 py-1 text-small font-semibold",
-                        r.status === "present" ? "bg-success-tint text-success-ink" : r.status === "absent" ? "bg-danger-tint text-danger" : "bg-chip-neutral text-ink-3",
-                      )}
-                      data-testid="att-word"
-                    >
-                      {word}
+                      <span className={cn("block font-semibold", r.status === "present" ? "text-success-ink" : r.status ? "text-danger" : "sr-only")}>
+                        <span data-testid="att-word">{t(r.status ?? "notMarked")}</span>
+                        {r.reason && ` · ${t(`reasons.${r.reason}`)}`}
+                      </span>
                     </span>
                   </button>
                   {r.failed && (
                     <button
                       type="button"
                       onClick={() => retry(r)}
-                      className="pressable mb-3 inline-flex min-h-11 items-center gap-2 rounded-chip bg-danger-tint px-3 text-body font-semibold text-danger"
+                      className="pressable flex min-h-11 items-center justify-center gap-1.5 rounded-b-card bg-danger px-2 text-small font-semibold text-white"
                       data-testid="att-retry"
                     >
-                      <RotateCw className="size-4" aria-hidden />
-                      {t("notSaved")} · {t("retry")}
-                    </button>
-                  )}
-                  {r.status === "absent" && (
-                    <div className="flex flex-wrap items-center gap-2 pb-3.5 pl-13" role="group" aria-label={`${nameOf(r)}: ${t("reasonLabel")}`}>
-                      <span className="w-full text-small font-semibold text-ink-3">
-                        {t("reasonLabel")}
-                        {r.reason && r.reason_by === "parent" && <span data-testid="reason-from-parent"> · {t("reasonFromParent")}</span>}
+                      <RotateCw className="size-4 shrink-0" aria-hidden />
+                      <span>
+                        {t("notSaved")} · {t("retry")}
                       </span>
-                      {[...REASONS, null].map((k) => (
-                        <button key={k ?? "none"} type="button" aria-pressed={!!k && r.reason === k} onClick={() => (k ? setReason(r, k) : clear(r))} className={chip(!!k && r.reason === k)} data-testid={`reason-${k ?? "none"}`}>
-                          {k ? t(`reasons.${k}`) : t("notMarked")}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {r.makeup && (
-                    <button
-                      type="button"
-                      onClick={() => dropMakeup(r)}
-                      className="pressable mb-3 inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4"
-                      data-testid="remove-makeup"
-                    >
-                      {t("removeMakeup")}
                     </button>
                   )}
-                </li>
-              );
-            })}
+                </div>
+                {r.status === "absent" && (
+                  <div className="col-span-full flex flex-wrap items-center gap-2 pb-2" role="group" aria-label={`${nameOf(r)}: ${t("reasonLabel")}`}>
+                    <span className="w-full text-small text-ink-2">
+                      <b className="text-ink">{nameOf(r)}</b> · {t("reasonLabel")}
+                      {r.reason && r.reason_by === "parent" && <span data-testid="reason-from-parent"> · {t("reasonFromParent")}</span>}
+                    </span>
+                    {[...REASONS, null].map((k) => (
+                      <button key={k ?? "none"} type="button" aria-pressed={!!k && r.reason === k} onClick={() => (k ? setReason(r, k) : clear(r))} className={chip(!!k && r.reason === k)} data-testid={`reason-${k ?? "none"}`}>
+                        {k ? t(`reasons.${k}`) : t("notMarked")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {r.makeup && (
+                  <button
+                    type="button"
+                    onClick={() => dropMakeup(r)}
+                    className="pressable col-span-full inline-flex min-h-11 items-center gap-1 text-body font-semibold text-danger underline underline-offset-4"
+                    data-testid="remove-makeup"
+                  >
+                    {t("removeMakeup")}: {nameOf(r)}
+                  </button>
+                )}
+              </li>
+            ))}
           </ul>
         )}
         {rows.some((r) => r.notice) && <SeenMarker ids={rows.flatMap((r) => (r.notice ? [r.notice.id] : []))} />}
@@ -362,7 +332,7 @@ export function MarkSheet({
               className="pressable inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand underline underline-offset-4"
               data-testid="add-makeup"
             >
-              <Plus className="size-5" aria-hidden />
+              <UserPlus className="size-5" aria-hidden />
               {makeupText[0]}
             </button>
             {makeupText[1]}
@@ -389,8 +359,13 @@ export function MarkSheet({
             {c.unmarked > 0 && (
               <button type="button" onClick={allPresent} className={cn(BAR_BTN, BAR_PRIMARY)} data-slot="button" data-testid="all-present">
                 <Check aria-hidden />
-                {otherN > 0 ? t("markOther", { n: otherN }) : t("allPresent")}
+                {otherN === rows.length ? t("markAll", { n: otherN }) : otherN > 0 ? t("markOther", { n: otherN }) : t("save")}
               </button>
+            )}
+            {c.unmarked + c.absent === 0 && (
+              <Link href="/host/today" prefetch={false} className={cn(BAR_BTN, BAR_SECONDARY)} data-slot="button" data-testid="att-done">
+                {t("back")}
+              </Link>
             )}
           </div>
         </div>
@@ -410,18 +385,6 @@ export function MarkSheet({
           nameOf={nameOf}
           band={band}
           ctx={mk}
-        />
-      )}
-
-      {picker !== null && (
-        <Pickers
-          kind={picker.kind}
-          open={picker.open}
-          onOpenChange={(o) => setPicker({ ...picker, open: o })}
-          batches={batches}
-          batchId={batch.id}
-          date={date}
-          today={today}
         />
       )}
     </>
