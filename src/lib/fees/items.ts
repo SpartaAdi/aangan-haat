@@ -11,6 +11,9 @@ import { dueLine, fillTemplate, monthName, monthShort, monthWord, type DueWords,
 import type { PayItem } from "./pay";
 import { isOpen } from "./states";
 
+/** "₹1,500 · Kathak": a line breaks after a dot, never before it. */
+const dots = (parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" · ").replaceAll(" · ", "\u00a0· ");
+
 export type FeePage = { id: string; name: string; upi: string | null };
 
 /** The words of a fee's own line ("₹1,500 → ₹1,350 · 10% Sibling"), for the lists, the card and the reminder. */
@@ -68,9 +71,9 @@ export async function feeItems(rows: (FeeRow & { period?: string })[], page: Fee
       money,
       state: none ? "waived" : r.status === "due" ? (r.parent_said_at ? "said" : "due") : r.status,
       how: r.method,
-      facts: facts.filter(Boolean).join(" · "),
+      facts: dots(facts),
       // Only when it adds something: not the same amount twice (S7b).
-      why: line === money || (none && r.amount === r.base) ? "" : line,
+      why: line === money || (none && r.amount === r.base) ? "" : dots([line]),
       to: r.parent ?? r.child,
       ask: r.phone && !none && r.status === "due" ? { text, phone: r.phone } : null,
       // S12a (Q3): the parent took the details back → the fee's line stays, without a name, a number or a card.
@@ -93,7 +96,7 @@ export async function saidItems(rows: (FeeRow & { period?: string })[], month: s
       ...i,
       ask: null,
       title: r.parent ? t("saysPaid", { name: firstName(r.parent) || r.parent }) : t("parentSaysPaid"),
-      facts: [r.child, i.money, i.period !== month ? i.month : null, r.batch].filter(Boolean).join(" · "),
+      facts: dots([r.child, i.money, i.period !== month ? i.month : null, r.batch]),
     };
   });
 }
@@ -122,7 +125,7 @@ export async function saleItems(page: FeePage, orders: { food: FoodOrder[] } | {
       money: v.total,
       state: how ? "paid" : "due",
       how,
-      facts: [v.total, d.tower, t("dueLine", { plan: d.plan, month })].filter(Boolean).join(" · "),
+      facts: dots([v.total, d.tower, t("dueLine", { plan: d.plan, month })]),
       why: "",
       to: d.name,
       ask: d.name && !how ? { text: page.upi ? t("dueAskText", { ...v, upi: page.upi }) : t("dueAskTextNoUpi", v), phone: null } : null,
@@ -141,7 +144,7 @@ export async function saleItems(page: FeePage, orders: { food: FoodOrder[] } | {
       money: v.total,
       state: o.paid_method ? "paid" : "due",
       how: o.paid_method,
-      facts: [v.total, o.tower, v.date, o.lines.map((l) => `${l.qty}\u00a0×\u00a0${l.name}`).join(", ")].join(" · "),
+      facts: dots([v.total, o.tower, v.date, o.lines.map((l) => `${l.qty}\u00a0×\u00a0${l.name}`).join(", ")]),
       why: "",
       to: o.name,
       ask: o.paid_method ? null : { text: page.upi ? ask("payAskText", { ...v, upi: page.upi }) : ask("payAskTextNoUpi", v), phone: null },

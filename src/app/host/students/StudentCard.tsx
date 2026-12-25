@@ -363,7 +363,7 @@ function FeeBox({ item, pay, pause, onDiscount }: { item: PayItem; pay: Pay; pau
         )}
       </div>
       {item.state === "said" && <p className="rounded-card bg-wait px-3 py-2 text-small font-semibold text-ink" data-testid="card-said">{tf("saidNote")}</p>}
-      {!settled && item.ask && <AskButtons ask={item.ask} testId="fee-remind" />}
+      {!settled && item.ask && <AskButtons ask={item.ask} quiet={item.state === "said"} testId="fee-remind" />}
       <div className="flex flex-wrap gap-x-5 empty:hidden">
         {!settled && (
           <>

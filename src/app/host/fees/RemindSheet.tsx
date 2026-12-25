@@ -36,6 +36,7 @@ const write = (day: string, ids: string[]) => {
 export function RemindSheet({ items, day, onClose }: { items: PayItem[]; /** Today in India. */ day: string; onClose: () => void }) {
   const t = useTranslations("remind");
   const tm = useTranslations("message");
+  const tf = useTranslations("fees");
   const ta = useTranslations("attendance");
   // The list as it was when she started: it doesn't change under her finger while the screen behind it reloads.
   const [all] = useState(items);
@@ -111,7 +112,7 @@ export function RemindSheet({ items, day, onClose }: { items: PayItem[]; /** Tod
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="secondary" size="md" onClick={() => void copyText(ask!.text).then((ok) => notify(tm(ok ? "copied" : "copyFailed")))} data-testid="remind-copy">
               <Copy aria-hidden />
-              {tm("copy")}
+              {tf("upiCopy")}
             </Button>
             <Button type="button" variant="secondary" size="md" onClick={next} data-testid="remind-skip">
               {t("skip")}

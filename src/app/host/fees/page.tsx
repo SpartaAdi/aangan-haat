@@ -53,7 +53,9 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   ]);
   const offer = (away?.data ?? null) as PauseOfferData | null;
   // A closed page stays only while something of it is still written here.
-  const pages = loaded.filter((x) => !x.closed || x.items.length > 0 || x.earlier.length > 0).map((x) => ({ ...x, same: sameUpiFor(upis, x.id) }));
+  const pages = loaded.filter((x) => !x.closed || x.items.length > 0 || x.earlier.length > 0).map((x) => ({ ...x, same: sameUpiFor(upis, x.id) }))
+    // The chips stand in the order of the list below them: classes, then what is sold.
+    .sort((a, b) => Number(a.kind !== "class") - Number(b.kind !== "class"));
   const kinds = { fees: mine.some((x) => x.type === "class" && !x.closed_at) || pages.some((x) => x.kind === "class"), sales: pages.some((x) => x.kind !== "class") };
   const start = pages.length > 1 ? (pages.find((x) => x.id === p)?.id ?? null) : null;
   const to = (month: string) => `/host/fees?m=${month.slice(0, 7)}`;

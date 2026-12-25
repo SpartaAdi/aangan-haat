@@ -1885,16 +1885,10 @@
       "page": "पेज"
     },
     "saidNote": "माता-पिता कह रहे हैं कि पेमेंट कर दिया। अपना UPI ऐप या कैश देख लें, फिर कन्फ़र्म करें।",
-    "confirmUpi": "हाँ, UPI से {amount} मिल गए",
-    "paidUpi": "UPI से {amount} मिल गए",
-    "paidCash": "कैश में मिल गए",
     "paidOther": "किसी और तरीके से मिले",
     "remind": "WhatsApp पर याद दिलाएँ",
     "waive": "इस महीने फ़ीस नहीं",
     "undo": "बाकी के रूप में दिखाएँ",
-    "markedPaid": "पेमेंट दर्ज · {amount}",
-    "markedWaived": "इस महीने फ़ीस नहीं",
-    "markedDue": "बाकी के रूप में दर्ज",
     "failed": "सेव नहीं हुआ। इंटरनेट देखकर फिर से कोशिश करें।",
     "upiTitle": "आपकी UPI ID",
     "upiHint": "माता-पिता अपने UPI ऐप से सीधे आपको पेमेंट करेंगे। पैसा सीधे आपके पास आएगा; Aangan इसे छूता नहीं।",
@@ -1902,11 +1896,9 @@
     "upiSaved": "UPI ID सेव हो गई",
     "upiCleared": "UPI ID हटा दी",
     "upiBad": "यह UPI ID नहीं लगती। यह name@bank जैसी होती है, जैसे priya@okicici।",
-    "upiPaysTo": "आपकी UPI ID",
     "upiTest": "टेस्ट: ख़ुद को ₹1 भेजें",
     "upiTestName": "Test",
     "upiTestNote": "Aangan test",
-    "upiChange": "बदलें",
     "wa": {
       "withChild": "नमस्ते {parent}! याद दिला रहे हैं: {month} की {child} की {batch} फ़ीस {amount} है।",
       "noChild": "नमस्ते {parent}! याद दिला रहे हैं: {month} की {batch} फ़ीस {amount} है।",
@@ -2698,10 +2690,8 @@
     "export": "Excel डाउनलोड करें",
     "keptNote": "ऑर्डर लेने की तारीख़ के 180 दिन बाद हट जाते हैं। कभी भी डाउनलोड करें।",
     "payTitle": "पेमेंट",
-    "payIntro": "पिछले 30 दिन के ऑर्डर जिनका पेमेंट नहीं लिखा।",
     "payEmpty": "पिछले 30 दिन में कुछ बाक़ी नहीं",
     "payEmptyTip": "ऑर्डर में जाकर पेमेंट लिखें।",
-    "payAsk": "WhatsApp पर याद दिलाएँ",
     "payAskText": "नमस्ते {name}, {page} से आपके ऑर्डर ({date}) के {total}। UPI से {upi} पर भेज सकते हैं। धन्यवाद!",
     "payAskTextNoUpi": "नमस्ते {name}, {page} से आपके ऑर्डर ({date}) के {total}। धन्यवाद!",
     "msgTitle": "मैसेज",
@@ -2880,13 +2870,11 @@
       "own": "यह आपकी अपनी किचन का लिंक है। इसे अपने ग्राहक को भेजें।",
       "busy": "बहुत बार कोशिश हुई। एक घंटे बाद फिर करें।"
     },
-    "duesTitle": "टिफ़िन बकाया",
     "duesNote": "हर ग्राहक की हर महीने एक लाइन, प्लान के दाम पर।",
     "dueLine": "{plan} · {month}",
     "dueAskText": "नमस्ते {name}, {page} से {month} का टिफ़िन: {total}। UPI से {upi} पर भेज सकते हैं। धन्यवाद!",
     "dueAskTextNoUpi": "नमस्ते {name}, {page} से {month} का टिफ़िन: {total}। धन्यवाद!",
-    "removedCustomer": "हटाया गया ग्राहक",
-    "markPaid": "पेमेंट मिला"
+    "removedCustomer": "हटाया गया ग्राहक"
   },
   "catalog": {
     "listTitle": "{kind, select, service {आपकी सर्विस} other {आपके आइटम}}",
@@ -2966,7 +2954,6 @@
     "groupUpcoming": "आने वाले",
     "groupEarlier": "पिछले 7 दिन",
     "keptNote": "{kind, select, service {काम अपनी तारीख़ के 180 दिन बाद डिलीट हो जाते हैं। Excel कभी भी डाउनलोड करें।} other {ऑर्डर अपनी तारीख़ के 180 दिन बाद डिलीट हो जाते हैं। Excel कभी भी डाउनलोड करें।}}",
-    "payIntro": "{kind, select, service {पिछले 30 दिन के काम जिनका पेमेंट नहीं लिखा।} other {पिछले 30 दिन के ऑर्डर जिनका पेमेंट नहीं लिखा।}}",
     "payEmptyTip": "{kind, select, service {“काम” में या यहाँ पेमेंट मिला मार्क करें।} other {“ऑर्डर” में या यहाँ पेमेंट मिला मार्क करें।}}",
     "payAskText": "नमस्ते {name}, {page} · {date}: {total}। कृपया UPI से {upi} पर पेमेंट करें। धन्यवाद!",
     "payAskTextNoUpi": "नमस्ते {name}, {page} · {date}: {total}। धन्यवाद!",
@@ -4116,12 +4103,7 @@
     "batch": "बैच"
   },
   "sideDoor": {
-    "pay": "कौन से पेमेंट",
     "message": "मैसेज किसे",
-    "fees": "क्लास की फ़ीस",
-    "food": "खाने के पेमेंट",
-    "orders": "ऑर्डर के पेमेंट",
-    "jobs": "काम के पेमेंट",
     "parents": "माता-पिता",
     "menu": "आज का मेन्यू",
     "share": "मेरा पेज शेयर करें"
@@ -4264,7 +4246,8 @@
     "upiAddFor": "{page} की UPI ID जोड़ें",
     "upiAddNote": "ताकि लोग अपने UPI ऐप से पेमेंट कर सकें। पैसा सीधे आपके पास आएगा।",
     "upiHint": "लोग अपने UPI ऐप से सीधे आपको पेमेंट करेंगे। पैसा सीधे आपके पास आएगा; Aangan इसे छूता नहीं।",
-    "tiffinRow": "टिफ़िन {plan}, {month}"
+    "tiffinRow": "टिफ़िन {plan}, {month}",
+    "classFees": "क्लास की फ़ीस"
   },
   "remind": {
     "to": "किसे: <b>{name}</b>",

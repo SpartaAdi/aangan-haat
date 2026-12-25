@@ -113,6 +113,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
       )}
 
       <section className="space-y-2" aria-label={classes.length ? tf("summary") : t("last30")} data-testid="fees-summary">
+        {classes.length > 0 && sales.length > 0 && <p className="text-center text-small text-ink-2">{t("classFees")}</p>}
         {classes.length ? months : <h2 className="text-center font-display text-h2 text-ink">{t("last30")}</h2>}
         <span className="block h-2.5 overflow-hidden rounded-pill bg-brand-tint" aria-hidden>
           <span className="progress-fill block h-full origin-left rounded-pill bg-success" style={{ ["--fill" as string]: received / (received + toCome || 1) }} />
@@ -140,7 +141,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
         if (!due.length) return null;
         return (
           <section key={p.id} className="space-y-1" aria-labelledby={`due-${p.id}`} data-testid="fees-due" data-page={p.id}>
-            <Title id={`due-${p.id}`} n={due.length}>{several ? t("notPaidOn", { page: nameOf(p) }) : t("notPaid")}</Title>
+            <Title id={`due-${p.id}`} n={due.length}>{here.length > 1 ? t("notPaidOn", { page: nameOf(p) }) : t("notPaid")}</Title>
             {ask.length > 0 && (
               <button type="button" onClick={() => setRemind(ask)} className={link} data-testid="remind-all">
                 <MessageCircle className="size-5 shrink-0" aria-hidden />
@@ -180,7 +181,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
         return (
           <section key={p.id} className="space-y-3" aria-labelledby={`due-${p.id}`} data-testid="sales-due" data-page={p.id}>
             <div className="space-y-1">
-              <Title id={`due-${p.id}`} n={due.length + tiffin.length}>{several ? t("notPaidOn", { page: nameOf(p) }) : t("notPaid")}</Title>
+              <Title id={`due-${p.id}`} n={due.length + tiffin.length}>{here.length > 1 ? t("notPaidOn", { page: nameOf(p) }) : t("notPaid")}</Title>
               {top !== sales && (
                 <>
                   <p className="text-small text-ink-2">{t("last30")}</p>
@@ -273,7 +274,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
             <p className="text-small text-ink-3">{tfood("exportWarning")}</p>
           </form>
         ))}
-        {sales.length > 0 && <p className="text-small text-ink-3">{tfood("paidNote")}</p>}
+        <p className="text-small text-ink-3">{tfood("paidNote")}</p>
       </footer>
 
       {open &&

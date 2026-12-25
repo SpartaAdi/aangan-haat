@@ -21,7 +21,7 @@ export function PaySheet({ item, pay, onClose }: { item: PayItem; pay: Pay; onCl
   const settled = paid || item.state === "waived";
   const how: PayHow = item.how ?? "waived";
   return (
-    <BottomSheet open onOpenChange={(o) => !o && onClose()} title={`${item.name} · ${item.money}`} description={item.facts}>
+    <BottomSheet open onOpenChange={(o) => !o && onClose()} title={`${item.name} · ${item.money}`} description={item.facts.replace(`${item.money}\u00a0· `, "")}>
       <div className="space-y-4 pb-4" data-testid="pay-sheet">
         {settled ? (
           <>

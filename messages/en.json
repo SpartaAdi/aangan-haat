@@ -1885,16 +1885,10 @@
       "page": "Page"
     },
     "saidNote": "The parent says they've paid. Check your UPI app or cash, then confirm.",
-    "confirmUpi": "Yes, got {amount} by UPI",
-    "paidUpi": "Paid {amount} by UPI",
-    "paidCash": "Paid in cash",
     "paidOther": "Paid another way",
     "remind": "Send reminder on WhatsApp",
     "waive": "No fee this month",
     "undo": "Mark as not paid",
-    "markedPaid": "Marked paid · {amount}",
-    "markedWaived": "No fee this month",
-    "markedDue": "Marked not paid",
     "failed": "Couldn't save. Check your internet and try again.",
     "upiTitle": "Your UPI ID",
     "upiHint": "Parents pay you straight from their UPI app. The money goes to you; Aangan never touches it.",
@@ -1902,11 +1896,9 @@
     "upiSaved": "UPI ID saved",
     "upiCleared": "UPI ID removed",
     "upiBad": "That doesn't look like a UPI ID. It looks like name@bank, e.g. priya@okicici.",
-    "upiPaysTo": "Your UPI ID",
     "upiTest": "Test: pay ₹1 to yourself",
     "upiTestName": "Test",
     "upiTestNote": "Aangan test",
-    "upiChange": "Change",
     "wa": {
       "withChild": "Hello {parent}! A gentle reminder: {child}'s {batch} fee for {month} is {amount}.",
       "noChild": "Hello {parent}! A gentle reminder: the {batch} fee for {month} is {amount}.",
@@ -2698,10 +2690,8 @@
     "export": "Download Excel",
     "keptNote": "Orders are deleted 180 days after pickup. Download them any time.",
     "payTitle": "Payments",
-    "payIntro": "Orders not marked paid, last 30 days.",
     "payEmpty": "Nothing unpaid in the last 30 days",
     "payEmptyTip": "Mark an order paid from Orders.",
-    "payAsk": "Ask on WhatsApp",
     "payAskText": "Hi {name}, for your order from {page} ({date}): {total}. You can pay by UPI to {upi}. Thank you!",
     "payAskTextNoUpi": "Hi {name}, for your order from {page} ({date}): {total}. Thank you!",
     "msgTitle": "Message",
@@ -2880,13 +2870,11 @@
       "own": "This is your own kitchen's link. Send it to your subscriber.",
       "busy": "Too many tries. Try again in an hour."
     },
-    "duesTitle": "Tiffin dues",
     "duesNote": "One row per subscriber per month, at the plan's price.",
     "dueLine": "{plan} · {month}",
     "dueAskText": "Hi {name}, your tiffin from {page} for {month}: {total}. You can pay by UPI to {upi}. Thank you!",
     "dueAskTextNoUpi": "Hi {name}, your tiffin from {page} for {month}: {total}. Thank you!",
-    "removedCustomer": "Removed customer",
-    "markPaid": "Mark paid"
+    "removedCustomer": "Removed customer"
   },
   "catalog": {
     "listTitle": "{kind, select, service {Your services} other {Your items}}",
@@ -2966,7 +2954,6 @@
     "groupUpcoming": "Coming up",
     "groupEarlier": "Last 7 days",
     "keptNote": "{kind, select, service {Jobs are kept 180 days after their date, then deleted. Download Excel anytime.} other {Orders are kept 180 days after their date, then deleted. Download Excel anytime.}}",
-    "payIntro": "{kind, select, service {Jobs not marked paid in the last 30 days.} other {Orders not marked paid in the last 30 days.}}",
     "payEmptyTip": "{kind, select, service {Mark a job paid from Jobs, or here.} other {Mark an order paid from Orders, or here.}}",
     "payAskText": "Hi {name}, this is for {page} on {date}: {total}. Please pay by UPI to {upi}. Thank you!",
     "payAskTextNoUpi": "Hi {name}, this is for {page} on {date}: {total}. Thank you!",
@@ -4116,12 +4103,7 @@
     "batch": "Batch"
   },
   "sideDoor": {
-    "pay": "Which payments",
     "message": "Message to whom",
-    "fees": "Class fees",
-    "food": "Food payments",
-    "orders": "Order payments",
-    "jobs": "Job payments",
     "parents": "Parents",
     "menu": "Today's menu",
     "share": "Share my page"
@@ -4264,7 +4246,8 @@
     "upiAddFor": "Add a UPI ID for {page}",
     "upiAddNote": "So people can pay you from their UPI app. The money goes straight to you.",
     "upiHint": "People pay you straight from their UPI app. The money goes to you; Aangan never touches it.",
-    "tiffinRow": "Tiffin {plan}, {month}"
+    "tiffinRow": "Tiffin {plan}, {month}",
+    "classFees": "Class fees"
   },
   "remind": {
     "to": "To: <b>{name}</b>",
