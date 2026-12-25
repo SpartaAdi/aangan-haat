@@ -39,8 +39,8 @@ const ids: Record<string, string> = {};
 
 const page = (owner: string, type: string, category: string, name: string) =>
   uuid(
-    sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, host_states_at, status, published_at, offers_trial${type === "food" ? ", fssai_no, fssai_status" : ""})
-         values ('${owner}', '${type}', '${category}', ${q(name)}, 'tower', (select id from public.tower where code = 'B2'), '{everyone}', 'Small groups.', now(), 'live', now(), ${type === "class"}${type === "food" ? ", '12345678901234', 'checked'" : ""}) returning id`),
+    sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states_at, status, published_at, offers_trial${type === "food" ? ", fssai_no, fssai_status" : ""})
+         values ('${owner}', '${type}', '${category}', ${q(name)}, 'tower', (select id from public.tower where code = 'B2'), '{everyone}', 'Small groups of five to eight.', 'After 5 PM', now(), 'live', now(), ${type === "class"}${type === "food" ? ", '12345678901234', 'checked'" : ""}) returning id`),
   );
 const batch = (biz: string, name: string, days: string, from: string, to: string, cap = 14) =>
   uuid(
@@ -357,7 +357,7 @@ test("R2a-11 · nothing got lost: cancelled, moved, extra, leave, an accepted tr
   await expect(line(JUNIOR)).toContainText("Cancelled");
   await expect(p.getByTestId("today-trials")).toContainText("Trial requests (1)");
   await expect(p.getByTestId("today-trials")).toContainText("Om");
-  await expect(p.getByTestId("today-trials"), "a child outside the class's ages").toContainText(/Ages? 2–4/);
+  await expect(p.getByTestId("today-trials"), "a child outside the class's ages").toContainText("Age group 2–4 · class is 5–7");
   await expect(p.getByTestId("today-trials")).not.toContainText("Neha Sharma");
   await expect(p.getByTestId("today-trials-accepted")).toContainText("Accepted: Ved");
   await expect(p.getByTestId("from-parents")).toContainText("Tara");

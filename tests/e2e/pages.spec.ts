@@ -212,10 +212,10 @@ test.describe("S6c · Several pages per login", () => {
     expect(sql(`select joined_on from public.enrollment where id = '${e}'`)).toBe(addDays(TODAY, -7));
   });
 
-  test("7 · Profile → Your pages", async () => {
+  test("7 · My page → Your pages", async () => {
     const p = host.page;
-    await p.goto("/host/more"); // S-IA build: the page card (with Your pages) moved from Profile to host More
-    await p.getByTestId("profile-my-pages").click();
+    await p.goto("/host"); // R2a: Your pages stands on My page (before: host More, and before that Profile)
+    await p.getByTestId("my-pages-link").click();
     await expect(p).toHaveURL(/\/host\/pages$/);
     await expect(p.getByTestId("pages-item")).toHaveCount(2);
   });

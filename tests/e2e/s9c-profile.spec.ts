@@ -69,7 +69,7 @@ test.describe("S9c · Profile", () => {
     await h.waitForURL((u) => u.pathname === "/host");
     await expect(h.getByTestId("my-pages-link")).toHaveAttribute("href", "/host/pages");
     await expect(h.getByTestId("add-page")).toBeVisible();
-    await expect(h.getByTestId("page-settings")).toContainText("up to 3");
+    await expect(h.getByTestId("page-settings")).toContainText(/up to 3/i);
     sql(`update public.profile set last_mode = ${mode ? `'${mode}'` : "null"} where id = '${host.id}'`);
     await h.goto("/profile");
     // Language lives only in the EN/हि toggle at the top (V-14); Bigger text stays on Profile.

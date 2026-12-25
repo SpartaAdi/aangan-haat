@@ -184,9 +184,11 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     { icon: <Camera aria-hidden />, label: tp("editPhotos"), value: photosNote ?? tp("noPhotos"), empty: !photosNote, href: "/host/photos", testId: "edit-photos" },
     { icon: <FileText aria-hidden />, label: tp("editBio"), value: bioLine || notAdded, empty: !bioLine, href: "/host/bio", testId: "edit-bio" },
     // S9c V-12: a class page's times live on its batches only: one row, how many and when, and it opens Students.
-    ...(roster
-      ? [batchesRow]
-      : [{ icon: <Clock aria-hidden />, label: tp("editWhen"), value: whenText || notAdded, empty: !whenText, href: whenHref, testId: "edit-when" }]),
+    // Without a batch, neighbours see the times she wrote herself: that line stands beside "Add your first batch".
+    ...(roster ? [batchesRow] : []),
+    ...(roster && (fromBatches || !whenText)
+      ? []
+      : [{ icon: <Clock aria-hidden />, label: tp("editWhen"), value: whenText || notAdded, empty: !whenText, href: roster ? "/host/students" : whenHref, testId: "edit-when" }]),
     {
       icon: <ShieldCheck aria-hidden />,
       label: tp("editStatesN"),

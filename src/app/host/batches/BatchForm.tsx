@@ -188,7 +188,14 @@ export function BatchForm({
     const from = typed("from") ?? "";
     const n = (x: string | null) => (x?.replace(/\D/g, "") ? Number(x.replace(/\D/g, "")) : null);
     if (name !== v.name) setNameTouched(true);
-    setV((cur) => ({ ...cur, name, start: from, end: typed("to") || (from ? plusHour(from) : ""), capacity: n(typed("capacity")), fee: n(typed("fee")) }));
+    // A saved time that isn't one of the half hours stands as "—" in the list: an empty list never takes a time away.
+    setV((cur) => ({
+      ...cur,
+      name,
+      ...(from && from !== cur.start ? { start: from, end: typed("to") || plusHour(from) } : { end: typed("to") || cur.end }),
+      capacity: n(typed("capacity")),
+      fee: n(typed("fee")),
+    }));
   });
   const numberField = (value: number | null, set: (n: number | null) => void, label: string, max: number, testId: string) => (
     <div className="mt-2">

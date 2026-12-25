@@ -158,13 +158,18 @@ test.describe("S9d · bundle diet", () => {
     await expect(p.getByTestId("att-row")).toHaveCount(2);
     await settled(got);
     // ★ R1-b: the two lists are in the page already, so opening them asks the network for no code at all.
+    // (The first finger on the screen also fetches the message box, for "Saved" and Undo; that is taken out first.)
+    await p.getByTestId("att-row").first().dispatchEvent("pointerdown");
+    await expect.poll(() => got.length).toBeGreaterThan(0);
+    await p.waitForTimeout(400);
+    await settled(got);
     const before = got.length;
     const ms: Record<string, number[]> = {};
     for (const id of ["date-switch", "batch-switch", "add-makeup"] as const) {
       const button = p.getByTestId(id);
       await untilLive(button);
       if (id === "add-makeup") {
-        expect(got.length, "the date and batch lists downloaded no code").toBe(before);
+        expect(got.slice(before), "the date and batch lists downloaded no code").toEqual([]);
         // A finger resting on the button (or scrolling it into view) starts the download; the tap comes after.
         await button.dispatchEvent("pointerdown");
         await expect.poll(() => got.length, { message: "pointer-down started a download" }).toBeGreaterThan(before);

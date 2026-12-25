@@ -294,7 +294,8 @@ test.describe("S11b · request, stock, away, job log", () => {
       const p = who.page;
       await p.goto("/");
       await p.waitForURL((u) => u.pathname === "/host/today");
-      await expect(p.getByTestId("catalog-today")).toHaveAttribute("data-kind", kind);
+      // R2a: Today shows every page's work, so a second page of hers may stand below this one.
+      await expect(p.locator(`[data-testid="catalog-today"][data-kind="${kind}"]`)).toBeVisible();
       await expect(p.getByTestId("host-nav")).toBeVisible();
       await p.getByTestId("host-tab-more").click();
       await expect(p.getByTestId("host-more")).toBeVisible();
