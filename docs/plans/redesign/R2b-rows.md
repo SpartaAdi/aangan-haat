@@ -1,7 +1,7 @@
 # R2b · Every row of today's Fees, Payments and student sheet, and where it goes
 
 Listed from the app's code on `main` (`bdafe91`), 25 Dec 2026. It is the check list for the finished screens.
-**Part 1** (this file): Fees, Payments, the student sheet, the fee lines on Today, and the small items. **Part 2** adds Message, Change time and Extra class to this file before it builds them.
+**Part 1:** Fees, Payments, the student sheet, the fee lines on Today, and the small items. **Part 2** (from `42f2070`, the last three tables): Message, Change time and Extra class.
 "Same" = same words and behaviour.
 
 ## Fees (a host with classes)
@@ -94,3 +94,72 @@ Opens from a name on Students, in a batch, and on Fees.
 | "Only you see this list.", "Only you see these", "Only you see this" (ratings, offers to families, milestones) | Yes: the row rules give them to that host only |
 | "Only you and the child's parent see it." (events) and "Only you and {host} see this." (levels) | Yes |
 | "Draft · only you can see it" | Yes |
+
+# Part 2 · Message, Change time, Extra class
+Listed from the app's code on `main` (`42f2070`), 25 Dec 2026, before anything was built.
+
+## Message
+| Today's row, button or line | New place |
+|---|---|
+| Title "Message", Back to Today | Same |
+| Buttons on top for a host with more than one page: "Parents · Today's menu · Share" | Same |
+| Step 1 "What's it about?": five big tiles | One row of chips on the same screen: **Write my own · No class · New time · Extra class · Holiday** |
+| "Which class?" with a button per batch | "To", one row, the next batch already chosen |
+| "Pick the class first." | Gone: a batch is always chosen |
+| "All my classes" (only at Holiday) | In the same row, for own words and for Holiday |
+| "Every parent in all your classes." | Same line, with the page's name |
+| Class cancelled → its own screen → date → save → Message → Send | **No class**: day, ready message, one button, on this screen |
+| Time changed, Extra class → their own screens | Same screens, with the batch already chosen |
+| Holiday: From, To, "3 class days off", "Seats and fees don't change. Days someone is already marked for stay as they are." | Same, with the ready message under it and one button |
+| Holiday limits: order, past, 30 days long, 60 days ahead | Same |
+| "2 extra classes on those days are removed too. Undoing the holiday won't bring them back." | After saving, on the "sent" screen |
+| "1 person has a free trial in this class / during this holiday. Aangan shows them the change…" | Same, on the "sent" screen |
+| "Who gets it?" Whole class · Some · One, with names and "On Aangan / WhatsApp" | Same, for own words. The other kinds always go to the whole batch, or to the students a class was for |
+| "Pick who gets it." | Same |
+| Text box, "Write your message. Parents see it exactly like this.", letters left of 500, too long | Same |
+| Ready texts (cancelled, still on, new time, back to usual, on after all, holiday, extra, extra off) | Same words. "Change the words" opens the box |
+| "3 on Aangan · 2 on WhatsApp" | Same words, right under the button |
+| Send, Sending…, a second tap | "Send to 5 parents" / "Cancel class and tell 5 parents" / "Save holiday and tell 5 parents". A second tap or a lost connection never sends twice |
+| 20 messages a day · nobody in this class · couldn't send | Same. The class is saved all the same, and WhatsApp and Copy stand there |
+| "Sent in the app to 3 parents" | The "sent" screen, its own address: it is still there when WhatsApp closed the app |
+| "2 parents aren't on Aangan", one "Send on WhatsApp" each, "Opened" | Same. "Opened" comes from the database, so it is still there later |
+| Share to WhatsApp · Copy message · couldn't copy | Same, side by side |
+| Done | Same, to Today |
+| "That WhatsApp link isn't available any more." | Same |
+| No classes yet, how to add | "Add students first", with a button |
+| "Get families through…" offer (switch Off today) | Same place, under the message |
+| (new) ★8 Last time | Under the empty box |
+
+## Change time
+| Today's row, button or line | New place |
+|---|---|
+| Titles "Change time for one day" and "Cancel one day" | "Change time". Cancelling is **No class** in Message; the old address opens it |
+| Batch name; "Only that date changes. Every other class stays at its usual time." | Same |
+| (new) "Now: Tue, Thu · 5–6 PM" and **Only this day · Every week** | On top |
+| Up to 6 day chips, "Another date (up to 60 days ahead)" | The next 3, the first already chosen; "Another day" opens the date box |
+| "Usually 5–6 PM" | Same |
+| New time From and To | Chips around the usual time; "Other time" opens From and To |
+| Out of range · no class that day · ends before it starts · couldn't save | Same |
+| Save new time, then Message, then Send | **Save and tell 5 parents** |
+| Picking the usual time takes the change back | Same, with "back at the usual time" to the parents |
+| Coming up: other times, cancelled days, extra classes, second classes, each with Remove | Same list |
+| After Remove: a link "Tell parents" | Remove shows the message first; the button takes it back and tells |
+| "Someone is already marked for that day…" | Same |
+| "Class cancelled. The 6–7 PM class is still on." | Same, on the "sent" screen, and in the message |
+| Edit batch changes the time at once | Same, with "This changes this week too." |
+
+## Extra class
+| Today's row, button or line | New place |
+|---|---|
+| "Which batch?" as a first step | Chips on top, one already chosen |
+| "Add Thursday every week instead", and its list of batches | Same |
+| "Only on that day. The weekly days stay the same." | Same |
+| Whole batch · Chosen students; "Tick who should come"; "Only their parents see this class." | Same, while Extra times is On |
+| Today first, "Another day" opens the next 14 days | The next free day is already chosen, all days of 14 days in one row |
+| "Or a later date", "Up to 23 Feb" | Same |
+| "Sat, 26 Dec · 2nd class", "“2nd class” means…" | Same |
+| No free day in the next 14 days | Same |
+| Usual time; From and To | Same; on a day that has a class it starts right after it |
+| Refusals: has this class already · 14 days (it is 60: the line is corrected) · ends before it starts · overlaps · 2 extra classes already · tick at least one | Same |
+| Save extra class → "Extra class added. Tell the parents below, or skip." → Send | **Save and tell 5 parents.** Skipping is gone on purpose (19c) |
+| (new) The message, before saving | "Parents get this" |

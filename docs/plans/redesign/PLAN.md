@@ -62,6 +62,18 @@ Told Aditya at the same time, no objection: a host with classes and services see
 | **4** | "Every week" on Change time leaves this week as it is; Edit batch changes the time at once | "Every week" starts next Monday. If a batch has different times on different days, the host picks the day. Edit batch still changes the time at once, with the line "This changes this week too." **(R2b part 2)** |
 | **5** | One run or two | Two sessions, split as the brief says: part 1 Fees and the student card, part 2 Message, Change time and Extra class |
 
+## Aditya's answers for R2b part 2, 25 Dec 2026 ("Go with the defaults")
+| | Where the plan and the app disagreed | Answer |
+|---|---|---|
+| **1** | 19c cuts silent saving only for Extra class; the prototype has one button everywhere | **Saving always tells the parents:** No class, Change time, Holiday, Extra class, and taking one of them back. The button says exactly what it does ("Cancel class and tell 12 parents"). Right after it: "Class is on after all" |
+| **2** | A new weekly time stands on the class page at once, although this week still runs at the old one (a screen of R3a) | A small line beside the new time until that Monday: "From Mon, 28 Dec" |
+| **3** | The brief names only functions for the database | Two empty columns in existing tables: yes. One keeps this week's old times, one marks a message that may be offered again. No new table, no changed data |
+| **4** | ★8 "Last time" could offer a note to one parent about one child's fee | Only messages in the host's own words that went to the whole batch. An old date is marked, and the host can still send. It starts empty: older messages can't be told apart |
+
+Told Aditya at the same time, no objection: a one-day change that is already set stays when the weekly time changes, and the screen says so · at 20 messages a day the class is still saved, the app says that no alert went out and offers WhatsApp and Copy · WhatsApp opens from a button, never by itself · a host with two class pages keeps a button per page at the top of Message.
+
+**★ R2b-a, Remind all goes on where the host stopped: yes (Aditya, 25 Dec 2026).** On the phone only, the ids of the fees only, gone after one day and on sign-out. The same limits for "Opened ✓" at an absent child's parent. One phrase in Privacy › "On your phone" (lawyer row 80).
+
 ## In plain English
 
 **What is wrong today.** The app can do almost everything, but it shows the answer one screen too late, keeps the same thing in two places, and asks questions before it gives anything. Each part was built well; nobody had drawn the whole.
@@ -963,6 +975,11 @@ Look after 4 weeks with real hosts. Only counts, no names, no typed text. Each n
 | 7 | Reminder answers: Turn on, Not now, Don't remind me | **new** `prompt_shown` | Turn on beats Don't remind me |
 | 8 | Did people open More? | page view `/host/more` | If under 1 in 5 hosts in a month, look at structure H2 |
 
+**The moment that proves Aangan's worth (Aditya, 25 Dec 2026):** a host's first trial request from a neighbour they didn't know, because it brings them something WhatsApp doesn't.
+- **What can be measured:** the database can show each class page's first trial request, and how long it took after going live (`trial_request`: page and time; `business.published_at`). A host can't request a trial on their own page. The rows go after 400 days, or earlier if the asking neighbour deletes their account.
+- **What can't:** whether the two people knew each other. The app never claims it. Ask the hosts, in the talks after launch.
+- No new event, screen or number for this in R2b.
+
 **Six new events, approved 24 Dec 2026:** `trial_requested` · `fee_marked {method, from}` · `setup_step {step}` · `help_opened {screen}` · `prompt_shown {prompt, answer}` · `tool_turned_on {tool, from}`. None carries an amount, a name, a phone number or a typed word. And one fix to an old one: `more_row_tap` sends the whole address with its ids; it should send the row's name only (E.3).
 
 ## 15. Build runs
@@ -1011,7 +1028,7 @@ Each waits for Aditya's yes (level 2 in the brief). The last column has the answ
 | **★ R1-a · No price talk on a finished event** | R1 | A cancelled or finished event still shows "₹200 per person" and "For the whole event. Pay the host directly." under "Cancelled by the host" | Nobody pays for something that isn't happening. The words are about money, so they were left alone | Small: hide two lines when the event is over or cancelled; one test | **Aditya, 25 Dec 2026: yes, in R3b** |
 | **★ R1-b · Sheets that open faster** | R1 | On a slow phone (Pixel 5 profile, Fast 4G, 4× slower processor) the trial sheet and the date sheet in Mark attendance take about 0.4 s to open; the target is 0.3 s. It was the same before R1 (measured side by side) | The two most used sheets feel instant | Medium: a lighter sheet, or draw the first line before the rest loads. No new tool | **Aditya, 25 Dec 2026: yes. The date sheet in R2a, the trial sheet in R3a** |
 | **★ R2a-a · Tabs for a host with only events** | R2a | A host whose only page is an event page has no bar at the bottom, so there are no tabs; they reach everything from My page. It was so before R2a, and Events is still switched off | Every host's app has the same shape, and Today can show the next event and how many are coming | Small to medium: "Events" as the word on the second tab, one card on Today; no new data | **Aditya, 25 Dec 2026: yes, but only together with switching Events on.** Not in any redesign run |
-| **★ R2b-a · Remind all goes on where you stopped, also after the phone closed the app** | R2b | "Remind all" knows for whom WhatsApp was opened only while the app is open. A phone short of memory may close Aangan while WhatsApp is in front; then the list starts again at the first parent, and the host taps **Skip**. Remembering it on the phone needs a phrase in Privacy › "On your phone", which lists what is kept there. The same list also doesn't name an older memory: "Opened ✓" at an absent child's parent (since S6a) | Nobody is reminded twice by mistake | Small: a few lines of code, numbers of fees only, for one day, never sent to us. One phrase inside `launch-1`, "for which parents you opened WhatsApp today" (HI, for the record: "आज आपने किन माता-पिता के लिए WhatsApp खोला"), logged, lawyer row 80 | Advice: yes, both memories with the one phrase, while there are no real residents (8/10). **Waiting for Aditya** |
+| **★ R2b-a · Remind all goes on where you stopped, also after the phone closed the app** | R2b | "Remind all" knows for whom WhatsApp was opened only while the app is open. A phone short of memory may close Aangan while WhatsApp is in front; then the list starts again at the first parent, and the host taps **Skip**. Remembering it on the phone needs a phrase in Privacy › "On your phone", which lists what is kept there. The same list also doesn't name an older memory: "Opened ✓" at an absent child's parent (since S6a) | Nobody is reminded twice by mistake | Small: a few lines of code, numbers of fees only, for one day, never sent to us. One phrase inside `launch-1`, "for which parents you opened WhatsApp today" (HI, for the record: "आज आपने किन माता-पिता के लिए WhatsApp खोला"), logged, lawyer row 80 | **Yes (Aditya, 25 Dec 2026).** Built in R2b part 2, both memories with the one phrase |
 
 ## 16. Costs
 
