@@ -29,6 +29,14 @@ Try it: `prototype.html` (Aditya has a private link; the file itself opens in an
 | **3** | "Hosts see what neighbours ask for": a topic shows only when 2 people asked | "Ask for it. When 2 neighbours want the same thing, it shows here. Never your name." (Changes C.7 in §15.) |
 | **4** | One prompt at a time needs a little memory on the phone that Privacy doesn't name | One phrase added to Privacy › "On your phone" inside `launch-1`, logged, lawyer row 79 |
 
+## Aditya's answers after R1, 25 Dec 2026
+| | Question | Answer |
+|---|---|---|
+| | R1's own decisions (its report) | All accepted |
+| **★ R1-b** | Sheets that open faster | **Yes.** The date sheet of Mark attendance in **R2a**, the trial sheet in **R3a**. Target: under 0.3 s on the slow test phone, without adding to the first load |
+| **★ R1-a** | No price talk on an ended or cancelled event | **Yes**, in **R3b** |
+| | `/review-animations` | Once, after R4b. Only Aditya can start it. No run waits for it or reports it as missing |
+
 ## In plain English
 
 **What is wrong today.** The app can do almost everything, but it shows the answer one screen too late, keeps the same thing in two places, and asks questions before it gives anything. Each part was built well; nobody had drawn the whole.
@@ -971,12 +979,12 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **G.8** Three stale places in the docs | Corrected | R1 |
 
 ### Ideas found while building
-Not built. Each waits for Aditya's yes (level 2 in the brief).
+Each waits for Aditya's yes (level 2 in the brief). The last column has the answer.
 
-| ★ | Found in | Problem | What it would give | Cost | Advice |
+| ★ | Found in | Problem | What it would give | Cost | Advice, then the answer |
 |---|---|---|---|---|---|
-| **★ R1-a · No price talk on a finished event** | R1 | A cancelled or finished event still shows "₹200 per person" and "For the whole event. Pay the host directly." under "Cancelled by the host" | Nobody pays for something that isn't happening. The words are about money, so they were left alone | Small: hide two lines when the event is over or cancelled; one test | Yes, in R3b with the event cards |
-| **★ R1-b · Sheets that open faster** | R1 | On a slow phone (Pixel 5 profile, Fast 4G, 4× slower processor) the trial sheet and the date sheet in Mark attendance take about 0.4 s to open; the target is 0.3 s. It was the same before R1 (measured side by side) | The two most used sheets feel instant | Medium: a lighter sheet, or draw the first line before the rest loads. No new tool | Yes: the trial sheet in R3a, the date sheet in R2a, where those screens are rebuilt anyway |
+| **★ R1-a · No price talk on a finished event** | R1 | A cancelled or finished event still shows "₹200 per person" and "For the whole event. Pay the host directly." under "Cancelled by the host" | Nobody pays for something that isn't happening. The words are about money, so they were left alone | Small: hide two lines when the event is over or cancelled; one test | **Aditya, 25 Dec 2026: yes, in R3b** |
+| **★ R1-b · Sheets that open faster** | R1 | On a slow phone (Pixel 5 profile, Fast 4G, 4× slower processor) the trial sheet and the date sheet in Mark attendance take about 0.4 s to open; the target is 0.3 s. It was the same before R1 (measured side by side) | The two most used sheets feel instant | Medium: a lighter sheet, or draw the first line before the rest loads. No new tool | **Aditya, 25 Dec 2026: yes. The date sheet in R2a, the trial sheet in R3a** |
 
 ## 16. Costs
 
