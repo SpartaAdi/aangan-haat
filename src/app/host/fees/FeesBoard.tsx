@@ -304,7 +304,7 @@ const Title = ({ id, n, children }: { id: string; n: number; children: ReactNode
   </h2>
 );
 
-/** One line: the name and the facts open the details; how it was paid stands beside. */
+/** One line: the name and the facts open the details; how it was paid stands beside, or below when a long name needs the width. */
 function PayRow({ item, pay, said = false, onOpen }: { item: PayItem; pay: Pay; said?: boolean; onOpen: () => void }) {
   const tf = useTranslations("fees");
   const done = item.state === "paid" || item.state === "waived";
@@ -315,7 +315,7 @@ function PayRow({ item, pay, said = false, onOpen }: { item: PayItem; pay: Pay; 
       data-status={item.state}
       data-kind={item.kind}
     >
-      <button type="button" onPointerDown={item.student ? StudentCard.warm : PaySheet.warm} onClick={onOpen} className="pressable min-h-13 min-w-0 flex-[1_1_7.5rem] text-left" data-testid="fee-open">
+      <button type="button" onPointerDown={item.student ? StudentCard.warm : PaySheet.warm} onClick={onOpen} className="pressable min-h-13 w-min min-w-30 max-w-full flex-auto text-left" data-testid="fee-open">
         <span className="block break-words text-body-strong text-ink">{item.name}</span>
         <span className="block break-words text-small text-ink-2">
           {/* The amount is the one dark word of the line. */}
