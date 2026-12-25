@@ -370,14 +370,16 @@ test("R2b-8 · Remind all: above the list, one parent after another, “opened�
   expect(seen.size, "six different parents").toBe(6);
   await expect(p.getByTestId("remind-done")).toBeVisible();
   await expect(p.getByRole("dialog")).not.toContainText(/\bsent\b/i);
-  // Opened again: nobody is asked twice by accident, and she can still start over. Nothing about it stays on the phone.
+  // Opened again: nobody is asked twice by accident, and she can still start over. Where she stopped is remembered: r2b-message.spec.ts.
   await p.getByTestId("remind-close").click();
   await expect(p.getByRole("dialog")).toHaveCount(0);
   await all.click();
   await expect(p.getByTestId("remind-today")).toContainText("already opened for 6 parents today");
   await p.getByTestId("remind-again").click();
   await expect(p.getByTestId("remind")).toHaveAttribute("data-at", "1");
-  expect(await p.evaluate(() => Object.keys(window.localStorage).filter((k) => /remind/i.test(k))), "Privacy names no such memory").toEqual([]);
+  // R2b-a (Aditya's yes, 25 Dec 2026): what stays is today's date and the ids of these fees, never a name, number or amount.
+  const stored = await p.evaluate(() => Object.entries(window.localStorage).filter(([k]) => /remind|opened|told/i.test(k)));
+  expect(stored, "Start again empties it").toEqual([]);
   // Nobody is marked paid by a reminder.
   expect(sql(`select count(*) from public.due where business_id = '${dance}' and period = '${MONTH}' and status = 'due'`)).toBe("6");
 });

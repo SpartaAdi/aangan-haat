@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { PageLink } from "@/components/aangan/PageLink";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { ModePill } from "@/components/aangan/ModePill";
 import { AskCard, askNo, askYes } from "@/components/aangan/prompts/AskCard";
@@ -43,26 +44,26 @@ const quiet = "pressable inline-flex min-h-11 items-center text-body font-semibo
 /** The second and third big action: an icon and a word, and below it the one number or fact that matters. */
 function Tile({ href, icon, title, note, testId }: { href: string; icon: ReactNode; title: string; note: ReactNode; testId: string }) {
   return (
-    <Link href={href} prefetch={false} className="pressable block min-h-20 space-y-0.5 rounded-card border-[1.5px] border-line bg-surface px-3.5 py-3 text-left" data-testid={testId}>
+    <PageLink href={href} className="pressable block min-h-20 space-y-0.5 rounded-card border-[1.5px] border-line bg-surface px-3.5 py-3 text-left" data-testid={testId}>
       <span className="flex min-h-6 items-center gap-2 text-body-strong leading-tight text-ink [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-brand">
         {icon}
         <span className="min-w-0 break-words">{title}</span>
       </span>
       <span className="block break-words text-small text-ink-2">{note}</span>
-    </Link>
+    </PageLink>
   );
 }
 
 /** A food, service or made-at-home page that neighbours can't see yet, and what to do about it. */
 function NotLive({ page, title, cta, named, testId }: { page: MyPage; title: string; cta: string; named: boolean; testId: string }) {
   return (
-    <Link href={named ? `/host/go/page/${page.id}?to=page` : "/host"} prefetch={false} className="pressable flex min-h-14 flex-wrap items-center justify-between gap-x-3 rounded-card bg-wait px-4 py-2.5" data-testid={testId}>
+    <PageLink href={named ? `/host/go/page/${page.id}?to=page` : "/host"} className="pressable flex min-h-14 flex-wrap items-center justify-between gap-x-3 rounded-card bg-wait px-4 py-2.5" data-testid={testId}>
       <span className="min-w-0 break-words text-body-strong text-ink">
         {title}
         {named && <span className="block text-small font-normal text-ink-2">{page.name}</span>}
       </span>
       <span className="text-body font-bold text-lead-ink underline underline-offset-4">{cta}</span>
-    </Link>
+    </PageLink>
   );
 }
 

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { PageLink } from "./PageLink";
 
 export type Door = { href: string; label: string; on: boolean; testId?: string };
 
@@ -12,16 +12,15 @@ export function DoorSwitch({ label, doors }: { label: string; doors: Door[] }) {
   return (
     <nav aria-label={label} className={cn("grid gap-1 rounded-card bg-brand-tint p-1", doors.length === 3 ? "grid-cols-3" : "grid-cols-2")} data-testid="door-switch">
       {doors.map((d) => (
-        <Link
+        <PageLink
           key={d.href + d.label}
           href={d.href}
-          prefetch={false}
           aria-current={d.on ? "page" : undefined}
           data-testid={d.testId}
           className={cn("pressable flex min-h-12 min-w-0 items-center justify-center rounded-chip px-2 py-1 text-center text-body font-bold break-words", d.on ? "bg-surface text-ink shadow-lead" : "text-ink-2")}
         >
           <span className="min-w-0 break-words">{d.label}</span>
-        </Link>
+        </PageLink>
       ))}
     </nav>
   );

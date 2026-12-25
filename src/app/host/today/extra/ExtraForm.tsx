@@ -62,7 +62,8 @@ export function ExtraForm({ nonce, batches, first, start, second, pages, today, 
 
   const batch = batches.find((b) => b.id === id) ?? batches[0]!;
   const days = Object.keys(batch.open).filter((d) => d <= last);
-  const date = picked ?? days.find((d) => d > today && !batch.open[d]!.n) ?? days[0] ?? "";
+  // The next free day; with a class every day, tomorrow: today's hour may be over already.
+  const date = picked ?? days.find((d) => d > today && !batch.open[d]!.n) ?? days.find((d) => d > today) ?? days[0] ?? "";
   const day = batch.open[date];
   const suits = day?.t ?? batch.usual;
   const key = `${batch.id} ${suits.join()}`;

@@ -80,6 +80,7 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
         </div>
         {batches.length ? (
           <MessageFlow
+            key={page.id}
             nonce={randomUUID()}
             page={{ id: page.id, name: page.name }}
             batches={batches}

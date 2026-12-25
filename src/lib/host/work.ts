@@ -60,7 +60,8 @@ export function workTab(pages: WorkPage[]): { word: WorkWord; href: string } | n
   const lists = workLists(pages);
   if (!lists[0]) return null;
   const words = new Set(lists.map((l) => l.word));
-  return { word: words.size > 1 ? "people" : lists[0].word, href: lists[0].href };
+  // The page in use, never a door that changes it: with two kitchens the tab shows the one she worked in last.
+  return { word: words.size > 1 ? "people" : lists[0].word, href: lists[0].page ? doorPath(lists[0].type, "work") : lists[0].href };
 }
 
 /** One button on top of Message: which screen it opens and for which page. */
