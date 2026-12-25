@@ -12,6 +12,7 @@ import { AGE_BANDS, type AgeBand } from "@/lib/roster/batch-name";
 import { previewPaste, rowsToAdd, type AddRow, type Existing, type PreviewRow } from "@/lib/roster/paste";
 import { CHILD_NAME_MAX, mobileFrom, NAME_MAX, nameOk, showPhone } from "@/lib/roster/phone";
 import { notify } from "@/lib/toast";
+import { useEarlyWords } from "@/lib/use-early-words";
 import { cn } from "@/lib/utils";
 import { addStudents } from "../../actions";
 import type { RosterBatch } from "../RosterView";
@@ -54,6 +55,10 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
   const earliest = addDays(today, -60);
   const joinedOk = joined >= earliest && joined <= today;
   const adults = batch.age_band === "adults";
+  const boxes = useEarlyWords<HTMLDivElement>((typed) => {
+    setText(typed("paste") ?? "");
+    setJoined(typed("joined") || today);
+  });
 
   // Typing stays instant; the preview catches up a moment later on a slow phone.
   const pasted = useDeferredValue(text);
@@ -179,7 +184,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
 
   return (
     <>
-      <div className="space-y-4 pb-44">
+      <div ref={boxes} className="space-y-4 pb-44">
         <p className="mb-4 flex gap-2 rounded-card bg-brand-tint p-3 text-small font-medium text-brand" data-testid="consent-note">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("consentNote")}
@@ -209,6 +214,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
               <label htmlFor={`${ids}-paste`} className="mb-1 block text-body font-semibold text-ink">{t("pasteLabel")}</label>
               <textarea
                 id={`${ids}-paste`}
+                name="paste"
                 data-testid="paste-box"
                 rows={8}
                 value={text}
@@ -288,7 +294,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
           </div>
         )}
         <section className="mt-2 space-y-1.5" data-testid="joined-field">
-          <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={earliest} max={today} required onValue={(v) => setJoined(v || today)} data-testid="joined-date" />
+          <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={earliest} max={today} required onValue={(v) => setJoined(v || today)} name="joined" data-testid="joined-date" />
           <p className="text-small text-ink-3">{t("joinedHint")}</p>
           {!joinedOk && (
             <p role="alert" className="text-small font-semibold text-warn-ink">

@@ -21,7 +21,7 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 7. **No dark patterns.** No pre-selected upsells, fake scarcity, confirm-shaming. "Seats left" only when computed from capacity.
 
 ## 1. Host surfaces (simplicity first)
-- Host home = **3 large actions only: Mark attendance · Fees · Message.** Everything else under **More**.
+- Host home (Today) = **3 large actions only: Mark attendance · Fees · Message.** The host bar has **four tabs**: Today · Students (or Orders, Jobs, People) · My page · More (Aditya, 24 Dec 2026). What belongs to a person or an order is on the second tab, what neighbours see on My page, the rest under More.
 - One primary action per screen; core flows ≤3 taps.
 - Hindi/English toggle always reachable. Body ≥16px, primary buttons ≥48px tall, tap targets ≥44×44.
 - Templates over blank forms. Smart defaults pre-filled.

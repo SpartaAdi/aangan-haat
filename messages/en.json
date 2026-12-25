@@ -3385,15 +3385,9 @@
   },
   "hostMore": {
     "title": "More",
-    "groupBusiness": "Your business",
-    "groupGrow": "Grow",
-    "groupFamilies": "Families & events",
-    "groupAccount": "Help & account",
     "toolsTitle": "Extra tools",
     "toolsOn": "{n, plural, =0 {All off} other {# on}}",
     "toolsIntro": "Turn on only what you need. Off hides a tool; nothing is deleted.",
-    "posterRow": "Poster and QR code",
-    "posterNote": "Print an A5 poster with a QR code to your page.",
     "campaignsRow": "Offer text",
     "campaignsNote": "Write one offer, share it on WhatsApp.",
     "familiesRow": "Families list",
@@ -4116,7 +4110,6 @@
     "secondDay": "{date}: second class, {time}",
     "secondPicked": "{date}: second class, {time} · chosen students",
     "changeIt": "Change or remove",
-    "open": "Open {batch}",
     "excel": "Download Excel",
     "seatsOnly": "Neighbours see only how many seats are left, never names or numbers.",
     "batch": "Batch"

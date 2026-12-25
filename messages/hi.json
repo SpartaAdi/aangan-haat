@@ -3385,15 +3385,9 @@
   },
   "hostMore": {
     "title": "और",
-    "groupBusiness": "आपका काम",
-    "groupGrow": "काम बढ़ाएँ",
-    "groupFamilies": "परिवार और इवेंट",
-    "groupAccount": "मदद और अकाउंट",
     "toolsTitle": "एक्स्ट्रा टूल",
     "toolsOn": "{n, plural, =0 {सब बंद} other {# चालू}}",
     "toolsIntro": "जो चाहिए, वही चालू करें. बंद करने पर टूल छिपता है, कुछ नहीं मिटता.",
-    "posterRow": "पोस्टर और QR कोड",
-    "posterNote": "आपके पेज के QR कोड वाला A5 पोस्टर प्रिंट करें.",
     "campaignsRow": "ऑफ़र का मैसेज",
     "campaignsNote": "एक ऑफ़र लिखें, WhatsApp पर भेजें।",
     "familiesRow": "परिवारों की लिस्ट",
@@ -4116,7 +4110,6 @@
     "secondDay": "{date}: दूसरी क्लास, {time}",
     "secondPicked": "{date}: दूसरी क्लास, {time} · चुने हुए स्टूडेंट",
     "changeIt": "बदलें या हटाएँ",
-    "open": "{batch} खोलें",
     "excel": "Excel डाउनलोड करें",
     "seatsOnly": "पड़ोसियों को सिर्फ़ बची सीटें दिखती हैं, नाम या नंबर कभी नहीं।",
     "batch": "बैच"
