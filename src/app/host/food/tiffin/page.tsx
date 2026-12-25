@@ -43,7 +43,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <TopBar main title={t("tiffinTitle")} start={<Back href="/host" />} />
+      <TopBar main title={t("tiffinTitle")} start={<Back href="/host/food/orders" />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12">
         <p className="text-body text-ink-2">{t("tiffinIntro")}</p>
         {sp.ok === "1" && !invited && (

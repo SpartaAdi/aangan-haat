@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { feesXlsx } from "@/lib/fees/export";
-import { loadMyPage } from "@/lib/host/load";
+import { loadMyPageOf } from "@/lib/host/load";
 import { indiaToday } from "@/lib/attendance/rules";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
   const account = await accountOrGuest().catch(() => null);
   if (!account) return new NextResponse(null, { status: 401, headers: NO_STORE });
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
+  const page = await loadMyPageOf(supabase, ["food"], true);
   if (!page || page.type !== "food") return new NextResponse(null, { status: 404, headers: NO_STORE });
   // food_export checks ownership and writes audit_log (count only, like fees).
   const { data, error } = await supabase.rpc("food_export", { p_business: page.id });

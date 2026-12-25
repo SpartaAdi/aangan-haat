@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { regulars, type OrderBefore, type RegularOrder } from "./pickup";
 import type { Allergen, VegMark } from "./rules";
 
 /** One menu item as private.menu_json returns it (S11a). left = max_per_day minus today's logged quantity. */
@@ -76,6 +77,20 @@ export async function loadFoodDay(supabase: SupabaseClient, businessId: string, 
   if (error || !data) return { orders: [], prep: [], tiffin: [] };
   const d = data as FoodDay;
   return { ...d, tiffin: d.tiffin ?? [] };
+}
+
+/** ★9 · her regular customers with their newest order, from her own orders of the last 60 days (row rules: hers only). */
+export async function loadRegulars(supabase: SupabaseClient, businessId: string, today: string, menu: MenuItem[]): Promise<RegularOrder[]> {
+  const from = new Date(Date.parse(today) - 60 * 86_400_000).toISOString().slice(0, 10);
+  const { data, error } = await supabase
+    .from("food_order")
+    .select("id, customer_name, customer_flat, pickup_note, tower:tower_id(code), lines:food_order_line(menu_item_id, item_name, qty)")
+    .eq("business_id", businessId)
+    .gte("pickup_on", from)
+    .order("pickup_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(300);
+  return error ? [] : regulars((data ?? []) as unknown as OrderBefore[], new Set(menu.map((m) => m.id)));
 }
 
 export async function loadFoodUnpaid(supabase: SupabaseClient, businessId: string): Promise<FoodOrder[]> {

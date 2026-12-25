@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StatTile } from "@/components/aangan/StatTile";
 import { TopBar } from "@/components/aangan/TopBar";
+import { SideSwitch } from "@/components/aangan/WorkSwitch";
 import type { Locale } from "@/i18n/config";
 import { dateRange } from "@/lib/attendance/format";
 import { firstName, indiaToday } from "@/lib/attendance/rules";
@@ -115,6 +116,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     <>
       <TopBar title={t("title")} start={<BackToToday />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12">
+        <SideSwitch door="pay" at={null} />
         <header className="flex items-center justify-between gap-2" data-testid="fees-month">
           <Link
             href={month > first ? `/host/fees?m=${shiftMonth(month, -1).slice(0, 7)}` : "#"}

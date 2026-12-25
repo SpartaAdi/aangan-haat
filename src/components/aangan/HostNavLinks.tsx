@@ -5,17 +5,21 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type HostTab = { key: "today" | "page" | "more"; href: string; label: string; icon: ReactNode };
+export type HostTab = { key: "today" | "people" | "page" | "more"; href: string; label: string; icon: ReactNode };
 
 /**
- * Which host tab a path belongs to. Today covers attendance, fees and messages (Today's three tiles). More = host More
- * (S-IA build) and the account screens it opens (/profile/…); /profile itself is the resident Profile, no longer More.
+ * Which host tab a path belongs to (R2a: four tabs). People = her students, orders or jobs. Today covers what its three
+ * big actions and "Waiting for you" open: attendance, fees and payments, messages, trials. More = host More (S-IA) and
+ * the screens only it opens; /profile itself is the resident Profile, not More. Every other host screen is My page.
  */
+const PEOPLE = /^\/host\/(students|batches|food\/orders|food\/tiffin|catalog\/jobs)(\/|$)/;
+const TODAY = /^\/host\/(today|attendance|fees|message|trials|food\/payments|food\/message|catalog\/payments|catalog\/share)(\/|$)/;
+const MORE = /^\/(host\/(more|tips|families|campaigns|events\/clubhouse)(\/|$)|profile\/)/;
 export function hostTabFor(path: string): HostTab["key"] | null {
-  if (path.startsWith("/host/today") || path.startsWith("/host/attendance") || path.startsWith("/host/fees") || path.startsWith("/host/message")) return "today";
-  if (path === "/host/more" || path.startsWith("/host/more/") || path.startsWith("/profile/")) return "more";
-  if (path === "/host" || path.startsWith("/host/")) return "page";
-  return null;
+  if (TODAY.test(path)) return "today";
+  if (PEOPLE.test(path)) return "people";
+  if (MORE.test(path)) return "more";
+  return /^\/host(\/|$)/.test(path) ? "page" : null;
 }
 
 /**
@@ -100,7 +104,7 @@ export function HostNavLinks({ label, tabs, spacer = false }: { label: string; t
         inert={typing}
         data-host-nav
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-3">
+        <ul className={cn("mx-auto grid max-w-lg", tabs.length > 3 ? "grid-cols-4" : "grid-cols-3")}>
           {tabs.map((tab) => (
             <li key={tab.key}>
               <Link

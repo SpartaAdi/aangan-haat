@@ -1503,7 +1503,12 @@
     "label": "Host",
     "today": "Today",
     "page": "My page",
-    "more": "More"
+    "more": "More",
+    "students": "Students",
+    "orders": "Orders",
+    "jobs": "Jobs",
+    "people": "People",
+    "workLabel": "Which list"
   },
   "today": {
     "title": "Today",
@@ -4044,5 +4049,64 @@
   "shareImage": {
     "from": "From {price}",
     "someFree": "Some classes are free"
+  },
+  "students": {
+    "find": "Find a child or parent",
+    "findLabel": "Find",
+    "clear": "Clear",
+    "all": "All",
+    "batchesLabel": "Batches",
+    "count": "{n, plural, one {# student} other {# students}}",
+    "notJoined": "parent hasn't joined",
+    "notJoinedAdult": "hasn't joined",
+    "noName": "child's name not added",
+    "parentIs": "Parent: {name}",
+    "notPaid": "Not paid yet",
+    "nobody": "Nobody with this name.",
+    "more": "{n} more",
+    "emptyTitle": "No students yet",
+    "emptyBody": "First add a batch: days, time and fee.",
+    "whichBatch": "Add to which batch?",
+    "onPage": "Add a batch · {page}",
+    "next": "Next: {when}",
+    "changeTime": "Change time",
+    "message": "Message",
+    "extra": "Extra class",
+    "noClass": "No class",
+    "editBatch": "Edit batch",
+    "attendance": "Mark attendance",
+    "offDay": "{date}: no class",
+    "newTime": "{date}: {time} on that day",
+    "extraDay": "{date}: extra class, {time}",
+    "secondDay": "{date}: second class, {time}",
+    "secondPicked": "{date}: second class, {time} · chosen students",
+    "changeIt": "Change or remove",
+    "open": "Open {batch}",
+    "excel": "Download Excel",
+    "seatsOnly": "Neighbours see only how many seats are left, never names or numbers.",
+    "batch": "Batch"
+  },
+  "sideDoor": {
+    "pay": "Which payments",
+    "message": "Message to whom",
+    "fees": "Class fees",
+    "food": "Food payments",
+    "orders": "Order payments",
+    "jobs": "Job payments",
+    "parents": "Parents",
+    "menu": "Today's menu",
+    "share": "Share my page"
+  },
+  "orders": {
+    "anyTime": "No time written",
+    "anotherDay": "Another day",
+    "emptyTitle": "No orders yet",
+    "emptyBody": "An order on WhatsApp? Write it down here.",
+    "notPaid": "Not paid yet",
+    "howPaid": "How did they pay?",
+    "open": "Payment and more, {name}",
+    "regulars": "Regulars, as last time",
+    "regularNote": "Tap a name. Check it, then save.",
+    "filled": "Filled in as last time. Check it, then save."
   }
 }

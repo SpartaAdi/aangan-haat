@@ -39,6 +39,8 @@ const tile = "pressable flex min-h-20 flex-col items-start justify-between gap-2
 export function MessageFlow({
   batches,
   page,
+  pageId,
+  first = "",
   today,
   locale,
   start,
@@ -46,6 +48,10 @@ export function MessageFlow({
 }: {
   batches: FlowBatch[];
   page: string;
+  /** Whose parents "All my classes" are. */
+  pageId: string;
+  /** R2a: opened from a batch, that batch is already chosen. */
+  first?: string;
   today: IsoDate;
   locale: Locale;
   start: { kind: MessageKind; batch: string; text: string; /** S13c: only these students' parents. */ chosen?: string[] } | null;
@@ -56,7 +62,7 @@ export function MessageFlow({
   const ids = useId();
   const [step, setStep] = useState<"pick" | "holiday" | "compose" | "sent">(start?.text ? "compose" : start?.kind === "holiday" ? "holiday" : "pick");
   const [kind, setKind] = useState<MessageKind>(start?.kind ?? "custom");
-  const [batch, setBatch] = useState<string>(start?.batch ?? (batches.length === 1 ? batches[0]!.id : ""));
+  const [batch, setBatch] = useState<string>(start?.batch ?? (batches.length === 1 ? batches[0]!.id : first));
   const [who, setWho] = useState<Who>(start?.chosen ? "some" : "all");
   const [chosen, setChosen] = useState<string[]>(start?.chosen ?? []);
   /** S13c: second classes a holiday removed. */
@@ -86,7 +92,7 @@ export function MessageFlow({
         <section className={card} data-testid="msg-no-batches">
           <h1 className="font-display text-h2 text-ink">{t("noBatchesTitle")}</h1>
           <p className="mt-1 text-body text-ink-2">{t("noBatchesTip")}</p>
-          <Link href="/host/batches" prefetch={false} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
+          <Link href="/host/students" prefetch={false} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">
             {t("noBatchesCta")}
           </Link>
         </section>
@@ -108,7 +114,7 @@ export function MessageFlow({
     if (p) return setProblem(t(`holidayProblem.${p}`));
     if (!batch) return setProblem(t("pickClassFirst"));
     run(async () => {
-      const r = await setHoliday(batch === ALL ? null : batch, from, to);
+      const r = await setHoliday(pageId, batch === ALL ? null : batch, from, to);
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "holidayProblem.order" : "failed"));
       void notify(t("holidaySaved", { n: r.days }));
       setGone(r.slots);
@@ -126,7 +132,7 @@ export function MessageFlow({
     if (!text.trim() || left < 0) return setProblem(t("tooLong"));
     if (who !== "all" && picked.length === 0) return setProblem(t("pickWho"));
     run(async () => {
-      const r = await sendMessage({ batch: batch === ALL ? null : batch, enrollments: batch === ALL || who === "all" ? null : chosen, kind, body: text });
+      const r = await sendMessage({ page: pageId, batch: batch === ALL ? null : batch, enrollments: batch === ALL || who === "all" ? null : chosen, kind, body: text });
       if (!r.ok) return setProblem(t(r.problem === "busy" ? "busy" : r.problem === "nobody" ? "nobody" : "failed"));
       track("message_sent", { kind, n_app: r.app, n_whatsapp: r.whatsapp.length });
       setResult({ app: r.app, whatsapp: r.whatsapp });

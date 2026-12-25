@@ -2,6 +2,7 @@ import { Share2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
+import { SideSwitch } from "@/components/aangan/WorkSwitch";
 import { chosenCatalogPage } from "@/lib/catalog/page";
 import { pageUrl } from "@/lib/host/rules";
 import { appOrigin } from "@/lib/site";
@@ -20,6 +21,7 @@ export default async function CatalogSharePage() {
     <>
       <TopBar main title={t("shareTitle")} start={<Back href="/host/today" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+        <SideSwitch door="message" at={page.id} />
         {page.status !== "live" ? (
           <EmptyState className={kind === "made" ? "empty-cat-made" : "empty-cat-services"} icon={<Share2 />} title={t("shareNotLive")} cta={{ label: t("shareNotLiveCta"), href: "/host" }} />
         ) : (
