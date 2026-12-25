@@ -120,7 +120,7 @@ Listed from the app's code on `main` (`42f2070`), 25 Dec 2026, before anything w
 | Ready texts (cancelled, still on, new time, back to usual, on after all, holiday, extra, extra off) | Same words. "Change the words" opens the box |
 | "3 on Aangan · 2 on WhatsApp" | Same words, right under the button |
 | Send, Sending…, a second tap | "Send to 5 parents" / "Cancel class and tell 5 parents" / "Save holiday and tell 5 parents". A second tap or a lost connection never sends twice |
-| 20 messages a day · nobody in this class · couldn't send | Same. The class is saved all the same, and WhatsApp and Copy stand there |
+| 20 messages a day · nobody in this class · couldn't send | Same. The class is saved all the same, and WhatsApp and Copy stand there. Nobody in the class: "Saved. Nobody is in this class yet." with **Add students** |
 | "Sent in the app to 3 parents" | The "sent" screen, its own address: it is still there when WhatsApp closed the app |
 | "2 parents aren't on Aangan", one "Send on WhatsApp" each, "Opened" | Same. "Opened" comes from the database, so it is still there later |
 | Share to WhatsApp · Copy message · couldn't copy | Same, side by side |
@@ -139,7 +139,7 @@ Listed from the app's code on `main` (`42f2070`), 25 Dec 2026, before anything w
 | Up to 6 day chips, "Another date (up to 60 days ahead)" | The next 3, the first already chosen; "Another day" opens the date box |
 | "Usually 5–6 PM" | Same |
 | New time From and To | Chips around the usual time; "Other time" opens From and To |
-| Out of range · no class that day · ends before it starts · couldn't save | Same |
+| Out of range · no class that day · ends before it starts · couldn't save | Same, and the first two now stand under the day at once, not only after saving |
 | Save new time, then Message, then Send | **Save and tell 5 parents** |
 | Picking the usual time takes the change back | Same, with "back at the usual time" to the parents |
 | Coming up: other times, cancelled days, extra classes, second classes, each with Remove | Same list |
@@ -163,3 +163,19 @@ Listed from the app's code on `main` (`42f2070`), 25 Dec 2026, before anything w
 | Refusals: has this class already · 14 days (it is 60: the line is corrected) · ends before it starts · overlaps · 2 extra classes already · tick at least one | Same |
 | Save extra class → "Extra class added. Tell the parents below, or skip." → Send | **Save and tell 5 parents.** Skipping is gone on purpose (19c) |
 | (new) The message, before saving | "Parents get this" |
+
+## Second look, 26 Dec 2026
+Every sentence of the old screens was compared by script with the new ones (`messages/en.json` at `42f2070` and now, and where each one is used), then the old screens were read once more.
+
+**Missing lines: none.** No line about privacy, consent, safety, food or money stood on these screens or changed. Gone because a step is gone:
+| Line | Why |
+|---|---|
+| "What's it about?", "Which class?", "Who gets it?" as headings of steps | One screen: "To", "What do you want to say?", "Send to" |
+| "Pick the class first.", "Pick a date first." | A batch and a day are always chosen. "Pick the day first." stands where "Another day" is still empty |
+| "Extra class added for {date}. Tell the parents below, or skip." | Saving tells them (19c) |
+| "Next you can tell parents." after "Only that date is off. Seats and fees don't change." | The same button does it |
+| "The class is back on", "Extra class removed", "Class cancelled for that day", each with a link "Tell parents" | The "sent" screen says it with the date, and the message has gone |
+| "Any day in the next 14 days." | All 14 days stand in the row |
+| "Pick a day from today up to 14 days ahead." | It was wrong since S10d; now "up to 60 days ahead" |
+
+**Found by the second look and put back:** the offer "Get families through…" hides once the host starts a message · "1 person has a free trial in this class" also when nobody has joined the class yet · a date more than 60 days ahead gets its own sentence, not the phone's.
