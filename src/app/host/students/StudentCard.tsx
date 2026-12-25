@@ -108,7 +108,7 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
   const inviteFailed = (p?: string | null) => void notify(tr(`inviteProblem.${p === "paused" || p === "busy" || p === "confirmed" ? p : "failed"}`));
   const invite = () =>
     start(async () => {
-      const r = await makeInvite(batch!.id, s!.id, lang);
+      const r = await makeInvite(batch!.id, s!.id, lang).catch(() => ({ ok: false, problem: "failed" }) as const);
       if (!r.ok) return inviteFailed(r.problem);
       // After an await iPhone blocks window.open: go there in this tab (WhatsApp opens; Back returns here). No refresh
       // first: on Safari it cancels this hand-off.
@@ -118,7 +118,7 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
     start(async () => {
       let problem: string | null = null;
       const ok = await copyLater(async () => {
-        const r = await makeInvite(batch!.id, s!.id, lang);
+        const r = await makeInvite(batch!.id, s!.id, lang).catch(() => ({ ok: false, problem: "failed" }) as const);
         if (r.ok) return r.text;
         problem = r.problem;
         return null;

@@ -172,7 +172,7 @@ export function BatchForm({
     const fb = cleanFeeByDays();
     const sendFees = Object.keys(fb).length > 0 || Object.keys(initialFeeByDays ?? {}).length > 0 ? fb : null;
     start(async () => {
-      const r = await saveBatch(id, { ...v, name: v.name.trim() }, allowOver, sendTimes, sendFees);
+      const r = await saveBatch(id, { ...v, name: v.name.trim() }, allowOver, sendTimes, sendFees).catch(() => ({ ok: false, problem: "failed" }) as const);
       if (!r.ok && r.problem === "over") return setOver({ live: r.live, capacity: r.capacity, open: true });
       if (!r.ok && r.problem === "content") return setProblem(tx(r.content.kind, { word: r.content.word }));
       if (!r.ok) return setProblem(t(r.problem === "invalid" ? "problem.name" : r.problem === "too_many" ? "problem.too_many" : "problem.failed"));

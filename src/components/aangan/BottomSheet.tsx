@@ -28,6 +28,8 @@ export function BottomSheet({ open, onOpenChange, title, description, children, 
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/50" onClick={onBackdropTap} data-testid={onBackdropTap ? "sheet-backdrop" : undefined} />
         <Drawer.Content
+          // R2b: a tap on a note above the sheet (Undo, ✕) is not a tap outside: the sheet stays.
+          onPointerDownOutside={(e) => (e.detail.originalEvent.target as Element | null)?.closest?.("[data-sonner-toaster]") && e.preventDefault()}
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-lg flex-col rounded-t-sheet bg-bg shadow-sheet outline-none",
           )}

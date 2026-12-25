@@ -81,7 +81,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
     start(async () => {
       setProblem(null);
       if (!joinedOk) return setProblem(t("joinedRange"));
-      const r = await addStudents(batch.id, rows, allowOver, joined === today ? null : joined);
+      const r = await addStudents(batch.id, rows, allowOver, joined === today ? null : joined).catch(() => ({ ok: false, problem: "failed" }) as const); // no internet: every typed name stays
       if (!r.ok) {
         if (r.problem === "over") return setOver({ rows, live: r.live, capacity: r.capacity });
         return setProblem(t(`addProblem.${r.problem === "cap" || r.problem === "daily" || r.problem === "invalid" ? r.problem : "failed"}`));

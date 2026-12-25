@@ -95,7 +95,8 @@ export function StudentEdit({ row, batch, locale, discounts, onClose }: { row: R
     const bad = check();
     if (bad) return setProblem({ text: bad, sig });
     start(async () => {
-      const r = await saveStudent(batch.id, row.enrollment_id, batch.fee, changes, allowOver);
+      // No internet: the sheet stays with every typed word (R2b), instead of the "something went wrong" screen.
+      const r = await saveStudent(batch.id, row.enrollment_id, batch.fee, changes, allowOver).catch(() => ({ ok: false, problem: "failed" }) as const);
       if (!r.ok && r.problem === "over") return setDayOver({ live: r.live, capacity: r.capacity });
       setDayOver(null);
       if (!r.ok && r.problem === "marks") return setProblem({ text: t("joinedBlocked", { date: dayMonth(r.first as IsoDate, locale) }), sig });

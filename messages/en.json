@@ -4100,7 +4100,8 @@
     "changeIt": "Change or remove",
     "excel": "Download Excel",
     "seatsOnly": "Neighbours see only how many seats are left, never names or numbers.",
-    "batch": "Batch"
+    "batch": "Batch",
+    "nowIn": "Now in {batch}"
   },
   "sideDoor": {
     "message": "Message to whom",

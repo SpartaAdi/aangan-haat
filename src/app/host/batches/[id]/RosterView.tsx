@@ -86,7 +86,7 @@ export function RosterView({ batch, rows }: { batch: RosterBatch; rows: Omit<Stu
           pending={pending}
           onConfirm={() =>
             start(async () => {
-              const r = await archiveBatch(batch.id);
+              const r = await archiveBatch(batch.id).catch(() => ({ ok: false }));
               if (!r.ok) return void notify(t("failed"));
               void notify(t("archived"));
               router.push("/host/students");

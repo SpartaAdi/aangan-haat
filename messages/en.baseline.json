@@ -3602,6 +3602,7 @@
   "students.excel": "Download Excel",
   "students.seatsOnly": "Neighbours see only how many seats are left, never names or numbers.",
   "students.batch": "Batch",
+  "students.nowIn": "Now in {batch}",
   "sideDoor.message": "Message to whom",
   "sideDoor.parents": "Parents",
   "sideDoor.menu": "Today's menu",
