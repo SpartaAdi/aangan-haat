@@ -119,7 +119,9 @@ test.describe("S13a · host helpers", () => {
     await p.goto("/host");
     await p.getByTestId("insights-card").click();
     await p.waitForURL("**/host/insights");
-    const cards = p.getByTestId("insight-cards").locator("[data-testid^=insight-]");
+    // Aditya's yes, 25 Dec 2026: count the cards only (each also holds an "insight-number"), once the list is there.
+    const cards = p.getByTestId("insight-cards").locator('[data-testid^="insight-"]:not([data-testid="insight-number"])');
+    await expect(cards.first()).toBeVisible();
     expect(await cards.count()).toBeLessThanOrEqual(4);
     await expect(p.getByTestId("insight-students")).toContainText("4");
     // Base under 5: a count, never a percentage.

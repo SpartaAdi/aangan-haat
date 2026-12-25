@@ -311,7 +311,6 @@ export function ParentClass(p: {
         </Button>
         {/* S10e Part A: message the host from the class (number fetched on tap, never in the page). */}
         {p.pageCode && <ContactButton code={p.pageCode} label={p.host ? tp("whatsapp", { name: p.host }) : tp("whatsappNoName")} quiet />}
-        {askAlerts && p.alerts && <AlertsSlot mode={p.alerts.mode} publicKey={p.alerts.publicKey} who="parent" host={p.host} child={p.child} />}
 
         {failed && (
           <button
@@ -375,6 +374,8 @@ export function ParentClass(p: {
             })}
           </ul>
         )}
+        {/* Below what was just sent: it arrives a moment later and must not push "Sick" away from under a finger. */}
+        {askAlerts && p.alerts && <AlertsSlot mode={p.alerts.mode} publicKey={p.alerts.publicKey} who="parent" host={p.host} child={p.child} />}
       </section>
 
       {p.fees}
