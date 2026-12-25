@@ -98,7 +98,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         {batches.length === 0 ? (
           <EmptyState icon={<Users />} title={ts("emptyTitle")} tips={[ts("emptyBody"), t("tip3")]} cta={{ label: t("addBatch"), href: "/host/batches/new" }} />
         ) : (
-          <StudentsList batches={list} items={items} strips={strips} start={list.some((x) => x.id === b) ? b! : null} locale={locale} discounts={features.discounts} />
+          <StudentsList batches={list} items={items} strips={strips} start={list.some((x) => x.id === b) ? b! : null} />
         )}
         {(batches.length > 0 || counts.some((n) => n > 0)) && (
           <footer className="space-y-1 border-t border-line pt-3">

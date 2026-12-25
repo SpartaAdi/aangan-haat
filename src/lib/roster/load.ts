@@ -121,6 +121,21 @@ export async function loadRoster(supabase: SupabaseClient, businessId: string, b
   return rosterRows((data ?? []) as unknown as RawRoster[], invites, makeups, () => batchDays);
 }
 
+/** R2b · one student in one batch, for the student card opened from Fees or Today. null = not hers, or taken back. */
+export async function loadRosterRow(supabase: SupabaseClient, enrollmentId: string): Promise<{ batchId: string; student: RosterRow["student"]; row: (businessId: string, batchDays: number[]) => Promise<RosterRow> } | null> {
+  const { data } = await supabase.from("enrollment").select(ROSTER_COLS).eq("id", enrollmentId).is("student.purged_at", null).maybeSingle();
+  if (!data) return null;
+  const raw = data as unknown as RawRoster;
+  return {
+    batchId: raw.batch_id,
+    student: raw.student,
+    row: async (businessId, batchDays) => {
+      const [{ data: invites }, { data: makeups }] = await Promise.all([supabase.rpc("roster_invite_status", { p_business: businessId }), makeupsThisMonth(supabase, [raw.batch_id])]);
+      return rosterRows([raw], invites, makeups, () => batchDays)[0]!;
+    },
+  };
+}
+
 /** R2a · everyone in all active batches of one class page: the Students tab. The same rows as loadRoster, batch by batch. */
 export async function loadPageRoster(supabase: SupabaseClient, businessId: string): Promise<{ batches: BatchRow[]; rows: Map<string, RosterRow[]> }> {
   const [batches, { data: invites }] = await Promise.all([loadBatches(supabase, businessId), supabase.rpc("roster_invite_status", { p_business: businessId })]);

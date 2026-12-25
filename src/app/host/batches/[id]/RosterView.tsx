@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { Button } from "@/components/ui/button";
-import type { Locale } from "@/i18n/config";
 import { notify } from "@/lib/toast";
 import { StudentRow, useFreshList, type RosterBatch, type StudentItem } from "../../students/StudentRow";
 import { archiveBatch } from "../actions";
@@ -18,10 +17,9 @@ export type { RosterBatch };
 // Sheets load on first open: the roster screen itself stays small on a ₹12k phone.
 // The sheet library (Vaul) loads on first use, so the roster stays under the 170 KB budget.
 const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
-const StudentSheet = dynamic(() => import("./StudentSheet").then((m) => m.StudentSheet), { ssr: false });
+const StudentCard = dynamic(() => import("../../students/StudentCard").then((m) => m.StudentCard), { ssr: false });
 
-/** S10d Part E: `discounts` = Advanced › Discounts (Off: the student sheet has no discount part; saved discounts stay). */
-export function RosterView({ batch, rows, locale, discounts = true }: { batch: RosterBatch; rows: Omit<StudentItem, "batch">[]; locale: Locale; discounts?: boolean }) {
+export function RosterView({ batch, rows }: { batch: RosterBatch; rows: Omit<StudentItem, "batch">[] }) {
   const t = useTranslations("roster");
   const ts = useTranslations("students");
   const router = useRouter();
@@ -74,15 +72,7 @@ export function RosterView({ batch, rows, locale, discounts = true }: { batch: R
       </div>
 
       {open && (
-        <StudentSheet
-          key={open.enrollment_id}
-          open={!!open}
-          onOpenChange={(o) => !o && setOpenId(null)}
-          row={open}
-          batch={batch}
-          locale={locale}
-          discounts={discounts}
-        />
+        <StudentCard key={open.enrollment_id} enrollment={open.enrollment_id} name={open.student.child_first_name ?? ""} row={open} batch={batch} onClose={() => setOpenId(null)} />
       )}
       {archiving !== null && (
         <ConfirmSheet

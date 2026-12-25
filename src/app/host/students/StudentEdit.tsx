@@ -1,8 +1,7 @@
 "use client";
 
 import { DateField } from "@/components/aangan/DateField";
-import { Copy, MessageCircle } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
@@ -12,15 +11,14 @@ import type { Locale } from "@/i18n/config";
 import { AGE_BANDS, type AgeBand } from "@/lib/roster/batch-name";
 import { DISCOUNT_PCTS, discountValid, feeAfterDiscount, REASON_KEYS, REASON_MAX } from "@/lib/roster/discount";
 import type { RosterRow } from "@/lib/roster/load";
-import { CHILD_NAME_MAX, NAME_MAX, nameOk, showPhone } from "@/lib/roster/phone";
+import { CHILD_NAME_MAX, NAME_MAX, nameOk } from "@/lib/roster/phone";
 import { formatINR } from "@/lib/rules/format";
 import { addDays, indiaToday, type IsoDate } from "@/lib/attendance/rules";
 import { dayMonth } from "@/lib/attendance/format";
 import { notify } from "@/lib/toast";
-import { copyLater } from "@/lib/copy-later";
 import { cn } from "@/lib/utils";
-import { deleteStudent, makeInvite, revokeInvite, saveStudent, type StudentChanges } from "../actions";
-import type { RosterBatch } from "./RosterView";
+import { saveStudent, type StudentChanges } from "../batches/actions";
+import type { RosterBatch } from "./StudentRow";
 
 const chip = (on: boolean) =>
   cn(
@@ -29,10 +27,13 @@ const chip = (on: boolean) =>
   );
 const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
-export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts = true }: { open: boolean; onOpenChange: (o: boolean) => void; row: RosterRow; batch: RosterBatch; locale: Locale; discounts?: boolean }) {
+/**
+ * What changes rarely on a student: names and age group, days, joining date, discount, trial or active. Opened from the
+ * student card; one Save for all of it (S7d), and closing with something unsaved asks first.
+ */
+export function StudentEdit({ row, batch, locale, discounts, onClose }: { row: RosterRow; batch: RosterBatch; locale: Locale; discounts: boolean; onClose: (saved: boolean) => void }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
-  const appLocale = useLocale() as Locale;
   const router = useRouter();
   const ids = useId();
   const s = row.student;
@@ -43,8 +44,6 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
   const [reason, setReason] = useState<string | null>(row.discount_reason);
   const [reasonOther, setReasonOther] = useState(row.discount_reason !== null && !(REASON_KEYS as readonly string[]).includes(row.discount_reason));
   const [names, setNames] = useState({ parent: s.parent_name ?? "", child: s.child_first_name ?? "", age: s.age_band as AgeBand });
-  const [lang, setLang] = useState<"en" | "hi">(appLocale);
-  const [removing, setRemoving] = useState(false);
   const [days, setDaysPicked] = useState<number[]>(row.days);
   const [dayOver, setDayOver] = useState<{ live: number; capacity: number } | null>(null);
   const [status, setStatusPicked] = useState(row.status);
@@ -59,12 +58,6 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
   const title = s.child_first_name ?? s.parent_name ?? t("nameMissing");
   const finalFee = feeAfterDiscount(batch.fee, pct, offMode ? off : null);
   const reasonWords = reason ? ((REASON_KEYS as readonly string[]).includes(reason) ? t(`reasons.${reason as "sibling"}`) : reason) : null;
-
-  const done = (msg: string, close = false) => {
-    void notify(msg);
-    router.refresh();
-    if (close) onOpenChange(false);
-  };
 
   // S7d: one Save for status, joining date, days, discount and names (Aditya, 11 Dec). Only changed parts are sent;
   // the database saves them all or none. Invite, copy, stop link and remove stay instant.
@@ -107,7 +100,9 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
       setDayOver(null);
       if (!r.ok && r.problem === "marks") return setProblem({ text: t("joinedBlocked", { date: dayMonth(r.first as IsoDate, locale) }), sig });
       if (!r.ok) return setProblem({ text: t("failed"), sig });
-      done(t("detailsSaved"), true);
+      void notify(t("detailsSaved"));
+      router.refresh();
+      onClose(true);
     });
   };
 
@@ -115,40 +110,16 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
   const close = (o: boolean) => {
     if (o) return;
     if (dirty && !pending) return setDiscarding(true);
-    onOpenChange(false);
+    onClose(false);
   };
-
-  const invite = () =>
-    start(async () => {
-      const r = await makeInvite(batch.id, s.id, lang);
-      if (!r.ok) return void notify(t(`inviteProblem.${r.problem === "paused" || r.problem === "busy" || r.problem === "confirmed" ? r.problem : "failed"}`));
-      // After an await iPhone blocks window.open: go there in this tab (WhatsApp opens; Back returns here).
-      // No router.refresh() first — on Safari it cancels this hand-off. The roster refreshes when she comes back.
-      window.location.assign(r.whatsapp);
-    });
-
-  const copy = () =>
-    start(async () => {
-      let problem: string | null = null;
-      const ok = await copyLater(async () => {
-        const r = await makeInvite(batch.id, s.id, lang);
-        if (!r.ok) {
-          problem = r.problem;
-          return null;
-        }
-        return r.text;
-      });
-      if (!ok) return void notify(t(`inviteProblem.${problem === "paused" || problem === "busy" || problem === "confirmed" ? problem : "failed"}`));
-      done(t("copied"));
-    });
 
   return (
     <>
       <BottomSheet
-        open={open && !removing && !discarding && dayOver === null}
+        open={!discarding && dayOver === null}
         onOpenChange={close}
         title={title}
-        description={[s.child_first_name ? s.parent_name : null, showPhone(s.parent_phone)].filter(Boolean).join(" · ")}
+        description={batch.name}
         footer={
           <div className="pb-3">
             {shownProblem && (
@@ -164,34 +135,25 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
       >
         {/* S7d: nothing in the sheet changes while a Save is on its way, so no pick is lost when it closes. */}
         <fieldset disabled={pending} className="m-0 min-w-0 space-y-6 border-0 p-0 pb-4">
-          <section>
-            <h3 className="mb-2 text-body font-semibold text-ink">{t("statusTitle")}</h3>
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("statusTitle")}>
-              {(["trial", "active", "left"] as const).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  role="radio"
-                  aria-checked={status === st}
-                  data-testid={`status-${st}`}
-                  onClick={() => setStatusPicked(st)}
-                  className={chip(status === st)}
-                >
-                  {t(`status.${st}`)}
+          <section className="space-y-3">
+            <h3 className="text-body font-semibold text-ink">{t("details")}</h3>
+            <div>
+              <label htmlFor={`${ids}-pn`} className="mb-1 block text-small font-semibold text-ink-2">{adults ? t("adultName") : t("parentName")}</label>
+              <input id={`${ids}-pn`} data-testid="edit-name" value={names.parent} maxLength={NAME_MAX} onChange={(e) => setNames({ ...names, parent: e.target.value })} className={input} />
+            </div>
+            {!adults && (
+              <div>
+                <label htmlFor={`${ids}-cn`} className="mb-1 block text-small font-semibold text-ink-2">{t("childName")}</label>
+                <input id={`${ids}-cn`} value={names.child} maxLength={CHILD_NAME_MAX} onChange={(e) => setNames({ ...names, child: e.target.value })} className={input} />
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("ageBand")}>
+              {AGE_BANDS.map((a) => (
+                <button key={a} type="button" role="radio" aria-checked={names.age === a} onClick={() => setNames({ ...names, age: a })} className={chip(names.age === a)}>
+                  {a === "adults" ? t("adults") : a.replace("-", "–")}
                 </button>
               ))}
             </div>
-          </section>
-
-          {row.makeups_month > 0 && (
-            <p className="-mt-3 text-body text-ink-2" data-testid="makeups-month">
-              {t("makeupsMonth", { n: row.makeups_month })}
-            </p>
-          )}
-
-          <section data-testid="joined-section">
-            <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={joinedMin} max={today} required onValue={(v) => setJoinedPicked(v || row.joined_on)} data-testid="edit-joined" />
-            <p className="mt-1.5 text-small text-ink-3">{t("joinedEditHint")}</p>
           </section>
 
           {showDays && (
@@ -218,8 +180,7 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
 
           {discounts && (
           <section data-testid="discount-part">
-            <h3 className="text-body font-semibold text-ink">{t("discountTitle")}</h3>
-            <p className="mb-2 text-small text-ink-3">{t("discountNote")}</p>
+            <h3 className="mb-2 text-body font-semibold text-ink">{t("discountTitle")}</h3>
             <div className="flex flex-wrap gap-2">
               <button type="button" aria-pressed={pct === null && !offMode} onClick={() => { setPct(null); setOffMode(false); setOff(null); setReason(null); }} className={chip(pct === null && !offMode)}>
                 {t("noDiscount")}
@@ -266,66 +227,31 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
           </section>
           )}
 
-          <section>
-            <h3 className="text-body font-semibold text-ink">{t("inviteTitle")}</h3>
-            {s.consent_state === "parent_confirmed" ? (
-              <p className="mt-1 text-body text-success-ink" data-testid="confirmed-note">{t("confirmedNote")}</p>
-            ) : (
-              <>
-                <p className="mt-1 text-small text-ink-2">{t("inviteBody")}</p>
-                {row.invite && <p className="mt-1 text-small font-semibold text-ink-3" data-testid="invite-state">{t(`inviteState.${row.invite}`)}</p>}
-                <p className="mt-3 mb-1 text-small font-semibold text-ink-2">{t("inviteLang")}</p>
-                <div className="flex gap-2">
-                  <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")} className={chip(lang === "en")}>{t("langEn")}</button>
-                  <button type="button" aria-pressed={lang === "hi"} onClick={() => setLang("hi")} className={chip(lang === "hi")} lang="hi">{t("langHi")}</button>
-                </div>
-                <div className="mt-3 space-y-2">
-                  <Button type="button" variant="whatsapp" onClick={invite} disabled={pending} data-testid="invite">
-                    <MessageCircle aria-hidden />
-                    {t("invite")}
-                  </Button>
-                  <Button type="button" variant="secondary" onClick={copy} disabled={pending} data-testid="copy-invite">
-                    <Copy aria-hidden />
-                    {t("copyLink")}
-                  </Button>
-                  {row.invite === "ok" && (
-                    <button
-                      type="button"
-                      className="pressable inline-flex min-h-11 items-center text-body font-semibold text-ink-2 underline underline-offset-4"
-                      onClick={() => start(async () => { const r = await revokeInvite(batch.id, s.id); if (r.ok) done(t("linkStopped")); else void notify(t("failed")); })}
-                    >
-                      {t("stopLink")}
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
+          <section data-testid="joined-section">
+            <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={joinedMin} max={today} required onValue={(v) => setJoinedPicked(v || row.joined_on)} data-testid="edit-joined" />
+            <p className="mt-1.5 text-small text-ink-3">{t("joinedEditHint")}</p>
           </section>
 
-          <section className="space-y-3">
-            <h3 className="text-body font-semibold text-ink">{t("details")}</h3>
-            <div>
-              <label htmlFor={`${ids}-pn`} className="mb-1 block text-small font-semibold text-ink-2">{adults ? t("adultName") : t("parentName")}</label>
-              <input id={`${ids}-pn`} data-testid="edit-name" value={names.parent} maxLength={NAME_MAX} onChange={(e) => setNames({ ...names, parent: e.target.value })} className={input} />
-            </div>
-            {!adults && (
-              <div>
-                <label htmlFor={`${ids}-cn`} className="mb-1 block text-small font-semibold text-ink-2">{t("childName")}</label>
-                <input id={`${ids}-cn`} value={names.child} maxLength={CHILD_NAME_MAX} onChange={(e) => setNames({ ...names, child: e.target.value })} className={input} />
-              </div>
-            )}
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("ageBand")}>
-              {AGE_BANDS.map((a) => (
-                <button key={a} type="button" role="radio" aria-checked={names.age === a} onClick={() => setNames({ ...names, age: a })} className={chip(names.age === a)}>
-                  {a === "adults" ? t("adults") : a.replace("-", "–")}
+          {status !== "left" && (
+          <section>
+            <h3 className="mb-2 text-body font-semibold text-ink">{t("statusTitle")}</h3>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("statusTitle")}>
+              {(["trial", "active"] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  role="radio"
+                  aria-checked={status === st}
+                  data-testid={`status-${st}`}
+                  onClick={() => setStatusPicked(st)}
+                  className={chip(status === st)}
+                >
+                  {t(`status.${st}`)}
                 </button>
               ))}
             </div>
           </section>
-
-          <button type="button" onClick={() => setRemoving(true)} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4" data-testid="remove-student">
-            {t("remove")}
-          </button>
+          )}
         </fieldset>
       </BottomSheet>
       <ConfirmSheet
@@ -349,26 +275,8 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
         stayOpen
         onConfirm={() => {
           setDiscarding(false);
-          onOpenChange(false);
+          onClose(false);
         }}
-      />
-      <ConfirmSheet
-        open={removing}
-        onOpenChange={setRemoving}
-        title={t("removeTitle", { name: title })}
-        body={t("removeBody")}
-        confirm={t("removeYes")}
-        cancel={t("cancel")}
-        danger
-        pending={pending}
-        onConfirm={() =>
-          start(async () => {
-            const r = await deleteStudent(batch.id, s.id);
-            if (!r.ok) return void notify(t("failed"));
-            setRemoving(false);
-            done(t("removed"), true);
-          })
-        }
       />
     </>
   );

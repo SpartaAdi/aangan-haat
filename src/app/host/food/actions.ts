@@ -161,9 +161,8 @@ export async function addFoodOrder(form: FormData): Promise<void> {
 }
 
 /** Payments' own forms go back to Payments. Everywhere else the screen refreshes in place, so she keeps her spot in the list. */
-function refreshOrders(form: FormData): void {
-  for (const path of ["/host/food/orders", "/host/food/payments", "/host/today"]) revalidatePath(path);
-  if (str(form, "from") === "payments") redirect("/host/food/payments");
+function refreshOrders(): void {
+  for (const path of ["/host/food/orders", "/host/fees", "/host/today"]) revalidatePath(path);
 }
 
 export async function setFoodOrderStatus(form: FormData): Promise<void> {
@@ -173,7 +172,7 @@ export async function setFoodOrderStatus(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("food_order_set_status", { p_order: order, p_status: status });
   }
-  refreshOrders(form);
+  refreshOrders();
 }
 
 export async function setFoodOrderPaid(form: FormData): Promise<void> {
@@ -183,7 +182,7 @@ export async function setFoodOrderPaid(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("food_order_set_paid", { p_order: order, p_method: method || null });
   }
-  refreshOrders(form);
+  refreshOrders();
 }
 
 export async function deleteFoodOrder(form: FormData): Promise<void> {
@@ -192,5 +191,5 @@ export async function deleteFoodOrder(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("food_order_delete", { p_order: order });
   }
-  refreshOrders(form);
+  refreshOrders();
 }

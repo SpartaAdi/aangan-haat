@@ -225,8 +225,8 @@ export default async function TodayPage() {
               {t("notPaid")}
             </>
           );
-  const payDoor = hasClasses ? "/host/fees" : (sideDoors(open, "pay")[0]?.href ?? "/host");
-  const sayDoor = hasClasses ? "/host/message" : (sideDoors(open, "message")[0]?.href ?? "/host");
+  const payDoor = "/host/fees";
+  const sayDoor = hasClasses ? "/host/message" : (sideDoors(open)[0]?.href ?? "/host");
   const onlyShare = !hasClasses && !foods.length;
   const sayNote = hasClasses
     ? foods.length

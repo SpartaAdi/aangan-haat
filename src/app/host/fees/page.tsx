@@ -1,185 +1,111 @@
-import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { StatTile } from "@/components/aangan/StatTile";
-import { TopBar } from "@/components/aangan/TopBar";
-import { SideSwitch } from "@/components/aangan/WorkSwitch";
-import type { Locale } from "@/i18n/config";
-import { dateRange } from "@/lib/attendance/format";
-import { firstName, indiaToday } from "@/lib/attendance/rules";
-import { accountOrGuest } from "@/lib/auth/guard";
-import { dueLine, fillTemplate, monthName, monthShort, monthStart, owed, shiftMonth, type FeesMonth } from "@/lib/fees/format";
-import { loadFeatures } from "@/lib/host/features";
-import { loadMyPages } from "@/lib/host/load";
-import { loadMyUpis, sameUpiFor } from "@/lib/host/upi";
-import { formatINR } from "@/lib/rules/format";
-import { createSupabaseServer } from "@/lib/supabase/server";
-import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { PauseOffer, type PauseOfferData } from "@/components/aangan/OfferCard";
+import { TopBar } from "@/components/aangan/TopBar";
+import type { Locale } from "@/i18n/config";
+import { indiaToday } from "@/lib/attendance/rules";
+import { accountOrGuest } from "@/lib/auth/guard";
+import { loadCatalogUnpaid, type CatalogJob } from "@/lib/catalog/load";
+import { monthName, monthStart, shiftMonth, type FeeRow, type FeesMonth } from "@/lib/fees/format";
+import { feeItems, hostFirstName, saleItems } from "@/lib/fees/items";
+import { loadFoodUnpaid, loadTiffinDues, type FoodOrder, type TiffinDue } from "@/lib/food/load";
+import { loadMyPages, type MyPage } from "@/lib/host/load";
+import { loadMyUpis, sameUpiFor } from "@/lib/host/upi";
+import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "../attendance/BackToToday";
-import { FeesList } from "./FeesList";
-import { UpiCard } from "./UpiCard";
+import { FeesBoard, type BoardPage } from "./FeesBoard";
 
 export const metadata = { title: "Fees" };
 export const dynamic = "force-dynamic";
 
+const arrow = "pressable grid size-11 place-items-center rounded-chip bg-surface text-ink shadow-card aria-disabled:pointer-events-none aria-disabled:opacity-40";
+type Paid = { orders: unknown[]; dues: TiffinDue[] };
+
 /**
- * Fees (S7, host): one month's dues — Collected and Pending computed from the dues,
- * the list (parents who say they've paid first), Mark paid / Waive / Send reminder, the UPI ID parents pay to,
- * and Excel. The app never touches money: parents pay the host's own UPI ID, or cash.
- * S7c: every class page of this login, like Today (Aditya, 11 Dec). Totals are summed over them; with two or more,
- * each page gets a heading, its own UPI card and its own list. With one page the screen is as before.
+ * R2b · Fees and payments (PLAN.md §5, §7): one screen for every page that is paid for. A class page shows a month, the
+ * others the last 30 days. The app never touches money: people pay the host's own UPI ID of that page, or cash, and
+ * "paid" is her own note. ?m= the month, ?p= one page (old Payments links land here with it).
  */
-export default async function FeesPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const { m } = await searchParams;
+export default async function FeesPage({ searchParams }: { searchParams: Promise<{ m?: string; p?: string }> }) {
+  const { m, p } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/fees");
   const supabase = await createSupabaseServer();
-  const pages = (await loadMyPages(supabase)).filter((p) => p.type === "class");
-  if (!pages.length) redirect("/host");
-  const several = pages.length > 1;
-  const thisMonth = `${indiaToday().slice(0, 7)}-01`;
-  const first = shiftMonth(thisMonth, -12);
+  const mine = (await loadMyPages(supabase)).filter((x) => x.type !== "event");
+  if (!mine.length) redirect("/host");
+  const today = indiaToday();
+  const now = `${today.slice(0, 7)}-01`;
+  const first = shiftMonth(now, -12);
   const asked = monthStart(m);
-  const month = asked && asked <= thisMonth && asked >= first ? asked : thisMonth;
-  // fees_month checks each page is hers (and brings its dues up to date); one call per page, in parallel.
-  const [months, t, tr, locale, upis, td, tp, features, away] = await Promise.all([
-    Promise.all(pages.map((p) => supabase.rpc("fees_month", { p_business: p.id, p_month: month }))),
+  const month = asked && asked <= now && asked >= first ? asked : now;
+  const thisMonth = month === now;
+  const host = hostFirstName(account.profile.full_name);
+  const [t, tf, locale, upis, away, loaded] = await Promise.all([
+    getTranslations("pay"),
     getTranslations("fees"),
-    getTranslations("roster"),
     getLocale() as Promise<Locale>,
     loadMyUpis(supabase),
-    getTranslations("myData"),
-    getTranslations("feePause"),
-    loadFeatures(),
     // S13c: one card when a parent's leave covers 7+ days of this month (reads only).
-    month === thisMonth ? supabase.rpc("host_pause_offer") : null,
+    thisMonth && mine.some((x) => x.type === "class") ? supabase.rpc("host_pause_offer") : null,
+    Promise.all(mine.map((x) => (x.type === "class" ? classPage(x) : salesPage(x)))),
   ]);
   const offer = (away?.data ?? null) as PauseOfferData | null;
-  const hostFirst = firstName(account.profile.full_name);
-  const words = {
-    off: tr("offWord"),
-    reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
-    sessions: (n: number, fee: string) => t("sessions", { n, fee }),
-    paused: (from: string, to: string) => tp("paused", { dates: dateRange(from, to, locale) }),
-  };
-  const groups = pages.map((page, i) => {
-    const data = (months[i]?.data ?? { month, upi: null, collected: 0, pending: 0, waived: 0, rows: [] }) as FeesMonth;
-    const rows = data.rows.map((r) => {
-      const amount = formatINR(r.amount, locale);
-      const line = dueLine(r, locale, words);
-      const v = {
-        parent: r.parent ?? "",
-        child: r.child ?? "",
-        batch: r.batch,
-        month: monthShort(month, locale),
-        amount: r.pause ? `${amount} (${words.paused(r.pause.from, r.pause.to)})` : amount,
-        // The reminder asks for this row's own page's UPI ID.
-        upi: data.upi ?? "",
-        host: hostFirst || page.name,
-      };
-      const tpl = t.raw(r.parent ? (r.child ? "wa.withChild" : "wa.noChild") : r.child ? "wa.noParent" : "wa.nobody") as string;
-      const text = [fillTemplate(tpl, v), data.upi ? fillTemplate(t.raw("wa.upi") as string, v) : null, fillTemplate(t.raw("wa.sign") as string, v)]
-        .filter(Boolean)
-        .join("\n");
-      return {
-        id: r.id,
-        // S12a (Q3): a parent took back the child's details → the fee row stays, with no name or phone.
-        title: r.child ?? r.parent ?? (r.phone ? t("noName", { tail: r.phone.slice(-4) }) : td("removedStudent")),
-        sub: [r.child && r.parent ? t("parentOf", { name: r.parent }) : null, r.batch].filter(Boolean).join(" · "),
-        // Only when it adds something (a discount or per-class sum): not the same amount twice (S7b audit).
-        // A waived row shows ₹0, so there the line is the only place the usual fee still appears: keep it.
-        line: r.status !== "waived" && line === amount ? "" : line,
-        // "No fee this month" shows ₹0, not the month's fee next to a "No fee" chip; the line keeps the usual fee.
-        amount: formatINR(owed(r), locale),
-        status: r.status,
-        method: r.method,
-        said: r.parent_said_at !== null,
-        left: r.left,
-        // S13c: monthly fees only, while unpaid (the parent hasn't tapped "I've paid"); an existing pause stays editable.
-        pause:
-          r.cycle === "monthly" && r.status === "due" && r.parent_said_at === null && r.phone && r.base > 0 && (features.tools.scheduling || r.pause)
-            ? { href: `/host/fees/pause?e=${r.enrollment}&m=${month.slice(0, 7)}`, label: tp(r.pause ? "change" : "link") }
-            : null,
-        remind: r.phone ? whatsappMessaging.whatsappLink(text, r.phone) : null,
-      };
-    });
-    return { page, data, rows };
-  });
-  const collected = groups.reduce((n, g) => n + g.data.collected, 0);
-  const pending = groups.reduce((n, g) => n + g.data.pending, 0);
-  const anyRows = groups.some((g) => g.rows.length > 0);
-  const isThisMonth = month === thisMonth;
+  // A closed page stays only while something of it is still written here.
+  const pages = loaded.filter((x) => !x.closed || x.items.length > 0 || x.earlier.length > 0).map((x) => ({ ...x, same: sameUpiFor(upis, x.id) }));
+  const kinds = { fees: mine.some((x) => x.type === "class" && !x.closed_at) || pages.some((x) => x.kind === "class"), sales: pages.some((x) => x.kind !== "class") };
+  const start = pages.length > 1 ? (pages.find((x) => x.id === p)?.id ?? null) : null;
+  const to = (month: string) => `/host/fees?m=${month.slice(0, 7)}`;
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackToToday />} />
-      <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12">
-        <SideSwitch door="pay" at={null} />
-        <header className="flex items-center justify-between gap-2" data-testid="fees-month">
-          <Link
-            href={month > first ? `/host/fees?m=${shiftMonth(month, -1).slice(0, 7)}` : "#"}
-            prefetch={false}
-            aria-disabled={month <= first}
-            aria-label={t("prevMonth")}
-            className="pressable grid size-11 place-items-center rounded-chip bg-surface text-ink shadow-card aria-disabled:pointer-events-none aria-disabled:opacity-40"
-            data-testid="fees-prev"
-          >
-            <ChevronLeft className="size-5" aria-hidden />
-          </Link>
-          <h1 className="min-w-0 text-center font-display text-h2 text-ink" data-testid="fees-month-name">
-            {monthName(month, locale)}
-          </h1>
-          <Link
-            href={isThisMonth ? "#" : `/host/fees?m=${shiftMonth(month, 1).slice(0, 7)}`}
-            prefetch={false}
-            aria-disabled={isThisMonth}
-            aria-label={t("nextMonth")}
-            className="pressable grid size-11 place-items-center rounded-chip bg-surface text-ink shadow-card aria-disabled:pointer-events-none aria-disabled:opacity-40"
-            data-testid="fees-next"
-          >
-            <ChevronRight className="size-5" aria-hidden />
-          </Link>
-        </header>
-        {!several && groups[0]?.page.name && <p className="-mt-3 text-center text-small text-ink-3">{groups[0].page.name}</p>}
-
-        {/* Side by side wherever a lakh-sized total still fits on one line, also with Bigger text. */}
-        <section className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3" aria-label={t("summary")}>
-          <StatTile value={formatINR(collected, locale)} label={t("collected")} tone="success" className="[&>p:first-child]:text-h2" />
-          <StatTile value={formatINR(pending, locale)} label={t("pending")} tone={pending > 0 ? "warn" : "default"} className="[&>p:first-child]:text-h2" />
-        </section>
-
-        {offer && <PauseOffer offer={offer} month={month.slice(0, 7)} />}
-
-        {several ? (
-          groups.map((g, i) => (
-            <section key={g.page.id} aria-labelledby={`fees-page-${i}`} className="space-y-3 pt-2" data-testid="fees-page">
-              <h2 id={`fees-page-${i}`} className="break-words font-display text-h2 text-ink" data-testid="fees-page-name">
-                {g.page.name}
-              </h2>
-              <UpiCard pageId={g.page.id} upi={g.data.upi} label={g.page.name} same={sameUpiFor(upis, g.page.id)} />
-              <FeesList rows={g.rows} scope={`p${i}-`} />
-            </section>
-          ))
-        ) : groups[0] ? (
-          <>
-            <UpiCard pageId={groups[0].page.id} upi={groups[0].data.upi} same={sameUpiFor(upis, groups[0].page.id)} />
-            <FeesList rows={groups[0].rows} />
-          </>
-        ) : null}
-
-        {anyRows && (
-          <form method="post" action="/host/fees/export" className="space-y-1">
-            <input type="hidden" name="m" value={month.slice(0, 7)} />
-            <button type="submit" className="pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="fees-export">
-              <Download className="size-4" aria-hidden />
-              {t("export")}
-            </button>
-            <p className="text-small text-ink-3">{t("exportNote")}</p>
-          </form>
-        )}
+      <TopBar main title={kinds.fees ? (kinds.sales ? t("titleBoth") : tf("title")) : (await getTranslations("food"))("payTitle")} start={<BackToToday />} />
+      <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12">
+        <FeesBoard
+          key={month}
+          pages={pages}
+          start={start}
+          day={today}
+          month={month.slice(0, 7)}
+          monthName={monthName(month, locale)}
+          thisMonth={thisMonth}
+          months={
+            <div className="flex items-center justify-between gap-2" data-testid="fees-month">
+              <Link href={month > first ? to(shiftMonth(month, -1)) : "#"} prefetch={false} aria-disabled={month <= first} aria-label={tf("prevMonth")} className={arrow} data-testid="fees-prev">
+                <ChevronLeft className="size-5" aria-hidden />
+              </Link>
+              <h2 className="min-w-0 text-center font-display text-h2 text-ink" data-testid="fees-month-name">{monthName(month, locale)}</h2>
+              <Link href={thisMonth ? "#" : to(shiftMonth(month, 1))} prefetch={false} aria-disabled={thisMonth} aria-label={tf("nextMonth")} className={arrow} data-testid="fees-next">
+                <ChevronRight className="size-5" aria-hidden />
+              </Link>
+            </div>
+          }
+          offer={offer && <PauseOffer offer={offer} month={month.slice(0, 7)} />}
+        />
       </main>
     </>
   );
+
+  // fees_month and the others check that each page is hers; one call per page, all side by side.
+  async function classPage(x: MyPage): Promise<Omit<BoardPage, "same">> {
+    const [now, before] = await Promise.all([supabase.rpc("fees_month", { p_business: x.id, p_month: month }), thisMonth ? supabase.rpc("fees_earlier", { p_business: x.id }) : null]);
+    const data = (now.data ?? { upi: null, collected: 0, pending: 0, rows: [] }) as Pick<FeesMonth, "upi" | "collected" | "pending" | "rows">;
+    const page = { id: x.id, name: x.name, upi: data.upi };
+    const [items, earlier] = await Promise.all([feeItems(data.rows, page, month, host), feeItems((before?.data ?? []) as (FeeRow & { period: string })[], page, month, host, true)]);
+    return { ...page, kind: "class", closed: !!x.closed_at, items, earlier, received: data.collected, toCome: data.pending };
+  }
+  async function salesPage(x: MyPage): Promise<Omit<BoardPage, "same">> {
+    const food = x.type === "food";
+    const [upi, unpaid, dues, done] = await Promise.all([
+      supabase.rpc("food_upi", { p_business: x.id }).then((r) => (typeof r.data === "string" ? r.data : null)),
+      food ? loadFoodUnpaid(supabase, x.id) : loadCatalogUnpaid(supabase, x.id),
+      food ? loadTiffinDues(supabase, x.id) : [],
+      supabase.rpc("payments_paid", { p_business: x.id }).then((r) => (r.data ?? { orders: [], dues: [] }) as Paid),
+    ]);
+    const page = { id: x.id, name: x.name, upi };
+    const items = await saleItems(page, food ? { food: [...unpaid, ...done.orders] as FoodOrder[] } : { jobs: [...unpaid, ...done.orders] as CatalogJob[] }, [...dues, ...done.dues]);
+    const sum = (paid: boolean) => items.filter((i) => (i.state === "paid") === paid).reduce((n, i) => n + i.amount, 0) / 100;
+    return { ...page, kind: x.type as "food" | "service" | "made", closed: !!x.closed_at, items, earlier: [], received: sum(true), toCome: sum(false) };
+  }
 }

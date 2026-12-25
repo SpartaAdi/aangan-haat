@@ -19,6 +19,7 @@ import { whatsappMessaging } from "@/lib/adapters/messaging";
 import type { Account } from "@/lib/auth/account";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { PAGE_COOKIE, hasHostToday, loadChecklist, loadHostPages, type HostPageItem, loadMyPages, loadOpensWeek, pickPage, type MyPage } from "@/lib/host/load";
+import { feesDoor } from "@/lib/host/work";
 import { labelsFrom, timingsLine } from "@/lib/host/timings";
 import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
@@ -46,8 +47,6 @@ const card = "rounded-card bg-surface p-4 shadow-card";
 const link = "pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4";
 /** One login runs up to three pages (Aditya, 10 Dec). */
 const MAX_PAGES = 3;
-/** Where a page's UPI ID is kept: on the screen that asks for the money. */
-const UPI_AT: Partial<Record<MyPage["type"], string>> = { class: "/host/fees", food: "/host/food/payments", service: "/host/catalog/payments", made: "/host/catalog/payments" };
 
 /**
  * My page, the third tab (S-06; R2a's first new shape). Its state first: live (share it), a draft (what is left to do), or
@@ -393,7 +392,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         <section data-testid="page-settings">
           <h2 className="font-display text-h2 text-ink">{tp("settings")}</h2>
           <ul className="lines">
-            {UPI_AT[page.type] && <ListRow href={UPI_AT[page.type]!} icon={<IndianRupee aria-hidden />} title={tfee("upiTitle")} note={upi ? <span className="break-all">{upi}</span> : notAdded} soft={!upi} data-testid="edit-upi" />}
+            {page.type !== "event" && <ListRow href={feesDoor(page.id)} icon={<IndianRupee aria-hidden />} title={tfee("upiTitle")} note={upi ? <span className="break-all">{upi}</span> : notAdded} soft={!upi} data-testid="edit-upi" />}
             {page.status === "live" && (!features || features.poster) && <ListRow href="/host/poster" icon={<QrCode aria-hidden />} title={tp("poster")} note={tp("posterNote")} data-testid="poster-link" />}
           </ul>
           {openPages < MAX_PAGES ? (

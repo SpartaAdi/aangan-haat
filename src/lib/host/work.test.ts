@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageDoor, tabWordChanged, workLists, workTab, type WorkPage } from "./work";
+import { pageDoor, sideDoors, tabWordChanged, workLists, workTab, type WorkPage } from "./work";
 
 const p = (id: string, type: WorkPage["type"], x: Partial<WorkPage> = {}): WorkPage => ({ id, type, name: `Page ${id}`, closed_at: null, created_at: "2026-12-01T06:00:00Z", ...x });
 
@@ -27,9 +27,14 @@ describe("R2a · the second tab carries the word for what the host runs", () => 
   });
   it("two pages of the same kind: the door chooses the page first", () => {
     const pages = [p("s", "service"), p("m", "made"), p("f", "food")];
-    expect(pageDoor(pages, pages[1]!, "pay")).toBe("/host/go/page/m?to=pay");
-    expect(pageDoor(pages, pages[2]!, "pay")).toBe("/host/food/payments");
+    expect(pageDoor(pages, pages[1]!, "work")).toBe("/host/go/page/m?to=work");
+    expect(pageDoor(pages, pages[2]!, "work")).toBe("/host/food/orders");
     expect(pageDoor([pages[0]!, { ...pages[1]!, closed_at: "2026-12-02T00:00:00Z" }], pages[0]!, "message")).toBe("/host/catalog/share");
+  });
+  it("R2b: Fees and payments is one screen, opened on the page's own chip; Message has a door per page", () => {
+    const pages = [p("f", "food"), p("c", "class"), p("s", "service"), p("e", "event")];
+    for (const x of pages.slice(0, 3)) expect(pageDoor(pages, x, "pay")).toBe(`/host/fees?p=${x.id}`);
+    expect(sideDoors(pages).map((d) => [d.word, d.page, d.href])).toEqual([["parents", "c", "/host/message"], ["menu", "f", "/host/food/message"], ["share", "s", "/host/catalog/share"]]);
   });
   it("says that the word changed only on the day it does (India time)", () => {
     const old = p("a", "class");

@@ -30,17 +30,17 @@ export async function WorkSwitch({ at }: { at: string | null }) {
   );
 }
 
-/** The same buttons on top of Fees / Payments and Message, for a host with more than one of them. `at`: the page shown. */
-export async function SideSwitch({ door, at }: { door: "pay" | "message"; at: string | null }) {
-  const doors = sideDoors(await loadMyPagesOnce(), door);
+/** The same buttons on top of Message, for a host with more than one page to write for. `at`: the page shown. */
+export async function MessageSwitch({ at }: { at: string }) {
+  const doors = sideDoors(await loadMyPagesOnce());
   if (doors.length < 2) return null;
   const t = await getTranslations("sideDoor");
   return (
     <DoorSwitch
-      label={t(door)}
+      label={t("message")}
       doors={doors.map((d) => ({
         href: d.href,
-        label: d.name && doors.filter((x) => x.word === d.word).length > 1 ? d.name : t(d.word),
+        label: doors.filter((x) => x.word === d.word).length > 1 ? d.name : t(d.word),
         on: d.page === at,
         testId: `door-${d.word}`,
       }))}

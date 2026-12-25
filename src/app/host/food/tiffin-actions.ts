@@ -130,15 +130,3 @@ export async function cancelSellerNotice(form: FormData): Promise<void> {
   await supabase.rpc("tiffin_notice_cancel", { p_id: id });
   done();
 }
-
-/** Payments › a tiffin due marked paid (UPI / cash / other): her own record (locked rule 5). */
-export async function setDuePaid(form: FormData): Promise<void> {
-  const due = str(form, "due");
-  const method = str(form, "method");
-  if (!UUID.test(due) || !["upi", "cash", "other"].includes(method)) redirect("/host/food/payments");
-  const supabase = await db();
-  await supabase.rpc("tiffin_due_set", { p_due: due, p_method: method });
-  revalidatePath("/host/food/payments");
-  revalidatePath("/host/today");
-  redirect("/host/food/payments");
-}

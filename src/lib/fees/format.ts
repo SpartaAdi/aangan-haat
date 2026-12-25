@@ -62,6 +62,12 @@ export function monthName(period: string, locale: Locale): string {
   );
 }
 
+/** "December" in the running year, "November 2025" in another one. */
+export function monthWord(period: string, today: string, locale: Locale): string {
+  if (period.slice(0, 4) !== today.slice(0, 4)) return monthName(period, locale);
+  return new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { month: "long", timeZone: "UTC" }).format(new Date(`${period.slice(0, 7)}-01T00:00:00Z`));
+}
+
 /** "Dec 2026" — short, for the UPI note and the reminder. */
 export function monthShort(period: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { month: "short", year: "numeric", timeZone: "UTC" }).format(

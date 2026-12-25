@@ -7,7 +7,6 @@ import { indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFeeStates } from "@/lib/fees/open";
 import { loadClassesAndChanges } from "@/lib/host/classes-load";
-import { loadFeatures } from "@/lib/host/features";
 import { loadMyPagesOnce, loadPageOfBatch } from "@/lib/host/load";
 import { loadLevelsState } from "@/lib/levels/load";
 import { loadBatch, loadRoster } from "@/lib/roster/load";
@@ -36,11 +35,10 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
   const today = indiaToday();
-  const [t, locale, rows, features, wait, lv, plan, fees, mine] = await Promise.all([
+  const [t, locale, rows, wait, lv, plan, fees, mine] = await Promise.all([
     getTranslations("students"),
     getLocale() as Promise<Locale>,
     loadRoster(supabase, page.id, batch.id, batch.days),
-    loadFeatures(),
     loadWaitlistState(supabase, batch.id),
     loadLevelsState(batch.id),
     loadClassesAndChanges(supabase, [page.id], today),
@@ -73,8 +71,6 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
         <RosterView
           batch={card}
           rows={rows.map((row) => ({ row, facts: <StudentFacts key={row.enrollment_id} row={row} batch={card} fee={fees.states.get(row.enrollment_id) ?? null} locale={locale} /> }))}
-          locale={locale}
-          discounts={features.discounts}
         />
       </main>
     </>

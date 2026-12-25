@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { FamiliesOffer } from "@/components/aangan/OfferCard";
 import { TopBar } from "@/components/aangan/TopBar";
-import { SideSwitch } from "@/components/aangan/WorkSwitch";
+import { MessageSwitch } from "@/components/aangan/WorkSwitch";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
 import { addDays, indiaToday, weekday } from "@/lib/attendance/rules";
@@ -130,7 +130,7 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
       <TopBar title={t("title")} start={<BackToToday />} />
       {!q.kind && (
         <div className="mx-auto max-w-lg px-4 pt-2 empty:hidden">
-          <SideSwitch door="message" at={page.id} />
+          <MessageSwitch at={page.id} />
         </div>
       )}
       {saved && (

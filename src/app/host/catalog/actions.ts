@@ -177,9 +177,8 @@ export async function addCatalogJob(form: FormData): Promise<void> {
 }
 
 /** Payments' own forms go back to Payments. Everywhere else the screen refreshes in place, so she keeps her spot in the list. */
-function refreshJobs(form: FormData): void {
-  for (const path of ["/host/catalog/jobs", "/host/catalog/payments", "/host/catalog", "/host/today"]) revalidatePath(path);
-  if (str(form, "from") === "payments") redirect("/host/catalog/payments");
+function refreshJobs(): void {
+  for (const path of ["/host/catalog/jobs", "/host/fees", "/host/catalog", "/host/today"]) revalidatePath(path);
 }
 
 export async function setCatalogJobStatus(form: FormData): Promise<void> {
@@ -189,7 +188,7 @@ export async function setCatalogJobStatus(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("catalog_job_set_status", { p_job: job, p_status: status });
   }
-  refreshJobs(form);
+  refreshJobs();
 }
 
 export async function setCatalogJobPaid(form: FormData): Promise<void> {
@@ -199,7 +198,7 @@ export async function setCatalogJobPaid(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("catalog_job_set_paid", { p_job: job, p_method: method || null });
   }
-  refreshJobs(form);
+  refreshJobs();
 }
 
 export async function deleteCatalogJob(form: FormData): Promise<void> {
@@ -208,5 +207,5 @@ export async function deleteCatalogJob(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("catalog_job_delete", { p_job: job });
   }
-  refreshJobs(form);
+  refreshJobs();
 }

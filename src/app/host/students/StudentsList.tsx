@@ -5,13 +5,12 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import { findStudents } from "./find";
 import { StudentRow, useFreshList, type RosterBatch, type StudentItem } from "./StudentRow";
 
 // The card (a sheet) loads on the first tap on a name.
-const StudentSheet = dynamic(() => import("../batches/[id]/StudentSheet").then((m) => m.StudentSheet), { ssr: false });
+const StudentCard = dynamic(() => import("./StudentCard").then((m) => m.StudentCard), { ssr: false });
 
 /** The find box shows from this many students; a shorter list is read faster than it is searched. */
 const FIND_FROM = 9;
@@ -24,7 +23,7 @@ const addLink = "pressable inline-flex min-h-11 items-center gap-1.5 text-body f
  * R2a · everyone in one list. The strips (one per batch) come ready from the server; here is only what answers at once:
  * the find box, the batch chips, the pieces. The chosen batch stands in the address (?b=), so Back returns to it.
  */
-export function StudentsList({ batches, items, strips, start, locale, discounts }: { batches: RosterBatch[]; items: StudentItem[]; strips: Record<string, ReactNode>; start: string | null; locale: Locale; discounts: boolean }) {
+export function StudentsList({ batches, items, strips, start }: { batches: RosterBatch[]; items: StudentItem[]; strips: Record<string, ReactNode>; start: string | null }) {
   const t = useTranslations("roster");
   const ts = useTranslations("students");
   const [picked, setPicked] = useState(start);
@@ -169,7 +168,7 @@ export function StudentsList({ batches, items, strips, start, locale, discounts 
         </section>
       )}
       {open && (
-        <StudentSheet key={open.row.enrollment_id} open onOpenChange={(o) => !o && setOpenId(null)} row={open.row} batch={open.batch} locale={locale} discounts={discounts} />
+        <StudentCard key={open.row.enrollment_id} enrollment={open.row.enrollment_id} name={open.row.student.child_first_name ?? ""} row={open.row} batch={open.batch} onClose={() => setOpenId(null)} />
       )}
     </>
   );
