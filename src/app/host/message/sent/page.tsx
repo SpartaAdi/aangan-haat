@@ -6,14 +6,12 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
-import { addDays, indiaToday, isIsoDate } from "@/lib/attendance/rules";
+import { indiaToday, isIsoDate } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/time-range";
-import { AHEAD_DAYS } from "@/lib/message/compose";
 import { isSay } from "@/lib/message/ready";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { loadHostTrials } from "@/lib/trials/load";
-import { trialsBetween } from "@/lib/trials/rules";
+import { trialsWaiting } from "@/lib/trials/waiting";
 import { BackToToday } from "../../attendance/BackToToday";
 import { AskButtons } from "../../fees/AskButtons";
 import { Bubble } from "../words";
@@ -25,7 +23,7 @@ export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f-]{36}$/i;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 type Q = Partial<Record<"m" | "did" | "on" | "from" | "to" | "days" | "slots" | "still", string>>;
-type Sent = { batch: string | null; body: string; app: number; whatsapp: WaRow[] };
+type Sent = { page: string; batch: string | null; body: string; app: number; whatsapp: WaRow[] };
 
 /**
  * R2b (part 2) · what one step did and whom it reached. Its own address, read from the database: it is still here after
@@ -60,15 +58,10 @@ export default async function SentPage({ searchParams }: { searchParams: Promise
           : t("did.own");
 
   // S13g1: someone with a free trial on a day that has just changed. Aangan shows them the change.
-  const today = indiaToday();
-  const [trials, cancelled] = await Promise.all([
-    did === "own" || did === "extra" || did === "soff" ? [] : loadHostTrials(supabase),
-    did === "no" && on && on >= today && m.batch ? supabase.from("batch_cancel").select("session_date").eq("batch_id", m.batch).eq("session_date", on).maybeSingle() : null,
+  const [waiting, cancelled] = await Promise.all([
+    trialsWaiting(supabase, { did, page: m.page, batch: m.batch, on, from, to }),
+    did === "no" && on && on >= indiaToday() && m.batch ? supabase.from("batch_cancel").select("session_date").eq("batch_id", m.batch).eq("session_date", on).maybeSingle() : null,
   ]);
-  const ofPage = m.batch ? [m.batch] : did === "hol" ? (((await supabase.from("batch").select("id, business_id").eq("active", true)).data ?? []) as { id: string; business_id: string }[]).filter((b) => b.business_id === (data as { page: string }).page).map((b) => b.id) : [];
-  const [t1, t2] = did === "hol" ? [from, to] : did === "week" ? [from, addDays(today, AHEAD_DAYS)] : [on, on];
-  const off = did === "no" || did === "xoff" || did === "hol";
-  const waiting = t1 && t2 ? ofPage.reduce((n, b) => n + trialsBetween(trials, b, t1, t2, off), 0) : 0;
 
   return (
     <>

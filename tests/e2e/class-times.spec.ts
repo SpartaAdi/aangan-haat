@@ -1,12 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, noHorizontalOverflow, untilLive } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow } from "./helpers";
 import { fastSignIn } from "./fast-signin";
+import { otherTime, pickDay, tellParents } from "./tell-helpers";
 
 /**
  * S6d · Class time changes — against the LOCAL Supabase.
  * Edit batch → a different time on one weekday → the batch, Your page and the public page show both times ·
- * Change time for one day → Tell parents (WhatsApp with no number, Copy) and it is listed · today's change shows on
+ * Change time for one day → saved and told in one tap (R2b), and it is listed · today's change shows on
  * Today and in the Mark attendance header · the parent's class screen lists the changes · Remove → back to usual ·
  * a date past 60 days is refused. Rules, RLS and the notice window: pgTAP s6d_class_times.
  */
@@ -95,20 +96,18 @@ test.describe("S6d · Class time changes", () => {
     await expect(p.locator("body")).toContainText("5–6 PM");
   });
 
-  test("2 · Change time for one day (day after tomorrow) → Message step 2 (S8): the usual time in the text", async () => {
+  test("2 · Change time for one day (day after tomorrow) → the message has the new and the usual time; one tap saves and tells", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("change-time-link").click();
     await p.waitForURL(`**/host/batches/${batchId}/time`);
     await expect(p.getByTestId("time-none")).toBeVisible();
-    await p.getByTestId("time-date-chip").nth(2).click();
+    await pickDay(p, addDays(TODAY, 2));
     await expect(p.getByTestId("time-usual")).toHaveText("Usually 5–6 PM");
-    await p.getByTestId("time-from").selectOption("19:00");
+    await otherTime(p, "19:00");
     await expect(p.getByTestId("time-to")).toHaveValue("20:00");
-    await p.getByTestId("time-save").click();
-    // S8 replaced the Tell parents card: Save goes to Message step 2 with the text filled (Share/Copy there: s8-message).
-    await p.waitForURL("**/host/message?**");
-    const text = await p.getByTestId("msg-text").inputValue();
+    await tellParents(p);
+    const text = (await p.getByTestId("msg-body").textContent())!;
     expect(text).toContain(BATCH);
     expect(text).toContain("7–8 PM (usually 5–6 PM)");
     expect(text).toContain(PAGE);
@@ -123,11 +122,9 @@ test.describe("S6d · Class time changes", () => {
   test("3 · Today's class moved → Today shows “Time changed today”; Mark attendance header shows the new time", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}/time`);
-    await p.getByTestId("time-date-chip").first().click();
-    await p.getByTestId("time-from").selectOption("20:00");
-    await p.getByTestId("time-save").click();
-    await p.waitForURL("**/host/message?**");
-    await expect(p.getByTestId("msg-text")).toBeVisible(); // Message has loaded (WebKit: a goto during it gets cut off)
+    await pickDay(p, TODAY);
+    await otherTime(p, "20:00");
+    await tellParents(p);
     await p.goto(`/host/batches/${batchId}/time`);
     await expect(p.getByTestId("time-item")).toHaveCount(2);
     await p.goto("/host/today");
@@ -154,15 +151,15 @@ test.describe("S6d · Class time changes", () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}/time`);
     await p.getByTestId("time-remove").first().click();
-    await expect.poll(() => sql(`select count(*) from public.batch_time_change where batch_id = '${batchId}' and session_date = '${TODAY}'`)).toBe("0");
-    await expect(p.getByTestId("time-item")).toHaveCount(1);
-    // S8: "Tell parents" now opens Message step 2 with the back-to-usual text.
-    await p.getByTestId("time-tell-after-remove").click();
-    await p.waitForURL("**/host/message?**");
-    await expect(p.getByTestId("msg-text")).toHaveValue(/back at the usual time, 5–6 PM/);
+    // R2b: the message stands there first; one tap takes the change back and tells.
+    await expect(p.getByTestId("msg-ready")).toHaveText(/back at the usual time, 5–6 PM/);
+    await tellParents(p);
+    expect(sql(`select count(*) from public.batch_time_change where batch_id = '${batchId}' and session_date = '${TODAY}'`)).toBe("0");
     await p.goto(`/host/batches/${batchId}/time`);
-    await untilLive(p.getByTestId("time-date")); // WebKit wipes a date typed before the screen is live
-    await p.getByTestId("time-date").fill(addDays(TODAY, 61));
-    await expect(p.getByTestId("time-problem")).toHaveText("Pick a date from today up to 60 days ahead.");
+    await expect(p.getByTestId("time-item")).toHaveCount(1);
+    await pickDay(p, addDays(TODAY, 61));
+    await expect(p.getByTestId("time-no-class")).toHaveText("Pick a date from today up to 60 days ahead.");
+    await p.getByTestId("msg-send").click();
+    await expect(p.getByTestId("msg-problem")).toHaveText("Pick a date from today up to 60 days ahead.");
   });
 });

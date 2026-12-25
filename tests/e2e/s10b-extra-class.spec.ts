@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase, localEnv, noHorizontalOverflow, settled, untilLive } from "./helpers";
+import { hasLocalSupabase, localEnv, noHorizontalOverflow, settled } from "./helpers";
 import { fastSignIn } from "./fast-signin";
+import { pickDay, tellParents } from "./tell-helpers";
 import { addDays, digits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
@@ -116,21 +117,20 @@ test.describe("S10b · extra class today", () => {
     expect(sql(`select days::text from public.batch where id = '${batchId}'`)).toBe(`{${OTHER}}`);
   });
 
-  test("S10b-1 · no class today → Extra class today → 1 batch (0 taps) → Save; weekdays unchanged; Today, Mark attendance and the parent show it", async () => {
+  test("S10b-1 · no class today → Extra class today → 1 batch (0 taps) → Save and tell; weekdays unchanged; Today, Mark attendance and the parent show it", async () => {
     const p = host.page;
     await p.goto("/host/today");
     await expect(p.getByText("No classes today")).toBeVisible();
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3); // never a 4th tile
     await expect(p.getByTestId("lead-extra")).toHaveText("Extra class today");
     await p.getByTestId("lead-extra").click(); // tap 1
-    await p.waitForURL("**/host/today/extra");
+    await p.waitForURL((u) => u.pathname === "/host/today/extra");
     await expect(p.getByTestId("extra-batch-name")).toHaveText(batchName); // one batch: no pick step
-    await expect(p.getByTestId("extra-day")).toHaveCount(1);
-    await expect(p.getByTestId("extra-day").locator("input")).toBeChecked();
-    await expect(p.getByTestId("extra-from")).toHaveValue("17:00");
-    await expect(p.getByTestId("extra-to")).toHaveValue("18:00");
-    await p.getByTestId("extra-save").click(); // tap 2
-    await p.waitForURL((u) => u.pathname === "/host/message");
+    await expect(p.getByTestId("day-chip").locator("input:checked")).toHaveValue(TODAY);
+    await expect(p.getByTestId("time-chip").first()).toHaveText("5–6 PM");
+    await expect(p.getByTestId("time-chip").first().locator("input")).toBeChecked();
+    await expect(p.getByTestId("msg-send")).toHaveText("Save and tell 2 parents");
+    await tellParents(p); // tap 2
     expect(sql(`select session_date || ' ' || start_time || '-' || end_time from public.batch_extra_session where batch_id = '${batchId}'`)).toBe(`${TODAY} 17:00-18:00`);
     expect(sql(`select days::text from public.batch where id = '${batchId}'`)).toBe(`{${OTHER}}`);
     // Edit batch shows the same weekdays (today not ticked).
@@ -157,19 +157,29 @@ test.describe("S10b · extra class today", () => {
     await expect(pp.getByTestId("my-class-extra")).toContainText("Extra class ·");
   });
 
-  test("S10b-2 · after Save, Message step 2 opens prefilled; skipping it sends nothing", async () => {
+  test("S10b-2 · the message stands on the screen before the tap; leaving sends and saves nothing, the tap does both", async () => {
     sql(`delete from public.batch_extra_session where batch_id = '${batchId}'`);
     const p = host.page;
     await p.goto("/host/today/extra");
     await expect(p.getByTestId("extra-form")).toBeVisible();
-    await p.getByTestId("extra-save").click();
-    await p.waitForURL((u) => u.pathname === "/host/message");
-    await expect(p.getByTestId("extra-saved")).toContainText("Extra class added for");
-    await expect(p.getByTestId("msg-text")).toHaveValue(new RegExp(`Extra class: ${batchName} · .*5–6 PM`));
-    const before = sql(`select count(*) from public.host_message where business_id = '${businessId}'`);
-    await p.goto("/host/today"); // skip: no message
-    await expect(p.getByTestId("today-batch").first()).toBeVisible();
-    expect(sql(`select count(*) from public.host_message where business_id = '${businessId}'`)).toBe(before);
+    // R2b: the screen opens on the next free day, not today, unless the address names today.
+    await expect(p.getByTestId("day-chip").locator("input:checked")).toHaveValue(addDays(TODAY, 2));
+    await pickDay(p, TODAY);
+    await expect(p.getByTestId("msg-ready")).toHaveText(new RegExp(`Extra class: ${batchName} · .*5–6 PM`));
+    const messages = () => sql(`select count(*) from public.host_message where business_id = '${businessId}'`);
+    const before = messages();
+    await p.goto("/host/today"); // leaves without the tap
+    await expect(p.getByTestId("lead-extra")).toBeVisible();
+    expect(messages()).toBe(before);
+    expect(sql(`select count(*) from public.batch_extra_session where batch_id = '${batchId}'`)).toBe("0");
+    await p.getByTestId("lead-extra").click();
+    await p.waitForURL((u) => u.pathname === "/host/today/extra");
+    await tellParents(p);
+    await expect(p.getByTestId("msg-did")).toContainText("Extra class on");
+    await expect(p.getByTestId("msg-body")).toHaveText(new RegExp(`Extra class: ${batchName} · .*5–6 PM`));
+    expect(Number(messages())).toBe(Number(before) + 1);
+    await expect(p.getByTestId("msg-share-wa")).toBeVisible(); // then WhatsApp or Copy (locked rule 3)
+    await expect(p.getByTestId("msg-share-copy")).toBeVisible();
   });
 
   test("S10b-4 · per class: present on the extra date adds one class fee; monthly: unchanged", async () => {
@@ -201,27 +211,23 @@ test.describe("S10b · extra class today", () => {
     expect(monthly()).toBe(monthlyBefore === "none" ? "1500" : monthlyBefore);
   });
 
-  test("S10b-5 · Cancel one day on an extra date removes it; once marked, refused with the red line", async () => {
+  test("S10b-5 · No class on an extra date removes it; once marked, refused with the red line", async () => {
     const later = addDays(TODAY, 2); // never a weekly class day (the batch runs tomorrow's weekday only)
     sql(`insert into public.batch_extra_session (batch_id, session_date, start_time, end_time) values ('${batchId}', '${later}', '17:00', '18:00')`);
     const p = host.page;
-    await p.goto(`/host/batches/${batchId}/time?cancel=1`);
-    await expect(p.getByTestId("time-save")).toBeVisible();
-    await expect(p.getByTestId("time-item").and(p.locator('[data-extra="1"]'))).toHaveCount(2); // today + later, in Coming up
-    // Type only once the screen is live: a date typed before React starts is lost and Save stays off (seen once on iPhone).
-    await untilLive(p.getByTestId("time-date"));
-    await p.getByTestId("time-date").fill(later);
-    await p.getByTestId("time-save").click();
-    await p.waitForURL((u) => u.pathname === "/host/message" && u.searchParams.get("kind") === "cancel");
+    await p.goto(`/host/batches/${batchId}/time`);
+    await expect(p.getByTestId("time-item").and(p.locator('[data-undo="xoff"]'))).toHaveCount(2); // today + later, in Coming up
+    await p.goto(`/host/message?kind=cancel&batch=${batchId}`);
+    await pickDay(p, later);
+    await tellParents(p);
     expect(sql(`select count(*) from public.batch_extra_session where batch_id = '${batchId}' and session_date = '${later}'`)).toBe("0");
     expect(sql(`select count(*) from public.batch_cancel where batch_id = '${batchId}' and session_date = '${later}'`)).toBe("0");
     // Today's extra class has a mark (S10b-4): refused.
-    await p.goto(`/host/batches/${batchId}/time?cancel=1`);
-    await expect(p.getByTestId("time-save")).toBeVisible();
-    await untilLive(p.getByTestId("time-date"));
-    await p.getByTestId("time-date").fill(TODAY);
-    await p.getByTestId("time-save").click();
-    await expect(p.getByTestId("time-problem")).toHaveText("Someone is already marked for that day, so it can't be cancelled.");
+    await p.goto(`/host/message?kind=cancel&batch=${batchId}`);
+    await pickDay(p, TODAY);
+    await expect(p.getByTestId("msg-no-day")).toHaveText("Someone is already marked today, so today's class can't be cancelled.");
+    await p.getByTestId("msg-send").click();
+    await expect(p.getByTestId("msg-problem")).toHaveText("Someone is already marked for that day, so it can't be cancelled.");
     expect(sql(`select count(*) from public.batch_extra_session where batch_id = '${batchId}' and session_date = '${TODAY}'`)).toBe("1");
   });
 
@@ -229,16 +235,16 @@ test.describe("S10b · extra class today", () => {
     test.setTimeout(90_000);
     const p = host.page;
     const plus3 = addDays(TODAY, 3);
-    await p.goto(`/host/today/extra?batch=${batchId}&more=1`);
-    await expect(p.getByTestId("extra-days")).toBeVisible();
+    await p.goto(`/host/today/extra?batch=${batchId}`);
+    await expect(p.getByTestId("day-chips")).toBeVisible();
     // The weekly day (tomorrow) and today's extra class are not offered.
     await expect(p.locator(`input[name="date"][value="${addDays(TODAY, 1)}"]`)).toHaveCount(0);
     await expect(p.locator(`input[name="date"][value="${TODAY}"]`)).toHaveCount(0);
     // Another phone added that day meanwhile: Save is refused in plain words.
-    await p.locator(`input[name="date"][value="${plus3}"]`).check({ force: true });
+    await pickDay(p, plus3);
     sql(`insert into public.batch_extra_session (batch_id, session_date, start_time, end_time) values ('${batchId}', '${plus3}', '17:00', '18:00')`);
-    await p.getByTestId("extra-save").click();
-    await expect(p.getByTestId("extra-problem")).toContainText("already has this class.");
+    await p.getByTestId("msg-send").click();
+    await expect(p.getByTestId("msg-problem")).toContainText("already has this class.");
     expect(sql(`select count(*) from public.batch_extra_session where batch_id = '${batchId}' and session_date = '${plus3}'`)).toBe("1");
 
     // Another host: Today, Mark attendance for this batch, the table itself.
@@ -332,14 +338,11 @@ test.describe("S10b · extra class today", () => {
     await h.goto("/host/today/extra");
     await expect(h.getByTestId("extra-form")).toBeVisible();
     expect(await noHorizontalOverflow(h)).toBe(true);
-    await h.getByTestId("extra-another").click();
-    await expect(h.getByTestId("extra-day").nth(1)).toBeVisible();
-    expect(await noHorizontalOverflow(h)).toBe(true);
-    await h.goto("/host/today/extra");
-    await expect(h.getByTestId("extra-form")).toBeVisible();
-    await h.getByTestId("extra-save").click();
-    await h.waitForURL((u) => u.pathname === "/host/message");
-    await expect(h.getByTestId("msg-text")).toHaveValue(/एक्स्ट्रा क्लास/);
+    await expect(h.getByTestId("day-chip").nth(1)).toBeVisible();
+    await pickDay(h, TODAY);
+    await expect(h.getByTestId("msg-ready")).toContainText("एक्स्ट्रा क्लास");
+    await tellParents(h);
+    await expect(h.getByTestId("msg-body")).toContainText("एक्स्ट्रा क्लास");
     expect(await noHorizontalOverflow(h)).toBe(true);
     await h.goto(`/host/attendance/${batchId}/${TODAY}`);
     await expect(h.getByTestId("att-extra")).toHaveText("एक्स्ट्रा क्लास");

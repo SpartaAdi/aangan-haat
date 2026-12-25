@@ -3,20 +3,22 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, noHorizontalOverflow, randomMobile } from "./helpers";
+import { hasLocalSupabase, noHorizontalOverflow, randomMobile, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
+import { openMessage, otherTime, pickDay, tellParents } from "./tell-helpers";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
 test.use({ serviceWorkers: "allow" });
 
 /**
  * S8 Part B · the Message tile and cancel one day / holidays — LOCAL Supabase, FAKE push sender. Flows: Today's
- * Message tile is live · Custom → Whole class → Send → "Sent in the app to 1 parent" + one "Send on WhatsApp" row per
- * parent number (number only in the tapped link's redirect, never in the page), row ticks; Share has no number · the
- * app parent gets it in the updates corner + a phone alert · One child → only that parent · Cancel one day → Message
- * step 2 with the text filled → Today "Cancelled" · Mark attendance "Cancelled today", no All present · parent sees
- * "Cancelled · date", no Running late / Absent today · Remove brings it back · Change time → step 2 filled · Holiday →
- * step 2 filled · Hindi. Rules and privacy: pgTAP s8b_messages_cancel.
+ * Message tile is live · own words → Whole class → Send → "Sent in the app to 1 parent" + one "Send on WhatsApp" row
+ * per parent number (number only in the tapped link's redirect, never in the page), row ticks; Share has no number · the
+ * app parent gets it in the updates corner + a phone alert · One child → only that parent · No class → saved and told in
+ * one tap → Today "Cancelled" · Mark attendance "Cancelled today", no All present · parent sees "Cancelled · date", no
+ * Running late / Absent today · "Class is on after all" brings it back · New time and Holiday the same way · Hindi.
+ * R2b (part 2): one screen and one button; more in r2b-message.spec.ts. Rules and privacy: pgTAP s8b_messages_cancel,
+ * r2b2_messages_times.
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
 test.describe.configure({ mode: "serial" });
@@ -89,7 +91,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     await expect(box).toHaveAttribute("data-state", "on");
   });
 
-  test("S8-6 · 1 · Today: the Message tile is live → Custom → Whole class → Send → app parent + one WhatsApp row per number", async () => {
+  test("S8-6 · 1 · Today: the Message tile is live → own words → Whole class → Send → app parent + one WhatsApp row per number", async () => {
     test.setTimeout(60_000);
     const p = host.page;
     await p.goto("/host/today");
@@ -97,11 +99,13 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     await p.waitForURL("**/host/message");
     await expect(p.getByTestId("msg-kinds")).toBeVisible();
     expect(await noHorizontalOverflow(p)).toBe(true);
-    await p.getByTestId("msg-kind-custom").click();
-    await expect(p.getByTestId("msg-who-all")).toHaveAttribute("aria-checked", "true");
+    await untilLive(p.getByTestId("msg-send"));
+    await expect(p.getByTestId("msg-kind-own").locator("input")).toBeChecked(); // R2b: nothing to pick first
+    await expect(p.getByRole("button", { name: "Whole class" })).toHaveAttribute("aria-pressed", "true");
     await p.getByTestId("msg-text").fill(`Bring your ghungroo tomorrow. ${RUN}`);
     await expect(p.getByTestId("msg-reach")).toHaveText("1 on Aangan · 2 on WhatsApp");
-    await p.getByTestId("msg-send").click();
+    await expect(p.getByTestId("msg-send")).toHaveText("Send to 3 parents");
+    await tellParents(p);
     await expect(p.getByTestId("msg-sent-app")).toHaveText("Sent in the app to 1 parent");
     await expect(p.getByTestId("msg-wa").getByRole("heading")).toHaveText("2 parents aren't on Aangan");
     await expect(p.getByTestId("msg-wa-row")).toHaveCount(2);
@@ -109,7 +113,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     const html = await p.content();
     expect(html).not.toContain(digits(kavita));
     expect(html).not.toContain(digits(ritu));
-    const share = new URL((await p.getByTestId("msg-share").getAttribute("href"))!);
+    const share = new URL((await p.getByTestId("msg-share-wa").getAttribute("href"))!);
     expect(share.pathname).toBe("/");
     expect(share.searchParams.get("text")).toBe(`Bring your ghungroo tomorrow. ${RUN}`);
     // Tap Kavita's row → WhatsApp opens with her number and the text; the row ticks.
@@ -145,29 +149,27 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
 
   test("3 · One child (Bina) → only her parent; the app parent gets nothing new", async () => {
     const p = host.page;
-    await p.goto("/host/message");
-    await p.getByTestId("msg-kind-custom").click();
-    await p.getByTestId("msg-who-one").click();
+    await openMessage(p);
+    await p.getByRole("button", { name: "One", exact: true }).click();
     await p.getByTestId("msg-people").getByText("Bina").click();
     await p.getByTestId("msg-text").fill(`Bina's fee receipt is ready. ${RUN}-one`);
-    await p.getByTestId("msg-send").click();
+    await tellParents(p);
     await expect(p.getByTestId("msg-sent-app")).toHaveCount(0);
     await expect(p.getByTestId("msg-wa-row")).toHaveCount(1);
     await expect(p.getByTestId("msg-wa-row")).toContainText("Ritu");
     expect(sql(`select count(*) from public.host_message_to t join public.host_message m on m.id = t.message_id where m.body like '%${RUN}-one' and t.parent_profile_id = '${parent.id}'`)).toBe("0");
   });
 
-  test("S8-5 · 4 · Cancel one day → Message step 2 with the text → Send; Today “Cancelled”; Mark attendance “Cancelled today”", async () => {
+  test("S8-5 · 4 · No class → the ready text → one tap cancels and tells; Today “Cancelled”; Mark attendance “Cancelled today”", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("cancel-day-link").click();
-    await p.waitForURL(`**/host/batches/${batchId}/time?cancel=1`);
+    await p.waitForURL((u) => u.pathname === "/host/message" && u.searchParams.get("batch") === batchId);
     await expect(p.getByTestId("time-from")).toHaveCount(0); // no time pickers when cancelling
-    await p.getByTestId("time-date-chip").first().click();
-    await p.getByTestId("time-save").click();
-    await p.waitForURL("**/host/message?**");
-    await expect(p.getByTestId("msg-text")).toHaveValue(new RegExp(`^Hello! ${batchName} on .+ is cancelled\\. See you at the next class! — Priya's Kathak ${RUN}$`));
-    await p.getByTestId("msg-send").click();
+    await pickDay(p, TODAY);
+    await expect(p.getByTestId("msg-ready")).toHaveText(new RegExp(`^Hello! ${batchName} on .+ is cancelled\\. See you at the next class! — Priya's Kathak ${RUN}$`));
+    await expect(p.getByTestId("msg-send")).toHaveText("Cancel class and tell 3 parents");
+    await tellParents(p);
     await expect(p.getByTestId("msg-sent-app")).toHaveText("Sent in the app to 1 parent");
     await p.goto("/host/today");
     const row = p.getByTestId("today-batch").filter({ hasText: batchName });
@@ -187,42 +189,45 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     await expect(p.getByTestId("btn-leave")).toBeVisible();
   });
 
-  test("S8-7 · 6 · Remove under “Coming up” → back on; “Tell parents” offers a ready message (nothing sent by itself)", async () => {
+  test("S8-7 · 6 · Remove under “Coming up” → the ready message first, nothing sent or changed by itself → one tap puts the class back and tells", async () => {
     const p = host.page;
     const before = sql(`select count(*) from public.host_message m join public.business b on b.id = m.business_id where b.owner_id = '${host.id}'`);
     await p.goto(`/host/batches/${batchId}/time`);
-    const item = p.locator('[data-testid="time-item"][data-cancelled="1"]');
+    const item = p.locator('[data-testid="time-item"][data-undo="on"]');
     await expect(item).toContainText("Cancelled");
     await item.getByTestId("time-remove").click();
-    await expect(p.locator('[data-testid="time-item"][data-cancelled="1"]')).toHaveCount(0);
+    await expect(p.getByTestId("msg-ready")).toHaveText(new RegExp(`^Hello! ${batchName} on .+ is on after all`));
+    expect(sql(`select count(*) from public.batch_cancel where batch_id = '${batchId}'`)).toBe("1");
     expect(sql(`select count(*) from public.host_message m join public.business b on b.id = m.business_id where b.owner_id = '${host.id}'`)).toBe(before);
-    await p.getByTestId("time-tell-after-remove").click();
-    await expect(p.getByTestId("msg-text")).toHaveValue(new RegExp(`^Hello! ${batchName} on .+ is on after all`));
+    await tellParents(p);
+    await expect(p.getByTestId("msg-did")).toHaveText(/^The class on .+ is on$/);
+    await expect(p.getByTestId("msg-body")).toHaveText(new RegExp(`^Hello! ${batchName} on .+ is on after all`));
+    expect(sql(`select count(*) from public.batch_cancel where batch_id = '${batchId}'`)).toBe("0");
     await p.goto(`/host/attendance/${batchId}/${TODAY}`);
     await expect(p.getByTestId("att-row")).toHaveCount(4);
   });
 
-  test("7 · Change time for one day → Message step 2 with the new time filled in", async () => {
+  test("7 · Change time for one day → the new time stands in the message, saved and told in one tap", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}/time`);
-    await p.getByTestId("time-date-chip").nth(1).click();
-    await p.getByTestId("time-from").selectOption("18:00");
-    await p.getByTestId("time-save").click();
-    await p.waitForURL("**/host/message?**");
-    await expect(p.getByTestId("msg-text")).toHaveValue(new RegExp(`^Hello! ${batchName} on .+ will be at 6–[^(]+ \\(usually [^)]+\\)\\. `)); // times follow the clock (setup)
+    await pickDay(p, iso(new Date(istNow().getTime() + 86_400_000)));
+    await otherTime(p, "18:00");
+    await expect(p.getByTestId("msg-ready")).toHaveText(new RegExp(`^Hello! ${batchName} on .+ will be at 6–[^(]+ \\(usually [^)]+\\)\\. `)); // times follow the clock (setup)
+    await tellParents(p);
+    await expect(p.getByTestId("msg-did")).toHaveText(/^New time for /);
   });
 
-  test("S8-7 · 8 · Holiday → dates → Save → step 2 with the holiday text", async () => {
+  test("S8-7 · 8 · Holiday → dates → saved and told in one tap", async () => {
     const p = host.page;
-    await p.goto("/host/message");
-    await p.getByTestId("msg-kind-holiday").click();
+    await openMessage(p, "hol");
     const from = iso(new Date(istNow().getTime() + 3 * 86_400_000));
     const to = iso(new Date(istNow().getTime() + 5 * 86_400_000));
     await p.getByTestId("msg-from").fill(from);
-    await p.getByTestId("msg-to").fill(to);
+    await p.getByTestId("msg-to-date").fill(to);
     await expect(p.getByTestId("msg-holiday-days")).toHaveText("3 class days off");
-    await p.getByTestId("msg-holiday-save").click();
-    await expect(p.getByTestId("msg-text")).toHaveValue(new RegExp(`^Hello! No ${batchName} from .+ to .+ — holiday\\.`));
+    await expect(p.getByTestId("msg-ready")).toHaveText(new RegExp(`^Hello! No ${batchName} from .+ to .+ — holiday\\.`));
+    await tellParents(p);
+    await expect(p.getByTestId("msg-did")).toHaveText("Holiday saved · 3 class days off");
     expect(sql(`select count(*) from public.batch_cancel where batch_id = '${batchId}' and holiday`)).toBe("3");
   });
 
@@ -230,12 +235,11 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     const p = host.page;
     const origin = new URL(p.url()).origin;
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: origin }]);
-    await p.goto("/host/message");
-    await expect(p.getByTestId("msg-kind-cancel")).toHaveText("क्लास कैंसल");
-    await expect(p.getByTestId("msg-kind-custom")).toHaveText("अपना मैसेज");
+    await openMessage(p);
+    await expect(p.getByTestId("msg-kind-no")).toHaveText("क्लास नहीं");
+    await expect(p.getByTestId("msg-kind-own")).toHaveText("खुद लिखें");
     expect(await noHorizontalOverflow(p)).toBe(true);
-    await p.getByTestId("msg-kind-custom").click();
-    await expect(p.getByTestId("msg-send")).toHaveText("भेजें");
+    await expect(p.getByTestId("msg-send")).toHaveText("3 माता-पिता को भेजें");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: origin }]);
   });

@@ -3832,7 +3832,7 @@
   "tell.did.back": "{date} is back at the usual time",
   "tell.did.off": "Extra class on {date} removed",
   "tell.saved.busy": "Saved. No alert went out: you've sent 20 messages today. Send it on WhatsApp or copy it.",
-  "tell.saved.nobody": "Saved. Nobody is in this class yet, so there was nobody to tell.",
+  "tell.saved.nobody": "Saved. Nobody is in this class yet.",
   "tell.onAfterAll": "Class is on after all",
   "tell.on.title": "Class is on after all",
   "tell.on.note": "The class on {date} comes back at its usual time.",

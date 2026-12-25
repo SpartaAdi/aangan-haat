@@ -28,7 +28,7 @@ export function SendItYourself({ text }: { text: string }) {
   return (
     <>
       <Bubble>{text}</Bubble>
-      <AskButtons ask={{ text, phone: null }} label={t("share")} testId="msg" />
+      <AskButtons ask={{ text, phone: null }} label={t("share")} testId="msg-share" />
     </>
   );
 }

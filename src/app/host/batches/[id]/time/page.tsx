@@ -121,7 +121,7 @@ export default async function TimeChangePage({ params, searchParams }: { params:
           today={today}
           last={addDays(today, AHEAD_DAYS)}
           locale={locale}
-          start={q.date && isIsoDate(q.date) ? q.date : undefined}
+          start={q.date && isIsoDate(q.date) && q.date >= today && q.date <= addDays(today, AHEAD_DAYS) ? q.date : undefined}
         />
         <section>
           <h2 className="mb-1.5 text-body font-semibold text-ink">{t("upcoming")}</h2>

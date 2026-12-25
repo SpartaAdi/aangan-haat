@@ -4362,7 +4362,7 @@
     },
     "saved": {
       "busy": "Saved. No alert went out: you've sent 20 messages today. Send it on WhatsApp or copy it.",
-      "nobody": "Saved. Nobody is in this class yet, so there was nobody to tell."
+      "nobody": "Saved. Nobody is in this class yet."
     },
     "onAfterAll": "Class is on after all",
     "on": {

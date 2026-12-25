@@ -47,6 +47,7 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
 }) {
   const t = useTranslations("tell");
   const tm = useTranslations("message");
+  const tc = useTranslations("classTime");
   const state = useTell();
   const kept = state.kept;
   const [kind, setKind] = useState<Kind>((kept?.say as Kind) ?? kind0);
@@ -67,9 +68,9 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
   // No class: her next three class days. Today's is no choice any more once someone is marked.
   const days = Object.keys(batch.on);
   const chips = days.slice(0, 3).map((d) => ({ d, label: d === today ? t("today", { date: dayDate(d, locale) }) : dayDate(d, locale) }));
-  const date = picked && picked >= today && picked <= end ? picked : (days.find((d) => d !== today || !batch.marked) ?? "");
+  const date = picked ?? days.find((d) => d !== today || !batch.marked) ?? "";
   const off = batch.on[date];
-  const gone = batch.marked && date === today;
+  const noDay: TellProblem | null = !date ? "noDay" : date < today || date > end ? "range" : batch.marked && date === today ? "marked" : off ? null : "notClassDay";
 
   const badDates = from ? holidayProblem(from, to, today) : "order";
   const inside = (b: FlowBatch) => Object.entries(b.on).filter(([d, c]) => d >= from && d <= to && !c.x && !(b.marked && d === today)).length;
@@ -88,7 +89,7 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
     const words = String(form.get("text") ?? "");
     if (charsLeft(words) < 0) return "long";
     if (kind === "own") return !words.trim() ? "text" : who !== "all" && !all && !chosen.length ? "who" : null;
-    if (kind === "no") return !date ? "noDay" : gone ? "marked" : !off ? "notClassDay" : null;
+    if (kind === "no") return noDay;
     return badDates === "long" ? "longHoliday" : badDates;
   };
 
@@ -208,10 +209,10 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
             <DayChips key={batch.id} label={t("whichDay")} days={chips} value={date} min={today} max={end} onDay={setPicked} />
             <p className="mt-2 text-small text-ink-2">{t("noNote")}</p>
           </div>
-          {gone ? (
-            <p className="rounded-chip bg-wait px-3 py-2 text-body font-semibold text-warn-ink" data-testid="msg-marked">{t("marked")}</p>
+          {off && !noDay ? (
+            <Ready key={batch.id} text={readyText(tm, locale, "no", { ...facts, date, usual: off.t, still: off.still })} />
           ) : (
-            off && <Ready key={batch.id} text={readyText(tm, locale, "no", { ...facts, date, usual: off.t, still: off.still })} />
+            date && <p className="rounded-chip bg-wait px-3 py-2 text-body font-semibold text-warn-ink" data-testid="msg-no-day">{noDay === "marked" ? t("marked") : tc(noDay === "range" ? "problem.range" : "problem.notClassDay")}</p>
           )}
         </>
       )}

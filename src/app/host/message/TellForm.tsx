@@ -91,6 +91,7 @@ export function TellForm({ state, nonce, page, say, to, locale, verb, none, add,
     return (
       <section className="space-y-4" role="status" data-testid="tell-saved" data-why={now.why}>
         <p className="rounded-card bg-wait p-4 text-body font-semibold text-warn-ink">{t(`tell.saved.${now.why}`)}</p>
+        {now.trials > 0 && <p className="text-body break-words text-ink-2" data-testid="msg-trials">{t(now.saved === "hol" ? "message.trialNoteHoliday" : "message.trialNote", { n: now.trials })}</p>}
         {now.why === "busy" && <SendItYourself text={now.text} />}
         <Link href="/host/today" prefetch={false} className={now.why === "busy" ? `${main} border-[1.5px] border-line bg-surface text-ink` : lead} data-testid="msg-done">
           {t("message.done")}
@@ -100,7 +101,7 @@ export function TellForm({ state, nonce, page, say, to, locale, verb, none, add,
 
   const problem = now && "problem" in now ? now : null;
   return (
-    <form action={state.post} onSubmit={(e) => state.submit(e, check)} aria-busy={pending} className="space-y-5" data-testid={testId}>
+    <form noValidate action={state.post} onSubmit={(e) => state.submit(e, check)} aria-busy={pending} className="space-y-5" data-testid={testId}>
       <input type="hidden" name="nonce" value={nonce} />
       <input type="hidden" name="page" value={page} />
       {say && <input type="hidden" name="say" value={say} />}

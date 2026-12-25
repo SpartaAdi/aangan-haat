@@ -14,6 +14,7 @@ import { isSay, KIND, nextMonday, readyText, type ReadyFacts, type Say, type Tim
 import { pushMessageLater, pushTrialChangesLater } from "@/lib/push/send";
 import { batchWhen, timeOnDate, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { trialsWaiting } from "@/lib/trials/waiting";
 import { BATCH_COLS, type BatchRow } from "./load";
 
 /**
@@ -34,7 +35,7 @@ export type Tell =
   /** `kept` (only before the page's code has loaded): her words and choices come back in the answer, never in an address. */
   | { problem: TellProblem; date?: IsoDate; kept?: { say: string; batch: string; text: string } }
   /** The class is saved, but no parent got an alert. */
-  | { saved: Say; why: "busy" | "nobody"; text: string }
+  | { saved: Say; why: "busy" | "nobody"; text: string; trials: number }
   | { go: string; kind: string; app: number; whatsapp: number };
 
 /** One key per opened screen and content: a second identical tap is the first one again, other words are a new message. */
@@ -169,11 +170,12 @@ export async function tell(_before: Tell, form: FormData): Promise<Tell> {
       for (const path of ["/host", "/host/today", "/host/students"]) revalidatePath(path);
       for (const path of ["/host/batches", "/host/attendance", "/host/message", "/activities", `/p/${page.page_code}`]) revalidatePath(path, "layout");
     }
-    if (!r.sent) return { saved: say, why: r.why ?? "nobody", text: body };
+    const did: Say = r.removed ? "back" : r.extra_removed ? "xoff" : say;
+    if (!r.sent) return { saved: say, why: r.why ?? "nobody", text: body, trials: await trialsWaiting(supabase, { did, page: page.id, batch: batch?.id ?? null, on: facts.date, from: facts.from, to: facts.to }) };
     if (!r.again) pushMessageLater(account.profile.id, p_key);
     revalidatePath("/updates");
 
-    const q = new URLSearchParams({ m: p_key, did: r.removed ? "back" : r.extra_removed ? "xoff" : say });
+    const q = new URLSearchParams({ m: p_key, did });
     if (facts.date) q.set("on", facts.date);
     if (facts.from) q.set("from", facts.from);
     if (say === "hol") {

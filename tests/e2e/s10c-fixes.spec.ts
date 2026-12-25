@@ -117,22 +117,26 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
     sql(`update public.business set location_kind = 'tower', tower_id = (select id from public.tower where code = 'B2') where id = '${businessId}'`);
   });
 
-  test("S10c-3 · Message → Class cancelled → ← back on Message; from the batch → ← back on the batch", async () => {
+  test("S10c-3 · Message → New time → ← back on Message; from the batch → ← back on the batch", async () => {
     const p = host.page;
     await p.goto("/host/message");
     await expect(p.getByTestId("msg-kinds")).toBeVisible();
-    await p.getByTestId("msg-kind-cancel").click();
+    await p.getByTestId("msg-kind-time").click(); // R2b: "No class" stays on Message
     await p.waitForURL((u) => u.pathname === `/host/batches/${batchId}/time` && u.searchParams.get("from") === "message");
     await p.getByRole("link", { name: "Back" }).first().click();
     await p.waitForURL((u) => u.pathname === "/host/message");
     await expect(p.getByTestId("msg-kinds")).toBeVisible();
     // From the batch, as before.
-    await p.goto(`/host/batches/${batchId}/time?cancel=1`);
+    await p.goto(`/host/batches/${batchId}/time`);
     await p.getByRole("link", { name: "Back" }).first().click();
     await p.waitForURL((u) => u.pathname === `/host/batches/${batchId}`);
     // A made-up origin is ignored (allow-list): back still goes to the batch.
     await p.goto(`/host/batches/${batchId}/time?from=https://evil.example`);
     await expect(p.getByRole("link", { name: "Back" }).first()).toHaveAttribute("href", `/host/batches/${batchId}`);
+    // R2b: the old address of "Cancel one day" opens Message with "No class" and this batch.
+    await p.goto(`/host/batches/${batchId}/time?cancel=1`);
+    await p.waitForURL((u) => u.pathname === "/host/message" && u.searchParams.get("batch") === batchId);
+    await expect(p.getByTestId("msg-kind-no").locator("input")).toBeChecked();
   });
 
   test("S10c-4 · signed in on a public class page → ← (host view → Today, resident → Home); signed out: no ←", async ({ browser, baseURL }) => {

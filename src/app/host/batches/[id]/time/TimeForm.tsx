@@ -62,7 +62,8 @@ export function TimeForm({ nonce, page, batch, on, week, days, split, from, kept
 
   // An extra class has its own time: it is taken off and added again, not moved.
   const dates = Object.keys(on).filter((d) => !on[d]!.x);
-  const date = picked && picked >= today && picked <= last ? picked : (dates[0] ?? "");
+  const date = picked ?? dates[0] ?? "";
+  const far = date !== "" && (date < today || date > last);
   const weekly = scope === "week";
   const theDay = week.find((w) => w.d === dow) ?? week[0]!;
   const day = on[date];
@@ -89,7 +90,7 @@ export function TimeForm({ nonce, page, batch, on, week, days, split, from, kept
       ? readyText(tm, locale, "week", { ...facts, from, when: `${dow > 0 ? theDay.name : days} · ${timeRange(...time)}`, stays })
       : readyText(tm, locale, "day", { ...facts, date, time, usual });
 
-  const check = (): TellProblem | null => (weekly && dow === 0 ? "pickDay" : !weekly && !date ? "noDay" : !fits ? "notClassDay" : !time ? "pickTime" : time[1] <= time[0] ? "times" : same(time, nowTime) ? "same" : null);
+  const check = (): TellProblem | null => (weekly && dow === 0 ? "pickDay" : !weekly && !date ? "noDay" : !weekly && far ? "range" : !fits ? "notClassDay" : !time ? "pickTime" : time[1] <= time[0] ? "times" : same(time, nowTime) ? "same" : null);
 
   return (
     <TellForm state={state} nonce={nonce} page={page.id} to={batch.people} locale={locale} verb="save" check={check} testId="time-form">
@@ -136,7 +137,7 @@ export function TimeForm({ nonce, page, batch, on, week, days, split, from, kept
             ))}
         </div>
       ) : (
-        !weekly && date && <p className="rounded-chip bg-wait px-3 py-2 text-body font-semibold break-words text-warn-ink" data-testid="time-no-class">{t("problem.notClassDay")}</p>
+        !weekly && date && <p className="rounded-chip bg-wait px-3 py-2 text-body font-semibold break-words text-warn-ink" data-testid="time-no-class">{t(far ? "problem.range" : "problem.notClassDay")}</p>
       )}
 
       {text && <Ready key={`${scope}${key}`} text={text} />}

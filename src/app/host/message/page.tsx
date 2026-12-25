@@ -9,9 +9,10 @@ import { MessageSwitch } from "@/components/aangan/WorkSwitch";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
-import { indiaToday, isIsoDate } from "@/lib/attendance/rules";
+import { addDays, indiaToday, isIsoDate } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFamiliesOffer } from "@/lib/families/load";
+import { AHEAD_DAYS } from "@/lib/message/compose";
 import { loadPageOfBatch } from "@/lib/host/load";
 import { oldDates } from "@/lib/message/old-dates";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -93,7 +94,7 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
             }}
             kind={q.kind === "cancel" ? "no" : q.kind === "holiday" ? "hol" : "own"}
             batch={first!}
-            date={q.date && isIsoDate(q.date) ? q.date : undefined}
+            date={q.date && isIsoDate(q.date) && q.date >= today && q.date <= addDays(today, AHEAD_DAYS) ? q.date : undefined}
             today={today}
             locale={locale}
           />
@@ -106,7 +107,12 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
             </Button>
           </section>
         )}
-        {offer && <FamiliesOffer page={page.id} />}
+        {offer && (
+          // Gone once she has picked what to say or has typed, before any code has loaded too.
+          <div className="[main:has([name=say]:checked:not([value=own]))_&]:hidden [main:has([name=text]:not(:placeholder-shown))_&]:hidden">
+            <FamiliesOffer page={page.id} />
+          </div>
+        )}
       </main>
     </>
   );

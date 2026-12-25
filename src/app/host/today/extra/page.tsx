@@ -22,7 +22,7 @@ import { ExtraForm, type ExtraBatch } from "./ExtraForm";
 export const metadata = { title: "Extra class" };
 export const dynamic = "force-dynamic";
 
-type Q = { batch?: string; every?: string; date?: string; from?: string };
+type Q = { batch?: string; every?: string; date?: string; /** `date` in addresses from before R2b. */ d?: string; from?: string };
 /** S13c: at most 2 extra ones a day beside the normal class (the database's rule). */
 const MAX_SLOTS = 2;
 const CHIP_DAYS = 14;
@@ -106,7 +106,8 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
     return { id: b.id, name: b.name, page: { id: page.id, name: page.name }, usual: [b.start_time, b.end_time], people: people.get(b.id) ?? [], open };
   });
   const first = rows.find((b) => b.id === q.batch)?.id ?? nextBatch(rows, ahead, today)!;
-  const asked = q.date && isIsoDate(q.date) && batches.find((b) => b.id === first)!.open[q.date] ? q.date : undefined;
+  const day = q.date ?? q.d;
+  const asked = day && isIsoDate(day) && batches.find((b) => b.id === first)!.open[day] ? day : undefined;
   const back = q.from === "message" ? `/host/message?batch=${first}` : q.from === "batch" ? `/host/batches/${first}` : q.from === "students" ? `/host/students?b=${first}` : "/host/today";
 
   return (

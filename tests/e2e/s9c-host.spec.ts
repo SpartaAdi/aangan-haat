@@ -70,8 +70,8 @@ test.describe("S9c · host", () => {
     await p.goto("/host/today");
     await p.getByTestId("every-week").click(); // tap 1
     await p.waitForURL("**/host/today/extra?every=1");
-    await expect(p.getByTestId("extra-batch")).toHaveCount(2);
-    await p.getByTestId("extra-batch").filter({ hasText: `Evening ${RUN}` }).click(); // tap 2
+    await expect(p.getByTestId("extra-every-batch")).toHaveCount(2);
+    await p.getByTestId("extra-every-batch").filter({ hasText: `Evening ${RUN}` }).click(); // tap 2
     await p.waitForURL((u) => u.pathname === `/host/batches/${b}/edit` && u.searchParams.get("day") === String(TODAY_DOW));
     await expect(p.getByTestId("day-added")).toBeVisible();
     await p.getByTestId("save-batch").click(); // tap 3
