@@ -249,6 +249,7 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
               ) : (
                 <>
                   <p className="text-small text-ink-2">
+                    {!adult && <b className="block text-ink">{tr("inviteTitle")}</b>}
                     {row?.invite && <b className="block text-ink-2" data-testid="invite-state">{tr(`inviteState.${row.invite}`)}</b>}
                     {tr("inviteBody")}
                   </p>

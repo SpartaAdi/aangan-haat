@@ -109,6 +109,9 @@ test("R2b-21 · the card's fee: UPI or Cash, Undo while the card is open, anothe
   const other = card(p).getByTestId("card-other");
   await expect(fee).toHaveAttribute("data-period", MONTH);
   await expect(other).toHaveAttribute("data-period", BEFORE);
+  // A parent who hasn't joined: why the link is sent, and what they see before signing in.
+  await expect(card(p).getByTestId("card-parent")).toContainText("Ask the parent to confirm");
+  await expect(card(p).getByTestId("card-parent")).toContainText("Before signing in they see only your class name and your first name.");
   await fee.getByTestId("pay-ask").click();
   expect(dueOf(kid.Zoya!)).toBe("due 1500");
   await fee.getByTestId("pay-upi").click();

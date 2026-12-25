@@ -63,7 +63,7 @@ Opens from a name on Students, in a batch, and on Fees.
 | Days this student comes, "Applies from today. Past attendance doesn't change.", pick at least one | Edit |
 | Discount: %, ₹ off, reason, other reason, new fee | Edit (and a button "Discount" at the fee). Only while the tool is On, as today |
 | **"Only you see this for now."** | **Gone on purpose** (19c): the parent sees the lower fee and its reason |
-| Join link: explanation, state, language, WhatsApp, Copy, Stop this link | The card's parent part |
+| "Ask the parent to confirm" · join link: explanation, state, language, WhatsApp, Copy, Stop this link | The card's parent part, same words. For a grown-up student the first line is gone: there is no parent to ask |
 | "The parent has joined and confirmed." | Same place |
 | (new) WhatsApp the parent | Same place, once the parent has joined |
 | Names, age group | Edit |
