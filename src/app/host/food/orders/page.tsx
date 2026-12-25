@@ -1,70 +1,80 @@
-import { DateField } from "@/components/aangan/DateField";
 import { ClipboardList, Download, Plus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { DateField } from "@/components/aangan/DateField";
 import { EmptyState } from "@/components/aangan/EmptyState";
-import { MarkBox } from "@/components/aangan/MarkBox";
+import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
+import { WorkSwitch, workTitle } from "@/components/aangan/WorkSwitch";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
 import { addDays, indiaToday } from "@/lib/attendance/rules";
 import { loadFoodDay, loadMenu } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
-import { rupees } from "@/lib/food/rules";
+import { byPickup } from "@/lib/food/pickup";
 import { cn } from "@/lib/utils";
-import { deleteFoodOrder, setFoodOrderPaid, setFoodOrderStatus } from "../actions";
 import { CopyShare } from "../CopyShare";
-import { Back, card } from "../ui";
+import { OrderRow } from "../OrderRow";
+import { MakeLine } from "../RecordRow";
 
 export const metadata = { title: "Orders" };
 export const dynamic = "force-dynamic";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const pill = "pressable inline-flex min-h-11 items-center gap-2 rounded-pill border-[1.5px] px-3 text-body font-semibold";
+const chip = "pressable inline-flex min-h-11 items-center rounded-pill px-4 text-body font-semibold";
+const quiet = "pressable inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-brand";
 
 /**
- * S11a Part D · her own order log for one day: the prep list (items summed), then each order with Ready · Collected ·
- * Paid. Orders came in on WhatsApp; Aangan only keeps her notes of them (180 days). Never public.
+ * S11a Part D, R2a · her own orders of one day, the second tab of a food host: the orders by pickup time, Collected in one
+ * tap, and what to make. Orders came in on WhatsApp; Aangan only keeps her notes of them (180 days). Never public.
  */
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ d?: string; added?: string }> }) {
-  const { supabase, page } = await chosenFoodPage("/host/food/orders");
+  const { account, supabase, page } = await chosenFoodPage("/host/food/orders");
   const sp = await searchParams;
   const today = indiaToday();
   const day = sp.d && DAY.test(sp.d) ? sp.d : today;
-  const [t, locale, data, menu] = await Promise.all([getTranslations("food"), getLocale() as Promise<Locale>, loadFoodDay(supabase, page.id, day), loadMenu(supabase, page.id)]);
+  const [t, to, locale, title, data, menu] = await Promise.all([
+    getTranslations("food"),
+    getTranslations("orders"),
+    getLocale() as Promise<Locale>,
+    workTitle(),
+    loadFoodDay(supabase, page.id, day),
+    loadMenu(supabase, page.id),
+  ]);
   const date = dayDate(day, locale);
   // S11a Part F: tiffins for that day (skips and pauses taken off) sit under the items, in the share text too.
   const lines = [...data.prep.map((p) => `• ${p.qty} × ${p.name}`), ...data.tiffin.filter((x) => x.count > 0).map((x) => `• ${x.count} × ${t("tiffinPrep", { plan: x.plan })}`)];
   const prepText = t("prepShare", { date, items: lines.join("\n") });
-  const days = [
-    { d: today, label: t("dayToday") },
-    { d: addDays(today, 1), label: t("dayTomorrow") },
-  ];
+  const tomorrow = addDays(today, 1);
+  const other = day !== today && day !== tomorrow;
+  const groups = byPickup(data.orders);
+  const chipLook = (on: boolean) => cn(chip, on ? "bg-brand text-white" : "bg-brand-tint text-lead-ink");
   return (
     <>
-      <TopBar main title={t("ordersTitle")} start={<Back href="/host/today" />} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-
-        <nav className="flex flex-wrap items-center gap-2" aria-label={t("pickupDate")}>
-          {days.map((x) => (
-            <Link
-              key={x.d}
-              href={`/host/food/orders?d=${x.d}`}
-              prefetch={false}
-              aria-current={x.d === day ? "date" : undefined}
-              className={cn(pill, x.d === day ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
-              data-testid={`day-${x.d === today ? "today" : "tomorrow"}`}
-            >
+      <TopBar main title={title} action={<ModePill account={account} />} />
+      <main className="tab-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12">
+        <WorkSwitch at={page.id} />
+        <nav className="flex flex-wrap items-start gap-2" aria-label={t("pickupDate")}>
+          {[
+            { d: today, label: t("dayToday"), key: "today" },
+            { d: tomorrow, label: t("dayTomorrow"), key: "tomorrow" },
+          ].map((x) => (
+            <Link key={x.d} href={`/host/food/orders?d=${x.d}`} prefetch={false} aria-current={x.d === day ? "date" : undefined} className={chipLook(x.d === day)} data-testid={`day-${x.key}`}>
               {x.label}
             </Link>
           ))}
-          <form method="get" className="flex max-w-full items-center gap-2">
-            <DateField name="d" defaultValue={day} quick={false} required aria-label={t("pickupDate")} className="w-40 min-w-0 shrink" data-testid="day-pick" />
-            <Button type="submit" variant="secondary" size="md">
-              {t("showDay")}
-            </Button>
-          </form>
+          <details className="group open:basis-full" open={other}>
+            <summary className={cn(chipLook(other), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")} data-testid="day-other">
+              {other ? date : to("anotherDay")}
+            </summary>
+            <form method="get" className="mt-2 hidden flex-wrap items-center gap-2 group-open:flex">
+              <DateField name="d" defaultValue={day} quick={false} required aria-label={t("pickupDate")} className="w-44 min-w-0 flex-auto" data-testid="day-pick" />
+              <Button type="submit" variant="secondary" size="md">
+                {t("showDay")}
+              </Button>
+            </form>
+          </details>
         </nav>
 
         {sp.added === "1" && (
@@ -72,34 +82,6 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             {t("saveOrder")} ✓
           </p>
         )}
-
-        <section className={cn(card, "space-y-3")} data-testid="prep-list" aria-labelledby="prep-h">
-          <h2 id="prep-h" className="break-words font-display text-h2 text-ink">{t("prepTitle", { date })}</h2>
-          {data.prep.length === 0 && data.tiffin.length === 0 ? (
-            <p className="text-body text-ink-2">{t("prepEmpty")}</p>
-          ) : (
-            <>
-              <ul className="divide-y divide-line">
-                {data.prep.map((p) => (
-                  <li key={p.name} className="flex items-baseline justify-between gap-3 py-2" data-testid="prep-row">
-                    <span className="min-w-0 break-words text-body text-ink">{p.name}</span>
-                    <span className="shrink-0 font-display text-h2 text-ink tabular-nums" data-testid="prep-qty">{p.qty}</span>
-                  </li>
-                ))}
-                {data.tiffin.map((x) => (
-                  <li key={`tiffin-${x.plan}`} className="flex items-baseline justify-between gap-3 py-2" data-testid="prep-tiffin" data-n={x.count} data-off={x.off}>
-                    <span className="min-w-0 break-words text-body text-ink">
-                      {t("tiffinPrep", { plan: x.plan })}
-                      {x.off > 0 && <span className="block text-small text-ink-2">{t("tiffinOff", { n: x.off })}</span>}
-                    </span>
-                    <span className="shrink-0 font-display text-h2 text-ink tabular-nums">{x.count}</span>
-                  </li>
-                ))}
-              </ul>
-              <CopyShare text={prepText} testId="prep-share" />
-            </>
-          )}
-        </section>
 
         {menu.length === 0 ? (
           <EmptyState className="empty-cat-food" icon={<ClipboardList />} title={t("errNoMenu")} cta={{ label: t("addItem"), href: "/host/food/menu/item" }} />
@@ -112,86 +94,66 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           </Button>
         )}
 
-        {data.orders.length === 0 ? (
-          menu.length > 0 && <EmptyState className="empty-cat-food" icon={<ClipboardList />} title={t("ordersEmpty")} tips={[t("ordersEmptyTip1"), t("ordersEmptyTip2")]} />
-        ) : (
-          <ul className="space-y-2" data-testid="order-list">
-            {data.orders.map((o) => (
-              <li key={o.id} className={card} data-testid="order-row" data-status={o.status} data-paid={o.paid_method ? "1" : "0"}>
-                <p className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 break-words text-body-strong text-ink">
-                    {o.name} · {o.tower}
-                    {o.flat ? `-${o.flat}` : ""}
+        {lines.length > 0 && (
+          <section className="space-y-3 rounded-card bg-surface p-4 shadow-card" data-testid="prep-list" aria-labelledby="prep-h">
+            <h2 id="prep-h" className="break-words font-display text-h2 text-ink">{t("prepTitle", { date })}</h2>
+            <ul className="divide-y divide-line">
+              {data.prep.map((p) => (
+                <li key={p.name} className="flex items-baseline gap-3 py-2" data-testid="prep-row">
+                  <span className="num-value min-w-8 text-h2 text-ink" data-testid="prep-qty">{p.qty}</span>
+                  <span className="min-w-0 break-words text-body text-ink">{p.name}</span>
+                </li>
+              ))}
+              {data.tiffin.map((x) => (
+                <li key={`tiffin-${x.plan}`} className="flex items-baseline gap-3 py-2" data-testid="prep-tiffin" data-n={x.count} data-off={x.off}>
+                  <span className="num-value min-w-8 text-h2 text-ink">{x.count}</span>
+                  <span className="min-w-0 break-words text-body text-ink">
+                    {t("tiffinPrep", { plan: x.plan })}
+                    {x.off > 0 && <span className="block text-small text-ink-2">{t("tiffinOff", { n: x.off })}</span>}
                   </span>
-                  <span className="shrink-0 num-value text-h2 text-ink">{rupees(o.total)}</span>
-                </p>
-                <p className="mt-1 break-words text-body text-ink-2">{o.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}</p>
-                {o.pickup_note && <p className="text-small text-ink-2">{o.pickup_note}</p>}
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {(["ready", "collected"] as const).map((s) => {
-                    const on = o.status === s || (s === "ready" && o.status === "collected");
-                    return (
-                      <form key={s} action={setFoodOrderStatus}>
-                        <input type="hidden" name="order" value={o.id} />
-                        <input type="hidden" name="d" value={day} />
-                        <input type="hidden" name="status" value={o.status === s ? (s === "collected" ? "ready" : "open") : s} />
-                        <button type="submit" aria-pressed={on} className={cn(pill, on ? "border-success bg-success-tint text-success-ink" : "border-line bg-surface text-ink")} data-testid={`order-${s}`}>
-                          <MarkBox on={on} />
-                          {t(s)}
-                        </button>
-                      </form>
-                    );
-                  })}
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="order-paid">
-                  {o.paid_method ? (
-                    <>
-                      <span className="rounded-chip bg-success-tint px-2 py-1 text-small font-semibold text-success-ink">{t("paidVia", { method: t(`method.${o.paid_method}`) })}</span>
-                      <form action={setFoodOrderPaid}>
-                        <input type="hidden" name="order" value={o.id} />
-                        <input type="hidden" name="d" value={day} />
-                        <input type="hidden" name="method" value="" />
-                        <button type="submit" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-ink-2 underline underline-offset-4" data-testid="order-unpaid">
-                          {t("undoPaid")}
-                        </button>
-                      </form>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-small font-semibold text-ink-2">{t("markPaid")}:</span>
-                      {(["upi", "cash", "other"] as const).map((m) => (
-                        <form key={m} action={setFoodOrderPaid}>
-                          <input type="hidden" name="order" value={o.id} />
-                          <input type="hidden" name="d" value={day} />
-                          <input type="hidden" name="method" value={m} />
-                          <button type="submit" className={cn(pill, "border-line bg-surface text-ink")} data-testid={`order-paid-${m}`}>
-                            {t(`method.${m}`)}
-                          </button>
-                        </form>
-                      ))}
-                    </>
-                  )}
-                </div>
-                <form action={deleteFoodOrder} className="mt-1">
-                  <input type="hidden" name="order" value={o.id} />
-                  <input type="hidden" name="d" value={day} />
-                  <button type="submit" className="pressable inline-flex min-h-11 items-center text-small font-semibold text-danger underline underline-offset-4" data-testid="order-delete">
-                    {t("deleteOrder")}
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+            <CopyShare text={prepText} testId="prep-share" />
+          </section>
         )}
 
-        <p className="text-small text-ink-3">{t("paidNote")}</p>
-        <form method="post" action="/host/food/orders/export">
-          <Button type="submit" variant="secondary" data-testid="food-export">
-            <Download aria-hidden />
-            {t("export")}
-          </Button>
-        </form>
-        <p className="text-small text-ink-3">{t("keptNote")}</p>
+        {data.orders.length === 0
+          ? menu.length > 0 && <EmptyState className="empty-cat-food" icon={<ClipboardList />} title={to("emptyTitle")} tips={[to("emptyBody"), t("ordersEmptyTip2")]} />
+          : (
+          <div className="space-y-5" data-testid="order-list">
+            {groups.map((g) => (
+              <section key={g.key} aria-labelledby={`g-${g.key}`} data-testid="order-group">
+                <h2 id={`g-${g.key}`} className="flex flex-wrap items-baseline justify-between gap-x-3 font-display text-h2 text-ink">
+                  <span className="min-w-0 break-words">{g.time ?? (groups.length > 1 ? to("anyTime") : title)}</span>
+                  <span className="num-value text-body text-ink-2">{g.orders.length}</span>
+                </h2>
+                {groups.length > 1 && <MakeLine items={g.make} />}
+                <ul className="lines">
+                  {g.orders.map((o) => (
+                    <OrderRow key={o.id} order={o} showTime={false} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+
+        <footer className="space-y-1 border-t border-line pt-3">
+          <p>
+            <Link href="/host/food/tiffin" prefetch={false} className={quiet} data-testid="tiffin-link">
+              {t("tiffinCard")}
+            </Link>
+          </p>
+          <form method="post" action="/host/food/orders/export">
+            <button type="submit" className={quiet} data-testid="food-export">
+              <Download className="size-5 shrink-0" aria-hidden />
+              {t("export")}
+            </button>
+          </form>
+          <p className="text-small text-ink-3">{t("paidNote")}</p>
+          <p className="text-small text-ink-3">{t("keptNote")}</p>
+        </footer>
       </main>
     </>
   );

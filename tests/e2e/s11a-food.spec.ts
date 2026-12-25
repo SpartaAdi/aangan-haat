@@ -218,7 +218,7 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
     test.setTimeout(60_000);
     const p = host.page;
     await p.goto("/host/today");
-    await expect(p.getByTestId("food-today")).toBeVisible();
+    await expect(p.getByTestId("food-lead")).toContainText("No orders yet");
     await expect(p.getByTestId("tile-orders")).toBeVisible();
     await expect(p.getByTestId("tile-payments")).toBeVisible();
     await expect(p.getByTestId("tile-food-message")).toBeVisible();
@@ -249,10 +249,14 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
 
     await p.goto(`/host/food/orders?d=${today}`);
     const asha = p.getByTestId("order-row").filter({ hasText: "Asha" });
+    // R2a: Collected is one tap in the row; Ready and how they paid open with a tap on the row (2 taps in all).
+    const openRow = () => asha.locator("details").evaluate((d) => ((d as HTMLDetailsElement).open ? null : (d.querySelector("summary") as HTMLElement).click()));
+    await openRow();
     await asha.getByTestId("order-ready").click();
     await expect(p.getByTestId("order-row").filter({ hasText: "Asha" })).toHaveAttribute("data-status", "ready");
     await p.getByTestId("order-row").filter({ hasText: "Asha" }).getByTestId("order-collected").click();
     await expect(p.getByTestId("order-row").filter({ hasText: "Asha" })).toHaveAttribute("data-status", "collected");
+    await openRow();
     await p.getByTestId("order-row").filter({ hasText: "Asha" }).getByTestId("order-paid-upi").click();
     await expect(p.getByTestId("order-row").filter({ hasText: "Asha" })).toHaveAttribute("data-paid", "1");
     await p.goto("/host/food/payments");
@@ -269,7 +273,7 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
     expect(dl.suggestedFilename()).toMatch(/^aangan-food-orders-\d{4}-\d{2}-\d{2}\.xlsx$/);
   });
 
-  test("switching pages switches tiles: a class page shows the class Today, back to food shows food tiles", async ({ baseURL }) => {
+  test("a class page beside the kitchen: Today shows both, whichever page is in use; still three actions (R2a)", async ({ baseURL }) => {
     const p = host.page;
     ids.classBiz = uuid(
       sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience)
@@ -277,12 +281,14 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
     );
     await host.context.addCookies([{ name: "aangan_page", value: ids.classBiz, url: baseURL!, httpOnly: true, sameSite: "Lax" }]);
     await p.goto("/host/today");
-    await expect(p.getByTestId("tile-attendance")).toBeVisible();
-    await expect(p.getByTestId("tile-orders")).toHaveCount(0);
+    // Before R2a the page in use hid the other one's work; now the kitchen's orders stay in sight.
+    await expect(p.getByTestId("food-today")).toBeVisible();
+    await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
+    await expect(p.getByTestId("host-tab-people")).toContainText("People");
     await host.context.addCookies([{ name: "aangan_page", value: ids.biz, url: baseURL!, httpOnly: true, sameSite: "Lax" }]);
     await p.goto("/host/today");
-    await expect(p.getByTestId("tile-orders")).toBeVisible();
-    await expect(p.getByTestId("tile-attendance")).toHaveCount(0);
+    await expect(p.getByTestId("food-today")).toBeVisible();
+    await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
   });
 
   test("S11a-fit · every food screen at 320 px, Hindi, Bigger text: nothing cut off", async ({ baseURL }, info) => {

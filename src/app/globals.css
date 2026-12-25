@@ -809,3 +809,108 @@ label.rounded-pill:has(input:checked) input {
     animation: none;
   }
 }
+
+/* ---------- R2a · Mark attendance: two names side by side ---------- */
+/* Two columns while a name has room (8.6rem), else one: Bigger text on a small phone falls back by itself. Reasons take
+   the full line; "dense" then fills the place beside a name again, so no name ever jumps to the other column. */
+.names {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(max(8.6rem, calc(50% - 0.25rem)), 1fr));
+  grid-auto-flow: dense;
+}
+.names[data-one] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.name-cell {
+  display: flex;
+  flex-direction: column;
+  min-height: 3.75rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.name-mark {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 2px dashed var(--color-field);
+  border-radius: 999px;
+  color: #fff;
+}
+[data-status="present"] > .name-cell {
+  border-color: var(--color-success);
+  background: var(--color-success-tint);
+}
+[data-status="absent"] > .name-cell {
+  border-color: var(--color-danger);
+  background: var(--color-danger-tint);
+}
+[data-status="present"] .name-mark {
+  border: 0;
+  background: var(--color-success);
+}
+[data-status="absent"] .name-mark {
+  border: 0;
+  background: var(--color-danger);
+}
+
+/* A sheet that is already in the page (QuickSheet): the browser's <dialog>, looking like the other sheets. Up in 160 ms;
+   where the browser can't animate it (older iPhones), it is simply there. */
+.quick-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 32rem;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-sheet);
+  outline: none;
+  transform: translateY(100%);
+  transition:
+    transform 160ms var(--ease-drawer),
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+.quick-sheet::backdrop {
+  background: color-mix(in srgb, var(--color-ink) 50%, transparent);
+  opacity: 0;
+  transition:
+    opacity 160ms,
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+.quick-sheet[open] {
+  transform: none;
+}
+.quick-body:focus-visible {
+  outline: none;
+}
+.quick-sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .quick-sheet[open] {
+    transform: translateY(100%);
+  }
+  .quick-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-sheet,
+  .quick-sheet::backdrop {
+    transition: none;
+  }
+}
+/* The page behind an open sheet stays where it is. */
+html:has(.quick-sheet[open]) {
+  overflow: hidden;
+}

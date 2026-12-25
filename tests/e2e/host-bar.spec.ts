@@ -74,15 +74,17 @@ test.describe("S7d · host bar on every host screen", () => {
   test("the bar shows on every host screen, with the right tab lit, and hides on the 5 task screens", async () => {
     test.setTimeout(120_000);
     const p = host.page;
-    const shown: [string, "today" | "page" | "more"][] = [
+    const shown: [string, "today" | "people" | "page" | "more"][] = [
       ["/host/today", "today"],
       ["/host/fees", "today"],
       ["/host/attendance?pick=1", "today"],
       [`/host/attendance/${batchId}/${TODAY}/tell`, "today"],
       ["/host", "page"],
       ["/host/pages", "page"],
-      ["/host/batches", "page"],
-      [`/host/batches/${batchId}`, "page"],
+      // R2a: four tabs. /host/batches is the old address of Students.
+      ["/host/students", "people"],
+      ["/host/batches", "people"],
+      [`/host/batches/${batchId}`, "people"],
       ["/host/photos", "page"],
       ["/host/bio", "page"],
       ["/host/poster", "page"],

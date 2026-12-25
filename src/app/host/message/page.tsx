@@ -3,12 +3,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { FamiliesOffer } from "@/components/aangan/OfferCard";
 import { TopBar } from "@/components/aangan/TopBar";
+import { SideSwitch } from "@/components/aangan/WorkSwitch";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
 import { addDays, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFamiliesOffer } from "@/lib/families/load";
-import { loadMyPage } from "@/lib/host/load";
+import { loadPageOfBatch } from "@/lib/host/load";
 import { timeRange } from "@/lib/host/timings";
 import { isMessageKind, type MessageKind, type Recipient } from "@/lib/message/compose";
 import { timeOnDay, type DayTimes } from "@/lib/roster/format";
@@ -43,8 +44,9 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/message");
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") redirect("/host");
+  // R2a: the page of the batch she came from, else the class page in use.
+  const page = await loadPageOfBatch(supabase, q.batch && UUID.test(q.batch) ? q.batch : null);
+  if (!page) redirect("/host");
   const today = indiaToday();
   const [t, te, locale, batchesRes, offer] = await Promise.all([
     getTranslations("message"),
@@ -126,6 +128,11 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <TopBar title={t("title")} start={<BackToToday />} />
+      {!q.kind && (
+        <div className="mx-auto max-w-lg px-4 pt-2 empty:hidden">
+          <SideSwitch door="message" at={page.id} />
+        </div>
+      )}
       {saved && (
         <p role="status" className="mx-auto mt-2 max-w-lg break-words px-4 text-body font-semibold text-success-ink" data-testid="extra-saved">
           {saved}
@@ -149,6 +156,8 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
       <MessageFlow
         batches={batches}
         page={page.name}
+        pageId={page.id}
+        first={picked?.id}
         today={today}
         locale={locale}
         start={text && picked && kind ? { kind, batch: picked.id, text, chosen } : kind === "holiday" && picked ? { kind: "holiday", batch: picked.id, text: "" } : null}

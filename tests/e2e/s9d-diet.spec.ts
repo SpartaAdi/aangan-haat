@@ -78,14 +78,15 @@ async function openMs(page: Page, button: ReturnType<Page["getByTestId"]>) {
         "pointerdown",
         () => {
           const t0 = performance.now();
-          const seen = () => !!document.querySelector('[role="dialog"]');
+          // R2a: the date and batch lists are a native <dialog> that is in the page from the start; open = shown.
+          const seen = () => !!document.querySelector('[role="dialog"], dialog[open]');
           if (seen()) return done(0);
           const mo = new MutationObserver(() => {
             if (!seen()) return;
             mo.disconnect();
             done(Math.round(performance.now() - t0));
           });
-          mo.observe(document.body, { childList: true, subtree: true });
+          mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
         },
         { capture: true, once: true },
       );
@@ -119,7 +120,7 @@ test.describe("S9d · bundle diet", () => {
            values ('${biz}', '${randomMobile()}', 'Neha', 'Aarav', '5-7'), ('${biz}', '${randomMobile()}', 'Ritu', 'Bina', '5-7'),
                   ('${biz}', '${randomMobile()}', 'Kavita', 'Chirag', '5-7') returning id)
          insert into public.enrollment (batch_id, student_id, joined_on) select '${batchId}', s.id, '${TODAY}'::date - 40 from s`);
-    // Chirag doesn't come on today's weekday: he is the one "Add a child from another day" offers.
+    // Chirag doesn't come on today's weekday: he is the one "Someone else came" offers.
     sql(`update public.enrollment_days set days = '{${OTHER_DAY}}' where enrollment_id = (select e.id from public.enrollment e
            join public.student s on s.id = e.student_id where e.batch_id = '${batchId}' and s.child_first_name = 'Chirag')`);
 
@@ -144,23 +145,35 @@ test.describe("S9d · bundle diet", () => {
     sql(`delete from public.attendance where batch_id = '${batchId}'`);
   });
 
-  test("S9d-2 · Mark attendance: pressing a sheet's button starts its download; batch, date and make-up sheets open on the 1st and 2nd tap", async () => {
+  test("S9d-2 · Mark attendance: date and batch lists open with nothing to download; “Someone else came” downloads on press; each opens on the 1st and 2nd tap", async () => {
     const p = host.page;
+    // With one batch there is nothing to choose, so its name is plain text; a second one makes it a button.
+    const other = uuid(
+      sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+           select business_id, 'Other ${RUN}', days, '05:00', '06:00', age_band, capacity, fee_amount, fee_cycle from public.batch where id = '${batchId}' returning id`),
+    );
     const got = scripts(p);
     await p.goto(sheetUrl());
     await pageSettled(p);
     await expect(p.getByTestId("att-row")).toHaveCount(2);
+    await settled(got);
+    // ★ R1-b: the two lists are in the page already, so opening them asks the network for no code at all.
+    // (The first finger on the screen also fetches the message box, for "Saved" and Undo; that is taken out first.)
+    await p.getByTestId("att-row").first().dispatchEvent("pointerdown");
+    await expect(p.locator('section[aria-live="polite"][aria-relevant]')).toBeAttached(); // the message box stands: its code is here
+    await settled(got);
     const before = got.length;
-    // Pointer-down alone (no tap yet) starts downloading the sheet's code.
-    await p.getByTestId("date-switch").dispatchEvent("pointerdown");
-    await expect.poll(() => got.length, { message: "pointer-down started a download" }).toBeGreaterThan(before);
     const ms: Record<string, number[]> = {};
     for (const id of ["date-switch", "batch-switch", "add-makeup"] as const) {
       const button = p.getByTestId(id);
       await untilLive(button);
-      // A finger resting on the button (or scrolling it into view) starts the download; the tap comes after.
-      await button.dispatchEvent("pointerdown");
-      await settled(got);
+      if (id === "add-makeup") {
+        expect(got.slice(before), "the date and batch lists downloaded no code").toEqual([]);
+        // A finger resting on the button (or scrolling it into view) starts the download; the tap comes after.
+        await button.dispatchEvent("pointerdown");
+        await expect.poll(() => got.length, { message: "pointer-down started a download" }).toBeGreaterThan(before);
+        await settled(got);
+      }
       ms[id] = [await openMs(p, button)];
       if (id === "add-makeup") await expect(p.getByTestId("makeup-pick").filter({ hasText: "Chirag" })).toBeVisible();
       await closeSheet(p);
@@ -168,6 +181,7 @@ test.describe("S9d · bundle diet", () => {
       await closeSheet(p);
     }
     console.log(`S9d-2 · finger down → sheet in the page (ms, 1st · 2nd): ${JSON.stringify(ms)}`);
+    sql(`update public.batch set active = false, archived_at = now() where id = '${other}'`);
     // Target 100 ms after the preload; 3× for CI machines.
     for (const [id, [first]] of Object.entries(ms)) speedBound(first ?? Infinity, 300, `${id}: first open`);
   });
@@ -217,7 +231,7 @@ test.describe("S9d · bundle diet", () => {
     await expect.poll(() => sql(`select count(*) from public.attendance a join public.enrollment e on e.id = a.enrollment_id join public.student s on s.id = e.student_id where a.batch_id = '${batchId}' and s.child_first_name = 'Bina'`)).toBe("0");
   });
 
-  test("S9d-4 · throttled Fast 4G + 4× CPU: the first sheet is on screen within 600 ms of the tap (300 ms target × 2)", async ({ browserName, browser, baseURL }) => {
+  test("S9d-4 · throttled Fast 4G + 4× CPU: the date sheet is on screen within 300 ms of the tap (★ R1-b)", async ({ browserName, browser, baseURL }) => {
     test.skip(browserName !== "chromium", "network and CPU throttling need Chromium");
     const ctx = await browser.newContext();
     await returning(ctx, baseURL!);
@@ -234,7 +248,7 @@ test.describe("S9d · bundle diet", () => {
     await untilLive(button);
     const ms = await openMs(p, button);
     console.log(`S9d-4 · first date sheet on throttled Fast 4G + 4× CPU: ${ms} ms`);
-    speedBound(ms, 600, "S9d-4 first date sheet");
+    speedBound(ms, 300, "S9d-4 first date sheet");
     await ctx.close();
   });
 

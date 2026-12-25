@@ -1,6 +1,6 @@
 # Aangan Haat · Redesign plan (R0)
 
-**Status: APPROVED by Aditya, 24 Dec 2026.** Nothing here is built yet. R1 starts only when Aditya says so. Before the approval every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
+**Status: APPROVED by Aditya, 24 Dec 2026.** Built so far: **R1** and **R2a** (part 15 says which run is BUILT). Each run starts only when Aditya says so. Before the approval every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
 Try it: `prototype.html` (Aditya has a private link; the file itself opens in any browser) · Neighbour test, after the build runs: `TRY-IT.md` · Before and after: `shots/`
 
 ## Aditya's answers, 24 Dec 2026
@@ -28,6 +28,24 @@ Try it: `prototype.html` (Aditya has a private link; the file itself opens in an
 | **2** | Face ID asked after the second SMS code, while two `@critical` tests prove it is asked after the first sign-in | Today's moment, sheet and tests stay. It takes that visit's one ask, and stops after two "Not now". (Changes row 3 of §12.) |
 | **3** | "Hosts see what neighbours ask for": a topic shows only when 2 people asked | "Ask for it. When 2 neighbours want the same thing, it shows here. Never your name." (Changes C.7 in §15.) |
 | **4** | One prompt at a time needs a little memory on the phone that Privacy doesn't name | One phrase added to Privacy › "On your phone" inside `launch-1`, logged, lawyer row 79 |
+
+## Aditya's answers after R1, 25 Dec 2026
+| | Question | Answer |
+|---|---|---|
+| | R1's own decisions (its report) | All accepted |
+| **★ R1-b** | Sheets that open faster | **Yes.** The date sheet of Mark attendance in **R2a**, the trial sheet in **R3a**. Target: under 0.3 s on the slow test phone, without adding to the first load |
+| **★ R1-a** | No price talk on an ended or cancelled event | **Yes**, in **R3b** |
+| | `/review-animations` | Once, after R4b. Only Aditya can start it. No run waits for it or reports it as missing |
+
+## Aditya's answers for R2a, 25 Dec 2026 ("Go with the defaults")
+| | Where the plan and the app disagreed | Answer |
+|---|---|---|
+| **1** | A waiting trial stands **above** the three big actions today, and a `@critical` test holds it there; §7 puts it below them | As in the plan: "Waiting for you", right below the three big actions. There are still exactly three. `s10-trials.spec.ts` proves the new place; its privacy checks stay as they are |
+| **2** | `admin.spec.ts` (`@critical`) counts rows before the filter has loaded | One wait for the address first. It proves the same |
+| **3** | §7 lets a host confirm "Neha says paid" on Today and save an extra class in one step; Fees and Message stay as they are until R2b | R2a shows the line, and a tap opens today's Fees. Extra class keeps today's two steps. Both change in **R2b** |
+| **4** | §7 joins Fees and Payments for a host with two kinds of page | The Fees tile shows both numbers. Fees and Message open today's screens, with two buttons at the top to switch: "Class fees · Food payments" and "Parents · Today's menu". The joint list: **R2b** |
+
+Told Aditya at the same time, no objection: a host with classes and services sees **People**; food and things made at home share **Orders**; a host with only events still has no bar; "Add your first batch" stays on My page until R4a; a tap on a student opens today's student sheet until R2b.
 
 ## In plain English
 
@@ -939,7 +957,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | Run | What it builds | Database | Size limits (KB gz) | Tests touched | `@critical` guards |
 |---|---|---|---|---|---|
 | **R1 · New clothes** · **BUILT** (24–25 Dec 2026; `docs/handoff-R1-2026-12-25.md`) | The look's colours, sizes and parts on every screen. Small button for language and text size. One-tap pill. One prompt at a time (without tools). All renames that don't move a screen. Dates in letters (G.5), ended events (G.6), the three accessibility faults (G.4), untrue lines (C.7), the full address in `more_row_tap` (E.3). Logo, icon, share picture, error, empty and offline screens. **Bars stay as they are** | None | Shared part 149.9 → ≤ 150; Mark attendance ≤ 161.4; class page ≤ 168.4 | `phone-layout`, a11y, icons, share picture, language, prompts, events | Sign-in, consent words unchanged, attendance, privacy pages |
-| **R2a · Today and Students** | Four host tabs. Today for the person. Students tab with find box and batch strip. Orders and Jobs in the same place for other hosts. Batch screen. Attendance in two columns. My page and More in their first new shape, so that no row is lost | None | Today ≤ 160; Students ≤ 160; Mark attendance ≤ 161.4 | host-today, batches, attendance, food-today, jobs, two-page host | Attendance, host sees only own students, RLS |
+| **R2a · Today and Students** · **BUILT** (25 Dec 2026; `docs/handoff-R2a-2026-12-25.md`) | Four host tabs. Today for the person. Students tab with find box and batch strip. Orders and Jobs in the same place for other hosts. Batch screen. Attendance in two columns. My page and More in their first new shape, so that no row is lost | None | Today ≤ 160; Students ≤ 160; Mark attendance ≤ 161.4 | host-today, batches, attendance, food-today, jobs, two-page host | Attendance, host sees only own students, RLS |
 | **R2b · Fees and messages** | Student card. Paid in the row with Undo. Remind all, one by one. Copy on both messages (C.3). Message in one screen. Change time with "Every week" and its message. Hint about the child's name (A.8). Tiffin payments in Excel | None | Fees ≤ 162; Message ≤ 163; student card ≤ 30 on tap | fees, message, time change, extra class, roster, exports | **Money**, message goes only to own parents, attendance |
 | **R3a · The front door** | Host's page, with its facts line, the legal links at the foot and the word on the WhatsApp button (`legal.spec.ts` and `s13e-trust.spec.ts` hold the first two). Trial that remembers. Mobile first sign-in. Name and ticks on one screen. Home without questions; tower when needed (G.1). Old set-up addresses open Home | None (columns stay, new rows leave them empty) | Page ≤ 159; Home ≤ 161; trial sheet ≤ 30 | listing, trial, sign-in, consent, onboarding, search, legal, trust | **Sign-in, consent, privacy, children** |
 | **R3b · The parent's side** | Three resident tabs. Child strip. "Can't come?". My classes. Shorter class page. Alerts folded by day. One legal line renamed | None | Home ≤ 162; class page ≤ 166 (from 168.4) | activities, class page, updates, saved, deletion | Parent sees only own child, consent card, privacy |
@@ -971,12 +989,13 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **G.8** Three stale places in the docs | Corrected | R1 |
 
 ### Ideas found while building
-Not built. Each waits for Aditya's yes (level 2 in the brief).
+Each waits for Aditya's yes (level 2 in the brief). The last column has the answer.
 
-| ★ | Found in | Problem | What it would give | Cost | Advice |
+| ★ | Found in | Problem | What it would give | Cost | Advice, then the answer |
 |---|---|---|---|---|---|
-| **★ R1-a · No price talk on a finished event** | R1 | A cancelled or finished event still shows "₹200 per person" and "For the whole event. Pay the host directly." under "Cancelled by the host" | Nobody pays for something that isn't happening. The words are about money, so they were left alone | Small: hide two lines when the event is over or cancelled; one test | Yes, in R3b with the event cards |
-| **★ R1-b · Sheets that open faster** | R1 | On a slow phone (Pixel 5 profile, Fast 4G, 4× slower processor) the trial sheet and the date sheet in Mark attendance take about 0.4 s to open; the target is 0.3 s. It was the same before R1 (measured side by side) | The two most used sheets feel instant | Medium: a lighter sheet, or draw the first line before the rest loads. No new tool | Yes: the trial sheet in R3a, the date sheet in R2a, where those screens are rebuilt anyway |
+| **★ R1-a · No price talk on a finished event** | R1 | A cancelled or finished event still shows "₹200 per person" and "For the whole event. Pay the host directly." under "Cancelled by the host" | Nobody pays for something that isn't happening. The words are about money, so they were left alone | Small: hide two lines when the event is over or cancelled; one test | **Aditya, 25 Dec 2026: yes, in R3b** |
+| **★ R1-b · Sheets that open faster** | R1 | On a slow phone (Pixel 5 profile, Fast 4G, 4× slower processor) the trial sheet and the date sheet in Mark attendance take about 0.4 s to open; the target is 0.3 s. It was the same before R1 (measured side by side) | The two most used sheets feel instant | Medium: a lighter sheet, or draw the first line before the rest loads. No new tool | **Aditya, 25 Dec 2026: yes. The date sheet in R2a, the trial sheet in R3a** |
+| **★ R2a-a · Tabs for a host with only events** | R2a | A host whose only page is an event page has no bar at the bottom, so there are no tabs; they reach everything from My page. It was so before R2a, and Events is still switched off | Every host's app has the same shape, and Today can show the next event and how many are coming | Small to medium: "Events" as the word on the second tab, one card on Today; no new data | **Yes, but only together with switching Events on.** Nobody has such a page today. Waits for Aditya |
 
 ## 16. Costs
 

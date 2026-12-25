@@ -19,7 +19,7 @@ Aangan Haat is Aditya's personal project, not a Minfy (or any employer) product.
 1. Host operations first; discovery is a by-product.
 2. Free for everyone. No paywalls, upgrade prompts, "free for now" banners, prices for Aangan itself.
 3. Bridge, don't replace: Copy + Share to WhatsApp on every message; mark-paid for cash/UPI; Excel export anytime.
-4. The host bar has four tabs: Today, Students (Orders or Jobs), My page, More. The three big actions stay on Today. Core flows ≤ 3 taps. (Changed by Aditya, 24 Dec 2026; built in redesign run R2a, `docs/plans/redesign/PLAN.md`. Until then the app keeps its three tabs.)
+4. The host bar has four tabs: Today, Students (Orders or Jobs), My page, More. The three big actions stay on Today. Core flows ≤ 3 taps. (Changed by Aditya, 24 Dec 2026; built in redesign run R2a, `docs/plans/redesign/PLAN.md`. A host with two kinds of work sees People.)
 5. Platform never touches money. UPI deep link to the host's own UPI ID + "mark paid". No gateway.
 6. Never fabricate data. Every number on screen is computed from the database. No sample numbers in production builds; seed data only in dev and clearly marked.
 7. Children: first name + age band only. Accounts are adults-only (18+); children never sign in. Public views show tower-level counts. Never flat + child name + schedule together. No child photos on public surfaces. 

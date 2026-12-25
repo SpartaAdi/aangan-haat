@@ -121,8 +121,8 @@ test.describe("S10b · extra class today", () => {
     await p.goto("/host/today");
     await expect(p.getByText("No classes today")).toBeVisible();
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3); // never a 4th tile
-    await expect(p.getByTestId("empty-cta")).toHaveText("Extra class today");
-    await p.getByTestId("empty-cta").click(); // tap 1
+    await expect(p.getByTestId("lead-extra")).toHaveText("Extra class today");
+    await p.getByTestId("lead-extra").click(); // tap 1
     await p.waitForURL("**/host/today/extra");
     await expect(p.getByTestId("extra-batch-name")).toHaveText(batchName); // one batch: no pick step
     await expect(p.getByTestId("extra-day")).toHaveCount(1);
@@ -144,7 +144,7 @@ test.describe("S10b · extra class today", () => {
     await expect(row.getByTestId("today-extra")).toHaveText("Extra class");
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
     // Mark attendance: "Extra class", everyone in the batch listed.
-    await row.click();
+    await row.getByTestId("tile-attendance").click();
     await p.waitForURL(`**/host/attendance/${batchId}/${TODAY}`);
     await expect(p.getByTestId("att-extra")).toHaveText("Extra class");
     await expect(p.getByTestId("att-row")).toHaveCount(2);
@@ -326,7 +326,7 @@ test.describe("S10b · extra class today", () => {
     sql(`delete from public.attendance where batch_id = '${batchId}' and session_date = '${TODAY}'`);
     sql(`delete from public.batch_extra_session where batch_id = '${batchId}' and session_date = '${TODAY}'`);
     await h.goto("/host/today");
-    await expect(h.getByTestId("empty-cta")).toHaveText("आज एक्स्ट्रा क्लास");
+    await expect(h.getByTestId("lead-extra")).toHaveText("आज एक्स्ट्रा क्लास");
     await expect(h.getByTestId("every-week")).toBeVisible();
     expect(await noHorizontalOverflow(h)).toBe(true);
     await h.goto("/host/today/extra");

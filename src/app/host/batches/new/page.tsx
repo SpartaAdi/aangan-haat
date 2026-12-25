@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadMyPage } from "@/lib/host/load";
+import { loadMyPageOf } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToBatches } from "../BackToBatches";
 import { BatchForm } from "../BatchForm";
@@ -15,8 +15,8 @@ export default async function NewBatchPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/batches/new");
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") redirect("/host");
+  const page = await loadMyPageOf(supabase, ["class"]);
+  if (!page) redirect("/host");
   const [t, { styles, fallback }, features] = await Promise.all([getTranslations("roster"), batchStyles(page), loadFeatures()]);
   return (
     <>

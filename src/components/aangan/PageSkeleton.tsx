@@ -4,7 +4,7 @@
  */
 import { getTranslations } from "next-intl/server";
 
-export type SkeletonShape = "feed" | "list" | "profile" | "today" | "page";
+export type SkeletonShape = "feed" | "list" | "profile" | "today" | "page" | "lines";
 
 const bar = "rounded-chip bg-sand";
 const card = "rounded-card bg-surface shadow-card";
@@ -81,31 +81,23 @@ function Skeleton({ shape, blocks }: { shape: SkeletonShape; blocks: number }) {
           <div className={`h-28 ${card}`} />
         </div>
       )}
+      {/* R2a: host Today = the first card, two tiles, lines. My page = the first card, lines. More = lines. */}
+      {(shape === "today" || shape === "page") && <div className="mt-3 h-52 rounded-sheet bg-sand" />}
       {shape === "today" && (
-        <>
-          <div className={`mt-2 h-8 w-1/2 ${bar}`} />
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="col-span-2 h-24 rounded-card bg-sand" />
-            <div className="h-24 rounded-card bg-sand" />
-            <div className="h-24 rounded-card bg-sand" />
-          </div>
-          <div className="mt-6 space-y-3">
-            {Array.from({ length: 2 }, (_, i) => (
-              <div key={i} className={`h-20 ${card}`} />
-            ))}
-          </div>
-        </>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className={`h-20 ${card}`} />
+          <div className={`h-20 ${card}`} />
+        </div>
       )}
-      {shape === "page" && (
-        <>
-          <div className={`mt-2 h-8 w-2/3 ${bar}`} />
-          <div className={`mt-3 h-4 w-5/6 ${bar}`} />
-          <div className="mt-6 space-y-3">
-            {Array.from({ length: blocks }, (_, i) => (
-              <div key={i} className={`h-24 ${card}`} />
-            ))}
-          </div>
-        </>
+      {(shape === "today" || shape === "page" || shape === "lines") && (
+        <div className="mt-6 divide-y divide-line">
+          {Array.from({ length: shape === "lines" ? 7 : 4 }, (_, i) => (
+            <div key={i} className="flex min-h-15 items-center gap-3">
+              <div className="size-6 shrink-0 rounded-pill bg-sand" />
+              <div className={`h-4 w-1/2 ${bar}`} />
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

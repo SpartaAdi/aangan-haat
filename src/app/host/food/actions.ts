@@ -156,13 +156,14 @@ export async function addFoodOrder(form: FormData): Promise<void> {
   });
   if (error) back("/host/food/orders/new", "save", keep);
   revalidatePath("/host/food/orders");
+  revalidatePath("/host/today");
   redirect(`/host/food/orders?d=${day}&added=1`);
 }
 
-function orderBack(form: FormData): string {
-  const d = str(form, "d");
-  const from = str(form, "from");
-  return from === "payments" ? "/host/food/payments" : `/host/food/orders${DAY.test(d) ? `?d=${d}` : ""}`;
+/** Payments' own forms go back to Payments. Everywhere else the screen refreshes in place, so she keeps her spot in the list. */
+function refreshOrders(form: FormData): void {
+  for (const path of ["/host/food/orders", "/host/food/payments", "/host/today"]) revalidatePath(path);
+  if (str(form, "from") === "payments") redirect("/host/food/payments");
 }
 
 export async function setFoodOrderStatus(form: FormData): Promise<void> {
@@ -172,8 +173,7 @@ export async function setFoodOrderStatus(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("food_order_set_status", { p_order: order, p_status: status });
   }
-  revalidatePath("/host/food/orders");
-  redirect(orderBack(form));
+  refreshOrders(form);
 }
 
 export async function setFoodOrderPaid(form: FormData): Promise<void> {
@@ -183,9 +183,7 @@ export async function setFoodOrderPaid(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("food_order_set_paid", { p_order: order, p_method: method || null });
   }
-  revalidatePath("/host/food/orders");
-  revalidatePath("/host/food/payments");
-  redirect(orderBack(form));
+  refreshOrders(form);
 }
 
 export async function deleteFoodOrder(form: FormData): Promise<void> {
@@ -194,6 +192,5 @@ export async function deleteFoodOrder(form: FormData): Promise<void> {
     const supabase = await client();
     await supabase.rpc("food_order_delete", { p_order: order });
   }
-  revalidatePath("/host/food/orders");
-  redirect(orderBack(form));
+  refreshOrders(form);
 }

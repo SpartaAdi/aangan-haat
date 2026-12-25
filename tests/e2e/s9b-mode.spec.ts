@@ -88,7 +88,7 @@ test.describe("S9b · mode switch", () => {
     await expectHostChrome(p);
     await hostBar(p).getByTestId("host-tab-more").click();
     await p.waitForURL((u) => u.pathname === "/host/more"); // S-IA build: More opens host More (was Profile)
-    await p.getByRole("button", { name: "Switch to resident view" }).click();
+    await p.getByTestId("mode-pill").click(); // R2a: the pill on top is the one switch on More
     await expectResidentChrome(p);
     await p.goBack();
     // Back returns to Profile (S-IA build: host More in resident view sends you to Profile). On WebKit that history step can still be loading after the page looks settled; typing the next

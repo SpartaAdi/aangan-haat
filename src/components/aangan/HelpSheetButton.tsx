@@ -1,6 +1,6 @@
 "use client";
 
-import { LifeBuoy, Mail, MessageCircle, PenLine } from "lucide-react";
+import { ChevronRight, LifeBuoy, Mail, MessageCircle, PenLine } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -20,7 +20,7 @@ const row = "pressable flex min-h-[52px] w-full items-center gap-3 rounded-card 
  * WhatsApp first. Replaces the separate Ask Aangan / WhatsApp / email buttons on Your page.
  * S9c V-3: Home and Profile use it with `write={false}`: two choices, WhatsApp Aditya · Email us.
  */
-export function HelpSheetButton({ whatsappHref, email, className, write = true }: { whatsappHref: string; email: string; className?: string; /** Show "Write to Aangan in the app" (Your page). */ write?: boolean }) {
+export function HelpSheetButton({ whatsappHref, email, className, write = true, asRow = false }: { whatsappHref: string; email: string; className?: string; /** One line of a list (host More), not a button. */ asRow?: boolean; /** Show "Write to Aangan in the app" (Your page). */ write?: boolean }) {
   const t = useTranslations("help");
   const [open, setOpen] = useState<boolean | null>(null); // null = never opened: sheet code not loaded yet
   // S9d · preload on intent: pressing starts the download, then the sheet is mounted closed so the tap only opens it.
@@ -33,13 +33,15 @@ export function HelpSheetButton({ whatsappHref, email, className, write = true }
         onClick={() => setOpen(true)}
         data-testid="need-help"
         data-help
-        className={cn(
-          "pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 py-2 text-body font-semibold text-ink",
-          className,
-        )}
+        className={
+          asRow
+            ? "pressable flex min-h-15 w-full items-center gap-3 py-2.5 text-left text-ink"
+            : cn("pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 py-2 text-body font-semibold text-ink", className)
+        }
       >
-        <LifeBuoy className="size-5 shrink-0" aria-hidden />
-        <span className="break-words">{t("needHelp")}</span>
+        <LifeBuoy className={asRow ? "size-5.5 shrink-0 text-brand" : "size-5 shrink-0"} aria-hidden />
+        <span className={asRow ? "min-w-0 flex-1 break-words text-body-strong" : "break-words"}>{t("needHelp")}</span>
+        {asRow && <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />}
       </button>
       {open !== null && (
         <BottomSheet open={open} onOpenChange={setOpen} title={t("sheetTitle")} description={t("sheetBody")}>

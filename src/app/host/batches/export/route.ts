@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadMyPage } from "@/lib/host/load";
+import { loadMyPageOf, loadMyPages } from "@/lib/host/load";
 import { rosterXlsx, type ExportRow } from "@/lib/roster/export";
 import { discountText, shortDate } from "@/lib/roster/format";
 import { formatINR } from "@/lib/rules/format";
@@ -41,12 +41,19 @@ export async function POST(req: NextRequest) {
   const account = await accountOrGuest().catch(() => null);
   if (!account) return new NextResponse(null, { status: 401, headers: NO_STORE });
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") return new NextResponse(null, { status: 404, headers: NO_STORE });
+  // R2a: the Students tab lists every open class page, so the file does too. A closed page she has chosen comes along:
+  // its students stay hers to download until the page is deleted.
+  const [mine, chosen] = await Promise.all([loadMyPages(supabase), loadMyPageOf(supabase, ["class"], true)]);
+  const pages = mine.filter((p) => p.type === "class" && (!p.closed_at || p.id === chosen?.id));
+  if (!pages.length) return new NextResponse(null, { status: 404, headers: NO_STORE });
 
   // roster_export checks ownership and writes audit_log (actor, business, row count) before returning rows.
-  const { data, error } = await supabase.rpc("roster_export", { p_business: page.id });
-  if (error) return new NextResponse(null, { status: error.code === "54000" ? 429 : 500, headers: NO_STORE });
+  const data: Raw[] = [];
+  for (const p of pages) {
+    const r = await supabase.rpc("roster_export", { p_business: p.id });
+    if (r.error) return new NextResponse(null, { status: r.error.code === "54000" ? 429 : 500, headers: NO_STORE });
+    data.push(...((r.data ?? []) as Raw[]).map((x) => (pages.length > 1 ? { ...x, batch_name: `${x.batch_name} (${p.name})` } : x)));
+  }
 
   const [t, locale] = await Promise.all([getTranslations("roster"), getLocale() as Promise<Locale>]);
   const reasonText = (r: string) => (r === "sibling" || r === "early_joiner" ? t(`reasons.${r}`) : r);
@@ -60,7 +67,7 @@ export async function POST(req: NextRequest) {
     joined: t("exportHead.joined"),
     discount: t("exportHead.discount"),
   };
-  const rows: ExportRow[] = ((data ?? []) as Raw[]).map((r) => {
+  const rows: ExportRow[] = data.map((r) => {
     const d = discountText(r, locale, t("offWord"), reasonText);
     return {
       batch: r.batch_name,

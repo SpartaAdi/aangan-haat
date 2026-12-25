@@ -194,6 +194,9 @@ test.describe("S3a · admin + flat verification", { tag: "@critical" }, () => {
     }
     await adminPage.getByLabel("Action").selectOption("verification.file_deleted");
     await adminPage.getByRole("button", { name: "Show" }).click();
+    // The filter is in the address once its rows are here; counting before that counted the unfiltered list
+    // (Aditya's yes, 25 Dec 2026: one wait, the check itself is unchanged).
+    await adminPage.waitForURL((u) => u.pathname === "/admin/audit" && u.searchParams.get("action") === "verification.file_deleted");
     await expect(table.locator("tbody tr")).toHaveCount(await table.getByText("verification.file_deleted", { exact: true }).count());
   });
 

@@ -73,11 +73,11 @@ test.describe("Phone steps · pages, student sheet, Close this page", () => {
          select batch_id, id, student_id, '${addDays(TODAY, -5)}', 'present' from public.enrollment where id = '${e.Kabir}'`);
   });
 
-  test("C9 · Your page, top to bottom: page card · status · Edit your page · Batches and students · Share · Opens · Need help", async () => {
+  test("C9 · My page, top to bottom: which page · live + share · this month · opens · what neighbours see · batches · settings", async () => {
     const p = host.page;
     await p.goto("/host");
     await expect(p.getByTestId("page-switch-name")).toHaveText(LIVE);
-    const order = ["page-switch", "page-live", "edit-photos", "batches-card", "share-row", "page-opens", "need-help"];
+    const order = ["page-switch", "page-live", "share-row", "month-part", "page-opens", "edit-photos", "batches-card", "page-settings"];
     const tops: number[] = [];
     for (const id of order) {
       await expect(p.getByTestId(id).first(), id).toBeVisible();

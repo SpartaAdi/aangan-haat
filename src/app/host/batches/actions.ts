@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { contentProblem, contentRefused, type ContentProblem } from "@/lib/host/content";
-import { loadMyPage } from "@/lib/host/load";
+import { loadPageOfBatch } from "@/lib/host/load";
 import { pushTrialChangesLater } from "@/lib/push/send";
 import { batchProblem, type BatchDraft } from "@/lib/roster/batch-name";
 import { discountValid } from "@/lib/roster/discount";
@@ -21,19 +21,20 @@ type Fail<P extends string> = { ok: false; problem: P | "failed" | "signed_out" 
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-async function myClass() {
+/** R2a: the class page this batch is on, whichever page is chosen (the database checks the owner on every call). */
+async function myClass(batchId: string | null) {
   const account = await accountOrGuest();
   if (!account) return null;
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") return null;
+  const page = await loadPageOfBatch(supabase, batchId);
+  if (!page) return null;
   return { supabase, page, uid: account.profile.id };
 }
 
 function refresh(code: string, batchId?: string) {
   revalidatePath("/host");
   revalidatePath("/host/today");
-  revalidatePath("/host/batches");
+  revalidatePath("/host/students");
   if (batchId) revalidatePath(`/host/batches/${batchId}`);
   revalidatePath(`/p/${code}`, "layout");
 }
@@ -59,7 +60,7 @@ export async function saveBatch(
   try {
     if (id !== null && !UUID.test(id)) return { ok: false, problem: "invalid" };
     if (batchProblem(draft)) return { ok: false, problem: "invalid" };
-    const me = await myClass();
+    const me = await myClass(id);
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("batch_save_v2", {
       p_business: me.page.id,
@@ -99,7 +100,7 @@ export async function saveBatch(
 export async function archiveBatch(id: string): Promise<{ ok: true; left: number } | Fail<never>> {
   try {
     if (!UUID.test(id)) return { ok: false, problem: "failed" };
-    const me = await myClass();
+    const me = await myClass(id);
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("batch_archive", { p_batch: id });
     if (error) return { ok: false, problem: "failed" };
@@ -116,7 +117,7 @@ export type AddResult = { ok: true; added: number; live: number; capacity: numbe
 export async function addStudents(batchId: string, rows: AddRow[], allowOver: boolean, joinedOn: string | null = null): Promise<AddResult> {
   try {
     if (!UUID.test(batchId) || !Array.isArray(rows) || rows.length < 1 || rows.length > 60) return { ok: false, problem: "invalid" };
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "signed_out" };
     // S6c: a joining date before today (back to 60 days) → roster_add_joined; the database checks the range.
     const joined = typeof joinedOn === "string" && ISO_DAY.test(joinedOn) ? joinedOn : null;
@@ -135,7 +136,7 @@ export async function addStudents(batchId: string, rows: AddRow[], allowOver: bo
 
 async function call(fn: string, args: Record<string, unknown>, batchId?: string, dayChanged = false): Promise<{ ok: boolean }> {
   try {
-    const me = await myClass();
+    const me = await myClass(batchId ?? null);
     if (!me) return { ok: false };
     const { error } = await me.supabase.rpc(fn, args);
     if (error) return { ok: false };
@@ -195,7 +196,7 @@ export async function saveStudent(batchId: string, enrollmentId: string, fee: nu
       }
       c.details = { parent_name: d.parent_name, child_first_name: d.child_first_name, age_band: d.age_band };
     }
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "failed" };
     const { data, error } = await me.supabase.rpc("student_save", { p_enrollment: enrollmentId, p_changes: c, p_allow_over: allowOver === true });
     if (error) return { ok: false, problem: "failed" };
@@ -233,7 +234,7 @@ export async function makeInvite(batchId: string, studentId: string, lang: "en" 
   try {
     if (!invitesOn()) return { ok: false, problem: "paused" };
     if (!UUID.test(studentId) || !UUID.test(batchId) || (lang !== "en" && lang !== "hi")) return { ok: false, problem: "failed" };
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "signed_out" };
     const [{ data: student }, { data: batch }, account] = await Promise.all([
       me.supabase.from("student").select("parent_name, parent_phone, child_first_name").eq("id", studentId).maybeSingle(),
@@ -267,7 +268,7 @@ export async function runRetentionTest(): Promise<{ ok: true; moved: number; pur
   try {
     if (!testToolsOn()) return { ok: false };
     const account = await accountOrGuest();
-    const me = await myClass();
+    const me = await myClass(null);
     if (!account || !me) return { ok: false };
     const db = createSupabaseAdmin();
     const moved = await db.rpc("system_test_backdate_left", { p_owner: account.profile.id });
@@ -297,7 +298,7 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 export async function changeTimeOnce(batchId: string, date: string, startTime: string, endTime: string): Promise<TimeChangeResult> {
   try {
     if (!UUID.test(batchId) || !ISO_DAY.test(date) || !HHMM.test(startTime) || !HHMM.test(endTime) || endTime <= startTime) return { ok: false, problem: "invalid" };
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("batch_time_change_set", { p_batch: batchId, p_date: date, p_start: startTime, p_end: endTime });
     if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : "failed" };
@@ -321,7 +322,7 @@ export type CancelResult = { ok: true; extraRemoved?: boolean; still?: { start: 
 export async function cancelOnce(batchId: string, date: string): Promise<CancelResult> {
   try {
     if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("batch_cancel_set", { p_batch: batchId, p_date: date });
     if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : error.code === "55006" ? "marked" : "failed" };
@@ -354,7 +355,7 @@ export async function addExtraClass(batchId: string, date: string, start: string
   try {
     if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
     if (!HHMM.test(start) || !HHMM.test(end) || end <= start) return { ok: false, problem: "times" };
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "signed_out" };
     const { error } = await me.supabase.rpc("host_extra_session_create", { p_batch: batchId, p_date: date, p_start: start, p_end: end });
     if (error) return { ok: false, problem: error.code === "23505" ? "taken" : error.code === "23P01" ? "overlap" : error.code === "22023" ? (error.message === "bad times" ? "times" : "invalid") : "failed" };
@@ -372,7 +373,7 @@ export async function addExtraClass(batchId: string, date: string, start: string
 export async function removeExtraClass(batchId: string, id: string): Promise<ExtraResult> {
   try {
     if (!UUID.test(batchId) || !UUID.test(id)) return { ok: false, problem: "invalid" };
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("host_extra_session_remove", { p_id: id });
     if (error) return { ok: false, problem: error.code === "55006" ? "marked" : "failed" };
@@ -397,7 +398,7 @@ export async function addSecondClass(batchId: string, date: string, start: strin
     if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
     if (!HHMM.test(start) || !HHMM.test(end) || end <= start) return { ok: false, problem: "times" };
     if (students !== null && (!Array.isArray(students) || students.length < 1 || students.length > 200 || !students.every((x) => UUID.test(x)))) return { ok: false, problem: "pick" };
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "signed_out" };
     const { error } = await me.supabase.rpc("host_extra_slot_create", { p_batch: batchId, p_date: date, p_start: start, p_end: end, p_enrollments: students });
     if (error) {
@@ -417,7 +418,7 @@ export async function addSecondClass(batchId: string, date: string, start: strin
 export async function removeSecondClass(batchId: string, slotId: string): Promise<{ ok: true; date: string; start: string; end: string; to: string[] | null } | Fail<"invalid" | "marked">> {
   try {
     if (!UUID.test(batchId) || !UUID.test(slotId)) return { ok: false, problem: "invalid" };
-    const me = await myClass();
+    const me = await myClass(batchId);
     if (!me) return { ok: false, problem: "signed_out" };
     const { data, error } = await me.supabase.rpc("host_extra_slot_remove", { p_slot: slotId });
     if (error) return { ok: false, problem: error.code === "55006" ? "marked" : "failed" };

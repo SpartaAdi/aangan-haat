@@ -15,13 +15,13 @@ export function HidePage() {
 
   if (!asking) {
     return (
-      <button type="button" onClick={() => setAsking(true)} className="pressable inline-flex min-h-11 w-full items-center justify-center text-body font-semibold text-ink-2 underline underline-offset-4">
+      <button type="button" onClick={() => setAsking(true)} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
         {t("hide")}
       </button>
     );
   }
   return (
-    <div className="rounded-card bg-surface p-4 shadow-card" role="group" aria-label={t("hide")}>
+    <div className="w-full rounded-card bg-surface p-4 shadow-card" role="group" aria-label={t("hide")}>
       <p className="text-body text-ink">{t("hideSure")}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button

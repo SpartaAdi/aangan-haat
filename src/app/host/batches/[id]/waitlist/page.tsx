@@ -9,7 +9,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { firstName } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadMyPage } from "@/lib/host/load";
+import { loadPageOfBatch } from "@/lib/host/load";
 import { loadBatch } from "@/lib/roster/load";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -34,8 +34,8 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?as=host&next=/host/batches/${id}/waitlist`);
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") redirect("/host");
+  const page = await loadPageOfBatch(supabase, id);
+  if (!page) redirect("/host");
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
   const [rows, state, origin, t, tt, tc, locale] = await Promise.all([

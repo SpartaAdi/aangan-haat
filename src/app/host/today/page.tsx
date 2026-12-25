@@ -1,287 +1,342 @@
-import { CalendarCheck, CalendarPlus, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX, Wrench } from "lucide-react";
-import dynamic_ from "next/dynamic";
-import { loadHostTrials, loadHostTrialWaiting } from "@/lib/trials/load";
-import { loadYourClasses } from "@/lib/host/classes-load";
-import { YourClasses } from "./YourClasses";
-import { FoodToday } from "./FoodToday";
-import { CatalogToday } from "./CatalogToday";
-import { loadFeatures } from "@/lib/host/features";
-import { dismissNudge } from "../features/actions";
+import { ChevronRight, Info, IndianRupee, MessageCircle, Share2, UserRound, Wrench } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { EmptyState } from "@/components/aangan/EmptyState";
+import type { ReactNode } from "react";
 import { HelpButton } from "@/components/aangan/HelpButton";
-import { TopBar } from "@/components/aangan/TopBar";
 import { ModePill } from "@/components/aangan/ModePill";
-import type { Locale } from "@/i18n/config";
-import { dateRange, dayDate, weekdayName } from "@/lib/attendance/format";
-import { loadDayBatches, loadHostNotices, type HostNotice } from "@/lib/attendance/load";
-import { addDays, dayState, firstName, indiaToday, weekday } from "@/lib/attendance/rules";
-import { nthKey } from "@/lib/attendance/slots";
-import { accountOrGuest } from "@/lib/auth/guard";
-import { timeRange } from "@/lib/host/timings";
-import { hasToday, loadMyPages, PAGE_COOKIE, pickPage } from "@/lib/host/load";
-import { cookies } from "next/headers";
-import { createSupabaseServer } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
-import { SeenMarker } from "../attendance/SeenMarker";
 import { AskCard, askNo, askYes } from "@/components/aangan/prompts/AskCard";
 import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
+import { TopBar } from "@/components/aangan/TopBar";
+import type { Locale } from "@/i18n/config";
+import { dayDate, weekdayName } from "@/lib/attendance/format";
+import { loadDayBatches, loadHostNotices } from "@/lib/attendance/load";
+import { addDays, firstName, indiaMinutes, indiaToday, weekday } from "@/lib/attendance/rules";
+import { accountOrGuest } from "@/lib/auth/guard";
+import { loadCatalogJobs, loadCatalogMine, loadCatalogUnpaid } from "@/lib/catalog/load";
+import { loadFeeStates } from "@/lib/fees/open";
+import { loadFoodDay, loadFoodUnpaid, loadMenu, loadTiffinDues } from "@/lib/food/load";
+import { loadClassesAndChanges } from "@/lib/host/classes-load";
+import { loadFeatures } from "@/lib/host/features";
+import { hasToday, loadMyPagesOnce, type MyPage } from "@/lib/host/load";
+import { dayQueue, splitNotices, todayRows } from "@/lib/host/queue";
+import { timeRange } from "@/lib/host/timings";
+import { sideDoors, tabWordChanged } from "@/lib/host/work";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
-
-// S10d: the after-the-class Enrol rows load as their own chunk, only when there are some.
-const TrialRequests = dynamic_(() => import("../trials/TrialRequests").then((m) => m.TrialRequests));
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadHostTrials } from "@/lib/trials/load";
+import { cn } from "@/lib/utils";
+import { loadMyWeek } from "@/lib/week/load";
+import { dismissNudge } from "../features/actions";
+import { ClassLead, FirstStep, FromParents, LaterToday, QuietLead } from "./ClassQueue";
+import { Lead, LeadButton, LeadNote, LeadTitle } from "./Lead";
+import { CatalogLead, CatalogList, FoodLead, FoodList, hasOpenOrders, type CatalogPart, type FoodPart } from "./Making";
+import { Waiting } from "./Waiting";
 
 export const metadata = { title: "Today" };
 export const dynamic = "force-dynamic";
 
-const tile = "flex min-h-24 flex-col justify-between gap-2 rounded-card p-4 text-left";
+const num = (chunks: ReactNode) => <b className="num-value text-body-strong text-ink">{chunks}</b>;
+const quiet = "pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4";
+
+/** The second and third big action: an icon and a word, and below it the one number or fact that matters. */
+function Tile({ href, icon, title, note, testId }: { href: string; icon: ReactNode; title: string; note: ReactNode; testId: string }) {
+  return (
+    <Link href={href} prefetch={false} className="pressable block min-h-20 space-y-0.5 rounded-card border-[1.5px] border-line bg-surface px-3.5 py-3 text-left" data-testid={testId}>
+      <span className="flex min-h-6 items-center gap-2 text-body-strong leading-tight text-ink [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-brand">
+        {icon}
+        <span className="min-w-0 break-words">{title}</span>
+      </span>
+      <span className="block break-words text-small text-ink-2">{note}</span>
+    </Link>
+  );
+}
+
+/** A food, service or made-at-home page that neighbours can't see yet, and what to do about it. */
+function NotLive({ page, title, cta, named, testId }: { page: MyPage; title: string; cta: string; named: boolean; testId: string }) {
+  return (
+    <Link href={named ? `/host/go/page/${page.id}?to=page` : "/host"} prefetch={false} className="pressable flex min-h-14 flex-wrap items-center justify-between gap-x-3 rounded-card bg-wait px-4 py-2.5" data-testid={testId}>
+      <span className="min-w-0 break-words text-body-strong text-ink">
+        {title}
+        {named && <span className="block text-small font-normal text-ink-2">{page.name}</span>}
+      </span>
+      <span className="text-body font-bold text-lead-ink underline underline-offset-4">{cta}</span>
+    </Link>
+  );
+}
 
 /**
- * Host Today (S-07), class pages only (S6a). Three big actions, in this order: Mark attendance · Fees · Message.
- * Fees (S7) and Message (S8, /host/message). Below: today's batches (India); a cancelled one says so.
+ * R2a · Host Today is for the person, not for one page (PLAN.md §7): everything of all her open pages, in the order she
+ * needs it. One card with the next thing to do and the first big action; Fees and Message; what waits for her; the rest
+ * of today; the next days. Server-rendered: the only scripts are the ones that were here before.
  */
 export default async function TodayPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/today");
-  const supabase = await createSupabaseServer();
-  // S6c: Today covers every class page of this login (Aditya, 10 Dec).
-  const pages = await loadMyPages(supabase);
-  if (!pages.length) redirect("/onboarding/host");
-  // S11a: tiles follow the chosen page (S6c switcher). A food page gets its own Today, never merged with classes.
-  // S13d1: working on an event page (no Today yet) and no class page → her food / service / made page's Today, never a bounce.
-  const open = pages.filter((p) => !p.closed_at);
-  const picked = pickPage(open, (await cookies()).get(PAGE_COOKIE)?.value);
-  const chosen = picked?.type === "event" && !open.some((p) => p.type === "class") ? (open.find(hasToday) ?? picked) : picked;
-  if (chosen?.type === "food") return <FoodToday page={chosen} account={account} />;
-  // S11b: service / made-at-home pages get their own Today (Log · Payments · Share), never merged either.
-  if (chosen?.type === "service" || chosen?.type === "made") return <CatalogToday page={chosen} account={account} />;
-  const classPages = pages.filter((p) => p.type === "class");
-  if (!classPages.length) redirect("/host");
-  const several = classPages.length > 1;
+  const all = await loadMyPagesOnce();
+  if (!all.length) redirect("/onboarding/host");
   const today = indiaToday();
-  // S6b: parents' notices for today and the next 7 days (cancelled ones never come back).
-  const [t, ta, locale, batches, notices, trialsWaiting, tt, classes, features, ts] = await Promise.all([
-    getTranslations("today"),
-    getTranslations("attendance"),
-    getLocale() as Promise<Locale>,
-    Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, today).then((bs) => bs.map((b) => ({ ...b, page: p.name, pageId: p.id }))))).then((all) =>
-      all.flat().sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name)),
-    ),
-    loadHostNotices(supabase, today, addDays(today, 7)),
-    // S10: requests waiting for an answer (or for Enrol / Not this time after the class).
-    loadHostTrialWaiting(supabase),
-    getTranslations("hostTrials"),
-    // S10d Part A: every batch of every class page, by next class.
-    loadYourClasses(supabase, classPages.map((p) => p.id), today),
-    // S10d Part E: only for the one-time "Want more tools?" card.
-    loadFeatures(),
-    getTranslations("slot"),
-  ]);
-  // S10d: requests still waiting (card) and trials whose class is over (Enrol / Not this time right here).
-  const trialRows = trialsWaiting > 0 ? await loadHostTrials(supabase) : [];
-  const requested = trialRows.filter((r) => r.state === "requested" && !r.off).length;
-  const afterClass = trialRows.filter((r) => r.state === "accepted" && r.decide);
-  // S13c: a second class today is a line of its own, with its own time and counts.
-  const todays = batches
-    .flatMap((b) => {
-      const { slots = [], ...rest } = b;
-      const normal = { ...rest, key: b.id, href: `/host/attendance/${b.id}/${today}`, slot: null as { n: number; picked: boolean } | null };
-      const second = slots.map((s) => ({
-        ...normal, key: s.id, href: `${normal.href}/class/${s.id}`, start: s.start, end: s.end, expected: s.expected, present: s.present, absent: s.absent,
-        cancelled: false, extra: false, changed: false, slot: { n: s.n, picked: s.picked },
-      }));
-      return [...(b.on_day ? [normal] : []), ...second];
-    })
-    .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
-  // S10b: no class today → "Extra class today" (one date only, /host/today/extra). Under it, the S9c way stays as a quiet
-  // link "Add {day} every week instead": the page in use's batches; one batch: straight to Edit batch with today
-  // ticked; several: pick one first (/host/today/add). Still 3 tiles; this lives in the empty state only.
-  const current = todays.length === 0 && batches.length > 0 ? pickPage(classPages, (await cookies()).get(PAGE_COOKIE)?.value) : null;
-  const mine = current ? batches.filter((b) => b.pageId === current.id) : [];
-  const addHref = mine.length === 1 ? `/host/batches/${mine[0]!.id}/edit?day=${weekday(today)}` : mine.length > 1 ? "/host/today/add" : "/host/batches/new";
+  const open = all.filter((p) => !p.closed_at);
+  const pages = open.filter(hasToday);
+  const [t, tt, locale] = await Promise.all([getTranslations("queue"), getTranslations("today"), getLocale() as Promise<Locale>]);
   const name = firstName(account.profile.full_name);
-  const who = (n: HostNotice) => n.child ?? n.parent ?? ta("noName", { tail: n.tail ?? "" });
-  const what = (n: HostNotice) =>
-    n.kind === "late"
-      ? t("noticeLate")
-      : n.kind === "absent"
-        ? t("noticeAbsent")
-        : n.from === n.to
-          ? t("noticeLeaveOne", { date: dateRange(n.from, n.to, locale) })
-          : t("noticeLeave", { from: dateRange(n.from, n.to, locale).split("–")[0] ?? "", to: dateRange(n.from, n.to, locale).split("–")[1] ?? "" });
-  const Icon = (n: HostNotice) => (n.kind === "late" ? Clock : n.kind === "absent" ? UserX : CalendarRange);
+  const hello = (
+    <p className="text-small text-ink-2">
+      <span className="font-semibold text-ink">{name ? tt("greeting", { name }) : tt("greetingNoName")}</span>
+      {"\u00a0· "}
+      <span data-testid="today-date">{dayDate(today, locale)}</span>
+      {pages.length === 1 && <span className="break-words">{"\u00a0· "}{pages[0]!.name}</span>}
+    </p>
+  );
+  // Her only pages are events (no Today yet) → My page. All of them closed → say so, and the way back.
+  if (!pages.length) {
+    if (open.length) redirect("/host");
+    return (
+      <>
+        <TopBar main title={tt("title")} action={<ModePill account={account} />} />
+        <main className="tab-enter mx-auto max-w-lg space-y-3 px-4 pt-1 pb-12">
+          {hello}
+          <Lead over={t("today")} title={<LeadTitle>{t("closed")}</LeadTitle>} data-testid="today-closed">
+            <LeadNote>{t("closedNote")}</LeadNote>
+            <div className="pt-1.5">
+              <LeadButton href="/host">{t("toMyPage")}</LeadButton>
+            </div>
+          </Lead>
+          <HelpButton className="w-full" />
+        </main>
+      </>
+    );
+  }
 
+  const supabase = await createSupabaseServer();
+  const classPages = pages.filter((p) => p.type === "class");
+  const classIds = classPages.map((p) => p.id);
+  const several = classPages.length > 1;
+  const yesterday = addDays(today, -1);
+  const dayOf = (date: string) => Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, date).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))).then((x) => x.flat());
+  const hasClasses = classPages.length > 0;
+  const [batches, before, notices, trials, ahead, fees, features, week, photos, foods, catalogs] = await Promise.all([
+    dayOf(today),
+    // The class of yesterday that nobody marked: one line, never in the way of today's.
+    dayOf(yesterday).catch(() => []),
+    // S6b: parents' notices for today and the next 7 days (cancelled ones never come back).
+    hasClasses ? loadHostNotices(supabase, today, addDays(today, 7)) : [],
+    hasClasses ? loadHostTrials(supabase) : [],
+    // The next class after today, for "Next: …": asked as if today were over.
+    loadClassesAndChanges(supabase, classIds, today, new Date(`${today}T23:59:00+05:30`)),
+    loadFeeStates(supabase, classIds, today),
+    loadFeatures(),
+    loadMyWeek(supabase),
+    supabase
+      .from("business_photo")
+      .select("business_id")
+      .in("business_id", pages.map((p) => p.id))
+      .eq("status", "rejected")
+      .gte("decided_at", addDays(today, -7))
+      .limit(1)
+      .then((r) => (r.data ?? []) as { business_id: string }[]),
+    Promise.all(
+      pages
+        .filter((p) => p.type === "food")
+        .map(async (page): Promise<FoodPart> => {
+          const [day, menu, unpaid, dues] = await Promise.all([loadFoodDay(supabase, page.id, today), loadMenu(supabase, page.id), loadFoodUnpaid(supabase, page.id), loadTiffinDues(supabase, page.id)]);
+          // S11a Part F: unpaid tiffin dues count too.
+          return { page, day, dishes: menu.length, unpaid: unpaid.length + dues.length };
+        }),
+    ),
+    Promise.all(
+      pages
+        .filter((p) => p.type === "service" || p.type === "made")
+        .map(async (page): Promise<CatalogPart> => {
+          const [jobs, mine, unpaid] = await Promise.all([loadCatalogJobs(supabase, page.id), loadCatalogMine(supabase, page.id), loadCatalogUnpaid(supabase, page.id)]);
+          return { page, jobs, items: mine.items.length, unpaid: unpaid.length };
+        }),
+    ),
+  ]);
+  const [tf, tc] = await Promise.all([getTranslations("food"), getTranslations("catalog")]);
+
+  // ── What stands on the first card ─────────────────────────────────────────────────────────────────────────────
+  const rows = todayRows(batches, today);
+  const queue = dayQueue(rows, indiaMinutes());
+  const notes = splitNotices(notices, rows, today);
+  const next = ahead.classes.find((c) => c.next)?.next ? ahead.classes.find((c) => c.next)! : null;
+  const nextWords = next?.next && {
+    when: next.next.date === addDays(today, 1) ? tt("classTomorrow") : dayDate(next.next.date, locale),
+    batch: next.name,
+    time: timeRange(next.next.start, next.next.end).replaceAll(" ", "\u00a0"),
+  };
+  const missed = todayRows(before, yesterday).filter((r) => !r.cancelled && r.expected > 0 && r.present + r.absent === 0);
+  const toMark = queue.lead ?? queue.empty;
+  const kitchen = foods.find(hasOpenOrders) ?? foods[0];
+  // Beside classes the kitchen comes first only when there is nothing to mark and something to make.
+  const lead: "class" | "food" | "catalog" = hasClasses && (toMark || !foods.some(hasOpenOrders)) ? "class" : foods.length ? "food" : hasClasses ? "class" : "catalog";
+  const firstCatalog = catalogs.find((c) => c.jobs.some((j) => j.on === today && j.status === "open")) ?? catalogs[0];
+  const newBatch = hasClasses && batches.length === 0;
+  const isNew = lead === "class" ? newBatch : lead === "food" ? kitchen!.dishes === 0 : firstCatalog!.items === 0;
+  const first =
+    lead === "class" ? (
+      isNew ? (
+        <FirstStep kind="Batch" href="/host/batches/new" />
+      ) : queue.lead ? (
+        <ClassLead queue={queue} notes={notes.on.get(queue.lead.key) ?? []} several={several} locale={locale} />
+      ) : (
+        <QuietLead
+          queue={queue}
+          next={nextWords ? t("nextLine", nextWords) : tt("classNothingSoon")}
+          addHref={batches.length === 1 ? `/host/batches/${batches[0]!.id}/edit?day=${weekday(today)}` : "/host/today/extra?every=1"}
+          day={weekdayName(today, locale)}
+        />
+      )
+    ) : lead === "food" ? (
+      isNew ? <FirstStep kind="Dish" href="/host/food/menu/item" /> : <FoodLead food={kitchen!} pages={open} />
+    ) : isNew ? (
+      <FirstStep kind="Item" href="/host/catalog/item" />
+    ) : (
+      <CatalogLead part={firstCatalog!} pages={open} today={today} />
+    );
+
+  // ── Fees and Message ──────────────────────────────────────────────────────────────────────────────────────────
+  const foodDue = foods.reduce((n, f) => n + f.unpaid, 0);
+  const due = {
+    fees: fees.open,
+    food: foodDue,
+    orders: catalogs.filter((c) => c.page.type === "made").reduce((n, c) => n + c.unpaid, 0),
+    jobs: catalogs.filter((c) => c.page.type === "service").reduce((n, c) => n + c.unpaid, 0),
+  };
+  const owing = (["fees", "food", "orders", "jobs"] as const).filter((k) => due[k] > 0);
+  const kinds = Number(hasClasses) + Number(foods.length > 0) + Number(catalogs.length > 0);
+  const payNote =
+    owing.length === 0
+      ? hasClasses && kinds === 1 && fees.rows === 0
+        ? t("noFees")
+        : isNew
+          ? t("nothingYet")
+          : t("allPaid")
+      : kinds === 1 && owing.length === 1
+        ? t.rich("toPay", { n: due[owing[0]!], num })
+        : (
+            <>
+              {owing.map((k, i) => (
+                <span key={k}>
+                  {i > 0 && ", "}
+                  {t.rich(k, { n: due[k], num })}
+                </span>
+              ))}{" "}
+              {t("notPaid")}
+            </>
+          );
+  const payDoor = hasClasses ? "/host/fees" : (sideDoors(open, "pay")[0]?.href ?? "/host");
+  const sayDoor = hasClasses ? "/host/message" : (sideDoors(open, "message")[0]?.href ?? "/host");
+  const onlyShare = !hasClasses && !foods.length;
+  const sayNote = hasClasses
+    ? foods.length
+      ? t("toParentsMenu")
+      : catalogs.length
+        ? t("toParentsPage")
+        : t("toParents")
+    : foods.length
+      ? catalogs.length
+        ? t("toMenuPage")
+        : tf("tileMessageNote")
+      : tc("tileShareNote");
+
+  const named = pages.length > 1;
+  const mine = week.filter((w) => w.day === today && w.child && !w.off && !w.away);
+  const photo = photos[0] ? (named ? `/host/go/page/${photos[0].business_id}?to=page` : "/host/photos") : null;
   return (
     <>
-      <TopBar title={t("title")} action={<ModePill account={account} />} />
-      <main className="tab-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12">
-        <header>
-          <h1 className="break-words font-display text-h1 text-ink">{name ? t("greeting", { name }) : t("greetingNoName")}</h1>
-          <p className="mt-0.5 text-body text-ink-2" data-testid="today-date">{dayDate(today, locale)}</p>
-        </header>
+      <TopBar main title={tt("title")} action={<ModePill account={account} />} />
+      <main className="tab-enter mx-auto max-w-lg space-y-5 px-4 pt-1 pb-12" data-testid="host-today" data-lead={lead}>
+        <div className="space-y-3">
+          {hello}
+          {tabWordChanged(open, today) && (
+            <p className="flex items-start gap-2 rounded-card bg-brand-tint px-4 py-2.5 text-small font-semibold text-lead-ink" role="status" data-testid="tab-changed">
+              <Info className="mt-0.5 size-5 shrink-0" aria-hidden />
+              {t("tabChanged")}
+            </p>
+          )}
+          {first}
+          <div className="grid grid-cols-2 gap-3">
+            <Tile href={payDoor} icon={<IndianRupee aria-hidden />} title={hasClasses ? tt("tileFees") : tf("tilePayments")} note={payNote} testId={hasClasses ? "tile-fees" : "tile-payments"} />
+            <Tile
+              href={sayDoor}
+              icon={onlyShare ? <Share2 aria-hidden /> : <MessageCircle aria-hidden />}
+              title={onlyShare ? tc("tileShare") : tt("tileMessage")}
+              note={sayNote}
+              testId={hasClasses ? "tile-message" : onlyShare ? "tile-share" : "tile-food-message"}
+            />
+          </div>
+          {foods.filter((f) => f.page.status !== "live").map((f) => (
+            <NotLive key={f.page.id} page={f.page} title={tf("notLive")} cta={tf("notLiveCta")} named={named} testId="food-not-live" />
+          ))}
+          {catalogs.filter((c) => c.page.status !== "live").map((c) => (
+            <NotLive key={c.page.id} page={c.page} title={tc("notLive")} cta={tc("notLiveCta")} named={named} testId="catalog-not-live" />
+          ))}
+          {isNew && <p className="text-body text-ink-2">{lead === "class" ? t("newClass") : t("newOrders")}</p>}
+        </div>
 
-        {/* S10: only while trial requests wait. A card above the tiles, never a 4th tile. */}
-        {requested > 0 && (
-          <Link href="/host/trials" prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="today-trials">
-            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
-              <CalendarPlus className="size-5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block break-words text-body-strong text-ink">{tt("todayCard", { n: requested })}</span>
-              <span className="block break-words text-small text-ink-2">{tt("todayCardBody")}</span>
-            </span>
-            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-          </Link>
+        <Waiting trials={trials} said={fees.said} photo={photo} locale={locale} />
+
+        {lead !== "class" && hasClasses && !newBatch && (
+          <p className="text-body text-ink-2" data-testid="no-class-line">
+            <b className="text-ink">{queue.marked > 0 ? t("allMarked") : tt("noClassesTitle")}</b>
+            {nextWords && ` · ${t("nextLine", nextWords)}`}
+          </p>
         )}
-
-        {afterClass.length > 0 && <TrialRequests rows={afterClass} locale={locale === "hi" ? "hi" : "en"} only="after" />}
-
-        <section className="grid grid-cols-2 gap-3" aria-label={t("title")}>
-          <Link href="/host/attendance" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 rounded-sheet bg-lead text-white shadow-lead")} data-testid="tile-attendance">
-            <CalendarCheck className="size-8" aria-hidden />
-            <span className="font-display text-h2 leading-tight">{t("tileAttendance")}</span>
-          </Link>
-          {/* S7: Fees · S8: Message. */}
-          <Link href="/host/fees" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-line bg-surface text-ink")} data-testid="tile-fees">
-            <IndianRupee className="size-7" aria-hidden />
-            <span className="block text-body-strong leading-tight text-ink">{t("tileFees")}</span>
-          </Link>
-          <Link href="/host/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-line bg-surface text-ink")} data-testid="tile-message">
-            <MessageCircle className="size-7" aria-hidden />
-            <span className="block text-body-strong leading-tight text-ink">{t("tileMessage")}</span>
-          </Link>
-        </section>
-
-        {notices.length > 0 && (
-          <section className="space-y-2" aria-labelledby="from-parents">
-            <h2 id="from-parents" className="font-display text-h2 text-ink">{t("fromParents")}</h2>
-            <ul className="lines" data-testid="from-parents">
-              {notices.map((n) => {
-                const I = Icon(n);
-                return (
-                  <li key={n.id}>
-                    <Link
-                      href={`/host/attendance/${n.batch}/${today}`}
-                      prefetch={false}
-                      className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card"
-                      data-testid="parent-notice"
-                      data-kind={n.kind}
-                    >
-                      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", n.kind === "late" ? "bg-wait text-warn-ink" : "bg-danger-tint text-danger")}>
-                        <I className="size-5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block break-words text-body-strong text-ink" data-testid="parent-notice-text">
-                          {[who(n), what(n), n.reason ? ta(`reasons.${n.reason}`) : null].filter(Boolean).join(" · ")}
-                        </span>
-                        <span className="block break-words text-small text-ink-2">
-                          {n.batch_name} · {timeRange(n.start)}
-                        </span>
-                      </span>
-                      <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <SeenMarker ids={notices.filter((n) => !n.seen).map((n) => n.id)} />
-          </section>
+        <LaterToday queue={lead === "class" ? queue : { ...queue, later: rows, heading: "later" }} notes={notes.on} several={several} locale={locale} />
+        {hasClasses && !newBatch && (queue.lead || lead !== "class" || missed.length > 0) && (
+          <div className="-mt-3 flex flex-wrap items-center gap-x-5">
+            {missed.length > 0 && (
+              <Link href={missed.length === 1 ? missed[0]!.href : "/host/attendance?pick=1"} prefetch={false} className={cn(quiet, "text-warn-ink")} data-testid="not-marked-yesterday">
+                {t("yesterday", { batch: missed.length === 1 ? missed[0]!.name : `${missed[0]!.name} +${missed.length - 1}` })}
+              </Link>
+            )}
+            {(queue.lead || lead !== "class") && (
+              <Link href="/host/attendance?pick=1" prefetch={false} className={quiet} data-testid="mark-another">
+                {tt("markAnother")}
+              </Link>
+            )}
+          </div>
         )}
+        {hasClasses && newBatch && lead !== "class" && <FirstStep kind="Batch" href="/host/batches/new" />}
+        <FromParents notes={notes.ahead} today={today} locale={locale} />
 
-        {batches.length === 0 ? (
-          <EmptyState icon={<CalendarCheck />} title={t("noBatchesTitle")} tips={[t("noBatchesTip1"), t("noBatchesTip2")]} cta={{ label: t("addBatch"), href: "/host/batches/new" }} />
-        ) : todays.length === 0 ? (
-          <EmptyState
-            icon={<CalendarX2 />}
-            title={t("noClassesTitle")}
-            tips={[t("noClassesTip1"), t("noClassesTip2")]}
-            cta={{ label: t("extraToday"), href: "/host/today/extra" }}
-            alt={{ label: t("everyWeekInstead", { day: weekdayName(today, locale) }), href: addHref, testId: "every-week" }}
-            more={{ label: t("markAnother"), href: "/host/attendance?pick=1", testId: "mark-another" }}
-          />
-        ) : (
-          <section className="space-y-2">
-            <h2 className="font-display text-h2 text-ink">{t("batchesTitle")}</h2>
-            <ul className="lines" data-testid="today-batches">
-              {todays.map((b) => {
-                const st = dayState(b);
-                const label = b.cancelled
-                  ? t("cancelled")
-                  : b.expected === 0
-                    ? t("nobody")
-                    : st === "not"
-                      ? t("notMarked")
-                      : st === "done"
-                        ? t("marked", { present: b.present, expected: b.expected })
-                        : t("partial", { marked: b.present + b.absent, expected: b.expected });
-                return (
-                  <li key={b.key}>
-                    <Link
-                      href={b.href}
-                      prefetch={false}
-                      className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card"
-                      data-testid="today-batch"
-                    >
-                      <span className="min-w-0 flex-1">
-                        {/* S10d: the time leads ("7–8:30 AM · Chess"). */}
-                        <span className="block break-words text-body-strong text-ink" data-testid="today-batch-title">{[timeRange(b.start, b.end), b.name].join(" · ")}</span>
-                        {several && (
-                          <span className="block break-words text-small text-ink-2" data-testid="today-batch-when">
-                            {b.page}
-                          </span>
-                        )}
-                        {b.slot && (
-                          <span className="mt-1 mr-1 inline-block rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="today-slot">
-                            {[ts(nthKey(b.slot.n)), b.slot.picked ? ts("picked") : null].filter(Boolean).join(" · ")}
-                          </span>
-                        )}
-                        {b.extra && (
-                          <span className="mt-1 mr-1 inline-block rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="today-extra">
-                            {t("extraChip")}
-                          </span>
-                        )}
-                        {b.changed && (
-                          <span className="mt-1 mr-1 inline-block rounded-chip bg-wait px-2 py-0.5 text-small font-semibold text-warn-ink" data-testid="today-time-changed">
-                            {t("timeChanged")}
-                          </span>
-                        )}
-                        <span
-                          data-testid="today-batch-status"
-                          className={cn(
-                            "mt-1 inline-block rounded-chip px-2 py-0.5 text-small font-semibold",
-                            b.cancelled ? "bg-danger-tint text-danger" : b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success-tint text-success-ink" : "bg-wait text-warn-ink",
-                          )}
-                        >
-                          {label}
-                        </span>
-                      </span>
-                      <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <Link href="/host/attendance?pick=1" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
-              {t("markAnother")}
-            </Link>
-          </section>
+        {foods.map((f) => (
+          <FoodList key={f.page.id} food={f} pages={open} lead={lead === "food" && f === kitchen} named={named} />
+        ))}
+        {catalogs.map((c) => (
+          <CatalogList key={c.page.id} part={c} pages={open} lead={lead === "catalog" && c === firstCatalog} named={named} today={today} />
+        ))}
+
+        {(mine.length > 0 || (queue.lead && next && nextWords)) && (
+          <div className="space-y-1">
+            {/* ★10: a host who is a parent too sees their own child's class without switching sides. Theirs alone. */}
+            {mine.length > 0 && (
+              <p className="flex items-start gap-2 text-body text-ink-2" data-testid="your-child">
+                <UserRound className="mt-0.5 size-5 shrink-0" aria-hidden />
+                <span className="min-w-0 break-words">{t("child", { list: mine.slice(0, 3).map((w) => `${w.child} · ${w.title}, ${timeRange(w.start)}`).join(" · ") })}</span>
+              </p>
+            )}
+            {queue.lead && next && nextWords && (
+              <Link href={`/host/batches/${next.id}`} prefetch={false} className="pressable flex min-h-11 items-center gap-1 text-body text-ink-2" data-testid="next-days">
+                <span className="min-w-0 break-words">{t("nextDays", nextWords)}</span>
+                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
+              </Link>
+            )}
+          </div>
         )}
-
-        <YourClasses classes={classes} pages={new Map(classPages.map((p) => [p.id, p.name]))} today={today} locale={locale} />
 
         {/* R1: the one place where Today may ask something. S8: once a parent's note shows here, a phone alert for the next
             one; else the home screen; else, as before, S10d Part E's one-time card (4+ weeks and 8+ marked days). */}
         <PromptSpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null}>
-          {features.nudge && (
-            <AskCard data-testid="advanced-nudge" icon={<Wrench />} title={t("nudgeTitle")}>
+          {hasClasses && features.nudge && (
+            <AskCard data-testid="advanced-nudge" icon={<Wrench />} title={tt("nudgeTitle")}>
               <Link href="/host/more/tools" prefetch={false} className={askYes} data-testid="advanced-nudge-open">
-                {t("nudgeOpen")}
+                {tt("nudgeOpen")}
               </Link>
               <form action={dismissNudge}>
                 <button type="submit" className={askNo} data-testid="advanced-nudge-dismiss">
-                  {t("nudgeDismiss")}
+                  {tt("nudgeDismiss")}
                 </button>
               </form>
             </AskCard>

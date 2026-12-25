@@ -12,7 +12,7 @@ import { addDays, indiaToday, weekday, type IsoDate } from "@/lib/attendance/rul
 import { loadSlots, nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFeatures } from "@/lib/host/features";
-import { loadMyPage } from "@/lib/host/load";
+import { loadMyPages } from "@/lib/host/load";
 import { TIME_OPTIONS, timeRange } from "@/lib/host/timings";
 import { timeOnDay } from "@/lib/roster/format";
 import { loadBatches } from "@/lib/roster/load";
@@ -24,7 +24,7 @@ import { SaveButton } from "./SaveButton";
 export const metadata = { title: "Extra class" };
 export const dynamic = "force-dynamic";
 
-type Q = { batch?: string; more?: string; err?: string; d?: string; s?: string; e?: string; w?: string; p?: string };
+type Q = { batch?: string; every?: string; more?: string; err?: string; d?: string; s?: string; e?: string; w?: string; p?: string };
 const UUID = /^[0-9a-f-]{36}$/i;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -99,8 +99,9 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/today/extra");
   const supabase = await createSupabaseServer();
-  const page = await loadMyPage(supabase);
-  if (!page || page.type !== "class") redirect("/host");
+  // R2a: the batches of every class page of hers, as on Today; no page has to be switched first.
+  const pages = (await loadMyPages(supabase)).filter((p) => p.type === "class" && !p.closed_at);
+  if (!pages.length) redirect("/host");
   const [t, tt, tr, tc, ts, ta, locale, batches, features] = await Promise.all([
     getTranslations("extraClass"),
     getTranslations("today"),
@@ -109,30 +110,33 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
     getTranslations("slot"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
-    loadBatches(supabase, page.id),
+    Promise.all(pages.map((p) => loadBatches(supabase, p.id).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))).then((all) => all.flat()),
     loadFeatures(),
   ]);
   if (!batches.length) redirect("/host/batches/new");
   // S13c: off → exactly the S10b screen.
   const second = features.tools.scheduling;
   const today = indiaToday();
-  const picked = batches.length === 1 ? batches[0]! : batches.find((b) => q.batch && UUID.test(q.batch) && b.id === q.batch);
+  // "Add Thursday every week instead": the same list, each batch opens its own form with that day ticked.
+  const every = q.every === "1";
+  if (every && batches.length === 1) redirect(`/host/batches/${batches[0]!.id}/edit?day=${weekday(today)}`);
+  const picked = every ? undefined : batches.length === 1 ? batches[0]! : batches.find((b) => q.batch && UUID.test(q.batch) && b.id === q.batch);
 
   // Step 1 (several batches): pick one.
   if (!picked) {
     return (
       <>
-        <TopBar title={t("title")} start={<BackLink href="/host/today" label={tc("back")} />} />
+        <TopBar title={every ? tt("addToday") : t("title")} start={<BackLink href="/host/today" label={tc("back")} />} />
         <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-          <h1 className="font-display text-h1 text-ink">{t("whichBatch")}</h1>
-          <p className="text-body text-ink-2">{t("intro")}</p>
+          <h1 className="font-display text-h1 text-ink">{every ? tt("addTodayTitle") : t("whichBatch")}</h1>
+          <p className="text-body text-ink-2">{every ? tt("addTodayBody", { day: weekdayName(today, locale) }) : t("intro")}</p>
           <ul className="lines" data-testid="extra-batches">
             {batches.map((b) => (
               <li key={b.id}>
-                <Link href={`/host/today/extra?batch=${b.id}`} prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="extra-batch">
+                <Link href={every ? `/host/batches/${b.id}/edit?day=${weekday(today)}` : `/host/today/extra?batch=${b.id}`} prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="extra-batch">
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-body-strong text-ink">{b.name}</span>
-                    <span className="block break-words text-small text-ink-2">{timeRange(b.start_time, b.end_time)}</span>
+                    <span className="block break-words text-small text-ink-2">{[timeRange(b.start_time, b.end_time), pages.length > 1 ? b.page : null].filter(Boolean).join(" · ")}</span>
                   </span>
                   <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
                 </Link>
@@ -245,7 +249,7 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
             {second && shown.some((d) => classesOn(d) > 0) && <p className="mt-2 text-small text-ink-3" data-testid="extra-second-hint">{t("secondHint")}</p>}
             {more ? (
               <>
-                <p className="mt-2 text-small text-ink-3">{t("anotherHint")}</p>
+                {shown.length > 0 && <p className="mt-2 text-small text-ink-3">{t("anotherHint")}</p>}
                 <DateField id="extra-later" name="later" label={t("laterDate")} labelClassName="mt-3 block text-small font-semibold text-ink-2" quick={false} min={addDays(last, 1)} max={farthest} defaultValue={laterWanted} data-testid="extra-later" />
                 <p className="mt-1 text-small text-ink-3">{t("laterHint", { date: dayDate(farthest, locale) })}</p>
               </>

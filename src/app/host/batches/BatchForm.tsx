@@ -26,6 +26,7 @@ import {
   type BatchDraft,
 } from "@/lib/roster/batch-name";
 import { notify } from "@/lib/toast";
+import { useEarlyWords } from "@/lib/use-early-words";
 import { cn } from "@/lib/utils";
 import type { DayTimes } from "@/lib/roster/format";
 import { saveBatch } from "./actions";
@@ -182,11 +183,26 @@ export function BatchForm({
     });
   };
 
+  const boxes = useEarlyWords<HTMLDivElement>((typed) => {
+    const name = typed("name") ?? "";
+    const from = typed("from") ?? "";
+    const n = (x: string | null) => (x?.replace(/\D/g, "") ? Number(x.replace(/\D/g, "")) : null);
+    if (name !== v.name) setNameTouched(true);
+    // A saved time that isn't one of the half hours stands as "—" in the list: an empty list never takes a time away.
+    setV((cur) => ({
+      ...cur,
+      name,
+      ...(from && from !== cur.start ? { start: from, end: typed("to") || plusHour(from) } : { end: typed("to") || cur.end }),
+      capacity: n(typed("capacity")),
+      fee: n(typed("fee")),
+    }));
+  });
   const numberField = (value: number | null, set: (n: number | null) => void, label: string, max: number, testId: string) => (
     <div className="mt-2">
       <label htmlFor={`${ids}-${testId}`} className="mb-1 block text-small font-semibold text-ink-2">{label}</label>
       <input
         id={`${ids}-${testId}`}
+        name={testId}
         data-testid={testId}
         inputMode="numeric"
         pattern="[0-9]*"
@@ -202,12 +218,13 @@ export function BatchForm({
   );
 
   return (
-    <div className="space-y-6">
+    <div ref={boxes} className="space-y-6">
       {/* S9c E-1: "What is it?" is the batch name itself, filled in; ideas below fill it (not buttons that add a batch). */}
       <section>
         <label htmlFor={`${ids}-name`} className="mb-1 block text-body font-semibold text-ink">{t("styleTitle")}</label>
         <input
           id={`${ids}-name`}
+          name="name"
           data-testid="batch-name"
           value={v.name}
           maxLength={NAME_MAX}
@@ -219,7 +236,8 @@ export function BatchForm({
           }}
           className={input}
         />
-        <p className="mt-1 text-small text-ink-3" data-testid="name-hint">{shortened ? t("nameShortened") : t("nameHint")}</p>
+        {/* Said only once a name stands there: an empty box isn't "filled in for you". */}
+        {v.name && <p className="mt-1 text-small text-ink-3" data-testid="name-hint">{shortened ? t("nameShortened") : t("nameHint")}</p>}
         {styles.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="name-ideas">
             <span className="text-small font-semibold text-ink-2">{t("ideasLabel")}</span>
@@ -277,7 +295,7 @@ export function BatchForm({
         <div className="time-pair mt-3">
           <div>
             <label htmlFor={`${ids}-from`} className="mb-1 block text-small font-semibold text-ink-2">{t("fromLabel")}</label>
-            <select id={`${ids}-from`} value={v.start} onChange={(e) => e.target.value && pickStart(e.target.value)} className={input}>
+            <select id={`${ids}-from`} name="from" value={v.start} onChange={(e) => e.target.value && pickStart(e.target.value)} className={input}>
               <option value="">—</option>
               {TIME_OPTIONS.map((o) => (
                 <option key={o} value={o}>{timeRange(o)}</option>
@@ -288,6 +306,7 @@ export function BatchForm({
             <label htmlFor={`${ids}-to`} className="mb-1 block text-small font-semibold text-ink-2">{t("toLabel")}</label>
             <select
               id={`${ids}-to`}
+              name="to"
               value={v.end}
               disabled={!v.start}
               onChange={(e) => {

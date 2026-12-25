@@ -62,13 +62,16 @@ test.describe("S9c · host", () => {
     await expect(p.getByText("No classes today")).toBeVisible();
     // Three big actions only: no 4th tile.
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
-    await expect(p.getByTestId("mark-another")).toHaveAttribute("href", "/host/attendance?pick=1");
-    // S10b: the big button is now "Extra class today" (one date); the weekly way moved to the quiet link under it.
-    await expect(p.getByTestId("empty-cta")).toHaveAttribute("href", "/host/today/extra");
+    await expect(p.getByTestId("tile-attendance")).toHaveAttribute("href", "/host/attendance?pick=1");
+    // S10b: the big button is "Extra class today" (one date); the weekly way is the quiet link under it.
+    await expect(p.getByTestId("lead-extra")).toHaveAttribute("href", "/host/today/extra");
+    await p.goto("/host/today/add"); // the old address
+    await expect(p.getByTestId("extra-batch")).toHaveCount(2);
+    await p.goto("/host/today");
     await p.getByTestId("every-week").click(); // tap 1
-    await p.waitForURL("**/host/today/add");
-    await expect(p.getByTestId("add-today-batch")).toHaveCount(2);
-    await p.getByTestId("add-today-batch").filter({ hasText: `Evening ${RUN}` }).click(); // tap 2
+    await p.waitForURL("**/host/today/extra?every=1");
+    await expect(p.getByTestId("extra-batch")).toHaveCount(2);
+    await p.getByTestId("extra-batch").filter({ hasText: `Evening ${RUN}` }).click(); // tap 2
     await p.waitForURL((u) => u.pathname === `/host/batches/${b}/edit` && u.searchParams.get("day") === String(TODAY_DOW));
     await expect(p.getByTestId("day-added")).toBeVisible();
     await p.getByTestId("save-batch").click(); // tap 3
@@ -130,11 +133,12 @@ test.describe("S9c · host", () => {
     await p.getByTestId("long-yes").click();
     await p.waitForURL((u) => /^\/host\/batches\/[0-9a-f-]{36}$/.test(u.pathname));
     expect(sql(`select start_time || '-' || end_time from public.batch where name = ${q(`Long class ${RUN}`)}`)).toBe("10:30-20:30");
-    // E-4: the batch page's links are rows (S10d Part B added a 4th: Extra class); Archive is last.
+    // R2a: the batch screen's actions stand together under its facts (Attendance only on a class day).
     const rows = p.getByTestId("batch-actions").getByRole("link");
-    await expect(rows).toHaveCount(4);
-    await expect(rows.nth(3)).toHaveAttribute("data-testid", "extra-class-link");
-    for (let i = 0; i < 4; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const ids = await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+    expect(ids.filter((x) => x !== "attendance-link")).toEqual(["change-time-link", "cancel-day-link", "extra-class-link", "message-link", "edit-batch-link"]);
+    // 44 px, measured to a hundredth: the browser reports 43.99998 for a 44 px row at some positions.
+    for (let i = 0; i < ids.length; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThan(43.99);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
   });
 
@@ -164,12 +168,12 @@ test.describe("S9c · host", () => {
     // only got through while the toast was still sliding in (WebKit lost it ~1 in 30: pointer up landed on the toast).
     // This step checks the sheet clears an earlier toast, so it opens the link directly.
     await link.dispatchEvent("click");
-    await expect(p.getByRole("dialog", { name: "Add a make-up" })).toBeVisible();
+    await expect(p.getByRole("dialog", { name: "Someone else came" })).toBeVisible();
     await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
   });
 
-  test("S9c-7 (S10e) · the Undo toast never covers “Add a child from another day”: short list, and long list scrolled to the end", async () => {
+  test("S9c-7 (S10e) · the Undo toast never covers “Someone else came”: short list, and long list scrolled to the end", async () => {
     const p = host.page;
     const clear = async (bid: string) => {
       await p.goto(`/host/attendance/${bid}/${TODAY}`);
@@ -202,14 +206,14 @@ test.describe("S9c · host", () => {
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
   });
 
-  test("S9c-15 · the make-up link reads “Add a child from another day” in English and Hindi", async ({ browser, baseURL }) => {
+  test("S9c-15 · the make-up link reads “Someone else came” in English and Hindi", async ({ browser, baseURL }) => {
     const bid = batch(`Kathak hi ${RUN}`, [1, 2, 3, 4, 5, 6, 7]);
     student(bid, "Ravi");
     await host.page.goto(`/host/attendance/${bid}/${TODAY}`);
-    await expect(host.page.getByTestId("add-makeup")).toHaveText("Add a child from another day");
+    await expect(host.page.getByTestId("add-makeup")).toHaveText("Someone else came");
     const hi = await sameUser(browser, baseURL!, host, { width: 320, height: 640, locale: "hi", large: true });
     await hi.page.goto(`/host/attendance/${bid}/${TODAY}`);
-    await expect(hi.page.getByTestId("add-makeup")).toHaveText("दूसरे दिन वाले बच्चे को जोड़ें");
+    await expect(hi.page.getByTestId("add-makeup")).toHaveText("कोई और भी आया");
     expect(await hi.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     await hi.context.close();
   });

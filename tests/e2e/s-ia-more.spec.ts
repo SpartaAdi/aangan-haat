@@ -6,9 +6,9 @@ import { expectFits, q, sameUser, sql, tag, uuid, type Person } from "./phone-he
 
 /**
  * S-IA build · host More (/host/more) and More tools (/host/more/tools) — against the LOCAL Supabase.
- *  1. More tab → 4 groups in a fixed order; a basic class host sees 16 rows; Families & events (empty) doesn't render.
+ *  1. More tab → 3 groups in a fixed order (R2a); a basic class host sees 12 rows, the private ones behind one of them.
  *  2. More tools: today's 3 switches, same behaviour (Discounts on → the discount part shows; off → gone).
- *  3. Today's "Want more tools?" card and Your page's footer link open More tools / More.
+ *  3. Today's "Want more tools?" card opens Extra tools; the numbers, ratings and poster are on My page.
  *  4. Profile has no host rows; account + privacy rows are the same on Profile and More.
  *  5. @critical: host_tool — logged-out and another host get nothing; Download my data lists the switches.
  *  6. 320 px in English, Hindi and Bigger text: nothing sideways (screenshots in docs/plans/s-ia-shots via ui-audit).
@@ -67,22 +67,28 @@ test.describe("S-IA build · host More", () => {
     sql(`insert into public.enrollment (batch_id, student_id, status, joined_on) values ('${batchId}', '${student}', 'active', current_date)`);
   });
 
-  test("1 · More tab → grouped screen: 4 groups or fewer, 18 rows for a basic host, Sign out last", async () => {
+  test("1 · More tab → 3 groups, 12 rows for a basic host, Sign out last; Privacy & data opens in place", async () => {
     const p = host.page;
     await p.goto("/host/today");
     await p.getByTestId("host-tab-more").click();
     await p.waitForURL((u) => u.pathname === "/host/more");
     await expect(p.getByTestId("host-tab-more")).toHaveAttribute("aria-current", "page");
     await expect(p.getByTestId("host-more")).toBeVisible();
-    // Families & events: only "Ask for the clubhouse" (S13d2), which needs no switch.
-    await expect(p.locator("main h2")).toHaveText(["Your business", "Grow", "Families & events", "Help & account"]);
-    // 18 rows (plan B.3, basic host at launch; Profile had 20). S13e: + Ratings and milestones. S13d2: + clubhouse.
-    expect(await rows(p)).toEqual([
-      "page", "insights", "tips", "ratings", "clubhouse", "tools", "edit-profile", "switch-view", "tower", "bigger-text", "settings",
-      "data", "consents", "delete", "legal", "help", "need-help", "sign-out",
+    await expect(p.locator("main h2")).toHaveText(["You", "Help and your data"]);
+    // R2a (PLAN.md §11): 12 rows, was 18. The page, its numbers and its ratings are on My page, the other view is the
+    // pill on top. The four private rows and the legal pages stand behind "Privacy & data".
+    const inside = ["data", "consents", "delete", "legal"];
+    const all = await rows(p);
+    expect(all).toEqual([
+      "tools", "tips", "clubhouse", "add-page", "edit-profile", "tower", "settings", "bigger-text",
+      "need-help", "help", "privacy", ...inside, "sign-out",
     ]);
-    await expect(p.getByTestId("more-tools")).toContainText("All off");
-    await expect(p.getByTestId("more-poster")).toHaveCount(0); // Poster Off → no row
+    expect(all.length - inside.length).toBe(12);
+    await expect(p.getByTestId("more-tools")).toContainText("Waitlist, poster and more");
+    await expect(p.getByTestId("mode-pill")).toHaveAttribute("data-to", "resident");
+    for (const id of inside) await expect(p.locator(`[data-more-row="${id}"]`), id).toBeHidden();
+    await p.getByTestId("privacy-door").locator("summary").click();
+    for (const id of inside) await expect(p.locator(`[data-more-row="${id}"]`), id).toBeVisible();
   });
 
   test("2 · More tools: 4 switches; Discounts on → the student sheet's discount part shows; off → gone", { tag: "@critical" }, async () => {
@@ -118,7 +124,7 @@ test.describe("S-IA build · host More", () => {
     await p.waitForURL((u) => u.pathname === "/host/more");
   });
 
-  test("3 · Today's “Want more tools?” card opens More tools; Your page's footer link opens More", async () => {
+  test("3 · Today's “Want more tools?” card opens Extra tools; My page has the month, the ratings and the settings", async () => {
     const p = host.page;
     // The nudge needs a class page 28+ days old and attendance on 8+ days (S10d): make it due.
     sql(`update public.business set created_at = now() - interval '40 days' where id = '${pageId}'`);
@@ -131,10 +137,13 @@ test.describe("S-IA build · host More", () => {
     await p.getByTestId("advanced-nudge-open").click();
     await p.waitForURL("**/host/more/tools");
     await p.goto("/host");
-    const more = p.getByTestId("page-more-link");
-    await expect(more).toHaveText("More");
-    await more.click();
-    await p.waitForURL((u) => u.pathname === "/host/more");
+    // Eight days marked for one child: the numbers of This month, from the database.
+    await expect(p.getByTestId("month-students")).toHaveText("1");
+    await expect(p.getByTestId("ratings-card")).toBeVisible();
+    await expect(p.getByTestId("edit-upi")).toBeVisible();
+    await expect(p.getByTestId("poster-link")).toHaveCount(0); // Poster Off → no row
+    await p.getByTestId("insights-card").click();
+    await p.waitForURL("**/host/insights");
   });
 
   test("4 · Profile: no host rows; the account and privacy rows are the same as on More", async () => {

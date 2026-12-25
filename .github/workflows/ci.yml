@@ -95,6 +95,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      # R2a: before anything downloads, so no outgoing connection can sit on the database, API or mail port.
+      - name: Keep the local database's ports free
+        run: scripts/ci-reserve-ports.sh
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -134,6 +137,9 @@ jobs:
       PWTEST_SHARD_WEIGHTS: ${{ needs.gate.outputs.weights }}
     steps:
       - uses: actions/checkout@v4
+      # R2a: before anything downloads, so no outgoing connection can sit on the database, API or mail port.
+      - name: Keep the local database's ports free
+        run: scripts/ci-reserve-ports.sh
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -226,6 +232,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      # R2a: before anything downloads, so no outgoing connection can sit on the database, API or mail port.
+      - name: Keep the local database's ports free
+        run: scripts/ci-reserve-ports.sh
 
       - uses: supabase/setup-cli@v1
         with:

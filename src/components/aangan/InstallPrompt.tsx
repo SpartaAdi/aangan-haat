@@ -1,6 +1,5 @@
 "use client";
 
-import { Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -103,7 +102,13 @@ export function InstallPrompt({ className, onSettled }: { className?: string; /*
     <AskCard
       className={className}
       data-testid="install-card"
-      icon={<Smartphone />}
+      // Drawn here: the only icon host Today's own script would need (its other icons come ready from the server).
+      icon={
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <rect width="14" height="20" x="5" y="2" rx="2" />
+          <path d="M12 18h.01" />
+        </svg>
+      }
       title={t("cardTitle")}
       note={t("reassure")}
     >

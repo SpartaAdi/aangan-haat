@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
-import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { dayDate, weekdayName } from "@/lib/attendance/format";
 import { loadSheet } from "@/lib/attendance/load";
@@ -11,8 +10,8 @@ import { timeRange } from "@/lib/host/timings";
 import { timeOnDay, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { saveSlotMarks } from "../../../../actions";
-import { BackToToday } from "../../../../BackToToday";
 import { DayClasses, type DayClass } from "../../../../DayClasses";
+import { BatchBar, DaySheets, OtherDay } from "../../DaySheets";
 import { MarkSheet } from "../../MarkSheet";
 
 export const metadata = { title: "Mark attendance" };
@@ -60,7 +59,7 @@ export default async function MarkSlotPage({ params }: { params: Promise<{ batch
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackToToday />} />
+      <BatchBar name={sheet.batch.name} several={batches.length > 1} />
       <p className="mx-auto flex max-w-lg flex-wrap gap-2 px-4 pt-2" data-testid="att-slot">
         <span className="inline-flex rounded-chip bg-brand-tint px-2.5 py-1 text-small font-semibold text-brand">{ts(nthKey(sheet.n))}</span>
         {sheet.picked && <span className="inline-flex rounded-chip bg-chip-neutral px-2.5 py-1 text-small font-semibold text-ink-2">{ts("picked")}</span>}
@@ -68,7 +67,7 @@ export default async function MarkSlotPage({ params }: { params: Promise<{ batch
       <DayClasses items={day} />
       <MarkSheet
         key={slot}
-        batch={{ id: sheet.batch.id, name: sheet.batch.name, days: sheet.batch.days, when: timeRange(sheet.batch.start, sheet.batch.end) }}
+        batch={{ id: sheet.batch.id, name: sheet.batch.name, when: timeRange(sheet.batch.start, sheet.batch.end) }}
         date={date}
         today={today}
         dateText={date === today ? `${t("today")} · ${dayDate(date, locale)}` : dayDate(date, locale)}
@@ -78,11 +77,11 @@ export default async function MarkSlotPage({ params }: { params: Promise<{ batch
         rows={sheet.rows}
         others={[]}
         capacity={sheet.batch.capacity}
-        batches={batches}
-        locale={locale}
+        otherDay={<OtherDay dateText={dayDate(date, locale)} />}
         save={saveSlotMarks.bind(null, slot)}
         base={base}
       />
+      <DaySheets batches={batches} batchId={batch} days={sheet.batch.days} date={date} today={today} locale={locale} />
     </>
   );
 }

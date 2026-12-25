@@ -182,7 +182,8 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     await sw.click();
     await expect.poll(() => sql(`select enabled from public.host_tool where profile_id = '${host.id}' and tool = 'events'`)).toBe("t");
     await h.goto("/host/more");
-    await expect(h.getByTestId("more-group-families")).toHaveText("Families & events");
+    // R2a: no "Families & events" heading; the row stands right under Extra tools.
+    await expect(h.getByTestId("more-group-tools").getByTestId("more-events")).toBeVisible();
     await h.getByTestId("more-events").click();
     await h.waitForURL((u) => u.pathname === "/host/events");
     await expect(h.getByTestId("events-empty")).toBeVisible();

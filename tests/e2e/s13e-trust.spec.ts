@@ -172,9 +172,10 @@ test.describe("S13e · Trust", () => {
     await guest.close();
 
     const h = host.page;
-    await h.goto("/host/more");
-    await expect(h.getByTestId("more-ratings")).toContainText("Ratings and milestones");
-    await h.getByTestId("more-ratings").click();
+    // R2a: the way to them is on My page, under This month (it was on More too).
+    await h.goto("/host");
+    await expect(h.getByTestId("ratings-card")).toContainText("Ratings and milestones");
+    await h.getByTestId("ratings-card").click();
     await h.waitForURL((u) => u.pathname === "/host/ratings");
     await expect(h.getByTestId("host-stars")).toContainText("1 rating so far. Stars show from 5.");
     await expect(h.getByTestId("host-average")).toHaveCount(0);
@@ -183,8 +184,6 @@ test.describe("S13e · Trust", () => {
     await expect(h.getByTestId("milestone-classes")).toContainText("4 of 10");
     const body = await (await h.request.get("/host/ratings")).text();
     for (const secret of ["Neha", "Gupta", "Aarav", neha.id, neha.mobile]) expect(body).not.toContain(secret);
-    await h.goto("/host");
-    await expect(h.getByTestId("ratings-card")).toBeVisible();
   });
 
   test("S13e-5 · from 5: the card, the page and the host show the same number, rounded down; scores need 5 answers", { tag: "@critical" }, async ({ browser, baseURL }) => {

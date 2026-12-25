@@ -15,6 +15,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "../../BackToToday";
 import { saveMarks } from "../../actions";
 import { DayClasses } from "../../DayClasses";
+import { BatchBar, DaySheets, OtherDay } from "./DaySheets";
 import { MarkSheet } from "./MarkSheet";
 import { loadHostTrials } from "@/lib/trials/load";
 
@@ -102,7 +103,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackToToday />} />
+      <BatchBar name={sheet.batch.name} several={batches.length > 1} />
       {sheet.extra && (
         <p className="mx-auto max-w-lg px-4 pt-2" data-testid="att-extra">
           <span className="inline-flex rounded-chip bg-brand-tint px-2.5 py-1 text-small font-semibold text-brand">{t("extraLine")}</span>
@@ -137,7 +138,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
       )}
       <MarkSheet
         key={`${batch}/${date}`}
-        batch={{ id: sheet.batch.id, name: sheet.batch.name, days: sheet.batch.days, when: sheet.batch.changed ? `${timeRange(sheet.batch.start, sheet.batch.end)} · ${t("timeChanged")}` : timeRange(sheet.batch.start, sheet.batch.end) }}
+        batch={{ id: sheet.batch.id, name: sheet.batch.name, when: sheet.batch.changed ? `${timeRange(sheet.batch.start, sheet.batch.end)} · ${t("timeChanged")}` : timeRange(sheet.batch.start, sheet.batch.end) }}
         date={date}
         today={today}
         dateText={date === today ? `${t("today")} · ${dayDate(date, locale)}` : dayDate(date, locale)}
@@ -147,8 +148,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
         rows={sheet.rows}
         others={sheet.others}
         capacity={sheet.batch.capacity}
-        batches={batches}
-        locale={locale}
+        otherDay={<OtherDay dateText={dayDate(date, locale)} />}
         save={saveMarks.bind(null, batch, date)}
         base={`/host/attendance/${batch}/${date}`}
         makeupText={[
@@ -163,6 +163,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
           </>,
         ]}
       />
+      <DaySheets batches={batches} batchId={batch} days={sheet.batch.days} date={date} today={today} locale={locale} />
     </>
   );
 }

@@ -2,6 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
+import { SideSwitch } from "@/components/aangan/WorkSwitch";
 import { loadMenu } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { rupees } from "@/lib/food/rules";
@@ -24,6 +25,7 @@ export default async function FoodMessagePage() {
     <>
       <TopBar main title={t("msgTitle")} start={<Back href="/host/today" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+        <SideSwitch door="message" at={page.id} />
         <p className="text-body text-ink-2">{t("msgIntro")}</p>
         {on.length === 0 ? (
           <EmptyState className="empty-cat-food" icon={<MessageCircle />} title={t("msgNone")} cta={{ label: t("menuTitle"), href: "/host/food/menu" }} />

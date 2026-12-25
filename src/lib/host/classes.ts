@@ -23,6 +23,24 @@ export type Cancelled = { batch_id: string; session_date: IsoDate };
 export type NextClass = { date: IsoDate; start: string; end: string; extra: boolean };
 export type YourClass = ClassBatch & { next: NextClass | null };
 
+/** R2a · one coming change of a batch: a day off, another time, an extra class, or a second class that day. */
+export type ComingChange = { date: IsoDate; kind: "off" | "time" | "extra" | "slot"; start: string; end: string; picked?: boolean };
+
+/** Every coming change of one batch, by date then time (Batch › Change time removes them). */
+export function comingChanges(id: string, extras: DatedTime[], changes: DatedTime[], cancels: Cancelled[], slots: (DatedTime & { picked_only: boolean })[]): ComingChange[] {
+  const own = <T extends { batch_id: string }>(rows: T[]) => rows.filter((r) => r.batch_id === id);
+  return [
+    ...own(cancels).map((r): ComingChange => ({ date: r.session_date, kind: "off", start: "", end: "" })),
+    ...own(changes).map((r): ComingChange => ({ date: r.session_date, kind: "time", start: r.start_time, end: r.end_time })),
+    ...own(extras).map((r): ComingChange => ({ date: r.session_date, kind: "extra", start: r.start_time, end: r.end_time })),
+    ...own(slots).map((r): ComingChange => ({ date: r.session_date, kind: "slot", start: r.start_time, end: r.end_time, picked: r.picked_only })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+}
+
+/** Is (or was) there a class of this batch on this day? Also true once it is over: that is when a host marks it. */
+export const classOn = (days: number[], coming: ComingChange[], day: IsoDate) =>
+  coming.some((c) => c.date === day && (c.kind === "extra" || c.kind === "slot")) || (days.includes(weekday(day)) && !coming.some((c) => c.date === day && c.kind === "off"));
+
 export function nextClass(
   b: ClassBatch,
   today: IsoDate,

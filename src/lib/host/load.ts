@@ -28,6 +28,7 @@ export type MyPage = {
   published_at: string | null;
   /** S7d: set while the host has closed the page (off Aangan; deleted for good 90 days later). */
   closed_at: string | null;
+  created_at: string;
   tower: { code: string } | null;
 };
 
@@ -49,7 +50,7 @@ const PAGE_COLUMNS =
 /** S6c: the page the host chose to work on (several pages per login). Checked against her own pages every read. */
 export const PAGE_COOKIE = "aangan_page";
 
-type PageRow = MyPage & { updated_at: string; claimed_at: string | null; created_at: string };
+type PageRow = MyPage & { updated_at: string; claimed_at: string | null };
 
 /**
  * All of the host's pages (RLS: owner only), most relevant first: published (live / paused), then the one she
@@ -85,6 +86,30 @@ export async function loadMyPage(supabase: SupabaseClient): Promise<MyPage | nul
 
 export function pickPage<T extends { id: string }>(pages: T[], chosen: string | undefined): T | null {
   return pages.find((p) => p.id === chosen) ?? pages[0] ?? null;
+}
+
+/**
+ * R2a · the page a daily screen works on (students, orders, payments, messages): the chosen one when it is of that kind,
+ * else her first open page of that kind. So a host with two kinds of page never has to switch pages for daily work.
+ * `closedToo`: her own records of a page she closed (Excel) stay within reach while that page is the chosen one.
+ */
+export async function loadMyPageOf(supabase: SupabaseClient, types: readonly BusinessType[], closedToo = false): Promise<MyPage | null> {
+  const chosen = (await cookies()).get(PAGE_COOKIE)?.value;
+  const fits = (await loadMyPages(supabase)).filter((p) => types.includes(p.type));
+  return (closedToo && fits.find((p) => p.id === chosen)) || pickPage(fits.filter((p) => !p.closed_at), chosen);
+}
+
+/**
+ * R2a · the page of hers that a batch belongs to, whichever page is chosen. Not her batch (or no batch) → the page
+ * loadMyPageOf gives, so the database refuses exactly as before.
+ */
+export async function loadPageOfBatch(supabase: SupabaseClient, batchId: string | null): Promise<MyPage | null> {
+  if (batchId) {
+    const [{ data }, pages] = await Promise.all([supabase.from("batch").select("business_id").eq("id", batchId).maybeSingle(), loadMyPages(supabase)]);
+    const own = pages.find((p) => p.type === "class" && p.id === (data as { business_id?: string } | null)?.business_id);
+    if (own) return own;
+  }
+  return loadMyPageOf(supabase, ["class"]);
 }
 
 /** S6c: the switcher list (host_pages): her pages, whether each can be deleted (an empty, never-published draft). */

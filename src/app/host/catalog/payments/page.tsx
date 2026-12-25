@@ -2,6 +2,7 @@ import { IndianRupee } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { TopBar } from "@/components/aangan/TopBar";
+import { SideSwitch } from "@/components/aangan/WorkSwitch";
 import type { Locale } from "@/i18n/config";
 import { dayMonth } from "@/lib/attendance/format";
 import { loadCatalogUnpaid } from "@/lib/catalog/load";
@@ -37,6 +38,7 @@ export default async function CatalogPaymentsPage() {
     <>
       <TopBar main title={tf("payTitle")} start={<Back href="/host/today" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+        <SideSwitch door="pay" at={page.id} />
         <p className="text-body text-ink-2">{t("payIntro", { kind })}</p>
         <UpiCard pageId={page.id} upi={upi} same={sameUpiFor(upis, page.id)} />
         {rows.length === 0 ? (
