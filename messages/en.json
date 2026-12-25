@@ -4208,6 +4208,7 @@
     "ordersToday": "Orders today",
     "ordersSoon": "Today and coming up",
     "all": "{n, plural, one {See it} other {See all #}}",
-    "nothingYet": "Nothing yet"
+    "nothingYet": "Nothing yet",
+    "markOther": "Mark attendance for another day"
   }
 }

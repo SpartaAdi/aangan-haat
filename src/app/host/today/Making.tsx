@@ -108,9 +108,9 @@ async function Tiffins({ tiffin }: { tiffin: TiffinDay[] }) {
 }
 
 /** Heading with its number, and below the list the way to all of it (and Add, when the first card is about classes). */
-function Part({ id, title, count, all, add, testId, children }: { id: string; title: string; count: string; all: { href: string; label: string } | null; add: { href: string; label: string; testId: string } | null; testId: string; children: ReactNode }) {
+function Part({ id, title, count, all, add, testId, kind, children }: { id: string; title: string; count: string; all: { href: string; label: string } | null; add: { href: string; label: string; testId: string } | null; testId: string; kind?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} data-testid={testId}>
+    <section aria-labelledby={id} data-testid={testId} data-kind={kind}>
       <h2 id={id} className="flex flex-wrap items-baseline justify-between gap-x-3 font-display text-h2 text-ink">
         <span className="min-w-0 break-words">{title}</span>
         <span className="text-small font-semibold text-ink-2">{count}</span>
@@ -190,6 +190,7 @@ export async function CatalogList({ part, pages, lead, named, today }: { part: C
     <Part
       id={`cat-${part.page.id}`}
       testId="catalog-today"
+      kind={kind}
       title={named ? part.page.name : t("ordersSoon")}
       count={t(kind === "service" ? "nJobs" : "nOrders", { n: rows.length })}
       all={{ href: work, label: tc("openLog", { kind }) }}

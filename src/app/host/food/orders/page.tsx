@@ -64,11 +64,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               {x.label}
             </Link>
           ))}
-          <details className="open:basis-full" open={other}>
+          <details className="group open:basis-full" open={other}>
             <summary className={cn(chipLook(other), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")} data-testid="day-other">
               {other ? date : to("anotherDay")}
             </summary>
-            <form method="get" className="mt-2 flex flex-wrap items-center gap-2">
+            <form method="get" className="mt-2 hidden flex-wrap items-center gap-2 group-open:flex">
               <DateField name="d" defaultValue={day} quick={false} required aria-label={t("pickupDate")} className="w-44 min-w-0 flex-auto" data-testid="day-pick" />
               <Button type="submit" variant="secondary" size="md">
                 {t("showDay")}

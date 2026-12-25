@@ -132,8 +132,9 @@ test.describe("S6d · Class time changes", () => {
     await expect(p.getByTestId("time-item")).toHaveCount(2);
     await p.goto("/host/today");
     await expect(p.getByTestId("today-time-changed")).toHaveText("Time changed today");
-    // S10d: the time now leads the title ("8–9 PM · Batch"); the old second line is gone with one page.
-    await expect(p.getByTestId("today-batch-title")).toHaveText(/^8–9 PM · /);
+    // R2a: the first card says when in its top line ("Next · 8–9 PM"), a later class in the line under its name.
+    await expect(p.getByTestId("today-batch")).toContainText("8–9 PM");
+    await expect(p.getByTestId("today-batch")).not.toContainText("5–6 PM");
     await p.goto(`/host/attendance/${batchId}/${TODAY}`);
     await expect(p.locator("body")).toContainText("8–9 PM · time changed");
   });

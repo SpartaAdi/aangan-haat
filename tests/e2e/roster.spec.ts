@@ -90,7 +90,7 @@ test.describe("S5 · batches + roster", { tag: "@critical" }, () => {
     await expect(p.getByTestId("batches-card")).toContainText("Add your first batch");
     await expect(p.getByTestId("batches-card")).toContainText("Optional");
     await p.getByTestId("batches-card").click();
-    await p.waitForURL("**/host/batches");
+    await p.waitForURL("**/host/students");
     await p.getByRole("link", { name: "Add a batch" }).click();
     await p.waitForURL("**/host/batches/new");
 
@@ -343,7 +343,7 @@ test.describe("S5 · batches + roster", { tag: "@critical" }, () => {
     await p.getByRole("button", { name: "Archive this batch" }).click();
     await expect(p.getByText("11 students will be marked as left.")).toBeVisible();
     await p.getByTestId("confirm-yes").click();
-    await p.waitForURL("**/host/batches");
+    await p.waitForURL("**/host/students");
     expect(sql(`select count(*) from public.enrollment e join public.batch b on b.id = e.batch_id where b.business_id = '${businessId}' and e.status <> 'left'`)).toBe("0");
     const context = await browser.newContext();
     await returning(context, baseURL!);
@@ -363,9 +363,11 @@ test.describe("S5 · batches + roster", { tag: "@critical" }, () => {
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.goto("/host/batches");
     expect(await noHorizontalOverflow(p)).toBe(true);
-    // Your page (live) in Hindi: "Edit your page" + the one help sheet fit at 320 px.
+    // My page (live) in Hindi: "What neighbours see" + the one help sheet (R2a: on More) fit at 320 px.
     await p.goto("/host");
-    await expect(p.getByTestId("edit-list")).toContainText("अपना पेज बदलें");
+    await expect(p.getByTestId("edit-list")).toContainText("पड़ोसी क्या देखते हैं");
+    expect(await noHorizontalOverflow(p)).toBe(true);
+    await p.goto("/host/more");
     await settled(p);
     await p.getByTestId("need-help").click();
     await expect(p.getByTestId("help-whatsapp")).toContainText("Aditya को WhatsApp करें");

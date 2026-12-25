@@ -36,20 +36,21 @@ async function Notes({ notes, href, locale, lead = false }: { notes: HostNotice[
   const texts = await Promise.all(shown.map((n) => noteText(n, locale)));
   const line = cn("flex items-start gap-2 text-small font-semibold", lead ? "text-white" : "text-warn-ink");
   return (
-    <div className={cn("space-y-1", lead && "rounded-chip bg-white/10 px-3 py-2")}>
+    // One tap on the notes opens that class's attendance, where each note stands beside its child.
+    <Link href={href} prefetch={false} className={cn("pressable flex min-h-11 flex-col justify-center gap-1", lead && "rounded-chip bg-white/10 px-3 py-2")} data-testid="parent-notes">
       {shown.map((n, i) => (
-        <p key={n.id} className={line} data-testid="parent-notice" data-kind={n.kind}>
+        <span key={n.id} className={line} data-testid="parent-notice" data-kind={n.kind}>
           <NoteIcon kind={n.kind} />
           <span className="min-w-0 break-words" data-testid="parent-notice-text">{texts[i]}</span>
-        </p>
+        </span>
       ))}
       {notes.length > NOTES && (
-        <Link href={href} prefetch={false} className={cn(line, "min-h-11 items-center underline underline-offset-4")} data-testid="parent-notices-more">
+        <span className={cn(line, "underline underline-offset-4")} data-testid="parent-notices-more">
           {t("moreNotes", { n: notes.length - NOTES })}
-        </Link>
+        </span>
       )}
       <SeenMarker ids={shown.filter((n) => !n.seen).map((n) => n.id)} />
-    </div>
+    </Link>
   );
 }
 
@@ -142,7 +143,7 @@ export async function QuietLead({ queue, next, addHref, day }: { queue: Queue; n
             {t("addStudents")}
           </LeadButton>
           <LeadButton href="/host/attendance?pick=1" quiet icon={<CalendarCheck aria-hidden />} data-testid="tile-attendance">
-            {tt("markAnother")}
+            {t("markOther")}
           </LeadButton>
         </div>
       </Lead>
@@ -152,12 +153,12 @@ export async function QuietLead({ queue, next, addHref, day }: { queue: Queue; n
     <Lead over={t("today")} title={<LeadTitle>{done ? t("allMarked") : tt("noClassesTitle")}</LeadTitle>} data-testid={done ? "all-marked" : "no-class-today"}>
       {next && <LeadNote data-testid="today-next">{next}</LeadNote>}
       {!done && <LeadNote>{tt("noClassesTip2")}</LeadNote>}
-      <div className={done ? "grid grid-cols-2 gap-2 pt-1.5" : "space-y-2 pt-1.5"}>
+      <div className="space-y-2 pt-1.5">
         <LeadButton href="/host/today/extra" quiet={done} icon={<CalendarPlus aria-hidden />} data-testid="lead-extra">
           {done ? t("extra") : tt("extraToday")}
         </LeadButton>
         <LeadButton href="/host/attendance?pick=1" quiet icon={<CalendarCheck aria-hidden />} data-testid="tile-attendance">
-          {tt("markAnother")}
+          {t("markOther")}
         </LeadButton>
       </div>
       {!done && (

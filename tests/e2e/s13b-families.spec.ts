@@ -199,7 +199,8 @@ test.describe("S13b run 2 · Families list and offer text", () => {
     const h = host.page;
     bothOn();
     await h.goto("/host/more");
-    await expect(h.getByTestId("more-group-families")).toHaveText("Families & events");
+    // R2a: no "Families & events" heading; the row stands right under Extra tools.
+    await expect(h.getByTestId("more-group-tools").getByTestId("more-families")).toBeVisible();
     await expect(h.getByTestId("more-campaigns")).toBeVisible();
     await h.getByTestId("more-families").click();
     await h.waitForURL((u) => u.pathname === "/host/families");

@@ -72,25 +72,24 @@ test.describe("S6c · Several pages per login", () => {
     await settled(host.page); // sign-in's last hand-off is done before the tests navigate
   });
 
-  test("1 · Your page says which page and how many; Your pages opens the other one; order: status → edit → batches → share", async () => {
+  test("1 · My page says which page, a chip opens the other one; order: which page → live + share → this month → what neighbours see → settings", async () => {
     const p = host.page;
     await p.goto("/host");
     await settled(p);
     await expect(p.getByTestId("page-switch-name")).toHaveText(A.name); // the live page first
     await expect(p.getByTestId("draft-delete")).toHaveCount(0); // S7c: never on a live page
-    await expect(p.getByTestId("page-switch")).toContainText("you have 2");
-    // Aditya's order: status → Edit your page → Batches → Share → opens.
+    // R2a: one chip per page; a page that isn't live says so.
+    await expect(p.getByTestId("page-switch").getByRole("listitem")).toHaveCount(2);
+    await expect(p.getByTestId("page-chip")).toHaveText(`${B.name} · Draft`);
     const top = async (id: string) => {
       await expect(p.getByTestId(id)).toBeVisible();
       return (await p.getByTestId(id).boundingBox())!.y;
     };
-    expect(await top("page-live")).toBeLessThan(await top("edit-photos"));
-    expect(await top("edit-photos")).toBeLessThan(await top("batches-card"));
-    expect(await top("batches-card")).toBeLessThan(await top("share-row"));
-    expect(await top("share-row")).toBeLessThan(await top("page-opens"));
+    const order = ["page-switch", "page-live", "share-row", "month-part", "page-opens", "edit-photos", "batches-card", "page-settings"];
+    for (let i = 1; i < order.length; i++) expect(await top(order[i - 1]!), `${order[i - 1]} above ${order[i]}`).toBeLessThan(await top(order[i]!));
     expect(await noHorizontalOverflow(p)).toBe(true);
 
-    await p.getByTestId("page-switch").click();
+    await p.getByTestId("my-pages-link").click();
     await expect(p).toHaveURL(/\/host\/pages$/);
     await expect(p.getByTestId("pages-item")).toHaveCount(2);
     await expect(p.locator('[data-testid="pages-item"][data-current="1"]')).toContainText(A.name);
@@ -102,6 +101,11 @@ test.describe("S6c · Several pages per login", () => {
     await expect(p.getByTestId("page-switch-name")).toHaveText(B.name);
     await expect(p.getByTestId("page-live")).toHaveCount(0);
     await expect(p.getByTestId("draft-delete")).toHaveCount(0); // a draft with a student can't be deleted
+    // One tap on the other page's chip, and back.
+    await p.getByTestId("page-chip").filter({ hasText: A.name }).click();
+    await expect(p.getByTestId("page-switch-name")).toHaveText(A.name);
+    await p.getByTestId("page-chip").filter({ hasText: B.name }).click();
+    await expect(p.getByTestId("page-switch-name")).toHaveText(B.name);
   });
 
   test("2 · each public link shows only its own page", async () => {
@@ -120,7 +124,10 @@ test.describe("S6c · Several pages per login", () => {
     await expect(rows.filter({ hasText: `Kathak ${RUN}` }).getByTestId("today-batch-when")).toContainText(A.name);
     await expect(rows.filter({ hasText: `Art ${RUN}` }).getByTestId("today-batch-when")).toContainText(B.name);
     // B is the chosen page, A's batch still opens.
-    await rows.filter({ hasText: `Kathak ${RUN}` }).click();
+    // R2a: nobody is in the Kathak batch, so its line has no Mark button; the name opens the batch, and Attendance is there.
+    await rows.filter({ hasText: `Kathak ${RUN}` }).getByTestId("today-batch-open").click();
+    await p.waitForURL(`**/host/batches/${A.batch}`);
+    await p.getByTestId("attendance-link").click();
     await p.waitForURL(new RegExp(`/host/attendance/${A.batch}/${TODAY}$`));
     await expect(p.getByText(`Kathak ${RUN}`).first()).toBeVisible();
     await p.goto("/host/attendance?pick=1");
@@ -143,7 +150,7 @@ test.describe("S6c · Several pages per login", () => {
     await p.getByRole("button", { name: "Continue" }).click();
     await p.waitForURL(/\/host$/, { timeout: 30_000 });
     await expect(p.getByTestId("page-switch-name")).toContainText("Tailoring");
-    await expect(p.getByTestId("page-switch")).toContainText("you have 3");
+    await expect(p.getByTestId("page-switch").getByRole("listitem")).toHaveCount(3);
     expect(sql(`select count(*) from public.business where owner_id = '${host.id}'`)).toBe("3");
     await p.goto("/host/pages");
     await expect(p.getByTestId("pages-max")).toBeVisible();

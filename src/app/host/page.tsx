@@ -257,17 +257,15 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   ];
   const upi = upis.find((u) => u.id === page.id)?.upi_id ?? null;
   const openPages = pages.filter((p) => !p.closed_at).length;
-  const preview = (
-    <SeeMore label={tp("cardLook")} testId="card-look">
-      <ListingCardView
-        t={tl}
-        title={page.name}
-        // First name only, exactly as neighbours see it on the public page.
-        hostName={(account.fullName ?? "").trim().split(/\s+/)[0] ?? ""}
-        category={TYPE_TO_CARD_CATEGORY[page.type]}
-        place={page.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: page.tower?.code ?? "" }}
-      />
-    </SeeMore>
+  const cardView = (
+    <ListingCardView
+      t={tl}
+      title={page.name}
+      // First name only, exactly as neighbours see it on the public page.
+      hostName={(account.fullName ?? "").trim().split(/\s+/)[0] ?? ""}
+      category={TYPE_TO_CARD_CATEGORY[page.type]}
+      place={page.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: page.tower?.code ?? "" }}
+    />
   );
 
   return (
@@ -367,7 +365,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             )}
             {page.type === "event" && opens && <OpensPart qr={opens.qr} wa={opens.wa} />}
             <EditList title={tp("neighboursSee")} rows={editRows}>
-              {preview}
+              <SeeMore label={tp("cardLook")} testId="card-look">
+                {cardView}
+              </SeeMore>
             </EditList>
           </>
         ) : (
@@ -379,14 +379,18 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
                 <ListRow href={batchesRow.href} icon={batchesRow.icon} title={batchesRow.label} note={batchesRow.value} data-testid={batchesRow.testId} />
               </ul>
             )}
-            {preview}
+            {/* While she is still filling it in, the card stands open: it carries her page's name and grows with each step. */}
+            <section className="space-y-2" data-testid="card-look">
+              <h2 className="font-display text-h2 text-ink">{tp("cardLook")}</h2>
+              {cardView}
+            </section>
           </>
         )}
 
         <section data-testid="page-settings">
           <h2 className="font-display text-h2 text-ink">{tp("settings")}</h2>
           <ul className="lines">
-            {UPI_AT[page.type] && <ListRow href={UPI_AT[page.type]!} icon={<IndianRupee aria-hidden />} title={tfee("upiTitle")} note={upi ?? notAdded} soft={!upi} data-testid="edit-upi" />}
+            {UPI_AT[page.type] && <ListRow href={UPI_AT[page.type]!} icon={<IndianRupee aria-hidden />} title={tfee("upiTitle")} note={upi ? <span className="break-all">{upi}</span> : notAdded} soft={!upi} data-testid="edit-upi" />}
             {page.status === "live" && (!features || features.poster) && <ListRow href="/host/poster" icon={<QrCode aria-hidden />} title={tp("poster")} note={tp("posterNote")} data-testid="poster-link" />}
           </ul>
           {openPages < MAX_PAGES ? (
@@ -422,19 +426,24 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
 
         {/* S9c V-8: ideas and kits while there is still something to choose; on a live page they are under More. */}
         {!published && <IdeasCard host />}
-        {!bar && <NoBarDoors more={t("profile")} />}
+        {/* While she is setting up, help stands on this screen too; later it is on Today and under More. */}
+        {bar ? !published && <Help /> : <NoBarDoors more={t("profile")} />}
         <PasskeyOfferSlot userId={account.session.userId} />
       </main>
     </>
   );
 }
 
-/** Help, and More, for a host whose pages are all events: she has no bottom bar. */
-async function NoBarDoors({ more }: { more: string }) {
+async function Help() {
   const t = await getTranslations("help");
+  return <HelpSheetButton className="w-full" whatsappHref={whatsappMessaging.whatsappLink(t("prefill"), normalizeIndianMobile(process.env.NEXT_PUBLIC_HELP_WHATSAPP ?? ""))} email={SUPPORT_EMAIL} />;
+}
+
+/** Help, and More, for a host whose pages are all events: she has no bottom bar. */
+function NoBarDoors({ more }: { more: string }) {
   return (
     <div className="space-y-2">
-      <HelpSheetButton className="w-full" whatsappHref={whatsappMessaging.whatsappLink(t("prefill"), normalizeIndianMobile(process.env.NEXT_PUBLIC_HELP_WHATSAPP ?? ""))} email={SUPPORT_EMAIL} />
+      <Help />
       <p className="text-center">
         <Link href="/host/more" prefetch={false} className={`${link} min-w-11 justify-center px-2`} data-testid="page-more-link">
           {more}

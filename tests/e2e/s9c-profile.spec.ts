@@ -62,9 +62,14 @@ test.describe("S9c · Profile", () => {
     const mode = sql(`select last_mode from public.profile where id = '${host.id}'`);
     sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
     await h.goto("/host/more");
-    // One page card: "Switch page · Make another (up to 3)" sits inside it.
-    await expect(h.getByTestId("page-card").getByTestId("profile-my-pages")).toHaveText("Switch page · Make another (up to 3)");
-    await expect(h.getByTestId("page-card").getByTestId("my-page-row")).toBeVisible();
+    // R2a: her pages are on My page: the list of them, and "Add another page" (up to 3).
+    await expect(h.locator('[data-more-row="sign-out"]')).toBeVisible();
+    await expect(h.getByTestId("page-card")).toHaveCount(0);
+    await h.getByTestId("host-tab-page").click();
+    await h.waitForURL((u) => u.pathname === "/host");
+    await expect(h.getByTestId("my-pages-link")).toHaveAttribute("href", "/host/pages");
+    await expect(h.getByTestId("add-page")).toBeVisible();
+    await expect(h.getByTestId("page-settings")).toContainText("up to 3");
     sql(`update public.profile set last_mode = ${mode ? `'${mode}'` : "null"} where id = '${host.id}'`);
     await h.goto("/profile");
     // Language lives only in the EN/हि toggle at the top (V-14); Bigger text stays on Profile.

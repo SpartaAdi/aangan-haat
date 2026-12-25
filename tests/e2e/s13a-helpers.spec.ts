@@ -165,7 +165,8 @@ test.describe("S13a · host helpers", () => {
     await p.goto("/host/food/payments");
     await expect(p.getByTestId("unpaid-row")).toHaveCount(3);
     await p.goto("/host/today");
-    await expect(p.getByTestId("tile-payments")).toContainText("3 not paid");
+    // R2a: she also has a class page, so the button is "Fees" and says each number by its name (Aditya, 25 Dec 2026).
+    await expect(p.getByTestId("tile-fees")).toContainText("3 food payments not paid yet");
     await p.goto("/host/insights");
     const card = p.getByTestId("insight-unpaid");
     await expect(card).toContainText("₹600");

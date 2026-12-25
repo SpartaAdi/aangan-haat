@@ -3703,5 +3703,6 @@
   "queue.ordersToday": "Orders today",
   "queue.ordersSoon": "Today and coming up",
   "queue.all": "{n, plural, one {See it} other {See all #}}",
-  "queue.nothingYet": "Nothing yet"
+  "queue.nothingYet": "Nothing yet",
+  "queue.markOther": "Mark attendance for another day"
 }

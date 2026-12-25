@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
@@ -42,6 +42,9 @@ function enrol(business: string, batch: string, child: string, phone: string, li
 }
 const rnd = () => `98${Math.floor(1e7 + Math.random() * 9e7)}`;
 
+/** A batch's chip on Students. */
+const chip = (p: Page, name: string) => p.getByTestId("batch-chip").filter({ hasText: name });
+
 test.describe("S10d · host home two taps", () => {
   test("setup: a host with 2 class pages (Kathak today, Chess tomorrow), 3 children; the host is also a parent elsewhere", async ({ browser, baseURL }) => {
     test.setTimeout(240_000);
@@ -77,28 +80,33 @@ test.describe("S10d · host home two taps", () => {
          values ('${other}', '${digits(host.mobile)}', 'Meena', 'Ishaan', '5-7', '${host.id}', 'parent_confirmed')`);
   });
 
-  test("S10d-1 · Your classes on Today: every page's batches, time first, page name shown; Students / Edit in 1 tap; still 3 tiles", async () => {
+  test("S10d-1 · Students (R2a: was “Your classes” on Today): every page's batches with page name; batch and Edit in 1 tap; Today still 3 tiles", async () => {
     const p = host.page;
     await p.goto("/host/today");
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
-    const list = p.getByTestId("your-classes");
-    await expect(list.getByTestId("your-class")).toHaveCount(2);
-    await expect(list.locator(`[data-batch="${chess}"]`).getByTestId("your-class-title")).toHaveText(`7–8:30 AM · Chess ${RUN}`);
-    await expect(list.locator(`[data-batch="${chess}"]`).getByTestId("your-class-when")).toContainText(pageB);
-    // 1 tap from Today: the Chess batch's students, though Kathak's page was in use.
-    await list.locator(`[data-batch="${chess}"]`).getByTestId("your-class-students").click();
+    await p.getByTestId("host-tab-people").click(); // tap 1: Students, all pages together
+    await p.waitForURL("**/host/students");
+    await expect(p.getByTestId("batch-chip")).toHaveCount(3); // All + the two batches
+    await untilLive(p.getByTestId("batch-chip").first());
+    await chip(p, `Chess ${RUN}`).click(); // tap 2
+    const card = p.getByTestId("batch-card");
+    await expect(card).toHaveAttribute("data-batch", chess);
+    await expect(card).toContainText("7–8:30 AM");
+    await expect(card).toContainText(pageB);
+    // The Chess batch's own screen, though Kathak's page was in use.
+    await card.getByTestId("batch-open").click();
     await p.waitForURL(`**/host/batches/${chess}`);
     await expect(p.getByTestId("extra-class-link")).toBeVisible();
-    await p.goto("/host/today");
-    await p.getByTestId("your-classes").locator(`[data-batch="${kathak}"]`).getByTestId("your-class-edit").click();
+    await p.goto(`/host/students?b=${kathak}`);
+    await p.getByTestId("batch-card").getByTestId("edit-batch-link").click();
     await p.waitForURL(`**/host/batches/${kathak}/edit`);
     await expect(p.getByTestId("save-batch")).toBeVisible();
   });
 
   test("S10d-2 · Extra class from a batch card: 60 days ahead saves; 61 is refused", async () => {
     const p = host.page;
-    await p.goto("/host/today");
-    await p.getByTestId("your-classes").locator(`[data-batch="${chess}"]`).getByTestId("your-class-extra").click();
+    await p.goto(`/host/students?b=${chess}`);
+    await p.getByTestId("batch-card").getByTestId("extra-class-link").click();
     await p.waitForURL((u) => u.pathname === "/host/today/extra" && u.searchParams.get("batch") === chess);
     const later = p.getByTestId("extra-later");
     await expect(later).toHaveAttribute("max", addDays(TODAY, 60));
@@ -119,9 +127,9 @@ test.describe("S10d · host home two taps", () => {
     await p.goto("/host/message");
     await p.getByTestId("msg-kind-extra").click();
     await p.waitForURL((u) => u.pathname === "/host/today/extra");
-    // Kathak is on the host's other page: go the way a host does (Your classes › Students), which picks that page.
-    await p.goto("/host/today");
-    await p.locator(`[data-testid="your-class"][data-batch="${kathak}"]`).getByTestId("your-class-students").click();
+    // Kathak is on the host's other page: go the way a host does (Students › the batch).
+    await p.goto(`/host/students?b=${kathak}`);
+    await p.getByTestId("batch-open").click();
     await p.waitForURL((u) => u.pathname === `/host/batches/${kathak}`);
     await expect(p.getByTestId("extra-class-link")).toHaveAttribute("href", `/host/today/extra?batch=${kathak}&more=1`);
   });
@@ -227,7 +235,7 @@ test.describe("S10d · host home two taps", () => {
     sql(`update public.batch set fee_cycle = 'monthly' where id = '${chess}'`);
   });
 
-  test("S10d-9 · age range: Edit batch “Up to 8–10” → saved; Your page's Batches and the public page say Ages 5–10", async () => {
+  test("S10d-9 · age range: Edit batch “Up to 8–10” → saved; Students and the public page say Ages 5–10", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${kathak}/edit`);
     const to = p.getByTestId("age-to");
@@ -237,8 +245,8 @@ test.describe("S10d · host home two taps", () => {
     await expect.poll(() => sql(`select coalesce(age_band_to, '-') from public.batch where id = '${kathak}'`)).toBe("8-10");
     // Save goes back to the batch screen; wait for that before moving on, or the two page loads collide.
     await p.waitForURL((u) => u.pathname === `/host/batches/${kathak}`);
-    await p.goto("/host/batches");
-    await expect(p.getByText(/Ages 5–10/).first()).toBeVisible();
+    await p.goto(`/host/students?b=${kathak}`);
+    await expect(p.getByTestId("batch-card").getByText(/Ages 5–10/)).toBeVisible();
     const code = sql(`select page_code from public.business where id = '${pageAId}'`);
     await parent.page.goto(`/p/${code}`);
     await expect(parent.page.getByText(/Ages 5–10/).first()).toBeVisible();
@@ -248,7 +256,8 @@ test.describe("S10d · host home two taps", () => {
     test.setTimeout(150_000);
     const h = await sameUser(browser, baseURL!, host, { width: 320, height: 640, locale: "hi", large: true });
     for (const [url, ready] of [
-      ["/host/today", "your-classes"],
+      ["/host/today", "today-batch"],
+      ["/host/students", "students"],
       ["/host/more/tools", "advanced-card"], // S-IA build: moved from Profile
       [`/host/batches/${kathak}/edit`, "age-to"],
       [`/host/attendance/${kathak}/${TODAY}`, "att-list"],

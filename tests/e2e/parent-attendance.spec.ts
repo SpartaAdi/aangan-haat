@@ -356,19 +356,20 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     await other.context.close();
   });
 
-  test("class times live on the batch: Your page's When shows the batch and opens Batches; public page has no old When line", async ({ browser, baseURL }) => {
+  test("class times live on the batch: My page's one row for them opens Students; public page has no old When line", async ({ browser, baseURL }) => {
     sql(`update public.business set timings_note = 'Weekdays · 6:30–7:30 PM', timings = null where id = '${businessId}'`);
     const p = host.page;
     await p.goto("/host");
-    const row = p.getByTestId("edit-when");
-    await expect(row).toContainText("Class times (from your batches)");
+    const row = p.getByTestId("batches-card");
+    await expect(row).toContainText("Batches, times and fees");
+    await expect(p.getByTestId("edit-when")).toHaveCount(0);
     await expect(row).toContainText(batchName);
     await expect(row).not.toContainText("6:30");
     await row.click();
-    await p.waitForURL("**/host/batches");
-    await p.getByText(batchName).first().click();
+    await p.waitForURL("**/host/students");
+    await p.getByTestId("batch-open").click();
     await p.waitForURL(`**/host/batches/${batchId}`);
-    await expect(p.getByRole("link", { name: "Change time, days, seats or fee" })).toBeVisible();
+    await expect(p.getByRole("link", { name: "Edit batch" })).toBeVisible();
     const ctx = await browser.newContext();
     await returning(ctx, baseURL!);
     const guest = await ctx.newPage();

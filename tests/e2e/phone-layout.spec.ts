@@ -106,7 +106,8 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
         "/host/fees",
         "/host",
         "/host/pages",
-        "/host/batches",
+        "/host/students",
+        "/host/more",
         `/host/batches/${batchId}`,
         [`/host/batches/${batchId}/edit`, async (p) => {
           await settled(p);

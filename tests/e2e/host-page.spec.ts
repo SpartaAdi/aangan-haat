@@ -181,14 +181,13 @@ test.describe("S4 · host page", () => {
     await p.getByRole("button", { name: "Save" }).click();
     await p.waitForURL("**/host");
 
-    // Leaving and coming back (Profile → Your page; Home → Your page) keeps every tick.
+    // Leaving and coming back keeps every tick (R2a: the page has its own tab, More no longer names it).
     await onMore(p, host.id, async () => {
-      await p.getByTestId("my-page-row").click();
+      await p.getByTestId("host-tab-page").click();
       await p.waitForURL("**/host");
     });
     await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "7 of 9 done");
-    // S9c H-3: the "Your page" card left Home; Profile's Your page card shows the same status.
-    await onMore(p, host.id, () => expect(p.getByTestId("my-page-row")).toContainText("Draft"));
+    await expect(p.getByRole("heading", { name: "Your page is a draft" })).toBeVisible();
 
     // Publish lists what's left: only the photos (still under review).
     await p.goto("/host/publish");
@@ -244,9 +243,9 @@ test.describe("S4 · host page", () => {
     expect(wa).not.toContain("aanganhaat.com");
     await p.goto("/host");
     await expect(p.getByTestId("page-live")).toBeVisible();
-    // Live (Aditya, 4 Dec): the checklist is gone; "Edit your page" shows what's saved, each part one tap away.
+    // Live (Aditya, 4 Dec): the checklist is gone; "What neighbours see" shows what's saved, each part one tap away.
     await expect(p.getByRole("progressbar")).toHaveCount(0);
-    await expect(p.getByTestId("edit-list")).toContainText("Edit your page");
+    await expect(p.getByTestId("edit-list")).toContainText("What neighbours see");
     await expect(p.getByTestId("edit-photos")).toContainText("2 live · 0 under review");
     await expect(p.getByTestId("edit-bio")).toContainText("I teach dance at home in Tulip Violet");
     await expect(p.getByTestId("edit-when")).toContainText("PM");
@@ -254,7 +253,10 @@ test.describe("S4 · host page", () => {
     await p.getByTestId("edit-bio").click();
     await p.waitForURL("**/host/bio");
     await p.goBack();
-    await onMore(p, host.id, () => expect(p.getByTestId("my-page-row")).toContainText("Live"));
+    await onMore(p, host.id, async () => {
+      await p.getByTestId("host-tab-page").click();
+      await expect(p.getByTestId("page-live")).toContainText("Your page is live");
+    });
     expect(sql(`select count(*) from public.audit_log where action = 'page.published' and target = 'business:${businessId}'`)).toBe("1");
   });
 

@@ -153,15 +153,18 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     const p = host.page;
     await p.goto("/host/today");
     await expect(p.getByTestId("today-trials")).toContainText("Trial requests (1)");
-    // Above the 3 tiles, never a 4th tile.
+    // R2a (Aditya, 25 Dec 2026): first under "Waiting for you", right below the three actions, never a 4th one.
     await expect(p.getByTestId("today-trials")).toBeVisible();
     await settled(p);
-    const above = await p.evaluate(() => {
-      const card = document.querySelector('[data-testid="today-trials"]');
-      const tile = document.querySelector('[data-testid="tile-attendance"]');
-      return !!card && !!tile && card.getBoundingClientRect().top < tile.getBoundingClientRect().top;
+    const place = await p.evaluate(() => {
+      const box = (id: string) => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
+      const tiles = [...document.querySelectorAll('[data-testid^="tile-"]')].map((e) => e.getBoundingClientRect().bottom);
+      const first = document.querySelector('[data-testid="waiting"]')!.querySelector("[data-testid]")!.getAttribute("data-testid");
+      return { gap: box("today-trials").top - Math.max(...tiles), first };
     });
-    expect(above).toBe(true);
+    expect(place.first).toBe("today-trials"); // nothing else stands before it
+    expect(place.gap).toBeGreaterThan(0);
+    expect(place.gap).toBeLessThan(120); // right below, not somewhere down the page
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
     await p.getByTestId("today-trials").click();
     const row = p.getByTestId("trial-request");

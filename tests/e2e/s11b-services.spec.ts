@@ -283,6 +283,7 @@ test.describe("S11b · request, stock, away, job log", () => {
     await expect(p.getByTestId("food-error")).toContainText("Only 0 in stock · Soy candle");
     // Deleting the order puts the stock back.
     await p.goto("/host/catalog/jobs");
+    await p.getByTestId("job-row").filter({ hasText: "Ravi" }).getByTestId("job-row-open").click();
     await p.getByTestId("job-row").filter({ hasText: "Ravi" }).getByTestId("job-delete").click();
     await expect(p.getByTestId("job-row")).toHaveCount(0);
     expect(sql(`select stock from public.catalog_item where business_id = '${ids.made}' and name = 'Soy candle'`)).toBe("3");
@@ -300,7 +301,10 @@ test.describe("S11b · request, stock, away, job log", () => {
       await p.getByTestId("host-tab-page").click();
       await p.waitForURL((u) => u.pathname === "/host");
       await p.getByTestId("host-tab-today").click();
-      await p.getByTestId("tile-jobs").click();
+      await p.getByTestId("tile-jobs").click(); // R2a: the big button writes a new one down; the list is the second tab
+      await p.waitForURL((u) => u.pathname === "/host/catalog/jobs/new");
+      await expect(p.getByTestId("host-nav")).toBeVisible();
+      await p.getByTestId("host-tab-people").click();
       await p.waitForURL((u) => u.pathname === "/host/catalog/jobs");
       await expect(p.getByTestId("host-nav")).toBeVisible();
       // Her own public page: ← goes to Today when there is nothing to go back to.
@@ -310,7 +314,7 @@ test.describe("S11b · request, stock, away, job log", () => {
     }
   });
 
-  test("service Today: Log jobs · Payments · Share; log → Done → Paid (UPI) leaves Payments; Excel downloads", async () => {
+  test("service Today: Add job · Payments · Share; log → Done → Paid (UPI) leaves Payments; Excel downloads", async () => {
     test.setTimeout(60_000);
     const p = host.page;
     await p.goto("/host/today");
@@ -321,9 +325,8 @@ test.describe("S11b · request, stock, away, job log", () => {
     await expect(p.getByTestId("tile-attendance")).toHaveCount(0);
     await expect(p.getByTestId("tile-orders")).toHaveCount(0);
 
-    // ≤ 3 taps: Log jobs → Log a job → (fill) Save.
+    // 2 taps and the words: Add job → (fill) → Save (one screen less than before R2a).
     await p.getByTestId("tile-jobs").click();
-    await p.getByTestId("log-job").click();
     await p.getByLabel("Customer's first name").fill("Asha");
     await p.getByLabel("Tower").selectOption("B2");
     await p.locator("#flat").fill("102");

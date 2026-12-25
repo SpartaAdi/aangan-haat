@@ -256,8 +256,10 @@ test.describe("S4b · open counts", () => {
     await settled(p);
     expect(count("qr")).toBe(2);
     await p.goto("/host");
+    await expect(p.getByTestId("page-live")).toContainText("Opened 3 times in the last 7 days");
     const opens = p.getByTestId("page-opens");
-    await expect(opens).toContainText("2from your poster QR");
-    await expect(opens).toContainText("1from links you or neighbours shared");
+    await expect(opens).toContainText("Opens in the last 7 days: 3");
+    await expect(opens).toContainText("2 from your poster QR");
+    await expect(opens).toContainText("1 from links you or neighbours shared");
   });
 });
