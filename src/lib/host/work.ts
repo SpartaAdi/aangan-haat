@@ -11,15 +11,15 @@ export type WorkPage = { id: string; type: BusinessType; name: string; closed_at
 export type WorkList = { word: Exclude<WorkWord, "people">; page: string | null; name: string | null; type: "class" | "food" | "service" | "made"; href: string };
 
 /** The screens a list's page can be opened on; the route below makes that page the one in use first. */
-export type PageDoor = "work" | "pay" | "message" | "batch" | "page";
+export type PageDoor = "work" | "add" | "pay" | "message" | "batch" | "page";
 
 const isFood = (t: BusinessType) => t === "food";
 const isCatalog = (t: BusinessType) => t === "service" || t === "made";
 
 const WORK_PATHS = {
-  class: { work: "/host/students", pay: "/host/fees", message: "/host/message" },
-  food: { work: "/host/food/orders", pay: "/host/food/payments", message: "/host/food/message" },
-  catalog: { work: "/host/catalog/jobs", pay: "/host/catalog/payments", message: "/host/catalog/share" },
+  class: { work: "/host/students", add: "/host/today/extra", pay: "/host/fees", message: "/host/message" },
+  food: { work: "/host/food/orders", add: "/host/food/orders/new", pay: "/host/food/payments", message: "/host/food/message" },
+  catalog: { work: "/host/catalog/jobs", add: "/host/catalog/jobs/new", pay: "/host/catalog/payments", message: "/host/catalog/share" },
 } as const;
 
 const kindOf = (t: BusinessType) => (t === "class" ? "class" : isFood(t) ? "food" : isCatalog(t) ? "catalog" : null);
@@ -35,7 +35,7 @@ export function doorPath(type: BusinessType, door: Exclude<PageDoor, "page">): s
  * Where one page's screen is. These screens show the chosen page when it fits, else her first page of that kind. So a
  * second page of the same kind needs /host/go/page/…, which chooses it first.
  */
-export function pageDoor(pages: WorkPage[], p: WorkPage, door: "work" | "pay" | "message"): string {
+export function pageDoor(pages: WorkPage[], p: WorkPage, door: "work" | "add" | "pay" | "message"): string {
   const same = pages.filter((x) => !x.closed_at && kindOf(x.type) === kindOf(p.type));
   return same.length > 1 ? `/host/go/page/${p.id}?to=${door}` : doorPath(p.type, door);
 }

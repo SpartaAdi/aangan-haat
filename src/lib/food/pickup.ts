@@ -23,7 +23,7 @@ export function pickupMinutes(note: string | null): number | null {
 export type PickupGroup = { key: string; time: string | null; at: number | null; orders: FoodOrder[]; make: { name: string; qty: number }[] };
 
 /** What to make for some orders, each dish once with its total. */
-export function toMake(orders: FoodOrder[]): { name: string; qty: number }[] {
+export function toMake(orders: Pick<FoodOrder, "lines">[]): { name: string; qty: number }[] {
   const sum = new Map<string, number>();
   for (const o of orders) for (const l of o.lines) sum.set(l.name, (sum.get(l.name) ?? 0) + l.qty);
   return [...sum].map(([name, qty]) => ({ name, qty })).sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));

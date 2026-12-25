@@ -10,7 +10,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
  * page in use (the same cookie as Your pages › choose), then opens the screen. Only one of her own pages (RLS); anything
  * else goes to Today.
  */
-const DOORS: readonly PageDoor[] = ["work", "pay", "message", "batch", "page"];
+const DOORS: readonly PageDoor[] = ["work", "add", "pay", "message", "batch", "page"];
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
