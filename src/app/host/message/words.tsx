@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, RotateCcw } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { charsLeft, MESSAGE_MAX } from "@/lib/message/compose";
@@ -75,7 +75,6 @@ export function Ready({ text }: { text: string }) {
         <p role="status" className="mt-1 rounded-chip bg-wait px-3 py-2 text-body text-warn-ink" data-testid="msg-check">{t("checkWords")}</p>
       )}
       <button type="button" onClick={() => setFrom(null)} className={small} data-testid="msg-use-ready">
-        <RotateCcw className="size-4" aria-hidden />
         {t("useReady")}
       </button>
     </section>

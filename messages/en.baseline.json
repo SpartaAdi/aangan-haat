@@ -2108,7 +2108,6 @@
   "hostTrials.ageVsClass": "Age group {child} · class is {range}",
   "hostTrials.classOff": "Class cancelled",
   "extraClass.title": "Extra class",
-  "extraClass.heading": "Add one extra class",
   "extraClass.intro": "Only on that day. The weekly days stay the same.",
   "extraClass.whichBatch": "Which batch?",
   "extraClass.whichDay": "Which day?",
