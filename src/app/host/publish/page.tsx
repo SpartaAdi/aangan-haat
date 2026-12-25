@@ -61,9 +61,8 @@ export default async function PublishPage() {
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackToPage />} />
+      <TopBar main title={t("title")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         {page.status === "paused" ? (
           <p className="rounded-card bg-surface p-4 text-body text-warn-ink shadow-card">{t("paused")}</p>
         ) : blocked ? (

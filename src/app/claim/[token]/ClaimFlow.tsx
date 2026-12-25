@@ -26,7 +26,7 @@ export type ClaimPreview = {
 type Screen = "preview" | "sure" | Exclude<ClaimOutcome, "failed">;
 
 function Outcome({ icon, title, body, tone = "brand", children }: { icon: ReactNode; title: string; body: string; tone?: "brand" | "success" | "warn"; children?: ReactNode }) {
-  const tint = tone === "success" ? "bg-success/10 text-success-ink" : tone === "warn" ? "bg-warn/10 text-warn-ink" : "bg-brand-tint text-brand";
+  const tint = tone === "success" ? "bg-success-tint text-success-ink" : tone === "warn" ? "bg-wait text-warn-ink" : "bg-brand-tint text-brand";
   return (
     <section className="step-enter space-y-3" role="status">
       <div aria-hidden className={`grid size-16 place-items-center rounded-pill [&_svg]:size-8 ${tint}`}>{icon}</div>
@@ -115,7 +115,7 @@ export function ClaimFlow({ token, preview, hostName }: { token: string; preview
       />
       {preview.timings_note && (
         <p className="rounded-card bg-surface px-4 py-3 text-body text-ink shadow-card">
-          <span className="block text-micro font-semibold uppercase tracking-micro text-ink-3">{t("timings")}</span>
+          <span className="block text-small font-semibold text-ink-2">{t("timings")}</span>
           <span className="break-words">{preview.timings_note}</span>
         </p>
       )}

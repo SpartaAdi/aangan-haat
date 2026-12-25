@@ -27,7 +27,7 @@ export function MoreFilters({ view, options, groups }: { view: View; options: Fi
           setLoaded(true);
           setOpen(true);
         }}
-        className="pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-chip border-[1.5px] border-line bg-surface px-3 text-small font-semibold text-ink-2"
+        className="pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] border-line bg-surface px-3 text-small font-semibold text-ink-2"
         data-testid="more-filters"
       >
         <SlidersHorizontal aria-hidden className="size-4" />

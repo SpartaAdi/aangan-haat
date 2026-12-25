@@ -11,7 +11,7 @@ export async function StockFact({ item, className }: { item: CatalogItem; classN
   }
   const n = item.stock ?? 0;
   return (
-    <span className={cn("inline-block rounded-chip px-2 py-0.5 text-small font-semibold", n > 0 ? "bg-success/10 text-success-ink" : "bg-danger/10 text-danger", className)} data-testid="item-stock" data-n={n}>
+    <span className={cn("inline-block rounded-chip px-2 py-0.5 text-small font-semibold", n > 0 ? "bg-success-tint text-success-ink" : "bg-danger-tint text-danger", className)} data-testid="item-stock" data-n={n}>
       {n > 0 ? t("inStock", { n }) : t("soldOut")}
     </span>
   );

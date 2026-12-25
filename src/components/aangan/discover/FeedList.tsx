@@ -62,7 +62,7 @@ export async function FeedList({
     };
   };
   return (
-    <ul className="stagger-in space-y-4" data-testid={testId}>
+    <ul className="stagger-in space-y-3" data-testid={testId}>
       {cards.map((c) => {
         const isSaved = saved.has(c.id);
         return (
@@ -71,6 +71,7 @@ export async function FeedList({
               t={tl}
               {...toData(c)}
               testId={anchors ? "feed-card" : "trending-card"}
+              travels={anchors ? c.code : undefined}
               href={pagePath(c.code, c.name)}
               saveSlot={
                 <form action={saveToggle}>
@@ -82,9 +83,9 @@ export async function FeedList({
                     aria-pressed={isSaved}
                     aria-label={isSaved ? tl("saved") : tl("save")}
                     data-testid="save-heart"
-                    className="pressable grid size-11 place-items-center rounded-pill border border-ink/10 bg-white/90 text-ink shadow-card backdrop-blur-sm"
+                    className="pressable grid size-11 place-items-center rounded-pill text-ink-2"
                   >
-                    <Bookmark className={isSaved ? "size-5 fill-brand text-brand" : "size-5"} aria-hidden />
+                    <Bookmark className={isSaved ? "size-6 fill-brand text-brand" : "size-6"} aria-hidden />
                   </button>
                 </form>
               }

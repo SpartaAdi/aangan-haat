@@ -16,7 +16,7 @@ export function CopyShare({ text, testId = "food-share", phone }: { text: string
         href={whatsappMessaging.whatsappLink(text, phone)}
         target="_blank"
         rel="noopener noreferrer"
-        className="pressable inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-card bg-whatsapp px-4 text-body font-semibold text-white shadow-card"
+        className="pressable inline-flex min-h-12 flex-auto items-center justify-center gap-2 rounded-card bg-whatsapp px-4 text-body font-semibold text-white"
         data-testid={`${testId}-wa`}
       >
         <MessageCircle className="size-5 shrink-0" aria-hidden />
@@ -25,7 +25,7 @@ export function CopyShare({ text, testId = "food-share", phone }: { text: string
       <button
         type="button"
         onClick={() => void copyText(text).then(setDone)}
-        className="pressable inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand"
+        className="pressable inline-flex min-h-12 flex-auto items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink"
         data-testid={`${testId}-copy`}
       >
         {done ? <Check className="size-5 shrink-0" aria-hidden /> : <Copy className="size-5 shrink-0" aria-hidden />}

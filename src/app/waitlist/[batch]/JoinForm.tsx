@@ -8,7 +8,7 @@ import { JOIN_PROBLEMS } from "@/lib/waitlist/rules";
 import { bandText, CHILD_BANDS, type AgeBand } from "@/lib/trials/rules";
 
 const chip =
-  "pressable inline-flex min-h-11 min-w-14 cursor-pointer items-center justify-center rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40";
+  "pressable inline-flex min-h-11 min-w-14 cursor-pointer items-center justify-center rounded-pill border-[1.5px] border-line bg-surface px-3 text-body font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40";
 
 /**
  * Join the waitlist: who · first name + age group · one consent box (child-2), or one plain line for an adult (Q6).
@@ -62,7 +62,7 @@ export function JoinForm({ batch, adults, host, startBand }: { batch: string; ad
               autoComplete="off"
               autoCapitalize="words"
               enterKeyHint="done"
-              className="mt-1 block min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink"
+              className="mt-1 block min-h-12 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink"
               data-testid="waitlist-child"
             />
             <span className="mt-1 block text-small text-ink-3">{tt("childNameHint")}</span>
@@ -78,7 +78,7 @@ export function JoinForm({ batch, adults, host, startBand }: { batch: string; ad
               ))}
             </div>
           </fieldset>
-          <label className={`flex items-start gap-3 rounded-card border-[1.5px] p-3 ${p === "consent" ? "border-danger" : "border-ink-3/30"}`} data-testid="waitlist-consent">
+          <label className={`flex items-start gap-3 rounded-card border-[1.5px] p-3 ${p === "consent" ? "border-danger" : "border-field"}`} data-testid="waitlist-consent">
             <input type="checkbox" name="consent" value="1" checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-1 size-6 shrink-0 accent-brand" data-testid="waitlist-consent-box" />
             <span className="min-w-0 break-words text-body text-ink">
               <KeepPairs text={tc("boxWaitlist", { child: name, host })} />{" "}
@@ -98,7 +98,7 @@ export function JoinForm({ batch, adults, host, startBand }: { batch: string; ad
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-60"
+        className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white disabled:opacity-60"
         data-testid="waitlist-join"
       >
         {pending ? t("joining") : t("join")}

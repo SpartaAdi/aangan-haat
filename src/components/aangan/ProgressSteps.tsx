@@ -37,7 +37,7 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
         aria-valuemax={steps.length}
         aria-valuenow={done}
         aria-valuetext={t("summary", { done, total: steps.length })}
-        className="mt-2 h-2.5 overflow-hidden rounded-pill bg-chip-neutral"
+        className="mt-2 h-2.5 overflow-hidden rounded-pill bg-sand"
       >
         <div className="progress-fill h-full origin-left rounded-pill bg-marigold" style={{ "--fill": ratio } as CSSProperties} />
       </div>
@@ -47,7 +47,7 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
             <span
               className={cn(
                 "grid size-6 shrink-0 place-items-center rounded-pill border-[1.5px]",
-                s.done ? "border-success bg-success text-white" : s.comingSoon ? "border-dashed border-ink-3/40 bg-chip-neutral" : "border-ink-3/40 bg-surface",
+                s.done ? "border-success bg-success text-white" : s.comingSoon ? "border-dashed border-field bg-sand" : "border-field bg-surface",
               )}
             >
               {s.done && <Check className="size-4" strokeWidth={3} aria-hidden />}
@@ -61,7 +61,7 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
                   {s.done && s.editLabel && <span className="mt-0.5 block text-small font-semibold text-brand">{s.editLabel}</span>}
                   {s.note && <span className="mt-0.5 block text-small text-ink-3">{s.note}</span>}
                 </span>
-                <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+                <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
               </Link>
             ) : (
               <span className="min-w-0">
@@ -70,7 +70,7 @@ export function ProgressSteps({ steps, className }: { steps: Step[]; className?:
                 </span>
                 {s.note && <span className="mt-0.5 block text-small text-ink-3">{s.note}</span>}
                 {s.comingSoon && (
-                  <span className="mt-1 inline-block rounded-pill bg-chip-neutral px-2.5 py-0.5 text-small font-medium text-ink-3">{s.comingSoon}</span>
+                  <span className="mt-1 inline-block rounded-pill bg-sand px-2.5 py-0.5 text-small font-medium text-ink-3">{s.comingSoon}</span>
                 )}
               </span>
             )}

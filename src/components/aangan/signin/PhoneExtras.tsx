@@ -29,7 +29,7 @@ export async function SignInFallback({ q }: { q: string }) {
     <div className="rounded-card bg-surface p-4 shadow-card">
       <p className="text-body text-danger">{t("sendFailedFallback")}</p>
       <div className="mt-3 space-y-3">
-        <Button asChild variant="secondary" className="border-ink-3/30 text-ink">
+        <Button asChild variant="secondary">
           <a href={`/auth/google?${q}`}>
             <GoogleIcon />
             {ts("google")}

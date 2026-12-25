@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { Megaphone, UtensilsCrossed } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
@@ -11,7 +12,7 @@ import { endDrop, publishDrop, saveDrop } from "../extras-actions";
 import { Back, Problem, card, input, label } from "../ui";
 import { TellFollowers } from "./TellFollowers";
 
-export const metadata = { title: "Festive or weekly menu" };
+export const metadata = { title: "Special menu" };
 export const dynamic = "force-dynamic";
 
 const ERRORS = ["name", "dates", "order", "items", "save", "notlive"] as const;
@@ -60,9 +61,8 @@ export default async function DropPage({
 
   return (
     <>
-      <TopBar title={t("dropTitle")} start={<Back href="/host" />} />
+      <TopBar main title={t("dropTitle")} start={<Back href="/host" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("dropTitle")}</h1>
         <p className="text-body text-ink-2">{t("dropIntro")}</p>
         {status && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="drop-status">
@@ -90,19 +90,13 @@ export default async function DropPage({
               <input name="name" required maxLength={40} defaultValue={v.name} className={input} data-testid="drop-name" />
             </label>
             <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-              <label className="block space-y-1">
-                <span className={label}>{t("dropOrderDate")}</span>
-                <input type="date" name="order_date" required defaultValue={v.od} className={input} data-testid="drop-order-date" />
-              </label>
+              <DateField name="order_date" label={t("dropOrderDate")} labelClassName={label} required defaultValue={v.od} data-testid="drop-order-date" />
               <label className="block space-y-1">
                 <span className={label}>{t("dropOrderTime")}</span>
                 <input type="time" name="order_time" required defaultValue={v.ot} className={input} data-testid="drop-order-time" />
               </label>
             </div>
-            <label className="block space-y-1">
-              <span className={label}>{t("dropEnds")}</span>
-              <input type="date" name="ends_on" required defaultValue={v.ends} className={input} data-testid="drop-ends" />
-            </label>
+            <DateField name="ends_on" label={t("dropEnds")} labelClassName={label} required defaultValue={v.ends} data-testid="drop-ends" />
             <fieldset className="space-y-2">
               <legend className={label}>{t("dropItems")}</legend>
               <p className="text-small text-ink-2">{t("dropItemsNote")}</p>

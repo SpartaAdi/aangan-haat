@@ -24,9 +24,8 @@ export default async function TrialSettingPage() {
   const row = (data ?? { offers_trial: false, trial_note: null }) as { offers_trial: boolean; trial_note: string | null };
   return (
     <>
-      <TopBar title={t("switchTitle")} start={<BackToPage />} />
+      <TopBar main title={t("switchTitle")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("switchTitle")}</h1>
         <p className="text-body text-ink-2">{t("switchBody")}</p>
         <TrialSettingForm page={page.id} on={row.offers_trial} note={row.trial_note ?? ""} />
       </main>

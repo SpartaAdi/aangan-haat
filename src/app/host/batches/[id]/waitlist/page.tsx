@@ -21,7 +21,7 @@ import { isUuid, waitlistPath, type HostWait } from "@/lib/waitlist/rules";
 export const metadata = { title: "Waitlist" };
 export const dynamic = "force-dynamic";
 
-const primary = "pressable inline-flex min-h-12 w-full items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white shadow-card disabled:opacity-60";
+const primary = "pressable inline-flex min-h-12 w-full items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white disabled:opacity-60";
 type Q = { offered?: string; over?: string; live?: string; cap?: string; done?: string; e?: string };
 
 /**
@@ -109,7 +109,7 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
                         +91 {w.phone.slice(0, 5)} {w.phone.slice(5)}
                       </p>
                     )}
-                    <p className="whitespace-pre-line break-words rounded-chip bg-chip-neutral p-3 text-body text-ink" data-testid="wait-message">
+                    <p className="whitespace-pre-line break-words msg-bubble px-3.5 py-3 text-body" data-testid="wait-message">
                       {message(w)}
                     </p>
                     <CopyShare text={message(w)} phone={w.phone ? `91${w.phone}` : undefined} testId="wait-share" />

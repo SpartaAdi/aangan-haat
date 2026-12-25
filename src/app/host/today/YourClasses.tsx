@@ -50,10 +50,10 @@ export async function YourClasses({ classes, pages, today, locale }: { classes: 
   return (
     <section className="space-y-2" aria-labelledby="your-classes">
       <h2 id="your-classes" className="font-display text-h2 text-ink">{t("yourClasses")}</h2>
-      <ul className="space-y-2" data-testid="your-classes">{classes.slice(0, FIRST).map(card)}</ul>
+      <ul className="lines" data-testid="your-classes">{classes.slice(0, FIRST).map(card)}</ul>
       {rest.length > 0 && (
         <SeeMore label={t("seeAllClasses", { n: classes.length })} less={t("seeFewerClasses")} testId="your-classes-more">
-          <ul className="space-y-2">{rest.map(card)}</ul>
+          <ul className="lines border-t border-line">{rest.map(card)}</ul>
         </SeeMore>
       )}
     </section>

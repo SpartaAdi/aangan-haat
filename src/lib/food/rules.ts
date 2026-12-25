@@ -75,3 +75,6 @@ export function splitFlat(input: string): { tower: string; flat: string } | null
   if (!m) return null;
   return { tower: `${m[1]!.toUpperCase()}${Number(m[2])}`, flat: m[3]! };
 }
+
+/** R1 · G.5: a new tiffin customer starts today or later, at most this many days ahead. */
+export const SUB_AHEAD_DAYS = 60;

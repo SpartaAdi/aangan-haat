@@ -58,8 +58,8 @@ export function StatesForm({ keys, initial, cameraLabel }: { keys: HostStateKey[
                         aria-checked={on}
                         onClick={() => set(k, v)}
                         className={cn(
-                          "pressable min-h-12 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-                          on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+                          "pressable min-h-12 rounded-pill border-[1.5px] px-3 text-body font-semibold",
+                          on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
                         )}
                       >
                         {v ? t("yes") : t("no")}

@@ -32,7 +32,7 @@ export default async function AdminIdeaEditPage({ params, searchParams }: { para
       {draft && needed.includes(k) && <span className="font-normal text-ink-3"> · {ts("ideas.toPublish")}</span>}
     </>
   );
-  const field = "mt-1 w-full rounded-chip border-[1.5px] border-ink-3/30 bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand";
+  const field = "mt-1 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand";
   const label = "block text-small font-semibold text-ink";
   return (
     <div className="max-w-2xl space-y-6">
@@ -45,9 +45,9 @@ export default async function AdminIdeaEditPage({ params, searchParams }: { para
         <p className="mt-1 text-body text-ink-2">{t("ideas.editIntro")}</p>
         {draft && <p className="mt-1 text-body text-ink-2" data-testid="idea-own-words">{ts("ideas.ownWords")}</p>}
       </header>
-      {ok === "created" && <p className="rounded-card bg-success/10 p-3 text-body font-semibold text-success-ink" role="status" data-testid="idea-created">{ts("ideas.created")}</p>}
-      {missing && <p className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" role="alert" data-testid="idea-missing">{draft ? ts("ideas.missing", { list: missing }) : ts("ideas.missingSave", { list: missing })}</p>}
-      {e && <p className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" role="alert">{t("ideas.failed")}</p>}
+      {ok === "created" && <p className="rounded-card bg-success-tint p-3 text-body font-semibold text-success-ink" role="status" data-testid="idea-created">{ts("ideas.created")}</p>}
+      {missing && <p className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" role="alert" data-testid="idea-missing">{draft ? ts("ideas.missing", { list: missing }) : ts("ideas.missingSave", { list: missing })}</p>}
+      {e && <p className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" role="alert">{t("ideas.failed")}</p>}
       <form action={adminIdeaSave} className={`${card} space-y-4 p-4`}>
         <input type="hidden" name="slug" value={idea.slug} />
         <div>

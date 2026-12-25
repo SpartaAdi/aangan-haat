@@ -53,14 +53,14 @@ export function FeesList({ rows, scope = "" }: { rows: FeeItem[]; scope?: string
             <H id={`fees-${scope}${g}`} className="text-body font-semibold text-ink-2">
               {t(`group.${g}`)} · {list.length}
             </H>
-            <ul className="space-y-2" data-testid={`fees-${g}`}>
+            <ul className="lines" data-testid={`fees-${g}`}>
               {list.map((r) => (
                 <li key={r.id} className="overflow-hidden rounded-card bg-surface shadow-card">
                   <button
                     type="button"
                     aria-expanded={open === r.id}
                     onClick={() => setOpen((o) => (o === r.id ? null : r.id))}
-                    className="pressable flex min-h-16 w-full items-start gap-3 p-4 text-left"
+                    className="pressable flex min-h-16 w-full items-start gap-3 py-3.5 text-left"
                     data-testid="fee-row"
                     data-status={groupOf(r)}
                   >
@@ -76,7 +76,7 @@ export function FeesList({ rows, scope = "" }: { rows: FeeItem[]; scope?: string
                           className={cn(
                             "inline-block whitespace-nowrap rounded-chip px-2 py-0.5 text-small font-semibold",
                             g === "paid" && just === r.id && "tick-in",
-                            g === "paid" ? "bg-success/10 text-success-ink" : g === "said" ? "bg-brand-tint text-brand" : g === "waived" ? "bg-chip-neutral text-ink-3" : "bg-warn/10 text-warn-ink",
+                            g === "paid" ? "bg-success-tint text-success-ink" : g === "said" ? "bg-brand-tint text-brand" : g === "waived" ? "bg-chip-neutral text-ink-3" : "bg-wait text-warn-ink",
                           )}
                           data-testid="fee-status"
                         >

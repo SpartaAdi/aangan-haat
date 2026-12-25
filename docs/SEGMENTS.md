@@ -9,12 +9,15 @@ One segment per Claude Code session (or a few sessions). Aditya tests on his pho
 - **M4 · Launch hardening** (S12): privacy, Hindi, speed, security, legal → open to all residents.
 - V1.1 after (see bottom).
 
+**Where we are (24 Dec 2026):** every segment up to S13g2 and the pre-launch audit (runs 1 and 2a) is built and live at `https://aanganhaat.com`, with no real resident yet. M2 as a separate pilot didn't happen: launch waits for the redesign, then the tests by people, then S-AUDIT run 3. There is no fixed date.
+**Order now (Aditya, 24 Dec 2026):** redesign R1 → R2a → R2b → R3a → R3b → R4a → R4b, one per session, no phone check between them → Aditya's phone tests and the neighbour test (R5) → S-AUDIT run 3 → M4. Plan, limits and tests of each run: `docs/plans/redesign/PLAN.md` part 15.
+
 **Order (Aditya, 28 Nov):** S2 follow-up (Firebase SMS) → S2b → **S3a** → S3b → S3c → S4 → S4b → S5 … S7 → S7b (polish) → S7c (M2 gate) → M2 … Never skip ahead.
 **Phone steps are automated (standing rule, TEST segment, 11 Dec 2026):** every new phone step gets an e2e test in the same segment, with its step ID at the start of the test title (e.g. `"F7 F8 · …"`), and a row in `docs/PHONE-TESTS-MAP.md`. Aditya's walk lists only manual-only steps (`docs/PHONE-TESTS.md` › Your walk), each with why a machine can't check it. No test is retried into green (CI retries are off), skipped or marked `fixme` to pass.
 **Performance budget (standing rule, adopted by Aditya, 13 Dec 2026, S9d Q1):** measured the S7/S9 way (Pixel 5 profile, gzip). (1) **First load** (until idle, before any tap) **≤ 170 KB gz per route.** (2) **Each on-tap chunk ≤ 30 KB gz**, and what it opens is **usable in < 300 ms** on throttled 4G (Pixel 5, Fast 4G + 4× CPU). (3) **Soft target ≤ 155 KB first load for Mark attendance and host Today**, so the daily host screens keep room. Check with `node scripts/perf/bundle-report.mjs` (flags all three) and `S9d-4` (the < 300 ms open). On 13 Dec: Mark attendance 160.4 KB, host Today 156.0 KB (both above the soft target, under the hard rule); Mark attendance after first tap 170.4 KB is now read as 160.4 first load + ~10 KB on tap, inside the rule. Every segment reports these numbers before/after; a route over the hard rule stops the segment.
 **Devices:** every segment is tested on Aditya's iPhone. Android checks are batched for one day at the end (borrowed phone) — Android-only test steps are deferred to that day, not blocking.
 
-Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
+Pace estimate (28 Nov, history): ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4 in ~10–12 weeks. Confidence 5/10 until S1–S2 show real velocity.
 
 ---
 
@@ -305,6 +308,10 @@ Pace estimate: ~1 segment per weekend + weekday fixes → M2 in ~4–5 weeks, M4
 ## S13g2 · Admin: own ideas, private notes, FSSAI guide, then the RWA page (two runs)
 **Run 1 as built (23 Dec 2026):** add an idea or kit, delete a draft, start one from a fixed word on Demand · private notes and a filter on complaints, only their number in the person's download · the FSSAI guide edited at `/admin/guide`, every version kept · lines inside `launch-1`, no re-accept. Additive migration `20270110100000_s13g2_admin`. Handoff `docs/handoff-S13g2-run1-2026-12-23.md`. **Test:** pgTAP `s13g2_admin`; unit `ideas/admin`, `food/guide`; e2e `s13g2-admin.spec.ts`; phone steps 144–146.
 **Run 2 as built (23 Dec 2026):** `/admin/rwa`, last month on one printable A4 page: live pages by type, when classes usually run, classes held · nothing from fewer than 5 hosts, every rule in the database · nothing stored or sent, one log line · two lines inside `launch-1`, no re-accept · full phone suite now in 8 parts. Additive migration `20270111100000_s13g2_rwa` (one function). **Not given to the RWA before lawyer row 69.** Handoff `docs/handoff-S13g2-run2-2026-12-23.md`. **Test:** pgTAP `s13g2_rwa`; unit `RwaSheet`, `legal`; e2e `s13g2-rwa.spec.ts`; phone step 147.
+
+## R1 · New clothes (redesign, run 1 of 7; 24 Dec 2026)
+**In:** the approved look (Courtyard, logo 1) on every screen · one button for language and text size · the one-tap Host / Resident pill · one question per visit · names that move no screen, and one Hindi spelling per word · dates in letters · ended events · the audit rows E.1, E.3, G.4, G.5, G.6, G.8 and half of C.7 · error, offline and wrong-address screens · share picture · logo kit in `docs/brand/` · a clean update for installed copies. No migration. Both bottom bars keep their tabs.
+**Test:** e2e `r1-clothes.spec.ts`; unit `prompts/queue`, `DateField`, `ErrorScreen`, `optional`, `share-facts`, `tokens`, `adapters`; phone steps 157–164, at the end.
 
 **→ MILESTONE M4: V1.0 opens to residents.**
 

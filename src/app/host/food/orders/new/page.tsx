@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -10,7 +11,7 @@ import { TOWERS } from "@/lib/society";
 import { addFoodOrder } from "../../actions";
 import { Back, Problem, card, input, label } from "../../ui";
 
-export const metadata = { title: "Log an order" };
+export const metadata = { title: "Add order" };
 export const dynamic = "force-dynamic";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -30,9 +31,8 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
   const items = [...menu].sort((a, b) => Number(b.on) - Number(a.on));
   return (
     <>
-      <TopBar title={t("logOrder")} start={<Back href={`/host/food/orders?d=${day}`} />} />
+      <TopBar main title={t("logOrder")} start={<Back href={`/host/food/orders?d=${day}`} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("logOrder")}</h1>
         <Problem text={err} />
         <form action={addFoodOrder} className="space-y-4" data-testid="order-form">
           <input type="hidden" name="page" value={page.id} />
@@ -76,7 +76,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
                   id={`qty_${m.id}`}
                   name={`qty_${m.id}`}
                   aria-label={t("qtyOf", { name: m.name })}
-                  className="min-h-11 w-20 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-2 text-center text-body text-ink tabular-nums outline-none focus:border-brand"
+                  className="min-h-11 w-20 rounded-chip border-[1.5px] border-field bg-surface px-2 text-center text-body text-ink tabular-nums outline-none focus:border-brand"
                   type="number"
                   inputMode="numeric"
                   min={0}
@@ -89,10 +89,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
           </ul>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="pickup_on" className={label}>{t("pickupDate")}</label>
-              <input id="pickup_on" name="pickup_on" type="date" className={input} defaultValue={day} min={addDays(today, -7)} max={addDays(today, 60)} required />
-            </div>
+            <DateField id="pickup_on" name="pickup_on" label={t("pickupDate")} labelClassName={label} defaultValue={day} min={addDays(today, -7)} max={addDays(today, 60)} required />
             <div className="space-y-1.5">
               <label htmlFor="pickup_note" className={label}>{t("pickupTime")}</label>
               <input id="pickup_note" name="pickup_note" className={input} maxLength={40} placeholder={t("pickupTimeHint")} />

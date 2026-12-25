@@ -21,9 +21,8 @@ export default async function EditEventPage({ params, searchParams }: { params: 
   const [t, tc] = await Promise.all([getTranslations("events"), getTranslations("common")]);
   return (
     <>
-      <TopBar title={t("editTitle")} start={<BackLink href={`/host/events/${id}`} label={tc("back")} />} />
+      <TopBar main title={t("editTitle")} start={<BackLink href={`/host/events/${id}`} label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("editTitle")}</h1>
         <EventForm page={page} event={event} q={q} />
       </main>
     </>

@@ -9,7 +9,7 @@ import type { FoodOrderSheetProps } from "./FoodOrderSheet";
 const FoodOrderSheet = dynamic(() => import("./FoodOrderSheet").then((m) => m.FoodOrderSheet), { ssr: false });
 const loadSheet = () => import("./FoodOrderSheet");
 
-const big = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-center text-body font-semibold text-white shadow-card";
+const big = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-center text-body font-semibold text-white";
 
 /** S11a · "Order on WhatsApp" on a live food page (signed-in residents). The order itself happens on WhatsApp. */
 export function FoodOrderButton({ label, sheet, testId = "food-order" }: { label: string; sheet: Omit<FoodOrderSheetProps, "open" | "onOpenChange" | "mode">; testId?: string }) {

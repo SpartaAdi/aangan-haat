@@ -21,6 +21,14 @@ Try it: `prototype.html` (Aditya has a private link; the file itself opens in an
 - **Phone tests:** each run adds its numbered phone checks to `docs/PHONE-TESTS.md`. Aditya does them all after R4b, together with the neighbour test. No run waits for Aditya's phone. `TRY-IT.md` is written for the prototype; R4b rewrites its steps for the built app, on a preview with test data.
 - **Looks B and C, logos 2 and 3, and reminder style 1** stay in the prototype as a record. They are not built.
 
+## Aditya's answers for R1, 24 Dec 2026 ("Go with the defaults")
+| | Where the plan and the app disagreed | Answer |
+|---|---|---|
+| **1** | The bell renamed to "Alerts", while the consent screen and Privacy use "alerts" for phone alerts, "off unless you turn it on" | The bell stays **Updates / अपडेट**. Only Profile's "Settings" becomes **Alerts / अलर्ट**. (Changes the "Updates" row of §9.) |
+| **2** | Face ID asked after the second SMS code, while two `@critical` tests prove it is asked after the first sign-in | Today's moment, sheet and tests stay. It takes that visit's one ask, and stops after two "Not now". (Changes row 3 of §12.) |
+| **3** | "Hosts see what neighbours ask for": a topic shows only when 2 people asked | "Ask for it. When 2 neighbours want the same thing, it shows here. Never your name." (Changes C.7 in §15.) |
+| **4** | One prompt at a time needs a little memory on the phone that Privacy doesn't name | One phrase added to Privacy › "On your phone" inside `launch-1`, logged, lawyer row 79 |
+
 ## In plain English
 
 **What is wrong today.** The app can do almost everything, but it shows the answer one screen too late, keeps the same thing in two places, and asks questions before it gives anything. Each part was built well; nobody had drawn the whole.
@@ -930,7 +938,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 
 | Run | What it builds | Database | Size limits (KB gz) | Tests touched | `@critical` guards |
 |---|---|---|---|---|---|
-| **R1 · New clothes** | The look's colours, sizes and parts on every screen. Small button for language and text size. One-tap pill. One prompt at a time (without tools). All renames that don't move a screen. Dates in letters (G.5), ended events (G.6), the three accessibility faults (G.4), untrue lines (C.7), the full address in `more_row_tap` (E.3). Logo, icon, share picture, error, empty and offline screens. **Bars stay as they are** | None | Shared part 149.9 → ≤ 150; Mark attendance ≤ 161.4; class page ≤ 168.4 | `phone-layout`, a11y, icons, share picture, language, prompts, events | Sign-in, consent words unchanged, attendance, privacy pages |
+| **R1 · New clothes** · **BUILT** (24–25 Dec 2026; `docs/handoff-R1-2026-12-25.md`) | The look's colours, sizes and parts on every screen. Small button for language and text size. One-tap pill. One prompt at a time (without tools). All renames that don't move a screen. Dates in letters (G.5), ended events (G.6), the three accessibility faults (G.4), untrue lines (C.7), the full address in `more_row_tap` (E.3). Logo, icon, share picture, error, empty and offline screens. **Bars stay as they are** | None | Shared part 149.9 → ≤ 150; Mark attendance ≤ 161.4; class page ≤ 168.4 | `phone-layout`, a11y, icons, share picture, language, prompts, events | Sign-in, consent words unchanged, attendance, privacy pages |
 | **R2a · Today and Students** | Four host tabs. Today for the person. Students tab with find box and batch strip. Orders and Jobs in the same place for other hosts. Batch screen. Attendance in two columns. My page and More in their first new shape, so that no row is lost | None | Today ≤ 160; Students ≤ 160; Mark attendance ≤ 161.4 | host-today, batches, attendance, food-today, jobs, two-page host | Attendance, host sees only own students, RLS |
 | **R2b · Fees and messages** | Student card. Paid in the row with Undo. Remind all, one by one. Copy on both messages (C.3). Message in one screen. Change time with "Every week" and its message. Hint about the child's name (A.8). Tiffin payments in Excel | None | Fees ≤ 162; Message ≤ 163; student card ≤ 30 on tap | fees, message, time change, extra class, roster, exports | **Money**, message goes only to own parents, attendance |
 | **R3a · The front door** | Host's page, with its facts line, the legal links at the foot and the word on the WhatsApp button (`legal.spec.ts` and `s13e-trust.spec.ts` hold the first two). Trial that remembers. Mobile first sign-in. Name and ticks on one screen. Home without questions; tower when needed (G.1). Old set-up addresses open Home | None (columns stay, new rows leave them empty) | Page ≤ 159; Home ≤ 161; trial sheet ≤ 30 | listing, trial, sign-in, consent, onboarding, search, legal, trust | **Sign-in, consent, privacy, children** |
@@ -939,7 +947,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **R4b · Extra tools and desktop** | Extra tools with one switch each. Reminder. Offers under one roof. Side rail above 1024 px. Poster and certificate in the new look | **New table `host_extra`** (approved 24 Dec) with its row rules, export, deletion, RETENTION | Extra tools ≤ 160; reminder ≤ 10 on tap | tools, offers, features, desktop, poster | RLS on the new table, deletion, hidden tools never named |
 
 **Between the runs:** nothing waits for a phone test (Q5, 24 Dec). Each run is tested on both phone sizes by script as always, and adds its numbered checks to `docs/PHONE-TESTS.md`. **After R4b:** Aditya's phone tests and the neighbour test (`TRY-IT.md`), then what they find is fixed. Then the last run of the pre-launch audit (S-AUDIT run 3). *(That order is my proposal: an audit before the fixes would have to be done twice.)*
-**The browser reports errors (E.1, Sentry)** once its key is set: a setting, added in R1.
+**Error reports come from the server only (E.1, Sentry; corrected by Aditya, 24 Dec 2026).** R1 takes the browser start out and tests that no name, number, flat or child leaves the server. Aditya sets the key (`SENTRY_DSN`) after R1 is live.
 **Notes the audit left for docs** (test map rows 134 to 143, milestones in SEGMENTS, the old address in PHONE-TESTS lines 8 and 281, G.8): done in R1.
 
 ### The audit's findings, one row each
@@ -947,7 +955,7 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 |---|---|---|
 | **G.1** Set-up asks for interests and children's ages | Not asked any more. Columns `interests`, `kid_age_bands`, `no_kids` stay | R3a |
 | **C.7** "We show classes that fit" isn't true | The line goes with the question | R3a |
-| **C.7** "Tell neighbours" isn't true | "Ask for it. Hosts see what neighbours ask for. Never your name." | R1 |
+| **C.7** "Tell neighbours" isn't true | "Ask for it. When 2 neighbours want the same thing, it shows here. Never your name." (Aditya's answer 3) | R1 |
 | **C.3** No Copy on the absent-child message and the fee reminder | Copy beside WhatsApp on both, and in "one by one" | R2b |
 | **C.3** Tiffin payments are in no Excel | In the orders file | R2b |
 | **G.5** Dates that look like mm/dd | Always "Thu, 24 Dec"; own day chips; limits on the tiffin start date | R1 |
@@ -956,11 +964,19 @@ Seven runs instead of six: R4 is split, because host set-up touches publishing a
 | **G.4** Quick filters don't say if they are on | Say "on" or "off" | R1 |
 | **G.4** More has no main heading | Has one | R1 |
 | **A.8** The child's name before the parent joined | "Leave the name blank. The parent fills it in when they join." under the box | R2b |
-| **E.1** Errors in the browser aren't reported | Key set by Aditya, switched on | R1 |
+| **E.1** Error reports would start in the browser as soon as the key is set | Server only, no replay, a test that nothing personal leaves; then Aditya sets the key | R1 |
 | **E.3** `more_row_tap` carries an address with ids | Row name only | R1 |
 | **A.14** Download my data misses some rows | Agreement tick, food declaration, FSSAI checks, tiffin notices and money, order tower, flat and notes | R4a |
 | **A.17** Half-finished sign-ups keep the number | Deleted after 7 days by the nightly job | R4a |
 | **G.8** Three stale places in the docs | Corrected | R1 |
+
+### Ideas found while building
+Not built. Each waits for Aditya's yes (level 2 in the brief).
+
+| ★ | Found in | Problem | What it would give | Cost | Advice |
+|---|---|---|---|---|---|
+| **★ R1-a · No price talk on a finished event** | R1 | A cancelled or finished event still shows "₹200 per person" and "For the whole event. Pay the host directly." under "Cancelled by the host" | Nobody pays for something that isn't happening. The words are about money, so they were left alone | Small: hide two lines when the event is over or cancelled; one test | Yes, in R3b with the event cards |
+| **★ R1-b · Sheets that open faster** | R1 | On a slow phone (Pixel 5 profile, Fast 4G, 4× slower processor) the trial sheet and the date sheet in Mark attendance take about 0.4 s to open; the target is 0.3 s. It was the same before R1 (measured side by side) | The two most used sheets feel instant | Medium: a lighter sheet, or draw the first line before the rest loads. No new tool | Yes: the trial sheet in R3a, the date sheet in R2a, where those screens are rebuilt anyway |
 
 ## 16. Costs
 

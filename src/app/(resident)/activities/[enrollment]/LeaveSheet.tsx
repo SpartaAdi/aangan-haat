@@ -1,8 +1,9 @@
 "use client";
 
+import { DateField } from "@/components/aangan/DateField";
 import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -12,11 +13,10 @@ import { cn } from "@/lib/utils";
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
 // 16px+ so iPhone doesn't zoom into the field.
-const field = "min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink";
 
 /**
  * S6b · On leave (loads on first tap). From = today or later, To ≤ From + 60 days. "Covers N classes" counts only the
@@ -42,7 +42,6 @@ export function LeaveSheet({
 }) {
   const t = useTranslations("parentClass");
   const ta = useTranslations("attendance");
-  const ids = useId();
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
   const [reason, setReason] = useState<Reason | null>(null);
@@ -77,36 +76,20 @@ export function LeaveSheet({
     >
       <div className="space-y-4 pb-2">
         <div className="grid grid-cols-2 gap-3">
-          <label className="block" htmlFor={`${ids}-from`}>
-            <span className="mb-1 block text-small font-semibold text-ink-2">{t("from")}</span>
-            <input
-              id={`${ids}-from`}
-              type="date"
-              className={field}
-              value={from}
-              min={today}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (!v) return;
-                setFrom(v);
-                if (to < v || to > leaveMaxTo(v)) setTo(v);
-              }}
-              data-testid="leave-from"
-            />
-          </label>
-          <label className="block" htmlFor={`${ids}-to`}>
-            <span className="mb-1 block text-small font-semibold text-ink-2">{t("to")}</span>
-            <input
-              id={`${ids}-to`}
-              type="date"
-              className={field}
-              value={to}
-              min={from}
-              max={leaveMaxTo(from)}
-              onChange={(e) => e.target.value && setTo(e.target.value)}
-              data-testid="leave-to"
-            />
-          </label>
+          <DateField
+            label={t("from")}
+            labelClassName="block text-small font-semibold text-ink-2"
+            value={from}
+            min={today}
+            required
+            onValue={(v) => {
+              if (!v) return;
+              setFrom(v);
+              if (to < v || to > leaveMaxTo(v)) setTo(v);
+            }}
+            data-testid="leave-from"
+          />
+          <DateField label={t("to")} labelClassName="block text-small font-semibold text-ink-2" value={to} min={from} max={leaveMaxTo(from)} required onValue={(v) => v && setTo(v)} data-testid="leave-to" />
         </div>
         <p className="text-small text-ink-3">{t("leaveMax")}</p>
         {ok ? (

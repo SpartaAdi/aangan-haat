@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { PhoneTokenFlow } from "@/components/aangan/signin/PhoneTokenFlow";
 import { RecaptchaNote, SignInFallback, phoneScreen } from "@/components/aangan/signin/PhoneExtras";
+import { WhatFor } from "@/components/aangan/signin/WhatFor";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
@@ -21,6 +22,7 @@ export default async function PhoneSignIn({ searchParams }: { searchParams: Prom
     <>
       <SignInBar backHref={`/signin?${q}`} />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
+        <WhatFor next={next} />
         <h1 className="mt-4 font-display text-h1 text-ink">{t("phoneTitle")}</h1>
         <PhoneTokenFlow
             purpose="sign_in"

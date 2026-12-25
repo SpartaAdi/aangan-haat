@@ -23,9 +23,8 @@ export default async function StatesPage() {
   const t = await getTranslations("states");
   return (
     <>
-      <TopBar title={t("titleN")} start={<BackToPage />} />
+      <TopBar main title={t("titleN")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("titleN")}</h1>
         <p className="text-body text-ink-2">{t("intro")}</p>
         <StatesForm
           keys={hostStateKeysFor(page.type)}

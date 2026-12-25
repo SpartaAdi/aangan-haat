@@ -81,6 +81,21 @@ export async function settled(page: Page, anchor?: import("@playwright/test").Lo
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
 }
 
+/**
+ * R1 (redesign): language and text size sit behind one small button at the top right of every screen. Opens it, picks
+ * the language, waits until the page itself is in it, closes the sheet. Two taps for the person: the button, the language.
+ */
+export async function switchLanguage(page: Page, to: "en" | "hi") {
+  const button = page.getByTestId("lang-button").first();
+  await untilLive(button);
+  await button.click();
+  await page.getByTestId("lang-sheet").getByRole("button", { name: to === "hi" ? "हिंदी" : "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", to);
+  await expect(page.getByTestId("lang-sheet")).toHaveAttribute("aria-busy", "false");
+  await page.getByTestId("lang-done").click();
+  await expect(page.getByTestId("lang-sheet")).toHaveCount(0);
+}
+
 /** Waits for the page to settle (e.g. after a language switch re-renders it), then checks for sideways scroll. */
 export async function noHorizontalOverflow(page: Page): Promise<boolean> {
   await settled(page);
@@ -141,7 +156,7 @@ export function speedBound(ms: number, limit: number, label: string): void {
 
 /**
  * The element's own CSS animations and transitions have finished (a toast's entry slide, a step's 220 ms slide-in).
- * Endless ones (spinners, skeleton pulse) are ignored. getAnimations() flushes styles, so a transition that a render
+ * Endless ones (spinners, skeleton pulse) and ones tied to scrolling (the top bar's line, R1) are ignored. getAnimations() flushes styles, so a transition that a render
  * just started is already counted.
  */
 export async function animationsDone(el: import("@playwright/test").Locator, o: { subtree?: boolean } = {}) {
@@ -149,7 +164,7 @@ export async function animationsDone(el: import("@playwright/test").Locator, o: 
   await expect
     .poll(() =>
       el.evaluate(
-        (n, subtree) => n.getAnimations({ subtree }).filter((a) => (a.playState === "running" || a.pending) && a.effect?.getComputedTiming().endTime !== Infinity).length,
+        (n, subtree) => n.getAnimations({ subtree }).filter((a) => a.timeline === document.timeline && (a.playState === "running" || a.pending) && a.effect?.getComputedTiming().endTime !== Infinity).length,
         o.subtree ?? true,
       ),
     )

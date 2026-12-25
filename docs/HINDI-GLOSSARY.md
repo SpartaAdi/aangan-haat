@@ -7,6 +7,7 @@ English (Latin script) stays only for brand and product names and words people r
 Rules
 - Address the reader as **आप**, with verbs that are neither male nor female: *कर सकते हैं, चुनें, जोड़ें, देखें*. Never *करती हैं / करता है* for the reader. Where a host speaks in first person ("I make to order"), rephrase without a gendered verb (*ऑर्डर पर बनता है*) or give both forms (*बनाता/बनाती हूँ*), as S11a's food declaration does.
 - Buttons are short imperatives ending in *-ें*: *सेव करें, भेजें, कॉपी करें*.
+- One spelling per word (R1): the moon-dot *ँ* wherever nothing stands above the line: *यहाँ, वहाँ, कहाँ, हाँ, हूँ, माँगें, ढूँढें, जाएँ, दिखाएँ, हटाएँगे*. Never *यहां, हां, जाएं*. Under a matra that rises above the line the plain dot stays: *में, हैं, नहीं, करें*. *आंगन* keeps its plain dot: it is the name. Consent sentences, legal texts and the food declaration keep the words people agreed to.
 - Nukta always: *फ़ोटो, फ़ीस, फ़्लैट, फ़ोन, तारीख़, ज़रूरी, ग़लत*.
 - Numbers stay as digits; ₹ before the amount.
 - Never translate a fact label into a judgement (rule 8): no *सत्यापित, सुरक्षित, प्रमाणित, भरोसेमंद*.
@@ -17,12 +18,15 @@ Rules
 | host / hosts | होस्ट | Same singular and plural |
 | resident | निवासी | |
 | page (a host's page) | पेज | Not पन्ना |
-| your page | आपका पेज | |
+| your page | आपका पेज | In a sentence |
+| My page (the tab, titles) | मेरा पेज | R1 |
+| My activities (the tab, titles) | मेरी ऐक्टिविटी | R1: one spelling, ऐ- not ए-. Becomes My classes in R3b |
+| free | फ़्री | R1: not मुफ़्त. Legal texts keep theirs |
 | class / classes | क्लास | Said in English, written in Devanagari |
 | batch | बैच | |
-| student | स्टूडेंट | बच्चा/बच्चे when it means the child |
+| student / students | स्टूडेंट | बच्चा/बच्चे when it means the child |
 | parent | माता-पिता | Not पेरेंट |
-| attendance | हाज़िरी | |
+| attendance | हाज़िरी | R1: not अटेंडेंस, except inside the consent sentences, which are never reworded |
 | present / absent | हाज़िर / नहीं आए | Counts read "{n} आए · {n} नहीं आए" (Mark attendance) |
 | fee / fees | फ़ीस | |
 | payment | पेमेंट | |
@@ -76,3 +80,11 @@ Rules
 | try again | फिर से कोशिश करें | |
 | done | हो गया | |
 | on / off (a switch) | चालू / बंद | |
+| add to the class (a trial, a waitlist) | क्लास में जोड़ें | R1: English "Add to the class", not "Enrol" |
+| Ask for it (nothing found) | बताएं क्या चाहिए | R1: it promises only what happens: shown once 2 neighbours want the same, without names |
+| Alerts (Profile) / Updates (the bell) | अलर्ट / अपडेट | R1: Alerts = what the phone shows; Updates = the list behind the bell, kept even when alerts are off |
+| Extra tools | एक्स्ट्रा टूल | R1: never "advanced", "unlock", "upgrade" |
+| This month (a host's numbers) | इस महीने | R1 |
+| To make (food) | क्या बनाना है | R1: not "prep list" |
+| Tiffin list / Special menu | टिफ़िन लिस्ट / ख़ास मेन्यू | R1: not "roster", not "festive or weekly menu" |
+| Not now | अभी नहीं | |

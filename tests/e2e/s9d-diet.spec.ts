@@ -131,7 +131,7 @@ test.describe("S9d · bundle diet", () => {
       await page.goto(path);
       await pageSettled(page);
       if (path === sheetUrl()) {
-        await page.getByRole("button", { name: /^Aarav:/ }).click(); // the first tap loads the Undo bar
+        await page.getByRole("button", { name: /^Aarav\b.*(Present|Absent|Not marked)/ }).click(); // the first tap loads the Undo bar
         await expect(page.locator("[data-sonner-toast]")).toBeVisible();
       }
       const bodies = await Promise.all(got.map((g) => g.body));
@@ -206,7 +206,7 @@ test.describe("S9d · bundle diet", () => {
     }
     const row = p.getByTestId("att-row").filter({ hasText: "Bina" });
     const t0 = Date.now();
-    await row.getByRole("button", { name: /^Bina:/ }).click();
+    await row.getByRole("button", { name: /^Bina\b.*(Present|Absent|Not marked)/ }).click();
     const toast = p.locator("[data-sonner-toast]").filter({ hasText: "Bina" });
     await expect(toast).toBeVisible();
     console.log(`S9d-3 · tap → Undo bar: ${Date.now() - t0} ms (${cdp ? "slow 4G" : "no throttle"})`);
@@ -271,8 +271,8 @@ test.describe("S9d · bundle diet", () => {
       await closeSheet(p);
       await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
       await p.goto("/a-page-never-visited", { waitUntil: "domcontentloaded" }).catch(() => undefined);
-      await expect(p.getByRole("heading", { name: "आप ऑफ़लाइन हैं" })).toBeVisible();
-      await expect(p.getByRole("button", { name: "दोबारा कोशिश करें" })).toBeVisible();
+      await expect(p.getByRole("heading", { name: "इंटरनेट नहीं है" })).toBeVisible();
+      await expect(p.getByRole("button", { name: "फिर कोशिश करें" })).toBeVisible();
     } finally {
       await host.context.setOffline(false);
       await host.context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);

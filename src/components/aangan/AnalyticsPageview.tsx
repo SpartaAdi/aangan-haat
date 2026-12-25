@@ -12,7 +12,10 @@ import { TRACK_EVENT } from "@/lib/adapters/analytics/track";
 export function AnalyticsPageview() {
   const pathname = usePathname();
   useEffect(() => {
-    if (pathname) getAnalytics().page(pathname);
+    if (!pathname) return;
+    getAnalytics().page(pathname);
+    // R1: what no screen has to wait for (src/lib/visit.ts). No connection: this visit simply isn't counted.
+    import("@/lib/visit").then((v) => v.arrived(pathname)).catch(() => {});
   }, [pathname]);
   useEffect(() => {
     const on = (e: Event) => {

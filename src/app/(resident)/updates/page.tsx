@@ -64,7 +64,7 @@ export default async function UpdatesPage() {
   };
   const Icon = (k: UpdateItem["k"]) => (k === "present" ? CheckCircle2 : k === "time" ? CalendarClock : k === "cancel" ? Ban : MessageCircle);
   const tint = (k: UpdateItem["k"]) =>
-    k === "present" ? "bg-success/10 text-success-ink" : k === "cancel" ? "bg-danger/10 text-danger" : k === "time" ? "bg-warn/10 text-warn-ink" : "bg-brand-tint text-brand";
+    k === "present" ? "bg-success-tint text-success-ink" : k === "cancel" ? "bg-danger-tint text-danger" : k === "time" ? "bg-wait text-warn-ink" : "bg-brand-tint text-brand";
 
   return (
     <>
@@ -73,7 +73,7 @@ export default async function UpdatesPage() {
         <AlertsPanel mode={mode} publicKey={vapidPublicKey()} invite={items.length > 0} child={firstChild} />
         {cards.length > 0 && <MatchCards cards={cards} />}
         {trialUpdates.length > 0 && (
-          <ul className="space-y-2" data-testid="trial-updates">
+          <ul className="lines" data-testid="trial-updates">
             {trialUpdates.map((x) => {
               const host = x.host ?? tt("theHost");
               // S13g1: an accepted trial whose class is cancelled says so here too, for people with alerts off.
@@ -82,7 +82,7 @@ export default async function UpdatesPage() {
               return (
                 <li key={x.id}>
                   <Link href="/activities" prefetch={false} className="pressable flex min-h-16 items-start gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="trial-update" data-state={x.off ? "off" : x.state}>
-                    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", good ? "bg-success/10 text-success-ink" : x.off ? "bg-warn/10 text-warn-ink" : "bg-chip-neutral text-ink-3")}>
+                    <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", good ? "bg-success-tint text-success-ink" : x.off ? "bg-wait text-warn-ink" : "bg-chip-neutral text-ink-3")}>
                       <I className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -102,7 +102,7 @@ export default async function UpdatesPage() {
         {items.length === 0 && cards.length === 0 && trialUpdates.length === 0 ? (
           <EmptyState icon={<MessageCircle />} title={t("emptyTitle")} tips={[t("emptyTip1"), t("emptyTip2")]} cta={{ label: t("emptyCta"), href: "/activities" }} />
         ) : (
-          <ul className="space-y-2" data-testid="updates-list">
+          <ul className="lines" data-testid="updates-list">
             {items.map((i, n) => {
               const I = Icon(i.k);
               return (

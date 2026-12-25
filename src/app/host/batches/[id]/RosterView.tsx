@@ -66,11 +66,11 @@ export function RosterView({ batch, rows, locale, discounts = true }: { batch: R
             <p className="mt-0.5 break-words text-small text-ink-2">{sub}</p>
             <p className="mt-1 flex flex-wrap gap-1.5 text-small">
               <span className="rounded-chip bg-chip-neutral px-2 py-0.5 font-semibold text-ink-2">{r.status === "left" && r.left_on ? t("leftOn", { date: shortDate(r.left_on, locale) }) : t(`status.${r.status}`)}</span>
-              <span className={cn("rounded-chip px-2 py-0.5 font-semibold", s.consent_state === "parent_confirmed" ? "bg-success/10 text-success-ink" : "bg-chip-neutral text-ink-3")} data-testid="consent-chip">
+              <span className={cn("rounded-chip px-2 py-0.5 font-semibold", s.consent_state === "parent_confirmed" ? "bg-success-tint text-success-ink" : "bg-chip-neutral text-ink-3")} data-testid="consent-chip">
                 {t(`consent.${s.consent_state}`)}
               </span>
               {s.consent_state === "host_only" && s.parent_not_them_at && (
-                <span className="rounded-chip bg-warn/10 px-2 py-0.5 font-semibold text-warn-ink" data-testid="not-them-chip">
+                <span className="rounded-chip bg-wait px-2 py-0.5 font-semibold text-warn-ink" data-testid="not-them-chip">
                   {t("notThem")}
                 </span>
               )}
@@ -100,14 +100,14 @@ export function RosterView({ batch, rows, locale, discounts = true }: { batch: R
       {live.length === 0 && left.length === 0 ? (
         <EmptyState icon={<Users />} title={t("noStudentsTitle")} tips={[t("noStudentsTip1"), t("noStudentsTip2")]} cta={{ label: t("addStudents"), href: `/host/batches/${batch.id}/add` }} />
       ) : (
-        <ul className="space-y-2" data-testid="roster">
+        <ul className="lines" data-testid="roster">
           {live.map(row)}
         </ul>
       )}
       {left.length > 0 && (
         <section className="space-y-2">
           <h2 className="font-display text-h2 text-ink">{t("leftTitle")}</h2>
-          <ul className="space-y-2">{left.map(row)}</ul>
+          <ul className="lines">{left.map(row)}</ul>
         </section>
       )}
 

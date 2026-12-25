@@ -1,6 +1,6 @@
 /**
  * Motion presets — DESIGN.md §2 "Motion" and aangan-ui §6.
- * Rules: transform/opacity only · enter = ease-out · exit = ease-in (shorter) ·
+ * Rules: transform/opacity only · enter = ease-out · exit = ease-out too, only shorter ·
  * on-screen movement = ease-in-out · nothing over 400ms · reduced motion = fade only.
  *
  * Simple state changes use CSS (globals.css): press (.pressable), chip check (.chip-check),
@@ -12,7 +12,7 @@ type Bezier = [number, number, number, number];
 
 export const ease = {
   out: [0.23, 1, 0.32, 1] as Bezier,
-  in: [0.55, 0, 1, 0.45] as Bezier,
+  drawer: [0.32, 0.72, 0, 1] as Bezier,
   inOut: [0.77, 0, 0.175, 1] as Bezier,
 };
 
@@ -32,9 +32,9 @@ export const transitions = {
   press: { duration: s(duration.press), ease: ease.out },
   chip: { duration: s(duration.chip), ease: ease.out },
   pageEnter: { duration: s(duration.page), ease: ease.out },
-  pageExit: { duration: s(duration.page * 0.7), ease: ease.in },
-  sheetIn: { duration: s(duration.sheetIn), ease: ease.out },
-  sheetOut: { duration: s(duration.sheetOut), ease: ease.in },
+  pageExit: { duration: s(duration.page * 0.7), ease: ease.out },
+  sheetIn: { duration: s(duration.sheetIn), ease: ease.drawer },
+  sheetOut: { duration: s(duration.sheetOut), ease: ease.drawer },
   /** Success tick: confident, no wobble. */
   tick: { type: "spring" as const, stiffness: 500, damping: 30 },
 };
@@ -48,6 +48,6 @@ export const pageVariants = {
 
 /** Success tick (attendance marked, marked paid). */
 export const tickVariants = {
-  hidden: { opacity: 0, scale: 0.8, transition: { duration: s(duration.chip * 0.6), ease: ease.in } },
+  hidden: { opacity: 0, scale: 0.8, transition: { duration: s(duration.chip * 0.6), ease: ease.out } },
   shown: { opacity: 1, scale: 1, transition: transitions.tick },
 };

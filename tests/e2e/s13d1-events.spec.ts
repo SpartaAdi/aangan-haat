@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { execFile } from "node:child_process";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
+import { animationsDone, emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -441,7 +441,7 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     sql(`insert into public.event_rsvp (event_id, profile_id, answer, adults, children) values ('${long}', '${neha.id}', 'going', 6, 6), ('${long}', '${tina.id}', 'going', 1, 0)`);
     sql(`update public.profile set full_name = 'Venkatanarasimharajuvaripeta Rao' where id = '${tina.id}'`);
     const shot = async (p: Page, name: string) => {
-      await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => null))));
+      await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((x) => x.finished.catch(() => null))));
       expect(await noHorizontalOverflow(p), name).toBe(true);
       await expectFits(p, info, name);
       if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name.replace(/\W+/g, "-")}.png`, fullPage: true, clip: { x: 0, y: 0, width: 320, height: Math.min(3000, await p.evaluate(() => document.documentElement.scrollHeight)) } });
@@ -452,6 +452,8 @@ test.describe("S13d1 · Events, workshops and camps", () => {
         await p.goto(url);
         await expect(p.getByTestId(ready).first()).toBeVisible();
         await settled(p);
+        // The screen fades in (R1, 120 ms): read its colours when it stands there whole, as a person does.
+        await animationsDone(p.locator("body"));
         // Every rule on the new screens; WCAG A + AA on the older ones (More has never had a main heading).
         const axe = new AxeBuilder({ page: p });
         if (["more", "tools", "activities", "page"].includes(name)) axe.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);

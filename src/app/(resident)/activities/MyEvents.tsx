@@ -17,7 +17,7 @@ export async function MyEvents({ events, locale }: { events: MyEvent[]; locale: 
         return (
           <li key={e.id} className="rounded-card bg-surface p-4 shadow-card" data-testid="my-event" data-state={e.state}>
             <div className="flex items-start gap-3">
-              <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-pill ${off ? "bg-warn/10 text-warn-ink" : "bg-brand-tint text-brand"}`}>
+              <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-pill ${off ? "bg-wait text-warn-ink" : "bg-brand-tint text-brand"}`}>
                 <CalendarCheck className="size-5" />
               </span>
               <div className="min-w-0 flex-1">

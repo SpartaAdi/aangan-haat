@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
+import { animationsDone, emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 import { totp } from "./totp";
 
@@ -700,7 +700,7 @@ test.describe("S13d2 · Competitions and the clubhouse", () => {
     expect(Number(sql(`select count(*) from public.event_entry x join public.event_rsvp r on r.id = x.rsvp_id where r.event_id = '${e}'`))).toBe(20);
     const cert = sql(`select x.id from public.event_entry x join public.event_rsvp r on r.id = x.rsvp_id where r.event_id = '${e}' and x.child_first_name = '${LONG}'`);
     const shot = async (p: Page, name: string) => {
-      await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => null))));
+      await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((x) => x.finished.catch(() => null))));
       expect(await noHorizontalOverflow(p), name).toBe(true);
       await expectFits(p, info, name);
       if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name.replace(/\W+/g, "-")}.png`, fullPage: true, clip: { x: 0, y: 0, width: 320, height: Math.min(3000, await p.evaluate(() => document.documentElement.scrollHeight)) } });
@@ -711,6 +711,8 @@ test.describe("S13d2 · Competitions and the clubhouse", () => {
         await p.goto(url);
         await expect(p.getByTestId(ready).first()).toBeVisible();
         await settled(p);
+        // The screen fades in (R1, 120 ms): read its colours when it stands there whole, as a person does.
+        await animationsDone(p.locator("body"));
         const axe = new AxeBuilder({ page: p });
         if (["more", "activities", "consents"].includes(name)) axe.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
         if (label === "en") expect((await axe.analyze()).violations.map((v) => v.id), name).toEqual([]);

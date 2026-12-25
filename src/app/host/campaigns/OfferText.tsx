@@ -8,7 +8,7 @@ import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { copyText } from "@/lib/clipboard";
 import { DISCOUNT_MAX, OFFER_MAX, offerText, type OfferPeople } from "@/lib/families/rules";
 
-const field = "block w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand";
+const field = "block w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand";
 const label = "block break-words text-body-strong text-ink";
 const GROUPS = ["class", "left"] as const;
 
@@ -38,7 +38,7 @@ export function OfferText({ people, page, me }: { people: OfferPeople; page: str
               role="radio"
               aria-checked={to === g}
               onClick={() => setTo(g)}
-              className={`pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 py-1 text-left text-body ${to === g ? "border-brand bg-brand-tint font-semibold text-brand" : "border-ink-3/40 bg-surface text-ink"}`}
+              className={`pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] px-3 py-1 text-left text-body ${to === g ? "border-brand bg-brand font-semibold text-white" : "border-line bg-surface text-ink"}`}
               data-testid={`to-${g}`}
             >
               {t(g === "class" ? "toClass" : "toLeft", { n: people[g].length })}
@@ -64,12 +64,12 @@ export function OfferText({ people, page, me }: { people: OfferPeople; page: str
           </div>
           <section className="space-y-2">
             <h2 className={label}>{t("preview")}</h2>
-            <p className="whitespace-pre-line break-words rounded-chip bg-chip-neutral p-3 text-body text-ink" data-testid="offer-preview">{message}</p>
+            <p className="whitespace-pre-line break-words msg-bubble px-3.5 py-3 text-body" data-testid="offer-preview">{message}</p>
             <button
               type="button"
               disabled={!ready}
               onClick={() => void copyText(message).then((ok) => setCopied(ok ? message : ""))}
-              className="pressable inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand disabled:opacity-60"
+              className="pressable inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink disabled:opacity-60"
               data-testid="offer-copy"
             >
               {copied === message ? <Check className="size-5 shrink-0" aria-hidden /> : <Copy className="size-5 shrink-0" aria-hidden />}

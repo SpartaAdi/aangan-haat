@@ -24,3 +24,8 @@ Left: today's app, running on a test database. Right: the prototype. Both at 320
 - The prototype shows drawings where photos will be; today's test pages have no photos.
 - In picture 9 the test parent had not yet confirmed what we keep about the two children, so today's app shows two consent cards. The new app shows them too, first and in full, one after the other. The prototype's parent has already confirmed.
 - Picture 7: the new food screen is *longer*, because the day's orders now stand on it.
+
+## R1 · the real app, before and after (`r1/`)
+Left: the app before R1. Right: R1. Both 390 px wide, on a test database with invented names. The dates differ by a day because the pictures were taken a day apart. "After" is the iPhone's engine, except Home (Chrome's, because the iPhone engine on this machine has no microphone button).
+
+[Today](r1/01-today.webp) · [Mark attendance](r1/02-attendance.webp) · [Home](r1/03-home.webp) · [A host's page](r1/04-public-page.webp) · [Fees](r1/05-fees.webp) · [Sign in](r1/06-signin.webp) · [Profile](r1/07-profile.webp) · [No internet](r1/08-offline.webp)

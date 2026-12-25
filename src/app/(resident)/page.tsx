@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { InstallPrompt } from "@/components/aangan/InstallPrompt";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
-import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
+import { passkeyOfferDue } from "@/components/aangan/PasskeyOfferSlot";
+import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
+import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
 import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
@@ -68,15 +69,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <TopBar
         action={
           account ? (
-            <UpdatesBell count={unread} />
+            <>
+              <ModePill account={account} />
+              <UpdatesBell count={unread} />
+            </>
           ) : (
-            <Link href="/signin" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-brand bg-surface px-3.5 text-body font-semibold text-brand" data-testid="home-signin">
+            <Link href="/signin" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line bg-surface px-3.5 text-body font-semibold text-ink" data-testid="home-signin">
               {t("signIn")}
             </Link>
           )
         }
       />
-      <main className="mx-auto max-w-lg px-4 pb-32">
+      <main className="tab-enter mx-auto max-w-lg px-4 pb-32">
         <Toran className="-mx-4 h-10 w-[calc(100%+2rem)]" />
         {/* S9c V-1: one greeting line, no hero card. */}
         <h1 className="pt-3 font-display text-h1 text-ink" data-testid="home-greeting">
@@ -92,9 +96,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
         {track && <TrackOnce event={track.event} props={track.props} drop={["sv", "fu"]} />}
 
-        {account && <PasskeyOfferSlot userId={account.session.userId} />}
-        {/* S9c V-4/H-7: a quiet card, until installed or dismissed on this phone. */}
-        <InstallPrompt className="mt-6" />
+        {/* R1: one question per visit, at most: Face ID right after signing in, or the home screen from the third day. */}
+        <PromptSpot passkey={!!account && (await passkeyOfferDue(account.session.userId))} className="mt-6" />
         {/* S9c V-3: one "Need help?" → WhatsApp Aditya · Email us (no email line on Home). */}
         <NeedHelp className="mt-4 w-full" />
 

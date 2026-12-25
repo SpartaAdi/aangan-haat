@@ -9,7 +9,7 @@ import type { TrialSheetProps } from "./TrialSheet";
 const TrialSheet = dynamic(() => import("./TrialSheet").then((m) => m.TrialSheet), { ssr: false });
 const loadSheet = () => import("./TrialSheet");
 
-const big = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card";
+const big = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white";
 
 /**
  * S10 · "Book free trial · Thu 4:30 PM". A guest goes to sign in and comes back with the sheet open (?trial=1).

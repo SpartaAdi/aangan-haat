@@ -13,8 +13,7 @@ export async function SearchBox({ q = "", asking, open = false, autoFocus = fals
   const [t, locale] = await Promise.all([getTranslations("discover"), getLocale()]);
   return (
     <div className="search-wrap relative">
-      <form action="/search" method="get" role="search" className="flex flex-wrap items-center gap-1 rounded-card border-[1.5px] border-ink/15 bg-surface pl-3 shadow-card focus-within:border-brand" data-testid="search-form">
-        <Search className="size-5 shrink-0 text-ink-3" aria-hidden />
+      <form action="/search" method="get" role="search" className="flex flex-wrap items-center gap-1 rounded-card border-[1.5px] border-field/60 bg-surface pl-4 focus-within:border-brand" data-testid="search-form">
         <label htmlFor="q" className="sr-only">
           {t("searchLabel")}
         </label>
@@ -39,7 +38,7 @@ export async function SearchBox({ q = "", asking, open = false, autoFocus = fals
       <div tabIndex={-1} className={`zero-click${open ? " zero-click-open" : ""} mt-2 space-y-3 outline-none rounded-card bg-surface p-4 shadow-card`} data-testid="zero-click">
         <RecentSearches labels={{ title: t("recentTitle"), clear: t("recentClear") }} />
         <section aria-labelledby="asking-title">
-          <h2 id="asking-title" className="text-micro uppercase tracking-micro text-ink-3">
+          <h2 id="asking-title" className="text-small font-semibold text-ink-2">
             {t("askingTitle")}
           </h2>
           {asking.length ? (

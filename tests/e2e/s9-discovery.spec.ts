@@ -158,7 +158,7 @@ test.describe("S9 · resident discovery", () => {
     await expect(p.getByTestId("demand-text")).toHaveValue(words);
     await expect(p.getByTestId("demand-privacy")).toBeVisible();
     await p.getByTestId("search-none").getByTestId("demand-send").click();
-    await expect(p.getByTestId("demand-thanks")).toHaveText("Thanks. We'll tell hosts what neighbours want.");
+    await expect(p.getByTestId("demand-thanks")).toHaveText("Thanks. When 2 neighbours want the same thing, it shows here. Never your name.");
     // Stored scrubbed: the child's name (a student on Aangan) and the number never reach the admin.
     expect(sql(`select text from public.demand_request where profile_id = '${neha.id}' order by created_at desc limit 1`)).toBe("swimming [name] [phone]");
 

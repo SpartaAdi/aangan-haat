@@ -16,7 +16,7 @@ import { saveConsent } from "../actions";
 /** A real checkbox, drawn large. Unticked by default: the person must choose. */
 function Tick({ id, checked, onChange, invalid, children }: { id: string; checked: boolean; onChange: (v: boolean) => void; invalid?: boolean; children: ReactNode }) {
   return (
-    <div className={cn("flex items-start gap-3 rounded-card border-[1.5px] bg-surface p-4 shadow-card", invalid ? "border-danger" : checked ? "border-brand" : "border-transparent")}>
+    <div className={cn("flex items-start gap-3 rounded-card border-[1.5px] bg-surface p-4", invalid ? "border-danger" : checked ? "border-brand" : "border-transparent")}>
       <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-invalid={invalid || undefined} className="peer sr-only" />
       <label
         htmlFor={id}
@@ -25,7 +25,7 @@ function Tick({ id, checked, onChange, invalid, children }: { id: string; checke
           "pressable -m-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-chip peer-focus-visible:ring-3 peer-focus-visible:ring-brand",
         )}
       >
-        <span className={cn("grid size-7 place-items-center rounded-chip border-[1.5px]", checked ? "border-brand bg-brand text-white" : "border-ink-3/50 bg-surface")}>
+        <span className={cn("grid size-7 place-items-center rounded-chip border-[1.5px]", checked ? "border-brand bg-brand text-white" : "border-field bg-surface")}>
           {checked && <Check className="size-5" strokeWidth={3} />}
         </span>
       </label>

@@ -65,7 +65,7 @@ export function TowerPicker({ value, onChange }: { value: string | null; onChang
               aria-checked={false}
               aria-label={code}
               onClick={() => onChange(code)}
-              className="pressable min-h-12 rounded-chip border-[1.5px] border-line bg-surface text-body font-semibold text-ink"
+              className="pressable min-h-12 rounded-pill border-[1.5px] border-line bg-surface text-body font-semibold text-ink"
             >
               {code.slice(1)}
             </button>

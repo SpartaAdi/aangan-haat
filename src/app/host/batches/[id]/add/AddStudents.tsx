@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/aangan/DateField";
 import { ClipboardPaste, Contact, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -27,10 +28,10 @@ const hasContacts = () => typeof navigator !== "undefined" && "contacts" in navi
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
-const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
 /**
  * Add students — its own screen (Aditya, 4 Dec: in a sheet the iPhone keyboard made typing, the sheet and
@@ -183,7 +184,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("consentNote")}
         </p>
-        <div role="tablist" className="mb-4 grid gap-1 rounded-card bg-chip-neutral p-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        <div role="tablist" className="mb-4 grid gap-1 rounded-card bg-sand p-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
           {tabs.map((k) => (
             <button
               key={k}
@@ -221,7 +222,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
               />
               <p className="mt-1 text-small text-ink-3">{t("pasteHint")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={pasteClipboard} className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 text-small font-semibold text-brand">
+                <button type="button" onClick={pasteClipboard} className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-brand-tint px-3 text-small font-semibold text-brand">
                   <ClipboardPaste className="size-4" aria-hidden />
                   {t("pasteFromClipboard")}
                 </button>
@@ -287,19 +288,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
           </div>
         )}
         <section className="mt-2 space-y-1.5" data-testid="joined-field">
-          <label htmlFor={`${ids}-joined`} className="block text-body font-semibold text-ink">
-            {t("joinedLabel")}
-          </label>
-          <input
-            id={`${ids}-joined`}
-            type="date"
-            data-testid="joined-date"
-            value={joined}
-            min={earliest}
-            max={today}
-            onChange={(e) => setJoined(e.target.value || today)}
-            className={input}
-          />
+          <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={earliest} max={today} required onValue={(v) => setJoined(v || today)} data-testid="joined-date" />
           <p className="text-small text-ink-3">{t("joinedHint")}</p>
           {!joinedOk && (
             <p role="alert" className="text-small font-semibold text-warn-ink">

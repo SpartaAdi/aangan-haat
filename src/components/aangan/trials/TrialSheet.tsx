@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] px-3 py-1.5 text-body font-semibold break-words",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center rounded-pill border-[1.5px] px-3 py-1.5 text-body font-semibold break-words",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
 
 export type TrialSheetProps = {
@@ -95,7 +95,7 @@ export function TrialSheet(p: TrialSheetProps) {
             <CheckCircle2 className="tick-in mt-0.5 size-6 shrink-0 text-success" aria-hidden />
             <span className="break-words">{p.host ? t("sentBody", { host: p.host }) : t("sentBodyNoHost")}</span>
           </p>
-          <Link href="/activities" prefetch={false} className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white shadow-card">
+          <Link href="/activities" prefetch={false} className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white">
             {t("seeActivities")}
           </Link>
         </div>
@@ -125,7 +125,7 @@ export function TrialSheet(p: TrialSheetProps) {
               disabled={pending}
               aria-busy={pending}
               data-testid="trial-request"
-              className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-60"
+              className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white disabled:opacity-60"
             >
               {pending ? t("sending") : problem === "offline" ? t("retry") : t("request")}
             </button>
@@ -203,7 +203,7 @@ export function TrialSheet(p: TrialSheetProps) {
                   autoCapitalize="words"
                   enterKeyHint="done"
                   data-testid="trial-child-name"
-                  className="mt-1 block min-h-12 w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink"
+                  className="mt-1 block min-h-12 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink"
                 />
                 <span className="mt-1 block text-small text-ink-3">{t("childNameHint")}</span>
               </label>
@@ -231,13 +231,13 @@ export function TrialSheet(p: TrialSheetProps) {
           <section className="rounded-card bg-brand-tint p-4" data-testid="trial-need-mobile">
             <h3 className="text-body-strong text-ink">{t("needMobileTitle")}</h3>
             <p className="mt-1 text-body text-ink-2">{t("needMobileBody")}</p>
-            <a href={p.mobileHref} className="pressable mt-3 inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white shadow-card">
+            <a href={p.mobileHref} className="pressable mt-3 inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-body font-semibold text-white">
               {t("addMobile")}
             </a>
           </section>
         ) : (
           !adults && (
-            <label className={`flex items-start gap-3 rounded-card border-[1.5px] p-3 ${problem === "consent" ? "border-danger" : "border-ink-3/30"}`} data-testid="trial-consent">
+            <label className={`flex items-start gap-3 rounded-card border-[1.5px] p-3 ${problem === "consent" ? "border-danger" : "border-field"}`} data-testid="trial-consent">
               <input
                 type="checkbox"
                 checked={consent}

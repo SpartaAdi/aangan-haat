@@ -55,7 +55,7 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
   return (
     <li id={trialAnchor(x.id)} className="scroll-mt-20 rounded-card bg-surface p-4 shadow-card" data-testid="my-trial" data-state={state}>
       <div className="flex items-start gap-3">
-        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", good ? "bg-success/10 text-success-ink" : state === "requested" || off ? "bg-warn/10 text-warn-ink" : "bg-chip-neutral text-ink-3")}>
+        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", good ? "bg-success-tint text-success-ink" : state === "requested" || off ? "bg-wait text-warn-ink" : "bg-chip-neutral text-ink-3")}>
           <Icon className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -114,7 +114,7 @@ function TrialRow({ x, locale }: { x: MyTrial; locale: "en" | "hi" }) {
               >
                 {t("cancelSure")}
               </button>
-              <button type="button" onClick={() => setAsking(false)} className="pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-ink-3/40 px-4 text-body font-semibold text-ink">
+              <button type="button" onClick={() => setAsking(false)} className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink">
                 {t("keep")}
               </button>
             </div>

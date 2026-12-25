@@ -2,7 +2,7 @@ import { loadAdminGate } from "@/lib/admin/session";
 import { adminT as t } from "@/lib/admin/t";
 import { ImportFlow } from "./ImportFlow";
 
-const link = "inline-flex min-h-11 items-center rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand";
+const link = "inline-flex min-h-11 items-center rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink";
 
 /** /admin/import (S3b): download the template, upload, preview every row, then create drafts in one go. */
 export default async function ImportPage() {

@@ -5,7 +5,6 @@ const env = {
   supabaseUrl: "https://abc.supabase.co",
   firebaseAuthDomain: "aangan-haat.firebaseapp.com",
   posthogHost: "https://eu.i.posthog.com",
-  sentryDsn: "https://key@o1.ingest.de.sentry.io/2",
 };
 
 describe("S12b · Content-Security-Policy", () => {
@@ -27,7 +26,7 @@ describe("S12b · Content-Security-Policy", () => {
 
   it("the hosts sign-in, uploads, alerts and counts really use", () => {
     const h = cspHosts(env);
-    for (const x of ["https://abc.supabase.co", "wss://abc.supabase.co", "https://identitytoolkit.googleapis.com", "https://securetoken.googleapis.com", "https://www.google.com", "https://eu.i.posthog.com", "https://o1.ingest.de.sentry.io"]) {
+    for (const x of ["https://abc.supabase.co", "wss://abc.supabase.co", "https://identitytoolkit.googleapis.com", "https://securetoken.googleapis.com", "https://www.google.com", "https://eu.i.posthog.com"]) {
       expect(h.connect).toContain(x);
     }
     expect(h.frame).toEqual(expect.arrayContaining(["https://aangan-haat.firebaseapp.com", "https://www.google.com"]));

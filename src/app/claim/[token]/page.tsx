@@ -9,7 +9,7 @@ import { isClaimToken } from "@/lib/concierge/claim";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { ClaimFlow, type ClaimPreview } from "./ClaimFlow";
 
-export const metadata = { title: "Your page", robots: { index: false, follow: false } };
+export const metadata = { title: "My page", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**
@@ -27,7 +27,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
     return (
       <>
         <TopBar title={t("bar")} />
-        <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+        <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-4 pb-12">
           <div aria-hidden className="grid size-16 place-items-center rounded-pill bg-brand-tint text-brand">
             <KeyRound className="size-8" />
           </div>
@@ -53,7 +53,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
   return (
     <>
       <TopBar title={t("bar")} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-4 pb-12">
         <ClaimFlow token={isClaimToken(token) ? token : ""} preview={preview} hostName={account.fullName ?? ""} />
         <HelpButton className="w-full" />
       </main>

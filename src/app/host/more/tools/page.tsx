@@ -7,7 +7,7 @@ import { loadFeatures } from "@/lib/host/features";
 import { loadMyPagesOnce } from "@/lib/host/load";
 import { AdvancedCard } from "./AdvancedCard";
 
-export const metadata = { title: "More tools" };
+export const metadata = { title: "Extra tools" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -22,9 +22,8 @@ export default async function MoreToolsPage() {
   if (!pages.some((p) => p.type === "class")) redirect("/host/more");
   return (
     <>
-      <TopBar title={t("toolsTitle")} start={<BackLink href="/host/more" label={tc("back")} />} />
+      <TopBar main title={t("toolsTitle")} start={<BackLink href="/host/more" label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-3 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("toolsTitle")}</h1>
         <p className="text-body text-ink-2">{t("toolsIntro")}</p>
         <AdvancedCard initial={{ discounts: features.discounts, fee_types: features.fee_types, poster: features.poster, scheduling: features.tools.scheduling, levels_badges: features.tools.levels_badges, families_campaigns: features.tools.families_campaigns, events: features.tools.events }} levels={features.levelsAvailable} families={features.familiesAvailable} events={features.eventsAvailable} />
       </main>

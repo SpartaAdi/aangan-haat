@@ -8,7 +8,7 @@ import { rupees } from "@/lib/food/rules";
 import { pageUrl } from "@/lib/host/rules";
 import { appOrigin } from "@/lib/site";
 import { CopyShare } from "../CopyShare";
-import { Back, card } from "../ui";
+import { Back } from "../ui";
 
 export const metadata = { title: "Message" };
 export const dynamic = "force-dynamic";
@@ -22,15 +22,14 @@ export default async function FoodMessagePage() {
   const text = t("msgText", { page: page.name, items, url: pageUrl(origin, page.page_code, page.name) });
   return (
     <>
-      <TopBar title={t("msgTitle")} start={<Back href="/host/today" />} />
+      <TopBar main title={t("msgTitle")} start={<Back href="/host/today" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("msgTitle")}</h1>
         <p className="text-body text-ink-2">{t("msgIntro")}</p>
         {on.length === 0 ? (
           <EmptyState className="empty-cat-food" icon={<MessageCircle />} title={t("msgNone")} cta={{ label: t("menuTitle"), href: "/host/food/menu" }} />
         ) : (
           <>
-            <pre className={`${card} whitespace-pre-wrap break-words font-sans text-body text-ink`} data-testid="food-msg-text">
+            <pre className={`msg-bubble px-3.5 py-3 whitespace-pre-wrap break-words font-sans text-body`} data-testid="food-msg-text">
               {text}
             </pre>
             <CopyShare text={text} testId="food-msg" />

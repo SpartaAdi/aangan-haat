@@ -36,7 +36,7 @@ export default async function AddTodayPage() {
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <h1 className="font-display text-h1 text-ink">{t("addTodayTitle")}</h1>
         <p className="text-body text-ink-2">{t("addTodayBody", { day: weekdayName(today, locale) })}</p>
-        <ul className="space-y-2" data-testid="add-today-batches">
+        <ul className="lines" data-testid="add-today-batches">
           {batches.map((b) => (
             <li key={b.id}>
               <Link href={`/host/batches/${b.id}/edit?day=${day}`} prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="add-today-batch">

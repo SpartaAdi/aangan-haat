@@ -7,7 +7,7 @@ import { TOWERS } from "@/lib/society";
 import { at } from "../client-t";
 import { adminDraftDelete, adminDraftSave, type DraftFields } from "../concierge-actions";
 
-const input = "block min-h-11 w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink focus:border-brand focus:outline-none";
+const input = "block min-h-11 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink focus:border-brand focus:outline-none";
 const btn = "pressable inline-flex min-h-11 items-center justify-center rounded-card px-4 text-body font-semibold disabled:opacity-60";
 
 export type DraftFormProps = {
@@ -113,7 +113,7 @@ export function DraftForm({ id, initial, phoneLast4, categoryLabels }: DraftForm
       </div>
 
       <div className="rounded-card bg-surface p-4 shadow-card" aria-disabled="true">
-        <p className="text-micro font-semibold uppercase tracking-micro text-ink-3">{at("drafts.comingLater")}</p>
+        <p className="text-small font-semibold text-ink-2">{at("drafts.comingLater")}</p>
         {/* Plain text, not grey pills: pills read as buttons that don't work (S7b audit). */}
         <p className="mt-1 text-small text-ink-3">{(["batches", "menu", "photos"] as const).map((k) => at(`drafts.later.${k}`)).join(" · ")}</p>
       </div>

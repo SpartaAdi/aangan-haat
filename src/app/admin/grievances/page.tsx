@@ -87,7 +87,7 @@ export default async function GrievancesPage({ searchParams }: { searchParams: P
                   key={v}
                   href={href(v, kind)}
                   aria-current={v === view ? "page" : undefined}
-                  className={`pressable inline-flex min-h-11 items-center gap-1.5 rounded-pill border-[1.5px] px-4 text-body font-semibold ${v === view ? "border-brand bg-brand text-white" : "border-ink-3/40 bg-surface text-ink"}`}
+                  className={`pressable inline-flex min-h-11 items-center gap-1.5 rounded-pill border-[1.5px] px-4 text-body font-semibold ${v === view ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink"}`}
                   data-testid={`view-${v}`}
                 >
                   {ts(`grievances.view.${v}`)} <span className="font-normal tabular-nums">{list.counts[v]}</span>
@@ -97,11 +97,11 @@ export default async function GrievancesPage({ searchParams }: { searchParams: P
             <form action="/admin/grievances" className="flex flex-wrap items-center gap-2">
               {view !== "todo" && <input type="hidden" name="view" value={view} />}
               <label htmlFor="kind" className="text-small font-semibold text-ink-2">{ts("grievances.kind")}</label>
-              <select id="kind" name="kind" defaultValue={kind ?? ""} key={kind ?? ""} className="min-h-11 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink" data-testid="kind">
+              <select id="kind" name="kind" defaultValue={kind ?? ""} key={kind ?? ""} className="min-h-11 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink" data-testid="kind">
                 <option value="">{ts("grievances.anyKind")}</option>
                 {KINDS.map((k) => <option key={k} value={k}>{t(`grievances.category.${k}`)}</option>)}
               </select>
-              <button type="submit" className="pressable inline-flex min-h-11 items-center rounded-card border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand" data-testid="kind-show">{ts("grievances.show")}</button>
+              <button type="submit" className="pressable inline-flex min-h-11 items-center rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink" data-testid="kind-show">{ts("grievances.show")}</button>
             </form>
           </div>
           {list.rows.length === 0 ? (
@@ -137,7 +137,7 @@ export default async function GrievancesPage({ searchParams }: { searchParams: P
                       </tr>
                       <tr data-testid="grievance-notes">
                         <td colSpan={5} className="px-3 pb-4">
-                          <div className="max-w-2xl space-y-3 rounded-card bg-chip-neutral p-3">
+                          <div className="max-w-2xl space-y-3 rounded-card bg-sand p-3">
                             <p className="text-small text-ink-2">
                               <span className="flex items-center gap-1.5 text-body font-semibold text-ink"><Lock className="size-4 shrink-0" aria-hidden />{ts("grievances.notes.title")}</span>
                               {ts("grievances.notes.only")}

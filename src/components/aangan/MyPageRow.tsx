@@ -22,14 +22,14 @@ export async function MyPageRow({ className, testId, startIfNone = false, withPa
         data-testid="start-page"
         className={cn("pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card", className)}
       >
-        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-marigold/20 text-ink">
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-wait text-ink">
           <Plus className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-body font-semibold text-ink">{t("startTitle")}</span>
           <span className="block break-words text-small text-ink-2">{t("startBody")}</span>
         </span>
-        <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+        <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
       </Link>
     );
   }
@@ -49,7 +49,7 @@ export async function MyPageRow({ className, testId, startIfNone = false, withPa
         <span className="block break-words text-small text-ink-2">{page.name}</span>
         <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success-ink" : page.status === "paused" ? "text-warn-ink" : "text-ink-3")}>{status}</span>
       </span>
-      <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+      <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
     </Link>
   );
   if (!withPages) return row;
@@ -71,7 +71,7 @@ export async function MyPageRow({ className, testId, startIfNone = false, withPa
           <span className="block break-words text-small text-ink-2">{page.name}</span>
           <span className={cn("block text-small font-semibold", page.status === "live" ? "text-success-ink" : page.status === "paused" ? "text-warn-ink" : "text-ink-3")}>{status}</span>
         </span>
-        <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+        <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
       </Link>
     </section>
   );

@@ -5,13 +5,18 @@
 // Usage (repo root, app built and running): node scripts/ui-audit.mjs http://localhost:3100 <out-dir> [--only=slug,slug]
 //        [--envs=en-320,hi-big-320,en-big-320]   (V2a: before/after shots; default en-320 + hi-big-320)
 //        [--flat]                                (V2a: screenshots as <out>/<slug>-<env>.png, no sub-folders)
+//        R1 (redesign): [--browser=webkit]       (the iPhone's engine; default chromium)
+//        [--envs=en-390,hi-big-320,en-1280]      (any width: <en|hi>[-big]-<px>)
+//        [--data=normal]                         (3 batches × 12 students, short names, instead of the worst case)
+//        [--save=f.json] [--load=f.json]         (keep the seeded people and screens; the next run signs nobody in)
+//        [--workers=4] [--screen]                (screens at the same time · only what fits the first screen, not the full page)
 // The worst-case data is the regression fixture for the next polish pass: long but real names (DB limits), Hindi, 0/1/many.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
 const require = createRequire(process.cwd() + "/package.json");
-const { chromium } = require("@playwright/test");
+const engines = require("@playwright/test");
 const { AxeBuilder } = require("@axe-core/playwright");
 
 const base = process.argv[2];
@@ -19,6 +24,15 @@ const out = process.argv[3];
 const only = (process.argv.find((a) => a.startsWith("--only=")) ?? "").slice(7).split(",").filter(Boolean);
 const envsArg = (process.argv.find((a) => a.startsWith("--envs=")) ?? "").slice(7).split(",").filter(Boolean);
 const flat = process.argv.includes("--flat");
+const arg = (name, dflt = "") => (process.argv.find((a) => a.startsWith(`--${name}=`)) ?? `--${name}=${dflt}`).slice(name.length + 3);
+const NORMAL = arg("data") === "normal";
+const KID1 = NORMAL ? "Riya" : "Venkata Sai Lakshmi Narasimha";
+const KID2 = "Om";
+/** Seven digits, new each run, so the links of two runs never clash. */
+const RUN = String(Math.floor(Math.random() * 9e6) + 1e6);
+const workers = Number(arg("workers", "4"));
+const firstScreen = process.argv.includes("--screen");
+const saved = arg("load") ? JSON.parse(readFileSync(arg("load"), "utf8")) : null;
 if (!base || !out) throw new Error("usage: node scripts/ui-audit.mjs <base-url> <out-dir>");
 const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q) => execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", q], { encoding: "utf8" }).trim();
@@ -26,7 +40,7 @@ const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const mob = () => `9${String(7 + Math.floor(Math.random() * 3))}${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
 const TODAY = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 const addDays = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const browser = await chromium.launch();
+const browser = await engines[arg("browser", "chromium")].launch();
 
 function totp(base32, at = Date.now()) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -65,78 +79,91 @@ async function signIn(mobile, first, last) {
   return { ctx, id, mobile };
 }
 
+async function seedAndList() {
 // ---------------------------------------------------------------------------------------------------------------------
 // Worst-case seed (realistic, at the database limits)
 // ---------------------------------------------------------------------------------------------------------------------
 const hostM = mob(), parentM = mob(), adminM = mob();
-const host = await signIn(hostM, "Venkatalakshmi", "Subrahmanyam-Raghunathan");
-const parent = await signIn(parentM, "Thirumalai", "Ramachandran Iyengar");
-sql(`update public.profile set full_name = 'Venkatalakshmi Subrahmanyam-Raghunathan', roles = '{resident,host}', last_mode = 'host', tower_id = (select id from public.tower where code = 'B24'), flat_no = 'B24-1204', flat_status = 'verified' where id = '${host.id}'`);
+const host = await signIn(hostM, ...(NORMAL ? ["Meera", "Joshi"] : ["Venkatalakshmi", "Subrahmanyam-Raghunathan"]));
+const parent = await signIn(parentM, ...(NORMAL ? ["Neha", "Verma"] : ["Thirumalai", "Ramachandran Iyengar"]));
+sql(`update public.profile set full_name = '${NORMAL ? "Meera Joshi" : "Venkatalakshmi Subrahmanyam-Raghunathan"}', roles = '{resident,host}', last_mode = 'host', tower_id = (select id from public.tower where code = 'B24'), flat_no = 'B24-1204', flat_status = 'verified' where id = '${host.id}'`);
 sql(`update public.profile set tower_id = (select id from public.tower where code = 'A6'), flat_no = 'A6-302', flat_status = 'verified' where id = '${parent.id}'`);
-const BIO = "Bharatanatyam and Carnatic vocal classes for children and adults, taught at home in B24 by a teacher with twenty-two years of stage and teaching experience. Small groups of six to ten, separate beginner and intermediate batches, annual recital in the clubhouse. Parents may sit in the first two classes. Please bring a water bottle, wear comfortable cotton clothes and practise ten minutes a day at home. Fees are monthly; sibling discount available. Ask me anything on WhatsApp before joining.";
-const PAGE = "Venkatalakshmi's Bharatanatyam & Carnatic Vocal Academy B24";
+const BIO = NORMAL ? "Kathak for children, twenty-two years on stage. Small groups. Parents may sit in the first two classes." : "Bharatanatyam and Carnatic vocal classes for children and adults, taught at home in B24 by a teacher with twenty-two years of stage and teaching experience. Small groups of six to ten, separate beginner and intermediate batches, annual recital in the clubhouse. Parents may sit in the first two classes. Please bring a water bottle, wear comfortable cotton clothes and practise ten minutes a day at home. Fees are monthly; sibling discount available. Ask me anything on WhatsApp before joining.";
+const PAGE = NORMAL ? "Meera's Kathak Studio" : "Venkatalakshmi's Bharatanatyam & Carnatic Vocal Academy B24";
 const biz = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, upi_id)
   values ('${host.id}', 'class', 'dance', ${q(PAGE)}, 'tower', (select id from public.tower where code = 'B24'), '{5-7,8-10,11-13,adults}', ${q(BIO)},
-          'Weekdays after school, weekends mornings; no classes on festival days and during school exams', 'venkatalakshmi.subrahmanyam.raghunathan@okhdfcbank') returning id`);
+          ${NORMAL ? "'Weekdays after school', 'meera.dance@okbank'" : "'Weekdays after school, weekends mornings; no classes on festival days and during school exams', 'venkatalakshmi.subrahmanyam.raghunathan@okhdfcbank'"}) returning id`);
 sql(`update public.business set host_states_at = now(), host_states = '{first_aid,smoke_free,separate_area,parents_watch}', host_answers = '{"smoke_free":true,"pets":false,"air_purifier":false,"camera":true,"first_aid":true,"separate_area":true,"parents_watch":true}', status = 'live', published_at = now() where id = '${biz}'`);
 const code = sql(`select page_code from public.business where id = '${biz}'`);
 // A second class page (draft) so the page switcher shows.
-sql(`insert into public.business (owner_id, type, category, category_other, name, location_kind, tower_id, audience, bio)
+if (NORMAL) sql(`insert into public.business (owner_id, type, category, category_other, name, location_kind, tower_id, audience, bio)
+  values ('${host.id}', 'class', 'other', 'Shlokas', 'Sanskrit Shlokas', 'clubhouse', null, '{everyone}', 'Shlokas.')`);
+else sql(`insert into public.business (owner_id, type, category, category_other, name, location_kind, tower_id, audience, bio)
   values ('${host.id}', 'class', 'other', 'Sanskrit shlokas and Vedic chanting', 'Sanskrit Shlokas', 'clubhouse', null, '{everyone}', 'Shlokas.')`);
-const B1 = "Bharatanatyam Beginners — Saturday & Sunday Morning Batch";
-const batch = sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle, day_times, fee_by_days)
+const B1 = NORMAL ? "Beginners" : "Bharatanatyam Beginners — Saturday & Sunday Morning Batch";
+const dow = ((new Date(`${TODAY}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
+const daysFrom = (d) => `{${[0, 2, 4].map((n) => ((d - 1 + n) % 7) + 1).sort().join(",")}}`;
+const newBatch = (name, days, from, to, age, seats, fee) => sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+  values ('${biz}', ${q(name)}, '${days}', '${from}', '${to}', '${age}', ${seats}, ${fee}, 'monthly') returning id`);
+const batch = NORMAL ? newBatch(B1, daysFrom(dow), "17:00", "18:00", "8-10", 14, 1500) : sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle, day_times, fee_by_days)
   values ('${biz}', ${q(B1)}, '{1,2,3,4,5,6,7}', '06:30', '07:30', '8-10', 60, 100000, 'monthly', '{"6": ["09:30", "11:00"], "7": ["09:30", "11:00"]}', '{"1": 25000, "2": 45000, "3": 60000}') returning id`);
+const more = NORMAL ? [newBatch("Intermediate", daysFrom(dow), "18:15", "19:15", "11-13", 14, 1800), newBatch("Grown-ups", daysFrom((dow % 7) + 1), "07:00", "08:00", "adults", 12, 2000)] : [];
 // Second batch: 1 seat, free, per class (the "Free" and "1 seat" cases).
-sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
+if (!NORMAL) sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
   values ('${biz}', 'Vocal', '{2,4}', '17:00', '18:00', 'adults', 1, 0, 'per_session') returning id`);
-const kids = [
-  ["Venkata Sai Lakshmi Narasimha", "Thirumalai Ramachandran Iyengar", parentM, parent.id],
-  ["Om", "Thirumalai Ramachandran Iyengar", parentM, parent.id],
-  ["Aadhya", "Priyadarshini Chandrasekharan-Venkataraman", mob(), null],
-  [null, "Gurpreet Kaur", mob(), null],
-  ["Zoya", null, mob(), null],
-];
-for (let i = 0; i < 25; i++) kids.push([["Aarav", "Diya", "Ishaan", "Kiara", "Vihaan"][i % 5] + (i > 4 ? ` ${String.fromCharCode(65 + i)}` : ""), `Parent ${i}`, mob(), null]);
-for (const [child, par, ph, pid] of kids) {
+const kids = NORMAL
+  ? [[KID1, "Neha Verma", parentM, parent.id], ["Kabir", "Anita Rao", mob(), null], [null, "Gurpreet Kaur", mob(), null],
+     ...["Aarav", "Diya", "Ishaan", "Kiara", "Vihaan", "Anaya", "Dev", "Myra", "Zoya"].map((k, i) => [k, ["Asha", "Ritu", "Sunil", "Kavya", "Rohit", "Pooja", "Manish", "Farah", "Leena"][i], mob(), null])]
+  : [
+      [KID1, "Thirumalai Ramachandran Iyengar", parentM, parent.id],
+      [KID2, "Thirumalai Ramachandran Iyengar", parentM, parent.id],
+      ["Aadhya", "Priyadarshini Chandrasekharan-Venkataraman", mob(), null],
+      [null, "Gurpreet Kaur", mob(), null],
+      ["Zoya", null, mob(), null],
+    ];
+if (!NORMAL) for (let i = 0; i < 25; i++) kids.push([["Aarav", "Diya", "Ishaan", "Kiara", "Vihaan"][i % 5] + (i > 4 ? ` ${String.fromCharCode(65 + i)}` : ""), `Parent ${i}`, mob(), null]);
+const enrol = (batchId, [child, par, ph, pid], days) =>
   sql(`with s as (insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
          values ('${biz}', '${ph}', ${par ? q(par) : "null"}, ${child ? q(child) : "null"}, '8-10', ${pid ? `'${pid}'` : "null"}, ${pid ? "'parent_confirmed'" : "'host_only'"}) returning id)
-       insert into public.enrollment (batch_id, student_id, joined_on) select '${batch}', s.id, '${addDays(TODAY, -75)}' from s`);
-}
-const enr = sql(`select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name = 'Venkata Sai Lakshmi Narasimha'`);
-sql(`update public.enrollment set discount_pct = 15, discount_reason = 'Second child · joined in the first week' where id = '${enr}'`);
+       insert into public.enrollment (batch_id, student_id, joined_on) select '${batchId}', s.id, '${addDays(TODAY, -days)}' from s`);
+for (const kid of kids) enrol(batch, kid, 75);
+const NAMES2 = ["Advik", "Sara", "Reyansh", "Tara", "Arjun", "Nitya", "Yash", "Ira", "Rudra", "Meher", "Kunal", "Pihu"];
+for (const b of more) for (const n of NAMES2) enrol(b, [n, `${n}'s parent`, mob(), null], 60);
+const enr = sql(`select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name = ${q(KID1)}`);
+sql(`update public.enrollment set discount_pct = 15, discount_reason = '${NORMAL ? "sibling" : "Second child · joined in the first week"}' where id = '${enr}'`);
 sql(`update public.enrollment set discount_off = 12500, discount_reason = 'sibling' where id = (select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name = 'Om')`);
-sql(`update public.enrollment set status = 'trial' where id in (select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name like 'Kiara%' )`);
+if (!NORMAL) sql(`update public.enrollment set status = 'trial' where id in (select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name like 'Kiara%' )`);
 // Attendance: last 60 days, mixed.
 sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, absent_reason, reason_by, marked_by)
      select '${batch}', e.id, e.student_id, d::date, case when random() < 0.2 then 'absent' else 'present' end, null, null, '${host.id}'
        from public.enrollment e, generate_series('${addDays(TODAY, -60)}'::date, '${addDays(TODAY, -1)}'::date, interval '1 day') d
       where e.batch_id = '${batch}' and e.status = 'active' and random() < 0.9 on conflict do nothing`);
 // Today: half marked.
-sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, marked_by)
+if (!NORMAL) sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, marked_by)
      select '${batch}', e.id, e.student_id, '${TODAY}', 'present', '${host.id}' from public.enrollment e where e.batch_id = '${batch}' and e.status = 'active' and random() < 0.5 on conflict do nothing`);
 // Notices: late today, absent (sick), leave for 3 weeks.
-const ns = sql(`select e.id || ',' || e.student_id from public.enrollment e where e.batch_id = '${batch}' and e.status = 'active' limit 3`).split("\n");
-const kinds = [["late", TODAY, TODAY, null], ["absent", TODAY, TODAY, "sick"], ["leave", addDays(TODAY, 1), addDays(TODAY, 21), "travel"]];
+const ns = sql(`select e.id || ',' || e.student_id from public.enrollment e where e.batch_id = '${batch}' and e.status = 'active' limit ${NORMAL ? 1 : 3}`).split("\n");
+const kinds = NORMAL ? [["absent", TODAY, TODAY, "sick"]] : [["late", TODAY, TODAY, null], ["absent", TODAY, TODAY, "sick"], ["leave", addDays(TODAY, 1), addDays(TODAY, 21), "travel"]];
 ns.forEach((r, i) => { const [e, s] = r.split(","); const [k, f, t, why] = kinds[i]; sql(`insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to, reason) values ('${biz}', '${batch}', '${e}', '${s}', '${k}', '${f}', '${t}', ${why ? q(why) : "null"})`); });
-sql(`insert into public.batch_time_change (batch_id, session_date, start_time, end_time) values ('${batch}', '${addDays(TODAY, 2)}', '19:30', '21:00'), ('${batch}', '${TODAY}', '07:00', '08:30')`);
+if (!NORMAL) sql(`insert into public.batch_time_change (batch_id, session_date, start_time, end_time) values ('${batch}', '${addDays(TODAY, 2)}', '19:30', '21:00'), ('${batch}', '${TODAY}', '07:00', '08:30')`);
 // S13c: Scheduling on; today also has a 2nd class (part marked) and a class for chosen students (the longest names).
-sql(`insert into public.host_tool (profile_id, tool, enabled) values ('${host.id}', 'scheduling', true) on conflict do nothing`);
+if (!NORMAL) sql(`insert into public.host_tool (profile_id, tool, enabled) values ('${host.id}', 'scheduling', true) on conflict do nothing`);
 const slotOf = (from, to, picked) => sql(`insert into public.batch_extra_slot (batch_id, session_date, start_time, end_time, picked_only, created_by) values ('${batch}', '${TODAY}', '${from}', '${to}', ${picked}, '${host.id}') returning id`);
-const slot2 = slotOf("18:00", "19:15", false);
-const slot3 = slotOf("20:00", "21:30", true);
-sql(`insert into public.extra_slot_student (slot_id, enrollment_id) select '${slot3}', e.id from public.enrollment e where e.batch_id = '${batch}' order by e.id = '${enr}' desc, e.id limit 4`);
-sql(`insert into public.attendance_extra (slot_id, enrollment_id, student_id, batch_id, session_date, status, marked_by)
+const slot2 = NORMAL ? "" : slotOf("18:00", "19:15", false);
+const slot3 = NORMAL ? "" : slotOf("20:00", "21:30", true);
+if (!NORMAL) sql(`insert into public.extra_slot_student (slot_id, enrollment_id) select '${slot3}', e.id from public.enrollment e where e.batch_id = '${batch}' order by e.id = '${enr}' desc, e.id limit 4`);
+if (!NORMAL) sql(`insert into public.attendance_extra (slot_id, enrollment_id, student_id, batch_id, session_date, status, marked_by)
      select '${slot2}', e.id, e.student_id, '${batch}', '${TODAY}', case when e.id = '${enr}' then 'present' else 'absent' end, '${host.id}' from public.enrollment e where e.batch_id = '${batch}' and e.status = 'active' order by e.id = '${enr}' desc, e.id limit 6`);
 // S13c run 2: the first class is full (30 children, 30 seats) with a waitlist (one waiting, one offered), and "Vocal"
 // is full too. A pause on Om's fee. The 3-week leave above also shows the "Pause the fee?" offer.
-sql(`update public.batch set capacity = (select count(*) from public.enrollment e where e.batch_id = '${batch}' and e.status <> 'left') where id = '${batch}'`);
+if (!NORMAL) sql(`update public.batch set capacity = (select count(*) from public.enrollment e where e.batch_id = '${batch}' and e.status <> 'left') where id = '${batch}'`);
 const waiter = await signIn(mob(), "Priyadarshini", "Chandrasekharan-Venkataraman");
-sql(`insert into public.waitlist_entry (business_id, batch_id, profile_id, for_self, child_first_name, age_band, child_key, status, offered_at) values
+if (!NORMAL) sql(`insert into public.waitlist_entry (business_id, batch_id, profile_id, for_self, child_first_name, age_band, child_key, status, offered_at) values
   ('${biz}', '${batch}', '${parent.id}', false, 'Venkata Subrahmanya Sharma', '8-10', 'k1', 'offered', now()),
   ('${biz}', '${batch}', '${waiter.id}', false, 'Aadhya', '5-7', 'k2', 'waiting', null)`);
 const enrOm = sql(`select e.id from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${batch}' and s.child_first_name = 'Om'`);
 const M = TODAY.slice(0, 7);
-sql(`insert into public.fee_pause (enrollment_id, month, date_from, date_to, created_by) values ('${enrOm}', '${M}-01', '${M}-08', '${M}-16', '${host.id}')`);
+if (!NORMAL) sql(`insert into public.fee_pause (enrollment_id, month, date_from, date_to, created_by) values ('${enrOm}', '${M}-01', '${M}-08', '${M}-16', '${host.id}')`);
 // Other live listings for Home (food, services, made, event; no photos).
 const others = [
   ["class", "tuition", "Maths & Science Tuition for Classes 6–10 (CBSE & ICSE)"],
@@ -180,7 +207,7 @@ sql(`insert into public.menu_item (business_id, name, price_paise, veg_mark, all
   ('${food}', 'Kesar kulfi', 8000, 'veg', '{milk}'),
   ('${food}', 'Egg puffs', 2500, 'egg', '{egg,gluten}')`);
 const plan = sql(`insert into public.tiffin_plan (business_id, name, meals_per_day, days, price_paise) values ('${food}', 'Lunch tiffin', 1, '{1,2,3,4,5,6}', 300000) returning id`);
-const TIFFIN_TOKEN = "v2aShotsTiffinInviteToken0000001";
+const TIFFIN_TOKEN = `v2aShotsTiffinInviteToken${RUN}`;
 sql(`insert into public.tiffin_subscriber (plan_id, business_id, first_name, tower_id, start_on, invite_hash, invite_expires_at)
   values ('${plan}', '${food}', 'Thirumalai', (select id from public.tower where code = 'A6'), '${TODAY}', private.token_hash('${TIFFIN_TOKEN}'), now() + interval '30 days')`);
 const svc = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states_at, status, published_at)
@@ -208,10 +235,10 @@ for (const [day, qty, paid] of [[TODAY, 12, false], [TODAY, 3, true], [TODAY, 1,
 logOrder(made, "catalog_job", "job_on", "catalog_job_line", "job_id", "catalog_item", "item_id", TODAY, 2, LONG, false);
 const codeOf = (id) => sql(`select page_code from public.business where id = '${id}'`);
 const foodCode = codeOf(food), svcCode = codeOf(svc), madeCode = codeOf(made);
-const JOIN_TOKEN = "v2aShotsJoinInviteToken000000001";
+const JOIN_TOKEN = `v2aShotsJoinInviteToken00${RUN}`;
 sql(`insert into public.roster_invite (student_id, token_hash, created_by, expires_at)
-  select s.id, private.token_hash('${JOIN_TOKEN}'), '${host.id}', now() + interval '30 days' from public.student s where s.business_id = '${biz}' and s.child_first_name = 'Aadhya'`);
-const CLAIM_TOKEN = "v2aShotsClaimToken00000000000001";
+  select s.id, private.token_hash('${JOIN_TOKEN}'), '${host.id}', now() + interval '30 days' from public.student s where s.business_id = '${biz}' and s.child_first_name = '${NORMAL ? "Kabir" : "Aadhya"}'`);
+const CLAIM_TOKEN = `v2aShotsClaimToken0000000${RUN}`;
 const draft = sql(`select id from public.business where owner_id = '${host.id}' and name = 'Sanskrit Shlokas'`);
 sql(`insert into public.claim_token (business_id, token_hash, created_by, expires_at) values ('${draft}', private.token_hash('${CLAIM_TOKEN}'), '${host.id}', now() + interval '7 days')`);
 sql(`update public.idea set status = 'published', published_at = coalesce(published_at, now())`);
@@ -249,11 +276,31 @@ try {
   console.error("admin sign-in failed (admin screens skipped):", String(e).slice(0, 200));
 }
 
+// R1: events (coming, over, cancelled, a competition with a result), levels, offers and stars, so their screens get shots.
+sql(`update private.app_setting set value = 'on' where key in ('events', 'competitions', 'levels_badges', 'ratings', 'recommendations', 'families_campaigns')`);
+sql(`insert into public.host_tool (profile_id, tool, enabled) select '${host.id}', t, true from unnest('{events,levels_badges,families_campaigns}'::text[]) t on conflict (profile_id, tool) do update set enabled = true`);
+const newEvent = (name, off, extra = {}) => sql(`insert into public.event (business_id, name, about, kind, start_date, end_date, start_time, end_time, place, age_band, seats, price, status, cancelled_at, competition)
+  values ('${biz}', ${q(name)}, 'Bring a dupatta and water. Parents may stay and watch.', 'event', '${addDays(TODAY, off)}', '${addDays(TODAY, off)}', '17:00', '19:00', 'clubhouse', '8-10', 40, 200, '${extra.off ? "cancelled" : "on"}', ${extra.off ? "now()" : "null"}, ${!!extra.competition}) returning id`);
+const evNext = newEvent(NORMAL ? "Winter dance evening" : "Tulip Violet Winter Festival: Dance, Music and Food Evening", 9);
+const evOver = newEvent("Diwali practice", -6);
+const evOff = newEvent("Terrace rehearsal", 4, { off: true });
+const evWon = newEvent("Kathak competition", -3, { competition: true });
+for (const e of [evNext, evOver, evOff]) sql(`insert into public.event_rsvp (event_id, profile_id, answer, adults, children) values ('${e}', '${parent.id}', 'going', 1, 1)`);
+const wonBy = sql(`insert into public.event_rsvp (event_id, profile_id, answer, adults, children) values ('${evWon}', '${parent.id}', 'going', 1, 1) returning id`);
+const entry = sql(`insert into public.event_entry (rsvp_id, child_first_name, text_version, locale, result, result_on) values ('${wonBy}', 'Riya', 'child-4', 'en', 'first', '${TODAY}') returning id`);
+["First steps", "Hands and footwork", "On stage"].forEach((n, i) => sql(`insert into public.batch_level (batch_id, sort, name) values ('${batch}', ${i + 1}, ${q(n)})`));
+sql(`insert into public.progress_consent (enrollment_id, profile_id, text_version, locale) values ('${enr}', '${parent.id}', 'child-3', 'en') on conflict do nothing;
+     insert into public.student_level select '${enr}', l.id, '${TODAY}' from public.batch_level l where l.batch_id = '${batch}' and l.sort <= 2;`);
+for (const [i, stars] of [5, 5, 4, 5, 4, 5].entries()) {
+  const id = i ? sql(`insert into auth.users (id, phone, phone_confirmed_at, aud, role) values (gen_random_uuid(), '91${mob()}', now(), 'authenticated', 'authenticated') returning id`) : parent.id;
+  sql(`insert into public.page_rating (business_id, profile_id, overall, teaching) values ('${biz}', '${id}', ${stars}, ${stars})`);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Screens
 // ---------------------------------------------------------------------------------------------------------------------
 const guest = null;
-const SCREENS = [
+const list = [
   ["welcome", guest, "/welcome", { fresh: true }],
   ["onboarding", guest, "/onboarding", { fresh: true }],
   ["onboarding-resident", guest, "/onboarding/resident", { fresh: true }],
@@ -369,6 +416,32 @@ const SCREENS = [
   ["made-catalog", madeHost, "/host/catalog"],
   ["made-jobs", madeHost, "/host/catalog/jobs"],
   ["made-payments", madeHost, "/host/catalog/payments"],
+  // R1: screens no earlier run had a picture of.
+  ["event", parent, `/event/${evNext}`],
+  ["event-over", parent, `/event/${evOver}`],
+  ["event-off", parent, `/event/${evOff}`],
+  ["event-guest", guest, `/event/${evNext}`],
+  ["certificate", parent, `/event/certificate/${entry}`],
+  ["host-events", host, "/host/events"],
+  ["host-event", host, `/host/events/${evNext}`],
+  ["host-event-new", host, `/host/events/new?p=${biz}`],
+  ["host-event-results", host, `/host/events/${evWon}/results`],
+  ["host-clubhouse", host, "/host/events/clubhouse"],
+  ["host-levels", host, `/host/batches/${batch}/levels`],
+  ["host-families", host, "/host/families"],
+  ["host-offers", host, "/host/campaigns"],
+  ["host-ratings", host, "/host/ratings"],
+  ["host-agreement", host, "/host/agreement"],
+  ["rate", parent, `/activities/rate/${code}`],
+  ["progress", parent, `/activities/progress/${enr}`],
+  ["profile-consents", parent, "/profile/consents"],
+  ["profile-data", parent, "/profile/data"],
+  ["profile-delete", parent, "/profile/delete"],
+  ["profile-ratings", parent, "/profile/ratings"],
+  ["report", parent, `/report/${code}`],
+  ["not-here", parent, "/nothing-here"],
+  ["not-here-page", guest, "/p/zzzzzz/gone"],
+  ["lang-sheet", parent, "/", { click: '[data-testid="lang-button"]' }],
   ...(adminOk
     ? [
         ["admin", admin, "/admin"],
@@ -383,15 +456,25 @@ const SCREENS = [
         ["admin-import", admin, "/admin/import"],
       ]
     : []),
-].filter(([slug]) => !only.length || only.includes(slug));
-
-const ALL_ENVS = [
-  { name: "en-320", locale: "en", text: null },
-  { name: "hi-big-320", locale: "hi", text: "large" },
-  { name: "hi-320", locale: "hi", text: null },
-  { name: "en-big-320", locale: "en", text: "large" },
 ];
-const ENVS = envsArg.length ? ALL_ENVS.filter((e) => envsArg.includes(e.name)) : ALL_ENVS.slice(0, 2);
+  const people = { host, parent, waiter, foodHost, svcHost, madeHost, admin };
+  const keyOf = (p) => (p ? Object.keys(people).find((k) => people[k] === p) : null);
+  const states = {};
+  for (const [k, p] of Object.entries(people)) states[k] = await p.ctx.storageState();
+  const skip = NORMAL ? /^(attendance-(slot|slot-tell|chosen)|message-chosen|waitlist|pause)/ : /^$/;
+  return { code, batch, enr, biz, states, screens: list.filter(([slug]) => !skip.test(slug)).map(([slug, who, path, opts]) => [slug, opts?.as ?? keyOf(who), path, opts ?? {}]) };
+}
+const state = saved ?? (await seedAndList());
+if (arg("save")) writeFileSync(arg("save"), JSON.stringify(state));
+const { code, batch, enr, biz } = state;
+const SCREENS = state.screens.filter(([slug]) => !only.length || only.includes(slug));
+
+
+const ENVS = (envsArg.length ? envsArg : ["en-320", "hi-big-320"]).map((name) => {
+  const m = name.match(/^(en|hi)(-big)?-(\d+)$/);
+  if (!m) throw new Error(`bad env: ${name}`);
+  return { name, locale: m[1], text: m[2] ? "large" : null, width: Number(m[3]) };
+});
 
 async function checks(page) {
   return page.evaluate(() => {
@@ -434,16 +517,15 @@ mkdirSync(out, { recursive: true });
 const report = {};
 for (const env of ENVS) {
   if (!flat) mkdirSync(`${out}/${env.name}`, { recursive: true });
-  for (const [slug, who0, path, opts] of SCREENS) {
-    const who = opts?.as === "parent" ? parent : who0;
-    const ctx = who ? who.ctx : await browser.newContext({ hasTouch: true, isMobile: true });
-    const cookies = [{ name: "NEXT_LOCALE", value: env.locale, url: base }];
+  const queue = [...SCREENS];
+  const shoot = async ([slug, who, path, opts]) => {
+    const phone = env.width < 1024;
+    const height = env.width <= 320 ? 640 : phone ? 844 : 900;
+    const ctx = await browser.newContext({ hasTouch: phone, isMobile: phone, viewport: { width: env.width, height }, storageState: who ? state.states[who] : undefined });
+    const cookies = [{ name: "NEXT_LOCALE", value: env.locale, url: base }, { name: "aangan_text", value: env.text ?? "normal", url: base }];
     if (!opts?.fresh) cookies.push({ name: "aangan_onboarded", value: "1", url: base });
     await ctx.addCookies(cookies);
-    if (env.text) await ctx.addCookies([{ name: "aangan_text", value: env.text, url: base }]);
-    else await ctx.clearCookies({ name: "aangan_text" }).catch(() => {});
     const page = await ctx.newPage();
-    await page.setViewportSize({ width: 320, height: 640 });
     const r = { path };
     try {
       const resp = await page.goto(base + path, { waitUntil: "networkidle", timeout: 30_000 });
@@ -469,15 +551,15 @@ for (const env of ENVS) {
           el.textContent = el.textContent.replace(/[6-9]\d{4} ?\d{5}/g, "XXXXX XXXXX");
         }
       });
-      await page.screenshot({ path: flat ? `${out}/${slug}-${env.name}.png` : `${out}/${env.name}/${slug}.png`, fullPage: !opts?.click });
+      await page.screenshot({ path: flat ? `${out}/${slug}-${env.name}.png` : `${out}/${env.name}/${slug}.png`, fullPage: !opts?.click && !firstScreen });
     } catch (e) {
       r.error = String(e).slice(0, 300);
     }
     report[`${env.name}/${slug}`] = r;
-    await page.close();
-    if (!who) await ctx.close();
+    await ctx.close();
     process.stdout.write(".");
-  }
+  };
+  await Promise.all(Array.from({ length: workers }, async () => { for (let s = queue.shift(); s; s = queue.shift()) await shoot(s); }));
 }
 writeFileSync(`${out}/report.json`, JSON.stringify({ code, batch, enr, biz, report }, null, 2));
 console.log(`\nscreens: ${SCREENS.length} × ${ENVS.length}; report: ${out}/report.json`);

@@ -9,8 +9,10 @@ import { sanitizePath } from "../privacy";
  * leaves the phone, whatever is switched on in the PostHog dashboard.
  */
 // S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
-export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved", "more_row_tap"]);
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved", "more_row_tap", "prompt_shown", "help_opened"]);
 const oneOf = (...a: string[]) => (v: unknown) => a.includes(v as string);
+/** A fixed word from our own code ("tips", "host-fees"): letters and hyphens, short. Never typed text or an id. */
+const word = (v: unknown) => typeof v === "string" && v.length <= 40 && /^[a-z]+(-[a-z]+)*$/.test(v);
 const count = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1000;
 /**
  * Events that keep no place (no ids, counts, page) — only PostHog's own technical fields, plus the listed properties
@@ -28,6 +30,11 @@ const KEEP: Record<string, Record<string, (v: unknown) => boolean>> = {
   demand_sent: {},
   filter_used: { group: oneOf("age", "day", "time", "price", "seats") },
   listing_saved: {},
+  // R1 (E.3): only the row's fixed name. Before, the event also carried the whole page address with its ids.
+  more_row_tap: { row: word },
+  // R1 (PLAN.md §14): which card asked and the answer; which screen's "Need help?" was opened. Fixed words only.
+  prompt_shown: { prompt: oneOf("alerts", "install", "passkey", "tools"), answer: oneOf("shown", "yes", "not_now") },
+  help_opened: { screen: word },
 };
 
 const URL_KEY = /url|pathname|referr/i;

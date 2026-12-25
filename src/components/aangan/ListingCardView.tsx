@@ -1,6 +1,6 @@
 import { Bookmark, MapPin } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import type { CategoryKey } from "@/design/tokens";
 import { cn } from "@/lib/utils";
 import { CategoryIcon, categoryClasses } from "./CategoryIcon";
@@ -55,117 +55,121 @@ export type ListingCardProps = ListingCardData & {
   note?: string;
   className?: string;
   testId?: string;
+  /** R1: the page's code, so its name can travel from the card to the page. Once per screen, or left out. */
+  travels?: string;
 };
+
+const OPEN_PAGE = ["open-page"];
+
+/**
+ * R1 motion · a page opened from its card: the name moves from the card to the top of the page (220 ms), where the
+ * browser can. Only for a tap on the card; Back and every other road stay still, and nothing waits for it.
+ */
+export function PageName({ code, children }: { code?: string; children: ReactNode }) {
+  if (!code) return children;
+  return (
+    <ViewTransition name={`page-${code}`} share={{ "open-page": "page-name", default: "none" }} default="none">
+      {children}
+    </ViewTransition>
+  );
+}
 
 /**
  * ListingCardView — S9c V-2: a compact rectangle (about 3 per screen at 320 px). Text on the left, one photo
- * thumbnail on the right (or the category icon on its tint when there is no photo); text is never on the photo.
- * The whole card opens the page; the big gallery lives there. Save sits in a contrast pill with a 1px border so it
- * reads on a pure-white or pure-black photo. Every number shown comes from props.
+ * thumbnail on the right. R1: without a photo there is no picture box, only the category's small sign beside the host's name.
+ * The whole card opens the page; the big gallery lives there. R1: Save stands at the bottom right of
+ * the card, never on a photo. Every number shown comes from props.
  * S9: no "use client" and no next-intl import (that would pull the language provider into the page bundle), so the
  * server-rendered feed ships no JS for it. Client screens use ListingCard, which passes useTranslations' t.
  */
 export function ListingCardView({ t, ...props }: ListingCardProps & { t: ListingT }) {
-  const { title, hostName, category, place, ageBand, when, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId } = props;
+  const { title, hostName, category, place, ageBand, when, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId, travels } = props;
   const c = categoryClasses[category];
+  const hasSave = !!saveSlot || !!onSaveChange;
   const showRating = rating && rating.count >= MIN_RATINGS;
 
   return (
-    <article className={cn("relative flex gap-3 rounded-card bg-surface p-3 shadow-card", className)} data-testid={testId}>
-      <div className="min-w-0 flex-1 space-y-1">
-        <h3 className="line-clamp-2 text-body font-semibold leading-snug text-ink break-words">
-          {href ? (
-            <Link href={href} prefetch={false} className="after:absolute after:inset-0 after:rounded-card after:content-['']">
-              {title}
-            </Link>
-          ) : onOpen ? (
-            <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:rounded-card after:content-['']">
-              {title}
-            </button>
-          ) : (
-            title
-          )}
-        </h3>
+    <article className={cn("relative rounded-card bg-surface p-4 shadow-card", className)} data-testid={testId}>
+      <div className="flex gap-3">
+        <div className={cn("min-w-0 flex-1 space-y-0.5", hasSave && !price && seatsLeft === undefined && !photoUrl && "pr-10")}>
+          <PageName code={travels}>
+            <h3 className="line-clamp-2 font-display text-h2 leading-snug text-ink break-words">
+              {href ? (
+                <Link href={href} prefetch={false} transitionTypes={travels ? OPEN_PAGE : undefined} className="after:absolute after:inset-0 after:rounded-card after:content-['']">
+                  {title}
+                </Link>
+              ) : onOpen ? (
+                <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:rounded-card after:content-['']">
+                  {title}
+                </button>
+              ) : (
+                title
+              )}
+            </h3>
+          </PageName>
 
-        <p className="flex flex-wrap items-center gap-x-1.5 text-small text-ink-3">
-          <span className="min-w-0 break-words">{hostName}</span>
-          <span aria-hidden>·</span>
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3.5" aria-hidden />
-            {place.kind === "tower" ? t("tower", { code: place.code }) : t("clubhouse")}
-          </span>
-        </p>
-
-        {note && <p className="text-small font-semibold text-warn-ink">{note}</p>}
-
-        {(ageBand || when) && (
-          <p className="text-small text-ink-2 break-words">
-            {[ageBand && t("ages", { band: ageBand }), when].filter(Boolean).join(" · ")}
+          <p className="flex flex-wrap items-center gap-x-1.5 text-small text-ink-3">
+            <CategoryIcon category={category} className={cn("size-4 shrink-0", c.ink)} strokeWidth={2} />
+            <span className="min-w-0 break-words">{hostName}</span>
+            <span aria-hidden>·</span>
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="size-3.5" aria-hidden />
+              {place.kind === "tower" ? t("tower", { code: place.code }) : t("clubhouse")}
+            </span>
           </p>
-        )}
 
-        {showRating && (
-          <p className="break-words text-small font-semibold text-ink" data-testid="card-stars">{t(rating.learners ? "ratingMixed" : "rating", { rating: displayRating(rating.average), count: rating.count })}</p>
-        )}
+          {note && <p className="text-small font-semibold text-warn-ink">{note}</p>}
 
-        {counts && <p className="text-small text-ink-3">{t("counts", counts)}</p>}
+          {(ageBand || when) && <p className="text-small text-ink-2 break-words">{[ageBand && t("ages", { band: ageBand }), when].filter(Boolean).join(" · ")}</p>}
 
-        {towerKids !== undefined && towerKids > 0 && <p className="text-small text-ink-3">{t("towerKids", { count: towerKids })}</p>}
+          {showRating && (
+            <p className="break-words text-small font-semibold text-ink" data-testid="card-stars">
+              {t(rating.learners ? "ratingMixed" : "rating", { rating: displayRating(rating.average), count: rating.count })}
+            </p>
+          )}
 
-        {facts.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {facts.map((f) => (
-              <FactChip key={f} text={f} />
-            ))}
-          </div>
-        )}
+          {counts && <p className="text-small text-ink-3">{t("counts", counts)}</p>}
 
-        {(price || seatsLeft !== undefined) && (
-          <p className="flex flex-wrap items-baseline gap-x-2 pt-0.5">
-            {price === "free" ? (
-              <span className="num-value text-h2 leading-tight text-success-ink">{t("free")}</span>
-            ) : price ? (
-              <span className="min-w-0">
-                <span className="num-value text-h2 leading-tight text-ink">{price.value}</span>
-                {price.unit && <span className="ml-1 text-small text-ink-3">{price.unit}</span>}
-              </span>
-            ) : null}
-            {seatsLeft !== undefined && (
-              <span className={cn("text-small font-semibold", seatsLeft <= 2 ? "text-warn-ink" : "text-ink-2")}>
-                {t("seatsLeft", { count: seatsLeft })}
+          {towerKids !== undefined && towerKids > 0 && <p className="text-small text-ink-3">{t("towerKids", { count: towerKids })}</p>}
+
+          {facts.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {facts.map((f) => (
+                <FactChip key={f} text={f} />
+              ))}
+            </div>
+          )}
+        </div>
+        {photoUrl ? (
+          <div className={cn("relative size-21 shrink-0 self-start overflow-hidden rounded-chip", c.tint)} data-testid="card-thumb">
+            {/* eslint-disable-next-line @next/next/no-img-element -- remote space photos arrive in S4 via the storage adapter */}
+            <img src={photoUrl} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
+            {photoCount !== undefined && photoCount >= 2 && (
+              <span className="absolute bottom-1 left-1 rounded-pill border border-white/40 bg-ink/70 px-1.5 py-0.5 text-small font-semibold leading-none text-white tabular-nums" data-testid="card-photo-count">
+                {t("photoCount", { n: photoCount })}
               </span>
             )}
-          </p>
-        )}
-      </div>
-
-      <div className={cn("relative size-24 shrink-0 self-start overflow-hidden rounded-chip", c.tint)} data-testid="card-thumb">
-        {photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- remote space photos arrive in S4 via the storage adapter
-          <img src={photoUrl} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
-        ) : (
-          <div className={cn("grid size-full place-items-center", c.ink)}>
-            <CategoryIcon category={category} className="size-9 opacity-80" strokeWidth={1.75} />
-            <span className="sr-only">{t("noPhoto")}</span>
           </div>
-        )}
-        {photoUrl && photoCount !== undefined && photoCount >= 2 && (
-          <span className="absolute bottom-1 left-1 rounded-pill border border-white/40 bg-ink/70 px-1.5 py-0.5 text-small font-semibold leading-none text-white tabular-nums" data-testid="card-photo-count">
-            {t("photoCount", { n: photoCount })}
-          </span>
-        )}
+        ) : null}
       </div>
-      {/* Save: over the thumbnail's corner, above the card-wide link. */}
-      {saveSlot && <div className="absolute right-1.5 top-1.5 z-10">{saveSlot}</div>}
+      {(price || seatsLeft !== undefined || (hasSave && photoUrl)) && (
+        // The Save button stands at the end of this line, so the line keeps its height and leaves room for it.
+        <div className={cn("flex flex-wrap items-baseline gap-x-2 pt-1", hasSave && "min-h-8 pr-11")}>
+          {price === "free" ? (
+            <span className="num-value text-h2 leading-tight text-success-ink">{t("free")}</span>
+          ) : price ? (
+            <span className="min-w-0">
+              <span className="num-value text-h2 leading-tight text-ink">{price.value}</span>
+              {price.unit && <span className="ml-1 text-small text-ink-3">{price.unit}</span>}
+            </span>
+          ) : null}
+          {seatsLeft !== undefined && <span className={cn("text-small font-semibold", seatsLeft <= 2 ? "text-warn-ink" : "text-ink-2")}>{t("seatsLeft", { count: seatsLeft })}</span>}
+        </div>
+      )}
+      {saveSlot && <div className="absolute right-1 bottom-1 z-10">{saveSlot}</div>}
       {!saveSlot && onSaveChange && (
-        <button
-          type="button"
-          aria-pressed={saved}
-          aria-label={saved ? t("saved") : t("save")}
-          onClick={() => onSaveChange(!saved)}
-          className="pressable absolute right-1.5 top-1.5 z-10 grid size-11 place-items-center rounded-pill border border-ink/10 bg-white/90 text-ink shadow-card backdrop-blur-sm"
-        >
-          <Bookmark className={cn("size-5", saved && "fill-brand text-brand")} aria-hidden />
+        <button type="button" aria-pressed={saved} aria-label={saved ? t("saved") : t("save")} onClick={() => onSaveChange(!saved)} className="pressable absolute right-1 bottom-1 z-10 grid size-11 place-items-center rounded-pill text-ink-2">
+          <Bookmark className={cn("size-6", saved && "fill-brand text-brand")} aria-hidden />
         </button>
       )}
     </article>

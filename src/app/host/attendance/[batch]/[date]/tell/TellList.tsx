@@ -68,7 +68,7 @@ export function TellList({ storeKey, rows, backHref }: { storeKey: string; rows:
               <span className="block break-words text-body-strong text-ink">{r.title}</span>
               {r.sub && <span className="block break-words text-small text-ink-2">{r.sub}</span>}
               {done && (
-                <span className="mt-1 inline-block rounded-chip bg-success/10 px-2 py-0.5 text-small font-semibold text-success-ink" data-testid="tell-opened">
+                <span className="mt-1 inline-block rounded-chip bg-success-tint px-2 py-0.5 text-small font-semibold text-success-ink" data-testid="tell-opened">
                   {t("opened")}
                 </span>
               )}

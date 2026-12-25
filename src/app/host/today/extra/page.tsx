@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -35,8 +36,8 @@ const EXTRA_MAX_DAYS = 60;
 type Problem = (typeof PROBLEMS)[number];
 
 const chip =
-  "pressable inline-flex min-h-11 cursor-pointer items-center justify-center rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40";
-const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+  "pressable inline-flex min-h-11 cursor-pointer items-center justify-center rounded-pill border-[1.5px] border-line bg-surface px-3 text-body font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40";
+const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
 /** The batch's students (first name, else the parent's, else the number's last 4 digits). Never a flat. */
 async function loadPeople(supabase: SupabaseClient, batchId: string): Promise<{ id: string; name: string | null; tail: string }[]> {
@@ -125,7 +126,7 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
         <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
           <h1 className="font-display text-h1 text-ink">{t("whichBatch")}</h1>
           <p className="text-body text-ink-2">{t("intro")}</p>
-          <ul className="space-y-2" data-testid="extra-batches">
+          <ul className="lines" data-testid="extra-batches">
             {batches.map((b) => (
               <li key={b.id}>
                 <Link href={`/host/today/extra?batch=${b.id}`} prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card" data-testid="extra-batch">
@@ -245,17 +246,7 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
             {more ? (
               <>
                 <p className="mt-2 text-small text-ink-3">{t("anotherHint")}</p>
-                <label htmlFor="extra-later" className="mt-3 mb-1 block text-small font-semibold text-ink-2">{t("laterDate")}</label>
-                <input
-                  id="extra-later"
-                  type="date"
-                  name="later"
-                  min={addDays(last, 1)}
-                  max={farthest}
-                  defaultValue={laterWanted}
-                  className={input}
-                  data-testid="extra-later"
-                />
+                <DateField id="extra-later" name="later" label={t("laterDate")} labelClassName="mt-3 block text-small font-semibold text-ink-2" quick={false} min={addDays(last, 1)} max={farthest} defaultValue={laterWanted} data-testid="extra-later" />
                 <p className="mt-1 text-small text-ink-3">{t("laterHint", { date: dayDate(farthest, locale) })}</p>
               </>
             ) : (

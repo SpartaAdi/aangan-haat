@@ -11,8 +11,8 @@ export function StatTile({ value, label, tone = "default", className }: { value:
   return (
     <div className={cn("min-w-0 rounded-card bg-surface p-4 shadow-card", className)}>
       {/* Never wrap a number ("₹15,72, / 500" misreads, S7b audit): callers give the tile room instead. */}
-      <p className={cn("font-display text-h1 leading-none tabular-nums whitespace-nowrap", toneClass[tone])}>{value}</p>
-      <p className="mt-1.5 text-small text-ink-3">{label}</p>
+      <p className={cn("font-display text-display leading-none tabular-nums whitespace-nowrap", toneClass[tone])}>{value}</p>
+      <p className="mt-1.5 text-small text-ink-2">{label}</p>
     </div>
   );
 }

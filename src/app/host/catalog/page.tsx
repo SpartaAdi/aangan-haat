@@ -18,7 +18,7 @@ export const metadata = { title: "Your services" };
 export const dynamic = "force-dynamic";
 
 const check =
-  "pressable flex min-h-12 cursor-pointer items-center gap-3 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold";
+  "pressable flex min-h-12 cursor-pointer items-center gap-3 rounded-card border-[1.5px] border-line bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold";
 
 /**
  * S11b · Your services / Your items: what she offers and what it costs (each On / Off), then where (services) and
@@ -32,9 +32,8 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const serves = mine.serves_at ?? [];
   return (
     <>
-      <TopBar title={title} start={<Back href="/host" />} />
+      <TopBar main title={title} start={<Back href="/host" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{title}</h1>
         <Problem text={sp.e ? t("errGeneric") : null} />
         {(sp.saved === "1" || sp.where === "1" || sp.away) && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="catalog-saved">
@@ -116,7 +115,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               {mine.away_until ? t("awayOn", { date: dayMonth(mine.away_until, locale) }) : t("awayOff")}
             </span>
           </span>
-          <ChevronRight className="size-5 shrink-0 text-brand" aria-hidden />
+          <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
         </Link>
       </main>
     </>

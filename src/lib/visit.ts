@@ -1,0 +1,22 @@
+/**
+ * R1 · small things about a visit that no screen has to wait for. The root layout loads this file after the screen is
+ * up, so it costs no page its first load: the day counts, taps keep the visit open (one prompt per visit), the screen's
+ * fixed name for "I'm stuck", and the count of "Need help?" taps.
+ */
+import { getAnalytics } from "@/lib/adapters/analytics";
+import { watchVisit } from "@/lib/prompts/queue";
+import { screenName } from "@/lib/screen-name";
+
+let watching = false;
+
+export function arrived(pathname: string): void {
+  // The problem screen reads it from here: every page carries that screen, so it can't bring the list of names itself.
+  document.documentElement.dataset.screen = screenName(pathname);
+  if (watching) return;
+  watching = true;
+  watchVisit();
+  // "Need help?" on any screen (a plain link or a button, marked data-help) counts as help_opened + the screen's name.
+  document.addEventListener("click", (e) => {
+    if ((e.target as Element | null)?.closest?.("[data-help]")) getAnalytics().track("help_opened", { screen: screenName(location.pathname) });
+  });
+}

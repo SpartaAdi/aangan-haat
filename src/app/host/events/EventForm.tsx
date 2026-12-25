@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import { Problem, input, label } from "@/app/host/food/ui";
 import { SubmitButton } from "@/components/aangan/SubmitButton";
@@ -13,7 +14,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { contentProblem } from "@/lib/host/content";
 
 const chip =
-  "pressable inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
+  "pressable inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-line bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
 const radio = "size-5 shrink-0 accent-brand";
 const hint = "text-small text-ink-2";
 
@@ -90,13 +91,9 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
         </div>
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-            <div className="min-w-0 space-y-1.5">
-              <label htmlFor="start_date" className={label}>{t("date")}</label>
-              <input id="start_date" name="start_date" type="date" className={input} defaultValue={scored ? saved.start_date : v.start_date} min={event && event.start_date < today ? event.start_date : today} max={addDays(today, 365)} readOnly={scored} required />
-            </div>
+            <DateField id="start_date" name="start_date" label={t("date")} labelClassName={label} defaultValue={scored ? saved.start_date : v.start_date} min={event && event.start_date < today ? event.start_date : today} max={addDays(today, 365)} readOnly={scored} required />
             <div className="hidden min-w-0 space-y-1.5 group-has-[[value=camp]:checked]/form:block" data-testid="last-day">
-              <label htmlFor="end_date" className={label}>{t("lastDay")}</label>
-              <input id="end_date" name="end_date" type="date" className={input} defaultValue={v.end_date} min={today} max={addDays(today, 365 + CAMP_DAYS)} />
+              <DateField id="end_date" name="end_date" label={t("lastDay")} labelClassName={label} defaultValue={v.end_date} min={today} max={addDays(today, 365 + CAMP_DAYS)} />
             </div>
           </div>
           <p className={`${hint} hidden group-has-[[value=camp]:checked]/form:block`}>{t("campHint", { n: CAMP_DAYS })}</p>
@@ -202,7 +199,7 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
         <SubmitButton
           label={event ? t("save") : t("publish")}
           busy={te("saving")}
-          className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card disabled:opacity-60"
+          className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white disabled:opacity-60"
           testId="event-save"
         />
         {!event && <p className={hint}>{t("publishNote")}</p>}

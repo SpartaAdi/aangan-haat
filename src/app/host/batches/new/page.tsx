@@ -20,9 +20,8 @@ export default async function NewBatchPage() {
   const [t, { styles, fallback }, features] = await Promise.all([getTranslations("roster"), batchStyles(page), loadFeatures()]);
   return (
     <>
-      <TopBar title={t("newTitle")} start={<BackToBatches />} />
+      <TopBar main title={t("newTitle")} start={<BackToBatches />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("newTitle")}</h1>
         <p className="text-body text-ink-2">{t("intro")}</p>
         <BatchForm id={null} initial={null} styles={styles} fallbackStyle={fallback} feeTypes={features.fee_types} />
       </main>

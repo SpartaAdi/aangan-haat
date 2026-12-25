@@ -16,7 +16,7 @@ const DONE = ["sentPaused", "sentChild", "sent", "already"] as const;
 const PROBLEMS = ["pick", "limit", "limit_child", "own", "gone", "failed"] as const;
 
 const chip =
-  "pressable flex min-h-12 cursor-pointer items-center gap-3 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
+  "pressable flex min-h-12 cursor-pointer items-center gap-3 rounded-card border-[1.5px] border-line bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand";
 
 /**
  * /report/<code> (S12a Part 6): a quiet "Report this page" link at the foot of every public page lands here.
@@ -35,19 +35,18 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
 
   return (
     <>
-      <TopBar title={t("title")} />
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <div aria-hidden className="grid size-14 place-items-center rounded-pill bg-chip-neutral text-ink-2">
+      <TopBar main title={t("title")} />
+      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-4 pb-12">
+        <div aria-hidden className="grid size-14 place-items-center rounded-pill bg-sand text-ink-2">
           <Flag className="size-7" />
         </div>
-        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
 
         {done ? (
-          <p role="status" className="rounded-card bg-success/10 p-3 text-body font-semibold text-success-ink" data-testid="report-done" data-r={done}>
+          <p role="status" className="rounded-card bg-success-tint p-3 text-body font-semibold text-success-ink" data-testid="report-done" data-r={done}>
             {t(done, { ref })}
           </p>
         ) : problem === "limit_child" ? (
-          <div role="alert" className="space-y-2 rounded-card bg-danger/10 p-3" data-testid="report-problem" data-r={problem}>
+          <div role="alert" className="space-y-2 rounded-card bg-danger-tint p-3" data-testid="report-problem" data-r={problem}>
             <p className="text-body font-semibold text-danger">{t("limit_child")}</p>
             <p className="text-body font-semibold text-ink" data-testid="report-112">{t("limitChild112")}</p>
             <a href="/contact" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="report-grievance">
@@ -55,7 +54,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
             </a>
           </div>
         ) : problem && problem !== "pick" ? (
-          <p role="alert" className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="report-problem" data-r={problem}>
+          <p role="alert" className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" data-testid="report-problem" data-r={problem}>
             {t(problem)}
           </p>
         ) : !account ? (
@@ -92,7 +91,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
                 name="note"
                 maxLength={300}
                 rows={3}
-                className="block w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand"
+                className="block w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-2 text-body text-ink outline-none focus:border-brand"
                 data-testid="report-note"
               />
               <span className="block text-small text-ink-3">{t("textHint")}</span>

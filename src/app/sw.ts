@@ -11,12 +11,53 @@ declare global {
 
 declare const self: ServiceWorkerGlobalScope;
 
+/**
+ * R1 · An installed copy updates cleanly and never mixes old and new files. A release gives every script and style file
+ * a new name, so a file is only right for the version that named it:
+ * 1. a screen that is still open from the old version finds its own old files (kept here for one release);
+ * 2. saved pages of the old version go away with it: after an update nobody sees an old screen with new files.
+ */
+const FILES = self.__SW_MANIFEST;
+const OLD_FILES = "aangan-old-files";
+const SAVED_PAGES = ["pages", "pages-rsc", "pages-rsc-prefetch", "others"];
+const isAppFile = (path: string) => /^\/_next\/static\/.+\.(js|css)$/.test(path);
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      // Runs before the new version takes over, while the old files are still here.
+      const now = new Set((FILES ?? []).map((f) => new URL(typeof f === "string" ? f : f.url, self.location.origin).pathname));
+      await caches.delete(OLD_FILES);
+      const keep = await caches.open(OLD_FILES);
+      for (const name of await caches.keys()) {
+        if (!name.includes("precache")) continue;
+        const cache = await caches.open(name);
+        for (const req of await cache.keys()) {
+          const path = new URL(req.url).pathname;
+          const res = isAppFile(path) && !now.has(path) ? await cache.match(req) : undefined;
+          if (res) await keep.put(req, res);
+        }
+      }
+    })().catch(() => undefined), // no room on the phone: a fresh load brings the new version instead
+  );
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(Promise.all(SAVED_PAGES.map((name) => caches.delete(name))));
+});
+
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries: FILES,
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: defaultCache,
+  runtimeCaching: [
+    // The current files come from the install itself; whatever else is asked for belongs to the version before.
+    {
+      matcher: ({ sameOrigin, url }) => sameOrigin && isAppFile(url.pathname),
+      handler: async ({ request }) => (await caches.match(request.url, { cacheName: OLD_FILES, ignoreSearch: true })) ?? fetch(request),
+    },
+    ...defaultCache,
+  ],
   // No network and the page isn't cached → the friendly offline page.
   fallbacks: {
     entries: [
@@ -56,7 +97,7 @@ self.addEventListener("push", (event) => {
   const tag = p.tag?.slice(0, 120);
   event.waitUntil(
     (async () => {
-      await self.registration.showNotification(title, { body, tag, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url } });
+      await self.registration.showNotification(title, { body, tag, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", data: { url } });
       // Push fix (14 Dec): an open app may not show the banner (iPhone hides it while the app is in front), so tell
       // open windows too. Only the tag goes: the page decides what to show.
       const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { WhatFor } from "@/components/aangan/signin/WhatFor";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
@@ -18,6 +19,7 @@ export default async function EmailSignIn({ searchParams }: { searchParams: Prom
     <>
       <SignInBar backHref={`/signin?${new URLSearchParams({ as, next })}`} />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
+        <WhatFor next={next} />
         <h1 className="mt-4 font-display text-h1 text-ink">{t("emailTitle")}</h1>
         <EmailFlow as={as} next={next} />
       </main>

@@ -6,6 +6,7 @@ import { showWelcomeAgain } from "@/app/onboarding/actions";
 import { setFollow } from "@/app/p/follow-actions";
 import { AccountGroups, SwitchView } from "@/components/aangan/AccountGroups";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
+import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -59,8 +60,8 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <TopBar title={t("titleN")} />
-      <main className="mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32">
+      <TopBar title={t("titleN")} action={<ModePill account={account} />} />
+      <main className="tab-enter mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32">
         {account ? (
           <section className={`${card} py-3`} data-testid="profile-you">
             <div className="flex items-center gap-3">

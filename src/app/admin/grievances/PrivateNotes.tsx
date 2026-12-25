@@ -29,7 +29,7 @@ export function NoteAdd({ id, label, strings }: { id: string; label: string; str
         value={text}
         onChange={(e) => setText(e.target.value)}
         maxLength={500}
-        className="block min-h-16 w-full rounded-chip border-[1.5px] border-dashed border-ink-3/60 bg-surface px-3 py-2 text-body"
+        className="block min-h-16 w-full rounded-chip border-[1.5px] border-dashed border-field bg-surface px-3 py-2 text-body"
         data-testid="note-text"
       />
       <p id={`hint-${id}`} className="text-small text-ink-2">{strings.hint}</p>

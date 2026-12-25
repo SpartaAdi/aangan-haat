@@ -52,7 +52,7 @@ function Card({ c, locale, onDone }: { c: ConsentCard; locale: "en" | "hi"; onDo
         <span className="min-w-0">{t("cardTitle", { child })}</span>
       </h2>
       <p className="mt-1 break-words text-body text-ink-2">{t("cardBody", { host, child, page: c.page })}</p>
-      <label className="mt-3 flex items-start gap-3 rounded-card border-[1.5px] border-ink-3/30 p-3">
+      <label className="mt-3 flex items-start gap-3 rounded-card border-[1.5px] border-field p-3">
         <input type="checkbox" checked={ticked} onChange={(e) => setTicked(e.target.checked)} className="mt-1 size-6 shrink-0 accent-brand" data-testid="consent-card-box" />
         <span className="min-w-0 text-body text-ink">
           <span className="break-words"><KeepPairs text={t("boxClass", { child, host })} /></span>{" "}
@@ -62,11 +62,11 @@ function Card({ c, locale, onDone }: { c: ConsentCard; locale: "en" | "hi"; onDo
       {problem && <p role="alert" className="mt-2 text-body text-danger">{problem}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" disabled={pending} aria-busy={pending} onClick={() => answer(true)} data-testid="consent-card-yes"
-          className="pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card bg-brand px-5 text-body font-semibold text-white shadow-card disabled:opacity-60">
+          className="pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card bg-brand px-5 text-body font-semibold text-white disabled:opacity-60">
           {t("cardYes")}
         </button>
         <button type="button" disabled={pending} onClick={() => answer(false)} data-testid="consent-card-not-now"
-          className="pressable inline-flex min-h-12 items-center justify-center rounded-card border-[1.5px] border-ink-3/40 px-5 text-body font-semibold text-ink disabled:opacity-60">
+          className="pressable inline-flex min-h-12 items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-5 text-body font-semibold text-ink disabled:opacity-60">
           {t("cardNotNow")}
         </button>
       </div>

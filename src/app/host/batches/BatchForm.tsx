@@ -35,11 +35,11 @@ const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").th
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
-const example = "pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 py-2 text-left text-body font-medium text-brand";
-const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const example = "pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-pill bg-brand-tint px-3 py-2 text-left text-body font-medium text-brand";
+const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
 // S9c V-10: groups add to (or take away from) the ticked days, so Weekdays + Weekends together = every day.
 const SHORTCUTS = [

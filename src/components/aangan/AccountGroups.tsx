@@ -1,4 +1,4 @@
-import { ChevronRight, Download, FileText, LifeBuoy, ListChecks, LogOut, Repeat, Settings, Star, Trash2 } from "lucide-react";
+import { BellRing, ChevronRight, Download, FileText, LifeBuoy, ListChecks, LogOut, Repeat, Star, Trash2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { switchMode } from "@/app/onboarding/actions";
@@ -13,7 +13,7 @@ import { hasTrust } from "@/lib/trust/rules";
 import type { ResidentView } from "@/lib/verification/rules";
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
-export const groupHead = "px-1 pt-3 text-small font-semibold tracking-[0.05em] text-ink-2 uppercase";
+export const groupHead = "pt-3 font-display text-h2 text-ink";
 const row = "pressable flex min-h-14 items-center gap-3 py-3";
 
 /** "Switch to resident view" / "Switch to host view" (Profile, top; host More, under Help & account). */
@@ -57,6 +57,7 @@ export async function AccountGroups({
   return (
     <>
       {headings && <h2 className={groupHead}>{td("groupAccount")}</h2>}
+      <div className="row-group">
       <section className={card} data-more-row="tower">
         <TowerEdit initial={account?.profile.tower?.code ?? null} signedIn={!!account} />
       </section>
@@ -81,7 +82,7 @@ export async function AccountGroups({
       {account && (
         <section className={card}>
           <Link href="/profile/settings" prefetch={false} className={row} data-testid="settings-row" data-more-row="settings">
-            <Settings className="size-5 shrink-0 text-brand" aria-hidden />
+            <BellRing className="size-5 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-body font-semibold text-ink">{t("settingsN")}</span>
               <span className="block break-words text-small text-ink-2">{settingsBody}</span>
@@ -90,6 +91,7 @@ export async function AccountGroups({
           </Link>
         </section>
       )}
+      </div>
 
       {headings && <h2 className={groupHead}>{td("groupPrivacy")}</h2>}
       <section className={card} data-testid="privacy-group">

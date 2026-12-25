@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -31,9 +32,8 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
   const title = t("logOne", { kind });
   return (
     <>
-      <TopBar title={title} start={<Back href="/host/catalog/jobs" />} />
+      <TopBar main title={title} start={<Back href="/host/catalog/jobs" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{title}</h1>
         <Problem text={err} />
         <form action={addCatalogJob} className="space-y-4" data-testid="job-form">
           <input type="hidden" name="page" value={page.id} />
@@ -79,7 +79,7 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
                     id={`qty_${i.id}`}
                     name={`qty_${i.id}`}
                     aria-label={t("howMany", { name: i.name })}
-                    className="min-h-12 w-16 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-2 text-center text-body text-ink"
+                    className="min-h-12 w-16 rounded-chip border-[1.5px] border-field bg-surface px-2 text-center text-body text-ink"
                     inputMode="numeric"
                     pattern="[0-9]*"
                     maxLength={2}
@@ -90,10 +90,7 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
             </ul>
           </fieldset>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="on" className={label}>{t("date", { kind })}</label>
-              <input id="on" name="on" type="date" className={input} defaultValue={day} min={addDays(today, -7)} max={addDays(today, 90)} required />
-            </div>
+            <DateField id="on" name="on" label={t("date", { kind })} labelClassName={label} defaultValue={day} min={addDays(today, -7)} max={addDays(today, 90)} required />
             <div className="space-y-1.5">
               <label htmlFor="note" className={label}>{t("jobNote")}</label>
               <input id="note" name="note" className={input} maxLength={80} placeholder={t("jobNoteHint", { kind })} />

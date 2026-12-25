@@ -15,7 +15,7 @@ export async function LanguageForm() {
         <button type="submit" lang="hi" formAction={setLocale.bind(null, "hi")} className="pressable min-h-11 rounded-chip bg-brand px-4 text-body font-semibold text-white">
           {t("hindi")}
         </button>
-        <button type="submit" lang="en" formAction={setLocale.bind(null, "en")} className="pressable min-h-11 rounded-chip border-[1.5px] border-brand bg-surface px-4 text-body font-semibold text-brand">
+        <button type="submit" lang="en" formAction={setLocale.bind(null, "en")} className="pressable min-h-11 rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink">
           {t("english")}
         </button>
       </div>

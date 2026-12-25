@@ -395,6 +395,26 @@ None. No test id was added to the app; every test finds its button or text witho
 | S13f-4 | A tower from 3 people, signed-in only, never how many | s13f-week › 5 (@critical); pgTAP | auto | |
 | 133 | My activities, Ideas, Search at 320 px: English, Hindi, Bigger text; axe | s13f-week › 6 | auto | Real phone: 133 |
 
+## S13g1 · Cancelled trials and the hosts list (rows added in R1, 24 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 134 | A class with a booked trial is cancelled, moved or on holiday: one alert, no child's name, one line for the host | s13g1-cancelled-trials › 134 (3 tests) | auto | A real alert: 134 |
+| 135 | Ask for another day opens the page's trial days | s13g1-cancelled-trials › 135 | auto | |
+| 136 | The consent screen says who sees a flat, both languages; nobody asked again | s13g1-cancelled-trials › 136 (@critical) | auto | Reading it: 136 |
+| 137 | /admin/hosts: "Why call" pages on top, facts only, a log line per WhatsApp | s13g1-cancelled-trials › 137 (@critical) | auto | WhatsApp itself: 137 |
+
+## S13d2 · Competitions, certificates and the clubhouse (rows added in R1, 24 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 138 | The tick for a children's Event; the page says Competition, no names, no count | s13d2-competitions › S13d2-5 (@critical) | auto | |
+| 139 | No child's name without the ticked box; then "Not recorded yet" | s13d2-competitions › S13d2-6 (@critical) | auto | |
+| 140 | Results after the start: first name, parent, tower, no flat; the message names no place | s13d2-competitions › S13d2-9 (@critical) | auto | |
+| 141 | The certificate: first name only, saves as a picture; nobody else opens it | s13d2-competitions › S13d2-10, S13d2-11 (@critical) | auto | Saving on a real phone: 141 |
+| 142 | Take back removes the entry, the certificate and the result | s13d2-competitions › S13d2-12 (@critical) | auto | |
+| 143 | Ask for the clubhouse with every switch Off; a blank "Flat: ___" | s13d2-competitions › S13d2-1 (@critical) | auto | WhatsApp itself: 143 |
+
 ## S13g2 · Admin: ideas, private notes, the FSSAI guide, the RWA page
 
 | Step | What it checks | Covered by | Status | Manual part / why |
@@ -416,3 +436,18 @@ None. No test id was added to the app; every test finds its button or text witho
 | 156 | Taking back alerts forgets every phone | s-audit-2a (@critical); pgTAP saudit2a_true_lines | auto | Real phone: 156 |
 | – | Page status rules; deleting an account; the Host Agreement start date | pgTAP saudit2a_page_status, saudit2a_account_delete, saudit2a_host_agreement_since | auto | |
 | – | Backups: private place, restore, clean-up, refused token | unit backup-store; CI "Backup path (local database)" | auto | Aditya's clicks: `docs/RUNBOOK.md` › Backups |
+
+## R1 · New clothes (24 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 157 | An installed old copy gets the new version whole | – | manual | Tried once by script in R1, from the old build to the new one (handoff). A real installed app: 157 |
+| 158 | The icon on a real home screen, the small alert sign | – | manual | Only a phone draws them: 158 |
+| 159 | Language and text size: one button on every kind of screen, 2 taps each, both survive a reload | r1-clothes › R1-1 | partial | Whether a person finds it: 159 |
+| 160 | Dates in letters, a near day in 2 taps, limits | r1-clothes › R1-4; unit DateField | partial | The phone's own calendar: 160 |
+| 161 | The share picture's facts: ages, days, price, kind | unit share-facts; host-page | partial | How large it is in a chat: 161 |
+| 162 | No internet, a wrong address, a file of the old version | foundation; r1-clothes › R1-5, R1-6; unit ErrorScreen, optional | partial | A real network going away: 162 |
+| 163 | What is read aloud: the attendance row, the filters, More's heading | attendance; r1-clothes › R1-8; axe on the screens | partial | A real VoiceOver: 163 |
+| 164 | Back returns to the same place; a double tap opens a page once | r1-clothes › R1-7 | partial | Swipe-back with a finger: 164 |
+| – | The Host / Resident pill: one tap each way, remembered | r1-clothes › R1-2; s10d-host-home › S10d-5 | auto | |
+| – | One question per visit; two "Not now" end it | r1-clothes › R1-3; unit prompts/queue | auto | |

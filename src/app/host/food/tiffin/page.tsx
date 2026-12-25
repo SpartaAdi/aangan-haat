@@ -1,13 +1,14 @@
+import { DateField } from "@/components/aangan/DateField";
 import { Check, Soup } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { dayMonth } from "@/lib/attendance/format";
-import { indiaToday } from "@/lib/attendance/rules";
+import { addDays, indiaToday } from "@/lib/attendance/rules";
 import { loadTiffinRoster, type TiffinPlan } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
-import { rupees } from "@/lib/food/rules";
+import { rupees, SUB_AHEAD_DAYS } from "@/lib/food/rules";
 import { appOrigin } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { contentProblem } from "@/lib/host/content";
@@ -16,14 +17,14 @@ import { addSellerNotice, cancelSellerNotice, endSubscriber, makeInvite, savePla
 import { Back, Problem, card, input, label } from "../ui";
 import { NoticeFields } from "./NoticeFields";
 
-export const metadata = { title: "Tiffin roster" };
+export const metadata = { title: "Tiffin list" };
 export const dynamic = "force-dynamic";
 
-const ERRORS = ["plan", "sub", "dates", "save", "linked"] as const;
+const ERRORS = ["plan", "sub", "dates", "start", "save", "linked"] as const;
 type Err = (typeof ERRORS)[number];
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 type Day = (typeof DAYS)[number];
-const small = "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-brand/40 bg-surface px-3 text-body font-semibold text-brand";
+const small = "pressable inline-flex min-h-11 items-center rounded-card border-[1.5px] border-line bg-surface px-3 text-body font-semibold text-ink";
 
 /**
  * S11a Part F · Tiffin roster (Q6: on Your page). Plans (meals a day, days, monthly price) · subscribers (first name +
@@ -42,9 +43,8 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <TopBar title={t("tiffinTitle")} start={<Back href="/host" />} />
+      <TopBar main title={t("tiffinTitle")} start={<Back href="/host" />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("tiffinTitle")}</h1>
         <p className="text-body text-ink-2">{t("tiffinIntro")}</p>
         {sp.ok === "1" && !invited && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="tiffin-ok">
@@ -94,9 +94,9 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
                 <div className="flex flex-wrap gap-2">
                   {DAYS.map((d) => (
                     // V2b (Q3): Chip look on the same native checkbox (tests, screen readers and the form post see one box).
-                    <label key={d} className="pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body font-medium text-ink-2 has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand">
+                    <label key={d} className="pressable inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-line bg-surface px-3 text-body font-medium text-ink-2 has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
                       <span className="relative grid size-5 shrink-0 place-items-center">
-                        <input type="checkbox" name="day" value={d} defaultChecked={d <= 6} className="absolute inset-0 m-0 size-5 cursor-pointer appearance-none rounded-pill border-[1.5px] border-ink-3/50 bg-surface checked:border-brand checked:bg-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none" data-testid={`plan-day-${d}`} />
+                        <input type="checkbox" name="day" value={d} defaultChecked={d <= 6} className="absolute inset-0 m-0 size-5 cursor-pointer appearance-none rounded-pill border-[1.5px] border-field bg-surface checked:border-brand checked:bg-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none" data-testid={`plan-day-${d}`} />
                         <Check className="chip-check pointer-events-none relative size-3.5 text-white" strokeWidth={3} aria-hidden />
                       </span>
                       {t(`day.${d}`)}
@@ -149,10 +149,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
                     <form action={endSubscriber} className="flex flex-wrap items-end gap-2">
                       <input type="hidden" name="page" value={page.id} />
                       <input type="hidden" name="sub" value={s.id} />
-                      <label className="block space-y-1">
-                        <span className="block text-small font-semibold text-ink-2">{t("subEndLabel")}</span>
-                        <input type="date" name="ends_on" defaultValue={s.ends_on ?? ""} min={s.start_on} className={cn(input, "min-h-11 w-auto")} data-testid="sub-ends" />
-                      </label>
+                      <DateField name="ends_on" label={t("subEndLabel")} labelClassName="block text-small font-semibold text-ink-2" defaultValue={s.ends_on ?? ""} min={s.start_on} className="min-w-44 flex-1" data-testid="sub-ends" />
                       <button type="submit" className={small} data-testid="sub-end-save">
                         {t("subEndSave")}
                       </button>
@@ -193,10 +190,8 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
                     <input name="flat" inputMode="numeric" maxLength={4} pattern="[0-9]{2,4}" className={input} data-testid="sub-flat" />
                   </label>
                 </div>
-                <label className="block space-y-1">
-                  <span className={label}>{t("subStart")}</span>
-                  <input type="date" name="start_on" required defaultValue={today} className={input} data-testid="sub-start" />
-                </label>
+                {/* G.5: from today, at most 60 days ahead (tiffin-actions.ts checks it too). */}
+                <DateField name="start_on" label={t("subStart")} labelClassName={label} required defaultValue={today} min={today} max={addDays(today, SUB_AHEAD_DAYS)} data-testid="sub-start" />
                 <Button type="submit" className="w-full" data-testid="sub-save">
                   {t("subSave")}
                 </Button>

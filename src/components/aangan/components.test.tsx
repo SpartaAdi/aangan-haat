@@ -18,6 +18,8 @@ const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 const setLocale = vi.fn(async (_locale: string) => {});
 vi.mock("@/i18n/actions", () => ({ setLocale: (l: string) => setLocale(l) }));
+const setTextSize = vi.fn(async (_size: string) => {});
+vi.mock("@/app/onboarding/actions", () => ({ setTextSize: (s: string) => setTextSize(s) }));
 
 const base: ListingCardData = {
   title: "Kathak for beginners",
@@ -176,8 +178,9 @@ describe("ProgressSteps", () => {
 describe("EmptyState", () => {
   it("always offers a next step", async () => {
     const onClick = vi.fn();
-    renderWithIntl(<EmptyState icon={null} title="Nobody offers this here yet" tips={["a", "b"]} cta={{ label: "Tell us what you need", onClick }} />);
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    renderWithIntl(<EmptyState icon={null} title="Nobody offers this here yet" tips={["What it is for", "Good to know"]} cta={{ label: "Tell us what you need", onClick }} />);
+    expect(screen.getByText("What it is for")).toBeInTheDocument();
+    expect(screen.getByText("Good to know")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tell us what you need" }));
     expect(onClick).toHaveBeenCalled();
   });
@@ -195,19 +198,34 @@ describe("StatTile and StickyCTA", () => {
   });
 });
 
-describe("LangToggle", () => {
-  it("switches language through the cookie action and refreshes", async () => {
+describe("Language and text size", () => {
+  it("the small button names the other language and says what it is for", async () => {
     const { LangToggle } = await import("./LangToggle");
     renderWithIntl(<LangToggle />);
-    const hi = screen.getByRole("button", { name: /ऐप हिंदी में दिखाएं/ });
+    expect(screen.getByRole("button", { name: "हिं A+ · Language and text size" })).toHaveAttribute("aria-haspopup", "dialog");
+  });
+  it("switches language through the cookie action and refreshes", async () => {
+    const { LangSheet } = await import("./LangSheet");
+    renderWithIntl(<LangSheet open onOpenChange={() => undefined} />);
+    const hi = screen.getByRole("button", { name: "हिंदी" });
     expect(hi).toHaveAttribute("aria-pressed", "false");
     await act(async () => {
       await userEvent.click(hi);
     });
     expect(setLocale).toHaveBeenCalledWith("hi");
     expect(refresh).toHaveBeenCalled();
-    // Until the page re-renders in Hindi the pill stays on हिं — it never flicks back to EN (Aditya, 4 Dec).
+    // Until the page re-renders in Hindi the choice stays on हिंदी: it never flicks back to English (Aditya, 4 Dec).
     expect(hi).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: /Show the app in English/ })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "false");
+  });
+  it("changes the letters at once and saves the size", async () => {
+    const { LangSheet } = await import("./LangSheet");
+    renderWithIntl(<LangSheet open onOpenChange={() => undefined} />);
+    await act(async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Bigger" }));
+    });
+    expect(document.documentElement.dataset.text).toBe("large");
+    expect(setTextSize).toHaveBeenCalledWith("large");
+    delete document.documentElement.dataset.text;
   });
 });

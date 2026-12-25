@@ -124,7 +124,7 @@ test.describe("S13c · Waitlist and pause", () => {
     await expect(neha.page.getByTestId("my-wait")).toContainText("Meena offered you a seat on");
 
     await p.getByTestId("wait-enrol").click();
-    await expect(p.getByTestId("wait-over")).toContainText("This makes 2 for 1 seats. Enrol anyway?");
+    await expect(p.getByTestId("wait-over")).toContainText("This makes 2 for 1 seats. Add anyway?");
     expect(sql(`select status from public.waitlist_entry where id = '${entry}'`)).toBe("offered");
     await p.getByTestId("wait-enrol-anyway").click();
     await expect(p.getByTestId("wait-done")).toBeVisible();
@@ -226,10 +226,10 @@ test.describe("S13c · Waitlist and pause", () => {
          values ('${batchId}', '${businessId}', '${kavita.id}', 'Ishaan', '5-7', 'k${RUN}', '${addDays(TODAY, -1)}', '17:00', '18:00', 'accepted', now())`);
     await p.goto("/host/trials");
     await expect(p.getByTestId("offer-waitlist")).toHaveCount(0);
-    const enrol = p.getByRole("button", { name: "Enrol", exact: true });
+    const enrol = p.getByRole("button", { name: "Add to the class", exact: true });
     await untilLive(enrol);
     await enrol.click();
-    await expect(p.getByText("Enrol anyway?")).toBeVisible();
+    await expect(p.getByText("Add anyway?")).toBeVisible();
     await expect(p.getByTestId("offer-waitlist")).toContainText(`${batchName} is full. Keep a waitlist?`);
     sql(`update public.host_tool set enabled = true where profile_id = '${host.id}'`);
     await p.goto("/host/trials");

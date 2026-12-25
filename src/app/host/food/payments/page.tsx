@@ -18,7 +18,7 @@ import { Back, card } from "../ui";
 export const metadata = { title: "Payments" };
 export const dynamic = "force-dynamic";
 
-const pill = "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-brand/40 bg-surface px-3 text-body font-semibold text-brand";
+const pill = "pressable inline-flex min-h-11 items-center rounded-card border-[1.5px] border-line bg-surface px-3 text-body font-semibold text-ink";
 
 /**
  * S11a Part D · Payments: orders not marked paid in the last 30 days, each with a ready WhatsApp message asking for
@@ -37,9 +37,8 @@ export default async function FoodPaymentsPage() {
   const monthName = (m: string) => new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}T00:00:00Z`));
   return (
     <>
-      <TopBar title={t("payTitle")} start={<Back href="/host/today" />} />
+      <TopBar main title={t("payTitle")} start={<Back href="/host/today" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("payTitle")}</h1>
         <p className="text-body text-ink-2">{t("payIntro")}</p>
         <UpiCard pageId={page.id} upi={upi} same={sameUpiFor(upis, page.id)} />
         {/* S11a Part F: tiffin dues, one row per subscriber per month (Q2), marked paid like orders and class fees. */}
@@ -62,7 +61,7 @@ export default async function FoodPaymentsPage() {
                     <p className="break-words text-small text-ink-2">{t("dueLine", { plan: d.plan, month })}</p>
                     {d.name && <CopyShare text={upi ? t("dueAskText", { ...vars, upi }) : t("dueAskTextNoUpi", vars)} testId="due-ask" />}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-small font-semibold text-ink-2">{t("paid")}:</span>
+                      <span className="text-small font-semibold text-ink-2">{t("markPaid")}:</span>
                       {(["upi", "cash", "other"] as const).map((m) => (
                         <form key={m} action={setDuePaid}>
                           <input type="hidden" name="due" value={d.id} />
@@ -100,7 +99,7 @@ export default async function FoodPaymentsPage() {
                   </p>
                   <CopyShare text={text} testId="pay-ask" />
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-small font-semibold text-ink-2">{t("paid")}:</span>
+                    <span className="text-small font-semibold text-ink-2">{t("markPaid")}:</span>
                     {(["upi", "cash", "other"] as const).map((m) => (
                       <form key={m} action={setFoodOrderPaid}>
                         <input type="hidden" name="order" value={o.id} />

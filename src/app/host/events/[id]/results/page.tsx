@@ -59,7 +59,7 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
         {(q.done === "1" || q.done === "changed") && (
           <p role="status" className="break-words rounded-card bg-brand-tint p-4 text-body font-semibold text-ink" data-testid="results-said">{t(q.done === "1" ? "res.saved" : "res.changed")}</p>
         )}
-        {q.e === "failed" && <p role="alert" className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="results-failed">{t("problem.failed")}</p>}
+        {q.e === "failed" && <p role="alert" className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" data-testid="results-failed">{t("problem.failed")}</p>}
         {rows.length > 0 && (
           <ResultsForm
             // A new list or new saved results: the pickers start again from what is saved.
@@ -91,7 +91,7 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
             {e.can_enter ? (
               <>
                 <p className="break-words text-body text-ink-2">{t("res.ask", { date: until })}</p>
-                <p className="break-words rounded-chip bg-chip-neutral p-3 text-body text-ink" data-testid="ask-family-text">{askText}</p>
+                <p className="break-words rounded-chip bg-sand p-3 text-body text-ink" data-testid="ask-family-text">{askText}</p>
                 <ul className={`${card} divide-y divide-line`}>
                   {missing.filter((f) => f.g.phone).map((f, i) => (
                     <li key={i} className="space-y-2 py-3" data-testid="ask-family">

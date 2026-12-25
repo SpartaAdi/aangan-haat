@@ -6,7 +6,7 @@ async function next(page: Page) {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL((u) => u.toString() !== before);
 }
-import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, switchLanguage } from "./helpers";
 
 /**
  * S2 sign-in against the LOCAL Supabase (supabase start): real Supabase Auth, the real Send SMS
@@ -215,13 +215,11 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
       await p2.goto(`${baseURL}${path}`);
       expect(await noHorizontalOverflow(p2), path).toBe(true);
     }
-    await p2.getByRole("button", { name: "ऐप हिंदी में दिखाएं" }).click();
-    await expect(p2.locator("html")).toHaveAttribute("lang", "hi");
+    await switchLanguage(p2, "hi");
     // The language switch saves + refreshes in the background; let it finish before navigating away
     // (WebKit raced here: the refresh landed on top of the next page.goto).
-    await expect(p2.locator('[role="group"][aria-busy="true"]')).toHaveCount(0);
-    // The refresh has landed only when the server-drawn page is in Hindi: the switch's own label reads "भाषा".
-    await expect(p2.getByRole("group", { name: "भाषा" })).toBeVisible();
+    // The refresh has landed only when the server-drawn page is in Hindi: the bar at the bottom reads "मेरी ऐक्टिविटी".
+    await expect(p2.getByRole("navigation").getByText("मेरी ऐक्टिविटी")).toBeVisible();
     await settled(p2);
     for (const path of ["/", "/profile", "/signin/consent", "/onboarding/host?s=1"]) {
       await p2.goto(`${baseURL}${path}`);

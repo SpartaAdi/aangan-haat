@@ -20,7 +20,7 @@ export function JourneyProgress({ firstLabel, current, total, label }: { firstLa
       </div>
       <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-hidden>
         {Array.from({ length: total }, (_, i) => (
-          <div key={i} className="h-1.5 overflow-hidden rounded-pill bg-chip-neutral">
+          <div key={i} className="h-1.5 overflow-hidden rounded-pill bg-sand">
             <div className={cn("progress-fill h-full origin-left rounded-pill bg-marigold")} style={{ "--fill": i < done ? 1 : 0 } as CSSProperties} />
           </div>
         ))}

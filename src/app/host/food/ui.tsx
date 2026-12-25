@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** S11a · small shared pieces for the host food screens (server components, no client JS). */
 
-export const input = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+export const input = "block min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 export const label = "block text-body-strong text-ink";
 export const card = "rounded-card bg-surface p-4 shadow-card";
 
@@ -23,7 +23,7 @@ export async function Back({ href }: { href: string }) {
 export function Problem({ text }: { text: string | null }) {
   if (!text) return null;
   return (
-    <p role="alert" className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger" data-testid="food-error">
+    <p role="alert" className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger" data-testid="food-error">
       {text}
     </p>
   );

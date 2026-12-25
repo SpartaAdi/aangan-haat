@@ -142,8 +142,8 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         </header>
         {!several && groups[0]?.page.name && <p className="-mt-3 text-center text-small text-ink-3">{groups[0].page.name}</p>}
 
-        {/* Two tiles side by side only when a lakh-sized total still fits on one line. */}
-        <section className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2" aria-label={t("summary")}>
+        {/* Side by side wherever a lakh-sized total still fits on one line, also with Bigger text. */}
+        <section className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3" aria-label={t("summary")}>
           <StatTile value={formatINR(collected, locale)} label={t("collected")} tone="success" className="[&>p:first-child]:text-h2" />
           <StatTile value={formatINR(pending, locale)} label={t("pending")} tone={pending > 0 ? "warn" : "default"} className="[&>p:first-child]:text-h2" />
         </section>

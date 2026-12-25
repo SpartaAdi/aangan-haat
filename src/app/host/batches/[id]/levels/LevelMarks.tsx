@@ -96,7 +96,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
     });
 
   return (
-    <ul className="space-y-2" data-testid="levels-students">
+    <ul className="lines" data-testid="levels-students">
       {students.map((s) => {
         const now = over[s.id] ?? { level: s.level, badges: s.badges };
         const isOpen = open === s.id;
@@ -112,8 +112,8 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
         }[s.link];
         const phone = s.phone ? `91${s.phone}` : undefined;
         return (
-          <li key={s.id} className="rounded-card bg-surface shadow-card" data-testid="levels-student" data-link={s.link}>
-            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)} className="pressable flex min-h-14 w-full items-center gap-3 p-4 text-left" data-testid="levels-open">
+          <li key={s.id} data-testid="levels-student" data-link={s.link}>
+            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)} className="pressable flex min-h-14 w-full items-center gap-3 py-3 text-left" data-testid="levels-open">
               <span className="min-w-0 flex-1">
                 <span className="block break-words text-body-strong text-ink">{name}</span>
                 <span className={cn("block break-words text-body", s.link === "ok" && lv ? "font-semibold text-brand" : "text-ink-2")} data-testid="levels-now">
@@ -124,7 +124,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
               <ChevronDown className={cn("size-5 shrink-0 text-ink-3 transition-transform duration-150 motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden />
             </button>
             {isOpen && (
-              <div className="step-enter space-y-4 border-t border-line p-4" data-testid="levels-panel">
+              <div className="step-enter space-y-4 pt-1 pb-5" data-testid="levels-panel">
                 {s.link === "ok" && (
                   <>
                     <div role="group" aria-label={t("levelTitle")} className="space-y-2">
@@ -137,12 +137,12 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
                             aria-pressed={on}
                             disabled={pending}
                             onClick={() => !on && run(s, now, { ...now, level: l.id }, () => setLevel(s.id, l.id), l.id ? t("savedLevel", { name, level: l.name }) : t("savedNone", { name }), true)}
-                            className={cn(line, on ? "border-brand bg-brand-tint text-brand" : "border-line text-ink")}
+                            className={cn(line, on ? "border-brand bg-brand text-white" : "border-line text-ink")}
                             data-testid="levels-pick"
                           >
                             <span className="min-w-0 flex-1">
                               <span className="block break-words font-semibold">{l.name}</span>
-                              {l.meaning && <span className="block break-words text-small text-ink-2">{l.meaning}</span>}
+                              {l.meaning && <span className={cn("block break-words text-small", !on && "text-ink-2")}>{l.meaning}</span>}
                             </span>
                             {on && <Check className="tick-in size-5 shrink-0" aria-hidden />}
                           </button>
@@ -173,7 +173,7 @@ export function LevelMarks({ batch, className, me, links, levels, students, loca
                             onClick={() =>
                               run(s, now, { ...now, badges: on ? now.badges.filter((x) => x !== b) : [...now.badges, b] }, () => setBadge(s.id, b, !on), on ? t("tookBack", { name }) : t("savedBadge", { name, badge }), false)
                             }
-                            className={cn(line, on ? "border-brand bg-brand-tint font-semibold text-brand" : "border-line text-ink")}
+                            className={cn(line, on ? "border-brand bg-brand font-semibold text-white" : "border-line text-ink")}
                             data-testid={`levels-badge-${b}`}
                           >
                             <span className="min-w-0 flex-1 break-words">{badge}</span>

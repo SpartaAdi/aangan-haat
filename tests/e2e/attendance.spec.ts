@@ -132,7 +132,7 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     await expect(p.getByTestId("att-name")).toHaveText(CHILDREN); // sorted by name
     await p.getByTestId("all-present").click();
     taps++;
-    await p.getByTestId("att-row").filter({ hasText: "Isha" }).getByRole("button", { name: /^Isha:/ }).click();
+    await p.getByTestId("att-row").filter({ hasText: "Isha" }).getByRole("button", { name: /^Isha\b.*(Present|Absent|Not marked)/ }).click();
     taps++;
     expect(taps).toBeLessThanOrEqual(3);
     await expect(p.getByTestId("att-counter")).toHaveText("8 present · 1 absent · 0 not marked");
@@ -149,7 +149,7 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     await expect(p.getByTestId("att-row").filter({ hasText: "Isha" })).toHaveAttribute("data-status", "present");
     await expect(p.getByTestId("att-counter")).toHaveText("9 present · 0 absent · 0 not marked");
     await expect.poll(() => statusOf("Isha")).toBe("present");
-    await p.getByRole("button", { name: /^Isha:/ }).click();
+    await p.getByRole("button", { name: /^Isha\b.*(Present|Absent|Not marked)/ }).click();
     await expect.poll(() => statusOf("Isha")).toBe("absent");
   });
 
@@ -169,7 +169,7 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     const p = host.page;
     const day = addDays(TODAY, -2);
     await p.getByTestId("all-present").click();
-    await p.getByTestId("att-row").filter({ hasText: "Isha" }).getByRole("button", { name: /^Isha:/ }).click();
+    await p.getByTestId("att-row").filter({ hasText: "Isha" }).getByRole("button", { name: /^Isha\b.*(Present|Absent|Not marked)/ }).click();
     const toast = p.locator("[data-sonner-toast]").filter({ hasText: "Isha · absent" });
     const close = toast.getByRole("button", { name: "Close message" });
     await expect(close).toBeVisible();
@@ -217,7 +217,7 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     await expect(list.locator(`a[data-date="${addDays(TODAY, 1)}"]`)).toHaveCount(0);
     await list.locator(`a[data-date="${yesterday}"]`).click();
     await p.waitForURL(`**/host/attendance/${batchId}/${yesterday}`);
-    await p.getByRole("button", { name: /^Bina:/ }).click(); // first tap on an unmarked row = Absent
+    await p.getByRole("button", { name: /^Bina\b.*(Present|Absent|Not marked)/ }).click(); // first tap on an unmarked row = Absent
     await expect.poll(() => statusOf("Bina", yesterday)).toBe("absent");
     await p.reload();
     await expect(p.getByTestId("att-row").filter({ hasText: "Bina" })).toHaveAttribute("data-status", "absent");
@@ -306,7 +306,7 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     const p = host.page;
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
     await p.goto("/host/today");
-    await expect(p.getByTestId("tile-attendance")).toHaveText(/हाज़िरी लगाएं/);
+    await expect(p.getByTestId("tile-attendance")).toHaveText(/हाज़िरी लगाएँ/);
     await expect(p.getByTestId("tile-message")).toContainText("मैसेज");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await p.goto(sheetUrl());
@@ -322,7 +322,7 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     const p = host.page;
     await p.goto(sheetUrl());
     await host.context.setOffline(true); // airplane mode (step 14)
-    await p.getByRole("button", { name: /^Harsh:/ }).click();
+    await p.getByRole("button", { name: /^Harsh\b.*(Present|Absent|Not marked)/ }).click();
     const harsh = p.getByTestId("att-row").filter({ hasText: "Harsh" });
     await expect(harsh.getByTestId("att-retry")).toHaveText("Not saved · Retry");
     await expect(harsh).toHaveAttribute("data-status", "absent"); // the tap is still shown, not lost

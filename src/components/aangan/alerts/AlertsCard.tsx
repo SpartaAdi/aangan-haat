@@ -7,7 +7,9 @@ import { useEffect, useState } from "react";
 import { alertsDeviceOn, alertsOn } from "@/app/alerts/actions";
 import { iosNeedsInstall, pushAdapterFor } from "@/lib/adapters/push";
 import { track } from "@/lib/adapters/analytics/track";
+import { claim, notNow as rest } from "@/lib/prompts/queue";
 import { notify } from "@/lib/toast";
+import { AskCard, askNo, askYes } from "../prompts/AskCard";
 
 const IosInstallSheet = dynamic(() => import("./IosInstallSheet").then((m) => m.IosInstallSheet), { ssr: false });
 
@@ -42,7 +44,7 @@ type Phase = "checking" | "ask" | "ios" | "denied" | "hidden";
  * iPhone in the browser → "Add Aangan to your Home Screen first" (opens the 3-step sheet; never a dead button).
  * Alerts blocked in the phone's settings → says how to allow them, once, then hides.
  */
-export function AlertsCard({ mode, publicKey, who, host, child, onDone, className }: AlertsAsk & { onDone?: () => void; className?: string }) {
+export function AlertsCard({ mode, publicKey, who, host, child, onDone, onSettled, className }: AlertsAsk & { onDone?: () => void; /** R1: false = it won't ask now, so the next card in line may. */ onSettled?: (shown: boolean) => void; className?: string }) {
   const t = useTranslations("alerts");
   const [phase, setPhase] = useState<Phase>("checking");
   const [busy, setBusy] = useState(false);
@@ -50,7 +52,14 @@ export function AlertsCard({ mode, publicKey, who, host, child, onDone, classNam
 
   useEffect(() => {
     let live = true;
-    const go = (p: Phase) => live && setPhase(p);
+    const go = (p: Phase) => {
+      if (!live) return;
+      // R1: one card per visit. If another one has asked already, this one waits for the next visit.
+      const shows = p !== "hidden" && claim("alerts");
+      setPhase(shows ? p : "hidden");
+      if (shows) track("prompt_shown", { prompt: "alerts", answer: "shown" });
+      onSettled?.(shows);
+    };
     (async () => {
       const adapter = pushAdapterFor(mode, publicKey);
       if (!adapter || alertsSnoozed()) return go("hidden");
@@ -73,7 +82,7 @@ export function AlertsCard({ mode, publicKey, who, host, child, onDone, classNam
     return () => {
       live = false;
     };
-  }, [mode, publicKey]);
+  }, [mode, publicKey, onSettled]);
 
   const hide = () => {
     setPhase("hidden");
@@ -83,6 +92,8 @@ export function AlertsCard({ mode, publicKey, who, host, child, onDone, classNam
     try {
       localStorage.setItem(SNOOZE, String(Date.now() + 30 * DAY));
     } catch {}
+    rest("alerts");
+    track("prompt_shown", { prompt: "alerts", answer: "not_now" });
     hide();
   };
   const deniedOk = () => {
@@ -106,6 +117,7 @@ export function AlertsCard({ mode, publicKey, who, host, child, onDone, classNam
       if (!r.ok) return void notify(t("failed"));
       rememberAlertsOn(true);
       track("push_enabled");
+      track("prompt_shown", { prompt: "alerts", answer: "yes" });
       void notify(t("on"));
       hide();
     } finally {
@@ -119,39 +131,35 @@ export function AlertsCard({ mode, publicKey, who, host, child, onDone, classNam
     who === "host"
       ? t("askHost")
       : t("askParent", { host: host?.trim() || t("hostFallback"), child: child?.trim() || t("childFallback") });
-  const btn = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card px-4 text-body font-semibold";
-
   return (
-    <section className={`rounded-card bg-surface p-4 shadow-card ${className ?? ""}`} data-testid="alerts-card" data-phase={phase} aria-live="polite">
-      <p className="flex items-start gap-3 text-body-strong text-ink">
-        <BellRing className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
-        <span className="min-w-0 break-words">{phase === "denied" ? t("denied") : question}</span>
-      </p>
-      {phase === "ios" && <p className="mt-1 text-small text-ink-2">{t("iosWhy")}</p>}
-      {phase === "denied" && <p className="mt-1 text-small text-ink-2">{t("deniedHow")}</p>}
-      {phase === "ask" && <p className="mt-1 text-small text-ink-3">{t("lockNote")}</p>}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {phase === "ask" && (
-          <button type="button" onClick={() => void turnOn()} disabled={busy} aria-busy={busy} className={`${btn} bg-brand text-white`} data-testid="alerts-turn-on">
-            {t("turnOn")}
-          </button>
-        )}
-        {phase === "ios" && (
-          <button type="button" onClick={() => setSheet(true)} className={`${btn} bg-brand text-white`} data-testid="alerts-ios">
-            {t("iosFirst")}
-          </button>
-        )}
-        {phase === "denied" ? (
-          <button type="button" onClick={deniedOk} className={`${btn} border-[1.5px] border-brand text-brand`} data-testid="alerts-denied-ok">
-            {t("ok")}
-          </button>
-        ) : (
-          <button type="button" onClick={notNow} className={`${btn} border-[1.5px] border-ink-3/40 text-ink`} data-testid="alerts-not-now">
-            {t("notNow")}
-          </button>
-        )}
-      </div>
+    <AskCard
+      className={className}
+      data-testid="alerts-card"
+      data-phase={phase}
+      icon={<BellRing />}
+      title={phase === "denied" ? t("denied") : question}
+      note={phase === "ios" ? t("iosWhy") : phase === "denied" ? t("deniedHow") : t("lockNote")}
+    >
+      {phase === "ask" && (
+        <button type="button" onClick={() => void turnOn()} disabled={busy} aria-busy={busy} className={askYes} data-testid="alerts-turn-on">
+          {t("turnOn")}
+        </button>
+      )}
+      {phase === "ios" && (
+        <button type="button" onClick={() => setSheet(true)} className={askYes} data-testid="alerts-ios">
+          {t("iosFirst")}
+        </button>
+      )}
+      {phase === "denied" ? (
+        <button type="button" onClick={deniedOk} className={askNo} data-testid="alerts-denied-ok">
+          {t("ok")}
+        </button>
+      ) : (
+        <button type="button" onClick={notNow} className={askNo} data-testid="alerts-not-now">
+          {t("notNow")}
+        </button>
+      )}
       {sheet && <IosInstallSheet open={sheet} onOpenChange={setSheet} />}
-    </section>
+    </AskCard>
   );
 }

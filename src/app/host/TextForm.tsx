@@ -54,7 +54,7 @@ export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"
       setProblem(r.problem === "short" ? t("short", { min }) : r.problem === "long" ? t("long", { max }) : r.problem === "content" ? tx(r.content.kind, { word: r.content.word }) : tp("failed"));
     });
 
-  const boxClass = "w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 py-3 text-body text-ink outline-none focus:border-brand";
+  const boxClass = "w-full rounded-chip border-[1.5px] border-field bg-surface px-3 py-3 text-body text-ink outline-none focus:border-brand";
 
   return (
     <form
@@ -74,7 +74,7 @@ export function TextForm({ kind, initial, suggestions, min, max }: { kind: "bio"
               onClick={() => use(s)}
               // A sentence that no longer fits would be cut off mid-word: not offered then (S7b audit).
               disabled={kind === "bio" && count + s.length + 1 > max}
-              className="pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-chip border border-brand/30 bg-brand-tint px-3 py-2 text-left text-small font-medium text-brand disabled:opacity-40"
+              className="pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-pill bg-brand-tint px-3 py-2 text-left text-small font-medium text-brand disabled:opacity-40"
             >
               <Plus className="size-4 shrink-0" aria-hidden />
               <span className="break-words">{s}</span>

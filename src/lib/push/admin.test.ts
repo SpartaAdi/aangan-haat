@@ -12,7 +12,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ after: (fn: () => Promise<void>) => { work = fn(); } }));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdmin: () => ({ rpc }) }));
 vi.mock("@/lib/adapters/push/server", () => ({ pushSender: () => sender }));
-vi.mock("@/lib/adapters/errors", () => ({ getErrorReporter: () => ({ capture }) }));
+vi.mock("@/lib/adapters/errors", () => ({ getErrorReporter: () => ({ capture }), ReportLine: Error }));
 
 const target = (profile_id: string, n: number) => ({ profile_id, endpoint: `https://web.push.apple.com/${n}`, p256dh: "k", auth: "a", locale: "hi" });
 

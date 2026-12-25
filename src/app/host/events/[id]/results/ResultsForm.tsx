@@ -27,7 +27,7 @@ export function ResultsForm({ event, rows, choices, labels, action }: { event: s
               name={`r-${r.id}`}
               defaultValue={r.result}
               aria-label={r.label}
-              className="min-h-[52px] min-w-[9.5rem] flex-1 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand"
+              className="min-h-[52px] min-w-[9.5rem] flex-1 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand"
               data-testid="result-pick"
             >
               {choices.map((c) => <option key={c.value} value={c.value}>{c.text}</option>)}
@@ -43,7 +43,7 @@ export function ResultsForm({ event, rows, choices, labels, action }: { event: s
             for (const s of picks()) if (!s.value) s.value = "part";
             look();
           }}
-          className="pressable inline-flex min-h-12 w-full items-center justify-center rounded-card border-[1.5px] border-brand bg-surface px-4 py-2 text-center text-body font-semibold text-brand disabled:opacity-60"
+          className="pressable inline-flex min-h-12 w-full items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-4 py-2 text-center text-body font-semibold text-ink disabled:opacity-60"
           data-testid="results-everyone"
         >
           {labels.everyone}
@@ -53,7 +53,7 @@ export function ResultsForm({ event, rows, choices, labels, action }: { event: s
       <SubmitButton
         label={labels.save}
         busy={labels.saving}
-        className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card disabled:opacity-60"
+        className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white disabled:opacity-60"
         testId="results-save"
       />
     </form>

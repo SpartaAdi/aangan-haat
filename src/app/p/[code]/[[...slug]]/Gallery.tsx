@@ -28,7 +28,7 @@ export function Gallery({ photos, title, empty }: { photos: Photo[]; title: stri
       <div
         ref={row}
         onScroll={onScroll}
-        className="snap-row flex h-[45dvh] max-h-[520px] min-h-[240px] overflow-x-auto bg-chip-neutral"
+        className="snap-row flex h-[45dvh] max-h-[520px] min-h-[240px] overflow-x-auto bg-sand"
         role="region"
         aria-roledescription="carousel"
         aria-label={title}

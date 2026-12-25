@@ -12,6 +12,7 @@ import { allPresentChanges } from "@/lib/attendance/host-notices";
 import { counts, nextMark, REASONS, type IsoDate, type Reason } from "@/lib/attendance/rules";
 import { notify, TOAST_HOST_EVENT } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { optional } from "@/lib/optional";
 import type { MarkChange, SaveMarksResult } from "../../actions";
 import type { MakeupCtx } from "./MakeupSheet";
 
@@ -27,7 +28,7 @@ const MakeupSheet = dynamic(() => loadMakeup().then((m) => m.MakeupSheet), { ssr
 // draws nothing until a toast, and the first Undo bar then doesn't wait for Sonner (9.9 KB).
 const warmToasts = () => void dispatchEvent(new Event(TOAST_HOST_EVENT));
 // Only needed when a parent's notice is on the list / nobody comes that day: loaded then, not before.
-const SeenMarker = dynamic(() => import("../../SeenMarker").then((m) => m.SeenMarker), { ssr: false });
+const SeenMarker = dynamic(() => optional(import("../../SeenMarker").then((m) => m.SeenMarker)), { ssr: false });
 const EmptyState = dynamic(() => import("@/components/aangan/EmptyState").then((m) => m.EmptyState));
 // S6b: Undo messages on this screen sit at the bottom, just above the button bar (Aditya, 10 Dec, pick 1a).
 const BOTTOM = { position: "bottom-center" } as const;
@@ -39,14 +40,14 @@ export type PickerBatch = { id: string; name: string; when: string; days: number
 // so this screen doesn't load Radix Slot + cva for two buttons (S6b, 170 KB budget after the first tap).
 const BAR_BTN =
   "pressable inline-flex min-h-[52px] w-full select-none items-center justify-center gap-2 rounded-card px-5 py-3 text-center text-body font-semibold leading-tight [&_svg]:size-5 [&_svg]:shrink-0";
-const BAR_PRIMARY = "bg-brand text-white shadow-card hover:bg-brand-press active:bg-brand-press";
-const BAR_SECONDARY = "border-[1.5px] border-brand bg-surface text-brand hover:bg-brand-tint active:bg-brand-tint";
-const BAR_WHATSAPP = "bg-whatsapp text-white shadow-card active:brightness-95";
+const BAR_PRIMARY = "bg-brand text-white hover:bg-brand-press active:bg-brand-press";
+const BAR_SECONDARY = "border-[1.5px] border-line bg-surface text-ink hover:bg-brand-tint active:bg-brand-tint";
+const BAR_WHATSAPP = "bg-whatsapp text-white active:brightness-95";
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-danger bg-danger text-white" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-danger bg-danger text-white" : "border-field bg-surface text-ink",
   );
 
 export function MarkSheet({
@@ -218,8 +219,8 @@ export function MarkSheet({
 
   return (
     <>
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48" onPointerDownCapture={warmToasts}>
-        <header className="rounded-card bg-surface p-4 shadow-card">
+      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48" onPointerDownCapture={warmToasts}>
+        <header className="border-b border-line pb-3">
           <button
             onPointerDown={warmPickers}
             type="button"
@@ -236,7 +237,7 @@ export function MarkSheet({
             onPointerDown={warmPickers}
             type="button"
             onClick={() => setPicker({ kind: "date", open: true })}
-            className="pressable mt-2 inline-flex min-h-11 items-center gap-2 rounded-chip border-[1.5px] border-brand/30 bg-brand-tint px-3 text-body font-semibold text-brand"
+            className="pressable mt-2 inline-flex min-h-11 items-center gap-2 rounded-pill border-[1.5px] border-brand/30 bg-brand-tint px-3 text-body font-semibold text-brand"
             aria-label={`${dateText}. ${t("changeDate")}`}
             data-testid="date-switch"
           >
@@ -262,18 +263,18 @@ export function MarkSheet({
             cta={{ label: t("goToday"), href: date === today ? "/host/today" : `/host/attendance/${batch.id}/${today}` }}
           />
         ) : (
-          <ul className="space-y-2" data-testid="att-list">
+          <ul className="lines" data-testid="att-list">
             {shown.map((r) => {
               const word = r.status === "present" ? t("present") : r.status === "absent" ? t("absent") : t("notMarked");
               return (
-                <li key={r.e} className={cn("rounded-card bg-surface shadow-card", r.status === "absent" && "ring-1 ring-danger/30")} data-testid="att-row" data-status={r.status ?? "none"}>
-                  <button type="button" onClick={() => toggle(r)} className="pressable flex min-h-16 w-full items-center gap-3 p-3 text-left" aria-label={`${nameOf(r)}: ${word}`}>
+                <li key={r.e} data-testid="att-row" data-status={r.status ?? "none"}>
+                  <button type="button" onClick={() => toggle(r)} className="pressable flex min-h-16 w-full items-center gap-3 py-2.5 text-left">
                     <span
                       key={r.status ?? "none"}
                       aria-hidden
                       className={cn(
-                        "pop-in grid size-10 shrink-0 place-items-center rounded-pill",
-                        r.status === "present" ? "bg-success text-white" : r.status === "absent" ? "bg-danger text-white" : "border-2 border-dashed border-ink-3/50 text-ink-3",
+                        "grid size-10 shrink-0 place-items-center rounded-pill",
+                        r.status === "present" ? "bg-success text-white" : r.status === "absent" ? "bg-danger text-white" : "border-2 border-dashed border-field text-ink-3",
                       )}
                     >
                       {r.status === "present" ? <Check className="size-6" strokeWidth={3} /> : r.status === "absent" ? <X className="size-6" strokeWidth={3} /> : <span className="block size-4" />}
@@ -301,7 +302,7 @@ export function MarkSheet({
                     <span
                       className={cn(
                         "shrink-0 rounded-chip px-2 py-1 text-small font-semibold",
-                        r.status === "present" ? "bg-success/10 text-success-ink" : r.status === "absent" ? "bg-danger/10 text-danger" : "bg-chip-neutral text-ink-3",
+                        r.status === "present" ? "bg-success-tint text-success-ink" : r.status === "absent" ? "bg-danger-tint text-danger" : "bg-chip-neutral text-ink-3",
                       )}
                       data-testid="att-word"
                     >
@@ -312,7 +313,7 @@ export function MarkSheet({
                     <button
                       type="button"
                       onClick={() => retry(r)}
-                      className="pressable mx-3 mb-3 inline-flex min-h-11 items-center gap-2 rounded-chip bg-danger/10 px-3 text-body font-semibold text-danger"
+                      className="pressable mb-3 inline-flex min-h-11 items-center gap-2 rounded-chip bg-danger-tint px-3 text-body font-semibold text-danger"
                       data-testid="att-retry"
                     >
                       <RotateCw className="size-4" aria-hidden />
@@ -320,7 +321,7 @@ export function MarkSheet({
                     </button>
                   )}
                   {r.status === "absent" && (
-                    <div className="flex flex-wrap items-center gap-2 px-3 pb-3" role="group" aria-label={`${nameOf(r)}: ${t("reasonLabel")}`}>
+                    <div className="flex flex-wrap items-center gap-2 pb-3.5 pl-13" role="group" aria-label={`${nameOf(r)}: ${t("reasonLabel")}`}>
                       <span className="w-full text-small font-semibold text-ink-3">
                         {t("reasonLabel")}
                         {r.reason && r.reason_by === "parent" && <span data-testid="reason-from-parent"> · {t("reasonFromParent")}</span>}
@@ -336,7 +337,7 @@ export function MarkSheet({
                     <button
                       type="button"
                       onClick={() => dropMakeup(r)}
-                      className="pressable mx-3 mb-3 inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4"
+                      className="pressable mb-3 inline-flex min-h-11 items-center text-body font-semibold text-danger underline underline-offset-4"
                       data-testid="remove-makeup"
                     >
                       {t("removeMakeup")}

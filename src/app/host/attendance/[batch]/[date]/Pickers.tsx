@@ -74,7 +74,7 @@ export function Pickers({
                 aria-current={d === date ? "date" : undefined}
                 data-date={d}
                 className={cn(
-                  "pressable relative flex min-h-12 items-center justify-center rounded-chip border-[1.5px] px-2 text-center text-small font-semibold",
+                  "pressable relative flex min-h-12 items-center justify-center rounded-pill border-[1.5px] px-2 text-center text-small font-semibold",
                   d === date ? "border-brand bg-brand text-white" : classDay ? "border-brand/40 bg-surface text-ink" : "border-ink-3/20 bg-surface text-ink-3",
                 )}
               >

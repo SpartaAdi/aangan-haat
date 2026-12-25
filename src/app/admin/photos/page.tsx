@@ -65,7 +65,7 @@ export default async function AdminPhotosPage() {
       {list.map((i) => (
         <li key={i.photo_id} className={`${card} overflow-hidden`} data-testid={kind === "pending" ? "photo-waiting" : "photo-new"}>
           {/* eslint-disable-next-line @next/next/no-img-element -- short signed storage link */}
-          <img src={i.src} alt="" className="aspect-[4/3] w-full bg-chip-neutral object-contain" />
+          <img src={i.src} alt="" className="aspect-[4/3] w-full bg-sand object-contain" />
           <div className="space-y-2 p-4">
             <p className="break-words text-body font-semibold text-ink">{i.business_name}</p>
             <p className="text-small text-ink-3">

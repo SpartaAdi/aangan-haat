@@ -62,8 +62,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <section className="space-y-4">
       <h1 className="font-display text-h1 text-ink">{t("reports.title")}</h1>
       <p className="text-small text-ink-3">{t("reports.intro")}</p>
-      {sp.done && <p role="status" className="rounded-card bg-success/10 p-3 text-body font-semibold text-success-ink" data-testid="reports-done">{t("reports.done", { count: Number(sp.done) || 0 })}</p>}
-      {sp.e && <p role="alert" className="rounded-card bg-danger/10 p-3 text-body font-semibold text-danger">{t("reports.failed")}</p>}
+      {sp.done && <p role="status" className="rounded-card bg-success-tint p-3 text-body font-semibold text-success-ink" data-testid="reports-done">{t("reports.done", { count: Number(sp.done) || 0 })}</p>}
+      {sp.e && <p role="alert" className="rounded-card bg-danger-tint p-3 text-body font-semibold text-danger">{t("reports.failed")}</p>}
       {rows.length === 0 ? (
         <p className={`${card} p-6 text-body text-ink-2`}>{t("reports.empty")}</p>
       ) : (

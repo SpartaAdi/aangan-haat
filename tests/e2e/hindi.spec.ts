@@ -47,8 +47,9 @@ test.describe("Hindi typography", () => {
     const h1 = await ratio(page, "h1");
     expect(h1).toBeGreaterThanOrEqual(1.3);
     expect(h1).toBeLessThanOrEqual(1.4);
-    const spacing = await page.locator(".tracking-micro").first().evaluate((el) => getComputedStyle(el).letterSpacing);
-    expect(["0px", "normal"]).toContain(spacing);
+    // No Hindi word on the screen is spaced out (R1: every element, not one label; the capital micro labels are gone).
+    const spaced = await page.locator("body *").evaluateAll((els) => els.filter((el) => !["0px", "normal"].includes(getComputedStyle(el).letterSpacing)).map((el) => el.outerHTML.slice(0, 80)));
+    expect(spaced).toEqual([]);
     expect(await findClipped(page)).toEqual([]);
     // S9c (V-1) folded Home's hero line into the greeting, so Home has no body-size paragraph left: body text is
     // measured on the search page's no-results text instead (same rule, same size token).
@@ -94,7 +95,7 @@ test.describe("Hindi typography", () => {
 
   test("offline page in Hindi", async ({ page }) => {
     await page.goto("/~offline");
-    await expect(page.getByRole("heading", { name: "आप ऑफ़लाइन हैं" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "इंटरनेट नहीं है" })).toBeVisible();
     expect(await findClipped(page)).toEqual([]);
   });
 });

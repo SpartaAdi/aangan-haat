@@ -85,7 +85,7 @@ export default function FilterSheet({
       <div className="space-y-5">
         {groups.map(({ group, label }) => (
           <fieldset key={group}>
-            <legend className="mb-2 text-micro font-semibold uppercase tracking-[0.05em] text-ink-2">{label}</legend>
+            <legend className="mb-2 text-small font-semibold text-ink-2">{label}</legend>
             <div className="flex flex-wrap gap-2">
               {options
                 .filter((o) => o.group === group)
@@ -99,8 +99,8 @@ export default function FilterSheet({
                       onClick={() => toggle(o)}
                       data-testid={`sf-${o.group}-${o.value}`}
                       className={cn(
-                        "pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 text-small font-semibold",
-                        on ? "border-brand bg-brand-tint text-brand" : "border-line bg-surface text-ink-2",
+                        "pressable inline-flex min-h-11 min-w-12 items-center justify-center rounded-pill border-[1.5px] px-3 text-small font-semibold",
+                        on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-2",
                       )}
                     >
                       {o.label}

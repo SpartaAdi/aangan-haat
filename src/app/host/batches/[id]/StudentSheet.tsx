@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/aangan/DateField";
 import { Copy, MessageCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -23,10 +24,10 @@ import type { RosterBatch } from "./RosterView";
 
 const chip = (on: boolean) =>
   cn(
-    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border-[1.5px] px-3 text-body font-semibold",
-    on ? "border-brand bg-brand-tint text-brand" : "border-ink-3/40 bg-surface text-ink",
+    "pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill border-[1.5px] px-3 text-body font-semibold",
+    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
   );
-const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const input = "min-h-[52px] w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 
 export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts = true }: { open: boolean; onOpenChange: (o: boolean) => void; row: RosterRow; batch: RosterBatch; locale: Locale; discounts?: boolean }) {
   const t = useTranslations("roster");
@@ -189,20 +190,8 @@ export function StudentSheet({ open, onOpenChange, row, batch, locale, discounts
           )}
 
           <section data-testid="joined-section">
-            <label htmlFor={`${ids}-joined`} className="block text-body font-semibold text-ink">
-              {t("joinedLabel")}
-            </label>
-            <p className="mb-2 text-small text-ink-3">{t("joinedEditHint")}</p>
-            <input
-              id={`${ids}-joined`}
-              type="date"
-              data-testid="edit-joined"
-              value={joined}
-              min={joinedMin}
-              max={today}
-              onChange={(e) => setJoinedPicked(e.target.value || row.joined_on)}
-              className={input}
-            />
+            <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={joinedMin} max={today} required onValue={(v) => setJoinedPicked(v || row.joined_on)} data-testid="edit-joined" />
+            <p className="mt-1.5 text-small text-ink-3">{t("joinedEditHint")}</p>
           </section>
 
           {showDays && (

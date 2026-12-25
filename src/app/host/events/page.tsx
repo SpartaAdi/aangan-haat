@@ -12,7 +12,7 @@ import { eventWhen, type HostEventRow } from "@/lib/events/rules";
 export const metadata = { title: "Your events" };
 export const dynamic = "force-dynamic";
 
-const add = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white shadow-card";
+const add = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white";
 
 /** S13d1 · every event of her class and event pages: what's coming, then past and cancelled. Counts only here. */
 export default async function HostEventsPage() {
@@ -50,9 +50,8 @@ export default async function HostEventsPage() {
   );
   return (
     <>
-      <TopBar title={t("title")} start={<BackLink href={back} label={tc("back")} />} />
+      <TopBar main title={t("title")} start={<BackLink href={back} label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12" data-testid="host-events">
-        <h1 className="break-words font-display text-h1 text-ink">{t("title")}</h1>
         {pages.map((p, i) => {
           const list = lists[i];
           const all = list?.events ?? [];
@@ -64,7 +63,7 @@ export default async function HostEventsPage() {
               {list === undefined ? (
                 <div role="alert" className="space-y-2 rounded-card bg-surface p-5 text-center shadow-card">
                   <p className="text-body text-ink">{tf("loadFailed")}</p>
-                  <Link href="/host/events" prefetch={false} className="pressable inline-flex min-h-12 items-center rounded-card border-[1.5px] border-brand px-4 text-body font-semibold text-brand">{tf("retry")}</Link>
+                  <Link href="/host/events" prefetch={false} className="pressable inline-flex min-h-12 items-center rounded-card border-[1.5px] border-line px-4 text-body font-semibold text-ink">{tf("retry")}</Link>
                 </div>
               ) : (
                 <>
@@ -80,7 +79,7 @@ export default async function HostEventsPage() {
                   {list?.live ? (
                     <Link href={`/host/events/new?p=${p.id}`} prefetch={false} className={add} data-testid="event-add">{t("add")}</Link>
                   ) : (
-                    <p className="break-words rounded-card bg-warn/10 p-4 text-body text-ink" data-testid="events-not-live">{t("problem.page")}</p>
+                    <p className="break-words rounded-card bg-wait p-4 text-body text-ink" data-testid="events-not-live">{t("problem.page")}</p>
                   )}
                   {past.length > 0 && (
                     <details>

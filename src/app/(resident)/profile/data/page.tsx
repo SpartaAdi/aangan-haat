@@ -19,9 +19,8 @@ export default async function MyDataPage({ searchParams }: { searchParams: Promi
   const err = sp.e === "limit" ? t("downloadTooMany") : sp.e === "failed" ? t("downloadFailed") : null;
   return (
     <>
-      <TopBar title={t("barData")} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={t("downloadTitle")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("downloadTitle")}</h1>
         <p className="text-body text-ink-2">{t("downloadBody")}</p>
         <p className="flex items-start gap-2 text-body font-semibold text-warn-ink">
           <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />

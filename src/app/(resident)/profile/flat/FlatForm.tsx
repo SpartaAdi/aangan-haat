@@ -123,7 +123,7 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
         <label htmlFor={`${ids}-flat`} className="block text-body font-semibold text-ink">
           {t("flatLabel")}
         </label>
-        <div className="flex items-stretch overflow-hidden rounded-chip border-[1.5px] border-ink-3/40 bg-surface focus-within:border-brand">
+        <div className="flex items-stretch overflow-hidden rounded-chip border-[1.5px] border-field bg-surface focus-within:border-brand">
           {tower && (
             <span aria-hidden className="grid place-items-center bg-brand-tint px-3 font-display text-h2 text-brand">
               {prefix}

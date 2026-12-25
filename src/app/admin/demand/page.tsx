@@ -68,7 +68,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
                       {r.known && (
                         <form action={adminIdeaFromTerm}>
                           <input type="hidden" name="term" value={r.term} />
-                          <button type="submit" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-brand px-3 text-small font-semibold whitespace-nowrap text-brand" data-testid={`demand-draft-${r.term}`}>
+                          <button type="submit" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-line px-3 text-small font-semibold whitespace-nowrap text-ink" data-testid={`demand-draft-${r.term}`}>
                             {ts("demand.draft")}
                           </button>
                         </form>
@@ -109,7 +109,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
                             <option value="flat_phone">{t("demand.reasons.flat_phone")}</option>
                             <option value="other">{t("demand.reasons.other")}</option>
                           </select>
-                          <button type="submit" className="pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-danger px-3 text-body font-semibold text-danger" data-testid="demand-delete">
+                          <button type="submit" className="pressable inline-flex min-h-11 items-center rounded-pill border-[1.5px] border-danger px-3 text-body font-semibold text-danger" data-testid="demand-delete">
                             {t("demand.delete")}
                           </button>
                         </form>

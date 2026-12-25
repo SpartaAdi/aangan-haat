@@ -8,7 +8,7 @@ import { adminImportConfirm, adminImportPreview, type Preview } from "../concier
 
 type Stage = { kind: "pick" } | { kind: "preview"; p: Preview } | { kind: "done"; created: number };
 
-const th = "px-3 py-2 text-left text-micro font-semibold uppercase tracking-micro text-ink-3";
+const th = "px-3 py-2 text-left text-small font-semibold text-ink-2";
 const td = "px-3 py-2 align-top text-small text-ink";
 const btn = "pressable inline-flex min-h-11 items-center justify-center rounded-card px-4 text-body font-semibold disabled:opacity-60";
 
@@ -71,7 +71,7 @@ export function ImportFlow() {
         <p role="status" className="text-body font-semibold text-success">{at("import.created", { count: stage.created })}</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/admin/drafts" className={`${btn} bg-brand text-white`}>{at("import.seeDrafts")}</Link>
-          <button type="button" onClick={reset} className={`${btn} border-[1.5px] border-brand bg-surface text-brand`}>{at("import.another")}</button>
+          <button type="button" onClick={reset} className={`${btn} border-[1.5px] border-line bg-surface text-ink`}>{at("import.another")}</button>
         </div>
       </section>
     );
@@ -97,7 +97,7 @@ export function ImportFlow() {
             className="peer sr-only"
           />
           {/* The ring sits on the visible button: the input is its earlier sibling, so peer-focus-visible reaches it. */}
-          <span className={`${btn} w-full border-[1.5px] border-brand bg-surface text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand sm:w-auto`}>{at("import.pick")}</span>
+          <span className={`${btn} w-full border-[1.5px] border-line bg-surface text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand sm:w-auto`}>{at("import.pick")}</span>
           <span className="block break-words text-small text-ink-2" data-testid="picked-file">{file ? file.name : at("import.noFile")}</span>
         </label>
         <button type="button" onClick={check} disabled={!file || busy} className={`${btn} bg-brand text-white`}>
@@ -141,7 +141,7 @@ export function ImportFlow() {
 
           {stage.p.failed.length + stage.p.skipped.length > 0 && (
             <div className="space-y-2">
-              <div tabIndex={0} role="region" aria-label={at("common.table")} className="overflow-x-auto rounded-card border-[1.5px] border-danger/40 bg-surface shadow-card">
+              <div tabIndex={0} role="region" aria-label={at("common.table")} className="overflow-x-auto rounded-card border-[1.5px] border-danger/40 bg-surface">
                 <table className="stack-table w-full min-w-[600px] border-collapse">
                   <thead className="border-b border-line">
                     <tr>
@@ -159,7 +159,7 @@ export function ImportFlow() {
                   </tbody>
                 </table>
               </div>
-              <button type="button" onClick={() => download(stage.p)} className={`${btn} border-[1.5px] border-brand bg-surface text-brand`} data-testid="failure-report">
+              <button type="button" onClick={() => download(stage.p)} className={`${btn} border-[1.5px] border-line bg-surface text-ink`} data-testid="failure-report">
                 {at("import.report")}
               </button>
             </div>

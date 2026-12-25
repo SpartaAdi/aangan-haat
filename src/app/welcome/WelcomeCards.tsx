@@ -54,13 +54,13 @@ export function WelcomeCards({ cards, cta, skip, signIn, dotsLabel, cardLabel }:
               data-index={i}
               aria-roledescription="slide"
               aria-label={cardLabel.replace("{n}", String(i + 1)).replace("{total}", String(cards.length))}
-              className="flex w-[calc(100%-1.5rem)] shrink-0 snap-start flex-col rounded-card bg-surface p-6 shadow-card"
+              className="flex w-[calc(100%-1.5rem)] shrink-0 snap-start flex-col items-center justify-center rounded-card bg-surface px-6 py-8 text-center shadow-card"
             >
-              <span aria-hidden className={cn("grid size-16 place-items-center rounded-card [&_svg]:size-8", TINT[c.tone])}>
+              <span aria-hidden className={cn("grid size-24 place-items-center rounded-sheet [&_svg]:size-11", TINT[c.tone])}>
                 <Icon />
               </span>
-              <h1 className="mt-6 font-display text-display text-ink">{c.title}</h1>
-              <p className="mt-3 text-body text-ink-2">{c.body}</p>
+              <h1 className="mt-7 text-balance font-display text-display text-ink">{c.title}</h1>
+              <p className="mt-3 max-w-xs text-pretty text-body text-ink-2">{c.body}</p>
             </section>
           );
         })}

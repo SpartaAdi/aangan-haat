@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarPlus, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX } from "lucide-react";
+import { CalendarCheck, CalendarPlus, CalendarRange, CalendarX2, ChevronRight, Clock, IndianRupee, MessageCircle, UserX, Wrench } from "lucide-react";
 import dynamic_ from "next/dynamic";
 import { loadHostTrials, loadHostTrialWaiting } from "@/lib/trials/load";
 import { loadYourClasses } from "@/lib/host/classes-load";
@@ -26,7 +26,8 @@ import { cookies } from "next/headers";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { SeenMarker } from "../attendance/SeenMarker";
-import { AlertsSlot } from "@/components/aangan/alerts/AlertsSlot";
+import { AskCard, askNo, askYes } from "@/components/aangan/prompts/AskCard";
+import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
 
 // S10d: the after-the-class Enrol rows load as their own chunk, only when there are some.
@@ -115,7 +116,7 @@ export default async function TodayPage() {
   return (
     <>
       <TopBar title={t("title")} action={<ModePill account={account} />} />
-      <main className="step-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12">
+      <main className="tab-enter mx-auto max-w-lg space-y-6 px-4 pt-2 pb-12">
         <header>
           <h1 className="break-words font-display text-h1 text-ink">{name ? t("greeting", { name }) : t("greetingNoName")}</h1>
           <p className="mt-0.5 text-body text-ink-2" data-testid="today-date">{dayDate(today, locale)}</p>
@@ -138,16 +139,16 @@ export default async function TodayPage() {
         {afterClass.length > 0 && <TrialRequests rows={afterClass} locale={locale === "hi" ? "hi" : "en"} only="after" />}
 
         <section className="grid grid-cols-2 gap-3" aria-label={t("title")}>
-          <Link href="/host/attendance" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 bg-brand text-white shadow-card")} data-testid="tile-attendance">
+          <Link href="/host/attendance" prefetch={false} className={cn(tile, "pressable col-span-2 min-h-28 rounded-sheet bg-lead text-white shadow-lead")} data-testid="tile-attendance">
             <CalendarCheck className="size-8" aria-hidden />
             <span className="font-display text-h2 leading-tight">{t("tileAttendance")}</span>
           </Link>
           {/* S7: Fees · S8: Message. */}
-          <Link href="/host/fees" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-fees">
+          <Link href="/host/fees" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-line bg-surface text-ink")} data-testid="tile-fees">
             <IndianRupee className="size-7" aria-hidden />
             <span className="block text-body-strong leading-tight text-ink">{t("tileFees")}</span>
           </Link>
-          <Link href="/host/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-brand/30 bg-surface text-brand shadow-card")} data-testid="tile-message">
+          <Link href="/host/message" prefetch={false} className={cn(tile, "pressable border-[1.5px] border-line bg-surface text-ink")} data-testid="tile-message">
             <MessageCircle className="size-7" aria-hidden />
             <span className="block text-body-strong leading-tight text-ink">{t("tileMessage")}</span>
           </Link>
@@ -156,7 +157,7 @@ export default async function TodayPage() {
         {notices.length > 0 && (
           <section className="space-y-2" aria-labelledby="from-parents">
             <h2 id="from-parents" className="font-display text-h2 text-ink">{t("fromParents")}</h2>
-            <ul className="space-y-2" data-testid="from-parents">
+            <ul className="lines" data-testid="from-parents">
               {notices.map((n) => {
                 const I = Icon(n);
                 return (
@@ -168,7 +169,7 @@ export default async function TodayPage() {
                       data-testid="parent-notice"
                       data-kind={n.kind}
                     >
-                      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", n.kind === "late" ? "bg-warn/10 text-warn-ink" : "bg-danger/10 text-danger")}>
+                      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-pill", n.kind === "late" ? "bg-wait text-warn-ink" : "bg-danger-tint text-danger")}>
                         <I className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -186,8 +187,6 @@ export default async function TodayPage() {
               })}
             </ul>
             <SeenMarker ids={notices.filter((n) => !n.seen).map((n) => n.id)} />
-            {/* S8: the first time a parent's note shows here, offer a phone alert for the next one. */}
-            <AlertsSlot mode={pushMode()} publicKey={vapidPublicKey()} who="host" className="mt-3" />
           </section>
         )}
 
@@ -205,7 +204,7 @@ export default async function TodayPage() {
         ) : (
           <section className="space-y-2">
             <h2 className="font-display text-h2 text-ink">{t("batchesTitle")}</h2>
-            <ul className="space-y-2" data-testid="today-batches">
+            <ul className="lines" data-testid="today-batches">
               {todays.map((b) => {
                 const st = dayState(b);
                 const label = b.cancelled
@@ -244,7 +243,7 @@ export default async function TodayPage() {
                           </span>
                         )}
                         {b.changed && (
-                          <span className="mt-1 mr-1 inline-block rounded-chip bg-warn/10 px-2 py-0.5 text-small font-semibold text-warn-ink" data-testid="today-time-changed">
+                          <span className="mt-1 mr-1 inline-block rounded-chip bg-wait px-2 py-0.5 text-small font-semibold text-warn-ink" data-testid="today-time-changed">
                             {t("timeChanged")}
                           </span>
                         )}
@@ -252,7 +251,7 @@ export default async function TodayPage() {
                           data-testid="today-batch-status"
                           className={cn(
                             "mt-1 inline-block rounded-chip px-2 py-0.5 text-small font-semibold",
-                            b.cancelled ? "bg-danger/10 text-danger" : b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success/10 text-success-ink" : "bg-warn/10 text-warn-ink",
+                            b.cancelled ? "bg-danger-tint text-danger" : b.expected === 0 ? "bg-chip-neutral text-ink-3" : st === "done" ? "bg-success-tint text-success-ink" : "bg-wait text-warn-ink",
                           )}
                         >
                           {label}
@@ -272,23 +271,22 @@ export default async function TodayPage() {
 
         <YourClasses classes={classes} pages={new Map(classPages.map((p) => [p.id, p.name]))} today={today} locale={locale} />
 
-        {features.nudge && (
-          // S10d Part E: 4+ weeks AND attendance on 8+ days → one card, once. Dismiss = gone for good (feature_set nudge).
-          <section className="rounded-card bg-brand-tint p-4" data-testid="advanced-nudge">
-            <p className="text-body-strong text-ink">{t("nudgeTitle")}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4">
-              <Link href="/host/more/tools" prefetch={false} className="pressable inline-flex min-h-11 items-center gap-1 text-body font-semibold text-brand" data-testid="advanced-nudge-open">
+        {/* R1: the one place where Today may ask something. S8: once a parent's note shows here, a phone alert for the next
+            one; else the home screen; else, as before, S10d Part E's one-time card (4+ weeks and 8+ marked days). */}
+        <PromptSpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null}>
+          {features.nudge && (
+            <AskCard data-testid="advanced-nudge" icon={<Wrench />} title={t("nudgeTitle")}>
+              <Link href="/host/more/tools" prefetch={false} className={askYes} data-testid="advanced-nudge-open">
                 {t("nudgeOpen")}
-                <ChevronRight className="size-5" aria-hidden />
               </Link>
               <form action={dismissNudge}>
-                <button type="submit" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-ink-2 underline underline-offset-4" data-testid="advanced-nudge-dismiss">
+                <button type="submit" className={askNo} data-testid="advanced-nudge-dismiss">
                   {t("nudgeDismiss")}
                 </button>
               </form>
-            </div>
-          </section>
-        )}
+            </AskCard>
+          )}
+        </PromptSpot>
         <HelpButton className="w-full" />
       </main>
     </>

@@ -14,7 +14,7 @@ export async function TipCard({ title, body, label }: { title: string; body: str
           <Lightbulb className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          {label && <span className="block text-micro uppercase tracking-micro text-ink-3">{label}</span>}
+          {label && <span className="block text-small font-semibold text-ink-2">{label}</span>}
           <span className="block break-words text-body-strong text-ink">{title}</span>
           <span className="mt-0.5 line-clamp-2 block break-words text-body text-ink-2 group-open:line-clamp-none" data-testid="tip-body">
             {body}

@@ -33,9 +33,8 @@ export default async function TrialRequestsPage() {
   const offer = full ? (await loadWaitlistState(supabase, full.batch_id))?.offer === true : false;
   return (
     <>
-      <TopBar title={t("title")} start={<BackLink href="/host/today" label={tday("title")} />} />
+      <TopBar main title={t("title")} start={<BackLink href="/host/today" label={tday("title")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         {rows.length === 0 ? (
           <EmptyState icon={<CalendarPlus />} title={t("empty")} tips={[t("emptyTip")]} cta={{ label: t("switchTitle"), href: "/host/trial" }} />
         ) : (

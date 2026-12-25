@@ -11,7 +11,7 @@ export async function DayClasses({ items }: { items: DayClass[] }) {
     <nav aria-label={t("sameDay")} className="mx-auto flex max-w-lg flex-wrap items-center gap-2 px-4 pt-2" data-testid="att-day-classes">
       <span className="text-small text-ink-3">{t("sameDay")}</span>
       {items.map((i) => (
-        <Link key={i.href} href={i.href} prefetch={false} className="pressable inline-flex min-h-11 items-center rounded-chip border-[1.5px] border-brand/30 bg-surface px-3 text-small font-semibold text-brand" data-testid="att-day-class">
+        <Link key={i.href} href={i.href} prefetch={false} className="pressable inline-flex min-h-11 items-center rounded-card border-[1.5px] border-line bg-surface px-3 text-small font-semibold text-ink" data-testid="att-day-class">
           {i.label}
         </Link>
       ))}

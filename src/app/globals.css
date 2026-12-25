@@ -14,26 +14,41 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
+  /* Courtyard (redesign R1, PLAN.md §10). Violet only where you can press; marigold only for "waits for you". */
   --color-bg: #fff9f1;
   --color-surface: #ffffff;
   --color-ink: #1e1a2b;
   --color-ink-2: #55506a;
-  --color-ink-3: #6e6985;
-  --color-line: rgba(30, 26, 43, 0.08);
+  /* One grey for quiet text: ink-3 is kept as a name, so old screens read as well as new ones. */
+  --color-ink-3: #55506a;
+  --color-line: #eadfd3;
+  /* The edge of a box you type in or tick: 3.5:1 on white (WCAG 1.4.11 needs 3), darker than a card's edge on purpose. */
+  --color-field: #8d86a0;
   --color-brand: #5b2ee0;
   --color-brand-press: #4a22c4;
-  --color-brand-tint: #efe9ff;
+  --color-brand-tint: #f0ebff;
+  /* The one lead card of a screen: the thing to do now. */
+  --color-lead: #43209f;
+  --color-lead-sub: #ddd3ff;
+  --color-lead-ink: #3a1a9e;
   --color-marigold: #ffb020;
-  --color-success: #16834a;
-  --color-warn: #b45309;
-  /* Text on bg-success/10 and bg-warn/10 chips: AA (≥4.5) on the tint; plain success/warn fall to ~4.0 there (S7b audit). */
+  /* "Waits for you": marigold tint with its own dark ink. */
+  --color-wait: #fff0d2;
+  --color-warn: #7a3b00;
+  --color-warn-ink: #7a3b00;
+  --color-success: #0f6e3c;
   --color-success-ink: #0f6e3c;
-  --color-warn-ink: #8f4307;
-  --color-danger: #c0262d;
+  --color-success-tint: #e1f4e8;
+  --color-danger: #a81f27;
+  --color-danger-tint: #fde8e8;
   --color-whatsapp: #13804a;
-  --color-chip-neutral: #f1eff5;
+  --color-whatsapp-tint: #e3f4ea;
+  /* A plain tag. */
+  --color-chip-neutral: #eadfd3;
+  /* Larger quiet areas (loading shapes, a box in a card): the same sand, half as strong. */
+  --color-sand: #f5eee6;
 
-  --color-cat-learn-tint: #efe9ff;
+  --color-cat-learn-tint: #f0ebff;
   --color-cat-learn-ink: #4a22c4;
   --color-cat-food-tint: #fff0d4;
   --color-cat-food-ink: #9a4a00;
@@ -50,25 +65,25 @@
 
   /* rem-based so the S2 "Bigger text" switch can scale the whole ramp from <html>. */
   --text-*: initial;
-  --text-display: 2rem;
-  --text-display--line-height: 2.375rem;
-  --text-display--font-weight: 800;
-  --text-h1: 1.625rem;
-  --text-h1--line-height: 2rem;
+  /* Screen title 21 · lead line 26 · names and body 17 · small 15 · tab names 13 (PLAN.md §10). */
+  --text-display: 1.625rem;
+  --text-display--line-height: 1.9375rem;
+  --text-display--font-weight: 700;
+  --text-h1: 1.3125rem;
+  --text-h1--line-height: 1.625rem;
   --text-h1--font-weight: 700;
-  --text-h2: 1.25rem;
-  --text-h2--line-height: 1.625rem;
+  --text-h2: 1.125rem;
+  --text-h2--line-height: 1.4375rem;
   --text-h2--font-weight: 700;
-  --text-body: 1rem;
+  --text-body: 1.0625rem;
   --text-body--line-height: 1.5rem;
-  /* V2b: Body Strong (tokens.ts › body-strong, 16/24/600). Used ~98 times before it had a rule. */
-  --text-body-strong: 1rem;
+  --text-body-strong: 1.0625rem;
   --text-body-strong--line-height: 1.5rem;
   --text-body-strong--font-weight: 600;
-  --text-small: 0.875rem;
-  --text-small--line-height: 1.25rem;
-  --text-micro: 0.75rem;
-  --text-micro--line-height: 1rem;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.3125rem;
+  --text-micro: 0.8125rem;
+  --text-micro--line-height: 1.0625rem;
 
   --radius-*: initial;
   --radius-chip: 8px;
@@ -77,13 +92,15 @@
   --radius-pill: 999px;
 
   --shadow-*: initial;
-  --shadow-card: 0 1px 2px rgba(91, 46, 224, 0.06), 0 8px 24px rgba(91, 46, 224, 0.08);
-  --shadow-sheet: 0 -8px 32px rgba(91, 46, 224, 0.12);
+  /* A white card is a drawn edge, not a shadow. The one soft shadow is for the lead card and for sheets. */
+  --shadow-card: inset 0 0 0 1.5px var(--color-line);
+  --shadow-lead: 0 1px 2px rgba(60, 40, 20, 0.06), 0 6px 20px rgba(60, 40, 20, 0.07);
+  --shadow-sheet: 0 -1px 2px rgba(60, 40, 20, 0.06), 0 -6px 20px rgba(60, 40, 20, 0.1);
 
-  /* Motion — DESIGN.md §2 / aangan-ui §6. Mirrored in src/lib/motion/presets.ts. */
+  /* Motion — DESIGN.md §2. Mirrored in src/lib/motion/presets.ts. Nothing on screen starts slowly (no ease-in). */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Dark tokens — defined now, switched on in V1.1 by adding class="dark" to <html>. */
@@ -92,18 +109,24 @@
   --color-surface: #1e1a2b;
   --color-ink: #f6f3ff;
   --color-ink-2: #cfc9e3;
-  --color-ink-3: #a9a3c0;
-  --color-line: rgba(246, 243, 255, 0.1);
+  --color-ink-3: #cfc9e3;
+  --color-line: #3a3450;
+  --color-field: #8a83a0;
   --color-brand: #9c7bff;
   --color-brand-press: #b39bff;
   --color-brand-tint: #2c2347;
-  --color-success: #4cc283;
+  --color-wait: #3b2c12;
   --color-warn: #f0a44b;
-  --color-success-ink: #4cc283;
   --color-warn-ink: #f0a44b;
+  --color-success: #4cc283;
+  --color-success-ink: #4cc283;
+  --color-success-tint: #17352a;
   --color-danger: #ff6b6b;
+  --color-danger-tint: #3d1f28;
   --color-whatsapp: #2fb36b;
-  --color-chip-neutral: #2a2538;
+  --color-whatsapp-tint: #17352a;
+  --color-chip-neutral: #3a3450;
+  --color-sand: #2a2538;
 }
 
 @layer base {
@@ -120,7 +143,7 @@
     color: var(--color-ink-2);
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: 1.5;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     /* No grey flash on tap (mobile-native). */
     -webkit-tap-highlight-color: transparent;
@@ -154,6 +177,15 @@
     font-size: max(16px, 1rem);
   }
 
+  /* A list to pick from looks like every other box, with our own arrow. Left alone, iPhones draw it grey (seen in WebKit). */
+  select:not([multiple]) {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355506A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    background-size: 1rem;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
@@ -179,18 +211,53 @@
    * once loaded, this first guess covers the moment before. No host bar: the pinned bar sits on the bottom edge,
    * clear of the iPhone home bar.
    */
+  /* The two bottom bars: names sit close to the edge on a phone without a home bar, clear of it on one with. */
+  .pb-nav {
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
   .above-host-nav {
     bottom: var(--host-nav-h, 0px);
     padding-bottom: max(16px, env(safe-area-inset-bottom));
   }
   html:has([data-host-nav]) {
-    --host-nav-h: calc(3.5rem + 1px + max(16px, env(safe-area-inset-bottom)));
+    --host-nav-h: calc(3.625rem + 1px + max(6px, env(safe-area-inset-bottom)));
   }
   html:has([data-host-nav]) .above-host-nav {
     padding-bottom: 0px;
   }
   .tracking-micro {
     letter-spacing: 0.05em;
+  }
+  /*
+   * R1 · A list on lines (approved look): names stand on hairlines straight on the page, not in one white card each.
+   * Put it on the <ul>; a row that still carries the card classes loses its box here, so the row's own code stays as it is.
+   */
+  .lines > li + li {
+    border-top: 1px solid var(--color-line);
+  }
+  .lines > li.shadow-card,
+  .lines > li > .shadow-card {
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+  /* R1 · Rows that belong together: one white card with hairlines, each row opening its own screen. */
+  .row-group {
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .row-group:empty {
+    display: none;
+  }
+  .row-group > .shadow-card {
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .row-group > * + * {
+    border-top: 1px solid var(--color-line);
   }
 
   /*
@@ -210,13 +277,13 @@
     text-decoration: none;
   }
 
-  /* Chip check: pops in (160ms ease-out), leaves faster (100ms ease-in). */
+  /* Chip check: pops in (160ms), leaves faster (100ms). */
   .chip-check {
     transform: scale(0.8);
     opacity: 0;
     transition:
-      transform 100ms var(--ease-in),
-      opacity 100ms var(--ease-in);
+      transform 100ms var(--ease-out),
+      opacity 100ms var(--ease-out);
   }
   [aria-pressed="true"] .chip-check,
   :checked + .chip-check {
@@ -268,15 +335,25 @@
   }
 }
 
-/* Vaul bottom sheet: DESIGN.md sheet timing (300ms ease-out in, 220ms ease-in out). Vaul's default is 500ms. */
+/* Room for that arrow; outside the layers, so a box's own side padding doesn't win. */
+select:not([multiple]) {
+  padding-right: 1.875rem;
+}
+/* Two times side by side on a 320 px phone with Bigger text: the time comes first, the arrow is smaller. */
+.time-pair-row select:not([multiple]) {
+  padding-inline: 0.5rem 1.375rem;
+  background-position: right 0.375rem center;
+  background-size: 0.875rem;
+}
+
+/* Vaul bottom sheet: up in 300ms, down in 220ms, on the drawer curve (DESIGN.md §2). Vaul's default is 500ms. */
 [data-vaul-drawer] {
   transition-duration: 300ms !important;
   animation-duration: 300ms !important;
-  animation-timing-function: var(--ease-out) !important;
+  animation-timing-function: var(--ease-drawer) !important;
 }
 [data-vaul-drawer][data-state="closed"] {
   animation-duration: 220ms !important;
-  animation-timing-function: var(--ease-in) !important;
 }
 [data-vaul-overlay][data-state="open"] {
   animation-duration: 300ms !important;
@@ -487,10 +564,46 @@ html[data-text="large"] {
   }
 }
 
-/* Active bottom-nav tab: filled icon, bolder stroke (DESIGN.md §4). */
+/* Bottom-bar tab (DESIGN.md §4): the icon sits in a pill that fills in for the tab you are on, with a bolder stroke. */
+.nav-tab > :first-child {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+}
+.nav-tab[aria-current="page"] > :first-child {
+  background: var(--color-brand-tint);
+}
 .nav-tab[aria-current="page"] svg {
-  fill: var(--color-brand-tint);
   stroke-width: 2.4;
+}
+
+/* The top bar's line: only once something has scrolled under it. No script; no line on a page that can't scroll. */
+@keyframes aangan-line-in {
+  to {
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .top-line::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--color-line);
+    opacity: 0;
+    animation: aangan-line-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 24px;
+  }
+}
+
+/* A WhatsApp message shown before it is sent: it looks like the message the parent will get. */
+.msg-bubble {
+  background: var(--color-whatsapp-tint);
+  border-radius: 14px 14px 14px 4px;
+  color: var(--color-ink);
 }
 
 /* Loading skeleton: a slow, soft opacity pulse means "coming"; still under reduced motion. */
@@ -655,4 +768,44 @@ html[lang="hi"] .time-pair-row > :first-child {
  */
 main:has(~ [data-testid="att-bar"]) {
   padding-bottom: calc(var(--toast-above, 13rem) + 6rem);
+}
+
+/* ---------- R1 · the date box (components/aangan/DateField.tsx) ---------- */
+/* Two date boxes side by side: the one that is open takes the whole row, so its days have room. */
+.date-col[data-dates="open"] {
+  grid-column: 1 / -1;
+}
+.date-col[data-dates="open"] .date-box {
+  border-color: var(--color-brand);
+}
+/* The real box is see-through; whoever reaches it with a keyboard sees the ring on the box around it. */
+.date-col:has(.date-real:focus-visible) .date-box {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* A tick inside a chip that turns violet when chosen: white box, dark tick, so it still shows (R1). */
+label.rounded-pill:has(input:checked) input {
+  accent-color: var(--color-surface);
+}
+
+/* ---------- R1 · motion between screens ---------- */
+/* Changing tabs: a short fade, nothing slides. */
+.tab-enter {
+  animation: aangan-fade-in 120ms linear backwards;
+}
+/* A card opens its page: the name travels, the rest fades. Taps go through while it runs. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
 }

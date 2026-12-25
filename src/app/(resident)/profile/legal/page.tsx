@@ -13,9 +13,8 @@ export default async function ProfileLegalPage() {
   const [t, tc] = await Promise.all([getTranslations("legalDoc"), getTranslations("common")]);
   return (
     <>
-      <TopBar title={t("profileRow")} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={t("profileRow")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("profileRow")}</h1>
         <section className="rounded-card bg-surface px-4 py-1 shadow-card">
           <ul className="divide-y divide-line">
             {(["terms", "privacy", "contact", "host", "disclaimer"] as const satisfies readonly LegalPage[]).map((p) => {

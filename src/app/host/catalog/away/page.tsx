@@ -1,3 +1,4 @@
+import { DateField } from "@/components/aangan/DateField";
 import { getLocale, getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { dayMonth } from "@/lib/attendance/format";
 import { addDays, indiaToday } from "@/lib/attendance/rules";
 import { loadCatalogMine } from "@/lib/catalog/load";
 import { chosenCatalogPage } from "@/lib/catalog/page";
-import { Back, Problem, input, label } from "../../food/ui";
+import { Back, Problem, label } from "../../food/ui";
 import { setAway } from "../actions";
 
 export const metadata = { title: "Away" };
@@ -22,9 +23,8 @@ export default async function AwayPage({ searchParams }: { searchParams: Promise
   const today = indiaToday();
   return (
     <>
-      <TopBar title={t("awayTitle")} start={<Back href="/host/catalog" />} />
+      <TopBar main title={t("awayTitle")} start={<Back href="/host/catalog" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="break-words font-display text-h1 text-ink">{t("awayTitle")}</h1>
         <p className="text-body text-ink-2">{t("awayIntro")}</p>
         <Problem text={sp.e ? t("errAway") : null} />
         {mine.away_until && (
@@ -34,10 +34,7 @@ export default async function AwayPage({ searchParams }: { searchParams: Promise
         )}
         <form action={setAway} className="space-y-3">
           <input type="hidden" name="page" value={page.id} />
-          <div className="space-y-1.5">
-            <label htmlFor="until" className={label}>{t("awayUntil")}</label>
-            <input id="until" name="until" type="date" className={input} min={today} max={addDays(today, 90)} defaultValue={mine.away_until ?? addDays(today, 1)} required data-testid="away-date" />
-          </div>
+          <DateField id="until" name="until" label={t("awayUntil")} labelClassName={label} min={today} max={addDays(today, 90)} defaultValue={mine.away_until ?? addDays(today, 1)} required data-testid="away-date" />
           <Button type="submit" data-testid="away-save">{t("awaySave")}</Button>
         </form>
         {mine.away_until && (

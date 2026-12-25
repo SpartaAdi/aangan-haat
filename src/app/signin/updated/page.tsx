@@ -37,7 +37,7 @@ export default async function UpdatedTermsPage({ searchParams }: { searchParams:
           ))}
         </ul>
         <nav aria-label={t("read")}>
-          <h2 className="text-micro font-semibold uppercase tracking-micro text-ink-3">{t("read")}</h2>
+          <h2 className="text-small font-semibold text-ink-2">{t("read")}</h2>
           <ul className="mt-1">
             {PAGES.map((p) => (
               <li key={p}>

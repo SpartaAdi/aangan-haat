@@ -7,7 +7,7 @@ import { useRef, useState, useTransition } from "react";
 import { canMoveUp, levelsPath, listProblem, MAX_LEVELS, MAX_MEANING, MAX_NAME, type Draft, type LevelProblem } from "@/lib/levels/rules";
 import { saveLevels } from "./actions";
 
-const input = "min-h-[52px] w-full min-w-0 rounded-chip border-[1.5px] border-ink-3/40 bg-surface px-3 text-body text-ink outline-none focus:border-brand";
+const input = "min-h-[52px] w-full min-w-0 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand";
 const small = "pressable inline-flex min-h-11 items-center gap-1.5 text-body font-semibold disabled:opacity-40";
 export type Start = { key: string; label: string; levels: { name: string; meaning: string | null }[] };
 
@@ -48,7 +48,7 @@ export function LevelsEditor({ batch, saved, starts }: { batch: string; saved: D
               key={s.key}
               type="button"
               onClick={() => change(s.levels.map((l) => fresh(l.name, l.meaning ?? "")))}
-              className="pressable min-h-[52px] rounded-card border-[1.5px] border-brand bg-surface px-4 py-2 text-left text-body font-semibold break-words text-brand"
+              className="pressable min-h-[52px] rounded-card border-[1.5px] border-line bg-surface px-4 py-2 text-left text-body font-semibold break-words text-ink"
               data-testid={`levels-start-${s.key}`}
             >
               {s.label}
@@ -112,7 +112,7 @@ export function LevelsEditor({ batch, saved, starts }: { batch: string; saved: D
         onClick={save}
         disabled={pending}
         aria-busy={pending}
-        className="pressable min-h-[52px] w-full rounded-card bg-brand px-5 py-3 text-body font-semibold text-white shadow-card disabled:opacity-45"
+        className="pressable min-h-[52px] w-full rounded-card bg-brand px-5 py-3 text-body font-semibold text-white disabled:opacity-45"
         data-testid="levels-save"
       >
         {pending ? t("saving") : t("save")}

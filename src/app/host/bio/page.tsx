@@ -22,9 +22,8 @@ export default async function BioPage() {
   const templates = (["s1", "s2", "s3", "s4"] as const).map((k) => t(`templates.${page.type}.${k}`, { category: category.toLowerCase() }));
   return (
     <>
-      <TopBar title={t("title")} start={<BackToPage />} />
+      <TopBar main title={t("title")} start={<BackToPage />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <h1 className="font-display text-h1 text-ink">{t("title")}</h1>
         <p className="text-body text-ink-2">{t("intro")}</p>
         {/* Before the box, not after Save: she reads it before she types (S7b audit). */}
         <p className="text-small text-ink-3">{t("privacy")}</p>

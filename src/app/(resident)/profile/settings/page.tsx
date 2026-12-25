@@ -13,7 +13,7 @@ import { pushMode, vapidPublicKey } from "@/lib/push/config";
 import { StopAllAlerts } from "./StopAllAlerts";
 import { PasskeySection, loadPasskeys } from "../PasskeySection";
 
-export const metadata = { title: "Settings" };
+export const metadata = { title: "Alerts" };
 
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 
@@ -36,14 +36,13 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <TopBar title={t("settingsN")} start={<BackToAccount label={tc("back")} />} />
+      <TopBar main title={t("settingsN")} start={<BackToAccount label={tc("back")} />} />
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-32">
-        <h1 className="font-display text-h1 text-ink">{t("settingsN")}</h1>
 
         {/* S10e Part C4 (Aditya, Q4): one alerts row. On = the Alerts choice + this phone; Off = this phone only.
             "Stop all alerts" (every phone) and the details sit under More. /profile/alerts stays for old links. */}
         <section className="space-y-2" data-testid="alerts-card">
-          <h2 className="text-micro font-semibold uppercase tracking-micro text-ink-3">{t("alertsSectionN")}</h2>
+          <h2 className="text-small font-semibold text-ink-2">{t("alertsSectionN")}</h2>
           <AlertsPanel mode={mode} publicKey={publicKey} who={host ? "host" : "parent"} />
           <SeeMore label={ta("more")} testId="alerts-more" className="px-1">
             <div className="space-y-3 rounded-card bg-surface p-4 shadow-card">
