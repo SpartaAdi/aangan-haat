@@ -1,9 +1,10 @@
 /**
  * R1 · small things about a visit that no screen has to wait for. The root layout loads this file after the screen is
  * up, so it costs no page its first load: the day counts, taps keep the visit open (one prompt per visit), the screen's
- * fixed name for "I'm stuck", and the count of "Need help?" taps.
+ * fixed name for "I'm stuck", and the count of "Need help?" taps. R2b: and what the phone must forget by now.
  */
 import { getAnalytics } from "@/lib/adapters/analytics";
+import { tidyOpened } from "@/lib/opened";
 import { watchVisit } from "@/lib/prompts/queue";
 import { screenName } from "@/lib/screen-name";
 
@@ -12,6 +13,7 @@ let watching = false;
 export function arrived(pathname: string): void {
   // The problem screen reads it from here: every page carries that screen, so it can't bring the list of names itself.
   document.documentElement.dataset.screen = screenName(pathname);
+  tidyOpened();
   if (watching) return;
   watching = true;
   watchVisit();

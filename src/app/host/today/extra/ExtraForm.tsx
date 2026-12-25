@@ -82,7 +82,7 @@ export function ExtraForm({ nonce, batches, first, start, second, pages, today, 
       {batches.length > 1 ? (
         <fieldset className="min-w-0">
           <legend className="mb-1.5 text-body font-semibold text-ink">{t("whichBatch")}</legend>
-          <div className="snap-row -mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5">
+          <div className="snap-row -mx-4 flex items-center scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5">
             <Pick
               row
               name="batch"

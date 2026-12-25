@@ -121,7 +121,7 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
       {batches.length > 1 ? (
         <fieldset className="min-w-0">
           <legend className="mb-1.5 text-body font-semibold text-ink">{t("to")}</legend>
-          <div className="snap-row -mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5" data-testid="msg-to">
+          <div className="snap-row -mx-4 flex items-center scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5" data-testid="msg-to">
             <Pick
               // "All my classes" is no choice for one day off: the row starts again on a batch.
               key={kind === "no" ? "one" : "all"}

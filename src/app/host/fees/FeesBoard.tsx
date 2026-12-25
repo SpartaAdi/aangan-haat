@@ -46,7 +46,7 @@ const tag = "inline-flex shrink-0 items-center rounded-chip px-2.5 py-1 text-sma
  * hasn't, page by page, then earlier months, no fee, and everyone who has paid, folded. A tap on the name opens the
  * child's card; "Mark paid" turns into UPI and Cash where it stands. Each page keeps its own UPI ID, Excel and rules.
  */
-export function FeesBoard({ pages, start, day, month, monthName, thisMonth, months, offer }: { pages: BoardPage[]; start: string | null; day: string; month: string; monthName: string; thisMonth: boolean; /** The month with its arrows. */ months: ReactNode; offer: ReactNode }) {
+export function FeesBoard({ pages, start, month, monthName, thisMonth, months, offer }: { pages: BoardPage[]; start: string | null; month: string; monthName: string; thisMonth: boolean; /** The month with its arrows. */ months: ReactNode; offer: ReactNode }) {
   const t = useTranslations("pay");
   const tf = useTranslations("fees");
   const tfood = useTranslations("food");
@@ -292,7 +292,7 @@ export function FeesBoard({ pages, start, day, month, monthName, thisMonth, mont
         ) : (
           <PaySheet item={open} pay={pay} onClose={() => setOpenId(null)} />
         ))}
-      {remind && <RemindSheet items={remind} day={day} onClose={() => setRemind(null)} />}
+      {remind && <RemindSheet items={remind} onClose={() => setRemind(null)} />}
       {upiPage && <UpiSheet pageId={upiPage.id} page={several ? upiPage.name : undefined} upi={upiPage.upi} same={upiPage.same} onClose={() => setUpiOf(null)} />}
     </>
   );

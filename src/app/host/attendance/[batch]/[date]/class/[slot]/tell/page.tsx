@@ -16,5 +16,5 @@ export default async function SlotTellPage({ params }: { params: Promise<{ batch
   if (!/^[0-9a-f-]{36}$/i.test(slot)) notFound();
   const list = await loadSlotAbsent(await createSupabaseServer(), slot);
   if (!list || list.batch.id !== batch || list.date !== date) notFound();
-  return <TellView list={list} date={date} today={indiaToday()} base={`/host/attendance/${batch}/${date}/class/${slot}`} storeKey={`aangan.told.${slot}`} time={timeRange(list.start, list.end)} />;
+  return <TellView list={list} date={date} today={indiaToday()} base={`/host/attendance/${batch}/${date}/class/${slot}`} storeKey={slot} time={timeRange(list.start, list.end)} />;
 }

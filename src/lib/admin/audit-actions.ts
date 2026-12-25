@@ -18,7 +18,7 @@ export const AUDIT_ACTIONS = [
   "roster.exported", "roster.parent_confirmed", "roster.parent_left", "roster.parent_not_them", "roster.purged", "roster.test_backdated",
   // S6–S8 classes, fees, messages
   "attendance.purged", "makeup.added", "makeup.removed", "fees.exported",
-  "batch.cancelled", "batch.holiday", "batch.extra_added", "batch.extra_removed", "batch.slot_added", "batch.slot_removed", "cancel.purged",
+  "batch.cancelled", "batch.holiday", "batch.time_weekly", "batch.extra_added", "batch.extra_removed", "batch.slot_added", "batch.slot_removed", "cancel.purged",
   // S13c run 2 (counts only, never a name)
   "waitlist.joined", "waitlist.left", "waitlist.child_withdrawn", "waitlist.offered", "waitlist.removed", "waitlist.enrolled", "waitlist.expired", "waitlist.purged",
   "fee.paused", "fee.unpaused",

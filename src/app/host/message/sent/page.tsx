@@ -92,7 +92,7 @@ export default async function SentPage({ searchParams }: { searchParams: Promise
         )}
         <section className="space-y-3">
           <Bubble testId="msg-body">{m.body}</Bubble>
-          <AskButtons ask={{ text: m.body, phone: null }} label={tm("share")} testId="msg" />
+          <AskButtons ask={{ text: m.body, phone: null }} label={tm("share")} testId="msg-share" />
         </section>
         {m.whatsapp.length > 0 && (
           <section data-testid="msg-wa">

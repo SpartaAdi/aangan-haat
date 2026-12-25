@@ -21,5 +21,5 @@ export default async function TellPage({ params }: { params: Promise<{ batch: st
   // S6c: any of this login's class pages; attendance_absent refuses a batch that isn't hers.
   const list = await loadAbsent(await createSupabaseServer(), batch, date);
   if (!list) notFound();
-  return <TellView list={list} date={date} today={today} base={`/host/attendance/${batch}/${date}`} storeKey={`aangan.told.${batch}.${date}`} />;
+  return <TellView list={list} date={date} today={today} base={`/host/attendance/${batch}/${date}`} storeKey={`${batch}.${date}`} />;
 }

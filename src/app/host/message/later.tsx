@@ -15,7 +15,7 @@ export function HolidayDates({ from, to, today, onDates }: { from: IsoDate; to: 
   const end = addDays(today, AHEAD_DAYS);
   const label = "block text-body font-semibold text-ink";
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-3">
       <DateField label={t("from")} labelClassName={label} name="from" min={today} max={end} value={from} onValue={(v) => onDates([v, !to || to < v ? v : to])} data-testid="msg-from" />
       <DateField label={t("to")} labelClassName={label} name="to" min={from || today} max={end} value={to} onValue={(v) => onDates([from, v])} data-testid="msg-to-date" />
     </div>

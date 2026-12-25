@@ -85,7 +85,7 @@ export function DayChips({ label, days, value, min, max, onDay, later }: { label
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1.5 text-body font-semibold text-ink">{label}</legend>
-      <div ref={chips} className={later ? "snap-row -mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5 empty:hidden" : "flex flex-wrap gap-2"} data-testid="day-chips">
+      <div ref={chips} className={later ? "snap-row -mx-4 flex items-center scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5 empty:hidden" : "flex flex-wrap gap-2"} data-testid="day-chips">
         {days.length > 0 && (
           <Pick
             key={own ? "own" : "chips"}
