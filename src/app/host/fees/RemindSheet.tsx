@@ -27,17 +27,19 @@ export function RemindSheet({ items, onClose }: { items: PayItem[]; onClose: () 
   const [before, setBefore] = useState<string[]>(() => openedToday());
   const [at, setAt] = useState(0);
   const [last, setLast] = useState<string | null>(null);
-  const [opened, setOpened] = useState(0);
+  const [done, setDone] = useState<string[]>([]);
+  const opened = done.length;
   const left = all.filter((i) => !before.includes(i.id));
   const now = left[at];
 
-  const next = () => setAt((n) => n + 1);
+  // To the one after this parent, also on a double tap: nobody is jumped over.
+  const next = () => setAt(at + 1);
   const wentOut = (i: PayItem) => {
     rememberOpened(i.id);
     // One moment later: the tap must reach WhatsApp with this parent's link before the next one takes its place.
     window.setTimeout(() => {
       setLast(i.to ?? i.name);
-      setOpened((n) => n + 1);
+      setDone((ids) => (ids.includes(i.id) ? ids : [...ids, i.id]));
       next();
     }, 250);
   };
@@ -58,7 +60,7 @@ export function RemindSheet({ items, onClose }: { items: PayItem[]; onClose: () 
           setBefore([]);
           setAt(0);
           setLast(null);
-          setOpened(0);
+          setDone([]);
         }}
         className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4"
         data-testid="remind-again"

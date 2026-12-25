@@ -420,7 +420,12 @@ test("R2b2-11 · R2b-a · Remind all goes on where the host stopped; gone the ne
     await tab.close();
   };
   const all = Number(await (await start()).getAttribute("data-of"));
-  await send();
+  // A double tap opens WhatsApp for the same parent; the next one is not jumped over.
+  await p.getByTestId("remind-next").dblclick();
+  await expect(p.getByTestId("remind")).toHaveAttribute("data-at", "2");
+  await expect.poll(() => host.context.pages().length).toBeGreaterThan(1);
+  for (const tab of host.context.pages()) if (tab !== p) await tab.close();
+  await expect(p.getByTestId("remind")).toHaveAttribute("data-at", "2");
   await send();
   await expect(p.getByTestId("remind")).toHaveAttribute("data-at", "3");
   const stored = () => p.evaluate(() => Object.fromEntries(Object.entries(window.localStorage).filter(([k]) => /remind|opened|told/i.test(k))));
