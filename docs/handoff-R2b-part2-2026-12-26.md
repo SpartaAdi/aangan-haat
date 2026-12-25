@@ -1,7 +1,7 @@
 # Handoff · R2b part 2 · Message, Change time, Extra class (redesign, run 4 of 8) · 26 Dec 2026
 
 ## Active context
-R2b part 2 is built on `claude/compassionate-clarke-9m1jwp`, one PR with auto-merge on. One migration (two empty columns, functions, one trigger), one phrase in Privacy. The next step is **R3a · The front door**, only when Aditya says so. Aditya's answers for this part (25 Dec, "Go with the defaults") are in `PLAN.md`, at the top.
+R2b part 2 is built on `claude/compassionate-clarke-9m1jwp`, the PR waits for one yes from Aditya (S13b-6, Open threads). One migration (two empty columns, functions, one trigger), one phrase in Privacy. The next step is **R3a · The front door**, only when Aditya says so. Aditya's answers for this part (25 Dec, "Go with the defaults") are in `PLAN.md`, at the top.
 
 **Way back if Production looks wrong:** restore Vercel deployment `dpl_hLdfyUAPW2cNUTimQSQECFgeWHKY` (commit `42f2070`, before this run). The old app works with the new database: proved by building `42f2070` and running 70 of its own tests (message, extra class, class times, Today, attendance on both sides) against a database with this migration: 70 passed. One thing to know after going back: a weekly time that waits for Monday then shows its new time at once on the old screens; every class still has the right time in the database.
 
@@ -13,7 +13,7 @@ R2b part 2 is built on `claude/compassionate-clarke-9m1jwp`, one PR with auto-me
 | Tap counts match the plan, proved by tests | PASS, one with a remark: Holiday is 3 taps plus the two dates, which only the host knows |
 | Everything reachable before is still reachable; old links land right | PASS. `/host/batches/…/time?cancel=1` opens Message › No class; `kind=cancel`, `kind=holiday`, `batch=` and the old Extra class addresses still work |
 | No hard-coded words; `en` and `hi` complete; nothing cut off with Bigger text | PASS |
-| All `@critical` green on both phones; main jobs walked in WebKit | @@CRIT@@ |
+| All `@critical` green on both phones; main jobs walked in WebKit | PASS but one, and that one is a fault in the test: 277 passed on iPhone 13 (WebKit) and 293 on Pixel 5. `s13b-levels` S13b-6 is red on both phones on every 26th of a month, see Open threads. Every main job walked in WebKit in English, Hindi and Hindi with Bigger text |
 | Privacy, child, money and badge rules hold | PASS |
 | The app is whole | PASS |
 | Sizes: Message ≤ 163, Today ≤ 160, Mark attendance doesn't grow, Fees ≤ 162, Students ≤ 160 | PASS. Message **162.9** (was 164.6) · Today 159.9 (159.9) · Mark attendance: the same to the byte (164,817 → 164,816) · Fees 160.5 (160.5) · Students 158.6 (158.6) |
@@ -77,7 +77,8 @@ New: `r2b-message.spec.ts` (setup and 11 tests), `r2b2_messages_times.test.sql` 
 
 ## Open threads
 - **First check of the next session:** this PR's merge, the Production migrations run (`20270114100000_r2b2_messages_times`), the full `main` run and the newest nightly backup.
-- **Tests that need "today"** fall when midnight in India (18:30 UTC) passes while they run. Seen here with the old app's tests: 3 fell at 23:50 to 00:01, 70 of 70 passed at 00:02. A CI run at that hour can turn red for the same reason: run it again.
+- **Tests that need "today"** fall when midnight in India (18:30 UTC) passes while they run. Seen here with the old app's tests: 3 fell at 23:50 to 00:01, 70 of 70 passed at 00:02. A CI run at that hour can turn red for the same reason: run it again. Newer files say "crossed midnight in India: re-run" by themselves; `class-times` and `s8-message` don't yet.
+- **`s13b-levels.spec.ts` S13b-6 (`@critical`) is red on every 26th of a month**, on both phones, with or without this run. It checks that the badge box doesn't contain "25", so that no "25 classes attended" shows after 10 classes. On the 26th the badge "10 classes attended" carries the date "25 Dec 2026". Proposed: look for "25 classes" in place of "25". It proves the same. Tried on a throwaway copy: 11 of 11 pass on both phones. Not changed without Aditya's yes.
 - **Lawyer:** rows 77 to 80 are waiting; 78 before launch. **Aditya:** `SENTRY_DSN` in Vercel; the private backup place.
 
 ## Screens: `aangan-ui` §7 self-audit (320, 390 and 1280 px, English, Hindi, Bigger text, WebKit and Chromium, normal and heavy data)
