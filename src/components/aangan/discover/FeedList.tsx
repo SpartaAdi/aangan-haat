@@ -1,12 +1,15 @@
 import { Bookmark } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Fragment, type ReactNode } from "react";
 import { saveToggle } from "@/app/(resident)/discover-actions";
 import { ListingCardView, type ListingCardData } from "@/components/aangan/ListingCardView";
 import type { Locale } from "@/i18n/config";
-import { ageLabels, lowestFee, nextClass, type LiveCard } from "@/lib/discovery/feed";
+import { dayDate } from "@/lib/attendance/format";
+import { ageLabels, lowestFee, nextClass, waitingTimes, type LiveCard } from "@/lib/discovery/feed";
 import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { pagePath, photoUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { batchWhen } from "@/lib/roster/format";
 import { formatINR } from "@/lib/rules/format";
 import { supabaseConfig } from "@/lib/supabase/config";
 
@@ -15,6 +18,7 @@ import { supabaseConfig } from "@/lib/supabase/config";
  * class ("Thu 4:30 PM"), price = the lowest active fee, seats left = the batch of that next class (busiest-day rule),
  * "N children from your tower" only when the server sent a count (≥ 3, own tower, signed in). S13e: stars only when the
  * server sent them (from 5 ratings). No counts of interested / going (V1.1).
+ * R3a: a new weekly time that starts next Monday stands on its own line, so nobody comes at the wrong hour this week.
  */
 export async function FeedList({
   cards,
@@ -23,6 +27,7 @@ export async function FeedList({
   back,
   testId = "feed",
   anchors = true,
+  afterTwo,
 }: {
   cards: LiveCard[];
   kids?: Record<string, number>;
@@ -31,6 +36,8 @@ export async function FeedList({
   testId?: string;
   /** false for a second list of the same cards on one screen (Trending): ids must stay unique. */
   anchors?: boolean;
+  /** One row between the cards, after the second (or after the last, when there are fewer). */
+  afterTwo?: ReactNode;
 }) {
   const [t, tl, tw, tr, locale] = await Promise.all([
     getTranslations("discover"),
@@ -46,6 +53,8 @@ export async function FeedList({
     const fee = lowestFee(c.batches);
     const seatsBatch = next ? c.batches[next.batch] : undefined;
     const bands = ageLabels(c);
+    const waits = waitingTimes(c.batches);
+    const [w] = waits;
     return {
       title: c.name,
       hostName: c.host_first_name ?? t("host"),
@@ -53,6 +62,11 @@ export async function FeedList({
       place: c.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: c.tower ?? "" },
       ageBand: bands.length ? bands.map((b) => (b === "adults" ? t("adults") : b)).join(", ") : undefined,
       when: next ? `${L.days[next.dow - 1]} ${timeRange(next.start)}` : undefined,
+      newTimes: !w
+        ? undefined
+        : waits.length > 1
+          ? tw("newTimesFrom", { date: dayDate(w.from, locale) })
+          : tw("fromDayTimes", { date: dayDate(w.from, locale), when: batchWhen(w.days, w.batch.start, w.batch.end, L, w.batch.day_times) }),
       price: fee ? (fee.fee === 0 ? "free" : { value: formatINR(fee.fee, locale), unit: tr(`perCycle.${fee.cycle}`) }) : undefined,
       seatsLeft: seatsBatch ? (seatsBatch.full ? 0 : seatsBatch.seats_left) : undefined,
       towerKids: kids[c.id] && kids[c.id]! >= 3 ? kids[c.id] : undefined,
@@ -63,34 +77,37 @@ export async function FeedList({
   };
   return (
     <ul className="stagger-in space-y-3" data-testid={testId}>
-      {cards.map((c) => {
+      {cards.map((c, i) => {
         const isSaved = saved.has(c.id);
         return (
-          <li key={c.id} id={anchors ? `c-${c.code}` : undefined} data-type={c.type} className="scroll-mt-20">
-            <ListingCardView
-              t={tl}
-              {...toData(c)}
-              testId={anchors ? "feed-card" : "trending-card"}
-              travels={anchors ? c.code : undefined}
-              href={pagePath(c.code, c.name)}
-              saveSlot={
-                <form action={saveToggle}>
-                  <input type="hidden" name="id" value={c.id} />
-                  <input type="hidden" name="code" value={c.code} />
-                  <input type="hidden" name="back" value={back} />
-                  <button
-                    type="submit"
-                    aria-pressed={isSaved}
-                    aria-label={isSaved ? tl("saved") : tl("save")}
-                    data-testid="save-heart"
-                    className="pressable grid size-11 place-items-center rounded-pill text-ink-2"
-                  >
-                    <Bookmark className={isSaved ? "size-6 fill-brand text-brand" : "size-6"} aria-hidden />
-                  </button>
-                </form>
-              }
-            />
-          </li>
+          <Fragment key={c.id}>
+            <li id={anchors ? `c-${c.code}` : undefined} data-type={c.type} className="scroll-mt-20">
+              <ListingCardView
+                t={tl}
+                {...toData(c)}
+                testId={anchors ? "feed-card" : "trending-card"}
+                travels={anchors ? c.code : undefined}
+                href={pagePath(c.code, c.name)}
+                saveSlot={
+                  <form action={saveToggle}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <input type="hidden" name="code" value={c.code} />
+                    <input type="hidden" name="back" value={back} />
+                    <button
+                      type="submit"
+                      aria-pressed={isSaved}
+                      aria-label={isSaved ? tl("saved") : tl("save")}
+                      data-testid="save-heart"
+                      className="pressable grid size-11 place-items-center rounded-pill text-ink-2"
+                    >
+                      <Bookmark className={isSaved ? "size-6 fill-brand text-brand" : "size-6"} aria-hidden />
+                    </button>
+                  </form>
+                }
+              />
+            </li>
+            {afterTwo && i === Math.min(1, cards.length - 1) && <li>{afterTwo}</li>}
+          </Fragment>
         );
       })}
     </ul>

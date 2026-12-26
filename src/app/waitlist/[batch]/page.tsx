@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
 import { TopBar } from "@/components/aangan/TopBar";
+import { HindiOffer } from "@/components/aangan/HindiOffer";
 import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { pagePath } from "@/lib/host/rules";
@@ -55,6 +56,7 @@ export default async function JoinWaitlistPage({ params, searchParams }: { param
     <>
       <TopBar title={t("title")} start={<BackLink href={page} label={tcm("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12" lang={locale}>
+        <HindiOffer />
         <header className="rounded-card bg-surface p-4 shadow-card">
           <h1 className="break-words font-display text-h1 text-ink">{w.batch}</h1>
           <p className="mt-1 break-words text-body text-ink-2">{w.page}</p>

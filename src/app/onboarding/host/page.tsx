@@ -25,7 +25,7 @@ export default async function HostJourneyPage({ searchParams }: { searchParams: 
   const q = (n: number) => `/onboarding/host?s=${n}${isBoth ? "&both=1" : ""}`;
   return (
     <>
-      <OnboardingBar backHref={step === 1 ? "/onboarding" : q(step - 1)} />
+      <OnboardingBar backHref={step === 1 ? "/" : q(step - 1)} />
       <HostJourney step={step} both={isBoth} fresh={fresh === "1" && (step === 1 || !!prefill)} prefill={prefill} homeTower={homeTower} />
     </>
   );

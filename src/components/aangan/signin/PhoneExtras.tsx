@@ -21,26 +21,39 @@ export async function phoneScreen(e2e: string | undefined) {
   return { ...mode, locale, testMode, provider: mode.provider === "fake" ? ("fake" as const) : ("firebase" as const) };
 }
 
-/** "Couldn't send the code. Sign in with Google or email instead." + both buttons. */
-export async function SignInFallback({ q }: { q: string }) {
-  const t = await getTranslations("code");
+/** Google and email, as they stand under the mobile box. A plain link to Google: it works before any script has loaded. */
+export async function GoogleButton({ q }: { q: string }) {
   const ts = await getTranslations("signin");
+  return (
+    <Button asChild variant="secondary">
+      <a href={`/auth/google?${q}`}>
+        <GoogleIcon />
+        {ts("google")}
+      </a>
+    </Button>
+  );
+}
+export async function EmailButton({ q }: { q: string }) {
+  const ts = await getTranslations("signin");
+  return (
+    <Button asChild variant="secondary">
+      <Link href={`/signin/email?${q}`}>
+        <Mail aria-hidden />
+        {ts("email")}
+      </Link>
+    </Button>
+  );
+}
+
+/** "Couldn't send the code. Sign in with Google or email instead." + both buttons (Google only when it isn't on top already). */
+export async function SignInFallback({ q, google = true }: { q: string; google?: boolean }) {
+  const t = await getTranslations("code");
   return (
     <div className="rounded-card bg-surface p-4 shadow-card">
       <p className="text-body text-danger">{t("sendFailedFallback")}</p>
       <div className="mt-3 space-y-3">
-        <Button asChild variant="secondary">
-          <a href={`/auth/google?${q}`}>
-            <GoogleIcon />
-            {ts("google")}
-          </a>
-        </Button>
-        <Button asChild variant="secondary">
-          <Link href={`/signin/email?${q}`}>
-            <Mail aria-hidden />
-            {ts("email")}
-          </Link>
-        </Button>
+        {google && <GoogleButton q={q} />}
+        <EmailButton q={q} />
       </div>
     </div>
   );

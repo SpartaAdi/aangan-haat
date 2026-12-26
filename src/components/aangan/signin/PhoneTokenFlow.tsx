@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, type SyntheticEvent, useRef } from "react";
 import type { ActionResult } from "@/app/signin/actions";
 import { completeAddPhone, completePhoneSignIn } from "@/app/signin/actions";
 import type { ClientPhoneEvent } from "@/lib/auth/phone-events";
@@ -20,6 +20,7 @@ type Props = SenderOptions & {
   onSkip?: () => Promise<ActionResult>;
   sendFallback: ReactNode;
   sendNote?: ReactNode;
+  others?: ReactNode;
 };
 
 /**
@@ -28,7 +29,7 @@ type Props = SenderOptions & {
  * server, which checks it and opens the normal Supabase session (httpOnly cookies).
  * Firebase's code is fetched only when the person taps into the number box (or taps Send).
  */
-export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, onSkip, sendFallback, sendNote }: Props) {
+export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, onSkip, sendFallback, sendNote, others }: Props) {
   const senderRef = useRef<Promise<PhoneSender> | null>(null);
   const wrong = useRef(0);
 
@@ -39,7 +40,10 @@ export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, 
 
   // Download Firebase (~33 KB gz) only once the person starts on the number box: the screen's first
   // load stays inside the 170 KB budget, and the download finishes while they type 10 digits.
-  const warm = () => void sender().catch(() => (senderRef.current = null));
+  // Not for a tap on Google or email, which stand under the box.
+  const warm = (e: SyntheticEvent) => {
+    if (e.target instanceof Element && e.target.closest("form")) void sender().catch(() => (senderRef.current = null));
+  };
 
   // Counts only, in the background (a server action here would hold the screen busy for a moment).
   const report = (event: ClientPhoneEvent | null) => {
@@ -95,7 +99,7 @@ export function PhoneTokenFlow({ provider, locale, testMode, purpose, as, next, 
 
   return (
     <div onFocusCapture={warm} onPointerDownCapture={warm}>
-      <CodeFlow kind="phone" send={send} verify={verify} onSkip={onSkip} sendFallback={sendFallback} sendNote={sendNote} />
+      <CodeFlow kind="phone" send={send} verify={verify} onSkip={onSkip} sendFallback={sendFallback} sendNote={sendNote} others={others} />
     </div>
   );
 }

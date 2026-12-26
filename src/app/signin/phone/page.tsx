@@ -1,40 +1,13 @@
-import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { PhoneTokenFlow } from "@/components/aangan/signin/PhoneTokenFlow";
-import { RecaptchaNote, SignInFallback, phoneScreen } from "@/components/aangan/signin/PhoneExtras";
-import { WhatFor } from "@/components/aangan/signin/WhatFor";
-import { SignInBar } from "@/components/aangan/signin/SignInBar";
-import { currentStep, loadAccount } from "@/lib/auth/account";
-import { STEP_PATH, safeNext } from "@/lib/auth/flow";
+import { safeNext } from "@/lib/auth/flow";
 
-export const metadata = { title: "Mobile number" };
-
+/** R3a: the mobile box stands on the sign-in screen itself. This old address opens it, with what it carried. */
 export default async function PhoneSignIn({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; e2e?: string }> }) {
   const sp = await searchParams;
-  const account = await loadAccount().catch(() => null);
-  if (account) redirect(STEP_PATH[await currentStep(account)]);
-  const t = await getTranslations("code");
-  const as = sp.as === "host" ? "host" : "resident";
+  const q = new URLSearchParams();
+  if (sp.as === "host") q.set("as", "host");
   const next = safeNext(sp.next);
-  const q = new URLSearchParams({ as, next }).toString();
-  const screen = await phoneScreen(sp.e2e);
-  return (
-    <>
-      <SignInBar backHref={`/signin?${q}`} />
-      <main className="step-enter mx-auto max-w-lg px-4 pb-10">
-        <WhatFor next={next} />
-        <h1 className="mt-4 font-display text-h1 text-ink">{t("phoneTitle")}</h1>
-        <PhoneTokenFlow
-            purpose="sign_in"
-            provider={screen.provider}
-            locale={screen.locale}
-            testMode={screen.testMode}
-            as={as}
-            next={next}
-            sendFallback={<SignInFallback q={q} />}
-            sendNote={screen.provider === "firebase" ? <RecaptchaNote /> : undefined}
-          />
-      </main>
-    </>
-  );
+  if (next !== "/") q.set("next", next);
+  if (sp.e2e === "1") q.set("e2e", "1");
+  redirect(q.size ? `/signin?${q}` : "/signin");
 }

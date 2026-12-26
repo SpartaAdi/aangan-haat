@@ -3,9 +3,8 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { setLocale } from "@/i18n/actions";
 import { loadAccountFresh } from "@/lib/auth/account";
-import { ONBOARDED_COOKIE, TEXT_SIZE_COOKIE, safeReturn } from "@/lib/auth/flow";
+import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { isTower } from "@/lib/society";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -15,29 +14,6 @@ async function base() {
   const h = await headers();
   const secure = h.get("x-forwarded-proto") === "https" || (h.get("origin") ?? "").startsWith("https://");
   return { path: "/", sameSite: "lax" as const, secure, maxAge: YEAR };
-}
-
-/** Very first open: save the language, then go where they were heading (a shared link) or to Welcome. */
-export async function chooseLanguage(locale: string, next: string | null): Promise<void> {
-  await setLocale(locale);
-  const account = await loadAccountFresh().catch(() => null);
-  if (account) {
-    const supabase = await createSupabaseServer();
-    await supabase.from("profile").update({ locale: locale === "hi" ? "hi" : "en" }).eq("id", account.session.userId);
-  }
-  redirect(next ? safeReturn(next) : "/welcome");
-}
-
-/** "Skip" on any onboarding screen → Home as a guest. */
-export async function skipOnboarding(): Promise<void> {
-  (await cookies()).set(ONBOARDED_COOKIE, "1", { ...(await base()), httpOnly: true });
-  redirect("/");
-}
-
-/** Resident journey finished (no sign-in needed). */
-export async function finishResidentJourney(): Promise<void> {
-  (await cookies()).set(ONBOARDED_COOKIE, "1", { ...(await base()), httpOnly: true });
-  redirect("/?from=onboarding");
 }
 
 /** Bigger text: cookie (so the first paint is already right) + profile when signed in. */
@@ -81,9 +57,4 @@ export async function saveTower(code: string | null): Promise<{ ok: boolean }> {
   }
   const { error } = await supabase.from("profile").update({ tower_id: towerId }).eq("id", account.session.userId);
   return { ok: !error };
-}
-
-export async function showWelcomeAgain(): Promise<void> {
-  (await cookies()).delete(ONBOARDED_COOKIE);
-  redirect("/welcome");
 }

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { TopBar } from "@/components/aangan/TopBar";
+import { HindiOffer } from "@/components/aangan/HindiOffer";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { isClaimToken } from "@/lib/concierge/claim";
@@ -28,6 +29,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
       <>
         <TopBar title={t("bar")} />
         <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-4 pb-12">
+          <HindiOffer />
           <div aria-hidden className="grid size-16 place-items-center rounded-pill bg-brand-tint text-brand">
             <KeyRound className="size-8" />
           </div>
@@ -54,6 +56,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
     <>
       <TopBar title={t("bar")} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-4 pb-12">
+        <HindiOffer />
         <ClaimFlow token={isClaimToken(token) ? token : ""} preview={preview} hostName={account.fullName ?? ""} />
         <HelpButton className="w-full" />
       </main>

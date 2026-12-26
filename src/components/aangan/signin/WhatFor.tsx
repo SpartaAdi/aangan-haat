@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 /** Where each road into sign-in comes from. Only the first word of our own address decides; anything else says nothing. */
-const ROADS = { trial: "trial", event: "event", activities: "classes", join: "join", tiffin: "tiffin", waitlist: "waitlist" } as const;
+const ROADS = { trial: "trial", event: "event", activities: "classes", join: "join", tiffin: "tiffin", waitlist: "waitlist", saved: "saved" } as const;
 
 export const roadOf = (next: string): (typeof ROADS)[keyof typeof ROADS] | null => {
   const first = next.split(/[/?#]/)[1] ?? "";
