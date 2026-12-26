@@ -14,6 +14,7 @@ test.describe.configure({ mode: "serial" });
 
 const RUN = tag();
 const CLUB = (i: number) => `French club ${i} ${RUN}`;
+const FILLER = `Filler tailor ${RUN}`;
 const SLUGS = ["dance-class", "home-tuition", "phonics-early", "home-baking", "tiffin-service", "tailoring-service", "kit-storytelling", "kit-art-jam", "kit-treasure-hunt", "kit-movie-night"];
 let host: Person;
 let asha: Person; // resident
@@ -29,6 +30,15 @@ function trendPage(i: number): string {
   // Two different neighbours saved it in the last 7 days (none the week before): growth.
   sql(`insert into public.saved_listing (profile_id, business_id, created_at) values ('${asha.id}', '${id}', now() - interval '1 day'), ('${vik.id}', '${id}', now() - interval '2 days')`);
   return id;
+}
+
+const livePages = () => Number(sql(`select count(*) from public.business where status = 'live'`));
+/** R3a (PLAN.md 19c): Trending waits for 40 live pages. Service pages under Tailoring, far from what other specs count. */
+function fillTo(n: number) {
+  sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note)
+       select '${host.id}', 'service', 'tailoring', ${q(FILLER)} || ' ' || i, 'clubhouse', null, '{adults}', 'Hems, falls and small repairs.', 'By appointment'
+       from generate_series(1, greatest(0, ${n} - ${livePages()})) i`);
+  sql(`update public.business set host_states_at = now(), status = 'live', published_at = now() where name like ${q(`${FILLER} %`)} and status = 'draft'`);
 }
 
 test.describe("S9 Part B · ideas, kits, Trending", () => {
@@ -47,7 +57,7 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
     asha = await fastSignIn(browser, baseURL!, "Asha", "Menon");
     vik = await signedIn(browser, baseURL!, "Vik", "Bose");
     sql(`update public.idea set status = 'draft', published_at = null`);
-    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and category = 'languages'`);
+    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and (category = 'languages' or name like 'Filler tailor %')`);
   });
 
   test("S9-15 · /ideas shows only published items: a draft is hidden; the admin publishes it → residents see it", async () => {
@@ -153,7 +163,7 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
     sql(`update public.idea set status = 'draft', published_at = null`);
   });
 
-  test("S9-18 · Trending: hidden with 3 live language pages, shown with 4; at most 3 cards; no rank numbers or banned words", async ({ browser, baseURL }) => {
+  test("S9-18 · Trending: hidden below 40 live pages and with 3 live language pages, shown with 4; at most 3 cards; no rank numbers or banned words", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     for (const i of [1, 2, 3]) trendPage(i);
     const context = await browser.newContext();
@@ -162,7 +172,21 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
     await g.goto("/?c=learn");
     await expect(g.getByTestId("chips")).toBeVisible();
     await expect(g.getByTestId("trending-languages")).toHaveCount(0);
+    // R3a: 4 language pages, but the whole haat is still small: the list itself says enough. (On a long-used database this
+    // step has nothing to prove; a fresh one, as in CI, starts near zero.)
     trendPage(4);
+    if (livePages() < 35) {
+      await g.goto("/?c=learn");
+      await expect(g.getByTestId("chips")).toBeVisible();
+      await expect(g.getByTestId("trending-languages")).toHaveCount(0);
+    }
+    // 45 pages: 3 of the kind are too few, 4 are enough.
+    fillTo(45);
+    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where name = ${q(CLUB(4))}`);
+    await g.goto("/?c=learn");
+    await expect(g.getByTestId("chips")).toBeVisible();
+    await expect(g.getByTestId("trending-languages")).toHaveCount(0);
+    sql(`update public.business set status = 'live' where name = ${q(CLUB(4))}`);
     await g.goto("/?c=learn");
     const section = g.getByTestId("trending-languages");
     await expect(section).toBeVisible();
@@ -176,6 +200,6 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
     await g.goto("/?c=learn&age=8-10");
     await expect(g.getByTestId("trending-languages")).toHaveCount(0);
     await context.close();
-    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and category = 'languages'`);
+    sql(`update public.business set status = 'paused', status_reason = 'host_asked' where status = 'live' and (category = 'languages' or name like 'Filler tailor %')`);
   });
 });
