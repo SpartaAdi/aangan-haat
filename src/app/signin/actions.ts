@@ -176,11 +176,11 @@ export async function verifyEmailCode(input: { email: string; code: string; loca
 /** The first name shows on public pages, so a flat or phone number isn't a name. */
 const nameHasNumber = (name: string) => ["flat", "phone"].includes(contentProblem(null, name)?.kind ?? "");
 
-/** One spelling of the name for every way in: tidy spaces, at most 40 letters each, no flat or phone number. */
+/** One spelling of the name for every way in: tidy spaces, at most 40 letters each and 80 with the space (the column's limit), no flat or phone number. */
 function tidyName(input: { first: string; last: string }): { name: string } | { problem: "name" | "number" } {
   const first = String(input.first ?? "").trim().replace(/\s+/g, " ");
   const last = String(input.last ?? "").trim().replace(/\s+/g, " ");
-  if (!first || first.length > 40 || last.length > 40) return { problem: "name" };
+  if (!first || first.length > 40 || last.length > 40 || first.length + last.length > 79) return { problem: "name" };
   if (nameHasNumber(`${first} ${last}`)) return { problem: "number" };
   return { name: [first, last].filter(Boolean).join(" ") };
 }

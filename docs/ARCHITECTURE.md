@@ -34,7 +34,7 @@ src/
     (resident)/          # home, search, listing actions, my activities
     (host)/              # today, attendance, fees, message, my page, more/*
     (admin)/admin/       # desktop-first console, TOTP 2FA
-    onboarding/          # welcome, role, journeys
+    onboarding/          # host set-up (the welcome cards and questions went with R3a)
     api/                 # route handlers (webhooks, push)
   components/ui/         # shadcn-based primitives
   components/aangan/     # ListingCard, ChoiceCard, StatTile…
@@ -531,3 +531,7 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 26 Dec 2026 | R2b · **A change of a class and its message are one database step, `class_tell`,** with a key the screen makes once. Alternative: save, then send, as before. A lost answer in between left a cancelled class nobody heard about, or a message sent twice. Cost: one more function that knows seven kinds of change; the old functions stay for older copies of the app. |
 | 26 Dec 2026 | R2b · **"Every week" writes the new time at once and keeps this week's old times in one column, `batch.times_before`.** Alternatives: a nightly job that switches on Monday (a missed night would leave a wrong time), or one `batch_time_change` row per class of this week (parents would read "Time changed" about classes that didn't). Cost: whoever shows a weekly time also asks from when it holds (`new_from`). |
 | 26 Dec 2026 | R2b · **For whom WhatsApp was opened is remembered on the phone, as ids, for one day** (`src/lib/opened.ts`). Alternative: a table. The server doesn't need to know whom a host reminded. Cost: a second phone doesn't know. |
+| 26 Dec 2026 | R3a · **Old and moved addresses are sent on in `src/proxy.ts` (`movedAddress()`), not with `redirect()` in a page.** Under a `loading.tsx` a page's `redirect()` arrives after the grey cards have been drawn, so a person sees two screens. Cost: the list of moved addresses lives apart from the pages. |
+| 26 Dec 2026 | R3a · **One invisible 40 px drawing in the root layout.** WebKit (every iPhone) holds back the first drawing of a page while its code loads, unless the page already holds a picture larger than 32 px; text doesn't count. Alternative: send less code first, which can't be done for sign-in. Cost: one odd line in the layout, explained there and guarded by a test (R3a-12). |
+| 26 Dec 2026 | R3a · **The boxes on the name-and-ticks screen belong to the browser, not to React.** What someone types or ticks before the page's code has arrived stays, and the button posts the form even then. Alternative: boxes held by React, which start empty again when the code arrives. |
+| 26 Dec 2026 | R3a · **The card gets this week's old times and the Monday (`before`, `new_from`), and the app works out the next class.** Alternative: the database works out the next class. The app already does it for every other card, with one tested function (`nextClass`), and the old app ignores the two new keys. |

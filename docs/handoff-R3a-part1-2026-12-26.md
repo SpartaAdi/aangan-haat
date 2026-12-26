@@ -31,6 +31,7 @@ R3a part 1 is built on `claude/zealous-galileo-onziyg`; its PR is open with auto
 | On a phone two people share, the first one's tower could go into the second one's account | It can't. The phone forgets it after sign-in |
 | Home on a small phone: the three kinds took two rows, and the first page lay below the first screen | One row that moves sideways, as in the prototype. The first page is on the first screen |
 | "मानता/मानती" in the Terms line split over two lines in Hindi | Stays together. The words are the same |
+| A very long first name made Home wider than the phone; a very long full name couldn't be saved, without a reason | It wraps, and the boxes stop at what the database takes |
 | `/signin/phone` was a screen of its own | Opens sign-in at once and keeps where the person was going |
 | "Where a fee was marked" (since R2b) never arrived in the usage counts: the privacy filter threw the word away | The approved words pass, everything else is still blocked |
 
@@ -48,7 +49,7 @@ How a test finds things changed, not what it proves. No test was deleted, skippe
 | `s9-ideas` S9-18 (not `@critical`) | Trending: hidden with 3 pages of a kind, shown with 4 | the same from 40 live pages, and hidden below that |
 | `onboarding`, `hindi`, `signin-shortcuts`, `paste`, `r1-clothes`, `s9-discovery` (not `@critical`) | the welcome cards and questions | Home at once, old addresses, the Hindi offer |
 
-New: `r3a-signup.spec.ts` (12 tests; R3a-2 to R3a-7 without R3a-12 are `@critical`), `r3a-true-times.spec.ts` (setup and 4), `r3a_true_times.test.sql` (9 database checks), unit tests for the weekly times, the privacy filter, old addresses and the phone's memory.
+New: `r3a-signup.spec.ts` (13 tests; R3a-2 to R3a-7 are `@critical`), `r3a-true-times.spec.ts` (setup and 4), `r3a_true_times.test.sql` (9 database checks), unit tests for the weekly times, the privacy filter, old addresses and the phone's memory.
 
 ## For R3a part 2 (start here)
 **Build:** the host's page as a stranger sees it · the trial that remembers (5 screens) · ★ R1-b, the trial sheet under 0.3 s with `onTap()` · allergen words (lawyer row 78) · the alerts card after "Request sent" with an "Example" · `trial_requested` · the photo line in `aangan-ui`. The brief's text for these parts holds unchanged.
@@ -75,4 +76,26 @@ New: `r3a-signup.spec.ts` (12 tests; R3a-2 to R3a-7 without R3a-12 are `@critica
 - **Lawyer:** rows 77 to 81 are waiting; 78 before launch. **Aditya:** `SENTRY_DSN` in Vercel; the private backup place.
 - **Next free:** phone step 195, lawyer row 82.
 
-@@REST@@
+## Screens: `aangan-ui` §7 self-audit (320, 390 and 1280 px, English, Hindi, Bigger text, WebKit and Chromium, normal and very full data)
+1. **Non-negotiables:** hold. No badge, no ranking, no price for Aangan. The line under the title counts live pages from the database. Nobody has to sign in to look around.
+2. **Host screens:** unchanged, except the notes "From Mon, …" after Move and in the poster's texts.
+3. **No dead ends:** an old address opens Home; a filter without a result offers Clear; someone who stopped halfway in sign-in goes on there.
+4. **Buttons say what happens:** "Send code by SMS", "Agree and continue", "Start".
+5. **Photos:** unchanged in this part.
+6. **Value before label:** on the card, this week's day and time stand first; the new weekly time is the small line under it.
+7. **Motion:** nothing new. Presses as before. The jump to a missing tick is smooth, and at once for people who switched motion off. `animation-performance`: only position and transparency move.
+8. **Tried to break it** (`break-ui`): 60 pages in the list, no page at all, a page name of 60 letters in one word, a person's name of 80 letters in two words, every message shown at once. **It found two old faults, both fixed:** a first name of 40 letters in one word made Home wider than the phone, and a name of 40 + 40 letters couldn't be saved (81 letters with the space, the database takes 80). Test R3a-13.
+9. **Words:** new lines are short. The longest: "So pages from your tower come first."
+
+**Left as it is:** the screen with the name and the ticks is two phone screens long, and four on a 320 px phone in Hindi with Bigger text. The consent text is most of it, and it may not get shorter.
+
+## What only a real phone or a person can tell
+Whether someone who only uses WhatsApp finds a class and saves it without help · whether they notice "हिंदी में देखें" · the SMS code offered above the iPhone's keyboard and filled in on Android · the keyboard over the button · the way to Messages and back in the installed app · Google's real screen, and Google first the next time · how long the screen stays white on real mobile data. Steps 187 to 194 in PHONE-TESTS.
+
+## Lines for Aditya's project files (not in the repo)
+- **BUILD-SUMMARY, redesign:** "R3a part 1, First visit and sign-in, built 26 Dec 2026: no language screen, no welcome cards, no questions; sign-in starts with the mobile number; name, optional tower and the two ticks are one screen; a new weekly class time is right on every card and in the filter. Next: R3a part 2, the host's page and the trial that remembers."
+- **BUILD-SUMMARY, database:** "One read function in a new version. No table, no changed data. The old app still works with it."
+- **BUILD-SUMMARY, legal:** "Privacy only, inside `launch-1`: two phrases under 'On your phone' and the row about usage counts (lawyer row 81, waiting). Nobody is asked again."
+
+## Next step
+R3a part 2, in a fresh session, with the same brief, `RUN = R3a`, and the words "part 2, see the handoff".

@@ -139,7 +139,7 @@ export function SignUpForm({ name }: { name: { first: string; last: string } | n
             <label htmlFor={`${id}-l`} className="block text-body font-semibold text-ink">
               {tn("last")}
             </label>
-            <input id={`${id}-l`} name="last" defaultValue={name.last} onChange={ok("first")} maxLength={40} autoComplete="family-name" autoCapitalize="words" className={field} />
+            <input id={`${id}-l`} name="last" defaultValue={name.last} onChange={ok("first")} maxLength={39} autoComplete="family-name" autoCapitalize="words" className={field} />
           </div>
           {missing.first && (
             <p id={`${id}-name-err`} role="alert" className="text-small text-danger">

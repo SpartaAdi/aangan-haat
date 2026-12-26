@@ -371,3 +371,22 @@ test("R3a-11 · name and choices fit with every message shown: 320 and 390 px, H
   await look(browser, baseURL!, { width: 320, locale: "en", large: true });
   await look(browser, baseURL!, { width: 390, locale: "hi", large: false });
 });
+
+test("R3a-13 · the longest name the two boxes take is saved, and doesn't push Home or Profile wider than the phone", async ({ context, baseURL }) => {
+  const { p, mobile } = await toName(context, baseURL!, { next: "/profile" });
+  await p.setViewportSize({ width: 320, height: 640 });
+  await settled(p);
+  // As someone types it: the boxes themselves stop at their limit.
+  await p.getByLabel("First name").pressSequentially("W".repeat(45));
+  await p.getByLabel(/^Last name/).pressSequentially("M".repeat(45));
+  await square(p, ADULT).click();
+  await square(p, TERMS).click();
+  await p.getByRole("button", { name: "Agree and continue" }).click();
+  await p.waitForURL((u) => u.pathname === "/profile");
+  expect(row(mobile, "char_length(p.full_name)")).toBe("80");
+  for (const path of ["/profile", "/profile/name", "/"]) {
+    await p.goto(path);
+    await settled(p);
+    expect(await noHorizontalOverflow(p), path).toBe(true);
+  }
+});
