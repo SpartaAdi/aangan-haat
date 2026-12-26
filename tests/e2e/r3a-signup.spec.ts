@@ -313,6 +313,12 @@ test("R3a-8 · who used Google on this phone finds it first; everybody else the 
     return (await p.locator("main form:has(input[name=target]) button[type=submit], main a[href^='/auth/google'], main a[href^='/signin/']").allTextContents()).map((x) => x.trim());
   };
   expect(await order()).toEqual(["Send code by SMS", "Continue with Google", "Continue with email"]);
+  // Face ID was used here once, but this phone can't do it now: no button, and no lone "or" where it would stand.
+  await context.addCookies([{ name: "ah_pk", value: "1", url: baseURL! }]);
+  await order();
+  await expect(p.getByRole("button", { name: "Sign in with Face ID / fingerprint" })).toHaveCount(0);
+  await expect(p.getByText("or", { exact: true }).filter({ visible: true })).toHaveCount(1);
+  await context.clearCookies({ name: "ah_pk" });
   await context.addCookies([{ name: "ah_go", value: "1", url: baseURL! }]);
   expect(await order()).toEqual(["Continue with Google", "Send code by SMS", "Continue with email"]);
   await p.getByLabel("Mobile number").fill(randomMobile());

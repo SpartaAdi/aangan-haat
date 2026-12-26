@@ -16,9 +16,10 @@ import { hasPasskeyHint } from "@/lib/auth/passkey-server";
 export const metadata = { title: "Sign in" };
 
 /** "or" between two ways in. */
+/** `peer-empty`: under a group that turned out empty (Face ID was used here, but this phone can't do it now) there is no "or". */
 function Or({ children }: { children: ReactNode }) {
   return (
-    <p className="my-5 flex items-center gap-3 text-small text-ink-3 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+    <p className="my-5 flex items-center gap-3 text-small text-ink-3 peer-empty:hidden before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
       {children}
     </p>
   );
@@ -64,7 +65,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         )}
         {(hinted || googleFirst) && (
           <>
-            <div className="mt-6 space-y-3">
+            <div className="peer mt-6 space-y-3 empty:mt-0">
               {hinted && <PasskeySignIn hinted as={as} next={next} />}
               {googleFirst && <GoogleButton q={q} />}
             </div>

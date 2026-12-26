@@ -55,7 +55,8 @@ function totp(base32, at = Date.now()) {
   return String(n % 1_000_000).padStart(6, "0");
 }
 
-async function signIn(mobile, first, last) {
+/** `upTo: "name"`: a confirmed number, nothing else yet (R3a: the name screen). */
+async function signIn(mobile, first, last, upTo) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
   await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }]);
   const p = await ctx.newPage();
@@ -65,6 +66,7 @@ async function signIn(mobile, first, last) {
   await p.getByText("We sent a code to").waitFor();
   await p.getByLabel("Enter the 6-digit code").fill("123456");
   await p.waitForURL("**/signin/name");
+  if (upTo === "name") return (await p.close(), { ctx, mobile });
   await p.getByLabel("First name").fill(first);
   await p.getByLabel("Last name").fill(last);
   await p.getByLabel("I am 18 or older").check({ force: true });
@@ -86,6 +88,10 @@ const host = await signIn(hostM, ...(NORMAL ? ["Meera", "Joshi"] : ["Venkatalaks
 const parent = await signIn(parentM, ...(NORMAL ? ["Neha", "Verma"] : ["Thirumalai", "Ramachandran Iyengar"]));
 sql(`update public.profile set full_name = '${NORMAL ? "Meera Joshi" : "Venkatalakshmi Subrahmanyam-Raghunathan"}', roles = '{resident,host}', last_mode = 'host', tower_id = (select id from public.tower where code = 'B24'), flat_no = 'B24-1204', flat_status = 'verified' where id = '${host.id}'`);
 sql(`update public.profile set tower_id = (select id from public.tower where code = 'A6'), flat_no = 'A6-302', flat_status = 'verified' where id = '${parent.id}'`);
+// R3a: two people who stopped halfway: one before the name screen, one with a name but no yes.
+const halfway = await signIn(mob(), "", "", "name");
+const unticked = await signIn(mob(), "", "", "name");
+sql(`update public.profile set full_name = 'Asha Menon' where phone = '91${unticked.mobile}'`);
 const BIO = NORMAL ? "Kathak for children, twenty-two years on stage. Small groups. Parents may sit in the first two classes." : "Bharatanatyam and Carnatic vocal classes for children and adults, taught at home in B24 by a teacher with twenty-two years of stage and teaching experience. Small groups of six to ten, separate beginner and intermediate batches, annual recital in the clubhouse. Parents may sit in the first two classes. Please bring a water bottle, wear comfortable cotton clothes and practise ten minutes a day at home. Fees are monthly; sibling discount available. Ask me anything on WhatsApp before joining.";
 const PAGE = NORMAL ? "Meera's Kathak Studio" : "Venkatalakshmi's Bharatanatyam & Carnatic Vocal Academy B24";
 const biz = sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, upi_id)
@@ -274,6 +280,9 @@ try {
   console.error("admin sign-in failed (admin screens skipped):", String(e).slice(0, 200));
 }
 
+// R3a: a new weekly time that waits for Monday, so the cards show their "From Mon, 28 Dec" line.
+sql(`set role authenticated; select set_config('request.jwt.claims', '{"sub":"${host.id}","role":"authenticated"}', false); select public.batch_time_weekly('${NORMAL ? more[0] : batch}', ${NORMAL ? "null" : "6"}, '10:15', '11:45')`);
+
 // R1: events (coming, over, cancelled, a competition with a result), levels, offers and stars, so their screens get shots.
 sql(`update private.app_setting set value = 'on' where key in ('events', 'competitions', 'levels_badges', 'ratings', 'recommendations', 'families_campaigns')`);
 sql(`insert into public.host_tool (profile_id, tool, enabled) select '${host.id}', t, true from unnest('{events,levels_badges,families_campaigns}'::text[]) t on conflict (profile_id, tool) do update set enabled = true`);
@@ -299,8 +308,19 @@ for (const [i, stars] of [5, 5, 4, 5, 4, 5].entries()) {
 // ---------------------------------------------------------------------------------------------------------------------
 const guest = null;
 const list = [
+  ["home-first", guest, "/", { firstVisit: true }],
   ["onboarding-host", guest, "/onboarding/host"],
-  ["signin", guest, "/signin"],
+  ["signin", guest, "/signin?next=%2Fsaved"],
+  ["signin-first", guest, "/signin", { firstVisit: true }],
+  ["signin-google", guest, "/signin", { cookie: ["ah_go", "1"] }],
+  ["signin-faceid", guest, "/signin", { cookie: ["ah_pk", "1"] }],
+  ["signin-host", guest, "/signin?as=host"],
+  ["signin-name", null, "/signin/name", { as: "halfway" }],
+  ["signin-consent", null, "/signin/consent", { as: "unticked" }],
+  ["waitlist-first", guest, `/waitlist/${batch}`, { firstVisit: true }],
+  ["join-first", guest, `/join/${JOIN_TOKEN}`, { firstVisit: true }],
+  ["claim-first", guest, `/claim/${CLAIM_TOKEN}`, { firstVisit: true }],
+  ["tiffin-first", guest, `/tiffin/${TIFFIN_TOKEN}`, { firstVisit: true }],
   ["signin-email", guest, "/signin/email"],
   ["home-guest", guest, "/"],
   ["public-page", guest, `/p/${code}`],
@@ -452,7 +472,7 @@ const list = [
       ]
     : []),
 ];
-  const people = { host, parent, waiter, foodHost, svcHost, madeHost, admin };
+  const people = { halfway, unticked, host, parent, waiter, foodHost, svcHost, madeHost, admin };
   const keyOf = (p) => (p ? Object.keys(people).find((k) => people[k] === p) : null);
   const states = {};
   for (const [k, p] of Object.entries(people)) states[k] = await p.ctx.storageState();
@@ -517,7 +537,9 @@ for (const env of ENVS) {
     const phone = env.width < 1024;
     const height = env.width <= 320 ? 640 : phone ? 844 : 900;
     const ctx = await browser.newContext({ hasTouch: phone, isMobile: phone, viewport: { width: env.width, height }, storageState: who ? state.states[who] : undefined });
-    const cookies = [{ name: "NEXT_LOCALE", value: env.locale, url: base }, { name: "aangan_text", value: env.text ?? "normal", url: base }];
+    const cookies = [{ name: "aangan_text", value: env.text ?? "normal", url: base }];
+    if (!opts?.firstVisit) cookies.push({ name: "NEXT_LOCALE", value: env.locale, url: base }); // firstVisit: no language chosen yet
+    if (opts?.cookie) cookies.push({ name: opts.cookie[0], value: opts.cookie[1], url: base });
     await ctx.addCookies(cookies);
     const page = await ctx.newPage();
     const r = { path };
