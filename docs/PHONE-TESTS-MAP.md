@@ -477,3 +477,17 @@ None. No test id was added to the app; every test finds its button or text witho
 | 178 | No internet: not paid, later paid once | r2b-fees › R2b-3; r2b-card › R2b-25, R2b-26 | partial | A real network going away: 178 |
 | – | Tiffin payments in the orders Excel; a tiffin month stays under Paid | r2b-fees › R2b-6; pgTAP `r2b_fees` | auto | |
 | – | Add order and Add job keep what was typed; nothing private in the address | r2b-fees › R2b-10, R2b-11 | auto | |
+
+## R3a part 1 · First visit and sign-in (26 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 187 | Home without questions; a page saved as a visitor | r3a-signup › R3a-1; onboarding | partial | Whether a person gets there without help: 187 |
+| 188 | "हिंदी में देखें" on a first visit | onboarding; r3a-signup › R3a-9 | partial | Whether it is noticed: 188 |
+| 189 | Mobile box and code on one screen | signin; phone-signin; firebase-sms | partial | A real SMS, the real keyboard: 189 |
+| 190 | Name, tower and ticks on one screen; what is logged | r3a-signup › R3a-2 to R3a-7, R3a-11 (R3a-2 to R3a-7 @critical) | partial | Whether it is understood: 190 |
+| 191 | Google first where it was used last | r3a-signup › R3a-8 | partial | Real Google: 191 |
+| 192 | Out to the SMS and back | r3a-signup › R3a-1 | partial | The installed app on a real iPhone: 192 |
+| 193 | Something on the screen before the code has arrived | r3a-signup › R3a-12 | partial | A real weak network: 193 |
+| 194 | A new weekly time is true on cards, in the filter, in the poster's texts and after Move | r3a-true-times; unit discovery; pgTAP `r3a_true_times` | partial | Read on two phones: 194 |
+| – | The old address of the mobile box; the longest names, Hindi, Bigger text | r3a-signup › R3a-10, R3a-11; r3a-true-times › R3a-23 | auto | |

@@ -18,6 +18,9 @@ step (e.g. "❌ F7 failed"). **You only do the steps below.** They need a real p
 > | How it's going | This month |
 > | Enrol | Add to the class |
 > | Tell neighbours | Ask for it |
+> | Language screen, Welcome, "What brings you here?", Which tower? | Gone (R3a): the page opens at once |
+> | "Continue with mobile number", then the box | The box is on the sign-in screen itself (R3a) |
+> | Name, then "Before you start" | One screen (R3a) |
 > | Profile → Settings | Profile → Alerts |
 > | Log orders, Log jobs | Add order, Add job |
 > | Tiffin roster | Tiffin list |
@@ -445,3 +448,16 @@ Step 148 comes from the audit (run 1). **Before 149:** on your iPhone, in the in
 | 184 | iPhone, host | A few days later: **Message** → **Last time**. | Your own last message to that batch stands in the box. If a day in it is over, it says so before you send. |
 | 185 | iPhone, host, in the installed app | Turn on airplane mode → **Message** → write a line → **Send**. Turn it off and tap Send again. | First a clear sentence that it wasn't sent, and your words are still there. Then it is sent once. |
 | 186 | iPhone, host | **Fees** → **Remind all** → open WhatsApp for two parents → close Aangan fully → open it again → **Remind all**. | It goes on with the third parent. After signing out and in again it starts at the first. |
+
+### R3a part 1 · First visit and sign-in (steps 187–194; a phone that never opened Aangan, or a private window; the borrowed Android; one person who only uses WhatsApp)
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 187 | Someone who only uses WhatsApp, on their own phone | Send them a link to Home. Say only: "Find something for a child of 6, and keep it for later." Don't help. | The pages are there at once, no question before. They tap the bookmark and sign in. If they stop somewhere, tell me where. |
+| 188 | The same person, if they read Hindi more easily | Watch the first ten seconds. | They notice **हिंदी में देखें** under the title and tap it. Everything is in Hindi, also after closing and opening Aangan. |
+| 189 | iPhone in Safari, then the borrowed Android | Sign in with your mobile number, with a real SMS. | The number keyboard opens. The code is offered above the keyboard (iPhone) or fills itself (Android). The keyboard never covers the button. |
+| 190 | A new person, iPhone, one hand | On the screen with the name: write the name, leave the tower, read the two boxes aloud, tick, then the button. | They understand why the tower is asked and that they may leave it. Both boxes are empty at the start. Nothing jumps when the keyboard closes. |
+| 191 | A phone where you use Google | Sign in with Google, sign out, open sign-in again. | **Continue with Google** stands on top, the mobile number under it. |
+| 192 | iPhone in the installed app | Tap the bookmark of a page while signed out → sign in with the SMS code, going to Messages and back. | You come back to the code screen with the number still there. Afterwards the page is saved. |
+| 193 | iPhone, mobile data in the lift or the basement | Open aanganhaat.com in a private window. | Within a second or two there is something to see, never a long white screen. |
+| 194 | Host phone, then another phone | Host: **Change time** → **Every week** → a new time. Other phone: look for the class on Home and with the filter by time. | Until Monday the card names this week's class at the old time and says "From Mon, …" with the new one. |

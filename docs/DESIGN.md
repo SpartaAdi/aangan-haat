@@ -131,33 +131,15 @@ Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; 
 
 ## 5. Onboarding — the flows
 
-### 5.0 Entry rules
-- **Very first open, any route:** a full-screen language choice — two big buttons, **हिंदी** and **English** (each ≥ 64 px tall). Saved on the device; changeable anytime from the top-bar toggle.
-- Arrived from a **shared listing link** → after the language screen, open that listing directly. Onboarding is skipped until they act (join / order / save), then a compact version runs.
+### 5.0 Entry rules (R3a, 26 Dec 2026)
+- **No questions before the first page.** Any address opens at once, in English on a first visit. `/language`, `/welcome`, `/onboarding` and `/onboarding/resident` open Home; the answers people gave there before stay in their account.
+- **"हिंदी में देखें"** (`HindiOffer`) stands under the title of Home on a first visit, and on sign-in and the links a host sends (join, claim, tiffin, waitlist). One tap, the same screen in Hindi. It goes away as soon as a language is chosen, English too.
 - Arrived from a **claim link** (concierge-built page) → "Priya, we drafted your page from your flyer — check it" → straight to host review. No role question.
-- Otherwise → Welcome.
-- Every screen has **Skip** (top right) → Home as a guest. Sign-in is asked only when an action needs it (join, pay, order, save, publish).
+- Sign-in is asked only when an action needs it (join, pay, order, save, publish). The host set-up keeps **Skip** (top right) → Home.
+- **An iPhone draws a page before its code has arrived** only when the page holds a picture larger than 32 px. The root layout therefore holds one invisible 40 px drawing. Don't remove it: without it, sign-in and every host's page stay white on a slow connection (test R3a-12).
 
-### 5.1 Welcome (S-01) — 3 swipeable cards, one screen
-LangToggle visible top-left from the first pixel.
-1. **"Your society's own haat"** — Classes, food and services from neighbours in Tulip Violet.
-2. **"Run your home business, simply"** — Attendance, fees and messages, working with the WhatsApp you already use.
-3. **"Free for everyone"** — Money goes straight to the host by UPI or cash. Aangan Haat never takes a cut.
-CTA: **Get started** · links: **Already on Aangan? Sign in** (→ sign-in, 1 tap; added S3c, 1 Dec 2026, for returning people, hosts and the admin) · Skip, just look around.
-
-### 5.2 "What brings you here?" (S-02)
-Two big ChoiceCards + one link:
-- **Find for my family** — Classes for kids, home food, tailoring, more. → Resident journey
-- **I run something from home** — A class, kitchen, service or craft. → Host journey
-- *I do both* (secondary link) → Host journey, then a one-line resident step.
-Copy note: "parent" is avoided in the label because non-parents order food too; parents are the default audience in examples.
-
-### 5.3 Resident journey (S-03) — 3 steps, all skippable, progress starts "Tulip Violet ✓"
-1. **Which tower?** Two taps: big **A** / **B** buttons, then the tower number as a chip grid (A: 1–6, B: 1–24, 6 per row, ≥ 48 px). Shows "You picked **B2**" with a Change link. *Why we ask: "So you see what's close and how many neighbours from your tower go."*
-2. **What are you looking for?** Multi-select chips: Learn & Play · Food · Services · Made at home · Events.
-3. **Kids' ages (optional)** Chips: 2–4 · 5–7 · 8–10 · 11–13 · No kids / skip. Stored as a filter preference on the parent — **no child record, no names** at this stage.
-→ Home, pre-filtered. A one-time toast: "Showing classes for 5–7 near A3. Change anytime."
-No login yet.
+### 5.1 to 5.3 Gone with R3a
+Welcome cards (S-01), "What brings you here?" (S-02) and the resident's three questions (S-03). What replaced them: the listings themselves, "Run something from home?" (`HostRow`) after the second card on Home, the chips and filters, and the optional tower on the name screen.
 
 ### 5.4 Host journey (S-04 → S-06) — build first, sign in to save (IKEA effect)
 1. **What do you run?** ChoiceCards: Class or coaching · Home food · Service · Made at home · Event or playdate. (Each with one example line.)
@@ -169,7 +151,7 @@ No login yet.
    - Event: Playdate, Workshop, Birthday activity, Competition, Movie or story time
 3. **Basics** (smart defaults): Page name (pre-filled "Priya's Dance Class" from first name later; editable) · Where: Tower chip or Clubhouse (S10c: a host whose flat is confirmed sees only "At my home (Tower B2)" and "Clubhouse", no tower list; everyone else keeps the list with "We'll match this to your flat once it's confirmed.") · Who it's for: age-band chips (classes/events) or "Everyone".
 4. **Preview your page** (S-05) — their card + page as residents would see it. Banner: *"Residents see your tower, never your flat number."* CTA **Continue** (not "Sign up").
-5. **Sign in to save** (Google, mobile code or email code) → name → adult + consent screen (see 5.5).
+5. **Sign in to save** (mobile code, Google or email code) → name and consent on one screen (see 5.5).
 6. **Your page is a draft** (S-06) — checklist, starts 2/5 done (✓ Page created · ✓ Signed in):
    - Add your first batch / menu / service
    - Add 2–4 photos of the space (never children)
@@ -180,12 +162,14 @@ No login yet.
 Then → Host Today screen.
 
 ### 5.5 Sign-in + consent (shared)
-One screen, three big buttons, in this order:
-1. **Continue with Google** (one tap on most Android phones)
-2. **Continue with mobile number** → +91 fixed → 6-digit SMS code (6 boxes, `autocomplete="one-time-code"` so Android/iPhone fill it from the SMS) → "Resend in 30 s"
+One screen (R3a), in this order:
+1. **Mobile number**, the box itself, +91 fixed → **Send code by SMS** → 6-digit code on the same screen (6 boxes, `autocomplete="one-time-code"` so Android/iPhone fill it from the SMS) → "Resend in 30 s". First, because a host needs the number to reach the parent.
+2. **Continue with Google**
 3. **Continue with email** → 6-digit code by email (code, not a link)
+
+**What this phone used last comes first:** Face ID on a phone that has it, Google on a phone that signed in with Google (cookie `ah_go`, 400 days, one fixed value; any other way in ends it). Two groups are parted by a thin "or".
 No passwords anywhere.
-Then: "What should neighbours call you?" (first + last name) → **consent screen — account-level only**: "I am 18 or older" (required) + "I accept the Terms of Use and Privacy Notice" (required, links to both) + "Send me alerts about my classes and orders" (optional, default **off**). Each decision logged with timestamp, purpose and wording version. "Read in Hindi" link. *Class photos and batch-mate visibility are **not** asked at sign-up: per the Legal Pack they belong on the add-a-child screens (Screens D and E, built in S10), default off.* (Corrected 25 Nov 2026.)
+Then **one screen** (R3a): "What should neighbours call you?" (first + last name) · **Your tower · optional**, "So pages from your tower come first." · **Before you start**, the consent part — account-level only: "I am 18 or older" (required) + "I accept the Terms of Use and Privacy Notice" (required, links to both) + "Send me alerts about my classes and orders" (optional, default **off**). Each decision logged with timestamp, purpose and wording version. "Read in Hindi" link. *Class photos and batch-mate visibility are **not** asked at sign-up: per the Legal Pack they belong on the add-a-child screens (Screens D and E, built in S10), default off.* (Corrected 25 Nov 2026.)
 After the first successful sign-in on a phone that supports it: **"Use fingerprint or face next time?"** [Yes, turn on] [Not now] → passkey. Next visit shows "Sign in with fingerprint" first.
 Stay signed in for 12 months on that phone.
 Google users are then asked for a mobile number (hosts: required and verified by SMS, because parents contact them on WhatsApp; residents: optional).
@@ -198,7 +182,7 @@ Google users are then asked for a mobile number (hosts: required and verified by
 | ID | Screen | Must have |
 |---|---|---|
 | S-07 | **Host Today** (R2a) | One line "Namaste, Priya · Fri, 25 Dec" → **lead card**: the class now or next, its parents' notes, **Mark attendance** → two tiles, **Fees** (how many not paid) and **Message** → **Waiting for you** (warm cards: trials, "Neha says paid", photos) → **Later today** on lines, each class with its own Mark → not marked yesterday, another day → next days → one question per visit → help. Still exactly three big actions. A new host sees one next step instead. |
-| S-08 | **Resident Home** | (S9c) Greeting line → **one** search ("Search dance, tiffin, tuition, tailoring…", mic button where supported, keyboard Search key submits) → "Showing …" line naming what the feed shows → one row of compact chips (≥ 44 px) Learn & Play · Food · Services & Made at home → feed of compact ListingCards. No results → "Didn't find it? Tell neighbours who host what you're looking for" + one send button (the demand box, with "Please don't add children's names or flat numbers."). |
+| S-08 | **Resident Home** | (S9c) Greeting line → **one** search ("Search dance, tiffin, tuition, tailoring…", mic button where supported, keyboard Search key submits) → "Showing …" line naming what the feed shows → one row of compact chips (≥ 44 px) Learn & Play · Food · Services & Made at home, which moves sideways on a phone (R3a: wrapped, it pushed the first page off the first screen) → feed of compact ListingCards. No results → "Didn't find it? Tell neighbours who host what you're looking for" + one send button (the demand box, with "Please don't add children's names or flat numbers."). |
 | S-09 | **Listing page** | Space photos (40–50% vh, "1/6" pill) · title + "4.6 ★ from 12 parents" (nothing below 5) · FactChips · "Host states: …" · batches with seats left · StickyCTA "Book free trial · Thu 4:30 PM" + "Free trial · no payment now". |
 | S-09a | **Trial sheet** (S10) | Bottom sheet from the listing CTA: class chips → day chips (next 3 open days in 14) → "For you" (adult class) or a saved child / "Another child" + first name + age band (warning, not a block, if outside the class's band) → consent box (`child-1`, names the child and the host) → **Request trial**. No mobile on file → "Add your mobile number first". Sent → "Request sent · {host} will reply here." Offline → "Not sent" + Retry. |
 | S-09b | **Trial requests** `/host/trials` (S10) | Reached from Today › Waiting for you, "Trial requests (N)" (right below the three big actions since R2a, only while something waits; never a 4th tile). Rows: "Riya · 5–7 yrs", "Parent: Neha", class · day · time; Accept / Decline; after the class: "Enrol Riya?" Enrol / Not this time (Enrol anyway when full). Never the parent's phone, flat or surname. |
