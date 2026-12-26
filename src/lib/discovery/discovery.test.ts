@@ -14,6 +14,7 @@ import {
   parseFilters,
   parseView,
   viewHref,
+  waitingTimes,
   type LiveBatch,
   type LiveCard,
 } from "./feed";
@@ -115,6 +116,37 @@ describe("feed", () => {
     expect(nextClass([batch({ days: [4], day_times: { "4": ["18:30", "19:30"] } }), batch({ days: [5], start: "10:00" })], wed5pm))
       .toEqual({ dow: 4, start: "18:30", batch: 0 });
     expect(nextClass([], wed5pm)).toBeNull();
+  });
+
+  // R3a (left over from R2b part 2): Tue + Fri move from 5 PM to 7 PM, and Wed to 9 AM, from Mon, 28 Dec 2026.
+  const moved = () => batch({ days: [2, 3, 5], start: "19:00", end: "20:00", day_times: { "3": ["09:00", "10:00"], "5": ["18:00", "19:00"] }, new_from: "2026-12-28", before: { "2": ["17:00", "18:00"], "3": ["16:00", "17:00"], "5": ["17:00", "18:00"] } });
+  const at = (iso: string) => new Date(`${iso}:00+05:30`);
+  it("a new weekly time: this week's classes keep the old time, the card's next class too", () => {
+    // Tuesday evening: Wednesday still 4 PM. Wednesday after class: Friday still 5 PM.
+    expect(nextClass([moved()], at("2026-12-22T18:30"))).toMatchObject({ dow: 3, start: "16:00" });
+    expect(nextClass([moved()], at("2026-12-23T16:30"))).toMatchObject({ dow: 5, start: "17:00" });
+    // Today's own class: open until its OLD start has passed, then the new time of next week.
+    expect(nextClass([moved()], at("2026-12-25T16:59"))).toMatchObject({ dow: 5, start: "17:00" });
+    expect(nextClass([moved()], at("2026-12-25T17:00"))).toMatchObject({ dow: 2, start: "19:00" });
+  });
+  it("the Sunday before, the Monday itself and after: the new time, and the line goes on Monday", () => {
+    const b = [moved()];
+    expect(nextClass(b, at("2026-12-27T23:59"))).toMatchObject({ dow: 2, start: "19:00" });
+    expect(waitingTimes(b, at("2026-12-27T23:59"))).toMatchObject([{ from: "2026-12-28", days: [2, 3, 5] }]);
+    expect(waitingTimes(b, at("2026-12-28T00:00"))).toEqual([]);
+    expect(nextClass(b, at("2026-12-28T00:00"))).toMatchObject({ dow: 2, start: "19:00" });
+    // A class on that Monday itself: at the new time already on Sunday night.
+    const mon = batch({ days: [1], start: "18:00", new_from: "2026-12-28", before: { "1": ["17:00", "18:00"] } });
+    expect(nextClass([mon], at("2026-12-27T20:00"))).toMatchObject({ dow: 1, start: "18:00" });
+    expect(nextClass([mon], at("2026-12-28T17:30"))).toMatchObject({ dow: 1, start: "18:00" });
+  });
+  it("different times on different days: only the weekday that moves waits", () => {
+    const b = batch({ days: [1, 5], start: "09:00", day_times: { "5": ["15:00", "16:00"] }, new_from: "2026-12-28", before: { "5": ["11:00", "12:00"] } });
+    expect(waitingTimes([b, batch()], at("2026-12-24T10:00"))).toMatchObject([{ days: [5], from: "2026-12-28" }]);
+    expect(nextClass([b], at("2026-12-24T10:00"))).toMatchObject({ dow: 5, start: "11:00" });
+    // The filter finds it under its new time.
+    expect(matchesFilters(card({ batches: [batch({ days: [2], start: "17:00", new_from: "2026-12-28", before: { "2": ["10:00", "11:00"] } })] }), { time: "evening" })).toBe(true);
+    expect(matchesFilters(card({ batches: [batch({ days: [2], start: "17:00", new_from: "2026-12-28", before: { "2": ["10:00", "11:00"] } })] }), { time: "morning" })).toBe(false);
   });
   it("price: lowest fee, free wins; age bands in order", () => {
     expect(lowestFee([batch({ fee: 1500 }), batch({ fee: 200, cycle: "per_session" })])).toEqual({ fee: 200, cycle: "per_session" });

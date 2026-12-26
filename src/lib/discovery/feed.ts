@@ -19,6 +19,9 @@ export type LiveBatch = {
   cycle: "monthly" | "per_session" | "one_time";
   seats_left: number;
   full: boolean;
+  /** R3a: only while a new weekly time waits: the Monday it starts on, and this week's old times of the days that move. */
+  new_from?: string | null;
+  before?: Record<string, [string, string]> | null;
 };
 
 export type LiveCard = {
@@ -107,6 +110,9 @@ export function indiaNow(now: Date = new Date()): { dow: number; minutes: number
   return { dow: js === 0 ? 7 : js, minutes: ist.getUTCHours() * 60 + ist.getUTCMinutes() };
 }
 
+/** Today's date in India, moved by some days ("2026-12-28"). */
+const indiaDate = (now: Date, plus: number) => new Date(now.getTime() + 5.5 * 3600_000 + plus * 86400_000).toISOString().slice(0, 10);
+
 const toMin = (hm: string) => {
   const [h, m] = hm.split(":").map(Number);
   return (h ?? 0) * 60 + (m ?? 0);
@@ -115,21 +121,33 @@ const toMin = (hm: string) => {
 /**
  * The next class from now (India time) over every active batch's weekly times: its weekday and start, and which
  * batch. A class that started already today counts from next week. Null when there are no batches.
+ * R3a: while a new weekly time waits for its Monday, a class before that Monday still runs at the old time.
  */
 export function nextClass(batches: LiveBatch[], now: Date = new Date()): { dow: number; start: string; batch: number } | null {
   const { dow, minutes } = indiaNow(now);
   let best: { dow: number; start: string; batch: number; wait: number } | null = null;
   batches.forEach((b, i) => {
+    const startOn = (d: number, days: number) =>
+      (b.new_from && indiaDate(now, days) < b.new_from ? b.before?.[String(d)]?.[0] : undefined) ?? b.day_times?.[String(d)]?.[0] ?? b.start;
     for (const d of b.days) {
-      const start = b.day_times?.[String(d)]?.[0] ?? b.start;
-      let wait = ((d - dow + 7) % 7) * 1440 + toMin(start) - minutes;
-      if (wait <= 0) wait += 7 * 1440;
+      let days = (d - dow + 7) % 7;
+      if (days === 0 && toMin(startOn(d, 0)) <= minutes) days = 7;
+      const start = startOn(d, days);
+      const wait = days * 1440 + toMin(start) - minutes;
       if (!best || wait < best.wait) best = { dow: d, start, batch: i, wait };
     }
   });
   if (!best) return null;
   const { dow: d, start, batch } = best;
   return { dow: d, start, batch };
+}
+
+/** R3a: the new weekly times that wait for their Monday, one entry per batch: from when, and the weekdays that move. */
+export function waitingTimes(batches: LiveBatch[], now: Date = new Date()): { from: string; days: number[]; batch: LiveBatch }[] {
+  return batches.flatMap((b) => {
+    const days = b.days.filter((d) => b.before?.[String(d)]);
+    return b.new_from && b.new_from > indiaDate(now, 0) && days.length ? [{ from: b.new_from, days, batch: b }] : [];
+  });
 }
 
 /** Lowest active fee (free beats any amount). Null without batches. */
@@ -162,6 +180,8 @@ export function ageLabels(card: Pick<LiveCard, "batches" | "audience">): string[
 // Quick filters (all in the URL; server-rendered)
 // ---------------------------------------------------------------------------
 export const FILTER_MIN_PAGES = 6;
+/** R3a (PLAN.md 19c): below this many live pages "Trending" would only repeat the list under it. */
+export const TRENDING_MIN_PAGES = 40;
 export const AGE_FILTERS = ["2-4", "5-7", "8-10", "11-13", "adults"] as const;
 export const DAY_FILTERS = ["weekdays", "weekend", "1", "2", "3", "4", "5", "6", "7"] as const;
 export const TIME_FILTERS = ["morning", "afternoon", "evening"] as const;

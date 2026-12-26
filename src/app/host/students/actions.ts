@@ -13,7 +13,7 @@ import { loadMyPages, loadPageOfBatch } from "@/lib/host/load";
 import { labelsFrom } from "@/lib/host/timings";
 import { daysShort } from "@/lib/roster/batch-name";
 import type { MoveChoice, MoveList, MoveResult, StudentCardData } from "@/lib/roster/card";
-import { batchWhen, shortDate, type DayTimes } from "@/lib/roster/format";
+import { batchWhen, newTimesFrom, shortDate, type DayTimes, type TimesBefore } from "@/lib/roster/format";
 import { loadBatches, loadBatch, loadRosterRow } from "@/lib/roster/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -92,8 +92,10 @@ export async function loadMoves(enrollment: string): Promise<MoveList | null> {
   try {
     if (typeof enrollment !== "string" || !UUID.test(enrollment) || !(await accountOrGuest())) return null;
     const supabase = await createSupabaseServer();
-    const [{ data, error }, found, t, ta, tw, locale] = await Promise.all([
+    const [{ data, error }, waits, found, t, ta, tw, locale] = await Promise.all([
       supabase.rpc("student_move_to", { p_enrollment: enrollment }),
+      // R3a: a batch whose new weekly time starts next Monday says from when (her own batches only: row rules).
+      supabase.from("batch").select("id, start_time, end_time, times_before").not("times_before", "is", null),
       loadRosterRow(supabase, enrollment),
       getTranslations("move"),
       getTranslations("attendance"),
@@ -103,13 +105,16 @@ export async function loadMoves(enrollment: string): Promise<MoveList | null> {
     if (error || !found) return null;
     const s = found.student;
     const L = labelsFrom((k, v) => tw(k as never, v as never));
+    const today = indiaToday();
+    const fromOf = new Map(((waits.data ?? []) as { id: string; start_time: string; end_time: string; times_before: TimesBefore }[]).map((b) => [b.id, newTimesFrom(b, today)]));
     const parent = firstName(s.parent_name);
     const hello = parent ? fillTemplate(ta.raw("wa.greetName") as string, { parent }) : ta("wa.greet");
     type Raw = { id: string; name: string; days: number[]; start: string; end: string; day_times: DayTimes | null; live: number; capacity: number; fee: MoveChoice["fee"]; discount_goes: boolean };
     return {
       nextMonth: new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${shiftMonth(`${indiaToday().slice(0, 7)}-01`, 1)}T00:00:00Z`)),
       choices: ((data ?? []) as Raw[]).map((b) => {
-        const when = batchWhen(b.days, b.start, b.end, L, b.day_times);
+        const from = fromOf.get(b.id);
+        const when = [batchWhen(b.days, b.start, b.end, L, b.day_times), from ? tw("fromDay", { date: dayDate(from, locale) }) : ""].filter(Boolean).join(" · ");
         const v = { hello, who: s.child_first_name ?? ta("wa.yourChild"), batch: b.name, when };
         return { id: b.id, name: b.name, when, live: b.live, capacity: b.capacity, fee: b.fee, discountGoes: b.discount_goes, tell: s.age_band === "adults" ? t("textYou", v) : t("text", v) };
       }),

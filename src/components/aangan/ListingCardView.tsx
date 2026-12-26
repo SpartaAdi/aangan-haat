@@ -23,6 +23,8 @@ export type ListingCardData = {
   ageBand?: string;
   /** Already humanised, e.g. "Mon, Wed · 4:30–5:30 PM". */
   when?: string;
+  /** R3a: a new weekly time that waits for its Monday ("From Mon, 28 Dec: Tue, Fri · 6–7 PM"). */
+  newTimes?: string;
   /** Formatted value + unit, or "free". */
   price?: { value: string; unit?: string } | "free";
   /** Computed from capacity. Omit when unknown — never estimate. */
@@ -83,7 +85,7 @@ export function PageName({ code, children }: { code?: string; children: ReactNod
  * server-rendered feed ships no JS for it. Client screens use ListingCard, which passes useTranslations' t.
  */
 export function ListingCardView({ t, ...props }: ListingCardProps & { t: ListingT }) {
-  const { title, hostName, category, place, ageBand, when, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId, travels } = props;
+  const { title, hostName, category, place, ageBand, when, newTimes, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId, travels } = props;
   const c = categoryClasses[category];
   const hasSave = !!saveSlot || !!onSaveChange;
   const showRating = rating && rating.count >= MIN_RATINGS;
@@ -121,6 +123,8 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
           {note && <p className="text-small font-semibold text-warn-ink">{note}</p>}
 
           {(ageBand || when) && <p className="text-small text-ink-2 break-words">{[ageBand && t("ages", { band: ageBand }), when].filter(Boolean).join(" · ")}</p>}
+
+          {newTimes && <p className="text-small font-semibold text-ink break-words" data-testid="card-from">{newTimes}</p>}
 
           {showRating && (
             <p className="break-words text-small font-semibold text-ink" data-testid="card-stars">

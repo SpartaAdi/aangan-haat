@@ -18,7 +18,9 @@ import { SavePoster } from "./SavePoster";
 import { PromptCopy } from "./PromptCopy";
 import { posterPrompts, PROMPT_KINDS } from "@/lib/host/prompts";
 import { labelsFrom, timingsLine } from "@/lib/host/timings";
-import { batchWhen } from "@/lib/roster/format";
+import { dayDate } from "@/lib/attendance/format";
+import { indiaToday } from "@/lib/attendance/rules";
+import { batchWhen, newTimesFrom } from "@/lib/roster/format";
 import { loadBatchTimes } from "@/lib/roster/load";
 import { loadMenu } from "@/lib/food/load";
 import { loadCatalogMine } from "@/lib/catalog/load";
@@ -103,7 +105,9 @@ export default async function PosterPage({ searchParams }: Props) {
       : Promise.resolve([] as number[]),
   ]);
   const b0 = batches[0];
-  const when = b0 ? batchWhen(b0.days, b0.start_time, b0.end_time, L, b0.day_times) : page.timings ? timingsLine(page.timings, L) : page.timings_note;
+  // R3a: a new weekly time that starts next Monday says so here too.
+  const from = b0 ? newTimesFrom(b0, indiaToday()) : null;
+  const when = b0 ? [batchWhen(b0.days, b0.start_time, b0.end_time, L, b0.day_times), from ? tw("fromDay", { date: dayDate(from, lang) }) : ""].filter(Boolean).join(" · ") : page.timings ? timingsLine(page.timings, L) : page.timings_note;
   // Lowest price she charges (₹), from her own batches / menu / items; none → the line is left out.
   const paise = [...menu.filter((m) => m.on).map((m) => m.price), ...(cat?.items ?? []).filter((i) => i.on).map((i) => i.price)].filter((n) => n > 0);
   const rupeesFrom = fees.filter((n) => n > 0).length ? Math.min(...fees.filter((n) => n > 0)) : paise.length ? Math.round(Math.min(...paise) / 100) : null;
