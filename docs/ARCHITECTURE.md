@@ -94,6 +94,8 @@ enrollment(id, batch_id, student_id, status[trial|active|left], joined_on, left_
                                                     -- S5. fee_override not built: the fee after discount is computed when read
                                                     --     (fee_after_discount() in SQL = lib/roster/discount.ts).
 batch_time_change(id, batch_id, session_date, start_time, end_time text 'HH:MM' [end > start], created_by, created_at)
+batch.times_before jsonb null           -- R2b. {"until": Monday, "days": {"2": ["17:00","18:00"]}}: this week's old times until a new weekly time starts;
+                                       -- private.usual_start / usual_end read it, so every "time on a date" is right on both sides of that Monday
                                                     -- S6d. unique (batch_id, session_date): one class at another time on one date.
                                                     --   batch.day_times jsonb {"4": ["18:30","19:30"]} = a different time on some weekdays.
                                                     --   private.batch_start_on/end_on(batch, date): the one-date change, else the weekday time, else the batch's.
@@ -169,7 +171,8 @@ private.updates_seen(profile_id, seen_at)   -- S8a. unread = newer than this
 student.parent_not_them_at null        -- S8a. "This isn't us" answer on the phone-match card; cleared when the number changes
 batch_cancel(id, batch_id, session_date, holiday, created_by, created_at, unique(batch_id, session_date))
                                        -- S8b. a sibling of batch_time_change (not a flag on it): a cancelled date has no times
-host_message(id, business_id, batch_id null, kind[cancel|time|holiday|custom|fee], body ≤500, created_by, created_at)
+host_message(id, business_id, batch_id null, kind[cancel|time|holiday|custom|fee], body ≤500, created_by, created_at,
+        own_to_all bool null)          -- own_to_all (R2b): true = the host's own words to the whole batch; only such a message is offered again as "Last time"
 host_message_to(message_id, enrollment_id, parent_profile_id null, read_at null, whatsapp_tapped_at null)
                                        -- S8b. 'fee' is reserved (no Fee chip in V1). Deleted after 90 days.
 ```
@@ -525,3 +528,6 @@ Secrets never go into chat or the repo: GitHub repo secrets (migrations Action),
 | 25 Dec 2026 | R2b · **Paying goes through one function that pays once.** Alternative: keep `due_mark`, `food_order_set_paid` and `catalog_job_set_paid`, and grey the button. A lost answer makes people tap again, and a greyed button doesn't survive a reload. Cost: one more function; the old ones stay, so an older copy of the app keeps working. |
 | 25 Dec 2026 | R2b · **Moving a student ends one enrolment and starts another.** Alternative: change `batch_id`. Then past attendance and fees would move to a batch the child never came to. Cost: the child has two enrolments; the list shows the live one, and the old batch says "Now in {batch}". |
 | 25 Dec 2026 | R2b · **What a host typed in Add order and Add job comes back in the answer itself** when it can't be saved (`KeepForm`, `kept()`). Alternative: send it back in the address, as the old error did for the problem. A name, a tower and a flat would then stand in the history and in server logs. Nothing is stored for it, on the phone or on the server. |
+| 26 Dec 2026 | R2b · **A change of a class and its message are one database step, `class_tell`,** with a key the screen makes once. Alternative: save, then send, as before. A lost answer in between left a cancelled class nobody heard about, or a message sent twice. Cost: one more function that knows seven kinds of change; the old functions stay for older copies of the app. |
+| 26 Dec 2026 | R2b · **"Every week" writes the new time at once and keeps this week's old times in one column, `batch.times_before`.** Alternatives: a nightly job that switches on Monday (a missed night would leave a wrong time), or one `batch_time_change` row per class of this week (parents would read "Time changed" about classes that didn't). Cost: whoever shows a weekly time also asks from when it holds (`new_from`). |
+| 26 Dec 2026 | R2b · **For whom WhatsApp was opened is remembered on the phone, as ids, for one day** (`src/lib/opened.ts`). Alternative: a table. The server doesn't need to know whom a host reminded. Cost: a second phone doesn't know. |

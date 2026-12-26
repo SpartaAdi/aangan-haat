@@ -37,6 +37,12 @@ Rules
 | received / to come (sums on Fees) | मिले / बाकी | R2b |
 | Remind / Remind all | याद दिलाएँ / सभी को याद दिलाएँ | R2b |
 | Undo | वापस लें | |
+| No class (a kind of message) | क्लास नहीं | R2b: the button says "क्लास कैंसल करें और 12 माता-पिता को बताएँ" |
+| New time | नया समय | R2b |
+| Only this day / Every week | सिर्फ़ इस दिन / हर हफ़्ते | R2b, Change time |
+| Save and tell {n} parents | सेव करें और {n} माता-पिता को बताएँ | R2b |
+| Last time (send again) | पिछली बार | R2b |
+| From Mon, 28 Dec (a new weekly time) | सोम, 28 दिस॰ से | R2b |
 | Move to another batch | दूसरे बैच में ले जाएँ | R2b |
 | Left the class / Back in the class | क्लास छोड़ दी / क्लास में वापस | R2b |
 | cash | कैश | |

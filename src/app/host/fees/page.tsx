@@ -68,7 +68,6 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           key={month}
           pages={pages}
           start={start}
-          day={today}
           month={month.slice(0, 7)}
           monthName={monthName(month, locale)}
           thisMonth={thisMonth}

@@ -28,7 +28,7 @@ export const metadata = { title: "Class" };
 export const dynamic = "force-dynamic";
 
 type Raw = {
-  batch: { name: string; days: number[]; start: string; end: string; base_start?: string; base_end?: string; day_times?: DayTimes | null };
+  batch: { name: string; days: number[]; start: string; end: string; base_start?: string; base_end?: string; day_times?: DayTimes | null; /** R2b: the Monday these times start on, while they wait. */ new_from?: string | null };
   /** S6d: one-date time changes, today … +14 days. */
   changes?: { date: string; start: string; end: string; usual_start: string; usual_end: string }[];
   /** S8: cancelled dates, today … +14 days, and whether today is one. */
@@ -128,7 +128,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
         enrollment={enrollment}
         batch={d.batch.name}
         business={d.business}
-        when={split ? "" : timeRange(baseStart, baseEnd)}
+        when={[split ? "" : timeRange(baseStart, baseEnd), d.batch.new_from ? tw("fromDay", { date: dayDate(d.batch.new_from, locale) }) : ""].filter(Boolean).join(" · ")}
         start={d.batch.start}
         end={d.batch.end}
         daysText={split ? batchWhen(d.days, baseStart, baseEnd, L, d.batch.day_times) : dayText(d.days, L)}

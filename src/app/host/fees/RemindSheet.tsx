@@ -8,44 +8,38 @@ import { Button } from "@/components/ui/button";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { copyText } from "@/lib/clipboard";
 import type { PayItem } from "@/lib/fees/pay";
+import { forgetOpened, openedToday, rememberOpened } from "@/lib/opened";
 import { notify } from "@/lib/toast";
-
-/**
- * Which reminders WhatsApp was opened for today: the ids of the fees, only while the app is open. Nothing is stored on
- * the phone, because Privacy › "On your phone" doesn't name it (★ R2b-a in PLAN.md asks Aditya).
- */
-let memory: { day: string; ids: string[] } = { day: "", ids: [] };
-const read = (day: string): string[] => (memory.day === day ? memory.ids : []);
-const write = (day: string, ids: string[]) => {
-  memory = { day, ids };
-};
 
 /**
  * ★4 · Remind all, one parent after another. She sees whom it goes to and what it says, opens WhatsApp, and finds the
  * next one here when she comes back. The app knows that WhatsApp opened, not that she sent it: so it says "opened".
- * Closed and opened again, it goes on with the parents that are left.
+ * Closed and opened again, it goes on with the parents that are left, also when the phone closed Aangan meanwhile
+ * (★ R2b-a: src/lib/opened.ts, today only).
  */
-export function RemindSheet({ items, day, onClose }: { items: PayItem[]; /** Today in India. */ day: string; onClose: () => void }) {
+export function RemindSheet({ items, onClose }: { items: PayItem[]; onClose: () => void }) {
   const t = useTranslations("remind");
   const tm = useTranslations("message");
   const tf = useTranslations("fees");
   const ta = useTranslations("attendance");
   // The list as it was when she started: it doesn't change under her finger while the screen behind it reloads.
   const [all] = useState(items);
-  const [before, setBefore] = useState<string[]>(() => read(day));
+  const [before, setBefore] = useState<string[]>(() => openedToday());
   const [at, setAt] = useState(0);
   const [last, setLast] = useState<string | null>(null);
-  const [opened, setOpened] = useState(0);
+  const [done, setDone] = useState<string[]>([]);
+  const opened = done.length;
   const left = all.filter((i) => !before.includes(i.id));
   const now = left[at];
 
-  const next = () => setAt((n) => n + 1);
+  // To the one after this parent, also on a double tap: nobody is jumped over.
+  const next = () => setAt(at + 1);
   const wentOut = (i: PayItem) => {
-    write(day, [...new Set([...read(day), i.id])]);
+    rememberOpened(i.id);
     // One moment later: the tap must reach WhatsApp with this parent's link before the next one takes its place.
     window.setTimeout(() => {
       setLast(i.to ?? i.name);
-      setOpened((n) => n + 1);
+      setDone((ids) => (ids.includes(i.id) ? ids : [...ids, i.id]));
       next();
     }, 250);
   };
@@ -62,11 +56,11 @@ export function RemindSheet({ items, day, onClose }: { items: PayItem[]; /** Tod
       <button
         type="button"
         onClick={() => {
-          write(day, read(day).filter((id) => !all.some((i) => i.id === id)));
+          forgetOpened(all.map((i) => i.id));
           setBefore([]);
           setAt(0);
           setLast(null);
-          setOpened(0);
+          setDone([]);
         }}
         className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4"
         data-testid="remind-again"

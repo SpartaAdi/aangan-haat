@@ -7,9 +7,6 @@ import { timeRange } from "@/lib/host/time-range";
 /** S13c: the trial whose Enrol was just refused as full (Trial requests › "Keep a waitlist?"). */
 export const FULL_TRIAL_COOKIE = "aangan_full_trial";
 
-/** S13g1: the holiday just saved on Message ("batch|all.from.to"), so that screen can say who has a trial in it. */
-export const HOLIDAY_COOKIE = "aangan_holiday";
-
 export type AgeBand = "2-4" | "5-7" | "8-10" | "11-13" | "adults";
 export const CHILD_BANDS: AgeBand[] = ["2-4", "5-7", "8-10", "11-13"];
 

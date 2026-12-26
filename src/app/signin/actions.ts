@@ -20,6 +20,7 @@ import { isCredentialJSON, isChallengeId, setPasskeyHint } from "@/lib/auth/pass
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PAGE_COOKIE } from "@/lib/host/load";
+import { SIGNED_OUT_COOKIE } from "@/lib/opened";
 import { PUSH_COOKIE } from "@/lib/push/cookie";
 
 /** detail = short support code, shown in small print (never personal data). */
@@ -373,7 +374,7 @@ export async function cancelSignIn(): Promise<void> {
   const account = await loadAccountFresh();
   if (account) {
     const neverAgreed = account.consents.length === 0;
-    await auth().signOut();
+    await endSession();
     if (neverAgreed) {
       const { createSupabaseAdmin } = await import("@/lib/supabase/admin");
       await createSupabaseAdmin().auth.admin.deleteUser(account.session.userId);
@@ -384,6 +385,12 @@ export async function cancelSignIn(): Promise<void> {
 }
 
 // ---------- session ----------
+/** Ends the session, and tells this phone to forget for whom WhatsApp was opened today (src/lib/opened.ts). */
+async function endSession() {
+  (await cookies()).set(SIGNED_OUT_COOKIE, "1", { ...(await cookieBase()), httpOnly: false, maxAge: 60 * 60 * 24 });
+  await auth().signOut();
+}
+
 export async function signOut(): Promise<void> {
   if (supabaseConfig()) {
     // S8: this phone stops getting alerts for this account (its row goes while the session still exists).
@@ -397,7 +404,7 @@ export async function signOut(): Promise<void> {
       }
     }
     store.delete(PUSH_COOKIE);
-    await auth().signOut();
+    await endSession();
   }
   redirect("/");
 }

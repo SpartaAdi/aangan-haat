@@ -1,7 +1,7 @@
 import { ChevronRight, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { PageLink } from "@/components/aangan/PageLink";
 import type { CatalogJob } from "@/lib/catalog/load";
 import type { FoodDay, TiffinDay } from "@/lib/food/load";
 import { byPickup, toMake } from "@/lib/food/pickup";
@@ -119,16 +119,16 @@ function Part({ id, title, count, all, add, testId, kind, children }: { id: stri
       {(all || add) && (
         <div className="flex flex-wrap gap-2 pt-1">
           {add && (
-            <Link href={add.href} prefetch={false} className="pressable inline-flex min-h-12 flex-auto items-center justify-center gap-2 rounded-card bg-brand-tint px-4 text-body font-bold text-lead-ink" data-testid={add.testId}>
+            <PageLink href={add.href} className="pressable inline-flex min-h-12 flex-auto items-center justify-center gap-2 rounded-card bg-brand-tint px-4 text-body font-bold text-lead-ink" data-testid={add.testId}>
               <Plus className="size-5 shrink-0" aria-hidden />
               {add.label}
-            </Link>
+            </PageLink>
           )}
           {all && (
-            <Link href={all.href} prefetch={false} className="pressable inline-flex min-h-12 flex-auto items-center justify-center gap-1 px-3 text-body font-semibold text-brand" data-testid={`${testId}-all`}>
+            <PageLink href={all.href} className="pressable inline-flex min-h-12 flex-auto items-center justify-center gap-1 px-3 text-body font-semibold text-brand" data-testid={`${testId}-all`}>
               {all.label}
               <ChevronRight className="size-5 shrink-0" aria-hidden />
-            </Link>
+            </PageLink>
           )}
         </div>
       )}

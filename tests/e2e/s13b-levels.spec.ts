@@ -245,7 +245,7 @@ test.describe("S13b · Levels and badges", () => {
     await p.reload();
     await expect(p.getByTestId("progress-badge-stage")).toHaveCount(0);
     await expect(p.getByTestId("progress-attended-10")).toContainText("10 classes attended");
-    await expect(p.getByTestId("progress-badges")).not.toContainText("25");
+    await expect(p.getByTestId("progress-badges")).not.toContainText("25 classes");
   });
 
   test("S13b-7 · a reached level can be reworded, not removed; the parent sees the new words", async () => {

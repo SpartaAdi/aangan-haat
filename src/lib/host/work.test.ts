@@ -14,6 +14,7 @@ describe("R2a · the second tab carries the word for what the host runs", () => 
     expect(workTab([p("a", "food"), p("b", "class")])).toEqual({ word: "people", href: "/host/students" });
     expect(workTab([p("a", "class"), p("b", "service")])?.word).toBe("people");
     expect(workTab([p("a", "food"), p("b", "service")])?.word).toBe("people");
+    expect(workTab([p("a", "food"), p("b", "food")]), "two kitchens: the one in use").toEqual({ word: "orders", href: "/host/food/orders" });
   });
   it("closed pages and event pages don't count; events only = no second tab", () => {
     expect(workTab([p("a", "event")])).toBeNull();

@@ -1,8 +1,13 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
+import type { Locale } from "@/i18n/config";
+import { dayDate } from "@/lib/attendance/format";
+import { indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadPageOfBatch } from "@/lib/host/load";
+import { newTimesFrom } from "@/lib/roster/format";
 import { loadBatch } from "@/lib/roster/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToBatches } from "../../BackToBatches";
@@ -24,7 +29,9 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
-  const [t, tw, { styles, fallback }, features] = await Promise.all([getTranslations("roster"), getTranslations("when"), batchStyles(page), loadFeatures()]);
+  const [t, tw, tc, { styles, fallback }, features] = await Promise.all([getTranslations("roster"), getTranslations("when"), getTranslations("classTime"), batchStyles(page), loadFeatures()]);
+  // R2b: a new weekly time that waits for its Monday.
+  const from = newTimesFrom(batch, indiaToday());
   const adding = addDay !== null && !batch.days.includes(addDay);
   return (
     <>
@@ -44,6 +51,13 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
           initialFeeByDays={batch.fee_by_days}
           styles={styles}
           fallbackStyle={fallback}
+          timeNote={
+            <p className="text-small text-ink-2" data-testid="time-now-note">
+              {from && <b className="block font-semibold text-ink" data-testid="time-from">{tw("fromDay", { date: dayDate(from, (await getLocale()) as Locale) })}</b>}
+              <b className="font-semibold text-ink">{tc("editNow")}</b>{" "}
+              <Link href={`/host/batches/${batch.id}/time`} prefetch={false} className="font-semibold text-brand underline underline-offset-4">{tc("editWeek")}</Link>
+            </p>
+          }
         />
       </main>
     </>

@@ -1,5 +1,5 @@
 import { addDays, toMinutes, weekday, type IsoDate } from "@/lib/attendance/rules";
-import type { DayTimes } from "@/lib/roster/format";
+import { timeOnDate, type DayTimes, type TimesBefore } from "@/lib/roster/format";
 
 /**
  * S10d Part A · "Your classes" on host Today: every active batch of every class page, sorted by its next class.
@@ -17,6 +17,8 @@ export type ClassBatch = {
   start_time: string;
   end_time: string;
   day_times: DayTimes | null;
+  /** R2b: this week's old times while a new weekly time waits for its Monday. */
+  times_before?: TimesBefore | null;
 };
 export type DatedTime = { batch_id: string; session_date: IsoDate; start_time: string; end_time: string };
 export type Cancelled = { batch_id: string; session_date: IsoDate };
@@ -56,8 +58,7 @@ export function nextClass(
     if (extra) slot = { date, start: extra.start_time, end: extra.end_time, extra: true };
     else if (b.days.includes(weekday(date)) && !cancelled.has(date)) {
       const change = changes.get(date);
-      const own = b.day_times?.[String(weekday(date))];
-      const [start, end] = change ? [change.start_time, change.end_time] : own ? own : [b.start_time, b.end_time];
+      const [start, end] = change ? [change.start_time, change.end_time] : timeOnDate(date, b);
       slot = { date, start, end, extra: false };
     }
     if (slot && (i > 0 || toMinutes(slot.end) > nowMin)) return slot;

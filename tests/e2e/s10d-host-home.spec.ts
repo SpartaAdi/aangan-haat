@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
+import { pickDay, saveAlone } from "./tell-helpers";
 import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
@@ -108,17 +109,17 @@ test.describe("S10d · host home two taps", () => {
     await p.goto(`/host/students?b=${chess}`);
     await p.getByTestId("batch-card").getByTestId("extra-class-link").click();
     await p.waitForURL((u) => u.pathname === "/host/today/extra" && u.searchParams.get("batch") === chess);
-    const later = p.getByTestId("extra-later");
+    const later = p.getByTestId("day-other");
     await expect(later).toHaveAttribute("max", addDays(TODAY, 60));
-    await later.fill(addDays(TODAY, 60));
-    await p.getByTestId("extra-save").click();
-    await p.waitForURL((u) => u.pathname === "/host/message");
+    await pickDay(p, addDays(TODAY, 60));
+    await saveAlone(p); // nobody in this batch yet
     expect(sql(`select count(*) from public.batch_extra_session where batch_id = '${chess}' and session_date = '${addDays(TODAY, 60)}'`)).toBe("1");
-    await p.goto(`/host/today/extra?batch=${chess}&more=1`);
-    await p.getByTestId("extra-later").evaluate((el, v) => ((el as HTMLInputElement).max = v), addDays(TODAY, 61));
-    await p.getByTestId("extra-later").fill(addDays(TODAY, 61));
-    await p.getByTestId("extra-save").click();
-    await expect(p.getByTestId("extra-problem")).toBeVisible();
+    await p.goto(`/host/today/extra?batch=${chess}`);
+    await untilLive(later);
+    await later.evaluate((el, v) => ((el as HTMLInputElement).max = v), addDays(TODAY, 61));
+    await later.fill(addDays(TODAY, 61));
+    await p.getByTestId("msg-send").click();
+    await expect(p.getByTestId("msg-problem")).toHaveText("Pick a date from today up to 60 days ahead.");
     expect(sql(`select count(*) from public.batch_extra_session where batch_id = '${chess}' and session_date = '${addDays(TODAY, 61)}'`)).toBe("0");
   });
 
@@ -131,7 +132,7 @@ test.describe("S10d · host home two taps", () => {
     await p.goto(`/host/students?b=${kathak}`);
     await p.getByTestId("batch-open").click();
     await p.waitForURL((u) => u.pathname === `/host/batches/${kathak}`);
-    await expect(p.getByTestId("extra-class-link")).toHaveAttribute("href", `/host/today/extra?batch=${kathak}&more=1`);
+    await expect(p.getByTestId("extra-class-link")).toHaveAttribute("href", `/host/today/extra?batch=${kathak}&from=batch`);
   });
 
   test("S10d-4 · the bar stays on Mark attendance and steps aside while typing (Add students)", async () => {

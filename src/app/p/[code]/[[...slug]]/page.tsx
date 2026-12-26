@@ -40,6 +40,7 @@ import { CatalogSection } from "./CatalogSection";
 import { CatalogRequestButton } from "@/components/aangan/catalog/CatalogRequestButton";
 import { loadPublicCatalog } from "@/lib/catalog/load";
 import { isAway } from "@/lib/catalog/rules";
+import { dayDate } from "@/lib/attendance/format";
 import { indiaToday } from "@/lib/attendance/rules";
 import { eventPath, eventWhen, kindWord } from "@/lib/events/rules";
 import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
@@ -278,6 +279,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                     <p className="mt-0.5 break-words text-small text-ink-2">
                       {batchWhen(b.days, b.start, b.end, whenLabels, b.day_times)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: rangeText(b.age_band, b.age_band_to) })}
                     </p>
+                    {b.new_from && <p className="mt-0.5 text-small font-semibold text-ink" data-testid="public-from">{tWhen("fromDay", { date: dayDate(b.new_from, locale) })}</p>}
                     <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                       <span className="text-small text-ink-3">
                         {b.fee === 0 ? <span className="num-value text-h2 text-success-ink">{tr("free")}</span> : <><span className="num-value text-h2 text-ink">{formatINR(b.fee, locale)}</span> {tr(`perCycle.${b.cycle}`)}</>}

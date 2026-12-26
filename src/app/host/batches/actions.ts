@@ -134,13 +134,12 @@ export async function addStudents(batchId: string, rows: AddRow[], allowOver: bo
   }
 }
 
-async function call(fn: string, args: Record<string, unknown>, batchId?: string, dayChanged = false): Promise<{ ok: boolean }> {
+async function call(fn: string, args: Record<string, unknown>, batchId?: string): Promise<{ ok: boolean }> {
   try {
     const me = await myClass(batchId ?? null);
     if (!me) return { ok: false };
     const { error } = await me.supabase.rpc(fn, args);
     if (error) return { ok: false };
-    if (dayChanged) pushTrialChangesLater(me.uid);
     refresh(me.page.page_code, batchId);
     return { ok: true };
   } catch {
@@ -288,146 +287,5 @@ export async function runRetentionTest(): Promise<{ ok: true; moved: number; pur
     return { ok: true, moved: Number(moved.data ?? 0), purged: Number(purged.data ?? 0), attendance: Number(att.data ?? 0), notices: Number(nts.data ?? 0), messages: Number(msgs.data ?? 0) };
   } catch {
     return { ok: false };
-  }
-}
-
-export type TimeChangeResult = { ok: true; removed: boolean; usualStart: string; usualEnd: string } | Fail<"invalid">;
-const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-/** S6d: this batch at a different time on one date only (today … +60, a class day). The usual time removes it. */
-export async function changeTimeOnce(batchId: string, date: string, startTime: string, endTime: string): Promise<TimeChangeResult> {
-  try {
-    if (!UUID.test(batchId) || !ISO_DAY.test(date) || !HHMM.test(startTime) || !HHMM.test(endTime) || endTime <= startTime) return { ok: false, problem: "invalid" };
-    const me = await myClass(batchId);
-    if (!me) return { ok: false, problem: "signed_out" };
-    const { data, error } = await me.supabase.rpc("batch_time_change_set", { p_batch: batchId, p_date: date, p_start: startTime, p_end: endTime });
-    if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : "failed" };
-    const r = data as { removed?: boolean; usual_start?: string; usual_end?: string };
-    pushTrialChangesLater(me.uid);
-    refresh(me.page.page_code, batchId);
-    return { ok: true, removed: r.removed === true, usualStart: r.usual_start ?? "", usualEnd: r.usual_end ?? "" };
-  } catch {
-    return { ok: false, problem: "failed" };
-  }
-}
-
-export async function removeTimeChange(batchId: string, date: string): Promise<{ ok: boolean }> {
-  if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false };
-  return call("batch_time_change_remove", { p_batch: batchId, p_date: date }, batchId, true);
-}
-
-export type CancelResult = { ok: true; extraRemoved?: boolean; still?: { start: string; end: string; picked: boolean }[] } | Fail<"invalid" | "marked">;
-
-/** S8: no class on one date (today … +60, a class day). Refused once someone is marked for that day. */
-export async function cancelOnce(batchId: string, date: string): Promise<CancelResult> {
-  try {
-    if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
-    const me = await myClass(batchId);
-    if (!me) return { ok: false, problem: "signed_out" };
-    const { data, error } = await me.supabase.rpc("batch_cancel_set", { p_batch: batchId, p_date: date });
-    if (error) return { ok: false, problem: error.code === "22023" ? "invalid" : error.code === "55006" ? "marked" : "failed" };
-    pushTrialChangesLater(me.uid);
-    refresh(me.page.page_code, batchId);
-    revalidatePath("/activities", "layout");
-    // S10b: on an extra-class date "Class cancelled" removes the extra class.
-    // S13c: only the normal class goes; second classes that are still on come back so the screen can say so.
-    const r = data as { extra_removed?: boolean; slots?: { start: string; end: string; picked: boolean }[] } | null;
-    return { ok: true, extraRemoved: r?.extra_removed === true, still: r?.slots ?? [] };
-  } catch {
-    return { ok: false, problem: "failed" };
-  }
-}
-
-/** S8: Undo a cancelled date ("Remove" under Coming up). Sends nothing by itself. */
-export async function removeCancel(batchId: string, date: string): Promise<{ ok: boolean }> {
-  if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false };
-  return call("batch_cancel_remove", { p_batch: batchId, p_date: date }, batchId, true);
-}
-
-
-export type ExtraResult = { ok: true; date: string } | Fail<"invalid" | "taken" | "times" | "marked" | "overlap">;
-
-/**
- * S10b: one extra class on one date (today … +14, IST); the batch's weekdays never change. Refuses a date the batch
- * already runs ("taken").
- */
-export async function addExtraClass(batchId: string, date: string, start: string, end: string): Promise<ExtraResult> {
-  try {
-    if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
-    if (!HHMM.test(start) || !HHMM.test(end) || end <= start) return { ok: false, problem: "times" };
-    const me = await myClass(batchId);
-    if (!me) return { ok: false, problem: "signed_out" };
-    const { error } = await me.supabase.rpc("host_extra_session_create", { p_batch: batchId, p_date: date, p_start: start, p_end: end });
-    if (error) return { ok: false, problem: error.code === "23505" ? "taken" : error.code === "23P01" ? "overlap" : error.code === "22023" ? (error.message === "bad times" ? "times" : "invalid") : "failed" };
-    pushTrialChangesLater(me.uid);
-    refresh(me.page.page_code, batchId);
-    revalidatePath("/host/attendance", "layout");
-    revalidatePath("/activities", "layout");
-    return { ok: true, date };
-  } catch {
-    return { ok: false, problem: "failed" };
-  }
-}
-
-/** S10b: remove an extra class ("Remove" under Coming up). Refused once anyone is marked that day. */
-export async function removeExtraClass(batchId: string, id: string): Promise<ExtraResult> {
-  try {
-    if (!UUID.test(batchId) || !UUID.test(id)) return { ok: false, problem: "invalid" };
-    const me = await myClass(batchId);
-    if (!me) return { ok: false, problem: "signed_out" };
-    const { data, error } = await me.supabase.rpc("host_extra_session_remove", { p_id: id });
-    if (error) return { ok: false, problem: error.code === "55006" ? "marked" : "failed" };
-    pushTrialChangesLater(me.uid);
-    refresh(me.page.page_code, batchId);
-    revalidatePath("/host/attendance", "layout");
-    revalidatePath("/activities", "layout");
-    return { ok: true, date: String((data as { date?: string } | null)?.date ?? "") };
-  } catch {
-    return { ok: false, problem: "failed" };
-  }
-}
-
-export type SlotResult = { ok: true } | Fail<"invalid" | "times" | "overlap" | "full" | "pick" | "off">;
-
-/**
- * S13c: one more class on one date, beside the normal one (students = null: the whole batch), or a class for chosen
- * students only. The database checks the owner, Scheduling On, the date, overlaps and at most 2 a day.
- */
-export async function addSecondClass(batchId: string, date: string, start: string, end: string, students: string[] | null): Promise<SlotResult> {
-  try {
-    if (!UUID.test(batchId) || !ISO_DAY.test(date)) return { ok: false, problem: "invalid" };
-    if (!HHMM.test(start) || !HHMM.test(end) || end <= start) return { ok: false, problem: "times" };
-    if (students !== null && (!Array.isArray(students) || students.length < 1 || students.length > 200 || !students.every((x) => UUID.test(x)))) return { ok: false, problem: "pick" };
-    const me = await myClass(batchId);
-    if (!me) return { ok: false, problem: "signed_out" };
-    const { error } = await me.supabase.rpc("host_extra_slot_create", { p_batch: batchId, p_date: date, p_start: start, p_end: end, p_enrollments: students });
-    if (error) {
-      const problem = error.code === "23P01" ? "overlap" : error.code === "54000" ? "full" : error.message === "tool off" ? "off" : error.message === "bad times" ? "times" : error.code === "22023" ? "invalid" : "failed";
-      return { ok: false, problem };
-    }
-    refresh(me.page.page_code, batchId);
-    revalidatePath("/host/attendance", "layout");
-    revalidatePath("/activities", "layout");
-    return { ok: true };
-  } catch {
-    return { ok: false, problem: "failed" };
-  }
-}
-
-/** S13c: remove a second class (refused once anyone is marked in it). `to` = its chosen students (null = whole batch). */
-export async function removeSecondClass(batchId: string, slotId: string): Promise<{ ok: true; date: string; start: string; end: string; to: string[] | null } | Fail<"invalid" | "marked">> {
-  try {
-    if (!UUID.test(batchId) || !UUID.test(slotId)) return { ok: false, problem: "invalid" };
-    const me = await myClass(batchId);
-    if (!me) return { ok: false, problem: "signed_out" };
-    const { data, error } = await me.supabase.rpc("host_extra_slot_remove", { p_slot: slotId });
-    if (error) return { ok: false, problem: error.code === "55006" ? "marked" : "failed" };
-    refresh(me.page.page_code, batchId);
-    revalidatePath("/host/attendance", "layout");
-    revalidatePath("/activities", "layout");
-    const r = data as { date: string; start: string; end: string; to: string[] | null };
-    return { ok: true, date: r.date, start: r.start, end: r.end, to: r.to };
-  } catch {
-    return { ok: false, problem: "failed" };
   }
 }

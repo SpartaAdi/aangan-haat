@@ -2,6 +2,7 @@ import { ChevronRight, ImageOff } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PageLink } from "@/components/aangan/PageLink";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
 import { inRange, rangeText } from "@/lib/rules/age-range";
@@ -16,13 +17,13 @@ const SAID = 2;
 /** One thing that waits: what, about whom, and the word for what a tap does. */
 function Row({ href, testId, title, action, children }: { href: string; testId: string; title: ReactNode; action: string; children?: ReactNode }) {
   return (
-    <Link href={href} prefetch={false} className="pressable flex min-h-14 items-center gap-3 rounded-card bg-wait px-4 py-2.5" data-testid={testId}>
+    <PageLink href={href} className="pressable flex min-h-14 items-center gap-3 rounded-card bg-wait px-4 py-2.5" data-testid={testId}>
       <span className="min-w-0 flex-1">
         <span className="block break-words text-body-strong text-ink">{title}</span>
         {children}
       </span>
       <span className="shrink-0 text-body font-bold text-lead-ink underline underline-offset-4">{action}</span>
-    </Link>
+    </PageLink>
   );
 }
 

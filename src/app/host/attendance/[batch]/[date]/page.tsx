@@ -10,7 +10,7 @@ import { addDays, dateInWindow, indiaToday, weekday } from "@/lib/attendance/rul
 import { loadSlots, nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
-import { timeOnDay, type DayTimes } from "@/lib/roster/format";
+import { timeOnDate, type DayTimes, type TimesBefore } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToToday } from "../../BackToToday";
 import { saveMarks } from "../../actions";
@@ -41,7 +41,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   if (!businessId) redirect("/host/attendance");
   const [sheet, batchesRes, t, locale, trials, tt, extrasRes, slots, ts] = await Promise.all([
     loadSheet(supabase, batch, date),
-    supabase.from("batch").select("id, name, days, start_time, end_time, day_times").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
+    supabase.from("batch").select("id, name, days, start_time, end_time, day_times, times_before").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
     getTranslations("attendance"),
     getLocale() as Promise<Locale>,
     // S10: accepted free trials for this class on this date: a server-rendered line (no client code added here).
@@ -72,11 +72,11 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
   const trialNames = trials
     .filter((x) => x.state === "accepted" && !x.off && x.batch_id === batch && x.date === date)
     .map((x) => (x.for_self ? (x.parent ?? tt("trialChip")) : `${x.child ?? ""} (${x.age_band.replace("-", "–")})`));
-  const batches = ((batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null }[]).map((b) => ({
+  const batches = ((batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null; times_before: TimesBefore | null }[]).map((b) => ({
     id: b.id,
     name: b.name,
     // S6d: that weekday's time (a one-date change shows once the batch is opened).
-    when: timeRange(...timeOnDay(weekday(date), b.start_time, b.end_time, b.day_times)),
+    when: timeRange(...timeOnDate(date, b)),
     days: b.days,
   }));
 
@@ -93,7 +93,7 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
             <p className="mt-1 break-words text-body text-ink-2">{sheet.batch.name} · {dayDate(date, locale)}</p>
             <p className="mt-2 text-body text-ink-2">{t("cancelledBody")}</p>
           </section>
-          <Link href={`/host/batches/${sheet.batch.id}/time`} prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="att-cancelled-undo">
+          <Link href={`/host/batches/${sheet.batch.id}/time?undo=on&date=${date}`} prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="att-cancelled-undo">
             {t("cancelledUndo")}
           </Link>
         </main>

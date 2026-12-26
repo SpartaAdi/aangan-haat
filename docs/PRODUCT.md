@@ -25,19 +25,25 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
    **Students:** a find box, a chip for every batch, one line per student ("parent hasn't joined", "Not paid yet" only where true). A batch chip shows the batch's card: days, time, fee, seats, next class, Mark attendance, Change time, Extra class, Message, Edit.
    The three big actions: **Mark attendance** (one tap per child, Undo bar, "All present", reasons,
    make-up child from another day, tell parents on WhatsApp) · **Fees** (dues; **Mark paid** turns into UPI / Cash, with Undo; remind one or all on WhatsApp or by Copy; earlier months;
-   Excel) · **Message** (template → recipients → Share to WhatsApp / Copy).
-   **Extra class (S10b)**: Today with no class → "Extra class today" → (batch) → day (today, or "Another day" up to 60 days
-   ahead since S10d) → time → Save → Message step 2 prefilled → parents see "Extra class · {date}, {time}". One date only; the weekly
-   days stay the same. Undo: Message → Class cancelled on that date.
+   Excel) · **Message** (what to say, to which batch, one button; then WhatsApp / Copy).
+   **Message, Change time, Extra class (R2b part 2, 26 Dec 2026): one screen each, one button, and saving always tells the parents.** The button says what it does and to how many: "Cancel class and tell 12 parents". Under it: "3 on Aangan · 2 on WhatsApp". The change and the message happen together or not at all; a second tap or a lost connection never does either twice.
+   · **Message**: the next batch is chosen. Write my own · No class · New time · Extra class · Holiday. The text is ready; "Change the words" opens it. **Last time** offers the host's own last message to the whole batch again, and says when a date in it is over. "All my classes" means this page only.
+   · **Change time**: **Only this day** (the weekly time stays) or **Every week** (from next Monday; this week stays; with different times on different days the host picks the day). Until that Monday every weekly time says "From Mon, 28 Dec": class page, waitlist, My classes. A one-day change that is already set stays, and the screen says so. Edit batch still changes this week too, and says that.
+   · **Extra class**: opens on the next free day, the time filled in.
+   · **The "sent" screen** (`/host/message/sent`): who got it in the app, one WhatsApp button per parent who isn't on Aangan, WhatsApp and Copy for the group, "Class is on after all" after a cancelled class. It has its own address, so it is still there when WhatsApp closed the app.
+   · **20 messages a day**: the class is saved all the same; the screen says that no alert went out and offers WhatsApp and Copy.
+   **Extra class (S10b, R2b)**: Today with no class → "Extra class today", or a batch → Extra class → day (next free day chosen, up to 60 days
+   ahead) → time → **Save and tell parents** → parents see "Extra class · {date}, {time}". One date only; the weekly
+   days stay the same. Undo: Message → No class on that date.
    **Clear a mark (S10c)**: an Absent child's reason row has "Not marked" (a Present child: tap → Absent → Not marked).
-   No alert. **Back from Message (S10c)**: Message → Class cancelled / Time changed → ← returns to Message.
+   No alert. **Back from Message (S10c)**: Message → New time / Extra class → ← returns to Message.
    **Your classes (S10d)** moved from Today to the Students tab in R2a: Students · Edit · Extra class (any date ≤ 60 days) on each batch's card. Message also offers "Extra class".
    **Scheduling (S13c, Extra tools, Off by default, class hosts)**: Extra class also offers days that already have the class
    ("2nd class", at most 2 extra a day, never overlapping) and **Chosen students** (tick list; only they are on the list, only
    their parents see it and only those parents are ticked in Message). Each second class is its own line on Today and in Mark
    attendance, with its own marks, Undo and "Tell absent parents". Per-class fees count both marks; monthly fees don't change.
    Parents see "2nd class · Sat 26 Dec, 6–7 PM", one line per mark; at most one "present" alert a day. Cancelling a day keeps
-   the second class on; a holiday removes it if unmarked. Remove one on the class page → Change time for one day → Coming up, until someone is marked.
+   the second class on; a holiday removes it if unmarked. Remove one on Change time → Coming up, until someone is marked; the button tells the parents.
    Trials stay on Today until done ("After the class → Enrol / Not this time"). Mark attendance: children whose parent sent a
    note show on top; the button reads "Mark other {n} present". Host bar always visible (hidden only while typing).
    Every host: a pill in the top bar names the other side; one tap switches (R1). **Advanced features (S10d)**: since S-IA build on More › Extra tools (was a Profile card), On/Off for
@@ -111,7 +117,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/host/students` | **Students** (R2a), the second tab | class host | find box · batch chips (`?b=<batch>`) · one line per student · Add students · Add a batch · Excel. A tap on a student opens the **student card** (R2b): this month's fee and other unpaid months, attendance this month, the parent's WhatsApp or the join link, Edit, **Move to another batch** (same page only), Left the class, Remove from list |
 | `/host/go/[batch]` · `/host/go/page/[id]` | Shortcuts (S10d, R2a) | host | set the right page, then open Students / Edit / Extra class, or that page's My page, list, Fees, Payments, Message or Add a batch. Own pages only |
 | `/host/today/add` | old address | host | opens `/host/today/extra` (R2a) |
-| `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d); then Message step 2 prefilled. Scheduling On (S13c): 2nd class on a class day, or Chosen students |
+| `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d), saved and told in one step (R2b). Scheduling On (S13c): 2nd class on a class day, or Chosen students |
 | `/host/attendance` | Attendance entry | host | opens the running batch |
 | `/host/attendance/[batch]/[date]` | **Mark attendance** (S-10) | host | Undo bar; date / batch / make-up sheets |
 | `/host/attendance/[batch]/[date]/tell` | Tell parents | host | WhatsApp bridge |
@@ -132,7 +138,9 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/trial/mobile` | Add mobile before a trial (S10) | resident | sets the return step, then the sign-in mobile screen |
 | `/host/fees` | **Fees**, **Payments** or **Fees and payments** (R2b) | host | one list for all pages, a chip per page (`?p=<page>`), the month (`?m=`) for class fees, the last 30 days for orders, jobs and tiffin. Mark paid → UPI / Cash → Undo for 6 s · Parents say they paid · Remind all · Earlier months · Paid · No fee this month · one UPI ID per page · one Excel per page. A name opens the student card, or the order's details |
 | `/host/fees/pause?e=&m=` | Pause the fee (S13c) | host | monthly fees, part of one month; dates → sum → Save; frozen once paid, waived or "I've paid" |
-| `/host/message` | Message | host | S13g1: after a cancel, holiday or new time, one line says how many people have a free trial then |
+| `/host/message` | **Message** (R2b) | class host | one screen: what to say, the next batch chosen, the ready text, one button. `?batch=` opens that batch, `?kind=cancel` No class, `?kind=holiday` Holiday. S13g1: how many people have a free trial then is said after sending |
+| `/host/message/sent?m=` | Sent (R2b) | the host who sent it | what one message reached; WhatsApp one by one, Copy, "Class is on after all". Another host gets Message |
+| `/host/batches/[id]/time` | **Change time** (S6d, R2b) | host | Only this day · Every week; Coming up with Remove. `?cancel=1` opens Message › No class |
 | `/host` | My page | host | R2a order: a chip per page · the page's state with Share, See it, Copy link · This month · What neighbours see · Page settings (UPI ID, poster, hide / close, another page). A draft shows its check list first; S10c tower card when the page's tower ≠ the confirmed flat's |
 | `/host/pages` | Your pages (several per login) | host | |
 | `/host/batches/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches | host | `/[id]`: the batch's card, its students, changes that are coming, waitlist, archive. `/host/batches` is an old address and opens `/host/students` (R2a) |

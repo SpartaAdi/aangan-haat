@@ -6,7 +6,7 @@ import { dayDate } from "@/lib/attendance/format";
 import { classOn, type ComingChange, type NextClass } from "@/lib/host/classes";
 import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { levelsPath } from "@/lib/levels/rules";
-import { batchWhen } from "@/lib/roster/format";
+import { batchWhen, newTimesFrom } from "@/lib/roster/format";
 import type { BatchRow } from "@/lib/roster/load";
 import { rangeText } from "@/lib/rules/age-range";
 import { formatINR } from "@/lib/rules/format";
@@ -54,8 +54,8 @@ export async function BatchCard({ batch: b, next, coming, today, locale, page, f
   const actions = [
     ...(full && classOn(b.days, coming, today) ? [{ href: `/host/attendance/${b.id}/${today}`, icon: CalendarCheck, label: ts("attendance"), testId: "attendance-link" }] : []),
     { href: `${edit}/time`, icon: Clock, label: ts("changeTime"), testId: "change-time-link" },
-    ...(full ? [{ href: `${edit}/time?cancel=1`, icon: CalendarX2, label: ts("noClass"), testId: "cancel-day-link" }] : []),
-    { href: `/host/today/extra?batch=${b.id}&more=1`, icon: CalendarPlus, label: ts("extra"), testId: "extra-class-link" },
+    ...(full ? [{ href: `/host/message?kind=cancel&batch=${b.id}`, icon: CalendarX2, label: ts("noClass"), testId: "cancel-day-link" }] : []),
+    { href: `/host/today/extra?batch=${b.id}&from=${full ? "batch" : "students"}`, icon: CalendarPlus, label: ts("extra"), testId: "extra-class-link" },
     { href: `/host/message?batch=${b.id}`, icon: MessageCircle, label: ts("message"), testId: "message-link" },
     { href: `${edit}/edit`, icon: Pencil, label: ts("editBatch"), testId: "edit-batch-link" },
   ];
@@ -63,9 +63,13 @@ export async function BatchCard({ batch: b, next, coming, today, locale, page, f
     ...(waiting !== null ? [{ href: `${edit}/waitlist`, icon: ListOrdered, label: twl("row", { n: waiting }), testId: "waitlist-link" }] : []),
     ...(levels ? [{ href: levelsPath(b.id), icon: ListChecks, label: tl("row"), testId: "levels-link" }] : []),
   ];
+  const from = newTimesFrom(b, today);
   const when = (
     <>
-      <span className="block break-words text-body text-ink-2">{batchWhen(b.days, b.start_time, b.end_time, L, b.day_times)}</span>
+      <span className="block break-words text-body text-ink-2">
+        {batchWhen(b.days, b.start_time, b.end_time, L, b.day_times)}
+        {from && <b className="font-semibold text-ink" data-testid="batch-from"> · {tw("fromDay", { date: dayDate(from, locale) })}</b>}
+      </span>
       {page && <span className="block break-words text-small text-ink-3">{page}</span>}
     </>
   );

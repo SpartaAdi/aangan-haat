@@ -5,6 +5,7 @@ import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { emailCode, hasLocalSupabase, noHorizontalOverflow, pushWindowPassed, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { openMessage, otherTime, pickDay, saveAlone, tellParents } from "./tell-helpers";
 import { totp } from "./totp";
 
 /**
@@ -72,11 +73,9 @@ test.describe("S13g1 · a cancelled class with a free trial in it", { tag: "@cri
     test.setTimeout(120_000);
     const p = host.page;
     // Cancel, then "Remove" straight away.
-    await p.goto(`/host/batches/${batch}/time?cancel=1`);
-    await untilLive(p.getByTestId("time-save"));
-    await p.getByTestId("time-date-chip").nth(1).click();
-    await p.getByTestId("time-save").click();
-    await p.waitForURL("**/host/message?**");
+    await p.goto(`/host/message?kind=cancel&batch=${batch}`);
+    await pickDay(p, TOMORROW);
+    await saveAlone(p); // nobody has joined yet: the trial is said all the same
     await expect(p.getByTestId("msg-trials")).toHaveText("1 person has a free trial in this class. Aangan shows them the change. They can message you on WhatsApp.");
     // The delay runs from the tap; taking the cancel away in the database is as quick as her own tap on Remove.
     expect(as(host.id, `select public.batch_cancel_remove('${batch}', '${TOMORROW}') is not null`)).toBe("t");
@@ -84,11 +83,9 @@ test.describe("S13g1 · a cancelled class with a free trial in it", { tag: "@cri
     expect(sentTo(neha.id)).toHaveLength(0);
     // A new time.
     await p.goto(`/host/batches/${batch}/time`);
-    await untilLive(p.getByTestId("time-save"));
-    await p.getByTestId("time-date-chip").nth(1).click();
-    await p.getByTestId("time-from").selectOption("18:00");
-    await p.getByTestId("time-save").click();
-    await p.waitForURL("**/host/message?**");
+    await pickDay(p, TOMORROW);
+    await otherTime(p, "18:00");
+    await saveAlone(p); // nobody has joined yet: the trial is said all the same
     await expect(p.getByTestId("msg-trials")).toContainText("1 person has a free trial in this class.");
     await expect.poll(() => sentTo(neha.id).length, { timeout: 20_000 }).toBe(1);
     expect(sentTo(neha.id)[0]!.body).toMatch(new RegExp(`^New time for your trial · ${CLASS} · \\w{3}, \\d{1,2} \\w{3,4}, 6 PM$`));
@@ -98,11 +95,9 @@ test.describe("S13g1 · a cancelled class with a free trial in it", { tag: "@cri
     test.setTimeout(120_000);
     const p = host.page;
     const before = sentTo(neha.id).length;
-    await p.goto(`/host/batches/${batch}/time?cancel=1`);
-    await untilLive(p.getByTestId("time-save"));
-    await p.getByTestId("time-date-chip").nth(1).click();
-    await p.getByTestId("time-save").click();
-    await p.waitForURL("**/host/message?**");
+    await p.goto(`/host/message?kind=cancel&batch=${batch}`);
+    await pickDay(p, TOMORROW);
+    await saveAlone(p); // nobody has joined yet: the trial is said all the same
     await expect(p.getByTestId("msg-trials")).toContainText("1 person has a free trial in this class.");
     await expect.poll(() => sentTo(neha.id).length, { timeout: 20_000 }).toBe(before + 1);
     await pushWindowPassed(p); // exactly one
@@ -173,14 +168,15 @@ test("134 · a holiday: the line shows once the days are saved, not before", asy
   const p = host.page;
   const day = addDays(TODAY, 5);
   trial(neha, "Kabir", day, "accepted");
-  await p.goto("/host/message");
-  await untilLive(p.getByTestId("msg-kind-holiday"));
-  await p.getByTestId("msg-kind-holiday").click();
+  // R2b: with a student in the class the line stands on the screen after the tap, which has its own address.
+  sql(`with s as (insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, consent_state) values ('${page}', '${randomMobile()}', 'Kavita', 'Esha', '5-7', 'host_only') returning id)
+       insert into public.enrollment (batch_id, student_id, joined_on) select '${batch}', s.id, '${addDays(TODAY, -10)}' from s`);
+  await openMessage(p, "hol");
   await expect(p.getByTestId("msg-trials")).toHaveCount(0);
   await p.getByTestId("msg-from").fill(day);
-  await p.getByTestId("msg-to").fill(day);
-  await p.getByTestId("msg-holiday-save").click();
-  await expect(p.getByTestId("msg-text")).toBeVisible();
+  await p.getByTestId("msg-to-date").fill(day);
+  await expect(p.getByTestId("msg-trials")).toHaveCount(0);
+  await tellParents(p);
   await expect(p.getByTestId("msg-trials")).toBeVisible();
   await expect(p.getByTestId("msg-trials")).toContainText("1 person has a free trial during this holiday.");
 });
@@ -188,7 +184,9 @@ test("134 · a holiday: the line shows once the days are saved, not before", asy
 test("320 px, Hindi, Bigger text: Message, Trials, My activities, Updates", async ({ browser, baseURL }, info) => {
   test.setTimeout(180_000);
   sql(`update public.trial_request set status = 'accepted' where requester_id = '${neha.id}' and status = 'requested'`);
-  const cancelled = `/host/message?batch=${batch}&kind=cancel&date=${addDays(TODAY, 5)}`;
+  // R2b: the line stands on the screen after the one tap (the holiday saved in the test above).
+  const cancelled = new URL(host.page.url()).pathname + new URL(host.page.url()).search;
+  expect(cancelled).toContain("/host/message/sent?");
   for (const [locale, large] of [["en", false], ["hi", true]] as const) {
     for (const [who, url, id] of [
       [host, cancelled, "msg-trials"],

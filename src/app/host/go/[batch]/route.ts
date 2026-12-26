@@ -10,7 +10,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
  * pages (RLS: the owner reads her batches); anything else goes to Today.
  */
 const UUID = /^[0-9a-f-]{36}$/i;
-const TARGETS = { students: (b: string) => `/host/batches/${b}`, edit: (b: string) => `/host/batches/${b}/edit`, extra: (b: string) => `/host/today/extra?batch=${b}&more=1` } as const;
+const TARGETS = { students: (b: string) => `/host/batches/${b}`, edit: (b: string) => `/host/batches/${b}/edit`, extra: (b: string) => `/host/today/extra?batch=${b}` } as const;
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ batch: string }> }) {
   const { batch } = await params;

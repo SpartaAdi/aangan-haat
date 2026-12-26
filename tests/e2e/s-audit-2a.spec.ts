@@ -290,6 +290,8 @@ test.describe("every changed screen at 320 px", () => {
     const long = await fastSignIn(browser, baseURL!, "Venkatalakshmi", "Subramanian", true);
     sql(`insert into public.verification_request (profile_id, flat_no, method, file_kind, file_path, status, submitted_at) values ('${long.id}', 'B24-1902', 'maintenance_bill', 'image', '${long.id}/none.jpg', 'pending', now())`);
     sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, fssai_no, fssai_status) values ('${long.id}', 'food', 'snacks', ${q(`Venkatalakshmi snacks ${RUN}`)}, 'tower', (select id from public.tower where code = 'B24'), '21225008000123', 'pending')`);
+    // A decided page whose name is one long word: it stands in the list below the queue (main #410: 339 px wide).
+    sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, fssai_no, fssai_status) values ('${long.id}', 'food', 'snacks', 'Thiruvananthapuramspecialsadhyakitchen', 'tower', (select id from public.tower where code = 'B24'), '21225008000124', 'checked')`);
     page(long.id, "class", "dance", `Venkatalakshmi Bharatanatyam ${RUN}`, "'paused', now(), 'child_safety'");
     sql(`update public.profile set roles = '{resident,admin}' where id = '${boss.id}'`);
     const a = boss.page;

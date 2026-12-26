@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { PageLink } from "@/components/aangan/PageLink";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,11 +30,10 @@ export const LeadNote = ({ children, ...rest }: { children: ReactNode } & Compon
 );
 
 /** The white button is the first big action; a second one on the same card has only an edge. */
-export function LeadButton({ href, icon, quiet = false, children, ...rest }: { href: string; icon?: ReactNode; quiet?: boolean; children: ReactNode } & Omit<ComponentProps<typeof Link>, "href">) {
+export function LeadButton({ href, icon, quiet = false, children, ...rest }: { href: string; icon?: ReactNode; quiet?: boolean; children: ReactNode } & Omit<ComponentProps<typeof PageLink>, "href">) {
   return (
-    <Link
+    <PageLink
       href={href}
-      prefetch={false}
       className={cn(
         "pressable flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-4 py-3 text-center text-body font-bold leading-tight [&_svg]:size-5 [&_svg]:shrink-0",
         quiet ? "border-[1.5px] border-white/40 text-white" : "bg-surface text-lead-ink",
@@ -43,6 +42,6 @@ export function LeadButton({ href, icon, quiet = false, children, ...rest }: { h
     >
       {icon}
       <span className="min-w-0 break-words">{children}</span>
-    </Link>
+    </PageLink>
   );
 }

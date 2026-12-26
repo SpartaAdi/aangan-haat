@@ -8,7 +8,7 @@ import { indiaToday, weekday } from "@/lib/attendance/rules";
 import { loadSlots, loadSlotSheet, nthKey } from "@/lib/attendance/slots";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { timeRange } from "@/lib/host/timings";
-import { timeOnDay, type DayTimes } from "@/lib/roster/format";
+import { timeOnDate, type DayTimes, type TimesBefore } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { saveSlotMarks } from "../../../../actions";
 import { DayClasses, type DayClass } from "../../../../DayClasses";
@@ -38,15 +38,15 @@ export default async function MarkSlotPage({ params }: { params: Promise<{ batch
   const [normal, slots, batchesRes, t, ts, locale] = await Promise.all([
     loadSheet(supabase, batch, date),
     loadSlots(supabase, batch, date, date),
-    supabase.from("batch").select("id, name, days, start_time, end_time, day_times").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
+    supabase.from("batch").select("id, name, days, start_time, end_time, day_times, times_before").eq("business_id", businessId).eq("active", true).order("start_time").order("name"),
     getTranslations("attendance"),
     getTranslations("slot"),
     getLocale() as Promise<Locale>,
   ]);
-  const batches = ((batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null }[]).map((b) => ({
+  const batches = ((batchesRes.data ?? []) as { id: string; name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null; times_before: TimesBefore | null }[]).map((b) => ({
     id: b.id,
     name: b.name,
-    when: timeRange(...timeOnDay(weekday(date), b.start_time, b.end_time, b.day_times)),
+    when: timeRange(...timeOnDate(date, b)),
     days: b.days,
   }));
   const normalOn = !!normal && !normal.cancelled && (normal.extra === true || normal.batch.days.includes(weekday(date)));

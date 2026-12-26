@@ -51,7 +51,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 print:p-0">{body}</main>
+      {/* break-words is inherited: a name of one long word wraps in every admin list, never wider than the phone (main #410). */}
+      <main className="mx-auto break-words max-w-6xl px-4 py-6 sm:px-6 sm:py-8 print:p-0">{body}</main>
     </div>
   );
 

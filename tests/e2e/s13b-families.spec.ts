@@ -175,12 +175,12 @@ test.describe("S13b run 2 · Families list and offer text", () => {
     await h.reload();
     await expect(h.getByTestId("offer-families")).toContainText("See all your families in one place?");
     // Gone once she picks what the message is about, and never on a message that opens ready to finish.
-    await untilLive(h.getByTestId("msg-kind-custom"));
-    await h.getByTestId("msg-kind-custom").click();
-    await expect(h.getByTestId("msg-text")).toBeVisible();
+    await untilLive(h.getByTestId("msg-send"));
+    await h.getByTestId("msg-kind-no").click();
+    await expect(h.getByTestId("msg-ready")).toBeVisible();
     await expect(h.getByTestId("offer-families")).toBeHidden();
     await h.goto(`/host/message?kind=cancel&batch=${dance}&date=${TODAY}`);
-    await expect(h.getByTestId("msg-text")).toBeVisible();
+    await expect(h.getByTestId("msg-ready")).toBeVisible();
     await expect(h.getByTestId("offer-families")).toHaveCount(0);
     await h.goto("/host/message");
     await h.getByTestId("offer-not-now").click();

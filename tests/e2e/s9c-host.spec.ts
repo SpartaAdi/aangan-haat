@@ -64,14 +64,14 @@ test.describe("S9c · host", () => {
     await expect(p.locator('[data-testid^="tile-"]')).toHaveCount(3);
     await expect(p.getByTestId("tile-attendance")).toHaveAttribute("href", "/host/attendance?pick=1");
     // S10b: the big button is "Extra class today" (one date); the weekly way is the quiet link under it.
-    await expect(p.getByTestId("lead-extra")).toHaveAttribute("href", "/host/today/extra");
+    await expect(p.getByTestId("lead-extra")).toHaveAttribute("href", `/host/today/extra?date=${TODAY}`);
     await p.goto("/host/today/add"); // the old address
-    await expect(p.getByTestId("extra-batch")).toHaveCount(2);
+    await expect(p.getByTestId("extra-every-batch")).toHaveCount(2);
     await p.goto("/host/today");
     await p.getByTestId("every-week").click(); // tap 1
     await p.waitForURL("**/host/today/extra?every=1");
-    await expect(p.getByTestId("extra-batch")).toHaveCount(2);
-    await p.getByTestId("extra-batch").filter({ hasText: `Evening ${RUN}` }).click(); // tap 2
+    await expect(p.getByTestId("extra-every-batch")).toHaveCount(2);
+    await p.getByTestId("extra-every-batch").filter({ hasText: `Evening ${RUN}` }).click(); // tap 2
     await p.waitForURL((u) => u.pathname === `/host/batches/${b}/edit` && u.searchParams.get("day") === String(TODAY_DOW));
     await expect(p.getByTestId("day-added")).toBeVisible();
     await p.getByTestId("save-batch").click(); // tap 3

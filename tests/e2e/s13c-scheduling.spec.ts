@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
+import { openMessage, otherTime, pickDay, tellParents } from "./tell-helpers";
 import { addDays, crossedMidnightCheck, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
@@ -34,6 +35,10 @@ const marks = (table: string, where: string) => sql(`select coalesce(string_agg(
 const normalMarks = () => marks("attendance", `a.batch_id = '${batchId}' and a.session_date = '${TODAY}'`);
 const slotMarks = (slot: string) => marks("attendance_extra", `a.slot_id = '${slot}'`);
 const word = (p: Page, child: string) => p.getByTestId("att-row").filter({ hasText: child }).getByTestId("att-word");
+/** Whose parents the host's newest message went to. */
+const toldBy = () =>
+  sql(`select string_agg(s.child_first_name, ',' order by s.child_first_name) from public.host_message_to t join public.enrollment e on e.id = t.enrollment_id join public.student s on s.id = e.student_id
+       where t.message_id = (select id from public.host_message where business_id = '${businessId}' order by created_at desc limit 1)`);
 const slotUrl = (slot: string) => `/host/attendance/${batchId}/${TODAY}/class/${slot}`;
 
 function enrol(child: string, parent: Person): string {
@@ -66,7 +71,7 @@ test.describe("S13c · Scheduling", () => {
     await expect(p.getByTestId("extra-batch-name")).toHaveText(batchName);
     await expect(p.getByTestId("extra-who")).toHaveCount(0);
     await expect(p.getByTestId("extra-people")).toHaveCount(0);
-    for (const v of await p.getByTestId("extra-day").locator("input").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))) expect(v).not.toBe(TODAY);
+    for (const v of await p.getByTestId("day-chip").locator("input").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))) expect(v).not.toBe(TODAY);
     await p.goto("/host/more/tools");
     const sw = p.getByTestId("advanced-scheduling").getByRole("switch");
     await expect(sw).toHaveAttribute("aria-checked", "false");
@@ -78,22 +83,23 @@ test.describe("S13c · Scheduling", () => {
     await expect(p.getByTestId("more-tools")).toContainText("2 on"); // + per-class fees, on by itself because this batch charges per class
   });
 
-  test("S13c-2 · a 2nd class today: an overlapping time is refused, a later one is saved; Message is ready; Today lists both", { tag: "@critical" }, async () => {
+  test("S13c-2 · a 2nd class today: an overlapping time is refused, a later one is saved and told; Today lists both", { tag: "@critical" }, async () => {
     const p = host.page;
     await p.goto(`/host/today/extra?d=${TODAY}`);
-    await expect(p.getByTestId("extra-people")).toBeHidden();
+    await expect(p.getByTestId("extra-people")).toHaveCount(0);
     await expect(p.locator("label").filter({ hasText: "2nd class" }).first()).toContainText("Today");
-    await expect(p.getByTestId("extra-from")).toHaveValue("18:00"); // right after the usual class
-    await p.getByTestId("extra-from").selectOption("17:30");
-    await p.getByTestId("extra-save").click();
+    await untilLive(p.getByTestId("msg-send"));
+    await expect(p.getByTestId("time-chip").first()).toHaveText("6–7 PM"); // right after the usual class
+    await otherTime(p, "17:30");
+    await p.getByTestId("msg-send").click();
     await expect(p.getByText("This time overlaps another class of this batch that day.")).toBeVisible();
     expect(sql(`select count(*) from public.batch_extra_slot where batch_id = '${batchId}'`)).toBe("0");
-    await p.getByTestId("extra-from").selectOption("18:30");
-    await p.getByTestId("extra-to").selectOption("19:30");
-    await p.getByTestId("extra-save").click();
-    await p.waitForURL((u) => u.pathname === "/host/message");
-    await expect(p.getByTestId("msg-text")).toHaveValue(/Extra class: .*6:30/);
-    await expect(p.getByTestId("msg-who-all")).toHaveAttribute("aria-checked", "true");
+    await p.getByTestId("time-from").selectOption("18:30");
+    await p.getByTestId("time-to").selectOption("19:30");
+    await expect(p.getByTestId("msg-send")).toHaveText("Save and tell 2 parents"); // the whole class
+    await tellParents(p);
+    await expect(p.getByTestId("msg-body")).toHaveText(/Extra class: .*6:30/);
+    expect(toldBy()).toBe("Aarav,Kabir");
     second = uuid(sql(`select id from public.batch_extra_slot where batch_id = '${batchId}' and not picked_only`));
     await p.goto("/host/today");
     await expect(p.getByTestId("today-batch")).toHaveCount(2);
@@ -164,22 +170,20 @@ test.describe("S13c · Scheduling", () => {
   test("S13c-6 · chosen students: only they are on the list, only their parents see it, and only they are messaged", { tag: "@critical" }, async () => {
     const p = host.page;
     await p.goto(`/host/today/extra?d=${TODAY}`);
+    await untilLive(p.getByTestId("msg-send"));
     await p.getByTestId("extra-who").locator("label").filter({ hasText: "Chosen students" }).click();
     await expect(p.getByTestId("extra-people")).toBeVisible();
-    await expect(p.getByTestId("extra-person")).toHaveCount(2);
-    await expect(p.getByTestId("extra-from")).toHaveValue("19:30"); // after the 2nd class
-    await p.getByTestId("extra-from").selectOption("20:00");
-    await p.getByTestId("extra-to").selectOption("21:00");
-    await p.getByTestId("extra-save").click(); // nobody ticked
-    await expect(p.getByText("Tick at least one student.")).toBeVisible();
+    await expect(p.getByTestId("msg-person")).toHaveCount(2);
+    await expect(p.getByTestId("time-chip").first()).toHaveText("7:30–8:30 PM"); // after the 2nd class
+    await otherTime(p, "20:00", "21:00");
+    await p.getByTestId("msg-send").click(); // nobody ticked
+    await expect(p.getByTestId("msg-problem")).toHaveText("Tick at least one student.");
     await expect(p.getByTestId("extra-people")).toBeVisible(); // the choice is kept
-    await expect(p.getByTestId("extra-from")).toHaveValue("20:00");
+    await expect(p.getByTestId("time-from")).toHaveValue("20:00");
     await p.getByTestId("extra-people").locator("label").filter({ hasText: "Aarav" }).click();
-    await p.getByTestId("extra-save").click();
-    await p.waitForURL((u) => u.pathname === "/host/message");
-    await expect(p.getByTestId("msg-who-some")).toHaveAttribute("aria-checked", "true");
-    await expect(p.getByTestId("msg-people").locator("input:checked")).toHaveCount(1);
-    await expect(p.getByTestId("msg-people").locator("label").filter({ hasText: "Aarav" }).locator("input")).toBeChecked();
+    await expect(p.getByTestId("msg-send")).toHaveText("Save and tell 1 parent");
+    await tellParents(p);
+    expect(toldBy()).toBe("Aarav");
     show = uuid(sql(`select id from public.batch_extra_slot where batch_id = '${batchId}' and picked_only`));
     await p.goto(slotUrl(show));
     await expect(p.getByTestId("att-slot")).toContainText("Chosen students");
@@ -198,19 +202,23 @@ test.describe("S13c · Scheduling", () => {
   test("S13c-7 · Coming up: a marked class can't be removed, an unmarked one can, and only its parents are told", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}/time`);
-    const items = p.locator('li[data-slot="1"]');
+    const items = p.locator('li[data-undo="soff"]');
     await expect(items).toHaveCount(2);
-    const first = items.filter({ hasText: "6:30" }).getByRole("button");
-    await untilLive(first);
-    await first.click();
-    await expect(p.getByText("Someone is already marked for that day", { exact: false })).toBeVisible();
-    await items.filter({ hasText: "8–9 PM" }).getByRole("button").click();
+    await items.filter({ hasText: "6:30" }).getByTestId("time-remove").click();
+    await untilLive(p.getByTestId("msg-send"));
+    await p.getByTestId("msg-send").click();
+    await expect(p.getByTestId("msg-problem")).toContainText("Someone is already marked for that day");
+    expect(sql(`select count(*) from public.batch_extra_slot where id = '${second}'`)).toBe("1");
+    await p.goto(`/host/batches/${batchId}/time`);
+    await items.filter({ hasText: "8–9 PM" }).getByTestId("time-remove").click();
+    await expect(p.getByTestId("msg-reach")).toHaveText("Only the chosen students' parents hear about it.");
+    await expect(p.getByTestId("msg-ready")).toHaveText(/8–9 PM is cancelled/);
+    await tellParents(p);
     await expect.poll(() => sql(`select count(*) from public.batch_extra_slot where id = '${show}'`)).toBe("0");
+    await expect(p.getByTestId("msg-body")).toHaveText(/8–9 PM is cancelled/);
+    expect(toldBy()).toBe("Aarav");
+    await p.goto(`/host/batches/${batchId}/time`);
     await expect(items).toHaveCount(1);
-    await p.getByRole("link", { name: "Tell parents" }).click();
-    await p.waitForURL((u) => u.pathname === "/host/message");
-    await expect(p.getByTestId("msg-text")).toHaveValue(/8–9 PM is cancelled/);
-    await expect(p.getByTestId("msg-people").locator("input:checked")).toHaveCount(1);
   });
 
   test("S13c-8 · Scheduling Off again: nothing new can be made, but the saved 2nd class still shows to host and parent", async () => {
@@ -229,20 +237,16 @@ test.describe("S13c · Scheduling", () => {
     const p = host.page;
     const [d1, d2] = [addDays(TODAY, 7), addDays(TODAY, 14)];
     for (const d of [d1, d2]) sql(`insert into public.batch_extra_slot (batch_id, session_date, start_time, end_time, created_by) values ('${batchId}', '${d}', '18:30', '19:30', '${host.id}')`);
-    await p.goto(`/host/batches/${batchId}/time?cancel=1`);
-    await untilLive(p.getByTestId("time-date"));
-    await p.getByTestId("time-date").fill(d1);
-    await p.getByTestId("time-save").click();
-    await expect(p.getByText("Class cancelled. The 6:30–7:30 PM class is still on.")).toBeVisible();
-    await p.waitForURL((u) => u.pathname === "/host/message");
-    await expect(p.getByTestId("msg-text")).toHaveValue(/the 5–6 PM class is cancelled\. The 6:30–7:30 PM class is still on\./);
+    await p.goto(`/host/message?kind=cancel&batch=${batchId}`);
+    await pickDay(p, d1);
+    await tellParents(p);
+    await expect(p.getByTestId("msg-still")).toHaveText("Class cancelled. The 6:30–7:30 PM class is still on.");
+    await expect(p.getByTestId("msg-body")).toHaveText(/the 5–6 PM class is cancelled\. The 6:30–7:30 PM class is still on\./);
     expect(sql(`select count(*) from public.batch_extra_slot where batch_id = '${batchId}' and session_date = '${d1}'`)).toBe("1");
-    await p.goto("/host/message");
-    await untilLive(p.getByTestId("msg-kind-holiday"));
-    await p.getByTestId("msg-kind-holiday").click();
+    await openMessage(p, "hol");
     await p.getByTestId("msg-from").fill(d2);
-    await p.getByTestId("msg-to").fill(d2);
-    await p.getByTestId("msg-holiday-save").click();
+    await p.getByTestId("msg-to-date").fill(d2);
+    await tellParents(p);
     await expect(p.getByTestId("msg-holiday-slots")).toHaveText("1 extra class on those days is removed too. Undoing the holiday won't bring them back.");
     expect(sql(`select count(*) from public.batch_extra_slot where batch_id = '${batchId}' and session_date = '${d2}'`)).toBe("0");
     expect(slotMarks(second)).toBe("Aarav:present"); // today's marked class is untouched

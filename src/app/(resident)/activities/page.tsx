@@ -87,6 +87,8 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     const extrasP = supabase.rpc("my_extra_classes");
     // S13c: second classes and classes for chosen students (only their parents get them).
     const slotsP = supabase.rpc("my_extra_slots");
+    // R2b: a new weekly time that starts next Monday (enrolment → that Monday).
+    const fromP = supabase.rpc("my_times_from");
     // S13c run 2: waitlists this parent is on (no position, no count).
     const waitsP = loadMyWaitlist(supabase);
     // S13d1: events this person is going to.
@@ -154,10 +156,11 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     cards = c;
     unread = u;
     const L = labelsFrom((k, v) => tw(k as never, v as never));
+    const newFrom = ((await fromP).data ?? {}) as Record<string, string>;
     classes = ((data ?? []) as Raw[]).map((c) => ({
       id: c.enrollment_id,
       batch: c.batch_name,
-      when: batchWhen(c.days, c.start_time, c.end_time, L, c.day_times),
+      when: [batchWhen(c.days, c.start_time, c.end_time, L, c.day_times), newFrom[c.enrollment_id] && tw("fromDay", { date: dayDate(newFrom[c.enrollment_id]!, locale) })].filter(Boolean).join(" · "),
       by: c.host_first_name ? tm("with", { page: c.business_name, host: c.host_first_name }) : tm("withNoHost", { page: c.business_name }),
       // U7: the first name is optional (S5), so a nameless child still gets a line: the age band, or "For you" for adults.
       // Never the roster's phone-tail fallback here. Two unnamed same-band children in one class look alike (accepted).

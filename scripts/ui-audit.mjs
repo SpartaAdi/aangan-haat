@@ -357,9 +357,11 @@ const list = [
   ["attendance-slot-tell", host, `/host/attendance/${batch}/${TODAY}/class/${slot2}/tell`],
   ["attendance-chosen", host, `/host/attendance/${batch}/${TODAY}/class/${slot3}`],
   ["attendance-pick", host, "/host/attendance?pick=1"],
-  ["extra-chosen", host, `/host/today/extra?batch=${batch}&d=${addDays(TODAY, 1)}&w=some&err=overlap`],
+  ["extra-chosen", host, `/host/today/extra?batch=${batch}&d=${addDays(TODAY, 1)}&w=some`],
   ["extra-whole", host, `/host/today/extra?batch=${batch}&d=${addDays(TODAY, 1)}`],
-  ["message-chosen", host, `/host/message?kind=custom&extra=1&batch=${batch}&date=${TODAY}&start=20:00&end=21:30&to=${enr}`],
+  ["message", host, `/host/message?batch=${batch}`],
+  ["message-no-class", host, `/host/message?kind=cancel&batch=${batch}`],
+  ["message-holiday", host, `/host/message?kind=holiday&batch=${batch}`],
   ["fees", host, "/host/fees"],
   // S13c run 2
   ["waitlist-host", host, `/host/batches/${batch}/waitlist`],

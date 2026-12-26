@@ -18,6 +18,8 @@ export type WaitlistInfo = {
   start: string;
   end: string;
   day_times: DayTimes | null;
+  /** R2b: the Monday these times start on, while they wait. */
+  new_from?: string | null;
   host: string | null;
   own: boolean;
   state: "open" | "seat" | "off";

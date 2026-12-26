@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page, type TestInfo } from "./fixtures
 import { hasLocalSupabase, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, expectFits, glance, istToday, layoutProblems, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { tellParents } from "./tell-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -116,7 +117,21 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
           await expect(p.getByTestId("day-time-row").first()).toBeVisible();
         }],
         `/host/batches/${batchId}/time`,
+        [`/host/batches/${batchId}/time`, async (p) => {
+          await untilLive(p.getByTestId("msg-send"));
+          await p.getByTestId("time-scope-pick").nth(1).click();
+        }],
         `/host/batches/${batchId}/add`,
+        // R2b (part 2): each thing she can say, Extra class, and the screen after sending.
+        "/host/message",
+        "/host/message?kind=cancel",
+        "/host/message?kind=holiday",
+        "/host/today/extra",
+        ["/host/message", async (p) => {
+          await untilLive(p.getByTestId("msg-send"));
+          await p.getByTestId("msg-text").fill("कल क्लास में घुँघरू और पानी की बोतल ज़रूर लाइए।");
+          await tellParents(p);
+        }],
       ]);
       await context.close();
     });
