@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { loadAccountFresh } from "@/lib/auth/account";
+import { hasRequiredConsent } from "@/lib/consent";
 import { pushTrialLater } from "@/lib/push/send";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { contentProblem, contentRefused, type ContentProblem } from "@/lib/host/content";
 import { CLASS_CONSENT_VERSION, TRIAL_CONSENT_VERSION } from "@/lib/consent/child-versions";
-import { CHILD_BANDS, childNameOk, FULL_TRIAL_COOKIE, trialNoteOk, type RequestProblem } from "./rules";
+import { CHILD_BANDS, childNameOk, FULL_TRIAL_COOKIE, trialNoteOk, type MyTrial, type RequestProblem } from "./rules";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -19,12 +20,21 @@ export type RequestInput = {
   child: string | null;
   band: string | null;
   consent: boolean;
+  /** The language the consent sentence stood in when it was ticked. */
   locale: "en" | "hi";
+  /** This page's code and the class's name, to recognise a request that is there already. */
+  page?: string;
+  batchName?: string;
 };
 
-export type RequestResult = { ok: true } | { ok: false; problem: RequestProblem };
+/** `was`: this very request had been made before (its answer got lost, or a second tap). */
+export type RequestResult = { ok: true; was?: true } | { ok: false; problem: RequestProblem };
 
-/** S10 · Request a free trial. The database checks the slot, seats, limits and the consent; this only passes it on. */
+/**
+ * S10 · Request a free trial. The database checks the slot, seats, limits and the consent; this only passes it on.
+ * R3a: only from someone who has agreed to the terms. The number alone can be confirmed before that (sign-up left half
+ * way), and nothing about a child may reach us then.
+ */
 export async function requestTrial(input: RequestInput): Promise<RequestResult> {
   if (!UUID.test(input.batch) || !DATE.test(input.date)) return { ok: false, problem: "slot" };
   if (!input.forSelf) {
@@ -33,7 +43,7 @@ export async function requestTrial(input: RequestInput): Promise<RequestResult> 
     if (!input.consent) return { ok: false, problem: "consent" };
   }
   const account = await loadAccountFresh().catch(() => null);
-  if (!account) return { ok: false, problem: "signed_out" };
+  if (!account?.fullName?.trim() || !hasRequiredConsent(account.consents)) return { ok: false, problem: "signed_out" };
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase.rpc("trial_request_create", {
     p_batch: input.batch,
@@ -46,10 +56,23 @@ export async function requestTrial(input: RequestInput): Promise<RequestResult> 
   });
   if (error || !data) return { ok: false, problem: "failed" };
   const r = data as { ok: boolean; id?: string; problem?: RequestProblem };
+  if (r.problem === "already" && (await isThere(supabase, input))) return { ok: true, was: true };
   if (!r.ok || !r.id) return { ok: false, problem: r.problem ?? "failed" };
   pushTrialLater(account.profile.id, r.id);
   revalidatePath("/activities");
   return { ok: true };
+}
+
+/**
+ * "Already" can mean this very request: sent, and the answer got lost on the way. Then the person sees "Request sent",
+ * not an error. Same page, class, day and child, and still waiting for the host. Anything else stays "already".
+ */
+async function isThere(supabase: Awaited<ReturnType<typeof createSupabaseServer>>, a: RequestInput): Promise<boolean> {
+  const { data } = await supabase.rpc("my_trials");
+  const child = a.child?.trim().toLowerCase();
+  return ((data ?? []) as MyTrial[]).some(
+    (m) => m.state === "requested" && m.code === a.page && m.batch === a.batchName && m.date === a.date && (a.forSelf ? m.for_self : m.child?.trim().toLowerCase() === child),
+  );
 }
 
 export async function cancelTrial(id: string): Promise<{ ok: boolean }> {

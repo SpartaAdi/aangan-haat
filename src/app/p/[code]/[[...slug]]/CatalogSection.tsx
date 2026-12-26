@@ -1,3 +1,4 @@
+import { DOT } from "@/components/aangan/Dotted";
 import { CalendarOff, Home, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { StockFact } from "@/app/host/catalog/ui";
@@ -58,9 +59,9 @@ export async function CatalogSection({
       {catalog.items.length === 0 ? (
         <p className="text-body text-ink-2" data-testid="catalog-ask">{t("pubAsk", { name: host })}</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="lines">
           {catalog.items.map((i) => (
-            <li key={i.id} className={cn("flex gap-3 rounded-card bg-surface p-4 shadow-card", i.kind === "made" && i.lead === null && (i.stock ?? 0) === 0 && "opacity-70")} data-testid="public-catalog-item">
+            <li key={i.id} className={cn("flex gap-3 py-3", i.kind === "made" && i.lead === null && (i.stock ?? 0) === 0 && "opacity-70")} data-testid="public-catalog-item">
               {i.photo && photoBase && (
                 // Approved page photo only (business_photo live); never a child (rule 7 is checked at photo review).
                 // eslint-disable-next-line @next/next/no-img-element
@@ -69,9 +70,12 @@ export async function CatalogSection({
               <div className="min-w-0 flex-1">
                 <p className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 break-words text-body-strong text-ink">{i.name}</span>
-                  <span className="shrink-0 font-display text-h2 text-ink">{rupees(i.price)}</span>
+                  <span className="max-w-[55%] shrink-0 text-right text-small text-ink-2">
+                    <span className="num-value text-h2 text-ink">{rupees(i.price)}</span>
+                  {i.unit && (/^\d/.test(i.unit) ? DOT : " ")}
+                  {i.unit}
+                  </span>
                 </p>
-                {i.unit && <p className="text-small text-ink-2">{i.unit}</p>}
                 {i.note && <p className="mt-1 break-words text-small text-ink-2">{i.note}</p>}
                 <StockFact item={i} className="mt-1.5" />
               </div>

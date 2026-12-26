@@ -163,7 +163,8 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
     const p = resident.page;
     await p.goto(`/p/${ids.code}`);
     await expect(p.getByTestId("public-item")).toHaveCount(2);
-    await expect(p.getByTestId("public-item").filter({ hasText: "Chocolate cake" })).toContainText("Allergens: Milk, Egg, Wheat (gluten)");
+    await expect(p.getByTestId("public-item").filter({ hasText: "Chocolate cake" })).toContainText("Host states: contains milk, egg, wheat (gluten)"); // R3a: said as the host's own words
+    await expect(p.getByTestId("public-item").filter({ hasText: "Chocolate cake" })).toContainText("Contains egg");
     const before = sql(`select count(*) from public.food_order`);
     let wa = "";
     await p.route(/https:\/\/wa\.me\/.*/, (r) => {

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { isOpenSource } from "@/lib/host/rules";
+import { opened } from "@/lib/trials/source";
 import { countPageOpen } from "../../actions";
 
 /** Today in India, e.g. "2026-12-03" (counts are kept per India day). */
@@ -20,6 +21,7 @@ export function OpenCounter({ code }: { code: string }) {
     const url = new URL(window.location.href);
     const source = url.searchParams.get("s");
     if (source === null) return;
+    opened.s = source;
     url.searchParams.delete("s");
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     if (!isOpenSource(source)) return;

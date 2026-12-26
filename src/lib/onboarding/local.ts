@@ -5,6 +5,8 @@
  */
 import { AUDIENCE, BUSINESS_TYPES, INTERESTS, KID_AGE_BANDS, isCategory, type AudienceBand, type BusinessType, type Interest, type KidAgeBand } from "./catalog";
 import { isTower } from "@/lib/society";
+import { forgetTrial, keptTrial } from "@/lib/trials/kept";
+import { trialRoad } from "@/lib/trials/road";
 import { writeStored } from "./useStored";
 
 export type ResidentAnswers = { tower: string | null; interests: Interest[]; ages: KidAgeBand[]; noKids: boolean };
@@ -134,7 +136,10 @@ function readRaw(key: string): unknown {
   }
 }
 
-/** Everything kept on the phone, sent with each sign-in step so the server can finish in one trip. */
+/**
+ * What the phone kept, sent with each sign-in step so the server can finish in one trip. Never the waiting trial request
+ * (src/lib/trials/kept.ts): it holds a child's name, and nobody has agreed to anything yet.
+ */
 export function localAnswers(): { resident: unknown; draft: unknown; textSize: "normal" | "large" } {
   return {
     resident: readRaw(RESIDENT_KEY),
@@ -146,9 +151,13 @@ export function localAnswers(): { resident: unknown; draft: unknown; textSize: "
 /**
  * After sign-in lands on the host draft, the draft lives in the account, not on the phone. R3a: so do the resident's
  * answers once every sign-in screen is done. Left behind, one person's tower went into the account of whoever signed in
- * next on this phone.
+ * next on this phone. A trial request that waits on this phone belongs to whoever came from that trial to sign in; after
+ * any other sign-in it is deleted.
  */
 export function afterSignInStep(to: string | undefined) {
-  if (to === "/host") clearKey(HOST_KEY);
-  if (to && !to.startsWith("/signin")) clearKey(RESIDENT_KEY);
+  const road = trialRoad(to);
+  if (to === "/host" || (road && isDraftComplete(loadHostDraft()))) clearKey(HOST_KEY);
+  if (!to || to.startsWith("/signin")) return;
+  clearKey(RESIDENT_KEY);
+  if (!road?.waits || keptTrial()?.code !== road.code) forgetTrial();
 }

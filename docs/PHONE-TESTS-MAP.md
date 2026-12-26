@@ -478,6 +478,19 @@ None. No test id was added to the app; every test finds its button or text witho
 | – | Tiffin payments in the orders Excel; a tiffin month stays under Paid | r2b-fees › R2b-6; pgTAP `r2b_fees` | auto | |
 | – | Add order and Add job keep what was typed; nothing private in the address | r2b-fees › R2b-10, R2b-11 | auto | |
 
+## R2b part 2 · Messages and class times (26 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 179 | No class, then "Class is on after all" | r2b-message › R2b2-4 | partial | Whether a person finds both without help: 179 |
+| 180 | Every week starts on Monday; Today and the class page say so | r2b-message › R2b2-6; r3a-true-times | partial | Whether the "From Mon" line is understood: 180 |
+| 181 | The "sent" screen, WhatsApp one parent after another, "Opened" | r2b-message › R2b2-1, R2b2-11 | partial | The way to the real WhatsApp and back: 181 |
+| 182 | One alert for an extra class | r2b-message › R2b2-2, R2b2-7 | partial | A real alert on a locked phone: 182 |
+| 183 | Own words, the box and Send | r2b-message › R2b2-3, R2b2-4b | partial | The real keyboard and its microphone: 183 |
+| 184 | Last time, and a date that is over | r2b-message › R2b2-9 | auto | |
+| 185 | No internet: not sent, the words stay, later sent once | r2b-message › R2b2-2 | partial | A real network going away: 185 |
+| 186 | Remind all goes on where the host stopped | r2b-message › R2b2-11 | partial | The phone really closing the app: 186 |
+
 ## R3a part 1 · First visit and sign-in (26 Dec 2026)
 
 | Step | What it checks | Covered by | Status | Manual part / why |
@@ -491,3 +504,18 @@ None. No test id was added to the app; every test finds its button or text witho
 | 193 | Something on the screen before the code has arrived | r3a-signup › R3a-12 | partial | A real weak network: 193 |
 | 194 | A new weekly time is true on cards, in the filter, in the poster's texts and after Move | r3a-true-times; unit discovery; pgTAP `r3a_true_times` | partial | Read on two phones: 194 |
 | – | The old address of the mobile box; the longest names, Hindi, Bigger text | r3a-signup › R3a-10, R3a-11; r3a-true-times › R3a-23 | auto | |
+
+## R3a part 2 · The host's page and the trial (27 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 195 | A link, the sheet, sign-in, "Request sent": 5 screens | r3a-trial › R3a2-1 (@critical); s10-trials | partial | Whether a person gets there without help, a real SMS: 195 |
+| 196 | The first screen answers who, when, how much, is there a seat | r3a-trial › R3a2-15 | partial | Whether they are read in ten seconds: 196 |
+| 197 | Out to the SMS and back, nothing typed twice; back later | r3a-trial › R3a2-1, R3a2-3 (@critical) | partial | Safari and the installed app are two places on an iPhone: 197 |
+| 198 | The keyboard over the sheet | r3a-trial › R3a2-1 | partial | The real keyboard: 198 |
+| 199 | Cancel, and somebody else on this phone | r3a-trial › R3a2-2, R3a2-5, R3a2-7 (@critical) | auto | |
+| 200 | The alerts card with its example, then the real alert | r3a-trial › R3a2-14; unit AlertsCard | partial | The phone's own question and a real alert: 200 |
+| 201 | Photos: the band, full size, Back | r3a-trial › R3a2-15 | partial | Swiping with a finger: 201 |
+| 202 | An old link, the poster's code | r3a-trial › R3a2-17; poster | partial | A real camera, a link sent weeks ago: 202 |
+| – | A day that is gone, a lost answer, a double tap; an account that exists; email first | r3a-trial › R3a2-4, R3a2-6, R3a2-8, R3a2-9 (@critical) | auto | |
+| – | `trial_requested` carries link, app or unknown, and nothing else | r3a-trial › R3a2-13; unit adapters | auto | |

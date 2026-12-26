@@ -9,7 +9,7 @@ import { sanitizePath } from "../privacy";
  * leaves the phone, whatever is switched on in the PostHog dashboard.
  */
 // S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
-export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved", "more_row_tap", "prompt_shown", "help_opened", "fee_marked"]);
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved", "more_row_tap", "prompt_shown", "help_opened", "fee_marked", "trial_requested"]);
 const oneOf = (...a: string[]) => (v: unknown) => a.includes(v as string);
 /** A fixed word from our own code ("tips", "host-fees"): letters and hyphens, short. Never typed text or an id. */
 const word = (v: unknown) => typeof v === "string" && v.length <= 40 && /^[a-z]+(-[a-z]+)*$/.test(v);
@@ -37,6 +37,9 @@ const KEEP: Record<string, Record<string, (v: unknown) => boolean>> = {
   help_opened: { screen: word },
   // R2b (PLAN.md §14): how it was paid and on which screen it was marked. Never who, how much or which month.
   fee_marked: { method: oneOf("upi", "cash", "other"), from: oneOf("fees", "today", "card") },
+  // R3a (PLAN.md §14): a trial was asked for; the host's page was opened from outside, from inside the app, or we don't
+  // know (src/lib/trials/from.ts). Never which page, class, day, person or child.
+  trial_requested: { from: oneOf("link", "app", "unknown") },
 };
 
 const URL_KEY = /url|pathname|referr/i;

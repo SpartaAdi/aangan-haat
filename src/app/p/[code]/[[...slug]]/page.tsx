@@ -1,36 +1,42 @@
-import { Clock, MapPin, Users } from "lucide-react";
-import { rangeText } from "@/lib/rules/age-range";
+import { Clock, MessageCircle, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
 import { HistoryBack } from "@/components/aangan/HistoryBack";
+import { loadAccount } from "@/lib/auth/account";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { hasRequiredConsent } from "@/lib/consent";
 import { hasHostToday } from "@/lib/host/load";
+import { DOT, Dotted } from "@/components/aangan/Dotted";
 import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
 import { cn } from "@/lib/utils";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StickyCTA } from "@/components/aangan/StickyCTA";
 import { SafariHint } from "@/components/aangan/SafariHint";
 import { TopBar } from "@/components/aangan/TopBar";
-import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
+import { HindiOffer } from "@/components/aangan/HindiOffer";
+import type { Locale } from "@/i18n/config";
 import { loadPublicPage } from "@/lib/host/public";
 import { shareKey } from "@/lib/host/share-facts";
 import { labelsFrom, timingsLine, timingsValid } from "@/lib/host/timings";
 import { HOST_STATE_KEYS, isOpenSource, pagePath, pageUrl, photoUrl, slugify, withSource } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
-import { batchWhen } from "@/lib/roster/format";
 import { formatINR } from "@/lib/rules/format";
 import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer, getUser } from "@/lib/supabase/server";
 import { loadWaitlistOpen } from "@/lib/waitlist/load";
-import { openKey, waitlistPath } from "@/lib/waitlist/rules";
 import { TrialButton } from "@/components/aangan/trials/TrialButton";
 import { loadMyChildren, loadTrialSlots } from "@/lib/trials/load";
-import { slotShort, soonest, type SavedChild } from "@/lib/trials/rules";
+import { trialWay } from "@/lib/trials/road";
+import { phoneKey } from "@/lib/trials/who";
+import { soonest, type SavedChild } from "@/lib/trials/rules";
+import { timeRange } from "@/lib/host/time-range";
+import { pushMode, vapidPublicKey } from "@/lib/push/config";
+import { Batches } from "./Batches";
+import { BESIDE } from "./beside";
 import { ContactButton } from "./ContactButton";
 import { FollowButton } from "./FollowButton";
 import { FoodMenu } from "./FoodMenu";
@@ -47,7 +53,6 @@ import { SaveHeart } from "@/components/aangan/discover/SaveHeart";
 import { PageName } from "@/components/aangan/ListingCardView";
 import { PageFacts, PageStars, RecommendButton } from "@/components/aangan/trust/PageTrust";
 import { Gallery } from "./Gallery";
-import { LanguageBar } from "./LanguageBar";
 import { OpenCounter } from "./OpenCounter";
 
 type Params = { params: Promise<{ code: string; slug?: string[] }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
@@ -91,10 +96,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 /**
- * Public host page S-09 (S4). No login to view, noindex, opens straight away from a shared link (no
- * language screen first: first-time visitors get a slim language bar instead, so WhatsApp's preview
- * reader and a parent on 4G both get the page itself). Tower only, first name only, never the flat.
- * "WhatsApp <name>" needs any signed-in account; the number is fetched only on tap.
+ * Public host page S-09 (S4). No login to view, noindex, opens straight away from a shared link. Tower only, first name
+ * only, never the flat. "WhatsApp <name>" needs any signed-in account; the number is fetched only on tap.
+ * R3a: written for a neighbour who has never seen Aangan. Who, ages, days, price with its unit, tower and seats stand on
+ * the first screen of a small phone; the one main button says what and when.
  */
 export default async function PublicPageView({ params, searchParams }: Params) {
   const { code, slug } = await params;
@@ -121,20 +126,24 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const want = slugify(page.name);
   const have = slug?.[0] ?? "";
   if ((slug?.length ?? 0) > 1 || have !== want) {
-    // A poster QR holds /p/<code>?s=qr: keep the source through the redirect so the open is counted.
-    const s = (await searchParams)?.s;
-    permanentRedirect(isOpenSource(s) ? withSource(pagePath(page.code, page.name), s) : pagePath(page.code, page.name));
+    // A poster QR holds /p/<code>?s=qr: keep the source through the redirect so the open is counted. And ?trial, so that
+    // someone on the way back from signing in still finds their trial when the host has just renamed the page.
+    const { s, trial } = (await searchParams) ?? {};
+    const to = pagePath(page.code, page.name) + (trial === "1" || trial === "send" ? `?trial=${trial}` : "");
+    permanentRedirect(isOpenSource(s) ? withSource(to, s) : to);
   }
 
-  const [origin, user, store, sp] = await Promise.all([appOrigin(), getUser(), cookies(), searchParams]);
-  // S10: a class page that offers free trials and has an open slot books one first; WhatsApp stays as a link.
+  const [origin, user, sp] = await Promise.all([appOrigin(), getUser(), searchParams]);
+  // S10: a class page that offers free trials and has an open slot books one first; WhatsApp stands beside it.
   const supabase = page.type === "class" && supabaseConfig() ? await createSupabaseServer() : null;
   const trials = supabase ? await loadTrialSlots(supabase, page.code) : { offers: false, batches: [] };
   const first = trials.offers ? soonest(trials.batches) : null;
   // S13c: full classes whose host keeps a waitlist (ids only; nobody sees how many are waiting).
   const waitlists = supabase && (page.batches ?? []).some((b) => b.full || b.seats_left === 0) ? await loadWaitlistOpen(supabase, page.code) : new Map<string, string>();
-  const twl = waitlists.size > 0 ? await getTranslations("waitlist") : null;
-  const savedChildren: SavedChild[] = first && user && supabase ? await loadMyChildren(supabase) : [];
+  // R3a: the sheet opens for everybody. Its request goes out only for someone who has agreed and has a mobile.
+  const [savedChildren, asker]: [SavedChild[], Awaited<ReturnType<typeof loadAccount>>] =
+    first && user && supabase ? await Promise.all([loadMyChildren(supabase), loadAccount().catch(() => null)]) : [[], null];
+  const agreed = asker !== null && !!asker.fullName?.trim() && hasRequiredConsent(asker.consents);
   const base = supabaseConfig()?.url ?? "";
   const photos = page.photos.map((p) => ({
     small: photoUrl(base, page.id, p.id, "small"),
@@ -159,25 +168,23 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   // S6b round 1: a class page with batches shows each batch's days and time below; its old When line would
   // only contradict them, so it isn't shown.
   const when = page.type === "class" && batches.length > 0 ? null : page.timings && timingsValid(page.timings) ? timingsLine(page.timings, whenLabels) : page.when;
-  const [tb, tr, locale, tl, tr2] = await Promise.all([getTranslations("pubBatches"), getTranslations("roster"), getLocale() as Promise<Locale>, getTranslations("legalDoc"), getTranslations("trial")]);
+  const [locale, tl, tr2] = await Promise.all([getLocale() as Promise<Locale>, getTranslations("legalDoc"), getTranslations("trial")]);
   // S13d1: what's coming up (the key is there only while events are On for this page).
   const comingUp = page.events ?? [];
   const tev = comingUp.length > 0 ? await getTranslations("event") : null;
   const cameraKey = page.type === "class" || page.type === "event" ? "camera" : "cameraWork";
   // Yes and No both shown (Aditya, 2 Dec): "Pets at home: No" is as useful to a parent as "Yes".
   // Old S4 test pages may hold a retired item ("separate_area"): skip anything not in today's list.
-  const states = page.host_answers.filter((a) => (HOST_STATE_KEYS as readonly string[]).includes(a.key)).map((a) =>
-    tStates("answer", { item: tStates(`items.${a.key === "camera" ? cameraKey : a.key}`), answer: a.yes ? tStates("yes") : tStates("no") }),
-  );
+  const states = page.host_answers
+    .filter((a) => (HOST_STATE_KEYS as readonly string[]).includes(a.key))
+    .map((a) => ({ item: tStates(`items.${a.key === "camera" ? cameraKey : a.key}`), answer: a.yes ? tStates("yes") : tStates("no") }));
   const url = pageUrl(origin, page.code, page.name);
-  const firstVisit = !store.get(LOCALE_COOKIE);
   // Opened from Your page's "See your page" (?from=host): a ← back to Your page. No ?s, so it is never counted.
-  const fromHost = (await searchParams)?.from === "host";
-  const tc = fromHost ? await getTranslations("common") : null;
+  const fromHost = sp?.from === "host";
+  const tc = await getTranslations("common");
   // S10c: signed in (and not from Your page) → a ← too: back inside the app, else Today (host view) or Home.
   const viewer = !fromHost && user ? await accountOrGuest().catch(() => null) : null;
   const backTo = viewer ? (viewer.profile.last_mode === "host" ? ((await hasHostToday("host")) ? "/host/today" : "/host") : "/") : null;
-  const tcBack = backTo ? await getTranslations("common") : null;
   const trep = fromHost ? null : await getTranslations("report");
   // S11a Part C: a live food page shows its menu (anyone) and "Order on WhatsApp" (signed-in residents).
   const menu = page.type === "food" && supabaseConfig() ? await loadPublicMenu(await createSupabaseServer(), page.code) : null;
@@ -211,114 +218,115 @@ export default async function PublicPageView({ params, searchParams }: Params) {
         })
       : null;
 
+  const here = pagePath(page.code, page.name);
+  const signIn = `/signin?next=${encodeURIComponent(here)}`;
+  const long = page.name.length > 34;
+  /** Who it's for and when, for pages that have no batches to say it. */
+  const facts = (
+    <dl className="space-y-3">
+      {when && (
+        <div className="relative pl-8" data-testid="public-when">
+          <dt className="text-small text-ink-2">
+            <Clock className="absolute left-0 top-0.5 size-5 text-brand" aria-hidden />
+            {t("when")}
+          </dt>
+          <dd className="break-words text-body-strong text-ink">{when}</dd>
+        </div>
+      )}
+      <div className="relative pl-8">
+        <dt className="text-small text-ink-2">
+          <Users className="absolute left-0 top-0.5 size-5 text-brand" aria-hidden />
+          {t("forWhom")}
+        </dt>
+        <dd className="text-body-strong text-ink">{audience}</dd>
+      </div>
+    </dl>
+  );
+  const askHost = host ? t("whatsapp", { name: host }) : t("whatsappNoName");
+  const whatsappWord = t("whatsappWord");
+  // The class (or the page's trials) can't be booked any more while someone was signing in for it: say so.
+  const trialGone = !first && page.type === "class" && (sp?.trial === "1" || sp?.trial === "send");
+  const firstDay = first ? `${dayDate(first.date, locale)} · ${timeRange(first.start)}` : "";
+  const offers = batches.length > 0 || !!menu || !!catalog;
+
   return (
     <>
       <OpenCounter code={page.code} />
-      {firstVisit && <LanguageBar />}
-      <TopBar start={tc ? <BackLink href="/host" label={tc("back")} /> : backTo && tcBack ? <HistoryBack fallback={backTo} label={tcBack("back")} /> : undefined} />
-      <main className="mx-auto max-w-lg pb-44">
+      <TopBar
+        start={
+          fromHost ? (
+            <BackLink href="/host" label={tc("back")} />
+          ) : backTo ? (
+            <HistoryBack fallback={backTo} label={tc("back")} />
+          ) : (
+            // Someone who came from a WhatsApp link: whose page this is, and the way to the rest of it.
+            <Link href="/" prefetch={false} className="pressable flex min-h-11 items-center font-display text-h2 text-ink">
+              {tc("appName")}
+            </Link>
+          )
+        }
+      />
+      <main className={cn("mx-auto max-w-lg", first ? "pb-48" : "pb-36")}>
         <Gallery
           photos={photos}
           title={page.name}
           empty={
             // R1: no photo → no picture box (approved look). The words stay, as one quiet line above the name.
-            <p className="px-4 pt-3 text-small text-ink-3" data-testid="no-photo">{tlist("noPhoto")}</p>
+            <p className="px-4 pt-1 text-small text-ink-3" data-testid="no-photo">{tlist("noPhoto")}</p>
           }
         />
-        <div className={cn("space-y-5 px-4", photos.length > 0 ? "pt-4" : "pt-1")}>
-          {!tc && <SafariHint />}
+        <div className={cn("space-y-5 px-4", photos.length > 0 ? "pt-3" : "pt-1")}>
           <header>
-            <p className={cn("inline-flex items-center gap-1.5 text-small font-semibold", categoryClasses[cardCat].ink)}>
-              <CategoryIcon category={cardCat} className="size-4" />
-              {category}
-            </p>
-            <div className="mt-1 flex items-start justify-between gap-3">
+            <HindiOffer className="-mt-2" />
+            <div className="flex items-start justify-between gap-3">
               <PageName code={page.code}>
-                <h1 className="min-w-0 break-words font-display text-h1 text-ink">{page.name}</h1>
+                <h1 className={cn("flex min-h-11 min-w-0 items-center font-display text-ink [overflow-wrap:anywhere]", long ? "text-h2" : "text-h1")}>{page.name}</h1>
               </PageName>
-              {!tc && <SaveHeart id={page.id} code={page.code} signedIn={!!user} back={pagePath(page.code, page.name)} />}
+              {!fromHost && <SaveHeart id={page.id} code={page.code} signedIn={!!user} back={here} />}
             </div>
             <PageStars trust={page.trust} />
-            {host && <p className="mt-0.5 text-body text-ink-2">{t("by", { name: host })}</p>}
-            <p className="mt-2 inline-flex items-center gap-1.5 text-body text-ink-2">
-              <MapPin className="size-4 shrink-0 text-ink-3" aria-hidden />
-              {place}
-              <span aria-hidden className="text-ink-3">
-                ·
-              </span>
-              {t("society")}
+            <p className="mt-0.5 text-body text-ink-2 [overflow-wrap:anywhere]" data-testid="page-who">
+              <CategoryIcon category={cardCat} className={cn("mr-1.5 inline size-4 align-[-0.125em]", categoryClasses[cardCat].ink)} />
+              <span>{category}</span>
+              {host && (
+                <>
+                  {DOT}
+                  <span>{t("by", { name: host })}</span>
+                </>
+              )}
+              {DOT}
+              <span className="font-semibold whitespace-nowrap text-ink">{place}</span>
+              {DOT}
+              <span className="whitespace-nowrap">{t("society")}</span>
             </p>
             <PageFacts trust={page.trust} />
           </header>
 
-          {when && (
-            <section className="flex gap-3" data-testid="public-when">
-              <Clock className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
-              <div className="min-w-0">
-                <h2 className="text-small font-semibold text-ink-2">{t("when")}</h2>
-                <p className="break-words text-body-strong text-ink">{when}</p>
-              </div>
-            </section>
+          {trialGone && (
+            <p role="status" className="rounded-card bg-brand-tint p-3 text-body font-semibold text-ink" data-testid="trial-gone">
+              {tr2("problems.gone")}
+            </p>
           )}
 
-          <section className="flex gap-3">
-            <Users className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
-            <div className="min-w-0">
-              <h2 className="text-small font-semibold text-ink-2">{t("forWhom")}</h2>
-              <p className="text-body-strong text-ink">{audience}</p>
-            </div>
-          </section>
-
-          {batches.length > 0 && (
-            <section data-testid="public-batches">
-              <h2 className="font-display text-h2 text-ink">{tb("title")}</h2>
-              <ul className="mt-2 space-y-2">
-                {batches.map((b) => (
-                  <li key={`${b.name}-${b.start}`} className="rounded-card bg-surface p-4 shadow-card" data-testid="public-batch">
-                    <p className="break-words text-body-strong text-ink">{b.name}</p>
-                    <p className="mt-0.5 break-words text-small text-ink-2">
-                      {batchWhen(b.days, b.start, b.end, whenLabels, b.day_times)} · {b.age_band === "adults" ? t("adults") : t("ages", { band: rangeText(b.age_band, b.age_band_to) })}
-                    </p>
-                    {b.new_from && <p className="mt-0.5 text-small font-semibold text-ink" data-testid="public-from">{tWhen("fromDay", { date: dayDate(b.new_from, locale) })}</p>}
-                    <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                      <span className="text-small text-ink-3">
-                        {b.fee === 0 ? <span className="num-value text-h2 text-success-ink">{tr("free")}</span> : <><span className="num-value text-h2 text-ink">{formatINR(b.fee, locale)}</span> {tr(`perCycle.${b.cycle}`)}</>}
-                      </span>
-                      <span className={b.full || b.seats_left === 0 ? "text-small font-semibold text-warn-ink" : "text-small font-semibold text-success-ink"} data-testid="public-seats">
-                        {b.full || b.seats_left === 0 ? tb("full") : tb("seatsLeft", { n: Math.max(b.seats_left, 0) })}
-                      </span>
-                    </p>
-                    {twl && waitlists.has(openKey(b)) && (
-                      <Link
-                        href={waitlistPath(waitlists.get(openKey(b))!)}
-                        prefetch={false}
-                        className="pressable mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink"
-                        data-testid="join-waitlist"
-                      >
-                        {twl("join")}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
+          {batches.length > 0 && <Batches batches={batches} waitlists={waitlists} />}
+          {!offers && facts}
           {tev && (
             <section data-testid="coming-up">
               <h2 className="font-display text-h2 text-ink">{tev("comingUp")}</h2>
-              <ul className="mt-2 space-y-2">
+              <ul className="lines mt-1">
                 {comingUp.map((e) => (
                   <li key={e.id}>
-                    <Link href={eventPath(e.id)} prefetch={false} className="pressable block rounded-card bg-surface p-4 shadow-card" data-testid="coming-up-event">
-                      <span className="block text-small text-ink-2">{tev(`kind.${kindWord(e)}`)}</span>
-                      <span className="block break-words text-body-strong text-ink">{e.name}</span>
-                      <span className="mt-0.5 block break-words text-small text-ink-2">
-                        {eventWhen(e, locale)} · {e.place === "home" ? tlist("tower", { code: e.tower ?? "" }) : tlist("clubhouse")}
+                    <Link href={eventPath(e.id)} prefetch={false} className="pressable flex items-start justify-between gap-x-4 py-3" data-testid="coming-up-event">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-small text-ink-2">{tev(`kind.${kindWord(e)}`)}</span>
+                        <span className="block text-body-strong text-ink [overflow-wrap:anywhere]">{e.name}</span>
+                        <span className="block break-words text-small text-ink-2">
+                          {eventWhen(e, locale)} · {e.place === "home" ? tlist("tower", { code: e.tower ?? "" }) : tlist("clubhouse")}
+                        </span>
                       </span>
-                      <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                        <span className={`num-value text-h2 ${e.price === 0 ? "text-success-ink" : "text-ink"}`}>{e.price === 0 ? tlist("free") : formatINR(e.price, locale)}</span>
-                        {e.seats_left !== null && <span className={`text-small font-semibold ${e.seats_left === 0 ? "text-warn-ink" : "text-success-ink"}`}>{e.seats_left === 0 ? tev("full") : tlist("seatsLeft", { count: e.seats_left })}</span>}
+                      <span className="shrink-0 text-right">
+                        <span className={`num-value block text-h2 ${e.price === 0 ? "text-success-ink" : "text-ink"}`}>{e.price === 0 ? tlist("free") : formatINR(e.price, locale)}</span>
+                        {e.seats_left !== null && <span className={`block text-small font-semibold ${e.seats_left === 0 ? "text-warn-ink" : "text-success-ink"}`}>{e.seats_left === 0 ? tev("full") : tlist("seatsLeft", { count: e.seats_left })}</span>}
                       </span>
                     </Link>
                   </li>
@@ -340,6 +348,9 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <CatalogSection catalog={catalog} kind={catKind} host={host ?? page.name} tower={page.location_kind === "tower" ? page.tower : null} awayText={awayText} photoBase={supabaseConfig()?.url ?? null} pageId={page.id} />
           )}
 
+          {!fromHost && <SafariHint />}
+          {offers && facts}
+
           {page.bio && (
             <section>
               <h2 className="font-display text-h2 text-ink">{t("about")}</h2>
@@ -351,26 +362,25 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <section>
               {/* One fact per line, under a visible "Host states" heading (her words, attributed): the single
                   run-on line was hard to scan in sunlight (S7b audit). */}
-              <div className="rounded-card bg-sand p-4">
-                <h2 className="text-small font-semibold text-ink-2">{t("hostStatesN")}</h2>
-                <ul className="mt-1 space-y-1 text-small text-ink" data-testid="host-states">
-                  {states.map((st) => (
-                    <li key={st}>{st}</li>
-                  ))}
-                </ul>
-              </div>
+              <h2 className="font-display text-h2 text-ink">{t("hostStatesN")}</h2>
+              <ul className="mt-1 space-y-1 text-body text-ink-2" data-testid="host-states">
+                {states.map((st) => (
+                  <li key={st.item}>
+                    {tStates("answer", { item: st.item, answer: "" }).trimEnd()} <span className="font-semibold text-ink">{st.answer}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
-          {!tc && user && <RecommendButton id={page.id} back={pagePath(page.code, page.name)} />}
+          {!fromHost && user && <RecommendButton id={page.id} back={here} />}
 
           <section className="space-y-2 border-t border-line pt-5">
-            <ShareButtons url={url} name={page.name} source="wa" quiet />
+            <ShareButtons url={url} name={page.name} source="wa" slim />
+            <Link href="/" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
+              {t("home")}
+            </Link>
           </section>
-
-          <Link href="/" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
-            {t("home")}
-          </Link>
           {/* S7c: plain links to the legal pages (no JS). */}
           <nav aria-label={tl("footerLabel")} className="flex flex-wrap items-center gap-x-1 text-small text-ink-3" data-testid="legal-footer">
             <a href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 underline underline-offset-4">{tl("footerTerms")}</a>
@@ -381,7 +391,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <span aria-hidden>·</span>
             <a href="/host-agreement" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerHost")}</a>
             {/* S12a Part 6: quiet, at the very foot, far from the WhatsApp button. Not on the host's own preview. */}
-            {!fromHost && trep && (
+            {trep && (
               <>
                 <span aria-hidden>·</span>
                 <a href={`/report/${page.code}`} className="inline-flex min-h-11 items-center px-1 underline underline-offset-4" data-testid="report-link">{trep("link")}</a>
@@ -414,7 +424,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               />
             ) : (
               <Link
-                href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
+                href={signIn}
                 data-testid="signin-to-request"
                 className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white"
               >
@@ -436,7 +446,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               />
             ) : (
               <Link
-                href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
+                href={signIn}
                 data-testid="signin-to-order"
                 className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white"
               >
@@ -444,28 +454,43 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               </Link>
             )
           ) : first ? (
-            <div className="space-y-1">
+            <div className="flex flex-wrap gap-2">
               <TrialButton
-                label={tr2("cta", { when: slotShort(first, locale) })}
-                signInHref={user ? null : `/signin?next=${encodeURIComponent(`${pagePath(page.code, page.name)}?trial=1`)}`}
-                autoOpen={sp?.trial === "1"}
+                href={trialWay(here, "1", !!user)}
+                autoOpen={sp?.trial === "1" || sp?.trial === "send"}
                 sheet={{
+                  page: { code: page.code, name: page.name, to: here },
                   batches: trials.batches,
                   firstBatch: first.batch,
                   host,
                   children: savedChildren,
-                  hasPhone: Boolean(user?.phone),
-                  mobileHref: `/trial/mobile?next=${encodeURIComponent(`${pagePath(page.code, page.name)}?trial=1`)}`,
+                  who: asker ? phoneKey(asker.session.userId) : null,
+                  agreed,
+                  ready: agreed && !!asker?.phone,
+                  arrived: sp?.trial === "send",
+                  alerts: { mode: pushMode(), publicKey: vapidPublicKey() },
                   locale,
                 }}
-              />
-              {user && host && <ContactButton quiet code={page.code} label={tr2("orWhatsApp", { name: host })} />}
+              >
+                <span className="text-body leading-tight">{tr2("book")}</span>
+                <span className="mt-0.5 text-small leading-tight">
+                  <Dotted text={firstDay} />
+                </span>
+              </TrialButton>
+              {user ? (
+                <ContactButton beside={whatsappWord} code={page.code} label={askHost} />
+              ) : (
+                <Link href={signIn} className={BESIDE} aria-label={askHost} data-testid="signin-to-message">
+                  <MessageCircle className="size-5 shrink-0" aria-hidden />
+                  <span>{whatsappWord}</span>
+                </Link>
+              )}
             </div>
           ) : user ? (
-            <ContactButton code={page.code} label={page.type === "event" ? t("askWhatsApp") : host ? t("whatsapp", { name: host }) : t("whatsappNoName")} />
+            <ContactButton code={page.code} label={page.type === "event" ? t("askWhatsApp") : askHost} />
           ) : (
             <Link
-              href={`/signin?next=${encodeURIComponent(pagePath(page.code, page.name))}`}
+              href={signIn}
               data-testid="signin-to-message"
               className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white"
             >
@@ -473,7 +498,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </Link>
           )
         }
-        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote") : tcat("pubNote", { name: host ?? "" })) : menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? tr2("reassure") : user ? t("whatsappReassure") : t("signInReassure")}
+        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote") : tcat("pubNote", { name: host ?? "" })) : menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? (user ? tr2("reassure") : tr2("reassureGuest")) : user ? t("whatsappReassure") : t(batches.some((b) => b.fee > 0) ? "signInPay" : "signInReassure")}
       />
     </>
   );

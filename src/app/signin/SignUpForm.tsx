@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
 import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { Switch } from "@/components/aangan/Switch";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { setLocale } from "@/i18n/actions";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { cn } from "@/lib/utils";
 import { afterSignInStep, loadHostDraft, loadResident, localAnswers, saveResident } from "@/lib/onboarding/local";
+import { goesByItself, onKept, peekTrial, sendNow } from "@/lib/trials/kept";
 import { BLOCKS, isTower, towersInBlock, type Block } from "@/lib/society";
 import { postSignUp, saveSignUp } from "./actions";
 
@@ -50,8 +51,11 @@ type Missing = { first?: "needFirst" | "number"; adult?: boolean; terms?: boolea
  *
  * The boxes belong to the browser, not to React: whatever was typed or ticked before the scripts came stays, and is
  * read from the form itself. Before that moment the button posts the form (postSignUp).
+ *
+ * R3a: when this button also sends the trial request that waits on the phone, it says so (Aditya, 26 Dec 2026). The
+ * button's words stand outside the recorded wording of the choices.
  */
-export function SignUpForm({ name }: { name: { first: string; last: string } | null }) {
+export function SignUpForm({ name, sends = false }: { name: { first: string; last: string } | null; /** R3a: a trial request may be waiting, and nothing else is missing. The phone says whether it really is. */ sends?: boolean }) {
   const t = useTranslations("consent");
   const tn = useTranslations("name");
   const tt = useTranslations("tower");
@@ -64,6 +68,8 @@ export function SignUpForm({ name }: { name: { first: string; last: string } | n
   const [missing, setMissing] = useState<Missing>({});
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
+  const waiting = useSyncExternalStore(onKept, () => goesByItself(peekTrial()), () => true);
+  const send = sends && waiting;
 
   useEffect(() => {
     const form = box.current;
@@ -95,6 +101,7 @@ export function SignUpForm({ name }: { name: { first: string; last: string } | n
     const first = need.first ? "first" : need.adult ? "adult" : need.terms ? "terms" : null;
     if (first) return show(first);
     const tower = isTower(text("tower")) ? text("tower") : null;
+    if (send) sendNow();
     start(async () => {
       // This box is the answer now. An older one on the phone would come back into the account with the next step.
       if (name && loadResident().tower) saveResident({ ...loadResident(), tower: null });
@@ -246,7 +253,7 @@ export function SignUpForm({ name }: { name: { first: string; last: string } | n
       {/* After the choices, not pinned over them: nobody is asked to agree to something still below the screen. */}
       <div className="mt-6">
         <Button type="submit" disabled={pending} aria-busy={pending}>
-          {t("cta")}
+          {t(send ? "ctaSend" : "cta")}
         </Button>
         <p className="mt-2 text-center text-small text-ink-3">{t("reassure")}</p>
       </div>

@@ -53,8 +53,9 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
    "Ages 5–10"; the feed filter matches any overlap; a trial outside the range warns "Book anyway?" and the host sees the
    child's age group.
 6. **Parent**: My activities → class page → attendance and fees for their child; tell the host about leave.
-   **Free trial (S10)**: listing page → "Book free trial · Thu 4:30 PM" → (sign in, add mobile if needed) → sheet: day,
-   child first name + age band, consent box → Request trial → host Accepts on Trial requests → parent sees the host's tower +
+   **Free trial (S10, R3a)**: listing page → "Book free trial" with its day → sheet: day, child first name + age band, consent
+   box → Request trial → (sign in: mobile, code, name and ticks; Google and email also add a mobile) → sent by itself.
+   Until the parent has agreed, the request waits on that phone only, for one day at most → host Accepts on Trial requests → parent sees the host's tower +
    flat + note in My activities → after the class the host taps Enrol → the child is on the class list, first due shows.
    S10c: the accepted trial has "WhatsApp {host}" to agree details (the parent's number never goes to the host).
    **Class cancelled (S13g1)**: the host cancels, sets a holiday, changes the time or ends the class → Aangan alerts the person
@@ -138,7 +139,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/event/[id]` | Event (S13d1) | anyone with the link | name, dates, tower or clubhouse, who it's for, price, "N seats left" / "Full", host's first name, Share, Report. Going (adults, children) needs sign-in and a mobile; Interested only sign-in. Never who or how many are going. Off, paused or cancelled = "not here", except for people who said Going. S13d2: a competition says "Competition". A parent who is Going with children gets **Enter your child**: first name + one unticked box (`child-4`), until 7 days after the event; their own entries with the result, the certificate and Take back. Never how many entered, a name or a result for anyone else |
 | `/event/certificate/[entry]` | Certificate (S13d2) | only the parent who made the entry | child's first name, "Took part in" / "1st place in", event, date, "Recorded by {host}, {page}", Tulip Violet. **Save certificate** draws a picture on the phone (`aangan-certificate.jpg`). Everyone else, the host and the admin included: "not here". Gone 90 days after the event |
 | `/host/trial` | Free first class switch + note (S10) | host | from My page |
-| `/trial/mobile` | Add mobile before a trial (S10) | resident | sets the return step, then the sign-in mobile screen |
+| `/trial/mobile` | Add mobile before a trial (S10) | resident | R3a: someone signed in without a mobile or halfway through sign-up passes here; sets the return step, then the sign-in mobile screen |
 | `/host/fees` | **Fees**, **Payments** or **Fees and payments** (R2b) | host | one list for all pages, a chip per page (`?p=<page>`), the month (`?m=`) for class fees, the last 30 days for orders, jobs and tiffin. Mark paid → UPI / Cash → Undo for 6 s · Parents say they paid · Remind all · Earlier months · Paid · No fee this month · one UPI ID per page · one Excel per page. A name opens the student card, or the order's details |
 | `/host/fees/pause?e=&m=` | Pause the fee (S13c) | host | monthly fees, part of one month; dates → sum → Save; frozen once paid, waived or "I've paid" |
 | `/host/message` | **Message** (R2b) | class host | one screen: what to say, the next batch chosen, the ready text, one button. `?batch=` opens that batch, `?kind=cancel` No class, `?kind=holiday` Holiday. S13g1: how many people have a free trial then is said after sending |
@@ -167,7 +168,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 Mark attendance: Undo bar (its code is fetched on the first touch of the screen), date / batch pickers and "Add a child
 from another day" (fetched when their button is pressed, then mounted closed so the tap only opens them). Home, Profile and
 My page: Need help sheet (same). Home: filters sheet (fetched on press; mounted on first open). Listing page (S10): trial
-sheet (fetched on press of "Book free trial", mounted closed). S11b: the Request / Order on WhatsApp sheet on service and made-at-home pages (fetched on press, then mounted). S13a: the "Help me set a price" sheet next to the batch fee, menu item and catalogue item price (fetched on press, warmed on touch). See ARCHITECTURE.md
+sheet (R3a: fetched when the finger comes down on "Book free trial", drawn at once); photos full size and the two order sheets the same way. S11b: the Request / Order on WhatsApp sheet on service and made-at-home pages (fetched on press, then mounted). S13a: the "Help me set a price" sheet next to the batch fee, menu item and catalogue item price (fetched on press, warmed on touch). See ARCHITECTURE.md
 decision log, 12 Dec 2026.
 
 

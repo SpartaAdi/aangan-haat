@@ -1,18 +1,24 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { onTap } from "@/lib/on-tap";
+import type { PhotoViewer as Viewer } from "./PhotoViewer";
 
-type Photo = { small: string; large: string; w: number | null; h: number | null };
+const PhotoViewer = onTap<ComponentProps<typeof Viewer>>(() => import("./PhotoViewer").then((m) => m.PhotoViewer));
+
+export type Photo = { small: string; large: string; w: number | null; h: number | null };
 
 /**
- * Hero gallery (aangan-ui §3): photos of the space at ~45% of the screen, native swipe with snap
- * points (no gesture JS), counter pill "1 / 6" in a contrast pill. First photo loads first.
+ * Photos of the space (aangan-ui §3; R3a): a band of about a fifth of the screen, so that price, days and seats stand
+ * under it on the first screen. A tap opens all of them, whole and full size. Native swipe with snap points (no gesture
+ * JS), counter pill "1 / 6". First photo loads first.
  */
 export function Gallery({ photos, title, empty }: { photos: Photo[]; title: string; /** V2a: the "No photo yet" hero, rendered by the page (category tint + icon). */ empty: ReactNode }) {
   const t = useTranslations("pub");
   const row = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  const [full, setFull] = useState<number | null>(null);
 
   if (photos.length === 0) return empty;
 
@@ -28,14 +34,14 @@ export function Gallery({ photos, title, empty }: { photos: Photo[]; title: stri
       <div
         ref={row}
         onScroll={onScroll}
-        className="snap-row flex h-[45dvh] max-h-[520px] min-h-[240px] overflow-x-auto bg-sand"
+        className="snap-row flex h-[21svh] max-h-[220px] min-h-[104px] overflow-x-auto bg-sand"
         role="region"
         aria-roledescription="carousel"
         aria-label={title}
         tabIndex={0}
       >
         {photos.map((p, i) => (
-          <div key={p.large} className="h-full w-full shrink-0 snap-center" role="group" aria-label={t("photoCount", { n: i + 1, total: photos.length })}>
+          <button key={p.large} type="button" onPointerDown={PhotoViewer.warm} onClick={() => setFull(i)} className="h-full w-full shrink-0 snap-center" aria-label={t("photoOpen", { n: i + 1 })} data-testid="photo">
             {/* eslint-disable-next-line @next/next/no-img-element -- public storage files, two sizes; no Vercel image service (ARCHITECTURE §1) */}
             <img
               src={p.small}
@@ -49,17 +55,18 @@ export function Gallery({ photos, title, empty }: { photos: Photo[]; title: stri
               decoding="async"
               className="size-full object-cover"
             />
-          </div>
+          </button>
         ))}
       </div>
       {photos.length > 1 && (
         <span
           aria-live="polite"
-          className="absolute right-3 bottom-3 rounded-pill border border-white/30 bg-ink/70 px-2.5 py-1 text-small font-semibold text-white tabular-nums"
+          className="pointer-events-none absolute right-3 bottom-3 rounded-pill border border-white/30 bg-ink/70 px-2.5 py-1 text-small font-semibold text-white tabular-nums"
         >
           {t("photoCount", { n: index + 1, total: photos.length })}
         </span>
       )}
+      {full !== null && <PhotoViewer photos={photos} start={full} title={title} onClose={() => setFull(null)} />}
     </div>
   );
 }

@@ -291,7 +291,7 @@ test.describe("S4 · host page", () => {
     expect(new URL(p.url()).pathname).toBe(`/p/${code}/${slug}`);
     await expect(p.getByRole("heading", { name: pageName, level: 1 })).toBeVisible();
     speedBound(Date.now() - started, 5_000, "public page opens"); // local sanity bound; the 2 s goal is checked on the phone
-    await expect(p.getByTestId("language-bar")).toBeVisible();
+    await expect(p.getByTestId("hindi-offer")).toBeVisible(); // R3a: one quiet line in place of the two-language bar
     await expect(p.getByText("Tower B2")).toBeVisible();
     await expect(p.getByText("by Priya")).toBeVisible();
     // S7b: one fact per line under a visible "Host states" heading.
@@ -327,8 +327,8 @@ test.describe("S4 · host page", () => {
     expect(new URL(p.url()).pathname).toBe(`/p/${code}/${slug}`);
     await p.goto(`/p/${code}`);
     expect(new URL(p.url()).pathname).toBe(`/p/${code}/${slug}`);
-    // Language bar → Hindi, then the page reads in Hindi without sideways scroll.
-    await p.getByTestId("language-bar").getByRole("button", { name: "हिंदी" }).click();
+    // "हिंदी में देखें" → Hindi, then the page reads in Hindi without sideways scroll.
+    await p.getByTestId("hindi-offer").click();
     await expect(p.getByTestId("signin-to-message")).toContainText("साइन इन करके");
     // "When" is read in the viewer's language (days from the picks); the host's own note stays as she wrote it.
     await expect(p.getByText("सोम, बुध, शुक्र · 4:30–5:30 PM · Closed on festival days")).toBeVisible();
@@ -344,7 +344,7 @@ test.describe("S4 · host page", () => {
       await route.fulfill({ status: 200, body: "ok" });
     });
     await n.page.goto(`/p/${code}/${slug}`);
-    await expect(n.page.getByTestId("language-bar")).toHaveCount(0); // language already chosen
+    await expect(n.page.getByTestId("hindi-offer")).toHaveCount(0); // language already chosen
     await n.page.getByTestId("whatsapp-host").click();
     await expect.poll(() => opened).toContain(`https://wa.me/91${digits(host.mobile)}?text=`);
     expect(decodeURIComponent(opened)).toContain(`Hi Priya, I saw your page "${pageName}" on Aangan Haat.`);
