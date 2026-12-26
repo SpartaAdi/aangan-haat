@@ -12,6 +12,7 @@ import { newBatch, newPage } from "./r2b-seed";
  *  3. Words and ticks from before the page's scripts have loaded are kept, and the button works without them.
  *  4. Whoever stopped halfway goes on where they stopped; whoever agreed is never asked again.
  *  5. The tower may be left out, and nobody sees it who couldn't before.
+ *  6. On a slow connection the screen is there before the page's code (iPhones showed a white screen until R3a).
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase");
 
@@ -181,6 +182,18 @@ test("R3a-5 · the button works before the page is ready too, and still not with
   await expect.poll(() => logged(mobile)).toBe("adult_declaration|true|launch-1|en alerts|false|launch-1|en terms_privacy|true|launch-1|en");
   expect(row(mobile, "p.full_name")).toBe("Kavita");
   await expect(p).not.toHaveURL(/\/signin\/name/);
+});
+
+test("R3a-12 · slow connection: the screen is drawn before the page's code has arrived, also on an iPhone", async ({ context, baseURL }) => {
+  await returning(context, baseURL!);
+  const p = await context.newPage();
+  await slowScripts(p); // no script file ever arrives
+  for (const path of ["/", "/signin", "/signin/email", "/terms"]) {
+    await p.goto(path, { waitUntil: "commit" });
+    await expect(p.getByRole("heading", { level: 1 }).first(), path).toBeVisible();
+    // Something is on the glass: a browser that draws nothing yet never gives a frame.
+    expect(await Promise.race([p.evaluate(() => new Promise((d) => requestAnimationFrame(() => d("drawn")))), new Promise((d) => setTimeout(() => d("white screen"), 5000))]), path).toBe("drawn");
+  }
 });
 
 test("R3a-6 · stopped halfway: a name but no yes gets the choices alone; a yes but no name gets the name alone, never the ticks again", { tag: "@critical" }, async ({ browser, baseURL }) => {

@@ -1,5 +1,5 @@
 // Honest JS weight per route: every same-origin script fetched until idle, gzip -9.
-// Usage: pnpm build && pnpm start -p 3200, then: node scripts/measure-js.mjs http://localhost:3200 /signin /signin/phone
+// Usage: pnpm build && pnpm start -p 3200, then: node scripts/measure-js.mjs http://localhost:3200 / /signin
 // LIST=1 lists each chunk; SEND=1 also taps "Send code by SMS" on the phone screen.
 import { chromium, devices } from "@playwright/test";
 import { gzipSync } from "node:zlib";
@@ -7,7 +7,7 @@ const base = process.argv[2]; const paths = process.argv.slice(3);
 const browser = await chromium.launch();
 for (const p of paths) {
   const ctx = await browser.newContext({ ...devices["Pixel 5"] });
-  await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }, { name: "aangan_onboarded", value: "1", url: base }]);
+  await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }]);
   const page = await ctx.newPage();
   const sizes = new Map();
   page.on("console", (m) => console.log("   CONSOLE", m.type(), m.text().slice(0, 200)));

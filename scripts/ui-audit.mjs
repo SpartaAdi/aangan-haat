@@ -57,9 +57,9 @@ function totp(base32, at = Date.now()) {
 
 async function signIn(mobile, first, last) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
-  await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }, { name: "aangan_onboarded", value: "1", url: base }]);
+  await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }]);
   const p = await ctx.newPage();
-  await p.goto(base + "/signin/phone");
+  await p.goto(base + "/signin");
   await p.getByLabel("Mobile number").fill(mobile);
   await p.getByRole("button", { name: "Send code by SMS" }).click();
   await p.getByText("We sent a code to").waitFor();
@@ -67,8 +67,6 @@ async function signIn(mobile, first, last) {
   await p.waitForURL("**/signin/name");
   await p.getByLabel("First name").fill(first);
   await p.getByLabel("Last name").fill(last);
-  await p.getByRole("button", { name: "Continue" }).click();
-  await p.waitForURL("**/signin/consent");
   await p.getByLabel("I am 18 or older").check({ force: true });
   await p.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
   await p.getByRole("button", { name: "Agree and continue" }).click();
@@ -301,13 +299,8 @@ for (const [i, stars] of [5, 5, 4, 5, 4, 5].entries()) {
 // ---------------------------------------------------------------------------------------------------------------------
 const guest = null;
 const list = [
-  ["welcome", guest, "/welcome", { fresh: true }],
-  ["onboarding", guest, "/onboarding", { fresh: true }],
-  ["onboarding-resident", guest, "/onboarding/resident", { fresh: true }],
-  ["onboarding-host", guest, "/onboarding/host", { fresh: true }],
-  ["language", guest, "/language", { fresh: true }],
+  ["onboarding-host", guest, "/onboarding/host"],
   ["signin", guest, "/signin"],
-  ["signin-phone", guest, "/signin/phone"],
   ["signin-email", guest, "/signin/email"],
   ["home-guest", guest, "/"],
   ["public-page", guest, `/p/${code}`],
@@ -525,7 +518,6 @@ for (const env of ENVS) {
     const height = env.width <= 320 ? 640 : phone ? 844 : 900;
     const ctx = await browser.newContext({ hasTouch: phone, isMobile: phone, viewport: { width: env.width, height }, storageState: who ? state.states[who] : undefined });
     const cookies = [{ name: "NEXT_LOCALE", value: env.locale, url: base }, { name: "aangan_text", value: env.text ?? "normal", url: base }];
-    if (!opts?.fresh) cookies.push({ name: "aangan_onboarded", value: "1", url: base });
     await ctx.addCookies(cookies);
     const page = await ctx.newPage();
     const r = { path };

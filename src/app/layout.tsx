@@ -53,6 +53,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} data-text={textSize}>
       <body>
+        {/*
+          R3a: iPhones (WebKit) draw nothing while a page's code is still loading, unless the page already holds a
+          picture of more than 32 × 32 px; words don't count. On a slow connection the screen stayed white until all code
+          was there, while Android showed it at once. This empty shape is that picture. Test: r3a-signup.spec.ts, R3a-4.
+        */}
+        <svg width="40" height="40" aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0" />
         <NextIntlClientProvider>
           {children}
           <ToasterLazy />

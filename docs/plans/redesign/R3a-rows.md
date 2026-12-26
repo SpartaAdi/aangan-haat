@@ -46,7 +46,7 @@ trial sheet from the code of its own start, before it changes them.
 | Today's row, button or line | New place |
 |---|---|
 | Back · हिं A+ | Same |
-| What you were doing: "To book your trial class" and five more | Same, and "To save this page" is new |
+| What you were doing: "To book your trial class" and five more | Same, and "To save pages" is new |
 | "Sign in" · "To join, save and order. It takes a minute." | Same |
 | Host: "Sign in to save your page" · "Your draft is ready. Sign in once and it's saved to your account." | Same |
 | "It's been a year since you last signed in on this phone…" | Same |
@@ -59,7 +59,7 @@ trial sheet from the code of its own start, before it changes them.
 | "No passwords. We send a 6-digit code instead." | Same |
 | Code: "We sent a code to +91 …", Change number, six boxes, filled from the SMS, wrong or old code, "Resend in 30 s", "Send a new code" | Same, on the same screen; Google and email step aside |
 | Code can't be sent: Google and email in its place, the code for support | Same |
-| `/signin/phone` | Opens the sign-in screen, with what it carried |
+| `/signin/phone` | Opens the sign-in screen, with what it carried (`?as=host`, `?next=…`) |
 
 ## Name, tower and ticks: one screen
 | Today's row, button or line | New place |
