@@ -252,6 +252,18 @@ describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () =>
     expect(send("fee_marked", { method: "upi", from: "today", name: "Aarav", amount: 1500, enrollment: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f" })).toEqual({ token: "k", distinct_id: "d", method: "upi", from: "today" });
     expect(send("fee_marked", { method: "Neha gave cash", from: "/host/fees" })).toEqual({ token: "k", distinct_id: "d" });
   });
+  it("R3a: the fixed words for \"from\" get through the whole adapter, for two events only; a leave date never does", () => {
+    const seen = (event: string, props: Record<string, unknown>) => {
+      const a = new FakeAnalyticsAdapter();
+      a.track(event, props);
+      return a.events[0]!.props;
+    };
+    for (const from of ["fees", "today", "card"]) expect(seen("fee_marked", { method: "upi", from })).toEqual({ method: "upi", from });
+    for (const from of ["link", "app", "unknown"]) expect(seen("trial_requested", { from })).toEqual({ from });
+    for (const from of ["2026-12-28", "Meera", "/p/abc", "fees today", "", 5, null, ["fees"]]) expect(seen("fee_marked", { from }), String(from)).toEqual({});
+    expect(seen("trial_requested", { from: "fees", child: "Aarav", to: "2026-12-30", batch: "x" })).toEqual({});
+    for (const event of ["notice_sent", "attendance_marked", "toString", "__proto__"]) expect(seen(event, { from: "today" }), event).toEqual({});
+  });
   it("help_opened: the screen's name", () => {
     expect(send("help_opened", { screen: "host-fees", text: "help me" })).toEqual({ token: "k", distinct_id: "d", screen: "host-fees" });
     expect(send("help_opened", { screen: "Neha Dance" })).toEqual({ token: "k", distinct_id: "d" });

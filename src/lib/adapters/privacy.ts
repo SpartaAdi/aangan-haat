@@ -44,6 +44,23 @@ export function sanitizeProps(props: Record<string, unknown> = {}): SafeProps {
   return out;
 }
 
+/**
+ * "from" is the first day of a child's leave (S6b), so sanitizeProps drops it everywhere. Two usage counts may say
+ * where a tap happened, in one of these fixed words and nothing else (Aditya, 26 Dec 2026, R3a).
+ */
+const FROM_WORDS: Record<string, readonly string[]> = {
+  fee_marked: ["fees", "today", "card"],
+  trial_requested: ["link", "app", "unknown"],
+};
+
+/** What a usage count may carry: sanitizeProps, plus the approved word for "from". */
+export function eventProps(event: string, props: Record<string, unknown> = {}): SafeProps {
+  const out = sanitizeProps(props);
+  const from = props.from;
+  if (typeof from === "string" && Object.hasOwn(FROM_WORDS, event) && FROM_WORDS[event]!.includes(from)) out.from = from;
+  return out;
+}
+
 /** Strips query strings and ids-looking path segments from a URL path. */
 export function sanitizePath(path: string): string {
   const [p = "/"] = path.split(/[?#]/);
