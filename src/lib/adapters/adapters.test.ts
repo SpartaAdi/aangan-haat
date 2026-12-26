@@ -260,7 +260,7 @@ describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () =>
     };
     for (const from of ["fees", "today", "card"]) expect(seen("fee_marked", { method: "upi", from })).toEqual({ method: "upi", from });
     for (const from of ["link", "app", "unknown"]) expect(seen("trial_requested", { from })).toEqual({ from });
-    for (const from of ["2026-12-28", "Meera", "/p/abc", "fees today", "", 5, null, ["fees"]]) expect(seen("fee_marked", { from }), String(from)).toEqual({});
+    for (const from of ["2026-12-28", "Meera", "/p/abc", "fees today", "fees\n", "", 5, null, ["fees"]]) expect(seen("fee_marked", { from }), String(from)).toEqual({});
     expect(seen("trial_requested", { from: "fees", child: "Aarav", to: "2026-12-30", batch: "x" })).toEqual({});
     for (const event of ["notice_sent", "attendance_marked", "toString", "__proto__"]) expect(seen(event, { from: "today" }), event).toEqual({});
   });

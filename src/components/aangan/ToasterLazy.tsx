@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ComponentType } from "react";
-import { TOAST_HOST_EVENT } from "@/lib/toast";
+import { TOAST_HOST_EVENT } from "@/lib/toast-event";
 
 /**
  * Sonner (~9 KB gz) downloads only when the first toast is shown, not on every page.

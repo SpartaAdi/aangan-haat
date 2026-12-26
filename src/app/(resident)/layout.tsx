@@ -6,7 +6,7 @@ import { hasHostToday } from "@/lib/host/load";
 
 /**
  * Home, Saved, My activities, Profile share the bottom nav, which stays put between taps.
- * In host view, with a page that has a Today, the host bar (Today · Your page · More) shows instead.
+ * In host view, with a page that has a Today, the host bar shows instead.
  */
 export default async function ResidentLayout({ children }: { children: ReactNode }) {
   const account = await loadAccount().catch(() => null);

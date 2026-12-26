@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { getAnalytics } from "@/lib/adapters/analytics";
+import { track } from "@/lib/adapters/analytics/track";
 import { claim, mayAsk, notNow } from "@/lib/prompts/queue";
 import { AskCard, askNo, askYes } from "./prompts/AskCard";
 
@@ -56,7 +56,7 @@ export function InstallPrompt({ className, onSettled }: { className?: string; /*
     const show = (m: Mode) => {
       if (isStandalone() || closedForGood() || !claim("install")) return false;
       setMode(m);
-      getAnalytics().track("prompt_shown", { prompt: "install", answer: "shown" });
+      track("prompt_shown", { prompt: "install", answer: "shown" });
       return true;
     };
     const onPrompt = (e: Event) => {
@@ -66,7 +66,7 @@ export function InstallPrompt({ className, onSettled }: { className?: string; /*
     };
     const onInstalled = () => {
       setMode("hidden");
-      getAnalytics().track("app_installed");
+      track("app_installed");
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
@@ -80,7 +80,7 @@ export function InstallPrompt({ className, onSettled }: { className?: string; /*
 
   if (mode === "hidden") return null;
 
-  const answer = (a: "yes" | "not_now") => getAnalytics().track("prompt_shown", { prompt: "install", answer: a });
+  const answer = (a: "yes" | "not_now") => track("prompt_shown", { prompt: "install", answer: a });
   const later = () => {
     notNow("install");
     answer("not_now");
@@ -91,7 +91,7 @@ export function InstallPrompt({ className, onSettled }: { className?: string; /*
     if (mode === "android" && deferred.current) {
       await deferred.current.prompt();
       const { outcome } = await deferred.current.userChoice;
-      getAnalytics().track("install_prompt", { outcome });
+      track("install_prompt", { outcome });
       deferred.current = null;
       if (outcome === "dismissed") notNow("install");
       setMode("hidden");

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
-import { passkeyOfferDue } from "@/components/aangan/PasskeyOfferSlot";
+import { passkeyOfferDue } from "@/lib/auth/passkey-offer";
 import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
 import { HindiOffer } from "@/components/aangan/HindiOffer";
 import { ModePill } from "@/components/aangan/ModePill";
