@@ -40,9 +40,7 @@ test("Cancel on the name screen backs out; nothing is kept before consent", asyn
   await page.getByText("We sent a code to").waitFor();
   await page.getByLabel("Enter the 6-digit code").fill("123456");
   await page.waitForURL("**/signin/name");
-  await page.getByLabel("First name").fill("Temp");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL("**/signin/consent");
+  await page.getByLabel("First name").fill("Temp"); // R3a: typed on the same screen as the choices, not sent yet
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/profile");

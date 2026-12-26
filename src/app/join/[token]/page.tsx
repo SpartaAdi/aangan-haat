@@ -5,6 +5,7 @@ import Link from "next/link";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { SafariHint } from "@/components/aangan/SafariHint";
 import { TopBar } from "@/components/aangan/TopBar";
+import { HindiOffer } from "@/components/aangan/HindiOffer";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { allow, clientIp } from "@/lib/auth/phone-guard";
@@ -44,6 +45,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
       <TopBar title={t("bar")} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-4 pb-12">
         <SafariHint />
+        <HindiOffer />
         {body}
         <HelpButton className="w-full" />
       </main>

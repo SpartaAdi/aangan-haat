@@ -326,7 +326,6 @@ test.describe("S9 · resident discovery", () => {
     await p.waitForURL("**/signin**");
     await codeGap(ritu.mobile);
     expect(new URL(p.url()).searchParams.get("next")).toBe(`/saved?add=${danceCode}`);
-    if (!new URL(p.url()).pathname.startsWith("/signin/phone")) await p.locator('a[href^="/signin/phone"]').first().click();
     await signInWithMobile(p, ritu.mobile);
     await p.waitForURL((u) => u.pathname === "/saved");
     await expect(p.getByTestId("saved-list")).toContainText(DANCE);
@@ -357,7 +356,6 @@ test.describe("S9 · resident discovery", () => {
     await p.getByTestId("demand-send").click();
     await p.waitForURL("**/signin**");
     await codeGap(neha.mobile);
-    if (!new URL(p.url()).pathname.startsWith("/signin/phone")) await p.locator('a[href^="/signin/phone"]').first().click();
     await signInWithMobile(p, neha.mobile);
     await p.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("ask") === "Kite making");
     await expect(p.getByTestId("demand-text")).toHaveValue("Kite making");

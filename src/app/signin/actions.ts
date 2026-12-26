@@ -5,10 +5,12 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
+import { setLocale } from "@/i18n/actions";
+import { LOCALE_COOKIE } from "@/i18n/config";
 import type { AuthFailure } from "@/lib/adapters/auth";
 import { auth, currentStep, loadAccountFresh, readIntent } from "@/lib/auth/account";
-import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, ONBOARDED_COOKIE, STEP_PATH, TEXT_SIZE_COOKIE, safeNext, type SignInIntent } from "@/lib/auth/flow";
-import { CONSENT_VERSION, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/consent";
+import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, STEP_PATH, TEXT_SIZE_COOKIE, safeNext, type SignInIntent } from "@/lib/auth/flow";
+import { CONSENT_VERSION, OPTIONAL_PURPOSES, hasRequiredConsent, type OptionalPurpose } from "@/lib/consent";
 import { asksAudience } from "@/lib/onboarding/catalog";
 import { contentProblem, contentRefused } from "@/lib/host/content";
 import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
@@ -17,6 +19,8 @@ import { allow, claimToken, clientIp, countEvent, countEventLater } from "@/lib/
 import { completeWithToken, type PhoneKind } from "@/lib/auth/phone-token";
 import { passkeySignInOffered, type PasskeyFailure } from "@/lib/auth/passkey";
 import { isCredentialJSON, isChallengeId, setPasskeyHint } from "@/lib/auth/passkey-server";
+import { clearGoogleHint } from "@/lib/auth/google-hint";
+import { isTower } from "@/lib/society";
 import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PAGE_COOKIE } from "@/lib/host/load";
@@ -97,7 +101,10 @@ async function finishWithToken(input: { idToken: string; phone: string }, kind: 
 export async function completePhoneSignIn(input: { idToken: string; phone: string; as?: string; next?: string; local?: LocalAnswers }): Promise<ActionResult> {
   const res = await finishWithToken(input, "sms");
   // Set here, not at "Send": a cookie change re-renders the page and the code box would lose focus.
-  if (res.ok) await rememberIntent(input.as, input.next);
+  if (res.ok) {
+    await rememberIntent(input.as, input.next);
+    await clearGoogleHint();
+  }
   return res.ok ? { ok: true, to: await nextPath(input.local) } : { ok: false, reason: res.reason };
 }
 
@@ -141,6 +148,7 @@ export async function passkeySignInFinish(input: { challengeId: string; credenti
     return { ok: false, reason: res.reason, detail: res.detail };
   }
   await countEvent("pk_signin_ok").catch(() => undefined);
+  await clearGoogleHint();
   await setPasskeyHint();
   await rememberIntent(input.as, input.next);
   return { ok: true, to: await nextPath(input.local) };
@@ -160,6 +168,7 @@ export async function verifyEmailCode(input: { email: string; code: string; loca
   const email = input.email.trim().toLowerCase();
   if (!EMAIL.test(email) || !CODE.test(input.code)) return { ok: false, reason: "invalid_input" };
   const res = await auth().verifyEmailCode(email, input.code);
+  if (res.ok) await clearGoogleHint();
   return res.ok ? { ok: true, to: await nextPath(input.local) } : res;
 }
 
@@ -167,48 +176,96 @@ export async function verifyEmailCode(input: { email: string; code: string; loca
 /** The first name shows on public pages, so a flat or phone number isn't a name. */
 const nameHasNumber = (name: string) => ["flat", "phone"].includes(contentProblem(null, name)?.kind ?? "");
 
+/** One spelling of the name for every way in: tidy spaces, at most 40 letters each and 80 with the space (the column's limit), no flat or phone number. */
+function tidyName(input: { first: string; last: string }): { name: string } | { problem: "name" | "number" } {
+  const first = String(input.first ?? "").trim().replace(/\s+/g, " ");
+  const last = String(input.last ?? "").trim().replace(/\s+/g, " ");
+  if (!first || first.length > 40 || last.length > 40 || first.length + last.length > 79) return { problem: "name" };
+  if (nameHasNumber(`${first} ${last}`)) return { problem: "number" };
+  return { name: [first, last].filter(Boolean).join(" ") };
+}
+
+/** The name alone: someone who agreed before and has no name. A new person's name comes with the choices (saveSignUp). */
 export async function saveName(input: { first: string; last: string; local?: LocalAnswers }): Promise<ActionResult | { ok: false; reason: "number" }> {
-  const first = input.first.trim().replace(/\s+/g, " ");
-  const last = input.last.trim().replace(/\s+/g, " ");
-  if (!first || first.length > 40 || last.length > 40) return { ok: false, reason: "invalid_input" };
-  if (nameHasNumber(`${first} ${last}`)) return { ok: false, reason: "number" };
+  const tidy = tidyName(input);
+  if ("problem" in tidy) return { ok: false, reason: tidy.problem === "number" ? "number" : "invalid_input" };
   const account = await loadAccountFresh();
   if (!account) return { ok: true, to: "/signin" };
   const supabase = await createSupabaseServer();
-  const { error } = await supabase.from("profile").update({ full_name: [first, last].filter(Boolean).join(" ") }).eq("id", account.session.userId);
+  const { error } = await supabase.from("profile").update({ full_name: tidy.name }).eq("id", account.session.userId);
   if (error) return { ok: false, reason: "unknown" };
   return { ok: true, to: await nextPath(input.local) };
 }
 
 /** Profile → Edit name (after sign-up). Same rules as the sign-up step; stays on Profile. */
 export async function updateName(input: { first: string; last: string }): Promise<{ ok: boolean; number?: boolean }> {
-  const first = String(input.first ?? "").trim().replace(/\s+/g, " ");
-  const last = String(input.last ?? "").trim().replace(/\s+/g, " ");
-  if (!first || first.length > 40 || last.length > 40) return { ok: false };
-  if (nameHasNumber(`${first} ${last}`)) return { ok: false, number: true };
+  const tidy = tidyName(input);
+  if ("problem" in tidy) return { ok: false, number: tidy.problem === "number" };
   const account = await loadAccountFresh();
   if (!account) return { ok: false };
   const supabase = await createSupabaseServer();
-  const { error } = await supabase.from("profile").update({ full_name: [first, last].filter(Boolean).join(" ") }).eq("id", account.session.userId);
+  const { error } = await supabase.from("profile").update({ full_name: tidy.name }).eq("id", account.session.userId);
   if (error) return { ok: false };
   revalidatePath("/", "layout");
   return { ok: true };
 }
 
-// ---------- consent ----------
-export async function saveConsent(input: { adult: boolean; terms: boolean; alerts: boolean; local?: LocalAnswers }): Promise<ActionResult> {
+// ---------- name + tower + consent: one screen (R3a) ----------
+export type SignUpInput = {
+  /** Asked only of someone who has no name yet. */
+  name?: { first: string; last: string; tower: string | null };
+  adult: boolean;
+  terms: boolean;
+  alerts: boolean;
+  local?: LocalAnswers;
+};
+
+/**
+ * "Agree and continue": the name (and the optional tower) with the three choices of the consent screen. The choices are
+ * logged exactly as before: one row each for adult_declaration, terms_privacy and alerts, with the wording and the
+ * language that stood on the screen. If the answer got lost and the person taps again, the choices aren't logged twice.
+ */
+export async function saveSignUp(input: SignUpInput): Promise<ActionResult | { ok: false; reason: "name" | "number" }> {
   // Adults only, and the Terms + Privacy Notice must be accepted: both are hard requirements.
   if (input.adult !== true || input.terms !== true) return { ok: false, reason: "invalid_input" };
+  const tidy = input.name ? tidyName(input.name) : null;
+  if (tidy && "problem" in tidy) return { ok: false, reason: tidy.problem };
   const account = await loadAccountFresh();
   if (!account) return { ok: true, to: "/signin" };
-  const locale = (await getLocale()) === "hi" ? "hi" : "en";
-  const row = (purpose: string, granted: boolean) => ({ purpose, granted, text_version: CONSENT_VERSION, locale });
+  if (!tidy && !account.fullName?.trim()) return { ok: false, reason: "name" };
+  const uid = account.session.userId;
   const supabase = await createSupabaseServer();
-  const { error } = await supabase
-    .from("consent")
-    .insert([row("adult_declaration", true), row("terms_privacy", true), row("alerts", input.alerts === true)]);
-  if (error) return { ok: false, reason: "unknown" };
+  if (tidy) {
+    const fields: Record<string, unknown> = { full_name: tidy.name };
+    const code = input.name?.tower;
+    if (typeof code === "string" && isTower(code)) {
+      const { data } = await supabase.from("tower").select("id").eq("code", code).maybeSingle();
+      if (data) fields.tower_id = data.id;
+    }
+    const { error } = await supabase.from("profile").update(fields).eq("id", uid);
+    if (error) return { ok: false, reason: "unknown" };
+  }
+  const alerts = input.alerts === true;
+  const already = hasRequiredConsent(account.consents) && account.consents.some((c) => c.purpose === "alerts" && c.granted === alerts);
+  if (!already) {
+    const locale = (await getLocale()) === "hi" ? "hi" : "en";
+    const row = (purpose: string, granted: boolean) => ({ purpose, granted, text_version: CONSENT_VERSION, locale });
+    const { error } = await supabase.from("consent").insert([row("adult_declaration", true), row("terms_privacy", true), row("alerts", alerts)]);
+    if (error) return { ok: false, reason: "unknown" };
+  }
   return { ok: true, to: await nextPath(input.local) };
+}
+
+/** The same button before the page's scripts have loaded: a plain form post. What the phone kept follows at /signin/finish. */
+export async function postSignUp(form: FormData): Promise<void> {
+  const text = (k: string) => String(form.get(k) ?? "");
+  const res = await saveSignUp({
+    name: form.has("first") ? { first: text("first"), last: text("last"), tower: text("tower") || null } : undefined,
+    adult: form.get("adult") === "yes",
+    terms: form.get("terms") === "yes",
+    alerts: false, // the switch needs the scripts: untouched means off
+  });
+  redirect(res.ok ? (res.to ?? "/") : "/signin");
 }
 
 // ---------- S12b · "We've updated our terms" ----------
@@ -271,7 +328,11 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
   }
 
   // Only write what changed (a returning person usually needs no writes at all).
-  const locale = (await getLocale()) === "hi" ? "hi" : "en";
+  // R3a: nobody is asked for a language first any more. On a new phone where none was chosen, the account's own language
+  // comes back (its screens and its messages), instead of turning a Hindi reader's account to English unasked.
+  const chosen = !!(await cookies()).get(LOCALE_COOKIE);
+  if (!chosen && account.profile.locale === "hi") await setLocale("hi");
+  const locale = chosen ? ((await getLocale()) === "hi" ? "hi" : "en") : account.profile.locale;
   const textSize = input.textSize === "large" ? "large" : "normal";
   const profileUpdate: Record<string, unknown> = {};
   if (account.profile.locale !== locale) profileUpdate.locale = locale;
@@ -333,7 +394,6 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
 
   const store = await cookies();
   const base = await cookieBase();
-  store.set(ONBOARDED_COOKIE, "1", { ...base, maxAge: YEAR });
   store.set(TEXT_SIZE_COOKIE, input.textSize === "large" ? "large" : "normal", { ...base, httpOnly: false, maxAge: YEAR });
   store.delete(INTENT_COOKIE);
   return { ok: true, to };

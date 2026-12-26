@@ -215,9 +215,7 @@ test("136 · the consent screen says who sees a flat, in English and Hindi; the 
   await signInWithMobile(p, randomMobile());
   await p.waitForURL("**/signin/name");
   await p.getByLabel("First name").fill("Asha");
-  await p.getByLabel("Last name").fill("Menon");
-  await p.getByRole("button", { name: "Continue" }).click();
-  await p.waitForURL("**/signin/consent");
+  await p.getByLabel("Last name").fill("Menon"); // R3a: the choices stand on this same screen
   await expect(p.getByText("Aangan never shows your flat number to neighbours or hosts, with one exception: if you're a host and accept a trial, the person who asked sees your flat.")).toBeVisible();
   await expect(p.getByText("Your flat number is never shown")).toHaveCount(0);
   await expectFits(p, info, "consent en");

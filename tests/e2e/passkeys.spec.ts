@@ -44,6 +44,8 @@ async function signOut(page: Page) {
 }
 
 const OFFER = "Sign in with Face ID or fingerprint next time?";
+/** "Added 7 Oct 2027". English (India) shortens September to four letters: "Added 7 Sept 2027". */
+const ADDED = /^Added \d{1,2} \w{3,4} \d{4}$/;
 const PK_BUTTON = "Sign in with Face ID / fingerprint";
 
 test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
@@ -69,7 +71,7 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     await page.goto("/profile/settings");
     const section = page.getByRole("region", { name: "Face ID & fingerprint" });
     await expect(section.getByText(/^(iPhone|Android phone|Computer)$/)).toBeVisible();
-    await expect(section.getByText(/^Added \d{1,2} \w{3} \d{4}$/)).toBeVisible();
+    await expect(section.getByText(ADDED)).toBeVisible();
     await expect(section.getByTestId("passkey-here")).toHaveText("This phone is set up.");
     await expect(section.getByRole("button", { name: "Add this device" })).toHaveCount(0);
 
@@ -99,7 +101,7 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     await signOut(page);
     const idle = watchRequests(page);
     await page.goto("/signin");
-    await expect(page.getByRole("link", { name: "Continue with mobile number" })).toBeVisible();
+    await expect(page.getByLabel("Mobile number")).toBeVisible();
     await idle(); // S-TEST: the screen has loaded its Face ID piece and decided (was an 800 ms sleep)
     await expect(page.getByRole("button", { name: PK_BUTTON })).toHaveCount(0);
     // A phone that still has the hint (passkey removed from another device): the old passkey is refused → quiet fallback.
@@ -109,14 +111,16 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     await expect(page.locator("main").getByRole("alert")).toContainText("Face ID sign-in was removed for this phone. Use a code instead.");
     await expect(page.locator("main").getByRole("alert")).toContainText("Error code for support: webauthn_");
     await expect(page).toHaveURL(/\/signin$/);
-    for (const name of ["Continue with Google", "Continue with mobile number", "Continue with email"]) {
+    for (const name of ["Continue with Google", "Continue with email"]) {
       await expect(page.getByRole("link", { name })).toBeVisible();
     }
+    await expect(page.getByLabel("Mobile number")).toBeVisible();
     // …and the browser forgot the hint, so next time there's no Face ID button here.
     expect((await context.cookies()).find((c) => c.name === "ah_pk")).toBeUndefined();
-    // A code still signs in.
-    await page.getByRole("link", { name: "Continue with mobile number" }).click();
-    await expect(page.getByLabel("Mobile number")).toBeVisible();
+    // A code still signs in: the box takes a number and sends the code.
+    await page.getByLabel("Mobile number").fill(randomMobile());
+    await page.getByRole("button", { name: "Send code by SMS" }).click();
+    await expect(page.getByText("We sent a code to")).toBeVisible();
   });
 
   test("1 · a RETURNING account signing in with an SMS code gets the offer on Home", async ({ browser, baseURL }) => {
@@ -138,7 +142,6 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     await returning(ctx, baseURL!);
     await faceId(ctx, page);
     await page.goto("/signin");
-    await page.getByRole("link", { name: "Continue with mobile number" }).click();
     await signInWithMobile(page, mobile);
     await page.waitForURL((u) => u.pathname === "/");
     await expect(page.getByRole("dialog", { name: OFFER })).toBeVisible();

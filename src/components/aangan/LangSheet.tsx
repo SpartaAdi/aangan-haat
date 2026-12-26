@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { setTextSize } from "@/app/onboarding/actions";
 import { Button } from "@/components/ui/button";
 import { setLocale } from "@/i18n/actions";
-import type { Locale } from "@/i18n/config";
+import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { BottomSheet } from "./BottomSheet";
 import { Segmented } from "./Segmented";
 
@@ -23,7 +23,8 @@ export function LangSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
   const [big, setBig] = useState(() => document.documentElement.dataset.text === "large");
 
   const chooseLang = (to: Locale) => {
-    if (to === lang) return;
+    // The language already shown counts as a choice too, once: "हिंदी में देखें" then stops asking.
+    if (to === lang && document.cookie.includes(`${LOCALE_COOKIE}=`)) return;
     setAsked({ to, from: current });
     start(async () => {
       try {

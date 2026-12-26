@@ -12,9 +12,10 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
 - One account can be resident and host. The pill in the top bar names the other side (**Host** or **Resident**) and changes sides in one tap; the last view is remembered. Children never sign in.
 
 ## Core flows (each ≤ 3 taps from its start screen)
-1. **First visit** → Welcome (3 cards) → "What brings you here?" → resident or host journey. Language and Bigger text can be
-   changed at any point (the small हिं A+ button in the top bar, or Profile / More).
-2. **Sign in** (no passwords): SMS code, email code, Google, or Face ID / fingerprint (passkey) → consent (first time) → name.
+1. **First visit (R3a, 26 Dec 2026)** → the page the person opened, at once, without questions. On a first visit "हिंदी में देखें" stands
+   under the title. Language and Bigger text can be changed at any point (the small हिं A+ button in the top bar).
+2. **Sign in** (no passwords): the mobile number first (SMS code), Google and email under it. Google stands first on a phone that
+   used it last, Face ID / fingerprint (passkey) on a phone that has it. Then, once: name, tower (optional) and the two ticks on one screen.
 3. **Resident discovers**: Home → one search or a category chip → compact card → listing page → free trial / WhatsApp the host.
    Save with the heart; Saved tab lists them. No results → "Didn't find it?" demand box.
 4. **Host sets up**: host journey builds the page first, signs in to save → page basics (bio, timings, photos, tower) →
@@ -80,12 +81,14 @@ New shared parts: the **हिं A+** button and its sheet (language, Bigger te
 second "Not now" is the last; consent, safety and "Is that you?" are never in that line); one date box that shows the day in
 words; friendly screens for a missing page, no internet and a screen that didn't open._
 _R2a (25 Dec 2026): the host's side has four tabs. Every row that moved, with its new place: `docs/plans/redesign/R2a-rows.md`._
+_R3a part 1 (26 Dec 2026): Home without questions, sign-in with the mobile first, name, tower and ticks on one screen, and a new
+weekly time that is true on every card. Every row with its new place: `docs/plans/redesign/R3a-rows.md`._
 _V2a (18 Dec 2026): look and feel only (colours, number style, CSS motion). No screen, flow, tap count or wording changed._
 Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab host bar (R2a; three tabs until 25 Dec 2026). "Guest" = signed out.
 
 | Route | Screen | Who | Notes |
 |---|---|---|---|
-| `/` | Home (S-08) | guest, resident | search, chips, feed; guest gets Sign in button |
+| `/` | Home (S-08) | guest, resident | search, chips, feed; guest gets Sign in button. R3a: "हिंदी में देखें" on a first visit; "Run something from home?" after the second card, not for a host; "Trending" from 40 live pages. A card whose class gets a new weekly time says "From Mon, 28 Dec: …" and names this week's class at the old time |
 | `/host/insights` | This month (S13a) | host | per chosen page: ≤ 4 cards from her own records; 1st–7th: last month's summary (Copy / Share / Excel); one published tip. From My page and More; not for event pages. V2b: the "Not marked paid" card = what Payments lists (last 30 days), the month only in the monthly summary |
 | `/host/ratings` | Ratings and milestones (S13e) | host | live page; from My page and More › Grow. Below 5 ratings only the count; from 5 the average + 3 private averages; recommendations; private milestones from her own records; "Ask Aangan to check". Never a name, date or single rating. "Milestones" while ratings are Off |
 | `/host/tips` | Tips (S13a) | host | published growth tips only (admin publishes); from More and This month |
@@ -107,9 +110,9 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
 | `/profile/data` (+ `POST /profile/data/export`) · `/consents` · `/delete` | Download my data · What you agreed to · Delete my account (S12a) | resident, host | Privacy & data group on Profile; delete has a 7-day grace with "Keep my account". S13d2: What you agreed to lists each competition entry with Take back, also with every switch Off |
 | `/p/[code]/[[...slug]]` | Public listing page (S-09) | anyone | tower only, never flat number. S13e: "4.6 ★ from 12 parents" from 5 ratings, "On Aangan since…", "140 classes held" (from 10), "5 neighbours recommend" (from 5), Recommend button for a confirmed flat. Never changes any order. S13d1: "Coming up" rows for the page's events, each a link to `/event/[id]` |
-| `/welcome` · `/onboarding` · `/onboarding/resident` · `/onboarding/host` | First-visit flows | guest | |
-| `/language` | Language choice | anyone | |
-| `/signin` · `/signin/phone` · `/mobile` · `/email` · `/continue` · `/consent` · `/name` · `/finish` | Sign-in | guest | Firebase / reCAPTCHA code loads only here |
+| `/onboarding/host` | Host set-up | guest, host | four short steps, then sign-in saves the draft (R4a rebuilds it) |
+| `/welcome` · `/onboarding` · `/onboarding/resident` · `/language` | old addresses | anyone | open Home since R3a |
+| `/signin` · `/mobile` · `/email` · `/continue` · `/name` · `/consent` · `/finish` | Sign-in | guest | R3a: the mobile box is on `/signin` itself (`/signin/phone` opens it and keeps `?as=` and `?next=`). `/signin/name` holds name, tower and the ticks; `/signin/consent` only the ticks, for someone who already has a name. Firebase / reCAPTCHA code loads only here |
 | `/signin/updated` | "We've updated our terms" (S12b) | resident, host | anyone whose terms consent is `draft-1` / `pilot-1` sees it once before any signed-in screen: 5 lines, links, **I agree** (logs `launch-1` adult + terms rows) or **Not now** (signs out) |
 | `/host/agreement` | Host Agreement tick (S12b) | host | once before the first publish, and once for hosts whose page was live before S12b; 6-line summary, full text at `/host-agreement`, one box; the database refuses a publish without it. Food keeps its own §7A declaration |
 | `/host-agreement` · `/ideas/disclaimer` | Host Agreement, Ideas disclaimer (S12b, `launch-1`) | guest | full English text + Hindi summary, as `/terms` |

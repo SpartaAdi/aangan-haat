@@ -163,7 +163,6 @@ test.describe("S3b · concierge tools", () => {
     // Nothing about the business before sign-in.
     await expect(hostPage.getByText(handDraft)).toHaveCount(0);
     await hostPage.getByRole("link", { name: "Sign in to see it" }).click();
-    await hostPage.getByRole("link", { name: "Continue with mobile number" }).click();
     await signInWithMobile(hostPage, hostMobile);
     await nameAndConsent(hostPage, hostName, "Sharma");
     await hostPage.waitForURL((u) => u.pathname === path);

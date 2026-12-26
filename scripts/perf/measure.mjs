@@ -40,7 +40,7 @@ function cookieFromState(file) {
 }
 
 async function once(path, cookie, rsc) {
-  const headers = { cookie: ["NEXT_LOCALE=en", "aangan_onboarded=1", cookie].filter(Boolean).join("; ") };
+  const headers = { cookie: ["NEXT_LOCALE=en", cookie].filter(Boolean).join("; ") };
   if (rsc) headers.RSC = "1";
   const t0 = performance.now();
   const res = await fetch(base + path, { headers, redirect: "manual" });

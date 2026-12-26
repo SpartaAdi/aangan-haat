@@ -60,7 +60,7 @@ export function NameForm({ first: f0, last: l0, edit }: { first: string; last: s
         <label htmlFor={`${id}-l`} className="block text-body font-semibold text-ink">
           {t("last")}
         </label>
-        <input id={`${id}-l`} name="last" value={last} onChange={(e) => { setLast(e.target.value); setError(null); }} maxLength={40} autoComplete="family-name" autoCapitalize="words" className={field} />
+        <input id={`${id}-l`} name="last" value={last} onChange={(e) => { setLast(e.target.value); setError(null); }} maxLength={39} autoComplete="family-name" autoCapitalize="words" className={field} />
       </div>
       {error && (
         <p role="alert" className="text-small text-danger">

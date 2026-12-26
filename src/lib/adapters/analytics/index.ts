@@ -4,7 +4,7 @@
  * Autocapture and session recording are OFF: screens can show names, so only explicit,
  * sanitised events leave the phone.
  */
-import { sanitizePath, sanitizeProps } from "../privacy";
+import { eventProps, sanitizePath } from "../privacy";
 
 export interface AnalyticsAdapter {
   page(path: string): void;
@@ -17,7 +17,7 @@ export class FakeAnalyticsAdapter implements AnalyticsAdapter {
     this.events.push({ event: "$pageview", props: { path: sanitizePath(path) } });
   }
   track(event: string, props?: Record<string, unknown>) {
-    this.events.push({ event, props: sanitizeProps(props) });
+    this.events.push({ event, props: eventProps(event, props) });
   }
 }
 
@@ -53,17 +53,19 @@ export class PostHogAnalyticsAdapter implements AnalyticsAdapter {
   }
 
   track(event: string, props?: Record<string, unknown>) {
-    const safe = sanitizeProps(props);
+    const safe = eventProps(event, props);
     void this.load().then((p) => p.capture(event, safe));
   }
 }
 
+/** No key (local, tests, previews without one): nothing is sent and nothing is kept. */
+const none: AnalyticsAdapter = { page() {}, track() {} };
 let instance: AnalyticsAdapter | null = null;
 
 export function getAnalytics(): AnalyticsAdapter {
   if (instance) return instance;
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
   const host = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
-  instance = key && typeof window !== "undefined" ? new PostHogAnalyticsAdapter(key, host) : new FakeAnalyticsAdapter();
+  instance = key && typeof window !== "undefined" ? new PostHogAnalyticsAdapter(key, host) : none;
   return instance;
 }

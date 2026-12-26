@@ -1,3 +1,5 @@
+import { TOAST_HOST_EVENT } from "./toast-event";
+
 /**
  * Toast helper that loads Sonner only when the first toast is shown (keeps it out of every page).
  * Undo toasts: notify(text, { action: { label, onClick }, duration: 5000 }) — these also show a ✕ to close.
@@ -12,7 +14,6 @@ type ToastOptions = {
   id?: string;
 };
 
-export const TOAST_HOST_EVENT = "aangan-toast-host";
 let hostReady: Promise<void> | null = null;
 
 function ensureHost(): Promise<void> {

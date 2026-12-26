@@ -9,6 +9,7 @@ import { OTPInput } from "@/components/aangan/OTPInput";
 import { Button } from "@/components/ui/button";
 import type { AuthFailure } from "@/lib/adapters/auth";
 import { afterSignInStep } from "@/lib/onboarding/local";
+import { useEarlyWords } from "@/lib/use-early-words";
 
 const RESEND_SECONDS = 30;
 
@@ -22,14 +23,18 @@ type Props = {
   sendFallback?: ReactNode;
   /** Small print under the send button (e.g. the reCAPTCHA notice). */
   sendNote?: ReactNode;
+  /** The other ways in, under the form. They step aside once a code is on its way, or when `sendFallback` takes their place. */
+  others?: ReactNode;
 };
 
 /**
  * Two stages on one screen: enter number/email → enter the 6-digit code.
  * The code boxes use autocomplete="one-time-code", so iPhone and Android offer the code from the
  * SMS above the keyboard; all 6 digits in = verify automatically.
+ * What someone types before the scripts have loaded is taken over; the button wakes up with them, so an early tap can't
+ * send the number or email into the page's address.
  */
-export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }: Props) {
+export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote, others }: Props) {
   const t = useTranslations("code");
   const tErr = useTranslations("authErrors");
   const tSignin = useTranslations("signin");
@@ -44,6 +49,12 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }:
   const [left, setLeft] = useState(0);
   const [pending, start] = useTransition();
   const verifying = useRef(false);
+  const [ready, setReady] = useState(false);
+  const tidy = (raw: string) => (kind === "phone" ? raw.replace(/[^\d\s]/g, "").slice(0, 14) : raw);
+  const early = useEarlyWords<HTMLFormElement>((typed) => {
+    setValue(tidy(typed("target") ?? ""));
+    setReady(true);
+  });
 
   useEffect(() => {
     if (left <= 0) return;
@@ -95,74 +106,78 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote }:
 
   if (!sentTo) {
     return (
-      <form
-        className="mt-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-          // Read the box itself: on a slow phone people can type before the page finishes loading,
-          // and that text never reached React state.
-          const raw = String(new FormData(e.currentTarget).get("target") ?? value);
-          setValue(raw);
-          if (!raw.trim()) return setError("invalid_input");
-          doSend(raw);
-        }}
-      >
-        <label htmlFor={inputId} className="block text-body font-semibold text-ink">
-          {kind === "phone" ? t("phoneLabel") : t("emailLabel")}
-        </label>
-        <div className="mt-2 flex items-stretch gap-2">
-          {kind === "phone" && (
-            <span className="grid min-h-13 shrink-0 place-items-center rounded-chip border-[1.5px] border-line bg-chip-neutral px-3 text-body font-semibold text-ink" aria-hidden>
-              +91
-            </span>
-          )}
-          <input
-            id={inputId}
-            name="target"
-            value={value}
-            onChange={(e) => setValue(kind === "phone" ? e.target.value.replace(/[^\d\s]/g, "").slice(0, 14) : e.target.value)}
-            type={kind === "phone" ? "tel" : "email"}
-            inputMode={kind === "phone" ? "numeric" : "email"}
-            autoComplete={kind === "phone" ? "tel-national" : "email"}
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder={kind === "phone" ? t("phonePlaceholder") : t("emailPlaceholder")}
-            aria-invalid={error === "invalid_input" || undefined}
-            aria-describedby={errorText ? `${inputId}-err` : undefined}
-            className="min-h-13 w-full min-w-0 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger"
-          />
-        </div>
-        {errorText && (
-          <p id={`${inputId}-err`} role="alert" className="mt-2 text-small text-danger">
-            {errorText}
-          </p>
-        )}
-        {fallback}
-        <Button type="submit" className="mt-6" disabled={pending} aria-busy={pending}>
-          {kind === "phone" ? t("sendSms") : t("sendEmail")}
-        </Button>
-        <p className="mt-2 text-center text-small text-ink-3">{kind === "phone" ? t("smsReassure") : t("emailReassure")}</p>
-        {sendNote}
-        {onSkip && (
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              className="pressable min-h-11 px-3 text-body font-semibold text-brand"
-              onClick={() =>
-                start(async () => {
-                  const res = await onSkip();
-                  if (res.ok) {
-                    afterSignInStep(res.to);
-                    router.replace(res.to ?? "/");
-                  }
-                })
-              }
-            >
-              {t("skipForNow")}
-            </button>
+      <>
+        <form
+          ref={early}
+          className="mt-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            // Read the box itself: on a slow phone people can type before the page finishes loading,
+            // and that text never reached React state.
+            const raw = String(new FormData(e.currentTarget).get("target") ?? value);
+            setValue(raw);
+            if (!raw.trim()) return setError("invalid_input");
+            doSend(raw);
+          }}
+        >
+          <label htmlFor={inputId} className="block text-body font-semibold text-ink">
+            {kind === "phone" ? t("phoneLabel") : t("emailLabel")}
+          </label>
+          <div className="mt-2 flex items-stretch gap-2">
+            {kind === "phone" && (
+              <span className="grid min-h-13 shrink-0 place-items-center rounded-chip border-[1.5px] border-line bg-chip-neutral px-3 text-body font-semibold text-ink" aria-hidden>
+                +91
+              </span>
+            )}
+            <input
+              id={inputId}
+              name="target"
+              value={value}
+              onChange={(e) => setValue(tidy(e.target.value))}
+              type={kind === "phone" ? "tel" : "email"}
+              inputMode={kind === "phone" ? "numeric" : "email"}
+              autoComplete={kind === "phone" ? "tel-national" : "email"}
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder={kind === "phone" ? t("phonePlaceholder") : t("emailPlaceholder")}
+              aria-invalid={error === "invalid_input" || undefined}
+              aria-describedby={errorText ? `${inputId}-err` : undefined}
+              className="min-h-13 w-full min-w-0 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger"
+            />
           </div>
-        )}
-      </form>
+          {errorText && (
+            <p id={`${inputId}-err`} role="alert" className="mt-2 text-small text-danger">
+              {errorText}
+            </p>
+          )}
+          {fallback}
+          <Button type="submit" className="mt-6" disabled={pending || !ready} aria-busy={pending}>
+            {kind === "phone" ? t("sendSms") : t("sendEmail")}
+          </Button>
+          <p className="mt-2 text-center text-small text-ink-3">{kind === "phone" ? t("smsReassure") : t("emailReassure")}</p>
+          {sendNote}
+          {onSkip && (
+            <div className="mt-4 text-center">
+              <button
+                type="button"
+                className="pressable min-h-11 px-3 text-body font-semibold text-brand"
+                onClick={() =>
+                  start(async () => {
+                    const res = await onSkip();
+                    if (res.ok) {
+                      afterSignInStep(res.to);
+                      router.replace(res.to ?? "/");
+                    }
+                  })
+                }
+              >
+                {t("skipForNow")}
+              </button>
+            </div>
+          )}
+        </form>
+        {!showFallback && others}
+      </>
     );
   }
 

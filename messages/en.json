@@ -56,8 +56,9 @@
     "emptyBody": "Listings appear here as soon as the first page goes live.",
     "galleryLink": "Open the design gallery (preview only)",
     "hello": "Namaste, {name}",
-    "runSomething": "Run something from home? Set up your page",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "hostRowTitle": "Run something from home?",
+    "hostRowBody": "Make your page. Free."
   },
   "install": {
     "reassure": "Opens like your other apps, in one tap.",
@@ -210,42 +211,9 @@
   "language": {
     "titleHi": "अपनी भाषा चुनें",
     "titleEn": "Choose your language",
-    "laterHi": "आप इसे कभी भी ऊपर से बदल सकते हैं।",
-    "laterEn": "You can change this anytime from the top of the screen.",
     "hindi": "हिंदी",
-    "english": "English"
-  },
-  "welcome": {
-    "card1Title": "Your society's own haat",
-    "card1Body": "Classes, food and services from neighbours in Tulip Violet.",
-    "card2Title": "Run your home business, simply",
-    "card2Body": "Attendance, fees and messages, working with the WhatsApp you already use.",
-    "card3Title": "Free for everyone",
-    "card3Body": "Money goes straight to the host by UPI or cash. Aangan Haat never takes a cut.",
-    "cta": "Get started",
-    "skipLink": "Skip, just look around",
-    "dotsLabel": "Welcome cards",
-    "cardLabel": "Card {n} of {total}",
-    "signIn": "Already on Aangan? Sign in"
-  },
-  "role": {
-    "title": "What brings you here?",
-    "both": "I do both"
-  },
-  "resident": {
-    "progressFirst": "Tulip Violet",
-    "stepOf": "Step {step} of {total}",
-    "towerTitle": "Which tower?",
-    "interestsTitle": "What are you looking for?",
-    "interestsHint": "Pick as many as you like.",
-    "agesTitle": "Kids' ages (optional)",
-    "agesHint": "We show classes that fit. Pick all that apply.",
-    "ageBand": "{band} yrs",
-    "noKids": "No kids / skip",
-    "agesPrivacy": "This only filters what you see. We don't save names or details of children.",
-    "showMe": "Show me what's here",
-    "continue": "Continue",
-    "skipQuestion": "Skip this question"
+    "english": "English",
+    "seeInHindi": "हिंदी में देखें"
   },
   "host": {
     "progressFirst": "Tulip Violet",
@@ -362,7 +330,6 @@
     "googleFailed": "Google sign-in didn't finish. Try again, or use your mobile number.",
     "googleNotReady": "Google sign-in isn't switched on yet. Use your mobile number or email for now.",
     "google": "Continue with Google",
-    "mobile": "Continue with mobile number",
     "email": "Continue with email",
     "noPasswords": "No passwords. We send a 6-digit code instead.",
     "cancel": "Cancel",
@@ -373,11 +340,12 @@
       "classes": "To see your classes",
       "join": "To link your child's class",
       "tiffin": "To see your tiffin",
-      "waitlist": "To join the waitlist"
-    }
+      "waitlist": "To join the waitlist",
+      "saved": "To save pages"
+    },
+    "or": "or"
   },
   "code": {
-    "phoneTitle": "Your mobile number",
     "emailTitle": "Your email",
     "phoneLabel": "Mobile number",
     "emailLabel": "Email address",
@@ -419,7 +387,10 @@
     "needFirst": "Please add your first name.",
     "privacy": "Public pages show your name and tower — never your flat number.",
     "cta": "Continue",
-    "number": "Just your name, please: no flat or phone number."
+    "number": "Just your name, please: no flat or phone number.",
+    "tower": "Your tower",
+    "towerPick": "Choose",
+    "towerWhy": "So pages from your tower come first."
   },
   "consent": {
     "title": "Before you start",
@@ -512,7 +483,6 @@
     "biggerText": "Bigger text",
     "biggerTextBody": "Makes every word on every screen larger.",
     "language": "Language",
-    "welcomeAgain": "See the welcome screens again",
     "signOut": "Sign out",
     "choiceFailed": "Couldn't save that change. Please try again.",
     "choiceOn": "Turned on. Saved with today's date.",
@@ -1034,7 +1004,9 @@
     "long": "That note is too long: {max} characters at most.",
     "modeTitle": "How does it work?",
     "modeTimes": "Fixed days and time",
-    "fromDay": "From {date}"
+    "fromDay": "From {date}",
+    "fromDayTimes": "From {date}: {when}",
+    "newTimesFrom": "New times from {date}"
   },
   "states": {
     "title": "Host states",

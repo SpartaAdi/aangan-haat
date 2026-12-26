@@ -47,3 +47,8 @@ Left: the app before R2a. Right: R2a. Both 390 px wide in the iPhone's engine, o
 Left: the app before R2b. Right: R2b. The iPhone's engine, the same data, invented names, phone numbers covered. 390 px wide, picture 7 is 320 px.
 
 [Fees of a class and a kitchen](r2b/01-fees.webp) · [Mark paid](r2b/02-mark-paid.webp) · [The student card](r2b/03-student-card.webp) · [Food payments](r2b/04-food-payments.webp) · [Remind all, new](r2b/05-remind-all.webp) · [Today: a parent says paid](r2b/06-today-says-paid.webp) · [Hindi with Bigger text](r2b/07-hindi-bigger-text.webp)
+
+## R3a part 1 · the real app, before and after (`r3a/`)
+Left: the app before R3a. Right: R3a. The iPhone's engine, the same data, invented names, 390 px wide; picture 6 is 320 px and shows only the new app.
+
+[The first thing a new visitor sees](r3a/01-first-visit.webp) · [Home](r3a/02-home.webp) · [Sign-in](r3a/03-sign-in.webp) · [Name and ticks](r3a/04-name-and-ticks.webp) · [A class whose time changes on Monday](r3a/05-new-weekly-time.webp) · [Hindi with Bigger text](r3a/06-hindi-bigger-text.webp)

@@ -2,7 +2,6 @@ import { ChevronRight, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { showWelcomeAgain } from "@/app/onboarding/actions";
 import { BackToAccount } from "@/components/aangan/BackToAccount";
 import { TopBar } from "@/components/aangan/TopBar";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -71,12 +70,6 @@ export default async function SettingsPage() {
             </Link>
           </section>
         )}
-
-        <form action={showWelcomeAgain} className="text-center">
-          <button type="submit" className="pressable min-h-11 px-3 text-body font-semibold text-brand">
-            {t("welcomeAgain")}
-          </button>
-        </form>
       </main>
     </>
   );

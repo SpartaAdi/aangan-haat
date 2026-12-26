@@ -2,7 +2,6 @@ import { BadgeCheck, Bell, CalendarClock, UserRound } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { showWelcomeAgain } from "@/app/onboarding/actions";
 import { setFollow } from "@/app/p/follow-actions";
 import { AccountGroups, SwitchView } from "@/components/aangan/AccountGroups";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
@@ -148,16 +147,6 @@ export default async function ProfilePage() {
 
         {/* S12a: three groups (BUILD-SUMMARY §5.3): Account · Privacy & data · Help. S-IA build: one component, shared with host More. */}
         <AccountGroups account={account} flat={flat} isAdmin={isAdmin} large={large} />
-
-        {/* Guests have no Settings screen: the welcome screens stay here for them. */}
-        {!account && (
-          <form action={showWelcomeAgain} className="text-center">
-            <button type="submit" className="pressable min-h-11 px-3 text-body font-semibold text-brand">
-              {t("welcomeAgain")}
-            </button>
-          </form>
-        )}
-
       </main>
     </>
   );

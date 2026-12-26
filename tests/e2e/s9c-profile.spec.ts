@@ -87,7 +87,7 @@ test.describe("S9c · Profile", () => {
     await expect(alerts.getByRole("switch", { name: /Send me alerts/ })).toHaveCount(0);
     await expect(alerts.getByTestId("alerts-row")).toHaveCount(0);
     await expect(alerts.getByTestId("alerts-more")).toBeVisible();
-    await expect(h.getByRole("button", { name: "See the welcome screens again" })).toBeVisible();
+    await expect(h.getByRole("button", { name: "See the welcome screens again" })).toHaveCount(0); // R3a: there are none any more (19c)
     await h.getByTestId("back").click();
     await h.waitForURL((u) => u.pathname === "/profile");
 

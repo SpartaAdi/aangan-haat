@@ -11,9 +11,9 @@ export async function localSessions(base, { keepBrowser = false } = {}) {
   async function signIn(first) {
     const mobile = mob();
     const ctx = await browser.newContext({ ...devices["Pixel 5"] });
-    await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }, { name: "aangan_onboarded", value: "1", url: base }]);
+    await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }]);
     const p = await ctx.newPage();
-    await p.goto(base + "/signin/phone");
+    await p.goto(base + "/signin");
     await p.getByLabel("Mobile number").fill(mobile);
     await p.getByRole("button", { name: "Send code by SMS" }).click();
     await p.getByText("We sent a code to").waitFor();
@@ -21,8 +21,6 @@ export async function localSessions(base, { keepBrowser = false } = {}) {
     await p.waitForURL("**/signin/name");
     await p.getByLabel("First name").fill(first);
     await p.getByLabel("Last name").fill("Perf");
-    await p.getByRole("button", { name: "Continue" }).click();
-    await p.waitForURL("**/signin/consent");
     await p.getByLabel("I am 18 or older").check({ force: true });
     await p.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
     await p.getByRole("button", { name: "Agree and continue" }).click();

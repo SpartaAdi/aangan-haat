@@ -1,12 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { skipOnboarding } from "@/app/onboarding/actions";
 import { LangToggle } from "../LangToggle";
 
 /**
  * Onboarding top bar: back (optional), then Skip and the language button, which stands where it stands everywhere.
- * Skip is a real form, so it works before JavaScript loads.
+ * Skip is a plain link to Home, so it works before JavaScript loads.
  */
 export async function OnboardingBar({ backHref, skip = true }: { backHref?: string; skip?: boolean }) {
   const t = await getTranslations("common");
@@ -20,11 +19,9 @@ export async function OnboardingBar({ backHref, skip = true }: { backHref?: stri
         )}
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {skip && (
-            <form action={skipOnboarding}>
-              <button type="submit" className="pressable min-h-11 rounded-pill px-3 text-body font-semibold text-brand">
-                {t("skip")}
-              </button>
-            </form>
+            <Link href="/" className="pressable inline-flex min-h-11 items-center rounded-pill px-3 text-body font-semibold text-brand">
+              {t("skip")}
+            </Link>
           )}
           <LangToggle />
         </div>

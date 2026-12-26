@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import { expect, test } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
@@ -20,6 +22,21 @@ const DAYS = new Date(Date.UTC(Number(MONTH.slice(0, 4)), Number(MONTH.slice(5, 
 const batchName = `Kathak ${RUN}`;
 /** A class every day, ₹2,000 a month, nine days paused. */
 const PAUSED = `₹${Math.round((2000 * (DAYS - 9)) / DAYS).toLocaleString("en-IN")}`;
+
+/**
+ * The names of the app's own code files in this build ("webpack-c651111599e1507b.js"). Each holds 16 random digits and
+ * letters, and in CI run 413 (26 Dec 2026) those held Neha's flat number by chance.
+ */
+const codeFiles = () =>
+  ["chunks", "css"].flatMap((dir) =>
+    readdirSync(path.join(process.cwd(), ".next/static", dir), { recursive: true, encoding: "utf8" })
+      .map((f) => path.basename(f))
+      .filter((f) => /[-.]?[0-9a-f]{16}\.(js|css)$/.test(f)),
+  );
+/** A page's source without those exact names. Everything else stays: text, links, and the data inside its scripts. */
+const withoutCodeFiles = (source: string, names = codeFiles()) => names.reduce((s, name) => s.replaceAll(name, "[code file]"), source);
+/** Neha's flat is A3-1507: the number may stand nowhere in what the host's phone gets. */
+const expectNoFlat = (source: string) => expect(withoutCodeFiles(source)).not.toContain("1507");
 
 let host: Person;
 let neha: Person;
@@ -99,6 +116,36 @@ test.describe("S13c · Waitlist and pause", () => {
     await expect(p.getByTestId("my-wait")).not.toContainText(/#\d|\d+(st|nd|rd|th)|\d+ (people|waiting|ahead)/i);
   });
 
+  test("S13c-13 proof · a real flat number in the host's page still turns the check red: in the text, in the data inside the scripts, and beside a code file", { tag: "@critical" }, async () => {
+    const p = host.page;
+    const url = `/host/batches/${batchId}/waitlist`;
+    try {
+      // A real "1507", sent by the server where the host reads the parent's name. (The whole flat, "A3-1507", can't be
+      // put there: the database refuses a flat number in a name.)
+      sql(`update public.profile set full_name = 'Neha1507 Gupta' where id = '${neha.id}'`);
+      await p.goto(url);
+      await expect(p.getByTestId("wait-row")).toContainText("Neha1507");
+      const leak = await (await p.request.get(p.url())).text();
+      const scripts = (leak.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? []).join("\n");
+      const text = leak.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+      expect(() => expectNoFlat(leak), "the whole page").toThrow("1507");
+      expect(() => expectNoFlat(text), "only what stands on the screen").toThrow("1507");
+      expect(() => expectNoFlat(scripts), "only the data inside the scripts").toThrow("1507");
+      const live = await p.content();
+      expect(() => expectNoFlat(live), "the page as it stands in the browser").toThrow("1507");
+    } finally {
+      sql(`update public.profile set full_name = 'Neha Gupta' where id = '${neha.id}'`);
+    }
+    // The names left out are this page's real files, and only those: the same number anywhere else is still found.
+    const clean = await (await p.request.get(url)).text();
+    expect(codeFiles().filter((name) => clean.includes(name)).length).toBeGreaterThan(5);
+    const chance = "webpack-c651111599e1507b.js"; // the name from CI run 413
+    const tag = `<script src="/_next/static/chunks/${chance}"></script>`;
+    expect(withoutCodeFiles(tag, [chance])).not.toContain("1507");
+    for (const found of [`${tag}A3-1507`, `${tag}<script>self.__next_f.push([1,"A3-1507"])</script>`, `<a href="/static/chunks/A3-1507.js">`, `<script src="/_next/static/chunks/other-c651111599e1507b.js">`])
+      expect(withoutCodeFiles(found, [chance]), found).toContain("1507");
+  });
+
   test("S13c-13 · the host sees first names and the age group, never the flat; the number only after Offer seat; Enrol asks when full", { tag: "@critical" }, async () => {
     const p = host.page;
     const number = digits(neha.mobile).slice(-10);
@@ -113,13 +160,13 @@ test.describe("S13c · Waitlist and pause", () => {
     await expect(p.getByTestId("wait-enrol")).toHaveCount(0);
     const before = await (await p.request.get(p.url())).text();
     expect(before).not.toContain(number);
-    expect(before).not.toContain("1507");
+    expectNoFlat(before);
     await p.getByTestId("wait-offer").click();
     await expect(p.getByTestId("wait-phone")).toBeVisible();
     expect(digits(await p.getByTestId("wait-phone").innerText())).toContain(number);
     await expect(p.getByTestId("wait-message")).toContainText(`A seat is open for Aarav in ${batchName}.`);
     await expect(p.getByTestId("wait-share-wa")).toHaveAttribute("href", new RegExp(`wa\\.me/91${number}\\?text=`));
-    expect(await p.content()).not.toContain("1507");
+    expectNoFlat(await p.content());
     await neha.page.goto("/activities");
     await expect(neha.page.getByTestId("my-wait")).toContainText("Meena offered you a seat on");
 

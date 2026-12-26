@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { hasRequiredConsent, CONSENT_VERSION } from "@/lib/consent";
-import { lastSignInSeconds, nextStep, parseIntent, safeNext, safeReturn, signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
+import { lastSignInSeconds, movedAddress, nextStep, parseIntent, safeNext, signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
 import { openOtp, sealOtp } from "./sms-crypto";
 import { signWebhook, verifyWebhook } from "./webhook";
 
@@ -77,22 +77,27 @@ describe("sign-in flow", () => {
     expect(safeNext("/\\evil")).toBe("/");
     expect(safeNext("/signin/name")).toBe("/");
     expect(parseIntent("not json")).toEqual({ as: "resident", next: "/" });
-    // After the first-open language choice, a shared sign-in link must land on sign-in.
-    expect(safeReturn("/signin?as=host")).toBe("/signin?as=host");
-    expect(safeReturn("//evil.example")).toBe("/welcome");
-    expect(safeReturn("/auth/callback?code=x")).toBe("/welcome");
-    expect(safeReturn("/api/auth/sms-hook")).toBe("/welcome");
     expect(parseIntent(JSON.stringify({ as: "host", next: "//x" }))).toEqual({ as: "host", next: "/" });
   });
   it("S12b F1: a tab, newline or space after the first slash can't turn next= into another site", () => {
     for (const bad of ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/ /evil.example", "/\u0000/evil.example", "/\\/evil.example"]) {
       const s = bad;
       expect(safeNext(s), JSON.stringify(s)).toBe("/");
-      expect(safeReturn(s), JSON.stringify(s)).toBe("/welcome");
     }
     // Encoded forms stay paths on this site (the browser never decodes them into a new host).
     expect(new URL(safeNext("/%09/evil.example"), "https://aangan.example").origin).toBe("https://aangan.example");
     expect(safeNext("/host/agreement?next=%2Fhost%2Fpublish")).toBe("/host/agreement?next=%2Fhost%2Fpublish");
+  });
+});
+
+describe("R3a · the first-open screens are gone", () => {
+  it("their four addresses open Home; a host's set-up and everything else stay", () => {
+    for (const p of ["/language", "/welcome", "/onboarding", "/onboarding/resident"]) expect(movedAddress(p, "?next=%2Fprofile&s=2"), p).toEqual({ pathname: "/", search: "" });
+    for (const p of ["/", "/onboarding/host", "/languages", "/signin", "/signin/email", "/p/abc", "/profile"]) expect(movedAddress(p, "?a=1"), p).toBeNull();
+  });
+  it("the old mobile screen opens sign-in and keeps who it is for and where they were going", () => {
+    expect(movedAddress("/signin/phone", "?as=host&next=%2Fjoin%2Fabc")).toEqual({ pathname: "/signin", search: "?as=host&next=%2Fjoin%2Fabc" });
+    expect(movedAddress("/signin/phone")).toEqual({ pathname: "/signin", search: "" });
   });
 });
 

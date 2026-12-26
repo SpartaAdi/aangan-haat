@@ -1,7 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -17,14 +16,13 @@ const BIGGER = "A+";
 export function LangToggle({ className }: { className?: string }) {
   const t = useTranslations("lang");
   const locale = useLocale();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   // The sheet (and Vaul with it) loads on the first tap, so the button costs every screen almost nothing.
   const [LangSheet, setSheet] = useState<Sheet | null>(null);
   const show = () => {
     setOpen(true);
-    // The old full page does the same job, should the sheet's file not come.
-    if (!LangSheet) import("./LangSheet").then((m) => setSheet(() => m.LangSheet)).catch(() => router.push("/language"));
+    // The sheet's file didn't come: online (a newer version is out) a fresh page brings it, offline the next tap tries again.
+    if (!LangSheet) import("./LangSheet").then((m) => setSheet(() => m.LangSheet)).catch(() => (navigator.onLine ? location.reload() : setOpen(false)));
   };
   // Keep <html lang> in step so screen readers and fonts switch with the words.
   useEffect(() => {

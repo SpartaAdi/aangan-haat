@@ -102,3 +102,7 @@ Rules
 | To make (food) | क्या बनाना है | R1: not "prep list" |
 | Tiffin list / Special menu | टिफ़िन लिस्ट / ख़ास मेन्यू | R1: not "roster", not "festive or weekly menu" |
 | Not now | अभी नहीं | |
+| See it in Hindi (first visit) | हिंदी में देखें | R3a: always written in Hindi, on English screens |
+| From Mon, 28 Dec: Tue 7 PM (a new weekly time) | सोम, 28 दिसं॰ से: मंगल 7 PM | R3a: the "From" line always stands with the time it belongs to |
+| Your tower · optional | आपका टावर · ज़रूरी नहीं | R3a: with one short line why, never "required" |
+| Run something from home? | घर से कुछ चलाते हैं? | R3a |

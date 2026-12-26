@@ -67,12 +67,13 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
   return (
     <div className="space-y-3">
       <nav aria-label={t("chipsLabel")}>
-        {/* S9c V-13: one row of small chips (one line each, ≥ 44 px), not tall tiles; wraps on narrow phones. */}
-        <ul className="flex flex-wrap gap-2" data-testid="chips">
+        {/* S9c V-13: one row of small chips (one line each, ≥ 44 px). R3a: it moves sideways like the row under it, as in
+            the approved prototype; wrapped, it pushed the first page off a phone's first screen. */}
+        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-testid="chips">
           {CHIPS.map((c) => {
             const on = view.c === c;
             return (
-              <li key={c}>
+              <li key={c} className="shrink-0">
                 <Link
                   href={viewHref({ c: on ? null : c, b: null, f: {} })}
                   scroll={false}
@@ -80,7 +81,7 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
                   aria-current={on ? "page" : undefined}
                   data-testid={`chip-${c}`}
                   className={cn(
-                    "pressable inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-pill border-[1.5px] px-3 py-1 text-left text-small font-semibold leading-tight",
+                    "pressable inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] px-3 py-1 text-small font-semibold leading-tight",
                     // R1: chosen = solid violet, like every chip in the app; the category keeps its colour in the icon.
                     on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
                   )}

@@ -17,7 +17,7 @@ const { chromium, devices } = await import("@playwright/test");
 const s = local ? await localSessions(base, { keepBrowser: true }) : null;
 const browser = s?.browser ?? (await chromium.launch());
 const ctx = await browser.newContext({ ...devices["Pixel 5"] });
-await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }, { name: "aangan_onboarded", value: "1", url: base }, ...(s?.residentCookies ?? [])]);
+await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }, ...(s?.residentCookies ?? [])]);
 const page = await ctx.newPage();
 const cdp = await ctx.newCDPSession(page);
 if (!fast) {

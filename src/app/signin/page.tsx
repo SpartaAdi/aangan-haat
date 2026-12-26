@@ -1,26 +1,41 @@
-import { Mail, Smartphone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { WhatFor } from "@/components/aangan/signin/WhatFor";
+import type { ReactNode } from "react";
+import { HindiOffer } from "@/components/aangan/HindiOffer";
+import { PasskeySignInLazy as PasskeySignIn } from "@/components/aangan/PasskeyLazy";
+import { EmailButton, GoogleButton, RecaptchaNote, SignInFallback, phoneScreen } from "@/components/aangan/signin/PhoneExtras";
+import { PhoneTokenFlow } from "@/components/aangan/signin/PhoneTokenFlow";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
-import { Button } from "@/components/ui/button";
+import { WhatFor } from "@/components/aangan/signin/WhatFor";
 import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
-import { GoogleIcon } from "@/components/aangan/signin/GoogleIcon";
-import { PasskeySignInLazy as PasskeySignIn } from "@/components/aangan/PasskeyLazy";
+import { hasGoogleHint } from "@/lib/auth/google-hint";
 import { passkeySignInOffered } from "@/lib/auth/passkey";
 import { hasPasskeyHint } from "@/lib/auth/passkey-server";
 
 export const metadata = { title: "Sign in" };
 
-/** Sign-in (DESIGN.md §5.5): Google · mobile number · email — in that order. No passwords anywhere. */
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; expired?: string; error?: string; why?: string }> }) {
+/** "or" between two ways in. */
+/** `peer-empty`: under a group that turned out empty (Face ID was used here, but this phone can't do it now) there is no "or". */
+function Or({ children }: { children: ReactNode }) {
+  return (
+    <p className="my-5 flex items-center gap-3 text-small text-ink-3 peer-empty:hidden before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Sign-in (DESIGN.md §5.5). R3a: the mobile number stands on this screen itself, because a host needs it to reach the
+ * parent on WhatsApp; Google and email are under it. Whoever used Google last on this phone finds it on top, and Face ID
+ * comes before everything on a phone that has used it. No passwords anywhere.
+ */
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; expired?: string; error?: string; why?: string; e2e?: string }> }) {
   const sp = await searchParams;
   const account = await loadAccount().catch(() => null);
   if (account) redirect(STEP_PATH[await currentStep(account)]);
 
-  const t = await getTranslations("signin");
+  const [t, ta] = await Promise.all([getTranslations("signin"), getTranslations("addMobile")]);
   const as = sp.as === "host" ? "host" : "resident";
   const next = safeNext(sp.next);
   const q = new URLSearchParams({ as, next }).toString();
@@ -28,11 +43,14 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   // Face ID / fingerprint (S2b): first when this browser used one before, otherwise last. Hidden when PASSKEYS=off.
   const passkeys = passkeySignInOffered();
   const hinted = passkeys && (await hasPasskeyHint());
+  const googleFirst = await hasGoogleHint();
+  const screen = await phoneScreen(sp.e2e);
 
   return (
     <>
       <SignInBar backHref={back} />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
+        <HindiOffer className="-mb-2" />
         <WhatFor next={next} />
         <h1 className="mt-4 font-display text-h1 text-ink">{as === "host" ? t("titleHost") : t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{as === "host" ? t("bodyHost") : t("body")}</p>
@@ -45,30 +63,37 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
             )}
           </p>
         )}
-        <div className="mt-6 space-y-3">
-          {hinted && <PasskeySignIn hinted as={as} next={next} />}
-          {/* A plain link (not a server action): works before JS loads and across releases. */}
-          <Button asChild variant="secondary">
-            <a href={`/auth/google?${q}`}>
-              <GoogleIcon />
-              {t("google")}
-            </a>
-          </Button>
-          <Button asChild variant="secondary">
-            <Link href={`/signin/phone?${q}`}>
-              <Smartphone aria-hidden />
-              {t("mobile")}
-            </Link>
-          </Button>
-          <Button asChild variant="secondary">
-            <Link href={`/signin/email?${q}`}>
-              <Mail aria-hidden />
-              {t("email")}
-            </Link>
-          </Button>
-          {passkeys && !hinted && <PasskeySignIn hinted={false} as={as} next={next} />}
-        </div>
-        <p className="mt-6 text-small text-ink-3">{t("noPasswords")}</p>
+        {(hinted || googleFirst) && (
+          <>
+            <div className="peer mt-6 space-y-3 empty:mt-0">
+              {hinted && <PasskeySignIn hinted as={as} next={next} />}
+              {googleFirst && <GoogleButton q={q} />}
+            </div>
+            <Or>{t("or")}</Or>
+          </>
+        )}
+        {as === "host" && <p className="mt-4 text-small text-ink-2">{ta("bodyHost")}</p>}
+        <PhoneTokenFlow
+          purpose="sign_in"
+          provider={screen.provider}
+          locale={screen.locale}
+          testMode={screen.testMode}
+          as={as}
+          next={next}
+          sendFallback={<SignInFallback q={q} google={!googleFirst} />}
+          others={
+            <>
+              <Or>{t("or")}</Or>
+              <div className="space-y-3">
+                {!googleFirst && <GoogleButton q={q} />}
+                <EmailButton q={q} />
+                {passkeys && !hinted && <PasskeySignIn hinted={false} as={as} next={next} />}
+              </div>
+              <p className="mt-6 text-small text-ink-3">{t("noPasswords")}</p>
+              {screen.provider === "firebase" && <RecaptchaNote />}
+            </>
+          }
+        />
       </main>
     </>
   );

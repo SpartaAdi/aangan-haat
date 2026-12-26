@@ -1,6 +1,7 @@
 /**
  * Where a person goes after a successful code / Google sign-in (DESIGN.md §5.5):
- * name → consent (18+ and choices) → mobile (hosts must, residents may skip) → finish (sync local answers).
+ * name and consent (18+ and choices, R3a: one screen) → mobile (hosts must, residents may skip) → finish (sync local
+ * answers). "consent" alone is the screen of someone who already has a name.
  * Pure: unit-tested without a database.
  */
 import { hasRequiredConsent, needsReaccept, type ConsentRow } from "@/lib/consent";
@@ -10,8 +11,9 @@ export type FlowStep = "name" | "consent" | "reaccept" | "mobile" | "finish";
 
 export const INTENT_COOKIE = "aangan_signin";
 export const MOBILE_SKIP_COOKIE = "aangan_mobile_skip";
-export const ONBOARDED_COOKIE = "aangan_onboarded";
 export const TEXT_SIZE_COOKIE = "aangan_text";
+/** R3a: this phone last signed in with Google (src/lib/auth/google-hint.ts). */
+export const GOOGLE_HINT_COOKIE = "ah_go";
 
 const BASE = "https://aangan.invalid";
 
@@ -38,14 +40,17 @@ export function safeNext(path: unknown, fallback = "/"): string {
   return path.slice(0, 300);
 }
 
+const OLD_FIRST_OPEN: readonly string[] = ["/language", "/welcome", "/onboarding", "/onboarding/resident"];
+
 /**
- * Where to continue after the first-open language choice: any same-site page, including sign-in
- * (a shared sign-in link must land on sign-in). Never the API or auth callbacks.
+ * R3a · addresses whose screen is gone, for old links and home-screen tabs (null = not one of them). The first-open
+ * screens open Home; the mobile screen opens sign-in, where the box now stands, with what it carried (`as`, `next`).
+ * "/onboarding/host" stays.
  */
-export function safeReturn(path: unknown, fallback = "/welcome"): string {
-  if (!isSameSitePath(path)) return fallback;
-  if (path.startsWith("/api") || path.startsWith("/auth") || path.startsWith("/language")) return fallback;
-  return path.slice(0, 300);
+export function movedAddress(pathname: string, search = ""): { pathname: string; search: string } | null {
+  if (OLD_FIRST_OPEN.includes(pathname)) return { pathname: "/", search: "" };
+  if (pathname === "/signin/phone") return { pathname: "/signin", search };
+  return null;
 }
 
 export function parseIntent(raw: string | undefined): SignInIntent {

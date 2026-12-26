@@ -38,6 +38,7 @@ export function HostJourney({
   fresh = false,
   prefill,
   homeTower,
+  accountTower = null,
 }: {
   step: number;
   both: boolean;
@@ -46,6 +47,8 @@ export function HostJourney({
   prefill?: HostPrefill;
   /** S10c: the tower of a signed-in host's confirmed flat. Then "at home" means that tower, and there is no picker. */
   homeTower?: string;
+  /** R3a: the tower in a signed-in person's account, confirmed or not: where her draft starts. She can change it. */
+  accountTower?: string | null;
 }) {
   const t = useTranslations("host");
   const tCat = useTranslations("hostCategories");
@@ -64,14 +67,14 @@ export function HostJourney({
   useEffect(() => {
     if (fresh && !freshDone.current) {
       freshDone.current = true;
-      const draft = newHostDraft();
+      const draft = newHostDraft(accountTower);
       saveHostDraft(
         prefill
           ? { ...draft, ...prefill, nameIsSuggested: false, audience: asksAudience(prefill.type) ? draft.audience : ["everyone"] }
           : draft,
       );
-    } else if (stored === null) saveHostDraft(newHostDraft());
-  }, [stored, fresh, prefill]);
+    } else if (stored === null) saveHostDraft(newHostDraft(accountTower));
+  }, [stored, fresh, prefill, accountTower]);
 
   // S10c: a confirmed flat decides the tower of an "at home" page (the database refuses any other).
   useEffect(() => {

@@ -13,7 +13,7 @@ const browser = await chromium.launch({ args: ["--disable-blink-features=Automat
 const ctx = await browser.newContext({ ...devices["Pixel 5"] });
 // ...and its brand list says "HeadlessChrome": hide it, as a real phone's wouldn't say that.
 await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => undefined }));
-await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }, { name: "aangan_onboarded", value: "1", url: base }]);
+await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }]);
 const events = [];
 const urls = new Set();
 

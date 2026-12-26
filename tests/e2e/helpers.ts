@@ -23,12 +23,9 @@ const env = localEnv();
 export const hasLocalSupabase = /127\.0\.0\.1|localhost/.test(env.SUPABASE_URL ?? "");
 export const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54334";
 
-/** A returning visitor: language chosen, welcome seen. */
+/** A returning visitor: the language is chosen (so "हिंदी में देखें" isn't offered any more). */
 export async function returning(context: BrowserContext, baseURL: string, locale: "en" | "hi" = "en") {
-  await context.addCookies([
-    { name: "NEXT_LOCALE", value: locale, url: baseURL },
-    { name: "aangan_onboarded", value: "1", url: baseURL },
-  ]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: locale, url: baseURL }]);
 }
 
 /** A fresh Indian mobile each run (fake Firebase in the browser, code 123456 → real Send SMS Hook → Supabase). */
@@ -55,12 +52,11 @@ export async function signInWithMobile(page: Page, mobile: string) {
   await page.getByLabel("Enter the 6-digit code").fill(FAKE_SMS_CODE);
 }
 
+/** R3a: name and choices are one screen, with one button. Both ticks still start empty and still have to be made. */
 export async function nameAndConsent(page: Page, first = "Asha", last = "K") {
   await page.waitForURL("**/signin/name");
   await page.getByLabel("First name").fill(first);
   await page.getByLabel("Last name").fill(last);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL("**/signin/consent");
   await page.getByLabel("I am 18 or older").check({ force: true });
   await page.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
   await page.getByRole("button", { name: "Agree and continue" }).click();

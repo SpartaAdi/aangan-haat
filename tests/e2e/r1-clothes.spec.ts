@@ -227,7 +227,7 @@ test("R1-6 · a file of the old version is gone: the app loads itself afresh onc
     return route.continue();
   });
   await p.getByRole("link", { name: "Sign in" }).first().click();
-  await expect(p.getByRole("link", { name: "Continue with mobile number" })).toBeVisible({ timeout: 15_000 });
+  await expect(p.getByLabel("Mobile number")).toBeVisible({ timeout: 15_000 });
   await expect(p.getByTestId("error-screen")).toHaveCount(0);
   await ctx.close();
 });
