@@ -58,6 +58,7 @@ How a test finds things changed, not what it proves. No test was deleted, skippe
 | `legal`, `s13g1` 136 | consent is stored as `launch-1`; the screen says who sees a flat | the same, on one screen |
 | `s10-trials` S10-1 | no tick, no request; back on the sheet after sign-in | the same, without the extra tap |
 | `s13a-helpers` | a signed-out visitor can't open the host's tools | the same; the visitor lands on sign-in |
+| `s13c-waitlist-pause` S13c-13 (Aditya's yes, 26 Dec) | the flat number "1507" stands nowhere in what the host's phone gets, not even in the names of the app's own code files. In CI run 413 one of those was `webpack-c651111599e1507b.js`, by chance: red on both phones, no leak | it stands nowhere, except in the exact names of code files that exist in this build. Text, links and the data inside the scripts are searched as before. A new test beside it puts a real "1507" in the page and shows that the check turns red |
 | `s9-ideas` S9-18 (not `@critical`) | Trending: hidden with 3 pages of a kind, shown with 4 | the same from 40 live pages, and hidden below that |
 | `onboarding`, `hindi`, `signin-shortcuts`, `paste`, `r1-clothes`, `s9-discovery` (not `@critical`) | the welcome cards and questions | Home at once, old addresses, the Hindi offer |
 
@@ -81,6 +82,7 @@ New: `r3a-signup.spec.ts` (13 tests; R3a-2 to R3a-7 are `@critical`), `r3a-true-
 **PLAN.md part 18, rows 11, 12, 13, 24 and 26** belong to part 2, one test each. Row 36 is R3a-1.
 
 ## Open threads
+- **A short number in a page's whole source can be a chance match.** File names, random keys and ids are letters and digits. Only S13c-13 searched that way; new tests should look for a longer phrase or leave out exact names, as it does now.
 - **First check of the next session:** this PR's merge, the Production migrations run (`20270115100000_r3a_true_times`), the full `main` run and the newest nightly backup.
 - **★ R3a-a** (a host sees the tower of a neighbour who asks for a trial) waits for Aditya. My advice: not now.
 - **Three set-up traps of a local run that look like faults:** (1) 200 SMS codes an hour per database: 11 good tests fell here when many files ran on one; look for "SMS rate limit" in the auth container's log. (2) Restart `kong` before `auth` after a database reset, or no email code arrives. (3) WebKit runs in a container of its own: the app and the tests must share one file for the fake alerts (`FAKE_PUSH_LOG`), or every "an alert went out" test falls.
