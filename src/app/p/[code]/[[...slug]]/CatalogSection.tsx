@@ -1,3 +1,4 @@
+import { DOT } from "@/components/aangan/Dotted";
 import { CalendarOff, Home, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { StockFact } from "@/app/host/catalog/ui";
@@ -70,7 +71,9 @@ export async function CatalogSection({
                 <p className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 break-words text-body-strong text-ink">{i.name}</span>
                   <span className="max-w-[55%] shrink-0 text-right text-small text-ink-2">
-                    <span className="num-value text-h2 text-ink">{rupees(i.price)}</span> {i.unit}
+                    <span className="num-value text-h2 text-ink">{rupees(i.price)}</span>
+                  {i.unit && (/^\d/.test(i.unit) ? DOT : " ")}
+                  {i.unit}
                   </span>
                 </p>
                 {i.note && <p className="mt-1 break-words text-small text-ink-2">{i.note}</p>}

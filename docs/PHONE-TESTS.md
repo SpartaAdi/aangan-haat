@@ -461,3 +461,16 @@ Step 148 comes from the audit (run 1). **Before 149:** on your iPhone, in the in
 | 192 | iPhone in the installed app | Tap the bookmark of a page while signed out → sign in with the SMS code, going to Messages and back. | You come back to the code screen with the number still there. Afterwards the page is saved. |
 | 193 | iPhone, mobile data in the lift or the basement | Open aanganhaat.com in a private window. | Within a second or two there is something to see, never a long white screen. |
 | 194 | Host phone, then another phone | Host: **Change time** → **Every week** → a new time. Other phone: look for the class on Home and with the filter by time. | Until Monday the card names this week's class at the old time and says "From Mon, …" with the new one. |
+
+### R3a part 2 · The host's page and the trial (steps 195–202; a phone that is signed out, or a private window; the borrowed Android; one person who only uses WhatsApp; a host with a class page that offers a free first class)
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 195 | Someone who only uses WhatsApp, on their own phone | Send them your class link on WhatsApp. Say only: "Ask for a trial for your child." Don't help. | They tap **Book free trial**, fill in the name, tick, **Request trial**, and sign in. After **Agree and send request** it says "Request sent" by itself. If they stop somewhere, tell me where. |
+| 196 | The same person, before they tap anything | After ten seconds take the phone away. Ask: what is it, for which age, which days, how much, is there a seat? | They know at least four of the five. |
+| 197 | iPhone: the link opened in WhatsApp | Tap **Book free trial**, fill it in, **Request trial**, go to Messages for the code and come back. | The violet box still says which class and day. Nothing has to be typed twice. |
+| 198 | iPhone, then Android, one hand | In the trial sheet tap the box for the name and write. | The keyboard never covers the box, and **Request trial** can be reached. The page behind doesn't move or zoom in. |
+| 199 | iPhone, signed out | Fill in a trial, **Request trial**, then **Cancel** at the top. Open the sheet again. | You are back on the host's page, and the child's name is gone. |
+| 200 | Android, then iPhone (Aangan on the Home Screen) | After "Request sent": read the card, tap **Turn on**, lock the phone. The host accepts. | The card's example looks like the alert that then arrives. No child's name on the locked screen. |
+| 201 | iPhone | Tap the photo on a host's page, swipe through all, then swipe back from the left edge. | The photos fill the screen. Swiping back closes them and you are on the same page. |
+| 202 | iPhone and Android | Open a link to your page that you sent weeks ago. Then scan the code on your printed poster. | Both open your page with the new look. |

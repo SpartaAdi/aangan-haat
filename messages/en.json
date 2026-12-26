@@ -1084,7 +1084,8 @@
     "askWhatsApp": "Ask on WhatsApp",
     "hostStatesN": "Host states",
     "photoOpen": "See photo {n} in full",
-    "whatsappWord": "WhatsApp"
+    "whatsappWord": "WhatsApp",
+    "signInPay": "You pay the host directly. Only neighbours who sign in can see the host's number."
   },
   "poster": {
     "brand": "Aangan Haat",
@@ -2304,8 +2305,6 @@
   "trial": {
     "cta": "Book free trial · {when}",
     "reassure": "Free trial · no payment now",
-    "orWhatsApp": "Or WhatsApp {name}",
-    "signInFirst": "Sign in to book · one minute",
     "sheetTitle": "Book a free first class",
     "sheetBody": "{host} will reply here. Nothing to pay.",
     "sheetBodyNoHost": "The host will reply here. Nothing to pay.",
@@ -2324,8 +2323,6 @@
     "request": "Request trial",
     "sending": "Sending…",
     "sentTitle": "Request sent",
-    "sentBody": "{host} will reply here. You'll see the answer in My activities.",
-    "sentBodyNoHost": "The host will reply here. You'll see the answer in My activities.",
     "seeActivities": "See My activities",
     "needMobileTitle": "Add your mobile number first",
     "needMobileBody": "Hosts keep each parent's mobile on the class list, so they can reach you. You add it once.",

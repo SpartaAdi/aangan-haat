@@ -225,20 +225,20 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const facts = (
     <dl className="space-y-3">
       {when && (
-        <div className="flex gap-3" data-testid="public-when">
-          <Clock className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
-          <div className="min-w-0">
-            <dt className="text-small text-ink-2">{t("when")}</dt>
-            <dd className="break-words text-body-strong text-ink">{when}</dd>
-          </div>
+        <div className="relative pl-8" data-testid="public-when">
+          <dt className="text-small text-ink-2">
+            <Clock className="absolute left-0 top-0.5 size-5 text-brand" aria-hidden />
+            {t("when")}
+          </dt>
+          <dd className="break-words text-body-strong text-ink">{when}</dd>
         </div>
       )}
-      <div className="flex gap-3">
-        <Users className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
-        <div className="min-w-0">
-          <dt className="text-small text-ink-2">{t("forWhom")}</dt>
-          <dd className="text-body-strong text-ink">{audience}</dd>
-        </div>
+      <div className="relative pl-8">
+        <dt className="text-small text-ink-2">
+          <Users className="absolute left-0 top-0.5 size-5 text-brand" aria-hidden />
+          {t("forWhom")}
+        </dt>
+        <dd className="text-body-strong text-ink">{audience}</dd>
       </div>
     </dl>
   );
@@ -498,7 +498,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </Link>
           )
         }
-        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote") : tcat("pubNote", { name: host ?? "" })) : menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? (user ? tr2("reassure") : tr2("reassureGuest")) : user ? t("whatsappReassure") : t("signInReassure")}
+        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote") : tcat("pubNote", { name: host ?? "" })) : menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? (user ? tr2("reassure") : tr2("reassureGuest")) : user ? t("whatsappReassure") : t(batches.some((b) => b.fee > 0) ? "signInPay" : "signInReassure")}
       />
     </>
   );

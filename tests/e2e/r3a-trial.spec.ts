@@ -1,7 +1,8 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Browser, BrowserContext, Locator, Page, Request } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { emailCode, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { animationsDone, emailCode, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, signInWithMobile } from "./helpers";
 import { crossedMidnightCheck, digits, expectFits, istToday, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
 import { newBatch, newPage, newStudent } from "./r2b-seed";
 
@@ -68,6 +69,8 @@ const withEmail = async (p: Page, email: string) => {
   await p.locator("form:has(input[type=email]) button[type=submit]").click();
   await p.locator("input[autocomplete=one-time-code]").fill(await emailCode(email));
 };
+/** What a screen reader would stumble over (WCAG A and AA). */
+const axe = async (p: Page) => (await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 120)}`);
 const kept = (p: Page) => p.evaluate((k) => localStorage.getItem(k), KEY);
 const idOf = (mobile: string) => sql(`select id from public.profile where phone = '91${digits(mobile)}'`);
 /** This page's trial requests: "requested Riya 5-7 2026-12-28". */
@@ -613,6 +616,7 @@ test("R3a2-15 · a stranger's first screen, 320 px: who, ages, days, price with 
     expect(photo.height).toBeLessThanOrEqual((width === 320 ? 568 : 760) * 0.23);
     await expectFits(p, info, `host page ${width}`);
   }
+  expect(await axe(p)).toEqual([]);
   await p.getByTestId("photo").first().click();
   await expect(p.getByTestId("photo-viewer")).toBeVisible();
   await p.getByTestId("photo-close").click();
@@ -675,4 +679,51 @@ test("R3a2-17 · every address handed out before still opens the same page", asy
     await expect.poll(() => new URL(p.url()).search.replace("?from=host", ""), { message: address }).toBe(""); // Back or a reload starts nothing again
   }
   await context.close();
+});
+
+test("R3a2-18 · every screen of the trial fits and reads well: 320 px, English, Hindi, Bigger text, the longest names the database takes", async ({ browser, baseURL }, info) => {
+  test.setTimeout(180_000);
+  const h = await classPage(browser, baseURL!, { to: "11-13" });
+  const long = "Bharatanatyam Mohiniyattam Kuchipudi Odissi Kathakali Classes"; // 60 letters, as many as a page's name may have
+  sql(`update public.business set name = ${q(long.slice(0, 60))} where id = '${h.id}'; update public.batch set name = 'Intermediate children evening special ones' where id = '${h.batch}'; update public.profile set full_name = 'Venkatanarasimharajuvaripeta Rao' where id = '${h.host.id}'`);
+  for (const [locale, large] of [["en", false], ["hi", false], ["hi", true]] as const) {
+    const name = `${locale}${large ? " large" : ""}`;
+    const { context, page: p } = await visitor(browser, baseURL!, locale);
+    if (large) await context.addCookies([{ name: "aangan_text", value: "large", url: baseURL! }]);
+    await p.setViewportSize({ width: 320, height: 568 });
+    const fits = async (what: string) => {
+      await settled(p);
+      await animationsDone(p.locator("body"), { subtree: true });
+      await expectFits(p, info, `${name}: ${what}`);
+      if (locale === "en") expect(await axe(p), what).toEqual([]);
+    };
+    await p.goto(h.link);
+    await fits("page");
+    await p.getByTestId("trial-book").click();
+    await fill(p, "Venkatanarasimharajuvaripeta".slice(0, 28), { tick: false });
+    await fits("sheet");
+    await p.getByTestId("trial-request").click();
+    await expect(p.getByTestId("trial-problem")).toBeVisible();
+    await fits("sheet with a message");
+    await p.getByTestId("trial-band").first().click();
+    await p.getByTestId("trial-consent-box").check();
+    await p.getByTestId("trial-request").click();
+    await p.waitForURL("**/signin?**");
+    await fits("mobile");
+    const mobile = randomMobile();
+    await p.locator("input[name=target]").fill(mobile);
+    await p.locator("form:has(input[name=target]) button[type=submit]").click();
+    await expect(p.locator("input[autocomplete=one-time-code]")).toBeVisible();
+    await fits("code");
+    await p.locator("input[autocomplete=one-time-code]").fill(FAKE_SMS_CODE);
+    await p.waitForURL("**/signin/name");
+    await fits("name");
+    await p.locator("input[autocomplete=given-name]").fill("Neha");
+    for (const box of await p.locator("form input[type=checkbox][required]").all()) await box.check({ force: true });
+    await p.locator("form:has(input[autocomplete=given-name]) button[type=submit]").last().click();
+    await expect(p.getByTestId("trial-sent")).toBeVisible();
+    await fits("sent");
+    await context.close();
+  }
+  expect(sql(`select count(*) from public.trial_request where business_id = '${h.id}'`)).toBe("3");
 });

@@ -106,3 +106,6 @@ Rules
 | From Mon, 28 Dec: Tue 7 PM (a new weekly time) | सोम, 28 दिसं॰ से: मंगल 7 PM | R3a: the "From" line always stands with the time it belongs to |
 | Your tower · optional | आपका टावर · ज़रूरी नहीं | R3a: with one short line why, never "required" |
 | Run something from home? | घर से कुछ चलाते हैं? | R3a |
+| Agree and send request (a trial is waiting) | सहमत हूँ, रिक्वेस्ट भेजें | R3a: only while a trial request waits; else "Agree and continue" stays |
+| Host states: contains milk | होस्ट के अनुसार: इसमें दूध है | R3a: always attributed to the host; never "safe" or "allergen-free" |
+| Trial at {page} (sign-in) | ट्रायल: {page} | R3a |

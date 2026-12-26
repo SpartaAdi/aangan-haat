@@ -1,3 +1,4 @@
+import { DOT } from "@/components/aangan/Dotted";
 import { FileCheck2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { VegMark } from "@/app/host/food/ui";
@@ -45,7 +46,9 @@ export async function FoodMenu({ items, fssaiNo, drop, follow }: { items: MenuIt
               <p className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 break-words text-body-strong text-ink">{m.name}</span>
                 <span className="max-w-[55%] shrink-0 text-right text-small text-ink-2">
-                  <span className="num-value text-h2 text-ink">{rupees(m.price)}</span> {m.unit}
+                  <span className="num-value text-h2 text-ink">{rupees(m.price)}</span>
+                  {m.unit && (/^\d/.test(m.unit) ? DOT : " ")}
+                  {m.unit}
                 </span>
               </p>
               {m.drop && drop && (

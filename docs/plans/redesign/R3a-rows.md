@@ -97,7 +97,7 @@ Listed from the app's code on `main` (`44b7b88`), 26 Dec 2026, before the first 
 | ← when signed in (Today, the set-up or Home); ← to My page from "See your page"; none for a visitor | Same. A visitor sees "Aangan Haat" there, so the page has a sender |
 | Photos at 45% of the screen, swipe, "1 / 4" | A band of about a fifth of the screen, swipe, "1 / 4"; a tap opens them full size |
 | "No photo yet" (no empty picture box) | Same |
-| iPhone Safari: "Added Aangan to your Home Screen? …" with ✕ | Same words, lower down: under the facts, so they stay on the first screen |
+| iPhone Safari: "Have Aangan on your Home Screen? Open it there, links open in Safari." with ✕ | Same words, lower down: under the batches or the menu, so the facts stay on the first screen |
 | Kind with its sign and colour ("Dance") | Same |
 | Name · Save · Saved | Same; a long name is set smaller |
 | "4.6 ★ from 12 parents" | Same |
@@ -131,7 +131,7 @@ Listed from the app's code on `main` (`44b7b88`), 26 Dec 2026, before the first 
 | Terms · Privacy · Complaints · Host Agreement · Report this page (not on the host's own preview) | Same |
 | "Book free trial · Thu 4:30 PM" | "Book free trial" with the date under it: "Mon, 28 Dec · 5 PM" |
 | Under it, signed in only: "Or WhatsApp Meera" | Beside it for everybody: the sign and the word "WhatsApp". A visitor signs in first |
-| "Free trial · no payment now" | Same, and for a visitor also "Free. Only neighbours who sign in can see the host's number." |
+| "Free trial · no payment now" | Same, and for a visitor also "Only neighbours who sign in can see the host's number." |
 | No trial: "WhatsApp Meera" or "Sign in to message Meera" · "Ask on WhatsApp" (events) | Same |
 | Food: "Order on WhatsApp" · "Custom order" · "Sign in to order" · "You order on WhatsApp. Pay Meera directly." | Same |
 | Services, made at home: "Request/Order on WhatsApp" · "Sign in to …" · "Away until 5 Jan", "Requests open again after that date." · "Goes to Meera on WhatsApp. You pay Meera directly." | Same |
@@ -141,16 +141,16 @@ Listed from the app's code on `main` (`44b7b88`), 26 Dec 2026, before the first 
 ## The trial sheet
 | Today's row, button or line | New place |
 |---|---|
-| Opens only after signing in | Opens at once, also for a visitor |
-| "Book a free trial" · "Pick a day. Meera replies here in the app." | Same |
+| Opens only after signing in. A visitor went to sign-in first and filled in the sheet afterwards | Opens at once, also for a visitor, who signs in after **Request trial**. Under the button: "Next, you sign in. Nothing is sent before that." |
+| "Book a free first class" · "Meera will reply here. Nothing to pay." | Same |
 | Which class? (more than one) · Which day? the next three class days with a free seat | Same; chosen already |
-| Children of earlier trials and classes · "Someone else" | Same |
-| Child's first name · "First name only. No surname or phone number." | Same |
+| Children of earlier trials and classes ("Pick your child, or add a name") · "Another child" | Same |
+| "Child's first name" · "First name only. No surname." | Same |
 | Age group, chosen already from the class | The class's own group is chosen when the class has only one; else the parent picks it |
-| "This class is for ages 5–7. You can still ask." | Same |
-| Adult class: "This class is for you" and its line | Same |
+| "This class is for 5–7 yrs. Book anyway?" | Same |
+| Adult class: "For you" · "This class is for adults, so the trial is for you." | Same |
 | The consent box with the child's and the host's name, "Privacy" | Same words, unticked, same place |
 | No mobile yet: "Add your mobile number first" with its reason and button | Same reason; the sheet can be filled in first, and what was typed is still there afterwards |
-| "Request trial" · "Sending…" · "Not sent. Check your connection." · Retry | Same |
+| "Request trial" · "Sending…" · "Not sent. Check your internet and try again." · Retry | Same |
 | The refusals: own page, not taking trials now, just filled up, already asked, three waiting, enough for today, said no lately, name, age group, tick, mobile, sign in, failed | Same |
-| "Request sent" · "Meera will reply here. You'll see the flat number once it's confirmed." · "See My activities" | Same facts under "What happens now?", and the alerts card above it |
+| "Request sent" · "Meera will reply here. You'll see the answer in My activities." · "See My activities" | Same fact under "What happens now?" ("Meera answers in My activities. If it's yes, you see the flat there."), the alerts card above it, and what was sent: child, page, day, batch |
