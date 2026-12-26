@@ -16,7 +16,7 @@ export function FinishSync({ saving, failed, retry }: { saving: string; failed: 
     try {
       const res = await finishSignIn(localAnswers());
       if (!res.ok) return setError(true);
-      // The draft now lives in the account; the resident answers stay on the phone too (Home reads them).
+      // The draft and the answers now live in the account, not on the phone.
       afterSignInStep(res.to);
       router.replace(res.to ?? "/");
     } catch {

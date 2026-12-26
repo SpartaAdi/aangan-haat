@@ -26,7 +26,7 @@ export default async function HostJourneyPage({ searchParams }: { searchParams: 
   return (
     <>
       <OnboardingBar backHref={step === 1 ? "/" : q(step - 1)} />
-      <HostJourney step={step} both={isBoth} fresh={fresh === "1" && (step === 1 || !!prefill)} prefill={prefill} homeTower={homeTower} />
+      <HostJourney step={step} both={isBoth} fresh={fresh === "1" && (step === 1 || !!prefill)} prefill={prefill} homeTower={homeTower} accountTower={account?.profile.tower?.code ?? null} />
     </>
   );
 }

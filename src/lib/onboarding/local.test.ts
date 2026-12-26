@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { isDraftComplete, parseHostDraft, parseResident } from "./local";
+import { beforeEach, describe, expect, it } from "vitest";
+import { HOST_KEY, RESIDENT_KEY, afterSignInStep, isDraftComplete, loadResident, newHostDraft, parseHostDraft, parseResident } from "./local";
 
 describe("answers kept on the phone are validated before use", () => {
   it("resident: keeps only known towers, interests and age bands", () => {
@@ -23,5 +23,28 @@ describe("answers kept on the phone are validated before use", () => {
     const ok = parseHostDraft({ id, type: "class", category: "dance", name: "Dance class", location: "tower", tower: "B2", audience: ["5-7"] });
     expect(isDraftComplete(ok)).toBe(true);
     expect(isDraftComplete(parseHostDraft({ id, type: "class", category: "other", categoryOther: " ", name: "X", location: "clubhouse" }))).toBe(false);
+  });
+});
+
+describe("R3a · one person's answers never reach the next account on the same phone", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.localStorage.setItem(RESIDENT_KEY, JSON.stringify({ tower: "A5", interests: ["food"], ages: [], noKids: false }));
+    window.localStorage.setItem(HOST_KEY, "{}");
+  });
+  it("they stay while sign-in still asks something, and go with its last step", () => {
+    for (const to of [undefined, "/signin/name", "/signin/mobile", "/signin/finish"]) afterSignInStep(to);
+    expect(loadResident().tower).toBe("A5");
+    afterSignInStep("/saved?add=abc");
+    expect(window.localStorage.getItem(RESIDENT_KEY)).toBeNull();
+    expect(window.localStorage.getItem(HOST_KEY), "a host's draft goes only when it landed in the account").toBe("{}");
+    afterSignInStep("/host");
+    expect(window.localStorage.getItem(HOST_KEY)).toBeNull();
+  });
+  it("a host's new draft starts with the phone's tower, else with the account's", () => {
+    expect(newHostDraft("B2").tower).toBe("A5");
+    window.localStorage.clear();
+    expect(newHostDraft("B2").tower).toBe("B2");
+    expect(newHostDraft().tower).toBeNull();
   });
 });

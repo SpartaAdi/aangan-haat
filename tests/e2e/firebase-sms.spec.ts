@@ -34,7 +34,7 @@ test.describe("S2 follow-up · Firebase SMS", { tag: "@critical" }, () => {
     expect(await noHorizontalOverflow(page)).toBe(true);
   });
 
-  test("the phone sender is downloaded only on the phone screen", async ({ page, context, baseURL }) => {
+  test("the phone sender is downloaded only when someone taps into the number box", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     const bodies: string[] = [];
     page.on("response", async (r) => {
@@ -42,12 +42,13 @@ test.describe("S2 follow-up · Firebase SMS", { tag: "@critical" }, () => {
     });
     await page.goto("/signin");
     await settled(page);
-    // Neither Firebase nor its local stand-in are part of the sign-in menu.
+    // R3a: the number box stands on the sign-in screen itself. Neither Firebase nor its local stand-in come with it,
+    // also not for someone about to use Google or email.
     expect(bodies.some((b) => b.includes("identitytoolkit") || b.includes("919000000000"))).toBe(false);
-    await page.goto("/signin/phone");
+    await page.goto("/signin/phone"); // the old address of the box, shared before R3a
+    await expect(page).toHaveURL(/\/signin$/);
     await settled(page);
-    // …nor of the phone screen's first load: it starts when the person taps into the number box.
-    expect(bodies.some((b) => b.includes("919000000000"))).toBe(false);
+    expect(bodies.some((b) => b.includes("identitytoolkit") || b.includes("919000000000"))).toBe(false);
     await page.getByLabel("Mobile number").focus();
     await expect.poll(() => bodies.some((b) => b.includes("919000000000")), { timeout: 10_000 }).toBe(true);
   });
@@ -76,6 +77,6 @@ test.describe("S2 follow-up · Firebase SMS", { tag: "@critical" }, () => {
     );
     await page.getByLabel("Enter the 6-digit code").fill("123456");
     await expect(page.getByText("Something went wrong. Please try again.")).toBeVisible();
-    await expect(page).toHaveURL(/\/signin\/phone/);
+    await expect(page).toHaveURL(/\/signin$/);
   });
 });

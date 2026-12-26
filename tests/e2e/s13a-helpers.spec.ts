@@ -143,7 +143,7 @@ test.describe("S13a · host helpers", () => {
     await returning(guest, baseURL!);
     const g = await guest.newPage();
     await g.goto("/host/insights");
-    await expect(g).toHaveURL(/\/signin|\/welcome/);
+    await expect(g).toHaveURL(/\/signin/);
     await guest.close();
   });
 

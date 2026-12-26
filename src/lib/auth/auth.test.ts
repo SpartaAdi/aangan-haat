@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { hasRequiredConsent, CONSENT_VERSION } from "@/lib/consent";
-import { lastSignInSeconds, isOldFirstOpen, nextStep, parseIntent, safeNext, signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
+import { lastSignInSeconds, movedAddress, nextStep, parseIntent, safeNext, signInTooOld, MAX_SIGN_IN_AGE_SECONDS } from "./flow";
 import { openOtp, sealOtp } from "./sms-crypto";
 import { signWebhook, verifyWebhook } from "./webhook";
 
@@ -92,8 +92,12 @@ describe("sign-in flow", () => {
 
 describe("R3a · the first-open screens are gone", () => {
   it("their four addresses open Home; a host's set-up and everything else stay", () => {
-    for (const p of ["/language", "/welcome", "/onboarding", "/onboarding/resident"]) expect(isOldFirstOpen(p), p).toBe(true);
-    for (const p of ["/", "/onboarding/host", "/languages", "/signin", "/p/abc", "/profile"]) expect(isOldFirstOpen(p), p).toBe(false);
+    for (const p of ["/language", "/welcome", "/onboarding", "/onboarding/resident"]) expect(movedAddress(p, "?next=%2Fprofile&s=2"), p).toEqual({ pathname: "/", search: "" });
+    for (const p of ["/", "/onboarding/host", "/languages", "/signin", "/signin/email", "/p/abc", "/profile"]) expect(movedAddress(p, "?a=1"), p).toBeNull();
+  });
+  it("the old mobile screen opens sign-in and keeps who it is for and where they were going", () => {
+    expect(movedAddress("/signin/phone", "?as=host&next=%2Fjoin%2Fabc")).toEqual({ pathname: "/signin", search: "?as=host&next=%2Fjoin%2Fabc" });
+    expect(movedAddress("/signin/phone")).toEqual({ pathname: "/signin", search: "" });
   });
 });
 

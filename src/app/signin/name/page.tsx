@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { requireStep } from "@/lib/auth/guard";
 import { hasRequiredConsent, needsReaccept } from "@/lib/consent";
-import { cn } from "@/lib/utils";
 import { SignUpForm } from "../SignUpForm";
 import { NameForm } from "./NameForm";
 
@@ -23,8 +22,7 @@ export default async function NamePage() {
   return (
     <>
       <SignInBar cancel />
-      {/* Not animated with the choices on it: the form holds a fixed action bar, which a transformed ancestor would trap. */}
-      <main className={cn("mx-auto max-w-lg px-4", agreed ? "step-enter pb-10" : "pb-44")}>
+      <main className="step-enter mx-auto max-w-lg px-4 pb-10">
         <h1 className="mt-4 font-display text-h1 text-ink">{t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{t("body")}</p>
         {agreed ? <NameForm first={first} last={last} /> : <SignUpForm name={{ first, last }} />}

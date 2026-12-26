@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isOldFirstOpen, signInTooOld } from "@/lib/auth/flow";
+import { movedAddress, signInTooOld } from "@/lib/auth/flow";
 import { oldHostRedirect } from "@/lib/old-host";
 import { CANONICAL_ORIGIN_VALUE } from "@/lib/origin";
 import { PATH_HEADER } from "@/lib/perf/speed";
@@ -9,7 +9,8 @@ import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
 
 /**
  * Runs before every page:
- * 1. The old first-open screens (language, Welcome, "What brings you here?", the resident questions) open Home.
+ * 1. The old first-open screens (language, Welcome, "What brings you here?", the resident questions) open Home,
+ *    and the old mobile screen opens sign-in.
  *    R3a: nothing stands between a neighbour and the address they tapped. "हिंदी में देखें" is offered on the screen.
  * 2. Keeps the Supabase session fresh (server-set httpOnly cookies, so Safari's 7-day script-storage
  *    wipe never signs anyone out) and forces a new sign-in 12 months after the last one.
@@ -55,10 +56,11 @@ async function run(req: NextRequest): Promise<NextResponse> {
   // S-DOMAIN Part B: the old Vercel address → aanganhaat.com (Production only, exact host; see src/lib/old-host.ts).
   const moved = oldHostRedirect({ host: req.headers.get("x-forwarded-host") ?? req.headers.get("host"), method: req.method, pathname, search, vercelEnv: process.env.VERCEL_ENV, canonical: CANONICAL_ORIGIN_VALUE, off: process.env.OLD_HOST_REDIRECT });
   if (moved) return NextResponse.redirect(moved, 308);
-  if (isOldFirstOpen(pathname)) {
+  const now = movedAddress(pathname, search);
+  if (now) {
     const url = req.nextUrl.clone();
-    url.pathname = "/";
-    url.search = "";
+    url.pathname = now.pathname;
+    url.search = now.search;
     return NextResponse.redirect(url);
   }
 

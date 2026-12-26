@@ -9,8 +9,8 @@
  *
  * The account ends in the same state a UI phone sign-in leaves: phone confirmed, no email, provider "phone", sign-in
  * method "otp", full name, consent rows at the current wording (18+, Terms + Privacy, alerts off, as `nameAndConsent`
- * ticks), language + "welcome seen" + text-size cookies. Writes go through the person's own session (RLS applies),
- * like the app's saveName / saveConsent / completeSignIn. Nothing here ships: test code only.
+ * ticks), language + text-size cookies. Writes go through the person's own session (RLS applies),
+ * like the app's saveSignUp / completeSignIn. Nothing here ships: test code only.
  */
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";

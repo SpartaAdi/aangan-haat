@@ -23,9 +23,7 @@ async function signedIn(context: BrowserContext, page: Page, baseURL: string, op
   if (opts.consent === false) {
     await page.waitForURL("**/signin/name");
     await page.getByLabel("First name").fill("Lata");
-    await page.getByLabel("Last name").fill("K");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL("**/signin/consent");
+    await page.getByLabel("Last name").fill("K"); // R3a: the choices stand on this same screen
   } else {
     await nameAndConsent(page, "Lata", "K");
     await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
@@ -36,7 +34,7 @@ async function signedIn(context: BrowserContext, page: Page, baseURL: string, op
 test.describe("S7c · legal pages (guest)", () => {
   for (const p of PAGES) {
     test(`${p.path} opens logged out with no language screen: version, summary, full text`, async ({ page }) => {
-      // No language cookie at all: the proxy must not send us to /language.
+      // No language cookie at all: nothing may stand between a person and the text.
       await page.goto(p.path);
       await expect(page).toHaveURL(new RegExp(`${p.path}$`));
       await expect(page.getByRole("heading", { level: 1, name: p.title })).toBeVisible();

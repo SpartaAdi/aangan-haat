@@ -3,27 +3,11 @@ import { expect, test } from "./fixtures";
 import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, signInWithMobile } from "./helpers";
 
 /**
- * S3c · sign-in shortcuts (Aditya, 1 Dec): Welcome → "Already on Aangan? Sign in"; a Sign in button
- * on Home for guests; an "Admin console" row in Profile for admin accounts only.
+ * S3c · sign-in shortcuts (Aditya, 1 Dec): a Sign in button on Home for guests (since R3a also the first screen a new
+ * phone sees, so Welcome's own sign-in link went with Welcome); an "Admin console" row in Profile for admins only.
  */
 const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", q], { encoding: "utf8" }).trim();
-
-test("first open: language → Welcome → Already on Aangan? Sign in → sign-in screen (1 tap)", async ({ page, context, baseURL }) => {
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
-  await page.goto("/");
-  await page.waitForURL("**/welcome");
-  await page.getByTestId("welcome-signin").click();
-  await page.waitForURL((u) => u.pathname === "/signin");
-  await expect(page.getByRole("link", { name: "Continue with mobile number" })).toBeVisible();
-});
-
-test("Hindi Welcome: the sign-in link reads in Hindi and nothing scrolls sideways", async ({ page, context, baseURL }) => {
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }]);
-  await page.goto("/welcome");
-  await expect(page.getByTestId("welcome-signin")).toHaveText("पहले से Aangan पर हैं? साइन इन करें");
-  expect(await noHorizontalOverflow(page)).toBe(true);
-});
 
 test("guest Home has Sign in in the top bar; it opens the sign-in screen", async ({ page, context, baseURL }) => {
   await returning(context, baseURL!);
@@ -46,10 +30,9 @@ test.describe("signed in", () => {
   test("signed-in Home has no Sign in; Profile shows Admin console only to an admin", async ({ page, context, baseURL }) => {
     test.setTimeout(60_000);
     await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
-    // From the Welcome link straight through sign-up; afterwards Home, not Welcome again.
-    await page.goto("/welcome");
-    await page.getByTestId("welcome-signin").click();
-    await page.getByRole("link", { name: "Continue with mobile number" }).click();
+    // From Home's own button straight through sign-up, and back on Home.
+    await page.goto("/");
+    await page.getByTestId("home-signin").click();
     const mobile = randomMobile();
     await signInWithMobile(page, mobile);
     await nameAndConsent(page, "Ravi", "M");

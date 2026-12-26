@@ -20,10 +20,7 @@ test.skip(!URL_ || !PHONE || !CODE, "set FIREBASE_E2E_URL, FIREBASE_E2E_PHONE, F
 
 test("live Firebase: fictional number → code accepted by Firebase, zero CSP violations → signed in on Supabase (httpOnly cookies)", { tag: "@critical" }, async ({ page, context }) => {
   const csp = await watchCsp(context);
-  await context.addCookies([
-    { name: "NEXT_LOCALE", value: "en", url: URL_! },
-    { name: "aangan_onboarded", value: "1", url: URL_! },
-  ]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: URL_! }]);
   const first = await page.goto(`${URL_}/signin/phone?e2e=1`);
   const { header } = cspFrom(first!.headers());
   test.info().annotations.push({ type: "csp header", description: header ?? "none" });

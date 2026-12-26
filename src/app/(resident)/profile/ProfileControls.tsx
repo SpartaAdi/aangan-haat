@@ -62,8 +62,9 @@ export function TowerEdit({ initial, signedIn }: { initial: string | null; signe
               if (!code) return;
               setTower(code);
               setOpen(false);
-              saveResident({ ...loadResident(), tower: code });
+              // In the account, or (before there is one) on this phone: never both, or the next person to sign in here gets it.
               if (signedIn) start(async () => void (await saveTower(code)));
+              else saveResident({ ...loadResident(), tower: code });
             }}
           />
         </div>

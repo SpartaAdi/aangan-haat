@@ -6,22 +6,24 @@ async function next(page: Page) {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL((u) => u.toString() !== before);
 }
-import { animationsDone, noHorizontalOverflow, returning, settled } from "./helpers";
+import { animationsDone, noHorizontalOverflow, returning, settled, switchLanguage } from "./helpers";
 
-/** S2 onboarding — no sign-in needed (SEGMENTS.md S2 tests 1 and 2). */
-test.describe("S2 · first open + onboarding", () => {
-  test("1 · fresh install → language → Welcome → Skip → Home as a guest", async ({ page }) => {
+/**
+ * S2 + R3a · first open: nothing stands between a neighbour and the address they tapped (PLAN.md part 8: Home without
+ * questions). No sign-in needed. What Welcome and the questions did is now one offer on the screen ("हिंदी में देखें"),
+ * the chips and filters on Home, and an optional tower with the name.
+ */
+const OLD_ADDRESSES = ["/language", "/language?next=%2Fprofile", "/welcome", "/onboarding", "/onboarding/resident", "/onboarding/resident?s=3"];
+
+test.describe("S2 + R3a · first open", () => {
+  test("1 · a brand-new phone opens Home at once, 0 taps: greeting, search, chips, Sign in, “हिंदी में देखें”", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveURL(/\/language$/);
-    await expect(page.getByRole("button", { name: "हिंदी" })).toBeVisible();
-    const hi = await page.getByRole("button", { name: "हिंदी" }).boundingBox();
-    expect(hi!.height).toBeGreaterThanOrEqual(64);
-    await page.getByRole("button", { name: "English" }).click();
-    await expect(page).toHaveURL(/\/welcome$/);
-    await expect(page.getByRole("heading", { name: "Your society's own haat" })).toBeVisible();
-    await expect(page.getByTestId("lang-button")).toBeVisible(); // language and text size, top right as on every screen
-    await page.getByRole("button", { name: "Skip", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1, name: "Your society's own haat" })).toBeVisible();
+    await expect(page.getByTestId("chips")).toBeVisible();
+    await expect(page.getByTestId("home-signin")).toBeVisible();
+    await expect(page.getByTestId("lang-button")).toBeVisible(); // language and text size, top right as on every screen
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     // S9c V-3: one "Need help?" → WhatsApp Aditya · Email us (no email line on Home).
     await settled(page);
@@ -30,55 +32,84 @@ test.describe("S2 · first open + onboarding", () => {
     await expect(page.getByTestId("help-email")).toHaveAttribute("href", "mailto:aanganhaat.app@gmail.com");
     await expect(page.getByRole("link", { name: /Or email us/ })).toHaveCount(0);
     await page.keyboard.press("Escape");
-    await page.reload();
-    await expect(page).toHaveURL(/\/$/); // Welcome doesn't come back
   });
 
-  test("a shared link opens straight after the language choice", async ({ page }) => {
-    await page.goto("/profile");
-    await expect(page).toHaveURL(/\/language\?next=%2Fprofile$/);
-    await page.getByRole("button", { name: "English" }).click();
-    await expect(page).toHaveURL(/\/profile$/);
-  });
-
-  test("a shared sign-in link lands on sign-in after the language choice (Aditya's Incognito test)", async ({ page }) => {
-    await page.goto("/signin");
-    await expect(page).toHaveURL(/\/language\?next=%2Fsignin$/);
-    await page.getByRole("button", { name: "English" }).click();
-    await expect(page).toHaveURL(/\/signin$/);
-    await expect(page.getByRole("link", { name: "Continue with mobile number" })).toBeVisible();
-  });
-
-  test("Welcome has 3 swipeable cards", async ({ page, context, baseURL }) => {
-    await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
-    await page.goto("/welcome");
-    await expect(page.locator('[aria-roledescription="slide"]')).toHaveCount(3);
-    await page.getByRole("button", { name: "Card 3 of 3" }).click();
-    await expect(page.getByRole("heading", { name: "Free for everyone" })).toBeInViewport();
+  test("“हिंदी में देखें”: one tap, the same screen in Hindi, and the offer is gone for good", async ({ page }) => {
+    await page.goto("/");
+    const offer = page.getByTestId("hindi-offer");
+    await expect(offer).toBeVisible();
+    expect((await offer.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await offer.click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    await expect(page.getByRole("heading", { level: 1, name: "आपकी सोसाइटी का अपना हाट" })).toBeVisible();
+    await expect(offer).toHaveCount(0);
     expect(await noHorizontalOverflow(page)).toBe(true);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    await expect(offer).toHaveCount(0);
   });
 
-  // S9c A-1 (Q-A): the welcome answers never filtered the feed, so Home no longer says "Showing Food … for 5–7";
-  // the line under search says what the feed really shows. The answers are still kept on the phone (and saved at sign-in).
-  test("2 · Find for my family → B2, Food + Learn & Play, 5–7 → Home; the answers are kept, “Showing” tells the truth", async ({ page, context, baseURL }) => {
-    await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
-    await page.goto("/onboarding");
-    await page.getByText("Find for my family").click();
-    await expect(page.getByText("Tulip Violet")).toBeVisible();
-    await page.getByRole("radio", { name: "Block B", exact: true }).click();
-    await page.getByRole("radio", { name: "B2", exact: true }).click();
-    await expect(page.getByText("You picked")).toContainText("B2");
-    await next(page);
-    await page.getByRole("button", { name: "Food" }).click();
-    await page.getByRole("button", { name: "Learn & Play" }).click();
-    await next(page);
-    await page.getByRole("button", { name: "5–7 yrs" }).click();
-    await page.getByRole("button", { name: "Show me what's here" }).click();
-    await expect(page).toHaveURL(/\/\?from=onboarding$/);
+  test("“हिंदी में देखें” works before the page's scripts have loaded (slow phones)", async ({ page }) => {
+    await page.route("**/_next/static/chunks/**", () => undefined); // no script file ever arrives
+    await page.goto("/", { waitUntil: "commit" });
+    await page.getByTestId("hindi-offer").click();
+    await expect(page.getByTestId("home-greeting")).toHaveText("आपकी सोसाइटी का अपना हाट");
+  });
+
+  test("choosing English in the language sheet also ends the offer", async ({ page }) => {
+    await page.goto("/");
+    await settled(page);
+    await switchLanguage(page, "en");
+    await expect(page.getByTestId("hindi-offer")).toHaveCount(0);
+  });
+
+  test("a shared link opens straight away, also on a phone that never opened Aangan", async ({ page }) => {
+    for (const path of ["/profile", "/saved", "/activities", "/search?q=dance"]) {
+      const first = await page.goto(path);
+      expect(first!.status(), path).toBe(200);
+      expect(new URL(page.url()).pathname + new URL(page.url()).search, path).toBe(path);
+    }
+  });
+
+  test("a shared sign-in link lands on sign-in (Aditya's Incognito test), with Hindi one tap away", async ({ page }) => {
+    await page.goto("/signin");
+    await expect(page).toHaveURL(/\/signin$/);
+    await expect(page.getByLabel("Mobile number")).toBeVisible();
+    await page.getByTestId("hindi-offer").click();
+    await expect(page.getByLabel("मोबाइल नंबर")).toBeVisible();
+    await expect(page).toHaveURL(/\/signin$/);
+  });
+
+  test("the old first-open addresses open Home, whatever they carried; the host's set-up stays", async ({ page, request }) => {
+    for (const path of OLD_ADDRESSES) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(307);
+      expect(new URL(res.headers()["location"]!, "http://x").pathname + new URL(res.headers()["location"]!, "http://x").search, path).toBe("/");
+    }
+    await page.goto("/onboarding/resident?s=2");
+    await expect(page.getByTestId("home-greeting")).toBeVisible();
+    await page.goto("/onboarding/host");
+    await expect(page).toHaveURL(/\/onboarding\/host/);
+    await expect(page.getByText("Class or coaching")).toBeVisible();
+  });
+
+  test("answers from the old questions stay on the phone; the feed says what it really shows", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    await page.goto("/");
+    const old = { tower: "B2", interests: ["food", "learn"], ages: ["5-7"], noKids: false };
+    await page.evaluate((v) => localStorage.setItem("aangan.resident.v1", JSON.stringify(v)), old);
+    await page.reload();
+    await settled(page);
     await expect(page.getByTestId("view-summary")).toHaveText("Showing everything");
-    await expect(page.getByTestId("prefs-summary")).toHaveCount(0);
-    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("aangan.resident.v1") ?? "null"));
-    expect(kept).toMatchObject({ tower: "B2", ages: ["5-7"] });
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("aangan.resident.v1") ?? "null"))).toMatchObject({ tower: "B2", ages: ["5-7"] });
+  });
+
+  test("“Run something from home?” on Home opens the host's set-up: 1 tap", async ({ page, context, baseURL }) => {
+    await returning(context, baseURL!);
+    await page.goto("/");
+    await page.getByTestId("host-row").click();
+    await page.waitForURL("**/onboarding/host**");
+    await expect(page.getByText("Class or coaching")).toBeVisible();
   });
 
   test("the action bar stays pinned to the bottom of the screen on every journey step", async ({ page, context, baseURL }) => {
@@ -91,21 +122,10 @@ test.describe("S2 · first open + onboarding", () => {
       expect(box, "bar").not.toBeNull();
       expect(Math.abs(box!.y + box!.height - vh)).toBeLessThanOrEqual(2);
     };
-    for (const path of ["/onboarding/resident", "/onboarding/resident?s=2", "/onboarding/resident?s=3", "/onboarding/host", "/onboarding/host?s=2"]) {
+    for (const path of ["/onboarding/host", "/onboarding/host?s=2"]) {
       await page.goto(path);
       await pinned();
     }
-  });
-
-  test("resident steps are all skippable", async ({ page, context, baseURL }) => {
-    await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
-    await page.goto("/onboarding/resident");
-    for (let i = 0; i < 3; i++) {
-      const before = page.url();
-      await page.getByRole("button", { name: "Skip this question" }).click();
-      await page.waitForURL((u) => u.toString() !== before);
-    }
-    await expect(page).toHaveURL(/\/\?from=onboarding$/);
   });
 
   test("host preview says tower, never flat; Continue asks to sign in (not 'Sign up')", async ({ page, context, baseURL }) => {
@@ -124,9 +144,10 @@ test.describe("S2 · first open + onboarding", () => {
     await expect(page.getByText(/sign up/i)).toHaveCount(0);
     await next(page);
     await expect(page).toHaveURL(/\/signin\?as=host/);
-    await expect(page.getByRole("link", { name: "Continue with Google" })).toBeVisible(); // after the loading skeleton
-    const order = await page.locator("main a[href^='/auth/google'], main a[href^='/signin/']").allTextContents();
-    expect(order.map((s) => s.trim())).toEqual(["Continue with Google", "Continue with mobile number", "Continue with email"]);
+    await expect(page.getByLabel("Mobile number")).toBeVisible(); // after the loading skeleton
+    // R3a: the mobile number first, on this screen itself; Google and email under it.
+    const order = await page.locator("main form:has(input[type=tel]) button[type=submit], main a[href^='/auth/google'], main a[href^='/signin/']").allTextContents();
+    expect(order.map((x) => x.trim())).toEqual(["Send code by SMS", "Continue with Google", "Continue with email"]);
   });
 
   test("Terms and Privacy open directly for a first-time visitor (linked from Google's sign-in screen)", async ({ page }) => {

@@ -40,9 +40,18 @@ export function safeNext(path: unknown, fallback = "/"): string {
   return path.slice(0, 300);
 }
 
-/** R3a · the first-open screens that are gone. Old links and home-screen tabs to them open Home. "/onboarding/host" stays. */
 const OLD_FIRST_OPEN: readonly string[] = ["/language", "/welcome", "/onboarding", "/onboarding/resident"];
-export const isOldFirstOpen = (pathname: string): boolean => OLD_FIRST_OPEN.includes(pathname);
+
+/**
+ * R3a · addresses whose screen is gone, for old links and home-screen tabs (null = not one of them). The first-open
+ * screens open Home; the mobile screen opens sign-in, where the box now stands, with what it carried (`as`, `next`).
+ * "/onboarding/host" stays.
+ */
+export function movedAddress(pathname: string, search = ""): { pathname: string; search: string } | null {
+  if (OLD_FIRST_OPEN.includes(pathname)) return { pathname: "/", search: "" };
+  if (pathname === "/signin/phone") return { pathname: "/signin", search };
+  return null;
+}
 
 export function parseIntent(raw: string | undefined): SignInIntent {
   try {

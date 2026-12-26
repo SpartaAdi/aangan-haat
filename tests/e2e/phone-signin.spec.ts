@@ -65,7 +65,7 @@ test.describe("Phone steps · sign-in", { tag: "@critical" }, () => {
     await expect(
       page.getByText("That code has expired. Send a new one."),
     ).toBeVisible();
-    await expect(page).toHaveURL(/\/signin\/phone/); // not signed in
+    await expect(page).toHaveURL(/\/signin$/); // not signed in
   });
 
   test.describe(() => {

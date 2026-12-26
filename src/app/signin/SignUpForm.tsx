@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { Switch } from "@/components/aangan/Switch";
 import { Button } from "@/components/ui/button";
 import { setLocale } from "@/i18n/actions";
@@ -74,7 +75,7 @@ export function SignUpForm({ name }: { name: { first: string; last: string } | n
     if (tower instanceof HTMLSelectElement && !tower.value) tower.value = loadResident().tower ?? loadHostDraft()?.tower ?? "";
   }, []);
 
-  /** Brings the first box that needs something into the middle of the screen, away from the bar at the bottom. */
+  /** Brings the first box that needs something into the middle of the screen. */
   const show = (key: "first" | "adult" | "terms") => {
     const el = box.current?.elements.namedItem(key);
     if (!(el instanceof HTMLInputElement)) return;
@@ -95,8 +96,8 @@ export function SignUpForm({ name }: { name: { first: string; last: string } | n
     if (first) return show(first);
     const tower = isTower(text("tower")) ? text("tower") : null;
     start(async () => {
-      // The phone's own copy follows, or the next step would put the older answer back into the account.
-      if (name) saveResident({ ...loadResident(), tower });
+      // This box is the answer now. An older one on the phone would come back into the account with the next step.
+      if (name && loadResident().tower) saveResident({ ...loadResident(), tower: null });
       const res = await saveSignUp({
         name: name ? { first: text("first"), last: text("last"), tower } : undefined,
         adult: true,
@@ -203,7 +204,7 @@ export function SignUpForm({ name }: { name: { first: string; last: string } | n
 
         <Tick id={`${id}-terms`} name="terms" onChange={ok("terms")} invalid={missing.terms}>
           <label htmlFor={`${id}-terms`} className="block cursor-pointer text-body font-semibold text-ink">
-            {w("termsTitle")}
+            <KeepPairs text={w("termsTitle")} />
           </label>
           <p className="mt-0.5 text-small text-ink-2">{w.rich("termsBody", { terms: link("/terms"), privacy: link("/privacy") })}</p>
         </Tick>
@@ -242,13 +243,12 @@ export function SignUpForm({ name }: { name: { first: string; last: string } | n
           </p>
         )}
       </div>
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-4 pt-3">
-        <div className="mx-auto max-w-lg">
-          <Button type="submit" disabled={pending} aria-busy={pending}>
-            {t("cta")}
-          </Button>
-          <p className="mt-2 text-center text-small text-ink-3">{t("reassure")}</p>
-        </div>
+      {/* After the choices, not pinned over them: nobody is asked to agree to something still below the screen. */}
+      <div className="mt-6">
+        <Button type="submit" disabled={pending} aria-busy={pending}>
+          {t("cta")}
+        </Button>
+        <p className="mt-2 text-center text-small text-ink-3">{t("reassure")}</p>
       </div>
     </form>
   );

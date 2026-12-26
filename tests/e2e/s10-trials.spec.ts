@@ -118,9 +118,7 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     await expect(book).toContainText(/^Book free trial · \w{3} \d{1,2}(:\d{2})? (AM|PM)$/);
     await expect(page.getByText("Free trial · no payment now")).toBeVisible();
     await book.click();
-    await page.waitForURL("**/signin?**");
-    await page.getByRole("link", { name: "Continue with mobile number" }).click();
-    await page.waitForURL("**/signin/phone**");
+    await page.waitForURL("**/signin?**"); // R3a: the mobile number is asked right here
     const mobile = randomMobile();
     await signInWithMobile(page, mobile);
     await nameAndConsent(page, "Neha", "Gupta");

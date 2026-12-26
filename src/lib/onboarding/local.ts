@@ -87,7 +87,8 @@ export const saveResident = (a: ResidentAnswers) => write(RESIDENT_KEY, a);
 export const loadHostDraft = (): HostDraft | null => parseHostDraft(read(HOST_KEY));
 export const saveHostDraft = (d: HostDraft) => write(HOST_KEY, d);
 
-export function newHostDraft(): HostDraft {
+/** `accountTower`: a signed-in person's own tower, which is no longer kept on the phone. */
+export function newHostDraft(accountTower: string | null = null): HostDraft {
   return {
     id: crypto.randomUUID(),
     type: null,
@@ -96,7 +97,7 @@ export function newHostDraft(): HostDraft {
     name: "",
     nameIsSuggested: true,
     location: "tower",
-    tower: loadResident().tower,
+    tower: loadResident().tower ?? accountTower,
     audience: ["everyone"],
   };
 }
@@ -142,7 +143,12 @@ export function localAnswers(): { resident: unknown; draft: unknown; textSize: "
   };
 }
 
-/** After sign-in lands on the host draft, the draft lives in the account, not on the phone. */
+/**
+ * After sign-in lands on the host draft, the draft lives in the account, not on the phone. R3a: so do the resident's
+ * answers once every sign-in screen is done. Left behind, one person's tower went into the account of whoever signed in
+ * next on this phone.
+ */
 export function afterSignInStep(to: string | undefined) {
   if (to === "/host") clearKey(HOST_KEY);
+  if (to && !to.startsWith("/signin")) clearKey(RESIDENT_KEY);
 }

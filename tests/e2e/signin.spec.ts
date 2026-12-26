@@ -7,6 +7,7 @@ async function next(page: Page) {
   await page.waitForURL((u) => u.toString() !== before);
 }
 import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, switchLanguage } from "./helpers";
+import { sql } from "./phone-helpers";
 
 /**
  * S2 sign-in against the LOCAL Supabase (supabase start): real Supabase Auth, the real Send SMS
@@ -25,7 +26,7 @@ async function buildDanceDraft(page: import("@playwright/test").Page) {
   await page.getByRole("radio", { name: "B2", exact: true }).click();
   await next(page);
   await next(page);
-  await page.getByRole("link", { name: "Continue with mobile number" }).click();
+  await page.waitForURL((u) => u.pathname === "/signin"); // R3a: the mobile number is asked right here
 }
 
 test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
@@ -90,11 +91,13 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
   test("4 · declining 'I am 18 or older' blocks the account", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/signin/phone");
-    await signInWithMobile(page, randomMobile());
+    const mobile = randomMobile();
+    await signInWithMobile(page, mobile);
     await page.waitForURL("**/signin/name");
     await page.getByLabel("First name").fill("Kid");
-    await next(page);
-    await page.waitForURL("**/signin/consent");
+    // R3a: the choices are on this same screen, both unticked.
+    await expect(page.getByLabel("I am 18 or older")).not.toBeChecked();
+    await expect(page.getByLabel("I accept the Terms of Use and Privacy Notice")).not.toBeChecked();
     // Only account-level consents at sign-up (no photo / batch-mate toggles).
     await expect(page.getByText(/photo/i)).toHaveCount(0);
     await expect(page.getByText(/batch-mate/i)).toHaveCount(0);
@@ -102,10 +105,12 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
     await page.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
     await page.getByRole("button", { name: "Agree and continue" }).click();
     await expect(page.getByText("Aangan Haat accounts are for adults (18+).")).toBeVisible();
-    await expect(page).toHaveURL(/\/signin\/consent$/);
-    // Leaving and coming back still lands on consent: no way around it.
+    await expect(page).toHaveURL(/\/signin\/name$/);
+    // Leaving and coming back still lands on the choices: no way around them, and nothing was agreed for them.
     await page.goto("/");
-    await expect(page).toHaveURL(/\/signin\/consent$/);
+    await expect(page).toHaveURL(/\/signin\/name$/);
+    await expect(page.getByLabel("I am 18 or older")).not.toBeChecked();
+    expect(sql(`select count(*) from public.consent c join public.profile p on p.id = c.profile_id where p.phone = '91${mobile}'`)).toBe("0");
   });
 
   test("a number typed before the page finished loading still sends (slow phones)", async ({ page, context, baseURL }) => {
