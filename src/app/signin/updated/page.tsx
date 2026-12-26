@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { Button } from "@/components/ui/button";
+import { readIntent } from "@/lib/auth/account";
 import { requireStep } from "@/lib/auth/guard";
 import { safeNext } from "@/lib/auth/flow";
 import { CONSENT_VERSION } from "@/lib/consent";
@@ -20,7 +21,8 @@ const PAGES = ["terms", "privacy", "host"] as const;
 export default async function UpdatedTermsPage({ searchParams }: { searchParams: Promise<{ next?: string; failed?: string }> }) {
   await requireStep("reaccept");
   const sp = await searchParams;
-  const next = safeNext(sp.next);
+  // R3a: without an address of its own, back to what the person was on the way to (their trial).
+  const next = sp.next ? safeNext(sp.next) : (await readIntent()).next;
   const [t, tl, tw] = await Promise.all([getTranslations("reaccept"), getTranslations("legalDoc"), getTranslations(`consent.${CONSENT_VERSION}`)]);
   return (
     <>

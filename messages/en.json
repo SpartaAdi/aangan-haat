@@ -343,7 +343,9 @@
       "waitlist": "To join the waitlist",
       "saved": "To save pages"
     },
-    "or": "or"
+    "or": "or",
+    "trialAt": "Trial at",
+    "trialGoes": "Your request goes to {host} once you're signed in."
   },
   "code": {
     "emailTitle": "Your email",
@@ -429,13 +431,15 @@
       "termsBody": "Read the <terms>Terms of Use</terms> and the <privacy>Privacy Notice</privacy>. Aangan never shows your flat number to neighbours or hosts, with one exception: if you're a host and accept a trial, the person who asked sees your flat.",
       "alertsTitle": "Send me alerts about my classes and orders",
       "alertsBody": "For example: class cancelled today, a changed time, a reply to your trial request. Off unless you turn it on."
-    }
+    },
+    "ctaSend": "Agree and send request"
   },
   "addMobile": {
     "title": "Add your mobile number?",
     "titleHost": "Add your mobile number",
     "body": "Hosts can reach you on WhatsApp, and you can sign in with an SMS code too.",
-    "bodyHost": "Parents and customers contact you on WhatsApp, so hosts need a mobile number. We check it with a code."
+    "bodyHost": "Parents and customers contact you on WhatsApp, so hosts need a mobile number. We check it with a code.",
+    "trialGoes": "Your request goes to {host} as soon as the code is right."
   },
   "finish": {
     "saving": "Saving your answers…",
@@ -1078,7 +1082,9 @@
     "unavailable": "This host can't be messaged right now.",
     "society": "Tulip Violet",
     "askWhatsApp": "Ask on WhatsApp",
-    "hostStatesN": "Host states"
+    "hostStatesN": "Host states",
+    "photoOpen": "See photo {n} in full",
+    "whatsappWord": "WhatsApp"
   },
   "poster": {
     "brand": "Aangan Haat",
@@ -1496,7 +1502,8 @@
   "pubBatches": {
     "title": "Batches",
     "seatsLeft": "{n, plural, one {# seat left} other {# seats left}}",
-    "full": "Full"
+    "full": "Full",
+    "more": "{n, plural, one {# more batch} other {# more batches}}"
   },
   "hostNav": {
     "label": "Host",
@@ -2032,7 +2039,9 @@
     "stopAll": "Stop all alerts",
     "stopAllBody": "Off on every phone. Turn the switch on again anytime.",
     "stoppedAll": "All alerts stopped",
-    "more": "More"
+    "more": "More",
+    "askTrial": "Get an alert when {host} answers?",
+    "example": "Example"
   },
   "updates": {
     "title": "Updates",
@@ -2337,7 +2346,15 @@
       "no_phone": "Add your mobile number first.",
       "signed_out": "Please sign in again.",
       "failed": "Something went wrong. Please try again."
-    }
+    },
+    "book": "Book free trial",
+    "reassureGuest": "Free trial · no payment now. Only neighbours who sign in can see the host's number.",
+    "signInNext": "Next, you sign in. Nothing is sent before that.",
+    "moved": "{day} isn't free any more. The next free day is {next}. Nothing is sent yet.",
+    "nowTitle": "What happens now?",
+    "nowBody": "{host} answers in My activities. If it's yes, you see the flat there.",
+    "theHost": "The host",
+    "theHostIn": "the host"
   },
   "consentChild": {
     "box": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this trial. Attendance is kept only if we join. I can remove us any time.",
@@ -2829,7 +2846,10 @@
     "dueLine": "{plan} · {month}",
     "dueAskText": "Hi {name}, your tiffin from {page} for {month}: {total}. You can pay by UPI to {upi}. Thank you!",
     "dueAskTextNoUpi": "Hi {name}, your tiffin from {page} for {month}: {total}. Thank you!",
-    "removedCustomer": "Removed customer"
+    "removedCustomer": "Removed customer",
+    "statesContains": "Host states: contains {list}",
+    "statesNone": "Host states: none of the 8 allergens listed below",
+    "eight": "The 8 allergens: milk, egg, wheat (gluten), peanuts, nuts, soy, sesame, mustard."
   },
   "catalog": {
     "listTitle": "{kind, select, service {Your services} other {Your items}}",

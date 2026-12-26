@@ -1,7 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
+import { WhatFor } from "@/components/aangan/signin/WhatFor";
+import { readIntent } from "@/lib/auth/account";
 import { requireStep } from "@/lib/auth/guard";
 import { hasRequiredConsent, needsReaccept } from "@/lib/consent";
+import { trialRoad } from "@/lib/trials/road";
 import { SignUpForm } from "../SignUpForm";
 import { NameForm } from "./NameForm";
 
@@ -18,14 +21,16 @@ export default async function NamePage() {
   const full = (account.fullName ?? account.session.suggestedName ?? "").trim();
   const [first = "", ...rest] = full.split(/\s+/);
   const last = rest.join(" ");
+  const { next } = await readIntent();
   const agreed = hasRequiredConsent(account.consents) || needsReaccept(account.consents);
   return (
     <>
       <SignInBar cancel />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
+        {trialRoad(next) && <WhatFor next={next} />}
         <h1 className="mt-4 font-display text-h1 text-ink">{t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{t("body")}</p>
-        {agreed ? <NameForm first={first} last={last} /> : <SignUpForm name={{ first, last }} />}
+        {agreed ? <NameForm first={first} last={last} /> : <SignUpForm name={{ first, last }} sends={!!trialRoad(next)?.waits && !!account.phone} />}
       </main>
     </>
   );

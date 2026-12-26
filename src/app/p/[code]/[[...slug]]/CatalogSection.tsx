@@ -58,9 +58,9 @@ export async function CatalogSection({
       {catalog.items.length === 0 ? (
         <p className="text-body text-ink-2" data-testid="catalog-ask">{t("pubAsk", { name: host })}</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="lines">
           {catalog.items.map((i) => (
-            <li key={i.id} className={cn("flex gap-3 rounded-card bg-surface p-4 shadow-card", i.kind === "made" && i.lead === null && (i.stock ?? 0) === 0 && "opacity-70")} data-testid="public-catalog-item">
+            <li key={i.id} className={cn("flex gap-3 py-3", i.kind === "made" && i.lead === null && (i.stock ?? 0) === 0 && "opacity-70")} data-testid="public-catalog-item">
               {i.photo && photoBase && (
                 // Approved page photo only (business_photo live); never a child (rule 7 is checked at photo review).
                 // eslint-disable-next-line @next/next/no-img-element

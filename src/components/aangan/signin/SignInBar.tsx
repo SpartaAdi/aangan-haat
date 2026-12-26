@@ -4,8 +4,8 @@ import Link from "next/link";
 import { cancelSignIn } from "@/app/signin/actions";
 import { LangToggle } from "../LangToggle";
 
-/** Top bar for sign-in steps: back (optional), title, LangToggle. */
-export async function SignInBar({ backHref, title, cancel = false }: { backHref?: string; title?: string; cancel?: boolean }) {
+/** Top bar for sign-in steps: back (optional), title, LangToggle. `next`: where Cancel leads when nothing has been remembered yet (the first screen). */
+export async function SignInBar({ backHref, title, cancel = false, next }: { backHref?: string; title?: string; cancel?: boolean; next?: string }) {
   const t = await getTranslations("common");
   const ts = await getTranslations("signin");
   return (
@@ -18,6 +18,7 @@ export async function SignInBar({ backHref, title, cancel = false }: { backHref?
         )}
         {cancel && (
           <form action={cancelSignIn}>
+            {next && <input type="hidden" name="next" value={next} />}
             <button type="submit" className="pressable -ml-2 min-h-11 rounded-pill px-2 text-body font-semibold text-brand">
               {ts("cancel")}
             </button>

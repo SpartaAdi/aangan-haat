@@ -14,7 +14,16 @@ import { AskCard, askNo, askYes } from "../prompts/AskCard";
 const IosInstallSheet = dynamic(() => import("./IosInstallSheet").then((m) => m.IosInstallSheet), { ssr: false });
 
 export type AlertsMode = "real" | "fake" | "off";
-export type AlertsAsk = { mode: AlertsMode; publicKey: string | null; who: "parent" | "host"; host?: string | null; child?: string | null };
+export type AlertsAsk = {
+  mode: AlertsMode;
+  publicKey: string | null;
+  /** "trial" (R3a): right after "Request sent". */
+  who: "parent" | "host" | "trial";
+  host?: string | null;
+  child?: string | null;
+  /** The class and time of a trial, for the example. Never a child's name. */
+  example?: { className: string; when: string };
+};
 
 const SNOOZE = "aangan.alerts.snooze";
 const DENIED_SHOWN = "aangan.alerts.deniedShown";
@@ -40,12 +49,14 @@ type Phase = "checking" | "ask" | "ios" | "denied" | "hidden";
 
 /**
  * S8 · "Get a phone alert when … ?" — shown at a moment of value, never on first open: after a parent's first
- * notice, when the updates corner has something in it, when a host's Today first shows a parent's note.
+ * notice, when the updates corner has something in it, when a host's Today first shows a parent's note, after a trial
+ * request (there it also shows what one alert looks like, in the very words the app sends, marked "Example").
  * iPhone in the browser → "Add Aangan to your Home Screen first" (opens the 3-step sheet; never a dead button).
  * Alerts blocked in the phone's settings → says how to allow them, once, then hides.
  */
-export function AlertsCard({ mode, publicKey, who, host, child, onDone, onSettled, className }: AlertsAsk & { onDone?: () => void; /** R1: false = it won't ask now, so the next card in line may. */ onSettled?: (shown: boolean) => void; className?: string }) {
+export function AlertsCard({ mode, publicKey, who, host, child, example, onDone, onSettled, className }: AlertsAsk & { onDone?: () => void; /** R1: false = it won't ask now, so the next card in line may. */ onSettled?: (shown: boolean) => void; className?: string }) {
   const t = useTranslations("alerts");
+  const tp = useTranslations("push");
   const [phase, setPhase] = useState<Phase>("checking");
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -127,10 +138,8 @@ export function AlertsCard({ mode, publicKey, who, host, child, onDone, onSettle
 
   if (phase === "checking" || phase === "hidden") return null;
 
-  const question =
-    who === "host"
-      ? t("askHost")
-      : t("askParent", { host: host?.trim() || t("hostFallback"), child: child?.trim() || t("childFallback") });
+  const by = host?.trim() || t("hostFallback");
+  const question = who === "host" ? t("askHost") : who === "trial" ? t("askTrial", { host: by }) : t("askParent", { host: by, child: child?.trim() || t("childFallback") });
   return (
     <AskCard
       className={className}
@@ -140,6 +149,15 @@ export function AlertsCard({ mode, publicKey, who, host, child, onDone, onSettle
       title={phase === "denied" ? t("denied") : question}
       note={phase === "ios" ? t("iosWhy") : phase === "denied" ? t("deniedHow") : t("lockNote")}
     >
+      {example && phase !== "denied" && (
+        <div className="basis-full rounded-card border border-line bg-bg p-3" data-testid="alert-example">
+          <p className="flex items-center justify-between gap-2 text-small text-ink-3">
+            <span className="font-semibold text-ink">{tp("title")}</span>
+            <span>{t("example")}</span>
+          </p>
+          <p className="break-words text-small text-ink">{tp("trialAccepted", { host: host?.trim() || tp("theHost"), class: example.className, when: example.when })}</p>
+        </div>
+      )}
       {phase === "ask" && (
         <button type="button" onClick={() => void turnOn()} disabled={busy} aria-busy={busy} className={askYes} data-testid="alerts-turn-on">
           {t("turnOn")}

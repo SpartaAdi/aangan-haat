@@ -11,6 +11,7 @@ import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
 import { hasGoogleHint } from "@/lib/auth/google-hint";
 import { passkeySignInOffered } from "@/lib/auth/passkey";
+import { trialRoad, trialWay } from "@/lib/trials/road";
 import { hasPasskeyHint } from "@/lib/auth/passkey-server";
 
 export const metadata = { title: "Sign in" };
@@ -33,7 +34,9 @@ function Or({ children }: { children: ReactNode }) {
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; expired?: string; error?: string; why?: string; e2e?: string }> }) {
   const sp = await searchParams;
   const account = await loadAccount().catch(() => null);
-  if (account) redirect(STEP_PATH[await currentStep(account)]);
+  const road = trialRoad(sp.next);
+  // Someone with an account, on the way to a trial: on to the step they stopped at, and then back to that trial.
+  if (account) redirect(road ? trialWay(road.page, road.waits ? "send" : "1", true) : STEP_PATH[await currentStep(account)]);
 
   const [t, ta] = await Promise.all([getTranslations("signin"), getTranslations("addMobile")]);
   const as = sp.as === "host" ? "host" : "resident";
@@ -48,7 +51,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <SignInBar backHref={back} />
+      {road ? <SignInBar cancel next={next} /> : <SignInBar backHref={back} />}
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
         <HindiOffer className="-mb-2" />
         <WhatFor next={next} />

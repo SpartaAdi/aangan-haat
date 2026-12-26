@@ -25,6 +25,8 @@ import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PAGE_COOKIE } from "@/lib/host/load";
 import { SIGNED_OUT_COOKIE } from "@/lib/opened";
+import { TRIAL_OVER_COOKIE } from "@/lib/trials/kept";
+import { trialRoad } from "@/lib/trials/road";
 import { PUSH_COOKIE } from "@/lib/push/cookie";
 
 /** detail = short support code, shown in small print (never personal data). */
@@ -384,7 +386,8 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
       await supabase.from("profile").update({ last_mode: "host" }).eq("id", uid);
       // S6c: the page just made becomes the one every host screen works on.
       (await cookies()).set(PAGE_COOKIE, draft.id, { ...(await cookieBase()), maxAge: YEAR });
-      to = "/host";
+      // R3a: someone who came to book a trial goes back to it. Their own draft is saved and waits in the host view.
+      if (!trialRoad(intent.next)) to = "/host";
     });
   } else if (intent.as === "host" && intent.next === "/") {
     // A host with nowhere else to go starts her page. One arriving from a claim link goes back to it.
@@ -429,10 +432,16 @@ async function possessiveName(first: string, page: string): Promise<string> {
  * "Cancel" on the name / consent / mobile screens. If the person never agreed to the consent screen,
  * nothing is kept: the half-made account is deleted (its profile and any draft go with it).
  * If they had agreed before (e.g. wording changed later), they are just signed out.
+ * R3a: on the way to a trial it goes back to the host's page, and the phone forgets the waiting request. Someone who has
+ * agreed and only didn't want to add a mobile stays signed in.
  */
-export async function cancelSignIn(): Promise<void> {
+export async function cancelSignIn(form?: FormData): Promise<void> {
   const account = await loadAccountFresh();
-  if (account) {
+  const road = trialRoad(form?.get("next")) ?? trialRoad((await readIntent()).next);
+  if (road) await forgetTrialThere();
+  if (account && road && account.fullName?.trim() && hasRequiredConsent(account.consents)) {
+    (await cookies()).set(MOBILE_SKIP_COOKIE, "1", { ...(await cookieBase()), maxAge: YEAR });
+  } else if (account) {
     const neverAgreed = account.consents.length === 0;
     await endSession();
     if (neverAgreed) {
@@ -441,12 +450,18 @@ export async function cancelSignIn(): Promise<void> {
     }
   }
   (await cookies()).delete(INTENT_COOKIE);
-  redirect("/");
+  redirect(road?.page ?? "/");
+}
+
+/** Tells this phone to delete a waiting trial request (src/lib/trials/kept.ts). Only the phone knows what is in it. */
+async function forgetTrialThere() {
+  (await cookies()).set(TRIAL_OVER_COOKIE, "1", { ...(await cookieBase()), httpOnly: false, maxAge: 60 * 60 * 24 });
 }
 
 // ---------- session ----------
-/** Ends the session, and tells this phone to forget for whom WhatsApp was opened today (src/lib/opened.ts). */
+/** Ends the session, and tells this phone to forget for whom WhatsApp was opened today (src/lib/opened.ts), and a waiting trial request. */
 async function endSession() {
+  await forgetTrialThere();
   (await cookies()).set(SIGNED_OUT_COOKIE, "1", { ...(await cookieBase()), httpOnly: false, maxAge: 60 * 60 * 24 });
   await auth().signOut();
 }

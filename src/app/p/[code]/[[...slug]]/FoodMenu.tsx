@@ -1,6 +1,6 @@
 import { FileCheck2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ItemFacts } from "@/app/host/food/ui";
+import { VegMark } from "@/app/host/food/ui";
 import type { MenuDrop, MenuItem } from "@/lib/food/load";
 import { rupees } from "@/lib/food/rules";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ export async function FoodMenu({ items, fssaiNo, drop, follow }: { items: MenuIt
   const by = drop
     ? new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(drop.order_by))
     : "";
+  const has = (m: MenuItem) => m.allergens.filter((a) => a !== "none");
   return (
     <section className="space-y-3" data-testid="public-menu">
       {fssaiNo && (
@@ -38,9 +39,9 @@ export async function FoodMenu({ items, fssaiNo, drop, follow }: { items: MenuIt
       {items.length === 0 ? (
         <p className="text-body text-ink-2" data-testid="menu-soon">{t("menuSoon")}</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="lines">
           {items.map((m) => (
-            <li key={m.id} className={cn("rounded-card bg-surface p-4 shadow-card", (m.left === 0 || m.closed) && "opacity-70")} data-testid="public-item" data-closed={m.closed ? "1" : "0"}>
+            <li key={m.id} className={cn("py-3", (m.left === 0 || m.closed) && "opacity-70")} data-testid="public-item" data-closed={m.closed ? "1" : "0"}>
               <p className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 break-words text-body-strong text-ink">{m.name}</span>
                 <span className="shrink-0 font-display text-h2 text-ink">{rupees(m.price)}</span>
@@ -52,7 +53,13 @@ export async function FoodMenu({ items, fssaiNo, drop, follow }: { items: MenuIt
                   {m.closed && <span className="text-danger"> · {t("dropClosed")}</span>}
                 </p>
               )}
-              <ItemFacts item={m} />
+              <p className="mt-1">
+                <VegMark veg={m.veg} label={m.veg === "veg" ? t("markVeg") : t("markEgg")} />
+                {/* R3a: her own words about it, said as hers (lawyer row 78). Never "allergen-free". */}
+                <span className="block break-words text-small text-ink-2" data-testid="item-allergens">
+                  {has(m).length ? t("statesContains", { list: has(m).map((a) => t(`allergen.${a}`).toLocaleLowerCase("en")).join(", ") }) : t("statesNone")}
+                </span>
+              </p>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 text-small text-ink-2">
                 <span>{m.shelf ? t("keepsFor", { note: m.shelf }) : t("fresh")}</span>
                 {m.left !== null && (
@@ -65,6 +72,7 @@ export async function FoodMenu({ items, fssaiNo, drop, follow }: { items: MenuIt
           ))}
         </ul>
       )}
+      {items.length > 0 && <p className="text-small text-ink-2" data-testid="the-eight">{t("eight")}</p>}
     </section>
   );
 }

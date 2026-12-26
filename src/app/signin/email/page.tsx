@@ -4,6 +4,7 @@ import { WhatFor } from "@/components/aangan/signin/WhatFor";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { currentStep, loadAccount } from "@/lib/auth/account";
 import { STEP_PATH, safeNext } from "@/lib/auth/flow";
+import { trialRoad, trialWay } from "@/lib/trials/road";
 import { EmailFlow } from "./EmailFlow";
 
 export const metadata = { title: "Email" };
@@ -11,7 +12,8 @@ export const metadata = { title: "Email" };
 export default async function EmailSignIn({ searchParams }: { searchParams: Promise<{ as?: string; next?: string }> }) {
   const sp = await searchParams;
   const account = await loadAccount().catch(() => null);
-  if (account) redirect(STEP_PATH[await currentStep(account)]);
+  const road = trialRoad(sp.next);
+  if (account) redirect(road ? trialWay(road.page, road.waits ? "send" : "1", true) : STEP_PATH[await currentStep(account)]);
   const t = await getTranslations("code");
   const as = sp.as === "host" ? "host" : "resident";
   const next = safeNext(sp.next);

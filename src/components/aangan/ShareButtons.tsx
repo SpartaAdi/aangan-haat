@@ -21,10 +21,14 @@ const noop = () => () => {};
  */
 /** `quiet`: green outline instead of filled, for screens whose main button is something else (public page, S7b audit). */
 /**
+ * `slim` (R3a): on a host's page, where sharing comes after reading. WhatsApp with the phone's own Share beside it as a
+ * sign; the address and "Copy link" on one line under it.
+ */
+/**
  * `onLead` (R2a): on the violet first card of My page. One white button, the phone's own Share beside it as a sign, then
  * `children` ("See it") and Copy link with an edge only.
  */
-export function ShareButtons({ url, name, className, source, quiet = false, onLead = false, children }: { url: string; name: string; className?: string; source?: OpenSource; quiet?: boolean; onLead?: boolean; children?: ReactNode }) {
+export function ShareButtons({ url, name, className, source, quiet = false, slim = false, onLead = false, children }: { url: string; name: string; className?: string; source?: OpenSource; quiet?: boolean; slim?: boolean; onLead?: boolean; children?: ReactNode }) {
   const t = useTranslations("share");
   // false on the server, the real answer in the browser (no flash, no effect).
   const canNative = useSyncExternalStore(
@@ -82,6 +86,31 @@ export function ShareButtons({ url, name, className, source, quiet = false, onLe
       </div>
     );
   }
+
+  if (slim)
+    return (
+      <div className={className}>
+        <div className="flex gap-2">
+          <a href={whatsappMessaging.whatsappLink(text)} target="_blank" rel="noopener noreferrer" data-testid="share-whatsapp" className="pressable flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-card border-[1.5px] border-whatsapp bg-surface px-4 py-2 text-center text-body font-semibold text-whatsapp">
+            <MessageCircle className="size-5 shrink-0" aria-hidden />
+            {t("whatsapp")}
+          </a>
+          {canNative && (
+            <button type="button" onClick={native} aria-label={t("native")} className="pressable grid min-w-13 shrink-0 place-items-center rounded-card border-[1.5px] border-line bg-surface text-ink" data-testid="share-native">
+              <Share2 className="size-5" aria-hidden />
+            </button>
+          )}
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-4">
+          <p className="min-w-0 break-all text-small text-ink-3" data-testid="share-url">
+            {url}
+          </p>
+          <button type="button" onClick={() => void copy()} data-testid="share-copy" className="pressable min-h-11 shrink-0 text-body font-semibold text-brand underline underline-offset-4">
+            {t("copy")}
+          </button>
+        </div>
+      </div>
+    );
 
   return (
     <div className={cn("space-y-2", className)}>

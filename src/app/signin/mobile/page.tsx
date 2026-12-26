@@ -1,8 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { AddPhoneFallback, RecaptchaNote, phoneScreen } from "@/components/aangan/signin/PhoneExtras";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
+import { WhatFor } from "@/components/aangan/signin/WhatFor";
 import { readIntent } from "@/lib/auth/account";
 import { requireStep } from "@/lib/auth/guard";
+import { trialRoad } from "@/lib/trials/road";
 import { AddMobileFlow } from "./AddMobileFlow";
 
 export const metadata = { title: "Mobile number" };
@@ -14,14 +16,18 @@ export default async function AddMobilePage({ searchParams }: { searchParams: Pr
   const t = await getTranslations("addMobile");
   const host = intent.as === "host";
   const screen = await phoneScreen((await searchParams).e2e);
+  // R3a: a trial can't go out without a mobile, so the screen says why, asks for it plainly, and offers no "Skip".
+  const trial = !host && trialRoad(intent.next) !== null;
+  const why = trial ? (await getTranslations("trial"))("needMobileBody") : host ? t("bodyHost") : t("body");
   return (
     <>
       <SignInBar cancel />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
-        <h1 className="mt-4 font-display text-h1 text-ink">{host ? t("titleHost") : t("title")}</h1>
-        <p className="mt-1 text-body text-ink-2">{host ? t("bodyHost") : t("body")}</p>
+        {trial && <WhatFor next={intent.next} last />}
+        <h1 className="mt-4 font-display text-h1 text-ink">{host || trial ? t("titleHost") : t("title")}</h1>
+        <p className="mt-1 text-body text-ink-2">{why}</p>
         <AddMobileFlow
-          canSkip={!host}
+          canSkip={!host && !trial}
           screen={{ provider: screen.provider, locale: screen.locale, testMode: screen.testMode }}
           sendFallback={<AddPhoneFallback />}
           sendNote={screen.provider === "firebase" ? <RecaptchaNote /> : undefined}
