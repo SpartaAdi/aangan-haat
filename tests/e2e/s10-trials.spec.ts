@@ -8,8 +8,8 @@ import { fastSignIn } from "./fast-signin";
 test.afterEach(crossedMidnightCheck);
 
 /**
- * S10 · free trials + parental consent, against the LOCAL Supabase. A guest taps "Book free trial" → signs in → comes
- * back on the sheet → consent box required → request sent (consent row child-1) · the host's Today card shows only
+ * S10 · free trials + parental consent, against the LOCAL Supabase. A guest taps "Book free trial" → the
+ * sheet → consent box required → signs in → request sent (consent row child-1) · the host's Today card shows only
  * while a request waits → Accept → the parent sees the host's tower + flat + note; another resident and logged-out
  * never get the flat (page source and every network response) · Decline → plain words, name wiped · expiry → WhatsApp
  * fallback · Enrol → active student, first due on the parent's class page · limits · a full class offers no trial ·
@@ -108,36 +108,39 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     await expect(p.getByTestId("today-trials")).toHaveCount(0);
   });
 
-  test("S10-1 S10-2 · a guest taps Book free trial → signs in → back on the sheet → no tick, no send → tick → Request sent", async ({ browser, baseURL }) => {
+  // R3a part 2: the sheet opens first and the sign-in comes after it. It proves what it proved: no tick, no request;
+  // nothing in the database before the parent has an account and agreed; one consent row "child-1" tied to the request.
+  test("S10-1 S10-2 · a guest taps Book free trial → the sheet → no tick, no send → tick → signs in → Request sent", async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     const context = await browser.newContext();
     await returning(context, baseURL!);
     const page = await context.newPage();
     await page.goto(pagePath);
     const book = page.getByTestId("trial-book");
-    await expect(book).toContainText(/^Book free trial · \w{3} \d{1,2}(:\d{2})? (AM|PM)$/);
+    await expect(book).toHaveText(/^Book free trial\s*\w{3}, \d{1,2} \w{3,4}\s·\s\d{1,2}(:\d{2})?\s(AM|PM)$/); // what, and when
     await expect(page.getByText("Free trial · no payment now")).toBeVisible();
+    await settled(page);
     await book.click();
-    await page.waitForURL("**/signin?**"); // R3a: the mobile number is asked right here
-    const mobile = randomMobile();
-    await signInWithMobile(page, mobile);
-    await nameAndConsent(page, "Neha", "Gupta");
-    await page.waitForURL((u) => u.pathname.startsWith("/p/"));
-    await expect(page.getByTestId("trial-sheet")).toBeVisible(); // back on the same step: the sheet is open
-    expect(page.url()).not.toContain("trial=1");
-    const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
-    parent = { context, page, mobile, id };
-
+    await expect(page.getByTestId("trial-sheet")).toBeVisible();
     await page.getByTestId("trial-child-name").fill("Riya");
     await page.getByTestId("trial-request").click();
     await expect(page.getByTestId("trial-problem")).toHaveAttribute("data-problem", "consent");
-    expect(sql(`select count(*) from public.trial_request where requester_id = '${id}'`)).toBe("0");
+    expect(new URL(page.url()).pathname).toContain("/p/"); // no tick: not even the sign-in opens
     await expect(page.getByTestId("trial-consent")).toContainText("I'm Riya's parent or guardian.");
     await expect(page.getByTestId("trial-consent")).toContainText("shares them with Priya for this trial");
     await page.getByTestId("trial-consent-box").check();
     await page.getByTestId("trial-request").click();
+    await page.waitForURL("**/signin?**");
+    const mobile = randomMobile();
+    await signInWithMobile(page, mobile);
+    await page.waitForURL("**/signin/name");
+    const id = uuid(sql(`select id from public.profile where phone = '91${digits(mobile)}'`));
+    parent = { context, page, mobile, id };
+    expect(sql(`select count(*) from public.trial_request where requester_id = '${id}'`)).toBe("0"); // signed in, not agreed: nothing yet
+    await nameAndConsent(page, "Neha", "Gupta", "Agree and send request");
     await expect(page.getByTestId("trial-sent")).toBeVisible();
-    await expect(page.getByTestId("trial-sent")).toContainText("Priya will reply here.");
+    await expect(page.getByTestId("trial-sent")).toContainText("Priya answers in My activities.");
+    await expect.poll(() => page.url()).not.toContain("trial=");
     const trial = uuid(sql(`select id from public.trial_request where requester_id = '${id}'`));
     expect(sql(`select purpose || '|' || granted || '|' || text_version || '|' || locale || '|' || subject_ref from public.consent where profile_id = '${id}' and purpose = 'child_data'`))
       .toBe(`child_data|true|child-1|en|${trial}`);

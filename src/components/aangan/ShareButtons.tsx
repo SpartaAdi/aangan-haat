@@ -2,7 +2,7 @@
 
 import { Copy, MessageCircle, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useSyncExternalStore, type ReactNode } from "react";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { type OpenSource, withSource } from "@/lib/host/rules";
 import { notify } from "@/lib/toast";
@@ -102,8 +102,14 @@ export function ShareButtons({ url, name, className, source, quiet = false, slim
           )}
         </div>
         <div className="mt-1 flex items-center justify-between gap-4">
-          <p className="min-w-0 break-all text-small text-ink-3" data-testid="share-url">
-            {url}
+          {/* Breaks after a "/", not in the middle of the page's name. */}
+          <p className="min-w-0 text-small text-ink-3 [overflow-wrap:anywhere]" data-testid="share-url">
+            {url.match(/[^/]+\/*/g)?.map((part) => (
+              <Fragment key={part}>
+                {part}
+                <wbr />
+              </Fragment>
+            ))}
           </p>
           <button type="button" onClick={() => void copy()} data-testid="share-copy" className="pressable min-h-11 shrink-0 text-body font-semibold text-brand underline underline-offset-4">
             {t("copy")}

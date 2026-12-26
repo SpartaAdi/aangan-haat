@@ -1,12 +1,16 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { Dotted } from "@/components/aangan/Dotted";
 import { dayDate } from "@/lib/attendance/format";
 import { timeRange } from "@/lib/host/time-range";
-import { goesByItself, onKept, peekTrial } from "@/lib/trials/kept";
+import { bindTrial, goesByItself, onKept, peekTrial } from "@/lib/trials/kept";
 
 /** Day, time and class of the trial that waits on this phone, and whether it goes out by itself. Never the child's name: someone may look over a shoulder. */
-export function WaitingTrial({ code, locale, goes }: { code: string; locale: "en" | "hi"; goes: string }) {
+export function WaitingTrial({ code, locale, goes, who }: { code: string; locale: "en" | "hi"; goes: string; who?: string }) {
+  useEffect(() => {
+    if (who) bindTrial(code, who);
+  }, [code, who]);
   const text = useSyncExternalStore(
     onKept,
     () => {
@@ -19,8 +23,8 @@ export function WaitingTrial({ code, locale, goes }: { code: string; locale: "en
   if (text === "") return null;
   return (
     <>
-      <p className="min-h-[1lh] text-body text-ink [overflow-wrap:anywhere]" data-testid="signin-trial">{text?.trimEnd()}</p>
-      {(text === null || text.endsWith("\n")) && <p className="mt-1 min-h-[2lh] text-small text-ink-2">{text && goes}</p>}
+      <p className="min-h-[1lh] text-body text-ink [overflow-wrap:anywhere]" data-testid="signin-trial">{text && <Dotted text={text.trimEnd()} />}</p>
+      {(text === null || text.endsWith("\n")) && <p className="mt-1 min-h-[1lh] text-small text-ink-2">{text && goes}</p>}
     </>
   );
 }

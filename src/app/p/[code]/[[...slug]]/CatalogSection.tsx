@@ -69,9 +69,10 @@ export async function CatalogSection({
               <div className="min-w-0 flex-1">
                 <p className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 break-words text-body-strong text-ink">{i.name}</span>
-                  <span className="shrink-0 font-display text-h2 text-ink">{rupees(i.price)}</span>
+                  <span className="max-w-[55%] shrink-0 text-right text-small text-ink-2">
+                    <span className="num-value text-h2 text-ink">{rupees(i.price)}</span> {i.unit}
+                  </span>
                 </p>
-                {i.unit && <p className="text-small text-ink-2">{i.unit}</p>}
                 {i.note && <p className="mt-1 break-words text-small text-ink-2">{i.note}</p>}
                 <StockFact item={i} className="mt-1.5" />
               </div>

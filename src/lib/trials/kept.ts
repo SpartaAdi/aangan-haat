@@ -30,7 +30,7 @@ export type Kept = {
   tick: "en" | "hi" | null;
   /** Where the page was opened from: one fixed word (src/lib/trials/from.ts). */
   from: string;
-  /** Whose it is, from the first screen after signing in. */
+  /** Whose it is, from the first screen after signing in: a key of the account, not its id. */
   who?: string;
 };
 
@@ -144,6 +144,12 @@ export function takeTrial(code: string, who: string | null, arrived: boolean): K
   }
   if (who && k.who !== who) store(JSON.stringify({ ...k, who }));
   return k.code === code ? k : null;
+}
+
+/** On the screens between the code and "Agree": the request is now this account's, even if the person stops here. */
+export function bindTrial(code: string, who: string): void {
+  const k = keptTrial();
+  if (k?.code === code && k.who === undefined) store(JSON.stringify({ ...k, who }));
 }
 
 /** For useSyncExternalStore: the stored text, when it changes, and time passing. */

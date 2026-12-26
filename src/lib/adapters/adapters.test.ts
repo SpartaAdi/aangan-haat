@@ -252,6 +252,11 @@ describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () =>
     expect(send("fee_marked", { method: "upi", from: "today", name: "Aarav", amount: 1500, enrollment: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f" })).toEqual({ token: "k", distinct_id: "d", method: "upi", from: "today" });
     expect(send("fee_marked", { method: "Neha gave cash", from: "/host/fees" })).toEqual({ token: "k", distinct_id: "d" });
   });
+  it("trial_requested (R3a): one of three fixed words and nothing more, whatever is handed over", () => {
+    for (const from of ["link", "app", "unknown"])
+      expect(send("trial_requested", { from, page: "reahv6", batch: "c2f4c721-df9a-45c8-a9f8-a4a4f5e565cc", child: "Kiara", age: "5-7", date: "2026-12-28", host: "Meera", $current_url: "https://aanganhaat.com/p/reahv6/meeras-kathak" })).toEqual({ token: "k", distinct_id: "d", from });
+    expect(send("trial_requested", { from: "Kiara" })).toEqual({ token: "k", distinct_id: "d" });
+  });
   it("R3a: the fixed words for \"from\" get through the whole adapter, for two events only; a leave date never does", () => {
     const seen = (event: string, props: Record<string, unknown>) => {
       const a = new FakeAnalyticsAdapter();

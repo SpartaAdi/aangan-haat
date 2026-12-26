@@ -52,14 +52,15 @@ export async function signInWithMobile(page: Page, mobile: string) {
   await page.getByLabel("Enter the 6-digit code").fill(FAKE_SMS_CODE);
 }
 
-/** R3a: name and choices are one screen, with one button. Both ticks still start empty and still have to be made. */
-export async function nameAndConsent(page: Page, first = "Asha", last = "K") {
+/** R3a: name and choices are one screen, with one button. Both ticks still start empty and still have to be made.
+ *  With a trial request waiting that button says "Agree and send request" (R3a part 2). */
+export async function nameAndConsent(page: Page, first = "Asha", last = "K", button = "Agree and continue") {
   await page.waitForURL("**/signin/name");
   await page.getByLabel("First name").fill(first);
   await page.getByLabel("Last name").fill(last);
   await page.getByLabel("I am 18 or older").check({ force: true });
   await page.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
-  await page.getByRole("button", { name: "Agree and continue" }).click();
+  await page.getByRole("button", { name: button }).click();
 }
 
 /**

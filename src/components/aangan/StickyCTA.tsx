@@ -18,7 +18,7 @@ export function StickyCTA({ price, action, reassurance, floating = true, classNa
   return (
     <div
       className={cn(
-        "pb-safe border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm",
+        "pb-safe border-t border-line bg-surface px-4 pt-3",
         floating && "fixed inset-x-0 bottom-0 z-30",
         !floating && "rounded-card shadow-card",
         className,

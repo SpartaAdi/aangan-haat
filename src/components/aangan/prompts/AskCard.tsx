@@ -23,5 +23,5 @@ export function AskCard({ icon, title, note, children, className, ...rest }: { i
 }
 
 /** Yes = a small solid button; No = a plain word beside it. Both 44 px high, so neither is hard to hit. */
-export const askYes = "pressable inline-flex min-h-11 items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white disabled:bg-line disabled:text-ink-2";
+export const askYes = "pressable inline-flex min-h-11 items-center justify-center rounded-card bg-brand px-4 py-2 text-center text-body leading-tight font-semibold text-white disabled:bg-line disabled:text-ink-2";
 export const askNo = "pressable inline-flex min-h-11 items-center justify-center text-body font-semibold text-ink-2 underline underline-offset-4";

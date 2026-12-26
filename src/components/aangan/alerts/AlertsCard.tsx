@@ -150,7 +150,7 @@ export function AlertsCard({ mode, publicKey, who, host, child, example, onDone,
       note={phase === "ios" ? t("iosWhy") : phase === "denied" ? t("deniedHow") : t("lockNote")}
     >
       {example && phase !== "denied" && (
-        <div className="basis-full rounded-card border border-line bg-bg p-3" data-testid="alert-example">
+        <div className="mb-2 basis-full rounded-card border border-line bg-bg p-3" data-testid="alert-example">
           <p className="flex items-center justify-between gap-2 text-small text-ink-3">
             <span className="font-semibold text-ink">{tp("title")}</span>
             <span>{t("example")}</span>

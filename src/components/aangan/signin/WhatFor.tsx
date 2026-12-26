@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { loadPublicPage } from "@/lib/host/public";
 import { trialRoad } from "@/lib/trials/road";
+import { phoneKey } from "@/lib/trials/who";
 import { WaitingTrial } from "./WaitingTrial";
 
 /** Where each road into sign-in comes from. Only the first word of our own address decides; anything else says nothing. */
@@ -12,9 +13,9 @@ export const roadOf = (next: string): (typeof ROADS)[keyof typeof ROADS] | null 
 };
 
 /** R1 · "What you were doing", one quiet line above the sign-in question, so nobody wonders why they are asked. */
-export async function WhatFor({ next, last = false }: { next: string; /** The mobile is all that is missing now. */ last?: boolean }) {
+export async function WhatFor({ next, last = false, user }: { next: string; /** The mobile is all that is missing now. */ last?: boolean; /** Signed in already: whose the waiting trial is. */ user?: string }) {
   const trial = trialRoad(next);
-  if (trial) return <WhatTrial code={trial.code} waits={trial.waits} last={last} />;
+  if (trial) return <WhatTrial code={trial.code} waits={trial.waits} last={last} user={user} />;
   const road = roadOf(next);
   if (!road) return null;
   const t = await getTranslations("signin.for");
@@ -26,7 +27,7 @@ export async function WhatFor({ next, last = false }: { next: string; /** The mo
  * phone fills them in (WaitingTrial); the server knows just the page. Someone who tapped before the page had started
  * (?trial=1) has chosen nothing yet and reads the page's name alone.
  */
-async function WhatTrial({ code, waits, last }: { code: string; waits: boolean; last: boolean }) {
+async function WhatTrial({ code, waits, last, user }: { code: string; waits: boolean; last: boolean; user?: string }) {
   const page = await loadPublicPage(code);
   if (page.state !== "live") return null;
   const [t, tt, ta, locale] = await Promise.all([getTranslations("signin"), getTranslations("trial"), getTranslations("addMobile"), getLocale()]);
@@ -36,7 +37,7 @@ async function WhatTrial({ code, waits, last }: { code: string; waits: boolean; 
       <p className="text-body text-ink-2 [overflow-wrap:anywhere]">
         {t("trialAt")} <span className="font-semibold text-ink">{page.name}</span>
       </p>
-      {waits && <WaitingTrial code={code} locale={locale === "hi" ? "hi" : "en"} goes={(last ? ta : t)("trialGoes", { host })} />}
+      {waits && <WaitingTrial code={code} who={user && phoneKey(user)} locale={locale === "hi" ? "hi" : "en"} goes={(last ? ta : t)("trialGoes", { host })} />}
     </div>
   );
 }

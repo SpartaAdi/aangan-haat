@@ -1,5 +1,4 @@
 import { Clock, MessageCircle, Users } from "lucide-react";
-import { createHash } from "node:crypto";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -10,6 +9,7 @@ import { loadAccount } from "@/lib/auth/account";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { hasRequiredConsent } from "@/lib/consent";
 import { hasHostToday } from "@/lib/host/load";
+import { DOT, Dotted } from "@/components/aangan/Dotted";
 import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
 import { cn } from "@/lib/utils";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
@@ -31,6 +31,7 @@ import { loadWaitlistOpen } from "@/lib/waitlist/load";
 import { TrialButton } from "@/components/aangan/trials/TrialButton";
 import { loadMyChildren, loadTrialSlots } from "@/lib/trials/load";
 import { trialWay } from "@/lib/trials/road";
+import { phoneKey } from "@/lib/trials/who";
 import { soonest, type SavedChild } from "@/lib/trials/rules";
 import { timeRange } from "@/lib/host/time-range";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
@@ -265,7 +266,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
           )
         }
       />
-      <main className="mx-auto max-w-lg pb-52">
+      <main className={cn("mx-auto max-w-lg", first ? "pb-48" : "pb-36")}>
         <Gallery
           photos={photos}
           title={page.name}
@@ -279,7 +280,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <HindiOffer className="-mt-2" />
             <div className="flex items-start justify-between gap-3">
               <PageName code={page.code}>
-                <h1 className={cn("min-w-0 font-display text-ink [overflow-wrap:anywhere]", long ? "text-h2" : "text-h1")}>{page.name}</h1>
+                <h1 className={cn("flex min-h-11 min-w-0 items-center font-display text-ink [overflow-wrap:anywhere]", long ? "text-h2" : "text-h1")}>{page.name}</h1>
               </PageName>
               {!fromHost && <SaveHeart id={page.id} code={page.code} signedIn={!!user} back={here} />}
             </div>
@@ -289,13 +290,13 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               <span>{category}</span>
               {host && (
                 <>
-                  {" · "}
+                  {DOT}
                   <span>{t("by", { name: host })}</span>
                 </>
               )}
-              {" · "}
+              {DOT}
               <span className="font-semibold whitespace-nowrap text-ink">{place}</span>
-              {" · "}
+              {DOT}
               <span className="whitespace-nowrap">{t("society")}</span>
             </p>
             <PageFacts trust={page.trust} />
@@ -309,8 +310,6 @@ export default async function PublicPageView({ params, searchParams }: Params) {
 
           {batches.length > 0 && <Batches batches={batches} waitlists={waitlists} />}
           {!offers && facts}
-          {!fromHost && <SafariHint />}
-
           {tev && (
             <section data-testid="coming-up">
               <h2 className="font-display text-h2 text-ink">{tev("comingUp")}</h2>
@@ -349,6 +348,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             <CatalogSection catalog={catalog} kind={catKind} host={host ?? page.name} tower={page.location_kind === "tower" ? page.tower : null} awayText={awayText} photoBase={supabaseConfig()?.url ?? null} pageId={page.id} />
           )}
 
+          {!fromHost && <SafariHint />}
           {offers && facts}
 
           {page.bio && (
@@ -464,8 +464,8 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                   firstBatch: first.batch,
                   host,
                   children: savedChildren,
-                  who: agreed && asker ? createHash("sha256").update(asker.session.userId).digest("hex").slice(0, 12) : null,
-                  signedIn: !!user,
+                  who: asker ? phoneKey(asker.session.userId) : null,
+                  agreed,
                   ready: agreed && !!asker?.phone,
                   arrived: sp?.trial === "send",
                   alerts: { mode: pushMode(), publicKey: vapidPublicKey() },
@@ -473,7 +473,9 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                 }}
               >
                 <span className="text-body leading-tight">{tr2("book")}</span>
-                <span className="mt-0.5 text-small leading-tight">{firstDay}</span>
+                <span className="mt-0.5 text-small leading-tight">
+                  <Dotted text={firstDay} />
+                </span>
               </TrialButton>
               {user ? (
                 <ContactButton beside={whatsappWord} code={page.code} label={askHost} />

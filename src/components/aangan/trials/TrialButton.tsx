@@ -18,7 +18,7 @@ export function TrialButton({ href, autoOpen, sheet, children }: { href: string;
     // Open once: Back or a reload doesn't bring the sheet again.
     const u = new URL(window.location.href);
     u.searchParams.delete("trial");
-    window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+    window.history.replaceState(null, "", u.pathname + u.search + u.hash);
   }, [autoOpen]);
   return (
     <>
@@ -29,7 +29,7 @@ export function TrialButton({ href, autoOpen, sheet, children }: { href: string;
           e.preventDefault();
           setOpen(true);
         }}
-        className="pressable flex min-h-[60px] min-w-0 flex-1 basis-40 flex-col items-center justify-center rounded-card bg-brand px-3 py-2 text-center font-semibold text-white"
+        className="pressable flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center rounded-card bg-brand px-3 py-2 text-center font-semibold text-white"
         data-testid="trial-book"
       >
         {children}

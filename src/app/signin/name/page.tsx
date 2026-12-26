@@ -27,7 +27,7 @@ export default async function NamePage() {
     <>
       <SignInBar cancel />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
-        {trialRoad(next) && <WhatFor next={next} />}
+        {trialRoad(next) && <WhatFor next={next} user={account.session.userId} />}
         <h1 className="mt-4 font-display text-h1 text-ink">{t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{t("body")}</p>
         {agreed ? <NameForm first={first} last={last} /> : <SignUpForm name={{ first, last }} sends={!!trialRoad(next)?.waits && !!account.phone} />}

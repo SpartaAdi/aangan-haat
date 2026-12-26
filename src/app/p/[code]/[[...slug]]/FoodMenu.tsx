@@ -44,9 +44,10 @@ export async function FoodMenu({ items, fssaiNo, drop, follow }: { items: MenuIt
             <li key={m.id} className={cn("py-3", (m.left === 0 || m.closed) && "opacity-70")} data-testid="public-item" data-closed={m.closed ? "1" : "0"}>
               <p className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 break-words text-body-strong text-ink">{m.name}</span>
-                <span className="shrink-0 font-display text-h2 text-ink">{rupees(m.price)}</span>
+                <span className="max-w-[55%] shrink-0 text-right text-small text-ink-2">
+                  <span className="num-value text-h2 text-ink">{rupees(m.price)}</span> {m.unit}
+                </span>
               </p>
-              {m.unit && <p className="text-small text-ink-2">{m.unit}</p>}
               {m.drop && drop && (
                 <p className="mt-1 text-small font-semibold" data-testid="public-drop-item">
                   <span className="text-brand">{drop.name}</span>

@@ -56,7 +56,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <HindiOffer className="-mb-2" />
         <WhatFor next={next} />
         <h1 className="mt-4 font-display text-h1 text-ink">{as === "host" ? t("titleHost") : t("title")}</h1>
-        <p className="mt-1 text-body text-ink-2">{as === "host" ? t("bodyHost") : t("body")}</p>
+        {/* On the way to a trial the card above says what this is for. */}
+        {!road && <p className="mt-1 text-body text-ink-2">{as === "host" ? t("bodyHost") : t("body")}</p>}
         {sp.expired && <p className="mt-4 rounded-card bg-brand-tint p-4 text-body text-ink">{t("expired")}</p>}
         {(sp.error === "google" || sp.error === "google-off") && (
           <p role="alert" className="mt-4 rounded-card bg-surface p-4 text-body text-danger shadow-card">

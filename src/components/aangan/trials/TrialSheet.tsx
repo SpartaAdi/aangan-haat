@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AlertsCard, type AlertsMode } from "@/components/aangan/alerts/AlertsCard";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
+import { Dotted } from "@/components/aangan/Dotted";
 import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { track } from "@/lib/adapters/analytics/track";
 import { dayDate } from "@/lib/attendance/format";
@@ -36,10 +37,10 @@ export type TrialSheetProps = {
   firstBatch: string;
   host: string | null;
   children: SavedChild[];
-  /** Whose phone this is now: a key of the account that has agreed to the terms. Null: a visitor, or sign-up isn't finished. */
+  /** Whose phone this is now: a key of the account, perhaps one that stopped half way (it goes on where it stopped). Null: a visitor. */
   who: string | null;
-  /** There is an account, perhaps one that stopped half way: it goes on where it stopped. */
-  signedIn: boolean;
+  /** Has a name and has agreed to the terms. */
+  agreed: boolean;
   /** Signed in, agreed, and with a mobile: the request goes out from this sheet. Everybody else goes on to what is missing. */
   ready: boolean;
   /** Straight from this trial's own sign-in (?trial=send). */
@@ -69,7 +70,8 @@ export function TrialSheet(p: TrialSheetProps) {
   const router = useRouter();
 
   const [kept] = useState(() => takeTrial(p.page.code, p.who, p.arrived));
-  const [from] = useState<From>(() => (kept?.from as From | undefined) ?? openedFrom(p.page.code));
+  // Asked at the moment it is needed: the phone notes how the page was opened only after the screen is up.
+  const from = (): From => (kept?.from as From | undefined) ?? openedFrom(p.page.code);
   const fresh = p.arrived && goesByItself(kept);
   const keptBatch = kept ? p.batches.find((b) => b.id === kept.batch) : undefined;
   const lost = !!kept && !keptBatch?.slots.some((s) => s.date === kept.date); // that day (or class) can't be booked any more
@@ -102,7 +104,7 @@ export function TrialSheet(p: TrialSheetProps) {
   const child = picked ?? name.trim();
   const childShown = child || tc("myChild");
   const host = p.host ?? tc("theHost");
-  const needsMobile = p.who !== null && !p.ready;
+  const needsMobile = p.agreed && !p.ready;
 
   const chooseBatch = (id: string) => {
     const b = p.batches.find((x) => x.id === id);
@@ -130,7 +132,7 @@ export function TrialSheet(p: TrialSheetProps) {
       end: s.end,
       child: adults ? null : { name: child, band },
       tick: adults ? null : tick,
-      from,
+      from: from(),
       who: p.who ?? undefined,
     });
     // /trial/mobile is a road, not a screen: the browser itself follows it.
@@ -151,7 +153,7 @@ export function TrialSheet(p: TrialSheetProps) {
       if (r.ok) {
         forgetTrial();
         // Once per request: one that was there already was counted when it was made, unless its answer never came.
-        if (!r.was || unheard.current) track("trial_requested", { from });
+        if (!r.was || unheard.current) track("trial_requested", { from: from() });
         setSentLine(line(batch, s));
         return setPhase("sent");
       }
@@ -198,7 +200,7 @@ export function TrialSheet(p: TrialSheetProps) {
       }
     }
     if (p.ready) void send(slot);
-    else wait(slot, trialWay(p.page.to, "send", p.signedIn));
+    else wait(slot, trialWay(p.page.to, "send", p.who !== null));
   };
 
   if (phase === "sent")
@@ -211,7 +213,7 @@ export function TrialSheet(p: TrialSheetProps) {
             </span>
             <p className="min-w-0 text-body text-ink-2 [overflow-wrap:anywhere]">
               <span className="block text-body-strong text-ink">{adults ? p.page.name : `${child} · ${p.page.name}`}</span>
-              {sentLine}
+              <Dotted text={sentLine} />
             </p>
           </div>
           <AlertsCard mode={p.alerts.mode} publicKey={p.alerts.publicKey} who="trial" host={p.host} example={slot && { className: batch.name, when: slotShort(slot, p.locale) }} />
@@ -259,7 +261,7 @@ export function TrialSheet(p: TrialSheetProps) {
           >
             {sending ? t("sending") : problem === "offline" ? t("retry") : needsMobile ? t("addMobile") : t("request")}
           </button>
-          {p.who === null && <p className="mt-1.5 text-center text-small text-ink-2">{t("signInNext")}</p>}
+          {!p.agreed && <p className="mt-1.5 text-center text-small text-ink-2">{t("signInNext")}</p>}
         </div>
       }
     >
@@ -284,7 +286,9 @@ export function TrialSheet(p: TrialSheetProps) {
               const full = taken.includes(`${batch.id} ${s.date}`);
               return (
                 <button key={s.date} type="button" disabled={full} className={cn(chip(s.date === slot?.date), full && "text-ink-3 line-through")} aria-pressed={s.date === slot?.date} onClick={() => { setDate(s.date); setProblem(null); }} data-testid="trial-slot">
-                  {dayDate(s.date, p.locale)} · {timeRange(s.start, s.end)}
+                  <span>
+                    <Dotted text={`${dayDate(s.date, p.locale)} · ${timeRange(s.start, s.end)}`} />
+                  </span>
                 </button>
               );
             })}
