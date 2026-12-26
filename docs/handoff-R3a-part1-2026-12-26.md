@@ -3,10 +3,22 @@
 ## Active context
 R3a part 1 is built on `claude/zealous-galileo-onziyg`; its PR is open with auto-merge on. One migration (a new version of one read function), a few words in Privacy. The next step is **R3a part 2 · the host's page and the trial that remembers**, in a fresh session, only when Aditya says so. Aditya's answers (26 Dec: "Yes, build part 1 with all five defaults", with two conditions) are in `PLAN.md`, at the top.
 
-**Way back if Production looks wrong:** restore Vercel deployment `dpl_7LFhDRYnZA6HDqY4neFghsRKw2kN` (commit `f74d67f`, before this run). @@OLDAPP@@
+**Way back if Production looks wrong:** restore Vercel deployment `dpl_7LFhDRYnZA6HDqY4neFghsRKw2kN` (commit `f74d67f`, before this run). The old app works with the new database: `f74d67f`, built here, passed 99 of its own tests (Home, search, saved, sign-in, trials, class times, messages, poster) against a database with this migration. After going back, a weekly time that waits for Monday would stand on the cards at once again, as it did before; every class still has the right time in the database.
 
 ## Acceptance
-@@ACC@@
+| Criterion | Result |
+|---|---|
+| Every line of part 1 in PLAN.md is built | PASS. The rest of R3a is part 2 (below), as agreed |
+| This run's rows in part 19 checked in the running app | PASS. `docs/plans/redesign/R3a-rows.md`. **Missing lines: none.** What went belongs to the cards and questions the plan drops (19c) |
+| Tap counts match the plan, proved by tests | PASS for part 1 (R3a-1). The trial's 5 screens are part 2 |
+| Everything reachable before is still reachable; old links land right | PASS. `/language`, `/welcome`, `/onboarding` and `/onboarding/resident` open Home, `/signin/phone` opens sign-in, `/onboarding/host` works as before |
+| No hard-coded words; `en` and `hi` complete; nothing cut off with Bigger text | PASS |
+| All `@critical` green on both phones; main jobs walked in WebKit | PASS. 286 passed on iPhone 13 (WebKit) and 294 on Pixel 5, none failed, on the final code. Every main job walked in WebKit in English, Hindi and Hindi with Bigger text |
+| Privacy, child, money and badge rules hold | PASS. What is logged for each choice is the same as before (R3a-2, read from the database) |
+| Condition 1, the tower | PASS. Optional, one line why, nobody sees it who couldn't before (R3a-7, `@critical`). ★ R3a-a is written down, not built |
+| Condition 2, "Agree and send request" | Part 2, see there |
+| The app is whole | PASS |
+| Sizes: Home ≤ 161, Mark attendance doesn't grow | PASS. Home **160.9** (was 162.8) · Mark attendance 160.9 (161.0) |
 
 ## Screens and taps
 | Job | Before | Now |
@@ -65,13 +77,13 @@ New: `r3a-signup.spec.ts` (13 tests; R3a-2 to R3a-7 are `@critical`), `r3a-true-
 
 **Already prepared:** the privacy filter lets `trial_requested` carry `from: link | app | unknown` (`src/lib/adapters/privacy.ts`). The event must still be added to `ALLOWED_EVENTS` and `KEEP` in `src/lib/adapters/analytics/posthog-config.ts`.
 **Good to know:** trial consent is `child-1` (`TRIAL_CONSENT_VERSION`), classes are `child-5` · `requestTrial` sent again after a lost answer comes back `already` · `afterSignInStep()` in `src/lib/onboarding/local.ts` is the place where the phone forgets after sign-in · a real redirect belongs in `src/proxy.ts`; `redirect()` under a `loading.tsx` shows the grey cards first · **don't remove the invisible drawing in `src/app/layout.tsx`**; it is also what puts the host's page on an iPhone's screen early.
-**Page sizes to start from:** @@SIZES2@@
+**Page sizes to start from:** host's page 159.4 KB (limit 159: it must still shrink) · Home 160.9 (161) · sign-in 161.0 · name and ticks 160.1 · Mark attendance 160.9.
 **PLAN.md part 18, rows 11, 12, 13, 24 and 26** belong to part 2, one test each. Row 36 is R3a-1.
 
 ## Open threads
 - **First check of the next session:** this PR's merge, the Production migrations run (`20270115100000_r3a_true_times`), the full `main` run and the newest nightly backup.
 - **★ R3a-a** (a host sees the tower of a neighbour who asks for a trial) waits for Aditya. My advice: not now.
-- **The local limit of 200 SMS codes an hour** makes good tests fall when many files run on one database: 11 at once here, all green on a fresh one. Look for "SMS rate limit" in the auth container's log before looking for a fault.
+- **Three set-up traps of a local run that look like faults:** (1) 200 SMS codes an hour per database: 11 good tests fell here when many files ran on one; look for "SMS rate limit" in the auth container's log. (2) Restart `kong` before `auth` after a database reset, or no email code arrives. (3) WebKit runs in a container of its own: the app and the tests must share one file for the fake alerts (`FAKE_PUSH_LOG`), or every "an alert went out" test falls.
 - `docs/PHONE-TESTS-MAP.md` has no rows for steps 179 to 186 (R2b part 2).
 - **Lawyer:** rows 77 to 81 are waiting; 78 before launch. **Aditya:** `SENTRY_DSN` in Vercel; the private backup place.
 - **Next free:** phone step 195, lawyer row 82.
