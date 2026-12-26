@@ -243,7 +243,7 @@ test("R3a2-2 · Cancel, sign-out, a day later, or someone else signing in: the p
   ]);
   await p.goto("/profile");
   await settled(p);
-  await p.getByTestId("sign-out").click();
+  await p.locator('[data-more-row="sign-out"]').click();
   await p.waitForURL((u) => u.pathname === "/");
   await settled(p);
   await expect.poll(() => kept(p)).toBeNull();
@@ -499,15 +499,26 @@ test("R3a2-11 · a slow phone: a tap before the page's code has arrived goes thr
   test.setTimeout(120_000);
   const h = await classPage(browser, baseURL!);
   const { context, page: p } = await visitor(browser, baseURL!);
-  await p.route("**/_next/static/chunks/**", (r) => r.abort());
+  // The page's code is held back, as on a slow connection, until the number is typed.
+  let arrive = () => {};
+  const late = new Promise<void>((r) => (arrive = r));
+  await p.route("**/_next/static/chunks/**", async (r) => {
+    await late;
+    await r.continue().catch(() => undefined); // the page it was for may be gone by then
+  });
   await p.goto(h.link, { waitUntil: "commit" });
-  await p.getByTestId("trial-book").click();
-  await p.waitForURL("**/signin?**");
-  // The mobile typed before the code has arrived is not lost either.
-  await p.unrouteAll({ behavior: "ignoreErrors" });
-  await p.reload();
+  await p.getByTestId("trial-book").click({ noWaitAfter: true });
+  await p.waitForURL("**/signin?**", { waitUntil: "commit" });
   await expect(p.getByTestId("signin-for")).toContainText(h.name);
-  await signInWithMobile(p, randomMobile());
+  const mobile = randomMobile();
+  await p.getByLabel("Mobile number").fill(mobile);
+  await expect(p.getByRole("button", { name: "Send code by SMS" })).toBeDisabled(); // can't put the number into the address
+  arrive();
+  // The mobile typed before the code has arrived is not lost.
+  await expect(p.getByRole("button", { name: "Send code by SMS" })).toBeEnabled();
+  await expect(p.getByLabel("Mobile number")).toHaveValue(mobile);
+  await p.getByRole("button", { name: "Send code by SMS" }).click();
+  await p.getByLabel("Enter the 6-digit code").fill(FAKE_SMS_CODE);
   await agree(p, "Agree and continue"); // nothing was filled in, so nothing is sent
   await p.waitForURL((u) => u.pathname.startsWith(h.link));
   await expect(p.getByTestId("trial-sheet")).toBeVisible();
@@ -626,7 +637,9 @@ test("R3a2-15 · a stranger's first screen, 320 px: who, ages, days, price with 
   const foot = p.getByTestId("legal-footer");
   for (const [name, href] of [["Terms", "/terms"], ["Privacy", "/privacy"], ["Complaints", "/contact"], ["Host Agreement", "/host-agreement"]] as const) await expect(foot.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   // A signed-out person never gets the number, the flat or the surname.
-  const html = (await p.content()).replace(/\/_next\/static\/[^"'\s\\]+/g, "").replace(/nonce="[^"]*"/g, "");
+  const html = (await p.content())
+    .replace(/\/_next\/static\/[^"'\s\\]+/g, "").replace(/nonce="[^"]*"/g, "")
+    .replace(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|[0-9a-f]{40,}|\b1[78]\d{11}\b/g, ""); // ids and moments in time: "1507" can stand in them by chance
   for (const secret of [digits(h.host.mobile), FLAT, "1507", "Iyer", "Aarav", "Diya"]) expect(html).not.toContain(secret);
   // Hindi with Bigger text.
   await context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }, { name: "aangan_text", value: "large", url: baseURL! }]);

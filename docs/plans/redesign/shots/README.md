@@ -52,3 +52,8 @@ Left: the app before R2b. Right: R2b. The iPhone's engine, the same data, invent
 Left: the app before R3a. Right: R3a. The iPhone's engine, the same data, invented names, 390 px wide; picture 6 is 320 px and shows only the new app.
 
 [The first thing a new visitor sees](r3a/01-first-visit.webp) · [Home](r3a/02-home.webp) · [Sign-in](r3a/03-sign-in.webp) · [Name and ticks](r3a/04-name-and-ticks.webp) · [A class whose time changes on Monday](r3a/05-new-weekly-time.webp) · [Hindi with Bigger text](r3a/06-hindi-bigger-text.webp)
+
+## R3a part 2 · the real app, before and after (`r3a/`)
+Left: the app before R3a part 2. Right: now. The iPhone's engine, the same data, invented names and numbers, a drawn picture in place of a photo, 390 px wide; picture 11 is 320 px.
+
+[A host's page, the first screen](r3a/07-host-page-first-screen.webp) · [The whole page](r3a/08-host-page.webp) · [A kitchen's page](r3a/09-food-page.webp) · [A trial in five screens](r3a/10-trial-in-five-screens.webp) · [Hindi with Bigger text](r3a/11-hindi-bigger-text-host-page.webp)

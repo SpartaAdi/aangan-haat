@@ -109,7 +109,7 @@ Listed from the app's code on `main` (`44b7b88`), 26 Dec 2026, before the first 
 ## The host's page: what is offered
 | Today's row, button or line | New place |
 |---|---|
-| Batches: name · days, time · ages · fee with "per month", "per class", "one-time", or "Free" · "3 seats left", "Full" | Same facts, one row each instead of a card. More than four: three, then "See all 6 batches" |
+| Batches: name · days, time · ages · fee with "per month", "per class", "one-time", or "Free" · "3 seats left", "Full" | Same facts, one row each instead of a card. More than four: three, then "3 more batches" |
 | "From Mon, 28 Dec" for a new weekly time | Same |
 | "Join the waitlist" on a full batch | Same |
 | Coming up: kind, name, when, where, price or Free, seats left or Full | Same |
@@ -126,13 +126,14 @@ Listed from the app's code on `main` (`44b7b88`), 26 Dec 2026, before the first 
 ## The host's page: foot and the bar at the bottom
 | Today's row, button or line | New place |
 |---|---|
-| Share on WhatsApp · Copy link · Share · the address | Same, smaller: WhatsApp and Copy side by side, the phone's own Share as a sign |
+| Share on WhatsApp · Copy link · Share · the address | Same, smaller: WhatsApp with the phone's own Share beside it as a sign; the address and Copy link on one line under it |
 | "See what's on in Tulip Violet" | Same |
 | Terms · Privacy · Complaints · Host Agreement · Report this page (not on the host's own preview) | Same |
 | "Book free trial · Thu 4:30 PM" | "Book free trial" with the date under it: "Mon, 28 Dec · 5 PM" |
 | Under it, signed in only: "Or WhatsApp Meera" | Beside it for everybody: the sign and the word "WhatsApp". A visitor signs in first |
 | "Free trial · no payment now" | Same, and for a visitor also "Only neighbours who sign in can see the host's number." |
 | No trial: "WhatsApp Meera" or "Sign in to message Meera" · "Ask on WhatsApp" (events) | Same |
+| A visitor on a page without a trial read "Free. Only neighbours who sign in can see the host's number.", also where the class costs money | With a price: "You pay the host directly. Only neighbours who sign in can see the host's number." (19a) · without a price: as before |
 | Food: "Order on WhatsApp" · "Custom order" · "Sign in to order" · "You order on WhatsApp. Pay Meera directly." | Same |
 | Services, made at home: "Request/Order on WhatsApp" · "Sign in to …" · "Away until 5 Jan", "Requests open again after that date." · "Goes to Meera on WhatsApp. You pay Meera directly." | Same |
 | Page paused · page gone (deleted, or taken down) | Same |
