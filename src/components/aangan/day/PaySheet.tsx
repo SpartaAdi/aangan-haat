@@ -3,12 +3,9 @@
 import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { saidPaid } from "@/app/(resident)/activities/actions";
+import { useEffect, useState } from "react";
 import { payInfo, type PayInfo } from "@/app/(resident)/activities/pay";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
-import { slowGuard, useSlowWords } from "@/lib/slow";
-import { notify } from "@/lib/toast";
 import { PayWays } from "./PayWays";
 
 export type PayOf = { enrollment: string; period: string; title: string; note: string };
@@ -17,12 +14,9 @@ export type PayOf = { enrollment: string; period: string; title: string; note: s
 export function PaySheet({ open, onOpenChange, enrollment, period, title, note }: PayOf & { open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations("fees");
   const tc = useTranslations("common");
-  const slow = useSlowWords();
   const router = useRouter();
   const [info, setInfo] = useState<PayInfo | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const sending = useRef(false);
 
   // Asked for once per opening, and again on "Try again". `onOpenChange` stays the same function (PayButton).
   useEffect(() => {
@@ -41,28 +35,6 @@ export function PaySheet({ open, onOpenChange, enrollment, period, title, note }
       here = false;
     };
   }, [enrollment, period, attempt, onOpenChange, router]);
-
-  const tell = async (id: string, name: string) => {
-    if (sending.current) return;
-    sending.current = true;
-    setBusy(true);
-    const ok = await slowGuard(saidPaid(id, true), slow).catch(() => false);
-    sending.current = false;
-    setBusy(false);
-    if (!ok) return void notify(t("failed"));
-    onOpenChange(false);
-    void notify(t("toldHost", { name }), {
-      duration: 5000,
-      action: {
-        label: tc("undo"),
-        onClick: () =>
-          void slowGuard(saidPaid(id, false), slow)
-            .catch(() => false)
-            .then((back) => (void notify(back ? t("untold") : t("failed")), router.refresh())),
-      },
-    });
-    router.refresh();
-  };
 
   return (
     <BottomSheet open={open} onOpenChange={onOpenChange} title={title} description={note}>
@@ -91,7 +63,7 @@ export function PaySheet({ open, onOpenChange, enrollment, period, title, note }
         {info?.state === "due" && (
           <div className="space-y-3">
             {info.item.line !== info.item.amount && <p className="break-words text-body text-ink-2" data-testid="parent-due-line">{info.item.line}</p>}
-            <PayWays item={info.item} name={info.host ?? t("theHost")} busy={busy} onPaid={() => void tell(info.item.id, info.host ?? t("theHost"))} />
+            <PayWays item={info.item} name={info.host ?? t("theHost")} onDone={() => onOpenChange(false)} />
           </div>
         )}
       </div>

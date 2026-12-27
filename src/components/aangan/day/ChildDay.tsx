@@ -100,10 +100,10 @@ export async function ChildDay({ day, week, locale, home = false }: { day: MyDay
 }
 
 type T = Awaited<ReturnType<typeof getTranslations<"day">>>;
-const nameOf = (t: T) => (k: Kid) => k.child?.trim() || (k.age_band === "adults" ? t("you") : t("childAges", { band: k.age_band.replace("-", "–") }));
+export const nameOf = (t: T) => (k: Kid) => k.child?.trim() || (k.age_band === "adults" ? t("you") : t("childAges", { band: k.age_band.replace("-", "–") }));
 
 /** "Tomorrow", "Mon": the week is never longer than six days ahead. */
-function nextWhen(l: WeekLine, today: string, locale: Locale, tomorrow: string): string {
+export function nextWhen(l: WeekLine, today: string, locale: Locale, tomorrow: string): string {
   if (dayWord(l.day, today) === "tomorrow") return tomorrow;
   return new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { weekday: "short", timeZone: "UTC" }).format(new Date(`${l.day}T00:00:00Z`));
 }
@@ -151,7 +151,7 @@ async function Today({ d, day, week, locale, one }: { d: Day; day: MyDay; week: 
 }
 
 /** "Can't come?" for one child in one class, or what was already told with the way back. Also on the class page. */
-export async function KidAction({ kid, day, week, locale, name, onDark = false, always = false, after }: { kid: Kid; day: MyDay; week: WeekLine[]; locale: Locale; name: string; onDark?: boolean; /** The class page: leave can be sent on any day. */ always?: boolean; after?: ReactNode }) {
+export async function KidAction({ kid, day, week, locale, name, onDark = false, page = false, after }: { kid: Kid; day: Pick<MyDay, "today" | "parent">; week: WeekLine[]; locale: Locale; name: string; onDark?: boolean; /** The class page: leave can be sent on any day, and the notes stand in a list of their own. */ page?: boolean; after?: ReactNode }) {
   const [t, tp, ta, tc] = await Promise.all([getTranslations("day"), getTranslations("parentClass"), getTranslations("attendance"), getTranslations("common")]);
   const n = noteToday(kid, day.today);
   const now = indiaMinutes();
@@ -160,9 +160,9 @@ export async function KidAction({ kid, day, week, locale, name, onDark = false, 
   const mine = week.filter((l) => l.thing === kid.id && l.day === day.today && !l.off);
   const away = n && n.kind !== "late";
   const today = mine[0];
-  const back = n && canCancel(n, times, day.today, now, kid.expected);
-  const show = always || (!away && !!today);
-  const told = n && (
+  const back = !page && n && canCancel(n, times, day.today, now, kid.expected);
+  const show = page || (!away && !!today);
+  const told = n && !page && (
     <p className={cn("flex min-w-0 items-start gap-2 py-1.5 text-body font-semibold", onDark ? "text-white" : "text-ink")} data-testid="day-told" data-kind={n.kind}>
       <Check className="mt-0.5 size-5 shrink-0" strokeWidth={3} aria-hidden />
       <span className="min-w-0 break-words">
@@ -204,7 +204,7 @@ export async function KidAction({ kid, day, week, locale, name, onDark = false, 
               aria: `${t("cantCome")} ${name}, ${kid.batch}`,
               look: cn(
                 "pressable flex min-h-[52px] w-full items-center justify-center rounded-card px-4 py-3 text-center text-body leading-tight font-bold",
-                onDark ? (n ? "border-[1.5px] border-white/40 text-white" : "bg-surface text-lead-ink") : "bg-brand-tint text-brand",
+                onDark ? (n && !page ? "border-[1.5px] border-white/40 text-white" : "bg-surface text-lead-ink") : "bg-brand-tint text-brand",
               ),
             }
           : null
@@ -213,8 +213,8 @@ export async function KidAction({ kid, day, week, locale, name, onDark = false, 
       back={
         back
           ? {
-              note: n,
-              text: tp(n.kind === "leave" ? "cancelLeave" : "cancel"),
+              note: n!,
+              text: tp(n!.kind === "leave" ? "cancelLeave" : "cancel"),
               look: cn("pressable min-h-11 text-left text-body font-bold underline underline-offset-4 disabled:opacity-60", onDark ? "text-white" : "text-brand"),
               words: { failed: tp("failed"), cancelled: tp("cancelled"), undo: tp("undo"), slow: { slow: tc("slow"), retry: tc("tryAgain") } },
             }

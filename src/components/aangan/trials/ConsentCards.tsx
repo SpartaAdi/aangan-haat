@@ -12,20 +12,24 @@ export type ConsentCard = { student: string; child: string | null; age_band: str
 /**
  * S10 · for children linked before the consent box existed: "Please confirm what we keep about {child}". One card per
  * child, once. Confirm / Not now are both logged (consent, child_data, child-5); Not now changes nothing else.
+ * R3b: one at a time, "1 of 2".
  */
-export function ConsentCards({ cards, locale }: { cards: ConsentCard[]; locale: "en" | "hi" }) {
-  const [left, setLeft] = useState(cards);
-  if (!left.length) return null;
+export function ConsentCards({ cards, locale, before = 0 }: { cards: ConsentCard[]; locale: "en" | "hi"; /** Questions that stood before these on this visit ("Is that you?"). */ before?: number }) {
+  const t = useTranslations("day");
+  const [done, setDone] = useState<string[]>([]);
+  const [first] = useState(cards.length);
+  const left = cards.filter((c) => !done.includes(c.student));
+  const c = left[0];
+  if (!c) return null;
+  const n = before + Math.max(first, cards.length);
   return (
-    <div className="space-y-2" data-testid="consent-cards">
-      {left.map((c) => (
-        <Card key={c.student} c={c} locale={locale} onDone={() => setLeft((l) => l.filter((x) => x.student !== c.student))} />
-      ))}
+    <div data-testid="consent-cards">
+      <Card key={c.student} c={c} locale={locale} of={n > 1 ? t("of", { i: n - left.length + 1, n }) : null} onDone={() => setDone((d) => [...d, c.student])} />
     </div>
   );
 }
 
-function Card({ c, locale, onDone }: { c: ConsentCard; locale: "en" | "hi"; onDone: () => void }) {
+function Card({ c, locale, of, onDone }: { c: ConsentCard; locale: "en" | "hi"; of: string | null; onDone: () => void }) {
   const t = useTranslations("consentChild");
   const [ticked, setTicked] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -46,6 +50,7 @@ function Card({ c, locale, onDone }: { c: ConsentCard; locale: "en" | "hi"; onDo
     });
   return (
     <section className="rounded-card bg-surface p-4 shadow-card" data-testid="consent-card">
+      {of && <p className="mb-1 text-small font-semibold text-ink-2" data-testid="ask-of">{of}</p>}
       <h2 className="flex items-start gap-2 break-words font-display text-h2 text-ink">
         <ShieldCheck className="mt-1 size-6 shrink-0 text-brand" aria-hidden />
         {/* Own box, so a very long name wraps beside the icon (S13f). */}
