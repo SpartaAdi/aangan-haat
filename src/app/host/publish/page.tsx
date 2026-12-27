@@ -9,6 +9,8 @@ import { hostAgreementDone } from "@/lib/host/agreement";
 import { loadChecklist, loadMyPage, loadPublishBlock } from "@/lib/host/load";
 import { last4, openItems, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { loadSetup } from "@/lib/onboarding/save";
+import { SETUP_PATH } from "@/lib/onboarding/setup-path";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToPage } from "../BackToPage";
@@ -32,7 +34,7 @@ const ITEM_HREF = {
 const ITEM_LABEL = { photos: "photos", bio: "bio", when: "when", host_states: "states", flat: "flat", mobile: "mobile" } as const;
 
 /**
- * Publish (S4). Shows what's left (each a link), or the preview + who can reach her + one button.
+ * Publish (S4). R4a: only for a page that was live before; a new page goes "Send for checking" → "Go live". Shows what's left (each a link), or the preview + who can reach her + one button.
  * The database re-checks everything on publish.
  */
 export default async function PublishPage() {
@@ -42,6 +44,11 @@ export default async function PublishPage() {
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
   if (page.status === "live") redirect("/host");
+  if (page.status === "draft") {
+    // Old links and bookmarks land where the page stands now: in set-up, or on My page.
+    const state = (await loadSetup(supabase)).find((s) => s.id === page.id);
+    if (state && !state.was_live) redirect(state.sent_at ? "/host" : SETUP_PATH);
+  }
   const [t, tp, td, tf, tcat, check, origin, block] = await Promise.all([
     getTranslations("publish"),
     getTranslations("page"),

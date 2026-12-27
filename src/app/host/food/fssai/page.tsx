@@ -20,7 +20,7 @@ const ERR = { digits: "errDigits", live: "liveLocked", save: "errGeneric" } as c
  * Once the page is live the number is fixed here (changes go through Need help).
  * S13g2: the guide's words are the newest version saved at /admin/guide, or the built-in ones.
  */
-export default async function FssaiPage({ searchParams }: { searchParams: Promise<{ e?: string; sent?: string; guide?: string }> }) {
+export default async function FssaiPage({ searchParams }: { searchParams: Promise<{ e?: string; sent?: string; guide?: string; from?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/fssai");
   const [t, locale, status, { guide }, sp] = await Promise.all([getTranslations("food"), getLocale(), loadFoodStatus(supabase, page.id), loadGuide(supabase), searchParams]);
   const line = (k: GuideKey) => guide?.words[locale === "hi" ? "hi" : "en"][k] ?? t(k);
@@ -29,7 +29,7 @@ export default async function FssaiPage({ searchParams }: { searchParams: Promis
   const canEdit = page.status === "draft" && st !== "checked";
   return (
     <>
-      <TopBar main title={t("fssaiTitle")} start={<Back href="/host" />} />
+      <TopBar main title={t("fssaiTitle")} start={<Back href={sp.from === "setup" ? "/onboarding/setup?s=food" : "/host"} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <p className="text-body text-ink-2">{t("fssaiIntro")}</p>
         <Problem text={err} />
@@ -58,7 +58,7 @@ export default async function FssaiPage({ searchParams }: { searchParams: Promis
           </section>
         )}
 
-        {canEdit ? (
+        {sp.from === "setup" ? null : canEdit ? ( // From set-up only the guide is read: the number box is one step back.
           <form action={submitFssai} className={`${card} space-y-3`} data-testid="fssai-form">
             <input type="hidden" name="page" value={page.id} />
             <label htmlFor="fssai" className={label}>{t("numberLabel")}</label>

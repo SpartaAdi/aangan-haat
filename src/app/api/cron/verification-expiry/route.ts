@@ -34,6 +34,8 @@ function authorized(req: NextRequest): boolean {
  *     the cascade removes the rest; audit 'account.deleted'). Before the photo work, for the same reason.
  *  8. S12a: resolved complaints / closed help requests / closed page reports go 1 year after closing.
  *  9. S13d1: who said Going / Interested goes 90 days after the event ends (the event itself holds nobody's details).
+ * 10. R4a: half-finished sign-ups. 7 days after the last try, only if the person never said yes to the terms or the
+ *     18+ tick and nothing at all hangs on the account; admins never (audit 'signup.expired', a count).
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return new NextResponse(null, { status: 404 });
@@ -88,8 +90,11 @@ export async function GET(req: NextRequest) {
     // S13d1: answers to events, 90 days after the event ends.
     const answers = await db.rpc("system_purge_events");
     const eventAnswersPurged = answers.error ? null : Number(answers.data ?? 0);
-    const failed = eventAnswersPurged === null || schedulingPurged === null || accounts === null || accounts.failed > 0 || closedRecordsPurged === null || report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
-    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged, accounts, closedRecordsPurged, schedulingPurged, eventAnswersPurged }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
+    // R4a: the rule is asked again inside, under a lock, for each account.
+    const signups = await db.rpc("system_delete_stale_signups");
+    const signupsExpired = signups.error ? null : Number(signups.data ?? 0);
+    const failed = signupsExpired === null || eventAnswersPurged === null || schedulingPurged === null || accounts === null || accounts.failed > 0 || closedRecordsPurged === null || report.failed || foodOrdersPurged === null || draftsExpired === null || photos.failed > 0 || studentsPurged === null || closedPagesDeleted === null || noticesPurged === null || pushPurged === null || messagesPurged === null || demandPurged === null || trialsSettled === null || foodExtras === null || catalogJobsPurged === null;
+    return NextResponse.json({ ...report, draftsExpired, photos, studentsPurged, closedPagesDeleted, noticesPurged, pushPurged, messagesPurged, demandPurged, trialsSettled, foodOrdersPurged, foodExtras, catalogJobsPurged, accounts, closedRecordsPurged, schedulingPurged, eventAnswersPurged, signupsExpired }, { status: failed ? 500 : 200, headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500, headers: { "cache-control": "no-store" } });
   }

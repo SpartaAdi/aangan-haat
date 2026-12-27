@@ -526,21 +526,25 @@
   },
   "draft": {
     "bar": "My page",
-    "title": "Your page is a draft",
-    "body": "Only you can see it. Finish these steps to publish.",
-    "created": "Page created",
-    "signedIn": "Signed in",
-    "firstBatch": "Add your first batch",
-    "firstMenu": "Add your menu",
-    "firstItem": "Add your first service or item",
-    "photos": "Add 2–6 photos of the space (never children)",
+    "title": "Your page isn't ready yet",
+    "body": "Only you can see it.",
     "flat": "Confirm your flat (upload once, deleted after the check)",
-    "fssai": "Add your FSSAI reg. no.",
-    "publish": "Publish",
-    "nextUpdate": "Coming in the next update",
     "toResident": "Switch to resident view",
     "profile": "More",
-    "saved": "Everything is saved as you go."
+    "saved": "Everything is saved as you go.",
+    "carryOn": "Carry on",
+    "left": "What's left",
+    "fix": "{n, plural, one {One thing is} other {# things are}} still missing",
+    "offTitle": "Neighbours can't see your page now",
+    "checking": "Being checked",
+    "checkingNote": "Nothing to do for you here.",
+    "check": {
+      "page": "The words on your page",
+      "photos": "Your photos",
+      "flat": "Your flat",
+      "fssai": "Your FSSAI number"
+    },
+    "sentNote": "You get a WhatsApp message when it's ready."
   },
   "help": {
     "button": "Need help? WhatsApp Aditya",
@@ -718,7 +722,8 @@
       "invalidTitle": "This link doesn't work",
       "invalidBody": "Check that you opened the whole link, or ask Aangan for a new one."
     },
-    "home": "Go to Home"
+    "home": "Go to Home",
+    "carryOn": "Carry on"
   },
   "support": {
     "title": "Help",
@@ -879,7 +884,8 @@
       "jobs": "jobs",
       "unpaid": "not paid yet",
       "tiffin": "tiffin customers"
-    }
+    },
+    "filledIn": "What you've filled in"
   },
   "photos": {
     "title": "Photos of the space",
@@ -3120,7 +3126,14 @@
       "my_events": "Events you answered",
       "events": "Your events",
       "my_entries": "Competitions you entered",
-      "entry_results": "Results you recorded"
+      "entry_results": "Results you recorded",
+      "host_agreement": "Host Agreement: your yes",
+      "food_declarations": "Food declaration: your yes",
+      "fssai_checks": "FSSAI checks",
+      "tiffin_breaks": "Tiffin breaks",
+      "tiffin_paid": "Tiffin payments",
+      "tiffin_notices": "Tiffin customers: breaks",
+      "tiffin_money": "Tiffin customers: payments"
     },
     "col": {
       "name": "Name",
@@ -3223,7 +3236,8 @@
       "interested": "Interested",
       "agreed": "Agreed on",
       "result": "Result",
-      "recorded": "Recorded on"
+      "recorded": "Recorded on",
+      "accepted": "Page checked on"
     },
     "yes": "Yes",
     "no": "No",
@@ -4498,7 +4512,8 @@
       "declaration": "Tick the Food Seller Declaration",
       "bio": "Write a few lines about you",
       "when": "Say when you work",
-      "send": "Check and send"
+      "send": "Check and send",
+      "agreement": "Read and agree to the Host Agreement"
     },
     "whenLabel": "When do you work?",
     "agreed": "You have agreed to the Host Agreement.",
@@ -4523,5 +4538,12 @@
     "states": "Host states",
     "whenMore": "Pick days and time myself",
     "stillTap": "First: {what}"
+  },
+  "goLive": {
+    "label": "Your page is ready",
+    "note": "Your page is ready{name, select, none {} other {, {name}}}. Tap Go live and your neighbours can find it. Stuck anywhere? <write>Write to me.</write> <by>Aditya</by>",
+    "go": "Go live",
+    "going": "Going live…",
+    "failed": "Not live yet. Check your internet and tap again."
   }
 }

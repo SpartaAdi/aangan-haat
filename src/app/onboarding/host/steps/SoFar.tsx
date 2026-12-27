@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { PageSoFar } from "@/components/aangan/onboarding/SetupParts";
+import { PageSoFar } from "@/components/aangan/onboarding/PageSoFar";
 import { labelsFrom } from "@/lib/host/timings";
 import { TYPE_TO_CARD_CATEGORY, type Category } from "@/lib/onboarding/catalog";
 import type { HostDraft } from "@/lib/onboarding/draft";

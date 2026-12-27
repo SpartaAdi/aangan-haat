@@ -5,7 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OnboardingBar } from "@/components/aangan/onboarding/OnboardingBar";
 import { PhotoSending } from "@/components/aangan/onboarding/PhotoSending";
-import { PageSoFar } from "@/components/aangan/onboarding/SetupParts";
+import { PageSoFar } from "@/components/aangan/onboarding/PageSoFar";
 import { SetupSteps } from "@/components/aangan/onboarding/SetupSteps";
 import { buttonVariants } from "@/components/ui/button";
 import type { Account } from "@/lib/auth/account";

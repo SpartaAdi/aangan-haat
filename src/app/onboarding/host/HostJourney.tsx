@@ -4,8 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { showNeed } from "@/components/aangan/onboarding/show-need";
 import { SetupSteps } from "@/components/aangan/onboarding/SetupSteps";
 import type { contentProblem } from "@/lib/host/content";
@@ -18,20 +18,33 @@ import { saveSetup } from "../setup/actions";
 import { basicsNeed } from "./steps/basics-need";
 import { Kind } from "./steps/Kind";
 
-// The code of screens 2 to 5 comes in two files while screen 1 or 2 is read: nobody waits for it, and the first screen
-// stays light.
-const loadOne = () => import("./steps/one");
-const loadTwo = () => import("./steps/two");
+// The code of screens 2 to 5 comes in one file while screen 1 is read: nobody waits for it, and the first screen stays light.
+const loadRest = () => import("./steps/rest");
 const blank = () => <div className="min-h-[60dvh]" aria-busy />;
-const Basics = dynamic(() => loadOne().then((m) => m.Basics), { loading: blank });
-const First = dynamic(() => loadOne().then((m) => m.First), { loading: blank });
-const PhonePhotos = dynamic(() => loadTwo().then((m) => m.PhonePhotos), { loading: blank });
-const States = dynamic(() => loadTwo().then((m) => m.States), { loading: blank });
-const SetupFoot = dynamic(() => loadOne().then((m) => m.SetupFoot));
-const SoFar = dynamic(() => loadOne().then((m) => m.SoFar), { loading: () => <div className="h-[5.25rem] rounded-card bg-surface shadow-card" aria-hidden /> });
+const Basics = dynamic(() => loadRest().then((m) => m.Basics), { loading: blank });
+const First = dynamic(() => loadRest().then((m) => m.First), { loading: blank });
+const PhonePhotos = dynamic(() => loadRest().then((m) => m.PhonePhotos), { loading: blank });
+const States = dynamic(() => loadRest().then((m) => m.States), { loading: blank });
+const SetupFoot = dynamic(() => loadRest().then((m) => m.SetupFoot));
+const SoFar = dynamic(() => loadRest().then((m) => m.SoFar), { loading: () => <div className="h-[5.25rem] rounded-card bg-surface shadow-card" aria-hidden /> });
 
 const SCREEN: Record<number, Screen> = { 1: "kind", 2: "basics", 3: "first", 4: "photos", 5: "states" };
 const at = (s: number) => `/onboarding/host?s=${s}`;
+/** The screen the address names. (Not useSearchParams: that one word would make every page of the app heavier.) */
+const named = () => Number(new URLSearchParams(window.location.search).get("s")) || 0;
+const heard = new Set<() => void>();
+const hear = (f: () => void) => {
+  heard.add(f);
+  window.addEventListener("popstate", f);
+  return () => {
+    heard.delete(f);
+    window.removeEventListener("popstate", f);
+  };
+};
+const put = (how: "pushState" | "replaceState", s: number) => {
+  window.history[how](null, "", at(s));
+  heard.forEach((f) => f());
+};
 const KINDS = /^(class|food|service|made|event)$/;
 
 /** S9 Part B "Host this" from an idea or kit: what the new draft starts with. */
@@ -41,8 +54,10 @@ export type HostPrefill = { type: BusinessType; category: string; categoryOther:
  * R4a · Becoming a host, screens 1 to 5. They need no account and, once open, no connection: every answer stands on the
  * phone as it is given, and going on or back only changes the address, not the page.
  */
-export function HostJourney({ road, events, fresh, prefill, homeTower, accountTower, children }: {
+export function HostJourney({ road, start, events, fresh, prefill, homeTower, accountTower, children }: {
   road: Road;
+  /** The screen the address names, as the server read it. */
+  start: number;
   /** The Events switch: only then a new page can be an event. */
   events: boolean;
   /** "Add another page": a new draft, never the page that is saved already. */
@@ -62,7 +77,7 @@ export function HostJourney({ road, events, fresh, prefill, homeTower, accountTo
   const ts = useTranslations("states");
   const tContent = useTranslations("content");
   const router = useRouter();
-  const asked = Number(useSearchParams().get("s")) || 0;
+  const asked = useSyncExternalStore(hear, named, () => start);
   const d = useStored(HOST_KEY, parseHostDraft);
   const [tried, setTried] = useState(0);
   const [photos, setPhotos] = useState(0);
@@ -82,31 +97,30 @@ export function HostJourney({ road, events, fresh, prefill, homeTower, accountTo
     const was = loadHostDraft();
     let next = was ?? newHostDraft(accountTower);
     if (isNew) {
-      if (was) void import("@/lib/onboarding/photos").then((m) => m.dropPhotos(was.id));
+      if (was) void loadRest().then((m) => m.dropPhotos(was.id));
       next = newHostDraft(accountTower);
       if (prefill) next = { ...next, ...prefill, nameIsSuggested: false };
     }
     if (kind && KINDS.test(kind) && next.type !== kind) next = withKind(next, kind as BusinessType);
     if (homeTower && next.location === "tower") next = { ...next, tower: homeTower };
     if (next !== was) saveHostDraft(next);
-    if (isNew || kind) window.history.replaceState(null, "", at(kind ? 2 : prefill ? openAt(next) : 1));
+    if (isNew || kind) put("replaceState", kind ? 2 : prefill ? openAt(next) : 1);
   }, [accountTower, homeTower, prefill, asked]);
 
   // The address says which screen is open, also when it asked for one that can't be open yet.
   useEffect(() => {
     if (d === undefined || !step || window.location.search.includes("new=1") || window.location.search.includes("kind=")) return;
-    if (asked !== step && !(asked === 0 && step === 1)) window.history.replaceState(null, "", at(step));
+    if (asked !== step && !(asked === 0 && step === 1)) put("replaceState", step);
   }, [asked, step, d]);
 
-  // The next screen's code, while this one is read. The word lists load with the first text box.
+  // The next screen's code, while this one is read, and the word lists for the text boxes with it.
   const [check, setCheck] = useState<typeof contentProblem | null>(null);
   useEffect(() => {
-    (step <= 1 ? loadOne() : loadTwo()).catch(() => undefined);
-    if (step > 1) void import("@/lib/host/content").then((m) => setCheck(() => m.contentProblem), () => undefined);
+    loadRest().then((m) => setCheck(() => m.contentProblem), () => undefined);
   }, [step]);
 
   const go = useCallback((s: number) => {
-    window.history.pushState(null, "", at(s));
+    put("pushState", s);
     window.scrollTo(0, 0);
     setTried(0);
     setSaving("no");

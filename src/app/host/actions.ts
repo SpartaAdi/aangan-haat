@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
 import { loadAccountFresh } from "@/lib/auth/account";
-import { loadMyPage } from "@/lib/host/load";
+import { loadMyPage, loadMyPages } from "@/lib/host/load";
 import { runPhotoWork } from "@/lib/host/photo-files";
 import { contentProblem, contentRefused, type ContentProblem } from "@/lib/host/content";
 import { BIO_MAX, BIO_MIN, hostStateKeysFor, type HostAnswers } from "@/lib/host/rules";
@@ -182,16 +182,18 @@ export async function saveHostAnswers(answers: Record<string, unknown>): Promise
   }
 }
 
-export async function publishPage(): Promise<{ ok: true } | { ok: false; problem: "not_ready" | "paused" | "stopped" | "leaving" | "agreement" | "failed" } | Refused> {
+/** `id`: one of her pages (the "Go live" card names it); without it, the page in use. */
+export async function publishPage(id?: string): Promise<{ ok: true } | { ok: false; problem: "not_ready" | "not_looked" | "paused" | "stopped" | "leaving" | "agreement" | "failed" } | Refused> {
   try {
     const supabase = await createSupabaseServer();
-    const page = await loadMyPage(supabase);
+    const page = id === undefined ? await loadMyPage(supabase) : (await loadMyPages(supabase)).find((p) => p.id === id);
     if (!page) return { ok: false, problem: "failed" };
     const { error } = await supabase.rpc("business_publish", { p_business: page.id });
     const refused = contentRefused(error);
     if (refused) return { ok: false, problem: "content", content: contentProblem(page.type, page.name, page.category_other, page.bio, page.timings_note) ?? refused };
+    // R4a: P0H02 = a page that was never live, and nobody has said yes to it yet.
     // S12b: P0H01 = the Host Agreement isn't ticked yet (the publish screen normally sends her there first).
-    if (error) return { ok: false, problem: error.code === "23514" ? "not_ready" : error.hint === "stopped" || error.hint === "leaving" ? error.hint : error.code === "55000" ? "paused" : error.code === "P0H01" ? "agreement" : "failed" };
+    if (error) return { ok: false, problem: error.code === "23514" ? "not_ready" : error.hint === "stopped" || error.hint === "leaving" ? error.hint : error.code === "55000" ? "paused" : error.code === "P0H01" ? "agreement" : error.code === "P0H02" ? "not_looked" : "failed" };
     // No revalidate here: it would re-render this screen as "live" and swap out "You're live!" + Share.
     // /host and /p/* are rendered fresh on every visit anyway.
     return { ok: true };
