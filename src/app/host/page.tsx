@@ -167,7 +167,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     ...(page.type === "food"
       ? [
           { icon: <ClipboardList aria-hidden />, label: tfood("menuCard"), value: menu.length ? tfood("menuCount", { on: menuOn, off: menu.length - menuOn }) : notAdded, empty: !menu.length, href: "/host/food/menu", testId: "edit-menu" },
-          { icon: <FileText aria-hidden />, label: tfood("rowFssai"), value: food?.fssai_no ? tfood("chipNo", { no: food.fssai_no }) : notAdded, empty: !food?.fssai_no, href: "/host/food/fssai", testId: "edit-fssai" },
+          { icon: <FileText aria-hidden />, label: tfood("rowFssai"), value: food?.fssai_no ?? notAdded, empty: !food?.fssai_no, href: "/host/food/fssai", testId: "edit-fssai" },
           // R4a (PLAN.md 19b): the six lines she ticked, with the day.
           { icon: <FileCheck2 aria-hidden />, label: tfood("rowDecl"), value: food?.declared_at ? tfood("declDone", { date: dateFmt.format(new Date(food.declared_at)) }) : notAdded, empty: !food?.declared_at, href: "/host/food/declaration", testId: "edit-declaration" },
           // S11a Part F (Q6): festive / weekly menus live here, on Your page; the host home keeps its 3 tiles.

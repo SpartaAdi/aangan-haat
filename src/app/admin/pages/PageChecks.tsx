@@ -68,7 +68,7 @@ async function Words({ p }: { p: PageCheck }) {
   const days = labelsFrom((k, v) => tw(k as never, v as never));
   const camera = p.type === "class" || p.type === "event" ? "camera" : "cameraWork";
   const lines = [
-    ...p.batches.map((b) => [b.name, batchWhen(b.days, b.start.slice(0, 5), b.end.slice(0, 5), days), rangeText(b.age_band as "adults", b.age_band_to as "adults" | null), `${rupees(b.fee * 100)} ${tr(`perCycle.${b.cycle as "monthly"}`)}`, t("check.places", { n: b.places })]),
+    ...p.batches.map((b) => [b.name, batchWhen(b.days, b.start.slice(0, 5), b.end.slice(0, 5), days), b.age_band === "adults" ? t("check.adults") : t("check.ages", { band: rangeText(b.age_band as "adults", b.age_band_to as "adults" | null) }), `${rupees(b.fee * 100)} ${tr(`perCycle.${b.cycle as "monthly"}`)}`, t("check.places", { n: b.places })]),
     ...p.items.map((i) => [i.name, rupees(i.price * 100), i.unit, i.veg && tf(i.veg), i.allergens?.map((a) => (a === "none" ? tf("allergenNone") : tf(`allergen.${a as "milk"}`))).join(", "), i.note]),
   ];
   return (

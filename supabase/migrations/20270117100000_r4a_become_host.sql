@@ -60,7 +60,7 @@ begin
   return jsonb_build_object(
     'id', b.id, 'type', b.type, 'sent_at', b.sent_at, 'page_ok_at', b.page_ok_at, 'was_live', was_live,
     'photos', photos, 'photos_rejected', (c ->> 'photos_rejected')::int, 'fssai_status', b.fssai_status,
-    'left', to_jsonb(todo), 'checking', to_jsonb(waits),
+    'left', to_jsonb(todo), 'checking', to_jsonb(waits), 'block', coalesce(private.host_blocked(b.owner_id), case when b.stop_reason is not null then 'stopped' end),
     'ready', b.status = 'draft' and b.closed_at is null and b.stop_reason is null and private.host_blocked(b.owner_id) is null
              and (c ->> 'can_publish')::boolean and (was_live or (b.sent_at is not null and b.page_ok_at is not null)));
 end $$;
@@ -165,10 +165,13 @@ begin
   if why is not null then raise exception 'not now' using errcode = '55000', hint = why; end if;
   -- Adults who said yes to the terms in force, nobody else (locked rule 7).
   if not private.account_agreed(uid) then raise exception 'terms not accepted' using errcode = 'P0H03'; end if;
-  if p_agreement is distinct from private.host_agreement_version() then
-    raise exception 'the Host Agreement changed' using errcode = 'P0H01';
+  -- null = "ticked before", with an earlier page: true only if that tick was for the text in force. Nothing new is stored then.
+  if p_agreement is not null or not exists (select 1 from public.host_agreement_acceptance a where a.profile_id = uid and a.version = private.host_agreement_version()) then
+    if p_agreement is distinct from private.host_agreement_version() then
+      raise exception 'the Host Agreement changed' using errcode = 'P0H01';
+    end if;
+    perform public.host_agreement_accept(p_agreement, p_locale);
   end if;
-  perform public.host_agreement_accept(p_agreement, p_locale);
   s := private.setup_state(b);
   select array_agg(v) into need from jsonb_array_elements_text(s -> 'left') v where v <> 'send';
   if need is not null then

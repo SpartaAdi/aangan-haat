@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { FAKE_SMS_CODE, emailCode, hasLocalSupabase, randomMobile, returning, settled } from "./helpers";
+import { FAKE_SMS_CODE, emailCode, hasLocalSupabase, randomMobile, returning, settled, watchRequests } from "./helpers";
 import { q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 import { newBatch, newPage } from "./r2b-seed";
 import { beforeSignIn, checkAndSend, onStep, pageOf, sendFlat, tapTooEarly, taps } from "./setup-helpers";
@@ -220,6 +220,7 @@ test("R4a-21 · Aditya's yes → the ready message in the host's language → hi
   expect(await publicPage(p, h.biz.page_code)).toBe(404);
 
   // Two taps in one go: live once.
+  const idle = watchRequests(p);
   await p.getByTestId("go-live").dblclick();
   await expect(p.getByTestId("live-now")).toContainText("You're live!");
   await expect(p.getByTestId("ready-note")).toHaveCount(0);
@@ -229,7 +230,12 @@ test("R4a-21 · Aditya's yes → the ready message in the host's language → hi
   await settled(p);
   await expect(p.getByTestId("live-now").getByTestId("share-whatsapp")).toHaveAttribute("href", /wa\.me\/\?text=/);
   await expect(p.getByTestId("live-now").getByRole("button", { name: /Copy/ })).toBeVisible();
-  await p.waitForTimeout(2_500); // an offer that comes late would be here by now
+  // The visit is taken: no other card may ask, also not one whose code arrives late.
+  await expect.poll(() => p.evaluate(() => (JSON.parse(localStorage.getItem("aangan.prompts.v1") ?? "{}") as { asked?: string }).asked)).toBe("live");
+  await idle();
+  await p.reload();
+  await settled(p);
+  await expect(p.getByTestId("live-now")).toBeVisible();
   await expect(p.locator('[data-testid^="prompt-"], [data-testid^="passkey-offer"], [data-testid^="alerts-ask"], [role="dialog"]')).toHaveCount(0);
   // A neighbour without an account opens it.
   const guest = await browser.newContext();
@@ -460,17 +466,19 @@ test("R4a-29 · a safety report on one page stops “Go live” on the host's ot
   const other = newPage(h.id, "class", "yoga_fitness", `Nisha yoga ${RUN}`);
   sql(`update public.business set status = 'paused', status_reason = 'child_safety' where id = '${other}'`);
   const p = h.page;
-  for (const path of ["/host/today", "/host"]) {
-    await p.goto(`${path}?p=${h.biz.id}`);
-    await settled(p);
-    if (await p.getByTestId("go-live").count()) await p.getByTestId("go-live").first().click();
-    await settled(p);
-    expect(sql(`select status from public.business where id = '${h.biz.id}'`), path).toBe("draft");
-    await expect(p.locator("body"), path).toContainText("One of your pages is paused for child safety, so no page of yours can be published right now.");
-  }
+  // Today says it in one line, and doesn't promise a message; My page has the reason and whom to ask.
+  await p.goto("/host/today");
+  await expect(p.getByTestId("go-live")).toHaveCount(0);
+  await expect(p.getByTestId("page-sent")).toHaveCount(0);
+  await expect(p.getByTestId("page-blocked")).toContainText("This page can't go live now");
+  await p.getByTestId("page-blocked").click();
+  await p.waitForURL("**/host");
+  await expect(p.getByTestId("draft-state")).toContainText(String(h.biz.name));
+  await expect(p.getByTestId("publish-blocked")).toContainText("One of your pages is paused for child safety, so no page of yours can be published right now.");
+  await expect(p.getByTestId("go-live")).toHaveCount(0);
   expect(force(h.id, h.biz.id)).toThrow(/ERROR/);
   sql(`update public.business set status = 'live', status_reason = null where id = '${other}'`);
-  await p.goto(`/host?p=${h.biz.id}`);
+  await p.reload();
   await p.getByTestId("go-live").click();
   await expect(p.getByTestId("live-now")).toBeVisible();
   await h.context.close();

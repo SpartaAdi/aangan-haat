@@ -233,7 +233,7 @@ async function Sent({ page }: { page: MyPage }) {
   return (
     <>
       <OnboardingBar skip={false} />
-      <main className="mx-auto flex min-h-[70dvh] max-w-lg flex-col items-center justify-center px-6 pb-12 text-center" data-testid="setup-sent">
+      <main className="mx-auto flex min-h-[70dvh] max-w-lg flex-col items-center justify-center px-6 pt-6 pb-12 text-center" data-testid="setup-sent">
         <span aria-hidden className="tick-in grid size-24 place-items-center rounded-pill bg-success text-white ring-8 ring-success-tint">
           <Check className="size-12" strokeWidth={3} />
         </span>
@@ -248,6 +248,7 @@ async function Sent({ page }: { page: MyPage }) {
         <Link href="/host" prefetch={false} className="pressable mt-2 inline-flex min-h-11 items-center text-body font-semibold text-brand">
           {t("next.event")}
         </Link>
+        <p className="mt-6 text-small text-ink-2" data-testid="advanced-hint">{t("extra")}</p>
       </main>
     </>
   );

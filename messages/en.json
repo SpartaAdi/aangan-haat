@@ -216,7 +216,6 @@
     "seeInHindi": "हिंदी में देखें"
   },
   "host": {
-    "progressFirst": "Tulip Violet",
     "stepOf": "Step {step} of {total}",
     "type": {
       "title": "What do you run?",
@@ -242,19 +241,13 @@
       }
     },
     "category": {
-      "title": "Which one?",
       "other": "Other",
       "otherLabel": "What is it called?",
       "otherPlaceholder": "For example: Bharatanatyam"
     },
-    "missing": "Let's pick what you run first.",
-    "missingCta": "Go back",
     "basics": {
-      "title": "The basics",
       "nameLabel": "Page name",
-      "nameHint": "This is what neighbours see. You can change it anytime.",
       "whereLabel": "Where",
-      "atTower": "Tower {tower}",
       "myTower": "My tower",
       "clubhouse": "Clubhouse",
       "whoLabel": "Who it's for",
@@ -268,24 +261,11 @@
         "made": "{category}",
         "event": "{category}"
       },
-      "ownedName": "{first}'s {page}",
+      "ownedName": "{first}'s {page}{kind, select, other {}}",
       "atHome": "At my home (Tower {tower})",
       "matchLater": "We'll match this to your flat once it's confirmed."
     },
-    "preview": {
-      "title": "Preview your page",
-      "body": "This is how residents will see your card.",
-      "banner": "Your page shows your tower, never your flat number.",
-      "you": "You",
-      "later": "Batches, timings, fees and photos come next. Nothing is public until you publish."
-    },
-    "both": {
-      "title": "And what are you looking for?"
-    },
-    "continue": "Continue",
-    "continueSignIn": "Continue",
-    "reassure": "Next: sign in to save your draft. It stays private until you publish.",
-    "advancedHint": "Extra tools come later: More › Extra tools."
+    "reassure": "Next: sign in to save your draft. It stays private until you publish."
   },
   "hostCategories": {
     "dance": "Dance",
@@ -531,7 +511,6 @@
     "title": "Your page isn't ready yet",
     "body": "Only you can see it.",
     "flat": "Confirm your flat (upload once, deleted after the check)",
-    "toResident": "Switch to resident view",
     "profile": "More",
     "saved": "Everything is saved as you go.",
     "carryOn": "Carry on",
@@ -546,7 +525,9 @@
       "flat": "Your flat",
       "fssai": "Your FSSAI number"
     },
-    "sentNote": "You get a WhatsApp message when it's ready."
+    "sentNote": "You get a WhatsApp message when it's ready.",
+    "blocked": "This page can't go live now",
+    "why": "See why"
   },
   "help": {
     "button": "Need help? WhatsApp Aditya",
@@ -913,7 +894,6 @@
       "rejected": "Not accepted"
     },
     "reviewNote": "Aangan checks every new photo before neighbours see it, usually within a day.",
-    "postNote": "New photos show on your page straight away.",
     "rejectedWhy": "Reason: {reason}",
     "reason": {
       "children": "a child is in the photo",
@@ -4535,9 +4515,9 @@
         "food": "Write an order meanwhile",
         "other": "See Today",
         "event": "See my page"
-      }
+      },
+      "extra": "Extra tools come later: More › Extra tools."
     },
-    "saved": "Saved",
     "states": "Host states",
     "whenMore": "Pick days and time myself",
     "stillTap": "First: {what}"

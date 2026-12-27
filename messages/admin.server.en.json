@@ -159,6 +159,8 @@
       "sent": "sent {date}",
       "clubhouse": "Clubhouse",
       "places": "{n, plural, one {# place} other {# places}}",
+      "ages": "ages {band}",
+      "adults": "adults",
       "states": "Host states:",
       "also": "Also waits:",
       "waits": {

@@ -76,7 +76,7 @@ export function SendStep({ page, type, bio, suggestions, timings, askWhen, left,
     if (sending) return setProblem(t("sendPhotos"));
     if (need) return showNeed(need);
     setBusy(true);
-    const r = await sendPage(page, { bio: words.current, timings: askWhen ? cleanTimings(when) : null, version: version ?? "" }).catch(() => ({ ok: false, problem: "failed" }) as const);
+    const r = await sendPage(page, { bio: words.current, timings: askWhen ? cleanTimings(when) : null, version: version ?? null }).catch(() => ({ ok: false, problem: "failed" }) as const);
     if (r.ok) {
       forgetWords();
       void dropPhotos(page);

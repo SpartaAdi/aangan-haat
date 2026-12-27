@@ -323,6 +323,7 @@ test("R4a-9 · one more page: the other pages and their students stay, and a con
   const first = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, host_states_at, status, published_at) values ('${id}', 'class', 'yoga_fitness', ${q(`Yoga ${RUN}`)}, 'tower', (select id from public.tower where code = 'B5'), '{adults}', 'Small groups, every morning.', now(), 'live', now()) returning id`));
   const batch = uuid(sql(`insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle) values ('${first}', 'Morning', '{1,3,5}', '07:00', '08:00', 'adults', 10, 2000, 'monthly') returning id`));
   sql(`with s as (insert into public.student (business_id, parent_phone, child_first_name, age_band, consent_state) values ('${first}', '${randomMobile()}', 'Ritu', 'adults', 'host_only') returning id) insert into public.enrollment (batch_id, student_id, joined_on, status) select '${batch}', id, current_date, 'active' from s`);
+  sql(`insert into public.host_agreement_acceptance (profile_id, version, locale) values ('${id}', 'launch-1', 'hi')`);
   const p = host.page;
   await p.goto("/onboarding/host?new=1");
   await beforeSignIn(p, "made", { tower: null });
@@ -332,6 +333,14 @@ test("R4a-9 · one more page: the other pages and their students stay, and a con
   expect(sql(`select name from public.business where owner_id = '${id}' and type = 'made'`)).toBe("Kavya's Candles");
   expect(sql(`select string_agg(type || ' ' || status, ', ' order by created_at) from public.business where owner_id = '${id}'`)).toBe("class live, made draft");
   expect(sql(`select count(*) from public.enrollment e join public.batch b on b.id = e.batch_id where b.business_id = '${first}' and e.status = 'active'`)).toBe("1");
+  // The Host Agreement was ticked with the first page: not asked again, not written again.
+  await settled(p);
+  await expect(p.getByTestId("host-agreement-tick")).toHaveCount(0);
+  await p.locator("textarea[name=text]").fill("Soy candles, poured at home in small batches.");
+  await p.locator('[data-need="when"] section button').first().click();
+  await p.getByTestId("setup-send").click();
+  await expect(p.getByTestId("setup-sent")).toBeVisible();
+  expect(sql(`select count(*) || ' ' || min(locale) from public.host_agreement_acceptance where profile_id = '${id}'`)).toBe("1 hi");
   await host.context.close();
 });
 

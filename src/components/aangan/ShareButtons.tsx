@@ -125,7 +125,7 @@ export function ShareButtons({ url, name, className, source, quiet = false, slim
         target="_blank"
         rel="noopener noreferrer"
         data-testid="share-whatsapp"
-        className={cn("pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-5 py-3 text-body font-semibold", quiet ? "border-[1.5px] border-whatsapp bg-surface text-whatsapp" : "bg-whatsapp text-white")}
+        className={cn("pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-5 py-3 text-center text-body font-semibold", quiet ? "border-[1.5px] border-whatsapp bg-surface text-whatsapp" : "bg-whatsapp text-white")}
       >
         <MessageCircle className="size-5 shrink-0" aria-hidden />
         {t("whatsapp")}

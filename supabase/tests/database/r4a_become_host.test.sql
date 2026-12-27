@@ -6,7 +6,7 @@
 -- Run: supabase test db.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(98);
+select plan(102);
 
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
   ('a4000000-0000-0000-0000-0000000000a1', '919990004401', now(), 'authenticated', 'authenticated'),  -- A: becomes a host
@@ -93,6 +93,16 @@ reset role;
 select pg_temp.as_user('a4000000-0000-0000-0000-0000000000a1');
 set local role authenticated;
 select throws_ok($$select public.business_send('44000000-0000-0000-0000-000000000001', 'old-1', 'en')$$, 'P0H01', null, '@critical another wording of the Host Agreement: a new tick is asked');
+select throws_ok($$select public.business_send('44000000-0000-0000-0000-000000000001', null, 'en')$$, 'P0H01', null, '@critical "ticked before" without a tick: not sent');
+reset role;
+insert into public.host_agreement_acceptance (profile_id, version, locale) values ('a4000000-0000-0000-0000-0000000000a1', 'pilot-1', 'en');
+set local role authenticated;
+select throws_ok($$select public.business_send('44000000-0000-0000-0000-000000000001', null, 'en')$$, 'P0H01', null, '@critical "ticked before" for an older wording: not sent');
+reset role;
+set local session_replication_role = replica;
+delete from public.host_agreement_acceptance where profile_id = 'a4000000-0000-0000-0000-0000000000a1';
+set local session_replication_role = origin;
+set local role authenticated;
 select throws_ok($$select public.business_send('44000000-0000-0000-0000-000000000001', private.host_agreement_version(), 'en')$$, '42501', null, 'the version is not readable by a person');
 reset role;
 insert into t values ('v', to_jsonb(private.host_agreement_version()));
@@ -132,6 +142,12 @@ reset role;
 select is((select count(*)::int from public.audit_log where action = 'page.sent' and target = 'business:44000000-0000-0000-0000-000000000001'), 1, '@critical sent once, written down once');
 select results_eq($$select version, locale from public.host_agreement_acceptance where profile_id = 'a4000000-0000-0000-0000-0000000000a1'$$, $$select private.host_agreement_version(), 'hi'$$, '@critical the tick is stored with its wording and language');
 select ok((select accepted_at is not null from public.host_agreement_acceptance where profile_id = 'a4000000-0000-0000-0000-0000000000a1'), '@critical and its time');
+-- a second page of the same host: the tick for this wording is there already, so none is asked and none is written again
+update public.business set sent_at = null where id = '44000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select lives_ok($$select public.business_send('44000000-0000-0000-0000-000000000001', null, 'en')$$, 'ticked with an earlier page: sent without a new tick');
+reset role;
+select is((select count(*)::int || ' ' || min(locale) from public.host_agreement_acceptance where profile_id = 'a4000000-0000-0000-0000-0000000000a1'), '1 hi', '@critical the first tick stays as it was');
 
 -- ---------- Go live only after every yes ----------
 -- (rolled back with this test: pages that others sent on a used database don't stand in the admin's list here)

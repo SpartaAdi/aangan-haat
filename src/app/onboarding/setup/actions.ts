@@ -104,7 +104,7 @@ export type SendResult = Done | Fail | { ok: false; problem: "bio" | "when" | "a
  * "Send for checking". The words are saved first; then the database stores the Host Agreement tick (version and time) and
  * sends the page in one step, or does neither. `version` is the wording this screen showed.
  */
-export async function sendPage(id: string, input: { bio: string; timings: Timings | null; version: string }): Promise<SendResult> {
+export async function sendPage(id: string, input: { bio: string; timings: Timings | null; /** null = ticked with an earlier page. */ version: string | null }): Promise<SendResult> {
   try {
     const me = await own(id);
     if (!me) return { ok: false, problem: "failed" };
@@ -123,7 +123,7 @@ export async function sendPage(id: string, input: { bio: string; timings: Timing
       const { error } = await supabase.rpc("timings_save", { p_business: id, p_timings: t, p_line: timingsLine(t, EN_LABELS) });
       if (error) return result(error, page.type, t.note);
     }
-    const { error } = await supabase.rpc("business_send", { p_business: id, p_agreement: String(input.version ?? ""), p_locale: (await getLocale()) === "hi" ? "hi" : "en" });
+    const { error } = await supabase.rpc("business_send", { p_business: id, p_agreement: input.version === null ? null : String(input.version), p_locale: (await getLocale()) === "hi" ? "hi" : "en" });
     if (error?.code === "P0H01") return { ok: false, problem: "agreement" };
     if (error?.code === "P0H03") return { ok: false, problem: "terms" };
     if (error?.code === "23514" && error.hint === "missing") return { ok: false, problem: "missing", left: (error.details ?? "").split(",").filter(Boolean) };

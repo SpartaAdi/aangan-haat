@@ -1,5 +1,6 @@
 import type { CategoryKey } from "@/design/tokens";
 import { cn } from "@/lib/utils";
+import { Dotted } from "../Dotted";
 import { CategoryIcon, categoryClasses } from "../CategoryIcon";
 
 /**
@@ -16,7 +17,7 @@ export function PageSoFar({ category, over, name, empty, facts }: { category: Ca
       <div className="min-w-0 flex-1">
         <p className="text-small leading-tight text-ink-3">{over}</p>
         <p className={cn("mt-0.5 line-clamp-2 break-words font-display text-h2 leading-snug", name ? "text-ink" : "text-ink-3")}>{name || empty}</p>
-        <p className="min-h-[1.5em] break-words text-small text-ink-2">{facts.filter((f) => f !== name).join(" · ")}</p>
+        <p className="min-h-[1.5em] break-words text-small text-ink-2"><Dotted text={facts.filter((f) => f !== name).join(" · ")} /></p>
       </div>
     </section>
   );

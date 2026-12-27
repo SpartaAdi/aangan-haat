@@ -138,7 +138,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       .in("business_id", pages.map((p) => p.id))
       .eq("status", "rejected")
       .gte("decided_at", addDays(today, -7))
-      .limit(1)
+      .limit(18)
       .then((r) => (r.data ?? []) as { business_id: string }[]),
     // R4a: a page that isn't live yet: set-up to finish, sent for checking, or ready for "Go live". No draft, no question.
     pages.some((p) => p.status === "draft") ? loadSetup(supabase) : [],
@@ -254,8 +254,22 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const ready = pages.filter((p) => setupOf(p)?.ready);
   const justLive = pages.find((p) => p.id === live && p.status === "live");
   const waits = pages.filter((p) => setupOf(p) && !setupOf(p)!.ready);
+  // Nothing live yet: the unfinished page is what matters, so it stands above the day. Later it is one line among others.
+  const unfinished = waits.map((p) => {
+    const s = setupOf(p)!;
+    const missing = s.sent_at ? s.left.length : 0;
+    return s.block ? (
+      <NotLive key={p.id} page={p} title={td("blocked")} cta={td("why")} named={named} testId="page-blocked" />
+    ) : s.sent_at && !missing ? (
+      <NotLive key={p.id} page={p} title={ts("sent.title")} note={td("sentNote")} cta={t("see")} named={named} testId="page-sent" />
+    ) : (
+      <NotLive key={p.id} page={p} title={missing ? td("fix", { n: missing }) : td("title")} cta={td("carryOn")} named={named} setup={!s.sent_at} testId={missing ? "page-fix" : "page-not-ready"} />
+    );
+  });
   const mine = week.filter((w) => w.day === today && w.child && !w.off && !w.away);
-  const photo = photos[0] ? (named ? `/host/go/page/${photos[0].business_id}?to=page` : "/host/photos") : null;
+  // A photo that is missing on an unfinished page is named there already.
+  const refused = photos.find((x) => !waits.some((p) => p.id === x.business_id && setupOf(p)!.left.includes("photos")));
+  const photo = refused ? (named ? `/host/go/page/${refused.business_id}?to=page` : "/host/photos") : null;
   return (
     <>
       <TopBar main title={tt("title")} action={<ModePill account={account} />} />
@@ -271,6 +285,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           {/* R4a: Aditya's note with "Go live" right under it; after the tap the one next step, Share. Then never again. */}
           {justLive && <LiveNow page={justLive} on="today" />}
           {!justLive && ready.map((p) => <ReadyNote key={p.id} page={p} name={name} named={named} on="today" oops={oops} />)}
+          {!pages.some((p) => p.status === "live") && unfinished}
           {first}
           <div className="grid grid-cols-2 gap-3">
             <Tile href={payDoor} icon={<IndianRupee aria-hidden />} title={hasClasses ? tt("tileFees") : tf("tilePayments")} note={payNote} testId={hasClasses ? "tile-fees" : "tile-payments"} />
@@ -282,15 +297,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               testId={hasClasses ? "tile-message" : onlyShare ? "tile-share" : "tile-food-message"}
             />
           </div>
-          {waits.map((p) => {
-            const s = setupOf(p)!;
-            const missing = s.sent_at ? s.left.length : 0;
-            return s.sent_at && !missing ? (
-              <NotLive key={p.id} page={p} title={ts("sent.title")} note={td("sentNote")} cta={t("see")} named={named} testId="page-sent" />
-            ) : (
-              <NotLive key={p.id} page={p} title={missing ? td("fix", { n: missing }) : td("title")} cta={td("carryOn")} named={named} setup={!s.sent_at} testId={missing ? "page-fix" : "page-not-ready"} />
-            );
-          })}
+          {pages.some((p) => p.status === "live") && unfinished}
           {foods.filter((f) => f.page.status !== "live" && !setupOf(f.page)).map((f) => (
             <NotLive key={f.page.id} page={f.page} title={tf("notLive")} cta={tf("notLiveCta")} named={named} testId="food-not-live" />
           ))}

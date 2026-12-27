@@ -19,6 +19,8 @@ export type SetupState = {
   left: string[];
   checking: string[];
   ready: boolean;
+  /** Another page of theirs is stopped for child safety, or the account is being deleted: nothing can go live. */
+  block: "stopped" | "leaving" | null;
 };
 
 /** The person's own pages that neighbours can't see yet: what each still needs, and what waits for Aditya. */
