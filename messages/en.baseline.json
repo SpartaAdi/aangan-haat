@@ -3858,7 +3858,7 @@
   "day.leaveSub": "One day or more",
   "day.why": "Why?",
   "day.done": "Done",
-  "day.fee": "{month} fee · {amount}",
+  "day.fee": "{month} fee · {amount}",
   "day.pay": "Pay",
   "day.payLabel": "Pay {amount}, {child}, {month}",
   "day.payTitle": "Pay {amount} to {host}",

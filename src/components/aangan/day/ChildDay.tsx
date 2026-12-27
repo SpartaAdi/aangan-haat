@@ -17,8 +17,10 @@ import { FeeRows } from "./FeeRows";
 import { nameOf } from "./name";
 import { StayFresh } from "./StayFresh";
 
-/** Fees on Home before "n more" (every one of them stands on My classes). */
+/** Fees on Home before "n more", which leads to My classes. */
 const HOME_FEES = 2;
+/** On My classes this many stand open; the rest opens in place. */
+const OPEN_FEES = 4;
 
 /**
  * R3b · "Your child's day", drawn on the server for Home and My classes. Only for the signed-in parent who confirmed the
@@ -60,7 +62,7 @@ export async function ChildDay({ day, week, locale, home = false }: { day: MyDay
           <span className="shrink-0 text-body font-bold text-lead-ink underline underline-offset-4">{t("answer")}</span>
         </Link>
       )}
-      {fees.length > 0 && <FeeRows day={day} locale={locale} most={home ? HOME_FEES : undefined} />}
+      {fees.length > 0 && <FeeRows day={day} locale={locale} {...(home ? { most: HOME_FEES } : { open: OPEN_FEES })} />}
       <StayFresh inMin={ends ? Math.max(toMinutes(ends) - indiaMinutes(), 0) : null} />
     </section>
   );
@@ -74,7 +76,7 @@ export function nextWhen(l: WeekLine, today: string, locale: Locale, tomorrow: s
 
 /** One child today, on the violet card: when, who, which class, and what they can do about it. */
 async function Today({ d, day, week, locale, one }: { d: Day; day: MyDay; week: WeekLine[]; locale: Locale; one: boolean }) {
-  const [t, tp, ts, tw] = await Promise.all([getTranslations("day"), getTranslations("parentClass"), getTranslations("slot"), getTranslations("when")]);
+  const [t, ts, tw] = await Promise.all([getTranslations("day"), getTranslations("slot"), getTranslations("when")]);
   const { kid } = d;
   const l = d.now!;
   const name = nameOf(t)(kid);
@@ -82,12 +84,19 @@ async function Today({ d, day, week, locale, one }: { d: Day; day: MyDay; week: 
   const moved = !l.off && l.kind === "class" && (kid.start !== kid.usual_start || kid.end !== kid.usual_end);
   const kind = l.kind === "extra" ? ts("n1") : l.kind === "slot" ? ts(nthKey(l.n ?? 1)) : null;
   const L = labelsFrom((k, v) => tw(k as never, v as never));
-  const changes = l.off || moved || kind || kid.new || d.off.length > 0;
+  const changes = moved || kind || kid.new || d.off.length > 0;
   return (
     <div className={one ? "space-y-3 py-4" : "flex flex-wrap items-center gap-x-3 gap-y-2 py-3.5"} data-testid="day-kid" data-kid={kid.id}>
       <Link href={`/activities/${kid.id}`} prefetch={false} className={cn("pressable block space-y-0.5", !one && "min-w-0 flex-[1_1_11em]")} data-testid="day-open">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-small font-bold text-lead-sub">
-          <span className="min-w-0 break-words" data-testid="day-when">{l.off ? t("cancelled", { time }) : t("today", { time })}</span>
+          {l.off ? (
+            <span className="flex min-w-0 items-start gap-1.5 pb-0.5 text-body text-white" data-testid="day-when">
+              <CalendarX className="mt-0.5 size-5 shrink-0" aria-hidden />
+              <span className="min-w-0 break-words">{t("cancelled", { time })}</span>
+            </span>
+          ) : (
+            <span className="min-w-0 break-words" data-testid="day-when">{t("today", { time })}</span>
+          )}
           {d.more > 0 && <span data-testid="day-more">{t("more", { n: d.more })}</span>}
         </span>
         <span className={cn("line-clamp-3 break-words font-display leading-tight font-bold text-white", one && name.length <= 16 ? "text-display" : "text-h1")}>{name}</span>
@@ -95,12 +104,6 @@ async function Today({ d, day, week, locale, one }: { d: Day; day: MyDay; week: 
       </Link>
       {changes && (
         <div className="order-last w-full space-y-1 text-body font-semibold text-white" data-testid="day-changes">
-          {l.off && (
-            <p className="flex items-start gap-2">
-              <CalendarX className="mt-0.5 size-5 shrink-0" aria-hidden />
-              <span className="min-w-0 break-words">{tp("cancelledOn", { date: dayDate(day.today, locale) })}</span>
-            </p>
-          )}
           {moved && <p className="break-words">{t("moved", { time: timeRange(kid.usual_start, kid.usual_end) })}</p>}
           {kind && <p className="break-words">{kind}</p>}
           {d.off.map((x) => (

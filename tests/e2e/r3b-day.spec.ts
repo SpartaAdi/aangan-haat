@@ -277,6 +277,11 @@ test("R3b-8 · today's card tells the truth: a new time, a cancelled class, “2
   await home(p);
   await expect(day.getByTestId("day-when")).toHaveText("Today · 12 AM–11:58 PM");
   await expect(day.getByTestId("day-changes")).toContainText("New time today · usually");
+  // The host gives this class a new weekly time: until its Monday the card keeps today's time and names the new one.
+  sql(`select set_config('request.jwt.claims', '{"sub":"${f.host.id}","role":"authenticated"}', false); set role authenticated; select public.batch_time_weekly('${a}', null, '06:00', '07:00')`);
+  await home(p);
+  await expect(day.getByTestId("day-when")).toHaveText("Today · 12 AM–11:58 PM");
+  await expect(day.getByTestId("day-changes")).toContainText(/From Mon, \d+ \w+: .*6–7 AM/);
   // Everything off: it says so, and asks for nothing.
   sql(`insert into public.batch_cancel (batch_id, session_date) values ('${a}', '${TODAY}'), ('${c}', '${TODAY}')`);
   await home(p);
@@ -307,6 +312,27 @@ test("R3b-9 · no class today: one quiet line with the next one and no button; a
   await home(asha.page);
   await expect(asha.page.getByTestId("child-day")).toHaveCount(0);
   await closeAll(f.host, f.neha, asha);
+});
+
+test("R3b-19 · a year of fees nobody marked: Home shows two and the way to the rest; My classes keeps four open, the others one tap away; Updates folds none", async ({ browser, baseURL }) => {
+  test.setTimeout(60_000);
+  const f = await hostAndParent(browser, baseURL!);
+  const riya = f.kid(newBatch(f.biz, `Evening ${f.run}`, NOW), "Riya", addDays(MONTH, -330));
+  const months = Array.from({ length: 10 }, (_, i) => { const d = new Date(`${MONTH}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - i); return d.toISOString().slice(0, 10); });
+  for (const m of months) newDue(f.biz, riya, m, 1500);
+  const p = f.p;
+  await home(p);
+  await expect(p.getByTestId("day-fee")).toHaveCount(2);
+  await p.getByTestId("day-more-fees").click(); // "8 more fees"
+  await p.waitForURL("**/activities");
+  const shown = p.getByTestId("child-day").getByTestId("day-fee").filter({ visible: true });
+  await expect(shown).toHaveCount(4);
+  await expect(p.getByTestId("day-more-fees").locator("summary")).toHaveText("6 more fees");
+  await p.getByTestId("day-more-fees").locator("summary").click();
+  await expect(shown).toHaveCount(10);
+  await p.goto("/updates");
+  await expect(p.getByTestId("updates-todo").getByTestId("day-fee").filter({ visible: true })).toHaveCount(10);
+  await closeAll(f.host, f.neha);
 });
 
 test("R3b-10 · Saved is one tap from Home; the strip is there from the first paint and pushes nothing down", async ({ browser, baseURL, browserName }) => {

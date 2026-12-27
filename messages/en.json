@@ -4391,7 +4391,7 @@
     "leaveSub": "One day or more",
     "why": "Why?",
     "done": "Done",
-    "fee": "{month} fee · {amount}",
+    "fee": "{month} fee · {amount}",
     "pay": "Pay",
     "payLabel": "Pay {amount}, {child}, {month}",
     "payTitle": "Pay {amount} to {host}",
