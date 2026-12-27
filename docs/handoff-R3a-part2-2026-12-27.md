@@ -1,9 +1,10 @@
 # Handoff · R3a part 2 · The host's page and the trial that remembers (redesign, run 6 of 9) · 27 Dec 2026
 
 ## Active context
-R3a part 2 is built on `claude/funny-hopper-2fzxg0`; its PR is open with auto-merge on. **No migration.** Two phrases in Privacy, both approved by Aditya on 26 Dec. The next step is **R3b · the parent's side**, in a fresh session, only when Aditya says so. Aditya's answers (26 Dec: "Go with the defaults, build R3a part 2") are in `PLAN.md`, at the top.
+R3a part 2 is **merged (PR #57, `86d1eaa`, 27 Dec 2026 01:26 IST) and live since 01:28 IST**; a small repair PR for two tests follows it (tests and docs only). **No migration.** Two phrases in Privacy, both approved by Aditya on 26 Dec. The next step is **R3b · the parent's side**, in a fresh session, only when Aditya says so. Aditya's answers (26 Dec: "Go with the defaults, build R3a part 2") are in `PLAN.md`, at the top.
 
-**Way back if Production looks wrong:** restore Vercel deployment `dpl_7TEmq6RmfPgxcRWhYGrXUwrRqhG9` (commit `44b7b88`, before this run). The database is the same as before, so the old app runs on it as it does today. A trial request that waits on somebody's phone at that moment is ignored by the old app and stays on that phone until the new app comes back or the browser's data is cleared; it never leaves the phone.
+**Way back if R3b looks wrong:** restore Vercel deployment `dpl_2Z2enU6XYr6cZeo9o9EZf5WeUtJY` (commit `86d1eaa`, this run).
+**Way back if this run looks wrong:** restore Vercel deployment `dpl_7TEmq6RmfPgxcRWhYGrXUwrRqhG9` (commit `44b7b88`, before this run). The database is the same as before, so the old app runs on it as it does today. A trial request that waits on somebody's phone at that moment is ignored by the old app and stays on that phone until the new app comes back or the browser's data is cleared; it never leaves the phone.
 
 ## Acceptance
 | Criterion | Result |
@@ -75,7 +76,10 @@ PLAN.md part 18, rows 11, 12, 13, 24 and 26: one test each (R3a2-1, -8, -16, -9 
 **Sizes to start from:** Home 161.0 (limit 162) · `/activities` 166.6 · class page 168.2.
 
 ## Open threads
-- **First check of the next session:** this PR's merge, the full `main` run and the newest nightly backup. No database update comes with this one.
+- **First check of the next session:** the repair PR's merge, its full `main` run and the newest nightly backup. Run #417 after PR #57 had two red tests, neither `@critical`; both are repaired (STATE.md).
+- **Lesson · changed words:** when a screen's words change, search **all** of `tests/e2e` for the old words, not only the files of this run. S10d-9 looked for "Ages 5–10" on the host's page and was found by GitHub only.
+- **Lesson · on-tap parts:** in a test, wait for the sheet itself before asking what stands in it. `count()` answers at once, also when the code hasn't arrived.
+- **★ R3a-b**, new: "For" on a host's page can contradict the batches (PLAN.md, ideas).
 - **★ R3a-a** (a host sees the tower of a neighbour who asks for a trial) still waits for Aditya. My advice: not now.
 - **Lawyer:** rows 77 to 81 are waiting; **78 (allergen words) before launch.** **Aditya:** `SENTRY_DSN` in Vercel; the private backup place.
 - **Helper for a local run:** my build script waited for a lock that my own test server held. If a build doesn't start, look for that first.

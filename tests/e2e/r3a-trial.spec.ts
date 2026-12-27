@@ -565,6 +565,8 @@ test("R3a2-13 · trial_requested says link, app or unknown, and nothing more", a
     }
     await settled(p);
     await p.getByTestId("trial-book").click();
+    // The sheet's code comes on the tap: first the sheet, then ask it whether it offers a child it already knows (from the second request on).
+    await expect(p.getByTestId("trial-sheet")).toBeVisible();
     if (await p.getByTestId("trial-other-child").count()) await p.getByTestId("trial-other-child").click();
     await fill(p, ["Riya", "Kabir", "Diya"][i]!);
     await p.getByTestId("trial-request").click();
