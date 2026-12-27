@@ -66,8 +66,10 @@ export const test = base.extend<{ _openRequests: void }, { _watchContexts: void 
         await Promise.all(stale.map((ctx) => ctx.close().catch(() => undefined)));
         currentFile = testInfo.file;
       }
-      current = [];
+      // The built-in context was already watched when it was made, just before this line: name it here, or the printout
+      // below says "none" for every test that uses the built-in `page` (it did until 27 Dec 2026).
       watch(context);
+      current = [context];
       await use();
       if (testInfo.status === "timedOut" || /Timeout \d+ms exceeded|timed out/i.test(testInfo.error?.message ?? "")) {
         const rows = openRequests();

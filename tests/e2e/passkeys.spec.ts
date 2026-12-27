@@ -187,15 +187,19 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     await expect(sheet).toBeVisible();
     await sheet.getByRole("button", { name: "Not now" }).click();
     await expect(sheet).toHaveCount(0);
+    await idle(); // "Not now" sends one count in the background; after a reload nobody reports its answer any more
     // S-TEST (was a 1.5 s sleep): the offer opens 700 ms after Home starts (a browser timer), then asks the server.
     // Fake clock: run that timer at once, then wait until every request it started has answered.
     await page.clock.install();
     await page.reload();
     await expect(page.getByRole("heading", { name: "Namaste, Ravi" })).toBeVisible();
-    await idle();
-    await page.clock.runFor(1_000);
-    await idle();
-    await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
+    // Five looks, not one: the 700 ms start only once the offer's own code is there, and its sheet is drawn after the answer.
+    for (let look = 0; look < 5; look++) {
+      await idle();
+      await page.clock.runFor(1_000);
+      await idle();
+      await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
+    }
 
     // S9c V-7: this phone's passkey is gone, so "Add this device" is back.
     await page.goto("/profile/settings");
