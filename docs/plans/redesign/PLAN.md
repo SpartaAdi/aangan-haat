@@ -105,6 +105,18 @@ Told Aditya at the same time, no objection: the phone starts to remember only af
 - **Where a trial request started: yes** (part 14).
 - **From an onboarding study** (Mobbin, 1,460 set-up flows; it shows what apps do, not what works better, so these are ideas, and none may add a screen or a tap). *R3a, part 2:* the alerts card after "Request sent" shows one real alert as an "Example", without a child's name, through R1's queue, never after an order. *R4a:* a small picture of a finished page on screen 1, marked "Example" · "Step 3 of 8" in words · one short "why" line only where a neighbour would wonder · mistakes shown at the box · a short note from Aditya when the page is approved (only with his yes) · after "Go live" one next step, "Share on WhatsApp" · food in one long last screen or two short ones (ask him) · one "What's left" list on My page · calm waiting moments. *Left out on purpose:* quizzes, more questions, welcome cards, urgency, "X people joined".
 
+## Aditya's answers for R3b, 27 Dec 2026
+"Go with the defaults."
+
+| | Question | Answer |
+|---|---|---|
+| **1** | The bell: "Alerts" (part 9) or "Updates" (his answer for R1) | **It stays Updates / अपडेट.** Only Profile's row says Alerts / अलर्ट |
+| **2** | What Home shows when the next class isn't today | One quiet line without a button: "Next: Art · Mon, 5:30 PM", up to 6 days ahead. A fee that is due still shows Pay |
+| **3** | Pay on Home for a fee per class | Monthly and one-time fees as soon as they are due; **a fee per class only once the month is over**. The class page stays as it is |
+| **4** | A cancelled event, and somebody may have paid | Price and "Pay the host directly" go. If it had a price, one line stays: "Already paid? Ask Meera." / "पैसे दे चुके हैं? Meera से पूछ लें।" Nothing about refunds. An event that is over gets no extra line |
+
+Told Aditya at the same time, no objection: the phone's saved copies of screens are deleted at sign-out and when someone else signs in · "Database: none" isn't enough for Home, so one small read-only function is added (no table, no changed data) · "My orders" is the title for someone who has only a tiffin plan · a fee that is due stands on top of Updates, without a new phone alert.
+
 ## In plain English
 
 **What is wrong today.** The app can do almost everything, but it shows the answer one screen too late, keeps the same thing in two places, and asks questions before it gives anything. Each part was built well; nobody had drawn the whole.
