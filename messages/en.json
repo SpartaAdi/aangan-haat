@@ -465,14 +465,18 @@
     "emptyTitle": "Nothing saved yet",
     "tip1": "Tap the bookmark on any class or kitchen to keep it here.",
     "tip2": "Saved pages stay on your account, on any phone.",
-    "cta": "Look around"
+    "cta": "Look around",
+    "back": "Back to Home"
   },
   "activities": {
     "title": "My activities",
     "emptyTitle": "No classes or orders yet",
     "tip1": "Free trials you book and classes you join show up here.",
     "tip2": "So do fees due and your food orders.",
-    "cta": "Find something nearby"
+    "cta": "Find something nearby",
+    "titleOrders": "My orders",
+    "classes": "Classes",
+    "orders": "Orders"
   },
   "profile": {
     "title": "Profile",
@@ -4367,5 +4371,36 @@
     },
     "addStudents": "Add students",
     "offSomeNote": "Only the chosen students' parents hear about it."
+  },
+  "day": {
+    "label": "Your child's day",
+    "today": "Today · {time}",
+    "cancelled": "Cancelled today · {time}",
+    "alsoOff": "Cancelled today: {batch}, {time}",
+    "moved": "New time today · usually {time}",
+    "more": "{n} more today",
+    "next": "Next: {batch} · {when}, {time}",
+    "nextWhen": "Next: {when}, {time}",
+    "yourChild": "Your child",
+    "childAges": "Your child · Ages {band}",
+    "you": "You",
+    "cantCome": "Can't come?",
+    "sheetToday": "{child}, today {time}",
+    "sheetMe": "Today {time}",
+    "leaveSub": "One day or more",
+    "why": "Why?",
+    "done": "Done",
+    "fee": "{month} fee · {amount}",
+    "pay": "Pay",
+    "payLabel": "Pay {amount}, {child}, {month}",
+    "payTitle": "Pay {amount} to {host}",
+    "moreFees": "{n, plural, one {# more fee} other {# more fees}}",
+    "earlier": "{n, plural, one {# earlier month not paid yet} other {# earlier months not paid yet}}",
+    "asks": "{n, plural, one {One question about a class} other {# questions about a class}}",
+    "of": "{i} of {n}",
+    "older": "Older months",
+    "restOfMonth": "{n, plural, one {# more day} other {# more days}}",
+    "payNow": "Pay",
+    "answer": "Answer"
   }
 }

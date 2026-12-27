@@ -7,7 +7,7 @@ import { ModePill } from "@/components/aangan/ModePill";
 import { loadFeatures } from "@/lib/host/features";
 import { EditList, type EditRow } from "@/components/aangan/EditList";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
-import { HelpSheetButton } from "@/components/aangan/HelpSheetButton";
+import { NeedHelp } from "@/components/aangan/NeedHelp";
 import { ListingCardView } from "@/components/aangan/ListingCardView";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
@@ -15,7 +15,6 @@ import { ListRow } from "@/components/aangan/ListRow";
 import { SeeMore } from "@/components/aangan/SeeMore";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
-import { whatsappMessaging } from "@/lib/adapters/messaging";
 import type { Account } from "@/lib/auth/account";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { PAGE_COOKIE, hasHostToday, loadChecklist, loadHostPages, type HostPageItem, loadMyPages, loadOpensWeek, pickPage, type MyPage } from "@/lib/host/load";
@@ -27,8 +26,6 @@ import { batchWhen, newTimesFrom, type DayTimes, type TimesBefore } from "@/lib/
 import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
 import { pagePath, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
-import { normalizeIndianMobile } from "@/lib/rules/links";
-import { SUPPORT_EMAIL } from "@/lib/society";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadMyUpis } from "@/lib/host/upi";
@@ -432,23 +429,18 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         {/* S9c V-8: ideas and kits while there is still something to choose; on a live page they are under More. */}
         {!published && <IdeasCard host />}
         {/* While she is setting up, help stands on this screen too; later it is on Today and under More. */}
-        {bar ? !published && <Help /> : <NoBarDoors more={t("profile")} />}
+        {bar ? !published && <NeedHelp write className="w-full" /> : <NoBarDoors more={t("profile")} />}
         <PasskeyOfferSlot userId={account.session.userId} />
       </main>
     </>
   );
 }
 
-async function Help() {
-  const t = await getTranslations("help");
-  return <HelpSheetButton className="w-full" whatsappHref={whatsappMessaging.whatsappLink(t("prefill"), normalizeIndianMobile(process.env.NEXT_PUBLIC_HELP_WHATSAPP ?? ""))} email={SUPPORT_EMAIL} />;
-}
-
 /** Help, and More, for a host whose pages are all events: she has no bottom bar. */
 function NoBarDoors({ more }: { more: string }) {
   return (
     <div className="space-y-2">
-      <Help />
+      <NeedHelp write className="w-full" />
       <p className="text-center">
         <Link href="/host/more" prefetch={false} className={`${link} min-w-11 justify-center px-2`} data-testid="page-more-link">
           {more}

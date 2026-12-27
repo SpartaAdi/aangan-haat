@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Bookmark, Check, SlidersHorizontal } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
@@ -58,8 +58,8 @@ function toggled(v: View, o: FilterOption): View {
  * one row of quick filters (options with no match are hidden, never "(0)") + "More filters" (sheet loads on tap).
  * All links: server-rendered, the view lives in the URL.
  */
-export async function FeedControls({ view, chipCards, buckets, showFilters }: { view: View; /** Live pages in the current chip + bucket, before filters. */ chipCards: LiveCard[]; buckets: Bucket[]; showFilters: boolean }) {
-  const [t, tc] = await Promise.all([getTranslations("discover"), getTranslations("categories")]);
+export async function FeedControls({ view, chipCards, buckets, showFilters, savedChip }: { view: View; /** Live pages in the current chip + bucket, before filters. */ chipCards: LiveCard[]; buckets: Bucket[]; showFilters: boolean; /** R3b: signed in; Saved left the bar and stands here. */ savedChip: boolean }) {
+  const [t, tc, tn] = await Promise.all([getTranslations("discover"), getTranslations("categories"), getTranslations("nav")]);
   const chipLabel = { learn: tc("learn"), food: tc("food"), services: tc("servicesMade") };
   const opts = showFilters ? await filterOptions() : [];
   const quick = opts.filter((o) => o.group !== "day" || o.value === "weekdays" || o.value === "weekend");
@@ -92,6 +92,14 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
               </li>
             );
           })}
+          {savedChip && (
+            <li className="shrink-0">
+              <Link href="/saved" prefetch={false} data-testid="chip-saved" className="pressable inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] border-line bg-surface px-3 py-1 text-small font-semibold leading-tight text-ink">
+                <Bookmark className="size-5 shrink-0 text-brand" aria-hidden />
+                <span>{tn("saved")}</span>
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
 
@@ -123,7 +131,10 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
             view={view}
             options={opts}
             groups={FILTER_GROUPS.map((g) => ({ group: g, label: t(`filters.group.${g}`) }))}
-          />
+          >
+            <SlidersHorizontal aria-hidden className="size-4" />
+            {t("filters.more")}
+          </MoreFilters>
           {visible.map((o) => {
             const on = isOn(view.f, o);
             return (

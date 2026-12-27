@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
 import { passkeyOfferDue } from "@/lib/auth/passkey-offer";
@@ -9,6 +10,9 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { Toran } from "@/components/aangan/Toran";
 import { UpdatesBell } from "@/components/aangan/updates/UpdatesBell";
 import { loadUnread } from "@/lib/updates/load";
+import { ChildDay } from "@/components/aangan/day/ChildDay";
+import { loadMyDay } from "@/lib/day/load";
+import { loadMyWeek } from "@/lib/week/load";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { isDevGalleryEnabled } from "@/lib/env";
 import { cookies, headers } from "next/headers";
@@ -45,7 +49,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // S8: the updates bell's count comes in the same round trip (null = no linked child → no bell).
   const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith("sb-")) && !!supabaseConfig();
   const feed = loadFeed();
-  const [account, unread, all, kids, saved, asking, trending] = await Promise.all([
+  // R3b: the caller's own child today, in the same round trip (nothing for a guest). Never kept in a shared cache.
+  const mine = signedIn ? createSupabaseServer().then((s) => Promise.all([loadMyDay(s), loadMyWeek(s)])) : null;
+  const [account, unread, all, kids, saved, asking, trending, own] = await Promise.all([
     accountOrGuest(),
     signedIn ? createSupabaseServer().then((s) => loadUnread(s)) : Promise.resolve(null),
     feed,
@@ -54,6 +60,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     loadDemandTerms(),
     // S9 Part B: Trending only inside a chip (server-rendered; nothing on the plain Home), R3a: and from 40 live pages.
     feed.then((cards): Record<string, string[]> | Promise<Record<string, string[]>> => (view.c && cards.length >= TRENDING_MIN_PAGES ? loadTrending() : {})),
+    mine,
   ]);
   // S6a: opening the app in host view (class page) lands on Today. Only a full page load (opening the app, a
   // reload, a typed address) — a tap on Home inside the app (an RSC request) stays on Home.
@@ -93,11 +100,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </h1>
         {!account && <p className="mt-1 text-body text-ink-2">{t("subtitle")}</p>}
         <HindiOffer />
+        {account && own && <ChildDay day={own[0]} week={own[1]} locale={(await getLocale()) as Locale} home />}
 
         <div className="mt-3 space-y-3">
           <SearchBox asking={asking} />
           <ViewSummary view={view} tower={viewerTower} />
-          <FeedControls view={view} chipCards={inChip} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} />
+          <FeedControls view={view} chipCards={inChip} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} savedChip={!!account} />
           {view.c && !hasFilters(view.f) && <Trending trending={trending} cards={inChip} kids={kids} saved={saved} back={back} />}
           {shown.length ? (
             <FeedList cards={shown} kids={kids} saved={saved} back={back} afterTwo={hostRow} />
