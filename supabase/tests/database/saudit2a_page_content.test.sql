@@ -88,6 +88,10 @@ select pg_temp.as_user(1);
 select lives_ok($$update public.business set type = 'made', category = 'gifts' where id = pg_temp.pg(1)$$, 'a page that was never published can change its type');
 select lives_ok($$update public.business set type = 'service', category = 'tailoring' where id = pg_temp.pg(1)$$, 'and back');
 select throws_ok($$update public.business set type = 'food', category = 'snacks', bio = 'Chicken every day, cooked at home.' where id = pg_temp.pg(1)$$, '23514', null, 'a new type is checked with that type''s rules');
+-- R4a: a page that was never live also needs the admin's yes to the page itself (r4a_become_host.test.sql proves that rule).
+reset role;
+update public.business set sent_at = now(), page_ok_at = now() where owner_id is not null;
+set local role authenticated;
 select lives_ok($$select public.business_publish(pg_temp.pg(3))$$, 'the class page is published');
 select throws_ok($$update public.business set type = 'food', category = 'snacks' where id = pg_temp.pg(3)$$, '23514', 'the type is fixed', '@critical a live page keeps its type');
 select lives_ok($$select public.business_hide(pg_temp.pg(3))$$, 'hidden again');

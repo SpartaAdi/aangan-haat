@@ -157,6 +157,10 @@ set local role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a', 'aal1', null);
 select is((public.business_checklist('11111111-0000-0000-0000-000000000001') ->> 'can_publish')::boolean, true, 'every item done → can publish');
 do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
+-- R4a: a page that was never live also needs the admin's yes to the page itself (r4a_become_host.test.sql proves that rule).
+reset role;
+update public.business set sent_at = now(), page_ok_at = now() where owner_id is not null;
+set local role authenticated;
 select lives_ok($$select public.business_publish('11111111-0000-0000-0000-000000000001')$$, 'published');
 select throws_ok(format('select public.photo_remove(%L)', (select v from t where k = 'p1')), '23514', null, 'a live page keeps at least 2 photos');
 reset role;
