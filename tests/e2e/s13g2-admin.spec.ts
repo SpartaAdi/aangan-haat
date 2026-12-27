@@ -3,6 +3,7 @@ import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { emailCode, hasLocalSupabase, holdLock, returning, settled, untilLive } from "./helpers";
 import { expectFits, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { nextButton } from "./setup-helpers";
 import { totp } from "./totp";
 
 /**
@@ -167,14 +168,13 @@ test("New idea with the category Other: published, opened signed out, and Host t
   await g.goto(`/ideas/pottery-${RUN}`);
   await g.getByTestId("idea-host-this").click();
   await g.waitForURL((u) => u.pathname === "/onboarding/host" && u.searchParams.get("s") === "2");
-  await expect(g.getByRole("textbox")).toHaveValue(`Pottery ${RUN}`);
-  await g.getByRole("button", { name: "Continue" }).click();
+  // R4a: what it is, its name and the place stand on one screen.
+  await expect(g.getByLabel("What is it called?")).toHaveValue(`Pottery ${RUN}`);
   await expect(g.getByLabel("Page name")).toHaveValue(`Pottery ${RUN}`);
   await g.getByRole("button", { name: "Clubhouse" }).click();
-  await expect(g.getByRole("button", { name: "Continue" })).toBeEnabled();
-  await g.getByRole("button", { name: "Continue" }).click();
-  await expect(g.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(g).toHaveURL(/s=4/);
+  await nextButton(g).click();
+  await expect(g.getByRole("heading", { level: 1 })).toHaveText("Your first batch");
+  await expect(g).toHaveURL(/s=3/);
   await guest.close();
 });
 

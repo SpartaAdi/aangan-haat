@@ -6,6 +6,7 @@ import { expectNothingPrivate, istToday, addDays, q, recordResponses, sql, tag, 
 /**
  * Phone steps for residents and guests (docs/PHONE-TESTS-MAP.md): U7 U8 U9 U10 U11 L3 L4, and the privacy guard on
  * every public-page step (U10, L7, R9): a guest's phone never receives a phone number, flat number or child name.
+ * R4a (Aditya, 27 Dec 2026): R9 and R9 S9 block a merge, so the set-up runs with them. What they prove hasn't changed.
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
 test.describe.configure({ mode: "serial" });
@@ -25,7 +26,7 @@ let enrolment = "";
 let otherParentPhone = "";
 
 test.describe("Phone steps · residents and guests", () => {
-  test("setup: a live class page by a host with a flat; a parent with a named child (10% sibling) and one without a name", { tag: "@smoke" }, async ({ browser, baseURL }) => {
+  test("setup: a live class page by a host with a flat; a parent with a named child (10% sibling) and one without a name", { tag: ["@smoke", "@critical"] }, async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     host = await fastSignIn(browser, baseURL!, "Priya", "Sharma", true);
     parent = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
@@ -173,7 +174,7 @@ test.describe("Phone steps · residents and guests", () => {
     await context.close();
   });
 
-  test("R9 · signed-in neighbour on the page: still no flat or child name in anything sent; the host's number only in the WhatsApp link", async ({ browser, baseURL }) => {
+  test("R9 · signed-in neighbour on the page: still no flat or child name in anything sent; the host's number only in the WhatsApp link", { tag: "@critical" }, async ({ browser, baseURL }) => {
     const context = await browser.newContext();
     await context.addCookies(await parent.context.cookies());
     await returning(context, baseURL!);
@@ -185,7 +186,7 @@ test.describe("Phone steps · residents and guests", () => {
     await context.close();
   });
 
-  test("R9 S9 · Home, search, Saved and the filter count: a guest and a neighbour get no phone, flat or child name", async ({ browser, baseURL }) => {
+  test("R9 S9 · Home, search, Saved and the filter count: a guest and a neighbour get no phone, flat or child name", { tag: "@critical" }, async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     const paths = ["/", "/?c=learn", "/?c=learn&b=movement&age=5-7", "/search?q=Kathak", `/search?q=${encodeURIComponent(PAGE)}`, "/saved", "/api/feed-count?c=learn&age=5-7"];
     const g = await browser.newContext();

@@ -5,6 +5,7 @@ import { expect, test, type Page } from "./fixtures";
 import { emailCode, hasLocalSupabase, localEnv, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { expectFits, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { nextButton, onStep, tapTooEarly } from "./setup-helpers";
 import { totp } from "./totp";
 
 /**
@@ -29,38 +30,42 @@ const pick = (who: Person, baseURL: string, id: string) =>
   who.context.addCookies([{ name: "aangan_page", value: id, url: baseURL, httpOnly: true, sameSite: "Lax" }]);
 
 test.describe("page content rules", () => {
-  async function toName(p: Page, type: RegExp, category: string, other?: string) {
+  /** R4a: kind, name and place share one screen; everything on it is answered, so only the word can stop Next. */
+  async function toName(p: Page, type: "class" | "service", category: string, other?: string) {
     await p.goto("/onboarding/host");
-    await untilLive(p.locator("body"));
-    await p.getByRole("button", { name: type }).click();
-    await p.getByRole("button", { name: "Continue" }).click();
-    await p.waitForURL(/s=2/);
+    await settled(p);
+    await p.getByTestId(`kind-${type}`).click();
+    await onStep(p, "basics");
+    await p.getByRole("radio", { name: "B2", exact: true }).click();
     await p.getByRole("button", { name: category, exact: true }).click();
     if (other) await p.getByLabel("What is it called?").fill(other);
-    await p.getByRole("button", { name: "Continue" }).click();
-    await p.waitForURL(/s=3/);
   }
 
   test("@critical a new service page: the name says which word can't stay and what to do", async ({ page: p, context, baseURL }) => {
     await returning(context, baseURL!);
-    await toName(p, /Service/, "Tailoring & alterations");
+    await toName(p, "service", "Tailoring & alterations");
     await p.getByLabel("Page name").fill("Home tiffin");
     await expect(p.getByTestId("nogo-name")).toHaveText("“tiffin” is food. Food goes on a food page, with an FSSAI number. Please take it out, or make a food page.");
-    await expect(p.getByRole("button", { name: "Continue" })).toBeDisabled();
+    await tapTooEarly(nextButton(p));
+    await settled(p);
+    await onStep(p, "basics"); // Next doesn't go on with that word
+    await expect(p).toHaveURL(/s=2/);
     await p.getByLabel("Page name").fill("Asha B2-102");
     await expect(p.getByTestId("nogo-name")).toContainText("looks like a flat number");
     await p.getByLabel("Page name").fill("Asha Tailoring, Tower B2");
     await expect(p.getByTestId("nogo-name")).toHaveCount(0);
+    await nextButton(p).click();
+    await onStep(p, "first");
   });
 
   test("a class page: teaching is fine, taking orders isn't; Hindi says the same", async ({ page: p, context, baseURL }) => {
     await returning(context, baseURL!);
-    await toName(p, /Class or coaching/, "Other", "Baking");
+    await toName(p, "class", "Other", "Baking");
     await expect(p.getByLabel("Page name")).toBeVisible();
     await returning(context, baseURL!, "hi");
     await p.reload();
     await settled(p);
-    const name = p.locator("section input").first();
+    const name = p.locator('[data-need="name"] input');
     await untilLive(name);
     await name.fill("Biryani workshop");
     await expect(p.getByTestId("nogo-name")).toHaveCount(0);
@@ -128,9 +133,19 @@ test.describe("page status rules", () => {
     page(host.id, "class", "dance", `Reena Dance ${RUN}`, "'paused', now(), 'child_safety'");
     const second = page(host.id, "service", "tailoring", `Reena Tailoring ${RUN}`);
     await pick(host, baseURL!, second.id);
-    await host.page.goto("/host/publish");
+    // R4a: a page that was never live says it on My page and on "Check and send"; neither can put it live or send it.
+    await host.page.goto("/host");
     await expect(host.page.getByTestId("publish-blocked")).toBeVisible();
+    await expect(host.page.getByTestId("go-live")).toHaveCount(0);
     await expect(host.page.getByRole("button", { name: /^Publish/ })).toHaveCount(0);
+    await host.page.goto("/onboarding/setup?s=send");
+    await onStep(host.page, "send");
+    await settled(host.page);
+    await expect(host.page.getByTestId("publish-blocked")).toBeVisible();
+    await tapTooEarly(host.page.getByTestId("setup-send"));
+    await settled(host.page);
+    await onStep(host.page, "send");
+    expect(sql(`select sent_at is null from public.business where id = '${second.id}'`)).toBe("t");
   });
 });
 
@@ -266,7 +281,7 @@ test.describe("every changed screen at 320 px", () => {
     const screens = [
       { who: host, path: "/host", name: "host-home", id: "" },
       { who: host, path: "/host/pages", name: "your-pages", id: "" },
-      { who: host, path: "/host/publish", name: "publish-blocked", id: "publish-blocked" },
+      { who: host, path: "/onboarding/setup?s=send", name: "publish-blocked", id: "publish-blocked" },
       { who: host, path: "/profile/delete", name: "delete-account", id: "" },
       { who: host, path: "/profile/consents", name: "what-you-agreed-to", id: "consent-host-agreement" },
       { who: parent, path: "/activities", name: "class-consent", id: "match-consent" },

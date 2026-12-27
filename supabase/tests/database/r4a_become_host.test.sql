@@ -134,6 +134,8 @@ select results_eq($$select version, locale from public.host_agreement_acceptance
 select ok((select accepted_at is not null from public.host_agreement_acceptance where profile_id = 'a4000000-0000-0000-0000-0000000000a1'), '@critical and its time');
 
 -- ---------- Go live only after every yes ----------
+-- (rolled back with this test: pages that others sent on a used database don't stand in the admin's list here)
+update public.business set sent_at = null where sent_at is not null and id::text not like '44000000-%';
 set local role authenticated;
 select throws_ok($$select public.business_publish('44000000-0000-0000-0000-000000000001')$$, '23514', null, '@critical photos and flat not accepted: not live');
 reset role;

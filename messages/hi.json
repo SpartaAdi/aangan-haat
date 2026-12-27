@@ -353,6 +353,8 @@
     "emailLabel": "ईमेल पता",
     "phonePlaceholder": "98765 43210",
     "emailPlaceholder": "name@gmail.com",
+    "needMobile": "6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का मोबाइल लिखें।",
+    "needEmail": "पूरा ईमेल लिखें, जैसे name@gmail.com।",
     "sendSms": "SMS से कोड भेजें",
     "sendEmail": "ईमेल पर कोड भेजें",
     "smsReassure": "इसका इस्तेमाल सिर्फ़ साइन इन के लिए और ताकि होस्ट आपसे WhatsApp पर बात कर सकें।",

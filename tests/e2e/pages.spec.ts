@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, randomMobile, settled } from "./helpers";
 import { fastSignIn } from "./fast-signin";
+import { beforeSignIn } from "./setup-helpers";
 
 /**
  * S6c · Several pages per login (Aditya, 10 Dec) — against the LOCAL Supabase.
@@ -42,11 +43,6 @@ async function person(browser: Browser, baseURL: string, first: string, last: st
   return fastSignIn(browser, baseURL, first, last, true);
 }
 
-async function next(page: Page) {
-  const before = page.url();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL((u) => u.toString() !== before);
-}
 
 test.describe("S6c · Several pages per login", () => {
   test("setup: one login with a live Kathak page and a draft Art page, a batch on each, every day", async ({ browser, baseURL }) => {
@@ -140,15 +136,10 @@ test.describe("S6c · Several pages per login", () => {
     await p.goto("/host/pages");
     await p.getByTestId("pages-make").click();
     await p.waitForURL(/\/onboarding\/host/);
-    await p.getByText("Service", { exact: true }).click();
-    await next(p);
-    await p.getByRole("button", { name: "Tailoring & alterations" }).click();
-    await next(p);
-    await p.getByRole("radio", { name: "Block B", exact: true }).click();
-    await p.getByRole("radio", { name: "B2", exact: true }).click();
-    await next(p);
-    await p.getByRole("button", { name: "Continue" }).click();
-    await p.waitForURL(/\/host$/, { timeout: 30_000 });
+    // R4a: the set-up's own screens; the page is saved at the end of them, and the rest can wait.
+    await beforeSignIn(p, "service", { photos: false });
+    await p.waitForURL("**/onboarding/setup**", { timeout: 30_000 });
+    await p.goto("/host");
     await expect(p.getByTestId("page-switch-name")).toContainText("Tailoring");
     await expect(p.getByTestId("page-switch").getByRole("listitem")).toHaveCount(3);
     expect(sql(`select count(*) from public.business where owner_id = '${host.id}'`)).toBe("3");

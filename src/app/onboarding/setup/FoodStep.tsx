@@ -29,7 +29,9 @@ export function FoodStep({ page, status, number, note, agreedOn, lines, to }: { 
     // Digits typed before this code had loaded, or before the app was closed.
     const early = box.current?.value ?? "";
     const before = early && early !== (number ?? "") ? early : wordsFor(page).fssai;
-    if (before) setNo(before);
+    if (!before) return;
+    setNo(before);
+    keepWords(page, { fssai: before });
   }, [number, page]);
 
   const good = locked || !!cleanFssai(no);

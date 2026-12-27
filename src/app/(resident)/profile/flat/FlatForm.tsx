@@ -187,6 +187,8 @@ export function FlatForm({ initialTower, to }: { initialTower: string | null; /*
             <Chip key={m} selected={method === m} onSelectedChange={() => {
                 setMethod(m);
                 clear("noMethod");
+                // R4a, in set-up: naming the paper opens the phone's picker for it, one tap less. The box below stays.
+                if (to && !file) fileInput.current?.click();
               }}>
               {t(`method.${m}`)}
             </Chip>

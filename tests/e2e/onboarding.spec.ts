@@ -1,12 +1,6 @@
-import { expect, test, type Page } from "./fixtures";
-
-/** Tap Continue and wait until the screen has actually changed (avoids double-taps mid-navigation). */
-async function next(page: Page) {
-  const before = page.url();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL((u) => u.toString() !== before);
-}
+import { expect, test } from "./fixtures";
 import { animationsDone, noHorizontalOverflow, returning, settled, switchLanguage } from "./helpers";
+import { beforeSignIn, nextButton, onStep } from "./setup-helpers";
 
 /**
  * S2 + R3a · first open: nothing stands between a neighbour and the address they tapped (PLAN.md part 8: Home without
@@ -117,32 +111,34 @@ test.describe("S2 + R3a · first open", () => {
     const pinned = async () => {
       await settled(page);
       await animationsDone(page.locator("main")); // S-TEST: the 220 ms step animation has ended (was a 400 ms sleep)
-      const box = await page.locator("main > div.fixed").last().boundingBox();
+      const box = await page.locator("div.fixed", { has: nextButton(page) }).boundingBox();
       const vh = page.viewportSize()!.height;
       expect(box, "bar").not.toBeNull();
       expect(Math.abs(box!.y + box!.height - vh)).toBeLessThanOrEqual(2);
     };
-    for (const path of ["/onboarding/host", "/onboarding/host?s=2"]) {
-      await page.goto(path);
+    // R4a: screen 1 has no bar (a choice goes on by itself). Screens 2 to 5 with everything answered:
+    await page.goto("/");
+    await page.evaluate(() =>
+      localStorage.setItem("aangan.hostDraft.v1", JSON.stringify({ v: 1, id: "7a7a7a7a-0000-4000-8000-00000000000a", type: "class", category: "dance", categoryOther: "", name: "Dance class", nameIsSuggested: true, location: "tower", tower: "B2", audience: ["5-7"], first: { days: [1, 3], start: "17:00", ages: "5-7", price: "1500" } })),
+    );
+    for (const [n, screen] of [[2, "basics"], [3, "first"], [4, "photos"], [5, "states"]] as const) {
+      await page.goto(`/onboarding/host?s=${n}`);
+      await onStep(page, screen);
       await pinned();
     }
   });
 
-  test("host preview says tower, never flat; Continue asks to sign in (not 'Sign up')", async ({ page, context, baseURL }) => {
+  test("the way to sign-in never asks for a flat number and never says 'Sign up'; then the mobile number first", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/onboarding/host");
-    await page.getByText("Class or coaching").click();
-    await next(page);
-    await page.getByRole("button", { name: "Dance" }).click();
-    await next(page);
-    await expect(page.getByLabel("Page name")).toHaveValue("Dance class");
-    await page.getByRole("radio", { name: "Block B", exact: true }).click();
-    await page.getByRole("radio", { name: "B2", exact: true }).click();
-    await next(page);
-    await expect(page.getByText("Your page shows your tower, never your flat number.")).toBeVisible();
-    await expect(page.getByText("Tower B2")).toBeVisible();
-    await expect(page.getByText(/sign up/i)).toHaveCount(0);
-    await next(page);
+    // R4a: the page grows on top while they answer; the finished page stands on "Check and send" (r4a-live.spec.ts).
+    await beforeSignIn(page, "class", {
+      photos: false,
+      shot: async () => {
+        await expect(page.locator("main").getByText(/flat number|sign up/i)).toHaveCount(0);
+        await expect(page.locator('input[name="flat"]')).toHaveCount(0);
+      },
+    });
     await expect(page).toHaveURL(/\/signin\?as=host/);
     await expect(page.getByLabel("Mobile number")).toBeVisible(); // after the loading skeleton
     // R3a: the mobile number first, on this screen itself; Google and email under it.

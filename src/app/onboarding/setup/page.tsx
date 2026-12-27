@@ -17,11 +17,15 @@ import { PAGE_COOKIE, hasToday, loadMyPages, loadPublishBlock, type MyPage } fro
 import { loadPhotoViews } from "@/lib/host/photo-views";
 import type { PublicBatch } from "@/lib/host/public";
 import { PHOTO_MIN, last4 } from "@/lib/host/rules";
+import { labelsFrom } from "@/lib/host/timings";
 import { HOST_AGREEMENT_VERSION } from "@/lib/legal/config";
 import { TYPE_TO_CARD_CATEGORY, type Category } from "@/lib/onboarding/catalog";
 import { loadSetup, type SetupState } from "@/lib/onboarding/save";
 import { SETUP_PATH, nextScreen, parseRoad, roadCode, screensFor, stepOf, type Road, type Screen } from "@/lib/onboarding/setup";
+import { batchWhen } from "@/lib/roster/format";
 import { loadBatches } from "@/lib/roster/load";
+import { rangeText } from "@/lib/rules/age-range";
+import { rupees } from "@/lib/rules/money";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFlatView } from "@/lib/verification/load";
 import { PhotoRules } from "../host/steps/PhotoRules";
@@ -76,7 +80,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <main className="mx-auto max-w-lg px-4 pb-44">
         <SetupSteps screen={screen} step={step} total={total} />
         <div className="step-enter mt-4 space-y-4">
-          {screen !== "send" && <PageSoFar category={TYPE_TO_CARD_CATEGORY[page.type]} over={t("soFar")} name={page.name} empty="" facts={[category]} />}
+          {screen !== "send" && <PageSoFar category={TYPE_TO_CARD_CATEGORY[page.type]} over={t("soFar")} name={page.name} empty="" facts={await factsOf(page, category)} />}
           {screen !== "photos" && <PhotoSending pages={[page.id]} />}
           <h1 className="font-display text-h1 text-ink">{title}</h1>
           {screen === "first" && (
@@ -94,6 +98,19 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       </main>
     </>
   );
+}
+
+/** The same line the phone showed before sign-in: what it is, the first batch or thing on the list, and its price. */
+async function factsOf(page: MyPage, category: string): Promise<string[]> {
+  const [supabase, tr, tw] = await Promise.all([createSupabaseServer(), getTranslations("roster"), getTranslations("when")]);
+  if (page.type === "class") {
+    const b = (await loadBatches(supabase, page.id).catch(() => []))[0];
+    if (!b) return [category];
+    const days = labelsFrom((k, v) => tw(k as never, v as never));
+    return [category, batchWhen(b.days, b.start_time.slice(0, 5), b.end_time.slice(0, 5), days), b.age_band === "adults" ? tr("adults") : tr("ages", { band: rangeText(b.age_band, b.age_band_to) }), `${rupees(b.fee_amount * 100)} ${tr(`perCycle.${b.fee_cycle}`)}`];
+  }
+  const thing = page.type === "food" ? (await loadMenu(supabase, page.id))[0] : page.type === "event" ? null : (await loadCatalogMine(supabase, page.id)).items[0];
+  return thing ? [category, thing.name, rupees(thing.price)] : [category];
 }
 
 async function Photos({ page, state, to }: { page: MyPage; state: SetupState; to: string }) {

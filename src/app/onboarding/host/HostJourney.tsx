@@ -120,6 +120,8 @@ export function HostJourney({ road, start, events, fresh, prefill, homeTower, ac
   }, [step]);
 
   const go = useCallback((s: number) => {
+    // The first address has no screen in it. Named before it is left, or the phone's Back would open the last screen again.
+    if (!named()) put("replaceState", 1);
     put("pushState", s);
     window.scrollTo(0, 0);
     setTried(0);

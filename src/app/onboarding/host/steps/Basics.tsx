@@ -92,7 +92,7 @@ export function Basics({ d, type, update, homeTower, tried, refuse }: { d: HostD
         </div>
         {d.location === "tower" && !homeTower && (
           <div className="mt-3">
-            <TowerPicker value={d.tower} onChange={(tower) => update({ tower })} />
+            <TowerPicker open="B" value={d.tower} onChange={(tower) => update({ tower })} />
             <p className="mt-2 text-small text-ink-3" data-testid="tower-match-later">{t("basics.matchLater")}</p>
           </div>
         )}

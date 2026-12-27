@@ -172,10 +172,14 @@ test.describe("S3b · concierge tools", () => {
     await expect(hostPage.getByText(`secret note ${RUN}`)).toHaveCount(0);
     await hostPage.getByTestId("claim-yes").click();
     await expect(hostPage.getByRole("heading", { name: "It's yours" })).toBeVisible();
-    await hostPage.getByRole("link", { name: "Go to your page" }).click();
-    await hostPage.waitForURL("**/host");
-    await expect(hostPage.getByRole("heading", { name: "Your page is a draft" })).toBeVisible();
-    await expect(hostPage.getByText(handDraft)).toBeVisible();
+    // R4a: one tap goes on where her page still needs something; My page lists all of it.
+    await hostPage.getByTestId("claim-carry-on").click();
+    await hostPage.waitForURL("**/onboarding/setup**");
+    await expect(hostPage.getByTestId("page-so-far")).toContainText(handDraft);
+    await hostPage.goto("/host");
+    await expect(hostPage.getByTestId("draft-state")).toHaveAttribute("data-state", "draft");
+    await expect(hostPage.getByTestId("draft-state")).toContainText(handDraft);
+    await expect(hostPage.getByTestId("whats-left")).toBeVisible();
 
     await hostPage.goto(path);
     await expect(hostPage.getByRole("heading", { name: "Link already used" })).toBeVisible();

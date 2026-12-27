@@ -1,10 +1,11 @@
-import { expect, test, type BrowserContext, type Page } from "./fixtures";
+import { expect, test, type BrowserContext } from "./fixtures";
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { emailCode, hasLocalSupabase, pushWindowPassed, returning, untilLive } from "./helpers";
+import { emailCode, hasLocalSupabase, pushWindowPassed, returning, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, signedIn, sql, tag, uuid, type Person } from "./phone-helpers";
+import { onStep } from "./setup-helpers";
 import { totp } from "./totp";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
@@ -49,12 +50,6 @@ const statusOf = (child: string) =>
   sql(`select coalesce(a.status, 'none') from public.enrollment e join public.student s on s.id = e.student_id
        left join public.attendance a on a.enrollment_id = e.id and a.session_date = '${TODAY}'
        where e.batch_id = '${batchId}' and s.child_first_name = ${q(child)}`) || "none";
-
-async function continueStep(page: Page) {
-  const before = page.url();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL((u) => u.toString() !== before);
-}
 
 test.describe("S10c · fixes from the 13 Dec phone test", () => {
   test("setup: a host whose page says A3 (flat confirmed in B2 afterwards), a batch running today, a linked parent", async ({ browser, baseURL }) => {
@@ -103,10 +98,9 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
   test("S10c-1 · new page, flat confirmed: “At my home (Tower B2)” or Clubhouse only; another tower is refused by the server", async () => {
     const p = host.page;
     await p.goto("/onboarding/host");
-    await p.getByText("Class or coaching").click();
-    await continueStep(p);
-    await p.getByRole("button", { name: "Dance" }).click();
-    await continueStep(p);
+    await settled(p);
+    await p.getByTestId("kind-class").click();
+    await onStep(p, "basics");
     await expect(p.getByText("At my home (Tower B2)")).toBeVisible();
     await expect(p.getByText("Clubhouse", { exact: true })).toBeVisible();
     await expect(p.getByRole("radio", { name: "Block B", exact: true })).toHaveCount(0); // no tower picker
@@ -360,7 +354,9 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
     await h.page.mouse.move(2, 120);
     await row.getByTestId("reason-none").evaluate((e) => e.scrollIntoView({ block: "center" }));
     await row.getByTestId("reason-none").click();
-    await h.page.goto("/onboarding/host?s=3");
+    await h.page.evaluate(() => localStorage.setItem("aangan.hostDraft.v1", JSON.stringify({ v: 1, id: "7a7a7a7a-0000-4000-8000-00000000000b", type: "class", category: "dance", name: "Dance class", location: "tower" })));
+    await h.page.goto("/onboarding/host?s=2");
+    await onStep(h.page, "basics");
     await expectFits(h.page, info, "s10c where hi 320");
     await h.page.goto("/profile/alerts");
     await expect(h.page.getByTestId("alerts-switch")).toBeVisible();

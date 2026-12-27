@@ -9,11 +9,12 @@ import { cn } from "@/lib/utils";
 /**
  * TowerPicker — two taps: big A / B, then the number grid (6 per row, ≥48px).
  * DESIGN.md §5.3. Value is a tower code like "B2" (never a flat number).
+ * `open` (R4a): this block's numbers stand open from the start, so most people tap once.
  */
-export function TowerPicker({ value, onChange }: { value: string | null; onChange: (tower: string | null) => void }) {
+export function TowerPicker({ value, onChange, open = null }: { value: string | null; onChange: (tower: string | null) => void; open?: Block | null }) {
   const t = useTranslations("tower");
   const tc = useTranslations("common");
-  const [block, setBlock] = useState<Block | null>(value ? (value[0] as Block) : null);
+  const [block, setBlock] = useState<Block | null>(value ? (value[0] as Block) : open);
 
   if (value) {
     return (
@@ -26,7 +27,7 @@ export function TowerPicker({ value, onChange }: { value: string | null; onChang
           size="md"
           onClick={() => {
             onChange(null);
-            setBlock(null);
+            setBlock(open);
           }}
         >
           {tc("change")}

@@ -59,7 +59,7 @@ async function upload(page: Page, opts: { number: string; method: string; file: 
   await page.getByRole("button", { name: opts.method }).click();
   await page.locator('input[type="file"]').setInputFiles(opts.file);
   await page.getByRole("button", { name: "Send for checking" }).click();
-  await expect(page.getByText("Under review")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Being checked")).toBeVisible({ timeout: 15_000 });
 }
 
 /** Unique per run (earlier runs leave rows in the local database). Letters only: names reject digits. */
@@ -106,7 +106,7 @@ test.describe("S3a · admin + flat verification", { tag: "@critical" }, () => {
     await adminPage.getByRole("button", { name: "Confirm and open the console" }).click();
     await expect(adminPage.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
 
-    // Resident: Profile → Confirm your flat → photo → Under review.
+    // Resident: Profile → Confirm your flat → photo → Being checked.
     const rhea = `Rhea${tag()}`;
     const r = await newPerson(browser, baseURL!, rhea);
     await r.page.goto("/profile");
@@ -349,7 +349,7 @@ test.describe("S3a · slow phones", () => {
     await r.page.getByRole("button", { name: "Maintenance bill" }).click();
     await r.page.locator('input[type="file"]').setInputFiles({ name: "bill.png", mimeType: "image/png", buffer: PNG });
     await r.page.getByRole("button", { name: "Send for checking" }).click();
-    await expect(r.page.getByText("Under review")).toBeVisible();
+    await expect(r.page.getByText("Being checked")).toBeVisible();
     await r.context.close();
   });
 });

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
+import { onStep, sendAndGoLive } from "./setup-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -88,10 +89,11 @@ test.describe("S11b · gate, privacy, RLS", { tag: "@critical" }, () => {
   test("gate: no item on → Publish blocked (screen and server); 2 services + I come to your home → live, tower only", async () => {
     const p = host.page;
     await p.goto("/host");
-    await expect(p.getByText("Add at least one service").first()).toBeVisible();
-    await p.goto("/host/publish");
-    await expect(p.getByTestId("publish-open")).toContainText("Add at least one service");
-    await expect(p.getByTestId("publish-go")).toHaveCount(0);
+    await expect(p.getByTestId("left-first")).toContainText("Add your first service");
+    await expect(p.getByTestId("go-live")).toHaveCount(0);
+    await p.goto("/host/publish"); // the old address: on to the screen that still needs something
+    await onStep(p, "first");
+    await expect(p.getByTestId("setup-send")).toHaveCount(0);
     expect(sql(`select (private.checklist(b) ->> 'can_publish') from public.business b where id = '${ids.svc}'`)).toBe("false");
 
     await addItem(p, { name: "Blouse stitching", price: "450", unit: "per blouse", note: "Lining extra" });
@@ -113,9 +115,7 @@ test.describe("S11b · gate, privacy, RLS", { tag: "@critical" }, () => {
     await p.waitForURL(/where=1/);
     expect(sql(`select array_to_string(serves_at, ',') from public.business where id = '${ids.svc}'`)).toBe("visit");
 
-    await p.goto("/host/publish");
-    await p.getByTestId("publish-go").click();
-    await expect(p.getByTestId("publish-done")).toBeVisible();
+    await sendAndGoLive(p, ids.svc);
     expect(sql(`select status from public.business where id = '${ids.svc}'`)).toBe("live");
 
     const r = resident.page;
@@ -255,9 +255,7 @@ test.describe("S11b · request, stock, away, job log", () => {
     await p.waitForURL(/saved=1/);
     await expect(p.getByTestId("catalog-item").filter({ hasText: "Soy candle" }).getByTestId("item-stock")).toHaveText("3 in stock");
     await expect(p.getByTestId("catalog-item").filter({ hasText: "Diya set" }).getByTestId("item-lead")).toHaveText("Made to order · ready in 5 days");
-    await p.goto("/host/publish");
-    await p.getByTestId("publish-go").click();
-    await expect(p.getByTestId("publish-done")).toBeVisible();
+    await sendAndGoLive(p, ids.made);
 
     await p.goto("/host/catalog/jobs/new");
     await p.getByLabel("Customer's first name").fill("Ravi");

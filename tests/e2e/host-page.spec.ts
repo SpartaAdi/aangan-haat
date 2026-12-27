@@ -4,6 +4,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "./fi
 import { emailCode, hasLocalSupabase, holdLock, localEnv, noHorizontalOverflow, settled, speedBound } from "./helpers";
 import { totp } from "./totp";
 import { fastSignIn } from "./fast-signin";
+import { onStep, tapTooEarly } from "./setup-helpers";
 
 /**
  * S4 · host page, photos, publish, share, admin controls — against the LOCAL Supabase.
@@ -92,7 +93,7 @@ test.describe("S4 · host page", () => {
     sql(`update private.app_setting set value = 'pre' where key = 'photo_review'`);
   });
 
-  test("host: checklist → photos under review, About you, When, Host states; publish waits for photos", async ({ browser, baseURL }) => {
+  test("host: what's left → photos being checked, About you, When, Host states; what she sent is never asked again", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     host = await newPerson(browser, baseURL!, "Priya", "host");
     // Her draft (the S2 onboarding is tested elsewhere) + a confirmed flat (S3a is tested elsewhere).
@@ -109,11 +110,16 @@ test.describe("S4 · host page", () => {
     expect((await p.request.get(`/p/${code}`)).status()).toBe(404);
 
     await p.goto("/host");
-    await expect(p.getByRole("heading", { name: "Your page is a draft" })).toBeVisible();
-    await expect(p.getByText("Add your mobile number")).toBeVisible();
+    await expect(p.getByRole("heading", { name: "Your page isn't ready yet" })).toBeVisible();
+    for (const k of ["first", "photos", "states", "send"]) await expect(p.getByTestId(`left-${k}`), k).toBeVisible();
+    // Her mobile and her flat are there already: not asked for.
+    for (const k of ["mobile", "flat"]) await expect(p.getByTestId(`left-${k}`), k).toHaveCount(0);
 
-    // Photos: two uploads → Under review.
-    await p.getByRole("link", { name: /Add 2–6 photos of the space/ }).click();
+    // Photos: the line opens the photo screen of set-up; two uploads on My page's own photo screen → Being checked.
+    await p.getByTestId("left-photos").click();
+    await p.waitForURL(/\/onboarding\/setup\?s=photos/);
+    await expect(p.getByText("No children in photos. Not even from the back.")).toBeVisible();
+    await p.goto("/host/photos");
     await expect(p.getByText("No children in photos. Not even from the back.")).toBeVisible();
     await uploadPhoto(p);
     await expect(p.getByTestId("photo-item")).toHaveCount(1);
@@ -123,7 +129,7 @@ test.describe("S4 · host page", () => {
     await p.getByTestId("photo-input").setInputFiles({ name: "room-copy.png", mimeType: "image/png", buffer: second });
     await expect(p.getByText("You've already added this photo. Pick a different one.")).toBeVisible();
     await expect(p.getByTestId("photo-item")).toHaveCount(2);
-    await expect(p.getByText("Under review")).toHaveCount(2);
+    await expect(p.getByText("Being checked")).toHaveCount(2);
     // Hidden from everyone: the public bucket has nothing yet; the review bucket has 2 × 2 files.
     const { data: pub } = await service().storage.from("space-photos").list(businessId);
     expect(pub ?? []).toHaveLength(0);
@@ -175,7 +181,8 @@ test.describe("S4 · host page", () => {
     await p.waitForURL("**/host");
     // A done item stays tappable: change an answer later, the old answers are filled in.
     // S9c V-12: a done step shows its name and what is saved ("Host states · Answered on …"), not the prompt.
-    await p.getByRole("link", { name: /Host states.*Change.*Answered on/ }).click();
+    await expect(p.getByTestId("edit-states")).toContainText("Answered on");
+    await p.getByTestId("edit-states").click();
     await expect(p.getByRole("radiogroup", { name: "Pets at home" }).getByRole("radio", { name: "No" })).toHaveAttribute("aria-checked", "true");
     await answer("Pets at home", "Yes");
     await p.getByRole("button", { name: "Save" }).click();
@@ -186,15 +193,12 @@ test.describe("S4 · host page", () => {
       await p.getByTestId("host-tab-page").click();
       await p.waitForURL("**/host");
     });
-    await expect(p.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "7 of 9 done");
-    await expect(p.getByRole("heading", { name: "Your page is a draft" })).toBeVisible();
-
-    // Publish lists what's left: only the photos (still under review).
-    await p.goto("/host/publish");
-    const open = p.getByTestId("publish-open");
-    await expect(open).toBeVisible();
-    await expect(open.getByRole("link")).toHaveCount(1);
-    await expect(open.getByRole("link", { name: /photos/ })).toBeVisible();
+    await expect(p.getByRole("heading", { name: "Your page isn't ready yet" })).toBeVisible();
+    // R4a: photos she has sent wait for Aangan; they are not "left" (the old list got this wrong).
+    await expect(p.getByTestId("checking-photos")).toBeVisible();
+    await expect(p.getByTestId("whats-left").getByRole("listitem")).toHaveCount(1);
+    await expect(p.getByTestId("left-send")).toContainText("Read and agree to the Host Agreement");
+    await expect(p.getByTestId("go-live")).toHaveCount(0);
   });
 
   test("admin approves both photos → files move to the public bucket", async () => {
@@ -214,24 +218,48 @@ test.describe("S4 · host page", () => {
     expect(review ?? []).toHaveLength(0);
   });
 
-  test("host publishes → You're live → share link with the permanent code", async () => {
+  test("host sends the page → one yes from the admin → Go live → share link with the permanent code", async () => {
     const p = host.page;
-    // S12b (Q3): the first publish asks for the one-time Host Agreement tick; the database refuses without it.
-    await p.goto("/host/publish");
-    await p.waitForURL(/\/host\/agreement\?next=(%2F|\/)host(%2F|\/)publish/);
-    expect(sql(`select count(*) from public.host_agreement_acceptance where profile_id = '${host.id}'`)).toBe("0");
+    // S12b (Q3): the first time asks for the one-time Host Agreement tick; the database refuses without it.
+    await p.goto("/host/publish"); // the old address lands where the page stands now
+    await p.waitForURL("**/onboarding/setup**");
+    await onStep(p, "send");
+    await settled(p);
+    const agreed = () => sql(`select count(*) from public.host_agreement_acceptance where profile_id = '${host.id}'`);
+    const status = () => sql(`select status || ' ' || (sent_at is not null) || ' ' || (page_ok_at is not null) from public.business where id = '${businessId}'`);
+    expect(agreed()).toBe("0");
     await expect(p.getByTestId("host-agreement-lines").getByRole("listitem")).toHaveCount(6);
-    await p.getByTestId("host-agreement-continue").click();
-    await expect(p).toHaveURL(/\/host\/agreement/); // the box is required
-    await p.getByTestId("host-agreement-tick").check();
-    await p.getByTestId("host-agreement-continue").click();
-    await p.waitForURL("**/host/publish");
-    expect(sql(`select version || '|' || locale from public.host_agreement_acceptance where profile_id = '${host.id}'`)).toBe("launch-1|en");
-    await expect(p.getByText("This is what neighbours will see")).toBeVisible();
+    await expect(p.getByTestId("host-agreement-tick")).not.toBeChecked();
+    await tapTooEarly(p.getByTestId("setup-send"));
+    await expect(p.getByTestId("need-agreement")).toBeVisible(); // the box is required
+    expect(agreed()).toBe("0");
+    expect(status()).toBe("draft false false");
+    await expect(p.getByText("This is what neighbours will see. Nothing is public yet.")).toBeVisible();
     await expect(p.getByText(`••••${digits(host.mobile).slice(-4)}`)).toBeVisible();
     await expect(p.getByText("Your page shows your tower, never your flat number.")).toBeVisible();
-    await p.getByTestId("publish-go").click();
-    await expect(p.getByTestId("publish-done")).toContainText("You're live!");
+    await p.getByTestId("host-agreement-tick").check();
+    await p.getByTestId("setup-send").click();
+    await expect(p.getByTestId("setup-sent")).toBeVisible();
+    expect(sql(`select version || '|' || locale from public.host_agreement_acceptance where profile_id = '${host.id}'`)).toBe("launch-1|en");
+    expect(status()).toBe("draft true false");
+    // Sent is not live, for nobody; and she has no button that says otherwise.
+    expect((await p.request.get(`/p/${code}`)).status()).toBe(404);
+    await p.goto("/host");
+    await expect(p.getByTestId("draft-state")).toHaveAttribute("data-state", "sent");
+    await expect(p.getByTestId("go-live")).toHaveCount(0);
+
+    // The admin reads the words and says yes, once.
+    await admin.goto("/admin/pages");
+    await settled(admin);
+    const check = admin.getByTestId("page-check").filter({ hasText: pageName });
+    await expect(check).toContainText("I teach dance at home in Tulip Violet");
+    await check.getByTestId("page-ok").click();
+    await expect(check).toHaveCount(0); // photos and flat had their yes already
+    expect(status()).toBe("draft true true");
+
+    await p.goto("/host");
+    await p.getByTestId("go-live").click();
+    await expect(p.getByTestId("live-now")).toContainText("You're live!");
     await expect(p.getByTestId("share-url")).toHaveText(new RegExp(`/p/${code}/${slug}$`));
     const wa = decodeURIComponent((await p.getByTestId("share-whatsapp").getAttribute("href"))!);
     expect(wa).toMatch(new RegExp(`^https://wa\\.me/\\?text=${pageName} is on Aangan Haat: http.+/p/${code}/${slug}\\?s=wa$`));
@@ -246,7 +274,7 @@ test.describe("S4 · host page", () => {
     // Live (Aditya, 4 Dec): the checklist is gone; "What neighbours see" shows what's saved, each part one tap away.
     await expect(p.getByRole("progressbar")).toHaveCount(0);
     await expect(p.getByTestId("edit-list")).toContainText("What neighbours see");
-    await expect(p.getByTestId("edit-photos")).toContainText("2 live · 0 under review");
+    await expect(p.getByTestId("edit-photos")).toContainText("2 live");
     await expect(p.getByTestId("edit-bio")).toContainText("I teach dance at home in Tulip Violet");
     await expect(p.getByTestId("edit-when")).toContainText("PM");
     await expect(p.getByTestId("edit-states")).toContainText("Answered on");

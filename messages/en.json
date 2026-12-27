@@ -353,6 +353,8 @@
     "emailLabel": "Email address",
     "phonePlaceholder": "98765 43210",
     "emailPlaceholder": "name@gmail.com",
+    "needMobile": "Type a 10-digit mobile starting with 6, 7, 8 or 9.",
+    "needEmail": "Type the whole email, like name@gmail.com.",
     "sendSms": "Send code by SMS",
     "sendEmail": "Email me a code",
     "smsReassure": "We only use it to sign you in and so hosts can reach you on WhatsApp.",
@@ -640,11 +642,11 @@
       "image": "Couldn't read this photo. Try another, or take a screenshot of it.",
       "failed": "Couldn't send it. Please try again.",
       "busy": "Too many tries. Please wait a few minutes.",
-      "already": "This is already under review."
+      "already": "This is already being checked."
     },
     "status": {
       "none": "Not confirmed",
-      "review": "Under review",
+      "review": "Being checked",
       "confirmed": "Flat confirmed",
       "rejected": "Not accepted",
       "expired": "Expired, please upload again"
@@ -906,7 +908,7 @@
     "removeNo": "Keep",
     "dismiss": "OK, remove",
     "status": {
-      "pending": "Under review",
+      "pending": "Being checked",
       "live": "Live",
       "rejected": "Not accepted"
     },

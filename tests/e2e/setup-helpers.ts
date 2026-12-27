@@ -42,10 +42,15 @@ export async function onStep(page: Page, screen: string) {
 export async function next(page: Page) {
   await tap(nextButton(page));
 }
+/**
+ * A tap on the button at the bottom edge while something is missing. It says aria-disabled then, but it answers: it names
+ * what is missing. Playwright would wait for it to be enabled, a finger doesn't.
+ */
+export const tapTooEarly = (button: import("@playwright/test").Locator) => button.click({ force: true });
 
 export type Words = { hi?: boolean };
 /** Screens 1 to 5. Starts on /onboarding/host. */
-export async function beforeSignIn(page: Page, kind: Kind, o: { tower?: [string, string] | null; photos?: boolean; shot?: (name: string) => Promise<void> } = {}) {
+export async function beforeSignIn(page: Page, kind: Kind, o: { tower?: [string, string] | null | "clubhouse"; photos?: boolean; shot?: (name: string) => Promise<void> } = {}) {
   const shot = o.shot ?? (async () => undefined);
   await settled(page);
   await onStep(page, "kind");
@@ -53,9 +58,10 @@ export async function beforeSignIn(page: Page, kind: Kind, o: { tower?: [string,
   await tap(page.getByTestId(`kind-${kind}`));
   await onStep(page, "basics");
   await tap(page.locator('[data-need="kind"] button').first());
-  if (o.tower !== null) {
+  if (o.tower === "clubhouse") await tap(page.locator('[data-need="tower"] button').nth(1));
+  else if (o.tower !== null) {
     const [block, tower] = o.tower ?? ["B", "B2"];
-    await tap(page.locator(`[data-need="tower"] [role="radio"]`).nth(block === "A" ? 0 : 1));
+    if (block === "A") await tap(page.locator(`[data-need="tower"] [role="radio"]`).nth(0));
     await tap(page.getByRole("radio", { name: tower, exact: true }));
   }
   await shot("2-basics");
@@ -124,6 +130,22 @@ export async function checkAndSend(page: Page, o: { bio?: string; shot?: (name: 
   await o.shot?.("8-send");
   await tap(page.getByTestId("setup-send"));
   await expect(page.getByTestId("setup-sent")).toBeVisible({ timeout: 20_000 });
+}
+
+/**
+ * A draft with everything filled in goes live the way it does now: the host sends it, Aditya's yes to the page
+ * (admin_page_ok writes exactly this column and the audit line; its screen: r4a-live.spec.ts), the host taps Go live.
+ */
+export async function sendAndGoLive(page: Page, id: string) {
+  await page.goto("/onboarding/setup?s=send");
+  await onStep(page, "send");
+  await settled(page);
+  await page.getByTestId("setup-send").click();
+  await expect(page.getByTestId("setup-sent")).toBeVisible({ timeout: 20_000 });
+  sql(`update public.business set page_ok_at = now() where id = '${uuid(id)}'`);
+  await page.goto("/host");
+  await page.getByTestId("go-live").click();
+  await expect(page.getByTestId("live-now")).toBeVisible({ timeout: 20_000 });
 }
 
 /** The page of a person, as the database has it. */
