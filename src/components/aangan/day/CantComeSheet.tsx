@@ -85,6 +85,7 @@ export function CantComeSheet({ open, onOpenChange, onTold, ...p }: Ask & { open
     if (r.ok) {
       setSent({ ...before, note: r.notice });
       setWhy(t(r.notice.reason ? "reasonSaved" : "reasonCleared"));
+      router.refresh(); // the card behind says why, too
     } else {
       setSent(before);
       void notify(t("failed"));
