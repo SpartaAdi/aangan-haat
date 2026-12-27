@@ -2,7 +2,7 @@
 
 Listed from the app's code on `main` (`57ac28b`), 27 Dec 2026, before anything was changed. It is the check list for the
 finished screens. "Same" = same words and behaviour. "Gone" = PLAN.md 19c or part 8 lists it as meant to go.
-Rows marked **(Q1)** to **(Q5)** wait for Aditya's answer to that opening question.
+Rows marked **(Q1)** to **(Q5)** follow Aditya's answers of 27 Dec 2026 ("Go with the defaults"); they stand at the top of PLAN.md.
 
 ## The way in
 | Today's row, button or line | New place |
