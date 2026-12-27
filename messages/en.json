@@ -521,7 +521,8 @@
     "alertsSectionN": "Phone alerts",
     "towerLineN": "Tower {code}",
     "settingsBodyBasicN": "On or off for this phone",
-    "settingsBodyAdminBasicN": "Also the admin console"
+    "settingsBodyAdminBasicN": "Also the admin console",
+    "editProfile": "Edit profile"
   },
   "draft": {
     "bar": "My page",
@@ -1495,7 +1496,6 @@
     "leftOn": "You left on {date}",
     "failed": "Couldn't save. Try again.",
     "cancel": "Keep us in",
-    "open": "Open {batch}: notices and attendance",
     "childBand": "For your child · Ages {band}",
     "forYou": "For you",
     "extraNext": "Extra class · {date}, {time}"
@@ -1713,7 +1713,6 @@
     "emptyTip1": "Your child's class days will show here once they start.",
     "emptyTip2": "Only your own child's days are shown.",
     "back": "Back to My classes",
-    "open": "Open {batch}",
     "failed": "Couldn't save. Try again.",
     "wa": {
       "greetName": "Namaste {host},",

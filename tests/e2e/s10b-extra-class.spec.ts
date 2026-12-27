@@ -148,7 +148,7 @@ test.describe("S10b · extra class today", () => {
     await p.waitForURL(`**/host/attendance/${batchId}/${TODAY}`);
     await expect(p.getByTestId("att-extra")).toHaveText("Extra class");
     await expect(p.getByTestId("att-row")).toHaveCount(2);
-    // The parent's class page and My activities.
+    // The parent's class page and My classes.
     const pp = parent.page;
     await pp.goto(`/activities/${eAarav}`);
     await expect(pp.getByTestId("class-name")).toBeVisible();
@@ -260,7 +260,7 @@ test.describe("S10b · extra class today", () => {
     const ohRows = await rpc("my_extra_classes", {}, await accessToken(otherHost));
     expect(ohRows.body).toEqual([]);
 
-    // Another parent: Aarav's class page is not found; My activities shows only their own class.
+    // Another parent: Aarav's class page is not found; My classes shows only their own class.
     const o = other.page;
     const oRead = recordBodies(o);
     const oPage = await o.request.get(`/activities/${eAarav}`, { maxRedirects: 0 });
@@ -304,7 +304,7 @@ test.describe("S10b · extra class today", () => {
     expect(sql(`select coalesce(parent_profile_id::text, 'none') from public.student where id = '${ira}'`)).toBe("none");
     // v2 without the box: no link.
     expect((await rpc("roster_invite_accept_v2", { p_token: "x".repeat(32), p_version: null, p_locale: "en" }, token)).body).toBe("consent");
-    // The card on My activities, with the consent box.
+    // The card on My classes, with the consent box.
     const p = other.page;
     await p.goto("/activities");
     const card = p.getByTestId("match-card");

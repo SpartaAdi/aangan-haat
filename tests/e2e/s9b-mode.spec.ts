@@ -19,7 +19,7 @@ const hostBar = (p: Page) => p.getByTestId("host-nav");
 async function expectResidentChrome(p: Page) {
   await expect(residentBar(p)).toBeVisible();
   await expect(hostBar(p)).toHaveCount(0);
-  for (const label of ["Home", "Saved", "My activities", "Profile"]) await expect(residentBar(p).getByRole("link", { name: label })).toBeVisible();
+  for (const label of ["Home", "My classes", "Profile"]) await expect(residentBar(p).getByRole("link", { name: label })).toBeVisible();
 }
 async function expectHostChrome(p: Page) {
   await expect(hostBar(p)).toBeVisible();
@@ -49,8 +49,7 @@ test.describe("S9b · mode switch", () => {
     await expectResidentChrome(p);
     expect(await p.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)).toBe(true);
     for (const [label, path] of [
-      ["Saved", "/saved"],
-      ["My activities", "/activities"],
+      ["My classes", "/activities"],
       ["Profile", "/profile"],
       ["Home", "/"],
     ] as const) {

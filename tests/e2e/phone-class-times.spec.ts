@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { hasLocalSupabase } from "./helpers";
+import { cantCome, hasLocalSupabase } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { otherTime, pickDay, tellParents } from "./tell-helpers";
 import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
@@ -127,7 +127,8 @@ test.describe("Phone steps · class time changes", () => {
       await context.clock.install({ time: new Date(`${TODAY}T18:30:00+05:30`) });
       await p.goto(`/activities/${enrollmentId}`);
       await expect(p.getByTestId("class-time-change").filter({ hasText: "6–7 PM (usually 5–6 PM)" })).toHaveCount(1);
-      // The screen re-reads the clock every 30 s, once it is running: tick until it has (no fixed wait).
+      await cantCome(p); // R3b: the answers stand in the sheet, which follows the clock while it is open
+      // The sheet re-reads the clock every 15 s, once it is running: tick until it has (no fixed wait).
       await expect(async () => {
         await context.clock.runFor(31_000);
         await expect(p.getByTestId("btn-late")).toBeVisible({ timeout: 500 });
@@ -137,7 +138,7 @@ test.describe("Phone steps · class time changes", () => {
 
       // 7:01 PM: the new end has passed → both close.
       await context.clock.setSystemTime(new Date(`${TODAY}T19:01:00+05:30`));
-      // Same as above: tick until the 30 s re-read has run (if the server's real time is 6–7 PM India, the buttons
+      // Same as above: tick until the re-read has run (if the server's real time is 6–7 PM India, the buttons
       // show before the screen's timer starts, so one tick could land before it; CI at 18:21 IST hit that).
       await expect(async () => {
         await context.clock.runFor(31_000);

@@ -125,7 +125,7 @@ export async function AccountRows({
             <div className="flex flex-wrap items-center justify-between gap-x-3 pt-1" data-more-row="edit-profile">
               <h1 className="min-w-0 break-words font-display text-h2 text-ink">{account.fullName}</h1>
               <Link href="/profile/name" prefetch={false} className="pressable inline-flex min-h-11 items-center px-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="edit-profile">
-                {t("editName")}
+                {t("editProfile")}
               </Link>
             </div>
           )}

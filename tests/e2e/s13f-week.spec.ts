@@ -6,7 +6,7 @@ import { animationsDone, hasLocalSupabase, holdLock, noHorizontalOverflow, retur
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
 /**
- * S13f · This week on My activities, and which tower asks for what (docs/PHONE-TESTS.md 130 … 133). Every rule (own days,
+ * S13f · This week on My classes, and which tower asks for what (docs/PHONE-TESTS.md 130 … 133). Every rule (own days,
  * India midnight, month end, each kind of line, who sees a tower) is proven with a fixed clock in
  * supabase/tests/database/s13f_week.test.sql; this file taps through the screens. All five launch switches stay Off;
  * only S13f-3 turns Events on, taking turns with s13d1-events.spec.ts, and turns it Off again.
@@ -54,7 +54,7 @@ const child = (parent: Person, name: string, days: number[]) => {
 };
 const activities = async (p: Page) => {
   await p.goto("/activities");
-  await expect(p.getByRole("heading", { level: 1, name: "My activities" })).toHaveCount(1);
+  await expect(p.getByRole("heading", { level: 1, name: "My classes" })).toHaveCount(1);
   await settled(p);
 };
 const openAll = async (p: Page) => {
@@ -215,7 +215,7 @@ test.describe("S13f · This week", () => {
     sql(`delete from public.demand_request where term = '${term}'`);
   });
 
-  test("133 · Hindi and Bigger text at 320 px: My activities and Ideas fit; no axe problems", async ({ browser, baseURL }, info) => {
+  test("133 · Hindi and Bigger text at 320 px: My classes and Ideas fit; no axe problems", async ({ browser, baseURL }, info) => {
     test.setTimeout(200_000);
     sql(`update public.batch set name = 'Bharatanatyam and Kathak storytelling ${RUN}' where id = '${chess}'`);
     sql(`update public.student set child_first_name = 'Venkatanarasimharajuvaripeta' where id = (select student_id from public.enrollment where id = '${kabir}')`);

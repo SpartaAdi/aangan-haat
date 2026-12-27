@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { animationsDone, hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled, speedBound } from "./helpers";
+import { animationsDone, cantCome, hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled, speedBound } from "./helpers";
 import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
 import { fastSignIn } from "./fast-signin";
 
@@ -117,24 +117,27 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
           where e.id = '${enrol("Aarav")}'`);
   });
 
-  test("1 · My activities → the class opens; Running late, Absent today and On leave are offered", async () => {
+  test("1 · My classes → the class opens; Running late, Absent today and On leave are offered", async () => {
     const p = parent.page;
     await p.goto("/activities");
     await expect(p.getByTestId("open-class")).toHaveCount(2); // one card per child
     await p.goto(parentUrl("Aarav"));
     await expect(p.getByTestId("class-name")).toHaveText(batchName);
     await expect(p.getByTestId("class-child")).toHaveText("For Aarav");
-    for (const k of ["btn-late", "btn-absent", "btn-leave"]) await expect(p.getByTestId(k)).toBeVisible();
+    const sheet = await cantCome(p); // R3b: the three answers stand in one sheet, "Can't come?"
+    for (const k of ["btn-late", "btn-absent", "btn-leave"]) await expect(sheet.getByTestId(k)).toBeVisible();
     expect(await noHorizontalOverflow(p)).toBe(true);
   });
 
   test("2 · Absent today + Sick → “Sent to Priya”; WhatsApp link has Priya's number and text (no reason), no reload", async () => {
     const p = parent.page;
     await p.getByTestId("btn-absent").click();
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Sent to Priya" })).toBeVisible();
-    const n = p.locator('[data-testid="my-notice"][data-kind="absent"]');
-    await expect(n).toHaveCount(1);
+    // R3b: the sheet itself says it, with why and WhatsApp; the page behind lists the note.
+    const n = p.locator('[data-testid="note-sent"][data-kind="absent"]');
     await expect(n.getByTestId("notice-status")).toHaveText("Sent to Priya");
+    const listed = p.locator('[data-testid="my-notice"][data-kind="absent"]');
+    await expect(listed).toHaveCount(1);
+    await expect(listed.getByTestId("notice-status")).toHaveText("Sent to Priya");
     await expect(p.getByTestId("btn-absent")).toHaveCount(0);
     await n.getByTestId("notice-reason-sick").click();
     await expect.poll(() => sql(`select kind || ':' || coalesce(reason, '-') from public.attendance_notice where enrollment_id = '${enrol("Aarav")}' and cancelled_at is null`)).toBe("absent:sick");
@@ -189,7 +192,7 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     const p = parent.page;
     await p.goto(parentUrl("Diya"));
     await expect(p.getByTestId("class-child")).toHaveText("For Diya");
-    await p.getByTestId("btn-leave").click();
+    await (await cantCome(p)).getByTestId("btn-leave").click();
     await p.getByTestId("leave-from").fill(TODAY);
     await p.getByTestId("leave-to").fill(addDays(TODAY, 2));
     await expect(p.getByTestId("leave-covers")).toHaveText("Covers 3 classes");
@@ -209,6 +212,7 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
   test("6 · Running late offline → “Not sent · Retry”; back online, Retry sends it", async () => {
     const p = parent.page;
     await p.goto(parentUrl("Aarav"));
+    await cantCome(p);
     await parent.context.setOffline(true);
     await p.getByTestId("btn-late").click();
     await expect(p.getByTestId("notice-retry")).toHaveText("Not sent · Retry");
@@ -224,16 +228,21 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     test.skip(nowMin() < 3, "just after midnight India time — no earlier class time to move to");
     const before = sql(`select start_time || '|' || end_time from public.batch where id = '${batchId}'`);
     const p = parent.page;
-    await expect(p.getByTestId("btn-late")).toHaveCount(0); // late already sent (step 6)
+    await p.getByTestId("note-done").click();
+    const first = await cantCome(p);
+    await expect(first.getByTestId("btn-late")).toHaveCount(0); // late already sent (step 6)
     await expect(p.getByTestId("class-over")).toHaveCount(0);
+    await p.keyboard.press("Escape");
+    await expect(first).toHaveCount(0);
     const oldTime = (await p.getByTestId("class-days").textContent())!;
     const n = nowMin();
     sql(`update public.batch set start_time = '${hm(Math.max(n - 2, 0))}', end_time = '${hm(n - 1)}' where id = '${batchId}'`);
     // No reload: the parent switches to WhatsApp and back → the screen fetches itself again.
     await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect(p.getByTestId("class-days")).not.toHaveText(oldTime); // the new class time
-    await expect(p.getByTestId("class-over")).toHaveText("Today's class is over. You can send “Running late” or “Absent today” again on the next class day.");
-    await expect(p.getByTestId("btn-leave")).toBeVisible();
+    const sheet = await cantCome(p);
+    await expect(sheet.getByTestId("class-over")).toHaveText("Today's class is over. You can send “Running late” or “Absent today” again on the next class day.");
+    await expect(sheet.getByTestId("btn-leave")).toBeVisible();
     await expect(p.getByTestId("btn-late")).toHaveCount(0);
     await expect(p.getByTestId("btn-absent")).toHaveCount(0);
     await expect(p.locator('[data-testid="my-notice"][data-kind="late"]').getByTestId("notice-cancel")).toHaveCount(0); // too late to cancel
@@ -262,6 +271,8 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     await expect(hostReason.getByTestId("reason-by-host")).toHaveText("Set by Priya");
     await expect(hostReason.getByTestId("row-reason-sick")).toHaveCount(0);
     const mine = p.locator(`[data-testid="history-row"][data-date="${addDays(TODAY, -2)}"]`);
+    // R3b: in the first days of a month the day stands under "Older months".
+    if (!(await mine.isVisible())) await p.getByTestId("history-older").locator("summary").first().click();
     await mine.getByTestId("row-reason-travel").click();
     await expect.poll(() => statusOf("Aarav", addDays(TODAY, -2))).toBe("absent:travel:parent");
     expect(statusOf("Aarav", addDays(TODAY, -3))).toBe("absent:travel:host");
@@ -344,7 +355,7 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     await expect(q.locator(`[data-testid="history-row"][data-date="${day}"]`).getByTestId("history-makeup")).toHaveText("Make-up");
   });
 
-  test("13 · someone not linked: My activities doesn't show the child; the class address shows nothing of it", async ({ browser, baseURL }) => {
+  test("13 · someone not linked: My classes doesn't show the child; the class address shows nothing of it", async ({ browser, baseURL }) => {
     const other = await person(browser, baseURL!, "Kavita", "Jain", false);
     await other.page.goto("/activities");
     await expect(other.page.getByTestId("open-class")).toHaveCount(0);

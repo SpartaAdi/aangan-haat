@@ -521,7 +521,8 @@
     "alertsSectionN": "फ़ोन अलर्ट",
     "towerLineN": "टावर {code}",
     "settingsBodyBasicN": "इस फ़ोन के लिए चालू या बंद",
-    "settingsBodyAdminBasicN": "एडमिन कंसोल भी"
+    "settingsBodyAdminBasicN": "एडमिन कंसोल भी",
+    "editProfile": "प्रोफ़ाइल बदलें"
   },
   "draft": {
     "bar": "मेरा पेज",
@@ -1495,7 +1496,6 @@
     "leftOn": "आपने {date} को छोड़ा",
     "failed": "सेव नहीं हुआ। फिर कोशिश करें।",
     "cancel": "रहने दें",
-    "open": "{batch} खोलें: नोटिस और हाज़िरी",
     "childBand": "आपके बच्चे के लिए · उम्र {band}",
     "forYou": "आपके लिए",
     "extraNext": "एक्स्ट्रा क्लास · {date}, {time}"
@@ -1713,7 +1713,6 @@
     "emptyTip1": "क्लास शुरू होने पर आपके बच्चे के दिन यहाँ दिखेंगे।",
     "emptyTip2": "यहाँ सिर्फ़ आपके बच्चे के दिन दिखते हैं।",
     "back": "मेरी क्लास पर वापस",
-    "open": "{batch} खोलें",
     "failed": "सेव नहीं हुआ। फिर कोशिश करें।",
     "wa": {
       "greetName": "नमस्ते {host} जी,",

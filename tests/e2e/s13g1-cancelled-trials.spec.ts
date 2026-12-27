@@ -181,7 +181,7 @@ test("134 · a holiday: the line shows once the days are saved, not before", asy
   await expect(p.getByTestId("msg-trials")).toContainText("1 person has a free trial during this holiday.");
 });
 
-test("320 px, Hindi, Bigger text: Message, Trials, My activities, Updates", async ({ browser, baseURL }, info) => {
+test("320 px, Hindi, Bigger text: Message, Trials, My classes, Updates", async ({ browser, baseURL }, info) => {
   test.setTimeout(180_000);
   sql(`update public.trial_request set status = 'accepted' where requester_id = '${neha.id}' and status = 'requested'`);
   // R2b: the line stands on the screen after the one tap (the holiday saved in the test above).
@@ -228,7 +228,7 @@ test("136 · the consent screen says who sees a flat, in English and Hindi; the 
   await context.close();
   // Someone who already said yes to launch-1 isn't asked again.
   await neha.page.goto("/activities");
-  await expect(neha.page.getByRole("heading", { level: 1, name: "My activities" })).toBeVisible();
+  await expect(neha.page.getByRole("heading", { level: 1, name: "My classes" })).toBeVisible();
   expect(new URL(neha.page.url()).pathname).toBe("/activities");
 });
 

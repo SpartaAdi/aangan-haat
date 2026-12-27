@@ -217,7 +217,7 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     }
   });
 
-  test("S13d1-4 · 126: Going in 3 taps; You're going in My activities; signed out it says Full and names nobody", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  test("S13d1-4 · 126: Going in 3 taps; You're going in My classes; signed out it says Full and names nobody", { tag: "@critical" }, async ({ browser, baseURL }) => {
     const p = neha.page;
     setSwitch("on");
     setTool(host, true);

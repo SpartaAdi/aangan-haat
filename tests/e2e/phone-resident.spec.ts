@@ -60,7 +60,7 @@ test.describe("Phone steps · residents and guests", () => {
     sql(`update public.business set upi_id = 'priya@okicici' where id = '${businessId}'`);
   });
 
-  test("U7 · My activities: each card starts with the child's name in purple bold, or “For your child · Ages 5–7”", async () => {
+  test("U7 · My classes: each card starts with the child's name in purple bold, or “For your child · Ages 5–7”", async () => {
     const p = parent.page;
     await p.goto("/activities");
     const cards = p.getByTestId("my-class");
@@ -203,23 +203,35 @@ test.describe("Phone steps · residents and guests", () => {
     await expect(gp.getByTestId("search-results")).toContainText(PAGE);
     await expectNothingPrivate(readGuest, [host.mobile, parent.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, PARENT_FLAT, "Sharma", "Gupta"]);
     await g.close();
-    // The neighbour (signed in, the page saved): still nothing private, and never the host's number.
-    sql(`insert into public.saved_listing (profile_id, business_id) values ('${parent.id}', '${businessId}') on conflict do nothing`);
-    const n = await browser.newContext();
-    await n.addCookies(await parent.context.cookies());
-    await returning(n, baseURL!);
-    const np = await n.newPage();
-    const readN = recordResponses(np);
-    for (const path of paths) {
-      await np.goto(path);
+    // A neighbour (signed in, the page saved): still nothing private, and never the host's number.
+    // R3b: the child's own parent now sees that child on Home, and there only: first name, never the flat, a number or another child.
+    const neighbour = await fastSignIn(browser, baseURL!, "Kavya", "Menon");
+    for (const [who, own] of [[neighbour, false], [parent, true]] as const) {
+      sql(`insert into public.saved_listing (profile_id, business_id) values ('${who.id}', '${businessId}') on conflict do nothing`);
+      const n = await browser.newContext();
+      await n.addCookies(await who.context.cookies());
+      await returning(n, baseURL!);
+      const np = await n.newPage();
+      const readN = recordResponses(np);
+      const home = own ? await n.newPage() : np;
+      const readHome = own ? recordResponses(home) : readN;
+      for (const path of paths) {
+        const [pg, read] = /^\/(\?|$)/.test(path) ? [home, readHome] : [np, readN];
+        await pg.goto(path);
+        await settled(pg);
+        await read(); // every response this screen started has finished before the next one
+      }
+      await np.goto("/saved");
       await settled(np);
-      await readN(); // every response this screen started has finished before the next one
+      await expect(np.getByTestId("saved-list")).toContainText(PAGE);
+      if (own) {
+        await expect(home.getByTestId("child-day")).toContainText(CHILD);
+        await expectNothingPrivate(readHome, [host.mobile, otherParentPhone, OTHER_CHILD, HOST_FLAT, PARENT_FLAT, "Sharma"]);
+      } else await expect(np.getByTestId("child-day")).toHaveCount(0);
+      await expectNothingPrivate(readN, [host.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, "Sharma"]);
+      await n.close();
     }
-    await np.goto("/saved");
-    await settled(np);
-    await expect(np.getByTestId("saved-list")).toContainText(PAGE);
-    await expectNothingPrivate(readN, [host.mobile, otherParentPhone, CHILD, OTHER_CHILD, HOST_FLAT, "Sharma"]);
-    await n.close();
+    await neighbour.context.close();
   });
 
   test("L3 · /privacy: providers, Mumbai, encrypted 30-day backups, who sees the host's number; no reviews, class photos or Settings → Delete", async ({ page }) => {

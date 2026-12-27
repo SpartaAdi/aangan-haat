@@ -224,8 +224,8 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
     await switchLanguage(p2, "hi");
     // The language switch saves + refreshes in the background; let it finish before navigating away
     // (WebKit raced here: the refresh landed on top of the next page.goto).
-    // The refresh has landed only when the server-drawn page is in Hindi: the bar at the bottom reads "मेरी ऐक्टिविटी".
-    await expect(p2.getByRole("navigation").getByText("मेरी ऐक्टिविटी")).toBeVisible();
+    // The refresh has landed only when the server-drawn page is in Hindi: the bar at the bottom reads "मेरी क्लास".
+    await expect(p2.getByRole("navigation").getByText("मेरी क्लास")).toBeVisible();
     await settled(p2);
     for (const path of ["/", "/profile", "/signin/consent", "/onboarding/host?s=1"]) {
       await p2.goto(`${baseURL}${path}`);

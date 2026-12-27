@@ -308,7 +308,10 @@ test.describe("S13e · Trust", () => {
         await who.page.goto(url);
         await settled(who.page);
         if (name === "card") await expect(who.page.getByTestId("card-stars").first()).toBeVisible();
-        if (name === "profile") await expect(who.page.getByTestId("ratings-row")).toBeVisible();
+        if (name === "profile") {
+          await who.page.getByTestId("privacy-door").locator("summary").click(); // R3b: opens in place
+          await expect(who.page.getByTestId("ratings-row")).toBeVisible();
+        }
         expect(await noHorizontalOverflow(who.page), `${label} ${url}`).toBe(true);
         await expectFits(who.page, info, `${label} ${name}`);
         if (process.env.SHOTS) await who.page.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name}-${label}.png`, fullPage: true });
@@ -337,6 +340,7 @@ test.describe("S13e · Trust", () => {
     await expect(host.page.getByTestId("host-stars")).toHaveCount(0);
     await expect(host.page.getByTestId("milestone-ratings")).toHaveCount(0);
     await p.goto("/profile");
+    await p.getByTestId("privacy-door").locator("summary").click(); // R3b: opens in place
     await p.getByTestId("ratings-row").click();
     await p.waitForURL((u) => u.pathname === "/profile/ratings");
     await expect(p.getByTestId("change-rating")).toHaveCount(0);

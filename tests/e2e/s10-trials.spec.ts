@@ -139,7 +139,7 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     expect(sql(`select count(*) from public.trial_request where requester_id = '${id}'`)).toBe("0"); // signed in, not agreed: nothing yet
     await nameAndConsent(page, "Neha", "Gupta", "Agree and send request");
     await expect(page.getByTestId("trial-sent")).toBeVisible();
-    await expect(page.getByTestId("trial-sent")).toContainText("Priya answers in My activities.");
+    await expect(page.getByTestId("trial-sent")).toContainText("Priya answers in My classes.");
     await expect.poll(() => page.url()).not.toContain("trial=");
     const trial = uuid(sql(`select id from public.trial_request where requester_id = '${id}'`));
     expect(sql(`select purpose || '|' || granted || '|' || text_version || '|' || locale || '|' || subject_ref from public.consent where profile_id = '${id}' and purpose = 'child_data'`))
@@ -374,7 +374,7 @@ test.describe("S10 · free trials + parental consent", { tag: "@critical" }, () 
     await expect(p.getByTestId("feed-card").filter({ hasText: pageName }).getByTestId("card-photo-count")).toHaveCount(0);
   });
 
-  test("S10-12 · Hindi + Bigger text at 320 px: trial sheet, My activities, Trial requests fit", async ({ browser, baseURL }) => {
+  test("S10-12 · Hindi + Bigger text at 320 px: trial sheet, My classes, Trial requests fit", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     for (const who of [other, host]) {
       await who.context.addCookies([

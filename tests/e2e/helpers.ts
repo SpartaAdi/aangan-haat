@@ -141,6 +141,19 @@ export async function untilLive(el: import("@playwright/test").Locator) {
 }
 
 /**
+ * R3b · "Can't come?": the button, then the sheet with the three answers. `on` = the page, or the card of one child.
+ * Returns the sheet, once it stands there (its code comes on the tap).
+ */
+export async function cantCome(page: import("@playwright/test").Page, on: import("@playwright/test").Locator | import("@playwright/test").Page = page) {
+  const button = on.getByTestId("cant-come").first();
+  await untilLive(button);
+  await button.click();
+  const sheet = page.getByTestId("cant-come-sheet");
+  await sheet.waitFor();
+  return sheet;
+}
+
+/**
  * S-INFRA (Aditya, 15 Dec 2026): a speed limit in ms. On a local run it fails the test as before; on CI (shared,
  * slower machines) a miss is a GitHub warning + report annotation instead of a failure. Real speed is measured on
  * Production by Vercel Speed Insights.

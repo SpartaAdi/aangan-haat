@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, noHorizontalOverflow, randomMobile, untilLive } from "./helpers";
+import { cantCome, hasLocalSupabase, noHorizontalOverflow, randomMobile, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { openMessage, otherTime, pickDay, tellParents } from "./tell-helpers";
 
@@ -184,9 +184,11 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     const p = parent.page;
     await p.goto(`/activities/${enrol("Aarav")}`);
     await expect(p.getByTestId("class-time-change").first()).toHaveText(/^Cancelled · /);
+    const sheet = await cantCome(p);
+    await expect(sheet.getByTestId("btn-leave")).toBeVisible();
     await expect(p.getByTestId("btn-late")).toHaveCount(0);
     await expect(p.getByTestId("btn-absent")).toHaveCount(0);
-    await expect(p.getByTestId("btn-leave")).toBeVisible();
+    await p.keyboard.press("Escape");
   });
 
   test("S8-7 · 6 · Remove under “Coming up” → the ready message first, nothing sent or changed by itself → one tap puts the class back and tells", async () => {
