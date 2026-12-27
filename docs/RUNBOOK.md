@@ -125,6 +125,7 @@ Aangan got a report about your page, so it is paused while it is looked at. I ca
 - **On Vercel's free plan you can go back one version only**, to the one just before. If two bad versions went out, it won't help: ask Claude for a fix instead.
 - **After a rollback, new versions stop going live by themselves.** When the fix is merged: Vercel → the project → **Manage** (on the Production tile) → choose the newest deployment → **Confirm**. Until then every fix is stuck.
 - The database isn't rolled back. That is fine: database changes only add things, so the older app still works.
+- **Back to a version from before 27 Dec 2026 (R4a)?** Then a *new* host's page can't go live, because the old app has no "Page is fine" button. Pages that are live, hidden or were live before work as always.
 
 ### Other things that look like "down"
 | What people say | What to do |

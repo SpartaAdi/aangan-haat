@@ -536,3 +536,21 @@ None. No test id was added to the app; every test finds its button or text witho
 | – | Updates in order of need, only "present" folded; a year of unmarked fees | r3b-screens › R3b-12; r3b-day › R3b-19 | auto | |
 | – | Questions one at a time; Profile's eight rows; switches Off name nothing | r3b-screens › R3b-13, R3b-14, R3b-18 | auto | |
 | – | No price talk on an event that is over or cancelled (★ R1-a) | s13d1-events › R3b-11 (@critical) | auto | |
+
+## R4a · Becoming a host (27 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 211 | From "I teach dance at home" to sent for checking in one sitting, 27 taps, once | r4a-live › R4a-20 (@critical); signin (@critical) | partial | Whether a person does it without help: 211 |
+| 212 | Words and photos survive Back, a closed app, no connection; a failed photo stays with "Try again" | r4a-setup › R4a-4, R4a-7; unit send-photos | partial | The real camera and gallery, the installed app: 212 |
+| 213 | Boxes keep what is typed before the code has loaded; mistakes named at the box | r4a-setup › R4a-3, R4a-5, R4a-5b | partial | The real keyboard: 213 |
+| 214 | Page is fine → ready message in the host's language → note → Go live → one thing to do | r4a-live › R4a-21 (@critical); host-page | partial | A real WhatsApp chat: 214 |
+| 215 | Food: number and six lines, nothing ticked beforehand; no Go live without the accepted number | r4a-setup › R4a-8, r4a-live › R4a-22, s11a-food (all @critical) | auto | |
+| 216 | After Go live exactly one card asks something | r4a-live › R4a-21 (@critical) | partial | The link opened on another phone: 216 |
+| 217 | Sending with no connection, twice, or while the agreement changes | r4a-live › R4a-27 (@critical) | partial | A real weak signal: 217 |
+| 218 | Host states and "Check and send" in Hindi with Bigger text at 320 px | r4a-setup › R4a-6 (@critical), R4a-11; phone-layout | partial | Whether it is understood: 218 |
+| – | "Step X of Y" for a new person, a signed-in one, a confirmed flat, food; old drafts and old addresses | r4a-setup › R4a-1, R4a-9, R4a-10 | auto | |
+| – | What's left never names what was sent; gone when nothing is left | r4a-live › R4a-23; host-page | auto | |
+| – | Another host's draft, photos, paper; an account without 18+ and terms; a page stopped for child safety | r4a-live › R4a-24, R4a-28, R4a-29 (@critical); pgTAP `r4a_become_host` | auto | |
+| – | No "For" on a page with batches; Download my data with the missing rows | r4a-live › R4a-25, R4a-26 (@critical) | auto | |
+| – | The nightly clean-up: who goes, who never | pgTAP `r4a_become_host` | auto | |

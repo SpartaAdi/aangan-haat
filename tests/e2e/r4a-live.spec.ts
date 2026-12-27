@@ -344,9 +344,13 @@ test("R4a-25 · a page with batches shows no “For” (the batches say the ages
   await g.goto(`/p/${code(without)}`);
   await expect(g.locator("dt").filter({ hasText: /^For$/ })).toHaveCount(1);
   await expect(g.locator("main")).toContainText("Ages 5–7 · Ages 8–10");
-  // Search and filters stay as they are: both are still found by age.
+  // Search and filters stay as they are: a page with batches is found by its batches' ages, one without by its own.
+  await g.goto(`/?q=${RUN}&age=5-7`);
+  await expect(g.getByText(`Dance ${RUN}`).first()).toBeVisible();
+  await expect(g.getByText(`Art ${RUN}`).first()).toBeVisible();
   await g.goto(`/?q=${RUN}&age=8-10`);
   await expect(g.getByText(`Art ${RUN}`).first()).toBeVisible();
+  await expect(g.getByText(`Dance ${RUN}`)).toHaveCount(0);
   await guest.close();
   await h.context.close();
 });
