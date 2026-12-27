@@ -30,14 +30,14 @@ language sql stable security definer set search_path = '' as $$
   with day as (
     select a.status
       from generate_series(date_trunc('month', p_today)::date, p_today, interval '1 day') g(dt)
-      left join public.attendance a on a.enrollment_id = p_enrollment and a.session_date = g.dt::date
+      left join private.attendance_all a on a.enrollment_id = p_enrollment and a.session_date = g.dt::date and a.slot_id is null
      where a.is_makeup is not true and private.on_their_day(p_enrollment, g.dt::date)
     union all
     select a.status
       from public.enrollment e
       join public.batch_extra_slot k on k.batch_id = e.batch_id and k.session_date between date_trunc('month', p_today)::date and p_today
-      left join public.attendance_extra a on a.slot_id = k.id and a.enrollment_id = e.id
-     where e.id = p_enrollment and (a.id is not null or private.in_slot(k.id, e.id))
+      left join private.attendance_all a on a.slot_id = k.id and a.enrollment_id = e.id
+     where e.id = p_enrollment and (a.enrollment_id is not null or private.in_slot(k.id, e.id))
   )
   select jsonb_build_object('present', count(*) filter (where status = 'present'), 'marked', count(status), 'unmarked', count(*) filter (where status is null)) from day
 $$;
