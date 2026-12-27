@@ -31,18 +31,19 @@ async function photoFilesNow(photoId: string) {
 type PhotoStartProblem = "six" | "same" | "same_rejected" | "busy" | "paused" | "failed";
 export type PhotoStart =
   | { ok: true; photoId: string; largeUrl: string; smallUrl: string }
-  | { ok: false; problem: "signed_out" | "no_page" | "six" | "same" | "same_rejected" | "busy" | "paused" | "failed" };
+  | { ok: false; problem: "signed_out" | "six" | "same" | "same_rejected" | "busy" | "paused" | "failed" };
 
-/** Step 1 of 2: reserve two paths (large + small) in the private review bucket, return one-time upload links. */
-export async function photoStart(hash: string): Promise<PhotoStart> {
+/**
+ * Step 1 of 2: reserve two paths (large + small) in the private review bucket, return one-time upload links.
+ * R4a: `pageId` names the page the photo was picked for (the database takes it only from that page's owner).
+ */
+export async function photoStart(hash: string, pageId: string): Promise<PhotoStart> {
   try {
-    if (!/^[0-9a-f]{64}$/.test(hash)) return { ok: false, problem: "failed" };
+    if (!/^[0-9a-f]{64}$/.test(hash) || !UUID.test(pageId)) return { ok: false, problem: "failed" };
     const account = await loadAccountFresh();
     if (!account) return { ok: false, problem: "signed_out" };
     const supabase = await createSupabaseServer();
-    const page = await loadMyPage(supabase);
-    if (!page) return { ok: false, problem: "no_page" };
-    const { data, error } = await supabase.rpc("photo_start", { p_business: page.id, p_hash: hash });
+    const { data, error } = await supabase.rpc("photo_start", { p_business: pageId, p_hash: hash });
     if (error) {
       const byCode: Record<string, PhotoStartProblem> = { "23514": "six", P0005: "same", P0006: "same_rejected", "54000": "busy", "55000": "paused" };
       return { ok: false, problem: byCode[error.code] ?? "failed" };

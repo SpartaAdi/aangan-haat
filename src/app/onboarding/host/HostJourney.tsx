@@ -1,342 +1,232 @@
 "use client";
 
-import { Building2, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
-import { CategoryIcon } from "@/components/aangan/CategoryIcon";
-import { Chip } from "@/components/aangan/Chip";
-import { ChoiceCard } from "@/components/aangan/ChoiceCard";
 import dynamic from "next/dynamic";
-import { JourneyProgress } from "@/components/aangan/onboarding/JourneyProgress";
-import { TowerPicker } from "@/components/aangan/TowerPicker";
-import { Button } from "@/components/ui/button";
-import { AUDIENCE, BUSINESS_TYPES, CATEGORIES, INTERESTS, TYPE_TO_CARD_CATEGORY, asksAudience, type AudienceBand, type BusinessType, type Category } from "@/lib/onboarding/catalog";
-import { HOST_KEY, RESIDENT_KEY, isDraftComplete, loadResident, newHostDraft, parseHostDraft, parseResident, saveHostDraft, saveResident, type HostDraft } from "@/lib/onboarding/local";
-import { useStored } from "@/lib/onboarding/useStored";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { SetupFoot, showNeed } from "@/components/aangan/onboarding/SetupParts";
+import { SetupSteps } from "@/components/aangan/onboarding/SetupSteps";
 import type { contentProblem } from "@/lib/host/content";
+import { asksAudience, type BusinessType } from "@/lib/onboarding/catalog";
+import { HOST_KEY, clearKey, isDraftComplete, loadHostDraft, newHostDraft, openAt, parseHostDraft, readyToSave, saveHostDraft, type HostDraft } from "@/lib/onboarding/local";
+import { audienceOf, emptyFirst, firstNeeds, signInRoad, stateMissing, stepOf, type Road, type Screen } from "@/lib/onboarding/setup";
+import { useStored } from "@/lib/onboarding/useStored";
+import { saveSetup } from "../setup/actions";
+import { basicsNeed } from "./steps/basics-need";
+import { Kind } from "./steps/Kind";
 
-// The preview card is only needed on step 4: load it then, not with the first screen.
-const ListingCard = dynamic(() => import("@/components/aangan/ListingCard").then((m) => m.ListingCard), {
-  loading: () => <div className="mt-4 aspect-[16/10] w-full rounded-card bg-sand" aria-hidden />,
-});
+// Each screen's code comes with the screen before it: nobody waits for it, and the first screen stays light.
+const loadBasics = () => import("./steps/Basics");
+const loadFirst = () => import("./steps/First");
+const loadPhotos = () => import("./steps/PhonePhotos");
+const loadStates = () => import("./steps/States");
+const blank = () => <div className="min-h-[60dvh]" aria-busy />;
+const Basics = dynamic(() => loadBasics().then((m) => m.Basics), { loading: blank });
+const First = dynamic(() => loadFirst().then((m) => m.First), { loading: blank });
+const PhonePhotos = dynamic(() => loadPhotos().then((m) => m.PhonePhotos), { loading: blank });
+const States = dynamic(() => loadStates().then((m) => m.States), { loading: blank });
+const SoFar = dynamic(() => import("./steps/SoFar").then((m) => m.SoFar), { loading: () => <div className="h-[5.25rem] rounded-card bg-surface shadow-card" aria-hidden /> });
+const AHEAD = [loadBasics, loadFirst, loadPhotos, loadStates];
 
-const TYPE_TINT: Record<BusinessType, string> = {
-  class: "bg-cat-learn-tint text-cat-learn-ink",
-  food: "bg-cat-food-tint text-cat-food-ink",
-  service: "bg-cat-services-tint text-cat-services-ink",
-  made: "bg-cat-made-tint text-cat-made-ink",
-  event: "bg-cat-events-tint text-cat-events-ink",
-};
+const SCREEN: Record<number, Screen> = { 1: "kind", 2: "basics", 3: "first", 4: "photos", 5: "states" };
+const at = (s: number) => `/onboarding/host?s=${s}`;
+const KINDS = /^(class|food|service|made|event)$/;
 
 /** S9 Part B "Host this" from an idea or kit: what the new draft starts with. */
 export type HostPrefill = { type: BusinessType; category: string; categoryOther: string; name: string };
 
-export function HostJourney({
-  step,
-  both,
-  fresh = false,
-  prefill,
-  homeTower,
-  accountTower = null,
-}: {
-  step: number;
-  both: boolean;
-  /** S6c "Make another page": start a new draft */
-  fresh?: boolean;
+/**
+ * R4a · Becoming a host, screens 1 to 5. They need no account and, once open, no connection: every answer stands on the
+ * phone as it is given, and going on or back only changes the address, not the page.
+ */
+export function HostJourney({ road, events, fresh, prefill, homeTower, accountTower, children }: {
+  road: Road;
+  /** The Events switch: only then a new page can be an event. */
+  events: boolean;
+  /** "Add another page": a new draft, never the page that is saved already. */
+  fresh: boolean;
   prefill?: HostPrefill;
   /** S10c: the tower of a signed-in host's confirmed flat. Then "at home" means that tower, and there is no picker. */
   homeTower?: string;
-  /** R3a: the tower in a signed-in person's account, confirmed or not: where her draft starts. She can change it. */
-  accountTower?: string | null;
+  /** R3a: the tower in a signed-in person's account, confirmed or not: where the draft starts. */
+  accountTower: string | null;
+  /** The right side of the bar (Skip, language), drawn by the server. */
+  children: ReactNode;
 }) {
-  const t = useTranslations("host");
-  const tCat = useTranslations("hostCategories");
+  const t = useTranslations("setup");
+  const tc = useTranslations("common");
+  const th = useTranslations("host");
+  const tp = useTranslations("photos");
+  const ts = useTranslations("states");
   const tContent = useTranslations("content");
-  const tInt = useTranslations("categories");
   const router = useRouter();
-  const nameId = useId();
-  const otherId = useId();
-  const stored = useStored(HOST_KEY, parseHostDraft);
-  const resident = useStored(RESIDENT_KEY, parseResident);
-  const interests: string[] = resident?.interests ?? [];
+  const asked = Number(useSearchParams().get("s")) || 0;
+  const d = useStored(HOST_KEY, parseHostDraft);
+  const [tried, setTried] = useState(0);
+  const [photos, setPhotos] = useState(0);
+  const [saving, setSaving] = useState<"no" | "now" | "failed">("no");
+  const main = useRef<HTMLElement>(null);
 
-  // First visit: start a draft on the phone (writes to storage; the store re-renders us).
-  // S6c "Make another page" (?new=1): always a new draft, once — never the page already saved.
-  const freshDone = useRef(false);
+  // How far the answers reach. An address beyond that opens the first screen that still needs something.
+  const reach = !d?.type ? 1 : !isDraftComplete(d) ? 2 : d.type !== "event" && firstNeeds(d.type, d.first) ? 3 : 5;
+  const wanted = asked >= 1 && asked <= 5 ? asked : d === undefined || asked ? Math.min(5, asked) || 1 : openAt(d);
+  const step = d === undefined ? (asked > 1 ? 0 : 1) : Math.min(reach, wanted === 3 && d?.type === "event" ? 4 : wanted);
+
+  // Once per arrival, and read from the address itself: Back to an address that was used up must not start again.
   useEffect(() => {
-    if (fresh && !freshDone.current) {
-      freshDone.current = true;
-      const draft = newHostDraft(accountTower);
-      saveHostDraft(
-        prefill
-          ? { ...draft, ...prefill, nameIsSuggested: false, audience: asksAudience(prefill.type) ? draft.audience : ["everyone"] }
-          : draft,
-      );
-    } else if (stored === null) saveHostDraft(newHostDraft(accountTower));
-  }, [stored, fresh, prefill, accountTower]);
+    const q = new URLSearchParams(window.location.search);
+    const isNew = q.get("new") === "1";
+    const kind = q.get("kind");
+    const was = loadHostDraft();
+    let next = was ?? newHostDraft(accountTower);
+    if (isNew) {
+      if (was) void import("@/lib/onboarding/photos").then((m) => m.dropPhotos(was.id));
+      next = newHostDraft(accountTower);
+      if (prefill) next = { ...next, ...prefill, nameIsSuggested: false };
+    }
+    if (kind && KINDS.test(kind) && next.type !== kind) next = withKind(next, kind as BusinessType);
+    if (homeTower && next.location === "tower") next = { ...next, tower: homeTower };
+    if (next !== was) saveHostDraft(next);
+    if (isNew || kind) window.history.replaceState(null, "", at(kind ? 2 : prefill ? openAt(next) : 1));
+  }, [accountTower, homeTower, prefill, asked]);
 
-  // S10c: a confirmed flat decides the tower of an "at home" page (the database refuses any other).
+  // The address says which screen is open, also when it asked for one that can't be open yet.
   useEffect(() => {
-    if (homeTower && stored && stored.location === "tower" && stored.tower !== homeTower) saveHostDraft({ ...stored, tower: homeTower });
-  }, [homeTower, stored]);
+    if (d === undefined || !step || window.location.search.includes("new=1") || window.location.search.includes("kind=")) return;
+    if (asked !== step && !(asked === 0 && step === 1)) window.history.replaceState(null, "", at(step));
+  }, [asked, step, d]);
 
-  // The word lists load with the first screen that has a text box, not with the first screen.
+  // The next screen's code, while this one is read. The word lists load with the first text box.
   const [check, setCheck] = useState<typeof contentProblem | null>(null);
   useEffect(() => {
+    void AHEAD[Math.max(0, step - 1)]?.().catch(() => undefined);
     if (step > 1) void import("@/lib/host/content").then((m) => setCheck(() => m.contentProblem), () => undefined);
   }, [step]);
 
-  const d = stored;
-  if (!d) return <main className="mx-auto min-h-dvh max-w-lg" aria-busy />;
+  const go = useCallback((s: number) => {
+    window.history.pushState(null, "", at(s));
+    window.scrollTo(0, 0);
+    setTried(0);
+    setSaving("no");
+    // A screen reader starts at the new screen's top, like after a page load.
+    requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
+  }, []);
+  const count = useCallback((n: number) => setPhotos(n), []);
 
-  const update = (patch: Partial<HostDraft>) => saveHostDraft({ ...d, ...patch });
+  const event = d?.type === "event";
+  const backTo = step <= 1 ? "/" : at(step === 4 && event ? 2 : step - 1);
+  const back = (e: MouseEvent) => {
+    if (step <= 1) return;
+    e.preventDefault();
+    go(step === 4 && event ? 2 : step - 1);
+  };
 
-  const categoryLabel = (draft: HostDraft) => (draft.category === "other" ? draft.categoryOther.trim() : draft.category ? tCat(draft.category as Category) : "");
-  const suggestedName = (type: BusinessType, label: string) => (label ? t(`basics.suggested.${type}`, { category: label }) : "");
-
-  const q = (n: number) => `/onboarding/host?s=${n}${both ? "&both=1" : ""}`;
-  const total = both ? 5 : 4;
-  // S-AUDIT 2a: the database refuses the same words; say so here first.
   const refuse = (text: string) => {
-    const bad = check?.(d.type, text);
+    const bad = d?.type ? check?.(d.type, text) : null;
     return bad ? tContent(bad.kind, { word: bad.word }) : null;
   };
-  const otherProblem = d.category === "other" ? refuse(d.categoryOther) : null;
-  const nameProblem = refuse(d.name);
-  const canContinue =
-    step === 1
-      ? !!d.type
-      : step === 2
-        ? !!d.category && (d.category !== "other" || (!!d.categoryOther.trim() && !otherProblem))
-        : step === 3
-          ? isDraftComplete(d) && !nameProblem && !otherProblem
-          : true;
+  const update = (patch: Partial<HostDraft>) => d && saveHostDraft({ ...d, ...patch });
 
-  function withSuggestedName(draft: HostDraft): HostDraft {
-    if (!draft.nameIsSuggested || !draft.type) return draft;
-    return { ...draft, name: suggestedName(draft.type, categoryLabel(draft)).slice(0, 60) };
+  let need: string | null = null;
+  let words: string | null = null;
+  if (d?.type && step === 2) need = basicsNeed(d) ?? (d.category === "other" && refuse(d.categoryOther) ? "other" : refuse(d.name) ? "name" : null);
+  if (d?.type && step === 3) need = firstNeeds(d.type, d.first) ?? (d.type !== "class" && refuse(d.first.item) ? "item" : null);
+  if (d?.type && step === 4 && photos < 2) {
+    need = "photos";
+    words = t("need.photos", { n: 2 - photos });
   }
+  const line = d?.type && step === 5 ? stateMissing(d.type, d.answers) : null;
+  if (line) need = `state-${line}`;
 
+  const leave = async () => {
+    if (!d || !readyToSave(d)) return go(reach);
+    if (road.guest) return router.push(`/signin?as=host&next=${encodeURIComponent(signInRoad(d.type))}`);
+    setSaving("now");
+    const r = await saveSetup(d).catch(() => null);
+    if (!r) return setSaving("failed");
+    if (r.saved) clearKey(HOST_KEY);
+    router.push(r.to);
+  };
   const next = () => {
-    if (step < total) router.push(q(step + 1));
-    else router.push("/signin?as=host");
+    if (saving === "now") return;
+    if (need) {
+      setTried(step);
+      return showNeed(need);
+    }
+    if (step === 5) return void leave();
+    go(step === 2 && event ? 4 : step + 1);
   };
 
+  const screen = SCREEN[step || Math.min(5, asked)] ?? "kind";
+  const { step: n, total } = stepOf(screen, d?.type ?? null, road);
+  const title = { kind: th("type.title"), basics: t("basicsTitle"), first: d?.type && d.type !== "event" ? t(`firstTitle.${d.type}`) : "", photos: tp("title"), states: ts("title") }[screen as "kind"];
+
   return (
-    <main className="mx-auto max-w-lg px-4 pb-44">
-      <JourneyProgress firstLabel={t("progressFirst")} current={step} total={total + 1} label={t("stepOf", { step, total })} />
-      {/* Only the step content animates: a transformed ancestor would pin the fixed bar to the page. */}
-      <div key={step} className="step-enter">
-
-      {step === 1 && (
-        <section className="mt-6">
-          <h1 className="font-display text-h1 text-ink">{t("type.title")}</h1>
-          <div className="mt-4 space-y-3">
-            {BUSINESS_TYPES.map((type) => (
-              <ChoiceCard
-                key={type}
-                icon={<CategoryIcon category={TYPE_TO_CARD_CATEGORY[type]} />}
-                iconClassName={TYPE_TINT[type]}
-                title={t(`type.${type}.title`)}
-                example={t(`type.${type}.example`)}
-                selected={d.type === type}
-                onClick={() =>
-                  update({
-                    type,
-                    category: d.type === type ? d.category : null,
-                    categoryOther: d.type === type ? d.categoryOther : "",
-                    audience: asksAudience(type) ? d.audience : ["everyone"],
-                  })
-                }
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {step === 2 && d.type && (
-        <section className="mt-6">
-          <h1 className="font-display text-h1 text-ink">{t("category.title")}</h1>
-          <div role="group" aria-label={t("category.title")} className="mt-4 flex flex-wrap gap-2">
-            {[...CATEGORIES[d.type], "other"].map((c) => (
-              <Chip key={c} selected={d.category === c} onSelectedChange={() => update(withSuggestedName({ ...d, category: c }))}>
-                {c === "other" ? t("category.other") : tCat(c as Category)}
-              </Chip>
-            ))}
-          </div>
-          {d.category === "other" && (
-            <div className="mt-4">
-              <label htmlFor={otherId} className="block text-body font-semibold text-ink">
-                {t("category.otherLabel")}
-              </label>
-              <input
-                id={otherId}
-                value={d.categoryOther}
-                maxLength={40}
-                autoComplete="off"
-                onChange={(e) => update(withSuggestedName({ ...d, categoryOther: e.target.value }))}
-                placeholder={t("category.otherPlaceholder")}
-                aria-invalid={!!otherProblem}
-                className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand"
-              />
-              {otherProblem && (
-                <p role="alert" className="mt-1.5 text-small font-semibold text-danger" data-testid="nogo-other">
-                  {otherProblem}
-                </p>
-              )}
-            </div>
-          )}
-        </section>
-      )}
-      {step === 2 && !d.type && <MissingStep onBack={() => router.push(q(1))} label={t("missing")} cta={t("missingCta")} />}
-
-      {step === 3 && d.type && d.category && (
-        <section className="mt-6">
-          <h1 className="font-display text-h1 text-ink">{t("basics.title")}</h1>
-          <div className="mt-4">
-            <label htmlFor={nameId} className="block text-body font-semibold text-ink">
-              {t("basics.nameLabel")}
-            </label>
-            <input
-              id={nameId}
-              value={d.name}
-              maxLength={60}
-              autoComplete="off"
-              onChange={(e) => update({ name: e.target.value, nameIsSuggested: false })}
-              className="mt-2 min-h-12 w-full rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand"
-            />
-            {nameProblem ? (
-              <p role="alert" className="mt-1.5 text-small font-semibold text-danger" data-testid="nogo-name">
-                {nameProblem}
-              </p>
-            ) : (
-              <p className="mt-1.5 text-small text-ink-3">{t("basics.nameHint")}</p>
-            )}
-          </div>
-
-          <fieldset className="mt-6">
-            <legend className="text-body font-semibold text-ink">{t("basics.whereLabel")}</legend>
-            <div role="group" aria-label={t("basics.whereLabel")} className="mt-2 flex flex-wrap gap-2">
-              <Chip selected={d.location === "tower"} onSelectedChange={() => update(homeTower ? { location: "tower", tower: homeTower } : { location: "tower" })}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Building2 className="size-4 shrink-0" aria-hidden />
-                  {homeTower ? t("basics.atHome", { tower: homeTower }) : d.tower ? t("basics.atTower", { tower: d.tower }) : t("basics.myTower")}
-                </span>
-              </Chip>
-              <Chip selected={d.location === "clubhouse"} onSelectedChange={() => update({ location: "clubhouse" })}>
-                {t("basics.clubhouse")}
-              </Chip>
-            </div>
-            {d.location === "tower" && !homeTower && (
-              <div className="mt-3">
-                <TowerPicker value={d.tower} onChange={(tower) => update({ tower })} />
-                <p className="mt-2 text-small text-ink-3" data-testid="tower-match-later">
-                  {t("basics.matchLater")}
-                </p>
-              </div>
-            )}
-          </fieldset>
-
-          {asksAudience(d.type) && (
-            <fieldset className="mt-6">
-              <legend className="text-body font-semibold text-ink">{t("basics.whoLabel")}</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {AUDIENCE.map((b) => (
-                  <Chip
-                    key={b}
-                    multi
-                    selected={d.audience.includes(b)}
-                    onSelectedChange={(on) => {
-                      const rest = d.audience.filter((x): x is Exclude<AudienceBand, "everyone"> => x !== "everyone" && x !== b);
-                      const nextAud: AudienceBand[] = on ? [...rest, b] : rest;
-                      update({ audience: nextAud.length ? nextAud : ["everyone"] });
-                    }}
-                  >
-                    {b === "adults" ? t("basics.adults") : t("basics.ages", { band: b.replace("-", "–") })}
-                  </Chip>
-                ))}
-                <Chip selected={d.audience.includes("everyone")} onSelectedChange={() => update({ audience: ["everyone"] })}>
-                  {t("basics.everyone")}
-                </Chip>
-              </div>
-            </fieldset>
-          )}
-        </section>
-      )}
-      {step === 3 && (!d.type || !d.category) && <MissingStep onBack={() => router.push(q(d.type ? 2 : 1))} label={t("missing")} cta={t("missingCta")} />}
-
-      {step === 4 && isDraftComplete(d) && (
-        <section className="mt-6">
-          <h1 className="font-display text-h1 text-ink">{t("preview.title")}</h1>
-          <p className="mt-1 text-body text-ink-2">{t("preview.body")}</p>
-          <div className="mt-4 flex items-start gap-3 rounded-card bg-cat-services-tint p-4 text-cat-services-ink">
-            <ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
-            <p className="text-body font-semibold">{t("preview.banner")}</p>
-          </div>
-          <ListingCard
-            className="mt-4"
-            title={d.name.trim()}
-            hostName={t("preview.you")}
-            category={TYPE_TO_CARD_CATEGORY[d.type]}
-            place={d.location === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: d.tower ?? "" }}
-            ageBand={
-              asksAudience(d.type) && !d.audience.includes("everyone")
-                ? d.audience.map((b) => (b === "adults" ? t("basics.adults") : b.replace("-", "–"))).join(", ")
-                : undefined
-            }
-          />
-          <p className="mt-3 text-small text-ink-3">{t("preview.later")}</p>
-        </section>
-      )}
-      {step === 4 && !isDraftComplete(d) && <MissingStep onBack={() => router.push(q(3))} label={t("missing")} cta={t("missingCta")} />}
-
-      {step === 5 && (
-        <section className="mt-6">
-          <h1 className="font-display text-h1 text-ink">{t("both.title")}</h1>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {INTERESTS.map((k) => (
-              <Chip
-                key={k}
-                multi
-                selected={interests.includes(k)}
-                onSelectedChange={(on) => {
-                  const nextList = on ? [...interests, k] : interests.filter((x) => x !== k);
-                  saveResident({ ...loadResident(), interests: nextList as (typeof INTERESTS)[number][] });
-                }}
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <CategoryIcon category={k} className="size-4 shrink-0" />
-                  {tInt(k)}
-                </span>
-              </Chip>
-            ))}
-          </div>
-        </section>
-      )}
-      {/* S10d Part E: one line at the end of host onboarding about the Advanced features switch. */}
-      {step === total && <p className="mt-6 text-small text-ink-2" data-testid="advanced-hint">{t("advancedHint")}</p>}
-      </div>
-
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-4 pt-3">
-        <div className="mx-auto max-w-lg">
-          <Button onClick={next} disabled={!canContinue}>
-            {step === total ? t("continueSignIn") : t("continue")}
-          </Button>
-          {step === total && <p className="mt-2 text-center text-small text-ink-3">{t("reassure")}</p>}
+    <>
+      <header className="pt-safe sticky top-0 z-20 bg-bg">
+        <div className="mx-auto flex min-h-14 max-w-lg items-center gap-1.5 pr-2 pl-4">
+          <Link href={backTo} prefetch={false} onClick={back} aria-label={tc("back")} className="pressable -ml-2 grid size-11 place-items-center rounded-pill text-ink">
+            <ArrowLeft className="size-6" aria-hidden />
+          </Link>
+          {children}
         </div>
-      </div>
-    </main>
+      </header>
+      <main ref={main} tabIndex={-1} className="mx-auto max-w-lg px-4 pb-44 outline-none" aria-busy={!step || undefined}>
+        <SetupSteps screen={screen} step={n} total={total} />
+        {/* Only the screen's own part moves in: a moving parent would pin the bottom bar to it. */}
+        <div key={step} className="step-enter mt-4 space-y-4">
+          {step > 1 && d?.type && <SoFar d={d} />}
+          {title && <h1 className="font-display text-h1 text-ink">{title}</h1>}
+          {step === 1 && (
+            <Kind
+              chosen={d?.type ?? null}
+              events={events}
+              fresh={fresh}
+              onPick={(k) => {
+                const base = d ?? newHostDraft(accountTower);
+                if (base.type !== k) saveHostDraft(withKind(base, k));
+                go(2);
+              }}
+            />
+          )}
+          {step === 2 && d?.type && <Basics d={d} type={d.type} update={update} homeTower={homeTower} tried={tried === 2} refuse={refuse} />}
+          {step === 3 && d?.type && (
+            <>
+              <p className="-mt-2 text-body text-ink-2">{t("firstNote")}</p>
+              <First
+                type={d.type}
+                value={d.first}
+                tried={tried === 3}
+                refused={d.type === "class" ? null : refuse(d.first.item)}
+                onChange={(patch) => {
+                  const first = { ...d.first, ...patch };
+                  update({ first, audience: audienceOf(d.type!, first, d.audience) });
+                }}
+              />
+            </>
+          )}
+          {step === 4 && d && <PhonePhotos draft={d.id} guest={road.guest} onCount={count} need={tried === 4 ? words : null} />}
+          {step === 5 && d?.type && <States type={d.type} value={d.answers} missing={tried === 5 ? line : null} onChange={(answers) => update({ answers })} />}
+        </div>
+      </main>
+      {step > 1 && (
+        <SetupFoot
+          label={saving === "now" ? t("saving") : t("next")}
+          ready={!need}
+          busy={saving === "now"}
+          problem={saving === "failed" ? t("saveFailed") : null}
+          onNext={next}
+          later={step === 4 && need ? { label: t("later"), onClick: () => go(5) } : undefined}
+          note={step === 5 && road.guest ? t("signInNext") : undefined}
+        />
+      )}
+    </>
   );
 }
 
-function MissingStep({ onBack, label, cta }: { onBack: () => void; label: string; cta: string }) {
-  return (
-    <section className="mt-6 rounded-card bg-surface p-5 shadow-card">
-      <p className="text-body text-ink-2">{label}</p>
-      <Button className="mt-4" variant="secondary" onClick={onBack}>
-        {cta}
-      </Button>
-    </section>
-  );
+/** Another kind of page: what was answered for the old kind goes, the place stays. */
+function withKind(d: HostDraft, type: BusinessType): HostDraft {
+  return { ...d, type, category: null, categoryOther: "", name: d.nameIsSuggested ? "" : d.name, first: emptyFirst, answers: {}, audience: asksAudience(type) ? d.audience : ["everyone"] };
 }

@@ -2,14 +2,12 @@ import { ShieldAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
-import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadMyPage, loadMyPhotos } from "@/lib/host/load";
-import { photoUrl } from "@/lib/host/rules";
-import { supabaseConfig } from "@/lib/supabase/config";
+import { loadMyPage } from "@/lib/host/load";
+import { loadPhotoViews } from "@/lib/host/photo-views";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToPage } from "../BackToPage";
-import { PhotoManager, type PhotoView } from "./PhotoManager";
+import { PhotoManager } from "./PhotoManager";
 
 export const metadata = { title: "Photos" };
 export const dynamic = "force-dynamic";
@@ -24,21 +22,7 @@ export default async function PhotosPage() {
   const supabase = await createSupabaseServer();
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
-  const [t, photos] = await Promise.all([getTranslations("photos"), loadMyPhotos(supabase, page.id)]);
-  const base = supabaseConfig()?.url ?? "";
-  const storage = new SupabaseStorageAdapter(supabase);
-
-  const views: PhotoView[] = await Promise.all(
-    photos.map(async (p) => {
-      let src: string | null = null;
-      if (p.status === "live" && p.moved_at) src = photoUrl(base, p.business_id, p.id, "small");
-      else if (p.status === "pending" || p.status === "live") {
-        const link = await storage.signedReadUrl("photo-review", `${p.business_id}/${p.id}_s.jpg`, 120);
-        src = link.ok ? link.url : null;
-      }
-      return { id: p.id, status: p.status === "live" ? "live" : p.status === "pending" ? "pending" : "rejected", src, reason: p.reason, note: p.reason_note };
-    }),
-  );
+  const [t, views] = await Promise.all([getTranslations("photos"), loadPhotoViews(supabase, page.id)]);
 
   return (
     <>
@@ -52,7 +36,7 @@ export default async function PhotosPage() {
             <p className="mt-0.5 text-small text-ink-2">{t("noPersonal")}</p>
           </div>
         </div>
-        <PhotoManager photos={views} paused={page.status === "paused"} />
+        <PhotoManager pageId={page.id} photos={views} paused={page.status === "paused"} />
         {/* Ideas after Add photo: the one action comes first; the no-children rule stays above it (S7b audit). */}
         {views.length < 2 && (
           <section className="rounded-card bg-surface p-4 shadow-card">

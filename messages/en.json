@@ -438,7 +438,7 @@
     "title": "Add your mobile number?",
     "titleHost": "Add your mobile number",
     "body": "Hosts can reach you on WhatsApp, and you can sign in with an SMS code too.",
-    "bodyHost": "Parents and customers contact you on WhatsApp, so hosts need a mobile number. We check it with a code.",
+    "bodyHost": "Neighbours reach you on WhatsApp, so we check your number.",
     "trialGoes": "Your request goes to {host} as soon as the code is right."
   },
   "finish": {
@@ -4402,5 +4402,125 @@
     "older": "Older months",
     "restOfMonth": "{n, plural, one {# more day} other {# more days}}",
     "answer": "Answer"
+  },
+  "setup": {
+    "title": "Your new page",
+    "next": "Next",
+    "later": "Later",
+    "soFar": "Your page so far",
+    "soFarEmpty": "Its name shows here",
+    "example": {
+      "tag": "Example",
+      "line": "Your page will look like this.",
+      "photos": "Your photos",
+      "when": "Days and time",
+      "price": "Your price",
+      "book": "Book free trial"
+    },
+    "basicsTitle": "Name and place",
+    "what": "What is it?",
+    "nameHint": "Neighbours see this name. Check the spelling: it stays.",
+    "firstTitle": {
+      "class": "Your first batch",
+      "food": "Your first item",
+      "service": "Your first service",
+      "made": "Your first item"
+    },
+    "firstNote": "One is enough. You can add more later.",
+    "days": "Days",
+    "starts": "Starts at",
+    "otherTime": "Other",
+    "ends": "Ends at",
+    "ages": "Ages",
+    "seats": "Seats",
+    "seatsLess": "One seat less",
+    "seatsMore": "One seat more",
+    "count": {
+      "stock": "How many are ready?",
+      "order": "Ready in how many days?"
+    },
+    "countLess": "One less",
+    "countMore": "One more",
+    "fee": "Fee",
+    "feeOften": "How the fee is paid",
+    "numberOnly": "Only a number, like 1500.",
+    "whyPhotos": "So neighbours see the place before they come.",
+    "photosPick": "Choose photos",
+    "photosMore": "Add more",
+    "photosKept": "They stay on this phone until you sign in.",
+    "need": {
+      "kind": "Pick what it is",
+      "other": "Write what it is called",
+      "name": "Add the page name",
+      "tower": "Pick your tower",
+      "words": "Change the word marked in red",
+      "days": "Pick the days",
+      "start": "Pick the start time",
+      "ages": "Pick the ages",
+      "fee": "Add the fee",
+      "item": "Add its name",
+      "price": "Add the price",
+      "photos": "Add {n, plural, one {1 more photo} other {# photos}}, or tap Later",
+      "state": "Yes or No: {line}",
+      "bio": "Write a little about you: at least {n} letters",
+      "when": "Say when you work"
+    },
+    "signInNext": "Next: sign in to save it. Only you see it until you go live.",
+    "saving": "Saving your page…",
+    "saveFailed": "Not saved yet. Check your internet and tap again. Your answers are still here.",
+    "step": {
+      "flatWhy": "So neighbours know you live here.",
+      "foodTitle": "Food safety",
+      "foodWhy": "The law asks it of home kitchens too.",
+      "sendTitle": "Check and send",
+      "sendIntro": "This is what neighbours will see. Nothing is public yet.",
+      "still": "Still to do",
+      "flatDone": "Your paper is being checked. Nothing more to do here."
+    },
+    "photo": {
+      "sending": "Sending photo {n} of {total}…",
+      "failed": "{n, plural, one {1 photo isn''t} other {# photos aren''t}} sent yet. They are safe on this phone.",
+      "again": "Try again"
+    },
+    "left": {
+      "first": {
+        "class": "Add your first batch",
+        "food": "Add your first item",
+        "service": "Add your first service",
+        "made": "Add your first item"
+      },
+      "photos": "{n, plural, one {Add 1 more photo of the space} other {Add # photos of the space}}",
+      "states": "Answer Yes or No about your home",
+      "mobile": "Add your mobile number",
+      "flat": "Confirm your flat",
+      "fssai": "Add your FSSAI number",
+      "declaration": "Tick the Food Seller Declaration",
+      "bio": "Write a few lines about you",
+      "when": "Say when you work",
+      "send": "Check and send"
+    },
+    "whenLabel": "When do you work?",
+    "agreed": "You have agreed to the Host Agreement.",
+    "agreementChanged": "The Host Agreement has changed. Read it and tick again.",
+    "send": "Send for checking",
+    "sendNow": "Sending your page…",
+    "sendFailed": "Not sent yet. Check your internet and tap again. Your words are still here.",
+    "sendPhotos": "Wait a moment: your photos are still going.",
+    "sent": {
+      "title": "Sent for checking",
+      "body": "Aditya checks your page, photos and flat.",
+      "bodyFood": "Aditya checks your page, photos, flat and FSSAI number.",
+      "then": "You get a WhatsApp message when it''s ready. Then tap Go live.",
+      "next": {
+        "class": "Add students meanwhile",
+        "food": "Write an order meanwhile",
+        "other": "See Today",
+        "event": "See my page"
+      }
+    },
+    "saved": "Saved",
+    "states": "Host states",
+    "whenMore": "Pick days and time myself",
+    "stillTap": "First: {what}"
   }
 }

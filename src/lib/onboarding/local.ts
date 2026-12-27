@@ -7,6 +7,8 @@ import { AUDIENCE, BUSINESS_TYPES, INTERESTS, KID_AGE_BANDS, isCategory, type Au
 import { isTower } from "@/lib/society";
 import { forgetTrial, keptTrial } from "@/lib/trials/kept";
 import { trialRoad } from "@/lib/trials/road";
+import type { HostAnswers } from "@/lib/host/rules";
+import { SETUP_PATH, emptyFirst, firstNeeds, parseAnswers, parseFirst, stateMissing, type SetupFirst } from "./setup";
 import { writeStored } from "./useStored";
 
 export type ResidentAnswers = { tower: string | null; interests: Interest[]; ages: KidAgeBand[]; noKids: boolean };
@@ -21,6 +23,9 @@ export type HostDraft = {
   location: "tower" | "clubhouse";
   tower: string | null;
   audience: AudienceBand[];
+  /** R4a: the first batch or first item, and the Host states lines, as answered so far. */
+  first: SetupFirst;
+  answers: HostAnswers;
 };
 
 export const RESIDENT_KEY = "aangan.resident.v1";
@@ -81,6 +86,8 @@ export function parseHostDraft(value: unknown): HostDraft | null {
     location: v.location === "clubhouse" ? "clubhouse" : "tower",
     tower: typeof v.tower === "string" && isTower(v.tower) ? v.tower : null,
     audience: audience.includes("everyone") ? ["everyone"] : audience.length ? audience : ["everyone"],
+    first: parseFirst(v.first),
+    answers: parseAnswers(v.answers),
   };
 }
 
@@ -101,6 +108,8 @@ export function newHostDraft(accountTower: string | null = null): HostDraft {
     location: "tower",
     tower: loadResident().tower ?? accountTower,
     audience: ["everyone"],
+    first: emptyFirst,
+    answers: {},
   };
 }
 
@@ -126,6 +135,16 @@ export function isDraftComplete(d: HostDraft | null): d is HostDraft & { type: B
   if (d.location === "tower" && !d.tower) return false;
   return true;
 }
+
+/** Where a saved draft opens: the first of the five screens that isn't done. Photos can wait, so once a Host states line is answered they are behind. */
+export function openAt(d: HostDraft | null): 1 | 2 | 3 | 4 | 5 {
+  if (!d?.type) return 1;
+  if (!isDraftComplete(d)) return 2;
+  return firstNeeds(d.type, d.first) ? 3 : Object.keys(d.answers).length ? 5 : 4;
+}
+
+/** Everything the five screens ask is answered: on to sign-in, or to the saved page. */
+export const readyToSave = (d: HostDraft | null): boolean => isDraftComplete(d) && !firstNeeds(d.type, d.first) && !stateMissing(d.type, d.answers);
 
 function readRaw(key: string): unknown {
   try {
@@ -156,7 +175,7 @@ export function localAnswers(): { resident: unknown; draft: unknown; textSize: "
  */
 export function afterSignInStep(to: string | undefined) {
   const road = trialRoad(to);
-  if (to === "/host" || (road && isDraftComplete(loadHostDraft()))) clearKey(HOST_KEY);
+  if (to === "/host" || to?.startsWith(SETUP_PATH) || (road && isDraftComplete(loadHostDraft()))) clearKey(HOST_KEY);
   if (!to || to.startsWith("/signin")) return;
   clearKey(RESIDENT_KEY);
   if (!road?.waits || keptTrial()?.code !== road.code) forgetTrial();

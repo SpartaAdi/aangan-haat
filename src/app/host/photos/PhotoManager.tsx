@@ -3,14 +3,17 @@
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
-import { PHOTO_MAX, PHOTO_PICK_MAX_BYTES, type PhotoReason } from "@/lib/host/rules";
+import { useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { PhotoSending } from "@/components/aangan/onboarding/PhotoSending";
+import type { PhotoView } from "@/lib/host/photo-views";
+import { pickPhoto } from "@/lib/host/pick-photo";
+import { PHOTO_MAX } from "@/lib/host/rules";
+import { onSending, sendPhotos, sendingIdle, sendingNow, type PhotoProblem } from "@/lib/host/send-photos";
+import { keepPhoto } from "@/lib/onboarding/photos";
 import { cn } from "@/lib/utils";
-import { photoRemove, photoReorder, photoStart, photoSubmit } from "../actions";
+import { photoRemove, photoReorder } from "../actions";
 
-export type PhotoView = { id: string; status: "pending" | "live" | "rejected"; src: string | null; reason: PhotoReason | null; note: string | null };
-type Problem = "type" | "tooBig" | "image" | "six" | "same" | "sameRejected" | "busy" | "paused" | "keepTwo" | "failed";
-type Phase = "idle" | "preparing" | "sending";
+type Problem = "type" | "tooBig" | "image" | "keepTwo" | PhotoProblem;
 
 const chip = {
   pending: "bg-wait text-warn-ink",
@@ -19,16 +22,17 @@ const chip = {
 } as const;
 
 /**
- * Her photos, top = cover. Add → shrink in the browser (two sizes, EXIF gone) → straight to the
- * private review bucket via one-time links → "Under review" (or live in post mode).
+ * Her photos, top = cover. Add → shrink in the browser (two sizes, EXIF gone) → kept on the phone until they have
+ * arrived → straight to the private review bucket via one-time links → "Under review" (or live in post mode).
  * Order: up/down buttons (no drag: works with one thumb and a screen reader).
  */
-export function PhotoManager({ photos, paused }: { photos: PhotoView[]; paused: boolean }) {
+export function PhotoManager({ pageId, photos, paused }: { pageId: string; photos: PhotoView[]; paused: boolean }) {
   const t = useTranslations("photos");
   const router = useRouter();
   const ids = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [preparing, setPreparing] = useState(false);
+  const sending = useSyncExternalStore(onSending, sendingNow, sendingIdle).now > 0;
   const [problem, setProblem] = useState<Problem | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
@@ -36,56 +40,25 @@ export function PhotoManager({ photos, paused }: { photos: PhotoView[]; paused: 
   const active = photos.filter((p) => p.status !== "rejected");
   const list = order ? (order.map((id) => photos.find((p) => p.id === id)).filter(Boolean) as PhotoView[]) : photos;
   const full = active.length >= PHOTO_MAX;
-  const busy = phase !== "idle" || pending;
+  const busy = preparing || sending || pending;
 
-  const add = async (file: File | undefined) => {
+  // R4a: a picked photo first stands safely on the phone, then goes. If the connection drops it is still there.
+  const add = async (files: File[]) => {
     setProblem(null);
     if (input.current) input.current.value = "";
-    if (!file) return;
-    if (!(file.type.startsWith("image/") || /\.(jpe?g|png|heic|heif|webp)$/i.test(file.name))) return setProblem("type");
-    if (file.size > PHOTO_PICK_MAX_BYTES) return setProblem("tooBig");
-    // Fingerprint of the picked file (Aditya, 4 Dec): the same photo can't be added twice.
-    let hash: string;
-    setPhase("preparing");
-    try {
-      const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-      hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-    } catch {
-      setPhase("idle");
-      return setProblem("image");
+    if (!files.length) return;
+    setPreparing(true);
+    for (const f of files) {
+      const p = await pickPhoto(f);
+      const r = typeof p === "string" ? p : await keepPhoto({ draft: pageId, hash: p.hash, large: await p.large.arrayBuffer(), small: await p.small.arrayBuffer(), width: p.width, height: p.height });
+      if (r !== "kept") setProblem(r);
     }
-    let prepared: Awaited<ReturnType<typeof import("@/lib/host/prepare-photo").preparePhoto>>;
-    try {
-      setPhase("preparing");
-      const lib = await import("@/lib/host/prepare-photo");
-      prepared = await lib.preparePhoto(file);
-    } catch {
-      setPhase("idle");
-      return setProblem("image");
-    }
-    try {
-      setPhase("sending");
-      const s = await photoStart(hash);
-      if (!s.ok) {
-        setPhase("idle");
-        const map = { six: "six", same: "same", same_rejected: "sameRejected", busy: "busy", paused: "paused" } as const;
-        return setProblem(s.problem in map ? map[s.problem as keyof typeof map] : "failed");
-      }
-      const headers = { "content-type": "image/jpeg", "x-upsert": "false" };
-      const [a, b] = await Promise.all([
-        fetch(s.largeUrl, { method: "PUT", body: prepared.large, headers }),
-        fetch(s.smallUrl, { method: "PUT", body: prepared.small, headers }),
-      ]);
-      if (!a.ok || !b.ok) throw new Error("upload");
-      const done = await photoSubmit(s.photoId, prepared.width, prepared.height);
-      if (!done.ok) throw new Error("submit");
-      setOrder(null);
-      router.refresh();
-    } catch {
-      setProblem("failed");
-    } finally {
-      setPhase("idle");
-    }
+    setPreparing(false);
+    const n = await sendPhotos([pageId]);
+    const { problem: why, waiting } = sendingNow();
+    if (why && !waiting) setProblem(why);
+    setOrder(null);
+    if (n) router.refresh();
   };
 
   const move = (id: string, dir: -1 | 1) => {
@@ -184,6 +157,7 @@ export function PhotoManager({ photos, paused }: { photos: PhotoView[]; paused: 
         </ul>
       )}
 
+      <PhotoSending pages={[pageId]} own />
       {problem && (
         <p role="alert" className="rounded-card bg-surface p-4 text-body text-danger shadow-card">
           {t(`error.${problem}`)}
@@ -201,17 +175,18 @@ export function PhotoManager({ photos, paused }: { photos: PhotoView[]; paused: 
             )}
           >
             <ImagePlus className="size-6 shrink-0" aria-hidden />
-            <span>{phase === "preparing" ? t("preparing") : phase === "sending" ? t("sending") : active.length ? t("addAnother") : t("add")}</span>
+            <span>{preparing ? t("preparing") : sending ? t("sending") : active.length ? t("addAnother") : t("add")}</span>
           </label>
           <input
             ref={input}
             id={`${ids}-file`}
             type="file"
             accept="image/*"
+            multiple
             className="sr-only"
             data-testid="photo-input"
             disabled={busy}
-            onChange={(e) => void add(e.target.files?.[0])}
+            onChange={(e) => void add([...(e.target.files ?? [])])}
           />
         </>
       )}
