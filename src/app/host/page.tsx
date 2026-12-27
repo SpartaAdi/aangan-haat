@@ -128,7 +128,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const trep = reportHold ? await getTranslations("report") : null;
 
   const photosNote = check
-    ? [check.photos_live || check.photos_pending ? tp("photosNote", { live: check.photos_live, pending: check.photos_pending }) : null, check.photos_rejected ? tp("photosRejected", { count: check.photos_rejected }) : null]
+    ? [check.photos_live ? tp("photosLive", { n: check.photos_live }) : null, check.photos_pending ? tp("photosPending", { n: check.photos_pending }) : null, check.photos_rejected ? tp("photosRejected", { count: check.photos_rejected }) : null]
         .filter(Boolean)
         .join(" · ") || undefined
     : undefined;
@@ -270,7 +270,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           </section>
         )}
 
-        {page.status === "live" && live === page.id && <LiveNow page={page} />}
+        {page.status === "live" && live === page.id && <LiveNow page={page} on="page" />}
         {page.status === "live" && live !== page.id && (
           <LiveCard
             page={page}

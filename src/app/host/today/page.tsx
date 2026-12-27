@@ -269,7 +269,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
             </p>
           )}
           {/* R4a: Aditya's note with "Go live" right under it; after the tap the one next step, Share. Then never again. */}
-          {justLive && <LiveNow page={justLive} />}
+          {justLive && <LiveNow page={justLive} on="today" />}
           {!justLive && ready.map((p) => <ReadyNote key={p.id} page={p} name={name} named={named} on="today" oops={oops} />)}
           {first}
           <div className="grid grid-cols-2 gap-3">

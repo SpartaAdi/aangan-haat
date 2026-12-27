@@ -268,7 +268,7 @@
         "made": "{category}",
         "event": "{category}"
       },
-      "ownedName": "{first} की {page}",
+      "ownedName": "{first} {kind, select, food {के} plants {के} gifts {के} other {की}} {page}",
       "atHome": "मेरे घर पर (टावर {tower})",
       "matchLater": "फ़्लैट कन्फ़र्म होते ही हम इसे आपके फ़्लैट से मिला देंगे।"
     },
@@ -796,7 +796,6 @@
     "states": "\"होस्ट के अनुसार\" के जवाब दें",
     "mobile": "अपना मोबाइल नंबर जोड़ें",
     "publish": "पब्लिश करें",
-    "photosNote": "{live} लाइव · {pending} चेक हो रही हैं",
     "photosRejected": "{count, plural, one {# फ़ोटो मंज़ूर नहीं हुई, वजह देखें} other {# फ़ोटो मंज़ूर नहीं हुईं, वजह देखें}}",
     "liveTitle": "आपका पेज लाइव है",
     "liveBody": "पड़ोसी आपके लिंक या QR कोड से इसे खोल सकते हैं।",
@@ -885,7 +884,9 @@
       "unpaid": "पेमेंट बाकी",
       "tiffin": "टिफ़िन वाले"
     },
-    "filledIn": "आपने क्या भरा है"
+    "filledIn": "आपने क्या भरा है",
+    "photosLive": "{n} लाइव",
+    "photosPending": "{n} जाँच में"
   },
   "photos": {
     "title": "जगह की फ़ोटो",
@@ -3128,7 +3129,7 @@
       "my_entries": "कॉम्पिटिशन की एंट्री",
       "entry_results": "आपके लिखे नतीजे",
       "host_agreement": "होस्ट एग्रीमेंट: आपकी हाँ",
-      "food_declarations": "फ़ूड डिक्लेरेशन: आपकी हाँ",
+      "food_declarations": "फ़ूड घोषणा: आपकी हाँ",
       "fssai_checks": "FSSAI जाँच",
       "tiffin_breaks": "टिफ़िन की छुट्टी",
       "tiffin_paid": "टिफ़िन का पेमेंट",
@@ -4509,7 +4510,7 @@
       "mobile": "अपना मोबाइल नंबर जोड़ें",
       "flat": "अपना फ़्लैट कन्फ़र्म करें",
       "fssai": "अपना FSSAI नंबर जोड़ें",
-      "declaration": "फ़ूड सेलर डिक्लेरेशन पर टिक करें",
+      "declaration": "फ़ूड सेलर घोषणा पर टिक करें",
       "bio": "अपने बारे में कुछ लाइनें लिखें",
       "when": "बताएँ कि आप कब काम करते हैं",
       "send": "देखें और भेजें",

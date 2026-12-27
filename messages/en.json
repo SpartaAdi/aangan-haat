@@ -796,7 +796,6 @@
     "states": "Answer \"Host states\"",
     "mobile": "Add your mobile number",
     "publish": "Publish",
-    "photosNote": "{live} live · {pending} under review",
     "photosRejected": "{count, plural, one {# photo not accepted, see why} other {# photos not accepted, see why}}",
     "liveTitle": "Your page is live",
     "liveBody": "Neighbours can open it from your link or QR code.",
@@ -885,7 +884,9 @@
       "unpaid": "not paid yet",
       "tiffin": "tiffin customers"
     },
-    "filledIn": "What you've filled in"
+    "filledIn": "What you've filled in",
+    "photosLive": "{n} live",
+    "photosPending": "{n} being checked"
   },
   "photos": {
     "title": "Photos of the space",

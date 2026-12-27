@@ -43,7 +43,7 @@ export async function saveHostSetup(supabase: SupabaseClient, account: Account, 
     type: draft.type,
     category: draft.category,
     category_other: draft.category === "other" ? draft.categoryOther.trim() : null,
-    name: guest && draft.nameIsSuggested && first ? tb("ownedName", { first, page: name }).slice(0, 60) : name,
+    name: guest && draft.nameIsSuggested && first ? tb("ownedName", { first, page: name, kind: draft.type === "food" ? "food" : (draft.category ?? "other") }).slice(0, 60) : name,
     location_kind: draft.location,
     // S10c: a confirmed flat decides the tower of an "at home" page (the database refuses any other).
     tower_id: draft.location !== "tower" ? null : account.profile.flat_status === "verified" && account.profile.tower_id ? account.profile.tower_id : towerId,

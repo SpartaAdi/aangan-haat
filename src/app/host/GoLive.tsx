@@ -46,15 +46,25 @@ export async function ReadyNote({ page, name, named, on, oops }: { page: MyPage;
   );
 }
 
-/** Right after the tap: she is live, and one thing to do. */
-export async function LiveNow({ page }: { page: MyPage }) {
+/** Right after the tap: the page is live, and one thing to do. On Today the violet card below stays the only one of its kind. */
+export async function LiveNow({ page, on }: { page: MyPage; on: "today" | "page" }) {
   const [t, origin] = await Promise.all([getTranslations("publish"), appOrigin()]);
+  const share = <LiveShare url={pageUrl(origin, page.page_code, page.name)} name={page.name} onLead={on === "page"} />;
+  if (on === "page")
+    return (
+      <Lead over={page.name} title={<LeadTitle>{t("doneTitle")}</LeadTitle>} role="status" data-testid="live-now">
+        <LeadNote>{t("doneBody")}</LeadNote>
+        <div className="pt-1.5">{share}</div>
+      </Lead>
+    );
   return (
-    <Lead over={page.name} title={<LeadTitle>{t("doneTitle")}</LeadTitle>} role="status" data-testid="live-now">
-      <LeadNote>{t("doneBody")}</LeadNote>
-      <div className="pt-1.5">
-        <LiveShare url={pageUrl(origin, page.page_code, page.name)} name={page.name} />
+    <section className="step-enter space-y-3 rounded-sheet border-2 border-success bg-surface p-4 shadow-card" role="status" data-testid="live-now">
+      <div>
+        <p className="break-words text-small font-bold text-ink-2">{page.name}</p>
+        <h2 className="font-display text-display leading-tight text-ink">{t("doneTitle")}</h2>
+        <p className="mt-1 break-words text-body text-ink-2">{t("doneBody")}</p>
       </div>
-    </Lead>
+      {share}
+    </section>
   );
 }

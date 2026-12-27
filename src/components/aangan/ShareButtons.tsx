@@ -76,7 +76,7 @@ export function ShareButtons({ url, name, className, source, quiet = false, slim
         </div>
         <div className="grid grid-cols-2 gap-2">
           {children}
-          <button type="button" onClick={() => void copy()} data-testid="share-copy" className={edge}>
+          <button type="button" onClick={() => void copy()} data-testid="share-copy" className={cn(edge, !children && "col-span-2")}>
             {t("copy")}
           </button>
         </div>
