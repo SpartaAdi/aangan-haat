@@ -176,12 +176,13 @@ test.describe("a shared phone", () => {
   async function withCopy(p: Page, child: string) {
     await p.goto("/");
     await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-    await expect.poll(() => p.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    // A busy phone's worker may take charge only of the next load, so each round loads again. The copy itself is the proof.
     await expect(async () => {
       await p.reload();
       await settled(p);
+      expect(await p.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
       expect(await kept(p)).toContain(child);
-    }).toPass({ timeout: 30_000 });
+    }).toPass({ timeout: 45_000 });
   }
   /** Nothing of the child is left: in what the phone kept, on Home and My classes without a network, and behind Back. */
   async function nothingLeft(p: Page, child: string) {
