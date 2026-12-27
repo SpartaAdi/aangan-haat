@@ -33,6 +33,13 @@ function account(id: string) {
 }
 
 test.describe("S-TEST · fast sign-in = UI sign-in", { tag: "@critical" }, () => {
+  test("setup: one live page, so that Home looks the same for everybody, whatever other files publish meanwhile", async ({ browser, baseURL }) => {
+    const owner = await fastSignIn(browser, baseURL!, "Priya", "Sharma", true);
+    sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states_at, status, published_at)
+         values ('${owner.id}', 'class', 'dance', 'Kathak ${owner.mobile.slice(-4)}', 'tower', (select id from public.tower where code = 'B2'), '{5-7}', 'Small groups, every week.', 'Every day · evening', now(), 'live', now())`);
+    await owner.context.close();
+  });
+
   test("UI smoke: a resident signs in through the real screens and lands on Home", async ({ browser, baseURL }) => {
     test.setTimeout(90_000);
     ui.resident = await signedIn(browser, baseURL!, "Uma", "Rao");

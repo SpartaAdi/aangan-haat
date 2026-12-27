@@ -1,9 +1,10 @@
 # Handoff · R3a part 2 · The host's page and the trial that remembers (redesign, run 6 of 9) · 27 Dec 2026
 
 ## Active context
-R3a part 2 is built on `claude/funny-hopper-2fzxg0`; its PR is open with auto-merge on. **No migration.** Two phrases in Privacy, both approved by Aditya on 26 Dec. The next step is **R3b · the parent's side**, in a fresh session, only when Aditya says so. Aditya's answers (26 Dec: "Go with the defaults, build R3a part 2") are in `PLAN.md`, at the top.
+R3a part 2 is **merged (PR #57, `86d1eaa`, 27 Dec 2026 01:26 IST) and live since 01:28 IST**; a small repair PR for two tests follows it (tests and docs only). **No migration.** Two phrases in Privacy, both approved by Aditya on 26 Dec. The next step is **R3b · the parent's side**, in a fresh session, only when Aditya says so. Aditya's answers (26 Dec: "Go with the defaults, build R3a part 2") are in `PLAN.md`, at the top.
 
-**Way back if Production looks wrong:** restore Vercel deployment `dpl_7TEmq6RmfPgxcRWhYGrXUwrRqhG9` (commit `44b7b88`, before this run). The database is the same as before, so the old app runs on it as it does today. A trial request that waits on somebody's phone at that moment is ignored by the old app and stays on that phone until the new app comes back or the browser's data is cleared; it never leaves the phone.
+**Way back if R3b looks wrong:** restore Vercel deployment `dpl_2Z2enU6XYr6cZeo9o9EZf5WeUtJY` (commit `86d1eaa`, this run).
+**Way back if this run looks wrong:** restore Vercel deployment `dpl_7TEmq6RmfPgxcRWhYGrXUwrRqhG9` (commit `44b7b88`, before this run). The database is the same as before, so the old app runs on it as it does today. A trial request that waits on somebody's phone at that moment is ignored by the old app and stays on that phone until the new app comes back or the browser's data is cleared; it never leaves the phone.
 
 ## Acceptance
 | Criterion | Result |
@@ -52,7 +53,7 @@ R3a part 2 is built on `claude/funny-hopper-2fzxg0`; its PR is open with auto-me
 | A visitor on a page with a price, but without trials, read "Free. Only neighbours who sign in can see the host's number." | "You pay the host directly. Only neighbours who sign in can see the host's number." |
 | Someone else signing in on a shared phone could have found a waiting request | It is tied to the account; anybody else's sign-in deletes it |
 | A lost answer showed an error although the request had arrived | "Request sent", once, and it is counted once |
-| "When" and "For whom" were built in a way screen readers can't follow (my own slip, never live) | Correct, and every trial test now runs an accessibility check |
+| "When" and "For whom" were built in a way screen readers can't follow (my own slip, never live) | Correct; R3a2-15 (the page) and R3a2-18 (every trial screen) run an accessibility check |
 | The bar at the bottom let the page shine through | Solid, nothing behind the words |
 | A long page name in big letters pushed the price off the first screen | Set smaller |
 | "₹450 500 g" | "₹450 · 500 g" |
@@ -64,10 +65,11 @@ How a test finds things changed, not what it proves. No test was deleted, skippe
 | `s10-trials` S10-1, S10-2 (Aditya's yes, 26 Dec, answer 2 of part 1) | no tick, no request; the consent is logged as `child-1` for that trial | the same in the new order: sheet, sign-in, sent. It also checks that no row about the child stands in the database before the parent has agreed |
 | `s11a-food` | allergens and the egg mark on every item | the same, in the approved words "Host states: contains …" and "Contains egg" |
 | `host-page`, `phone-resident` (not `@critical`) | the language choice on a first visit | the same; it is the line "हिंदी में देखें" now |
+| `fast-signin` (`@critical`, repair PR) | Both ways of signing in land on the same page, with the same headings, account rows and consent | the same; one set-up step added before it, with Aditya's yes |
 | `helpers.ts` `nameAndConsent` | taps "Agree and continue" | takes the button's words, for "Agree and send request" |
 
 New: `r3a-trial.spec.ts` (18 tests; R3a2-1 to R3a2-10 and R3a2-12 are `@critical`), `trial-road.test.ts`, more in `adapters.test.ts` and `AlertsCard.test.tsx`.
-PLAN.md part 18, rows 11, 12, 13, 24 and 26: one test each (R3a2-1, -8, -16, -9 and -3).
+PLAN.md part 18, rows 11, 12, 13 and 26 are checked in R3a2-15, row 24 in R3a2-16.
 
 ## For R3b (start here)
 **Build** (PLAN.md parts 5, 6, 15 and 19): three resident tabs · the child's day on Home · "Can't come?" · My classes · shorter class page (≤ 166 KB, it is 168.2) · Alerts by day · the one Privacy line that names "My activities" · the tabs line in `aangan-ui` · ★ R1-a.
@@ -75,7 +77,12 @@ PLAN.md part 18, rows 11, 12, 13, 24 and 26: one test each (R3a2-1, -8, -16, -9 
 **Sizes to start from:** Home 161.0 (limit 162) · `/activities` 166.6 · class page 168.2.
 
 ## Open threads
-- **First check of the next session:** this PR's merge, the full `main` run and the newest nightly backup. No database update comes with this one.
+- **First check of the next session:** the repair PR's merge, its full `main` run and the newest nightly backup. Run #417 after PR #57 had two red tests, neither `@critical`; both are repaired (STATE.md).
+- **Lesson · changed words:** when a screen's words change, search **all** of `tests/e2e` for the old words, not only the files of this run. S10d-9 looked for "Ages 5–10" on the host's page and was found by GitHub only.
+- **Lesson · on-tap parts:** in a test, wait for the sheet itself before asking what stands in it. `count()` answers at once, also when the code hasn't arrived.
+- **Lesson · tests that share a database:** GitHub runs two files at a time, and every new test can move which two. A test that compares whole screens must first make sure that its screen can't change because of another file. `fast-signin` now publishes one page of its own first (Aditya's yes, 27 Dec 2026).
+- **From a cloud session GitHub refuses "Re-run failed jobs"** (403). Only Aditya can press it.
+- **★ R3a-b, approved for R4a (Aditya, 27 Dec 2026):** no "For" on a host's page with batches (PLAN.md).
 - **★ R3a-a** (a host sees the tower of a neighbour who asks for a trial) still waits for Aditya. My advice: not now.
 - **Lawyer:** rows 77 to 81 are waiting; **78 (allergen words) before launch.** **Aditya:** `SENTRY_DSN` in Vercel; the private backup place.
 - **Helper for a local run:** my build script waited for a lock that my own test server held. If a build doesn't start, look for that first.

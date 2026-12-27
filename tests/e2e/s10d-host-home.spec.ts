@@ -252,7 +252,8 @@ test.describe("S10d · host home two taps", () => {
     await expect(p.getByTestId("batch-card").getByText(/Ages 5–10/)).toBeVisible();
     const code = sql(`select page_code from public.business where id = '${pageAId}'`);
     await parent.page.goto(`/p/${code}`);
-    await expect(parent.page.getByText(/Ages 5–10/).first()).toBeVisible();
+    // R3a: the host's page writes the ages beside the batch's name, "5–10 yrs", as the cards do.
+    await expect(parent.page.getByTestId("public-batch").filter({ hasText: "Kathak" }).getByText("5–10 yrs")).toBeVisible();
   });
 
   test("S10d-10 · Hindi + Bigger text at 320 px: Today, Profile (Advanced), Edit batch, Mark attendance, the parent's class page", async ({ browser, baseURL }, info) => {
