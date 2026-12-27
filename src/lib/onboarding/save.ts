@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getTranslations } from "next-intl/server";
 import type { Account } from "@/lib/auth/account";
 import { contentProblem, contentRefused } from "@/lib/host/content";
-import { asksAudience, type Category } from "./catalog";
+import { asksAudience, nameKind, type Category } from "./catalog";
 import { isDraftComplete, type HostDraft } from "./draft";
 import { SETUP_PATH, firstToSave, nextScreen, roadCode } from "./setup";
 
@@ -27,23 +27,27 @@ export async function loadSetup(supabase: SupabaseClient): Promise<SetupState[]>
   return error || !Array.isArray(data) ? [] : (data as SetupState[]);
 }
 
+export const firstOf = (account: Pick<Account, "fullName"> | null) => (account?.fullName ?? "").trim().split(/\s+/)[0] || undefined;
+
 /**
  * R4a · What the phone kept → the person's own page, with its first batch or item and the Host states lines, in one go
  * (host_setup_save). Sent twice it is saved once. `saved: false` = nothing was written and the draft must stay on the phone.
- * `guest`: they signed in on the way, so a suggested name now gets their first name.
+ * `guest`: they signed in on the way (it only counts their screens).
  */
 export async function saveHostSetup(supabase: SupabaseClient, account: Account, draft: HostDraft, towerId: number | null, guest: boolean): Promise<{ saved: boolean; to: string }> {
   if (!isDraftComplete(draft)) return { saved: false, to: "/onboarding/host" };
   const [tc, tb] = await Promise.all([getTranslations("hostCategories"), getTranslations("host.basics")]);
   const name = draft.name.trim();
-  const first = (account.fullName ?? "").trim().split(/\s+/)[0] ?? "";
+  const first = firstOf(account) ?? "";
+  // Suggested before they signed in: now it gets their first name. Signed in, they saw it with their name already.
+  const own = !draft.nameIsSuggested || !first || name.startsWith(`${first} `) || name.startsWith(`${first}'`);
   const style = draft.category === "other" ? draft.categoryOther.trim() : tc(draft.category as Category);
   const page = {
     id: draft.id,
     type: draft.type,
     category: draft.category,
     category_other: draft.category === "other" ? draft.categoryOther.trim() : null,
-    name: guest && draft.nameIsSuggested && first ? tb("ownedName", { first, page: name, kind: draft.type === "food" ? "food" : (draft.category ?? "other") }).slice(0, 60) : name,
+    name: own ? name : tb("ownedName", { first, page: name, kind: nameKind(draft) }).slice(0, 60),
     location_kind: draft.location,
     // S10c: a confirmed flat decides the tower of an "at home" page (the database refuses any other).
     tower_id: draft.location !== "tower" ? null : account.profile.flat_status === "verified" && account.profile.tower_id ? account.profile.tower_id : towerId,

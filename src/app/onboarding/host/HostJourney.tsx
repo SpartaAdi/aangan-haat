@@ -54,7 +54,7 @@ export type HostPrefill = { type: BusinessType; category: string; categoryOther:
  * R4a · Becoming a host, screens 1 to 5. They need no account and, once open, no connection: every answer stands on the
  * phone as it is given, and going on or back only changes the address, not the page.
  */
-export function HostJourney({ road, start, events, fresh, prefill, homeTower, accountTower, children }: {
+export function HostJourney({ road, start, events, fresh, prefill, homeTower, accountTower, first, children }: {
   road: Road;
   /** The screen the address names, as the server read it. */
   start: number;
@@ -67,6 +67,8 @@ export function HostJourney({ road, start, events, fresh, prefill, homeTower, ac
   homeTower?: string;
   /** R3a: the tower in a signed-in person's account, confirmed or not: where the draft starts. */
   accountTower: string | null;
+  /** A signed-in host's first name: the suggested page name starts with it ("Meera's Dance class"). */
+  first?: string;
   /** The right side of the bar (Skip, language), drawn by the server. */
   children: ReactNode;
 }) {
@@ -207,7 +209,7 @@ export function HostJourney({ road, start, events, fresh, prefill, homeTower, ac
               }}
             />
           )}
-          {step === 2 && d?.type && <Basics d={d} type={d.type} update={update} homeTower={homeTower} tried={tried === 2} refuse={refuse} />}
+          {step === 2 && d?.type && <Basics d={d} type={d.type} update={update} homeTower={homeTower} first={first} tried={tried === 2} refuse={refuse} />}
           {step === 3 && d?.type && (
             <>
               <p className="-mt-2 text-body text-ink-2">{t("firstNote")}</p>

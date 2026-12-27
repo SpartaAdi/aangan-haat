@@ -133,7 +133,7 @@ test("R4a-4 · typed words and picked photos survive Back, a closed app and no c
   await p.getByTestId("kind-service").click();
   await onStep(p, "basics");
   await p.getByRole("button", { name: "Tailoring & alterations", exact: true }).click();
-  await p.locator('input[name="name"]').fill(`Rekha tailoring ${RUN}`);
+  await p.getByRole("textbox", { name: "Page name" }).fill(`Rekha tailoring ${RUN}`);
   await p.getByRole("radio", { name: "B12", exact: true }).click();
   // The lift: no connection. The screens are here already.
   await expect.poll(() => p.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.includes("/chunks/")).length)).toBeGreaterThan(3);
@@ -143,7 +143,7 @@ test("R4a-4 · typed words and picked photos survive Back, a closed app and no c
   await p.locator('input[name="item"]').fill("Blouse stitching");
   await p.goBack();
   await onStep(p, "basics");
-  await expect(p.locator('input[name="name"]')).toHaveValue(`Rekha tailoring ${RUN}`);
+  await expect(p.getByRole("textbox", { name: "Page name" })).toHaveValue(`Rekha tailoring ${RUN}`);
   await p.goForward();
   await onStep(p, "first");
   await expect(p.locator('input[name="item"]')).toHaveValue("Blouse stitching");
@@ -328,6 +328,8 @@ test("R4a-9 · one more page: the other pages and their students stay, and a con
   await beforeSignIn(p, "made", { tower: null });
   await onStep(p, "send");
   await expect(step(p)).toHaveText("Step 6 of 6");
+  // Signed in already: the suggested name had their name in it before it was saved.
+  expect(sql(`select name from public.business where owner_id = '${id}' and type = 'made'`)).toBe("Kavya's Candles");
   expect(sql(`select string_agg(type || ' ' || status, ', ' order by created_at) from public.business where owner_id = '${id}'`)).toBe("class live, made draft");
   expect(sql(`select count(*) from public.enrollment e join public.batch b on b.id = e.batch_id where b.business_id = '${first}' and e.status = 'active'`)).toBe("1");
   await host.context.close();

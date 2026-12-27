@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 import { Chip } from "@/components/aangan/Chip";
 import { Ask, boxClass } from "@/components/aangan/onboarding/SetupParts";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
-import { AUDIENCE, CATEGORIES, type AudienceBand, type BusinessType, type Category } from "@/lib/onboarding/catalog";
+import { AUDIENCE, CATEGORIES, nameKind, type AudienceBand, type BusinessType, type Category } from "@/lib/onboarding/catalog";
 import type { HostDraft } from "@/lib/onboarding/draft";
 import { basicsNeed, type BasicsNeed } from "./basics-need";
 
@@ -14,7 +14,7 @@ import { basicsNeed, type BasicsNeed } from "./basics-need";
  * R4a · screen 2: what it is, its name and where. The kind comes first, because the name is suggested from it: most
  * people tap once and find the name filled in.
  */
-export function Basics({ d, type, update, homeTower, tried, refuse }: { d: HostDraft; type: BusinessType; update: (patch: Partial<HostDraft>) => void; homeTower?: string; tried: boolean; refuse: (text: string) => string | null }) {
+export function Basics({ d, type, update, homeTower, first, tried, refuse }: { d: HostDraft; type: BusinessType; update: (patch: Partial<HostDraft>) => void; homeTower?: string; first?: string; tried: boolean; refuse: (text: string) => string | null }) {
   const t = useTranslations("host");
   const ts = useTranslations("setup");
   const tCat = useTranslations("hostCategories");
@@ -23,11 +23,12 @@ export function Basics({ d, type, update, homeTower, tried, refuse }: { d: HostD
   const need = basicsNeed(d);
   const say = (n: BasicsNeed) => (tried && need === n ? ts(`need.${n}`) : null);
 
-  /** The suggested name follows the kind until the host writes one. */
+  /** The suggested name follows the kind until the host writes one. Someone signed in sees it with their own name in it. */
   const withName = (patch: Partial<HostDraft>) => {
     const next = { ...d, ...patch };
     const label = next.category === "other" ? next.categoryOther.trim() : next.category ? tCat(next.category as Category) : "";
-    update(d.nameIsSuggested ? { ...patch, name: (label ? t(`basics.suggested.${type}`, { category: label }) : "").slice(0, 60) } : patch);
+    const page = label && t(`basics.suggested.${type}`, { category: label });
+    update(d.nameIsSuggested ? { ...patch, name: (page && first ? t("basics.ownedName", { first, page, kind: nameKind(next) }) : page).slice(0, 60) } : patch);
   };
   const otherProblem = refuse(d.categoryOther) ?? ((left.other || (tried && need === "other")) && !d.categoryOther.trim() ? ts("need.other") : null);
   const nameProblem = refuse(d.name) ?? ((left.name || (tried && need === "name")) && !d.name.trim() ? ts("need.name") : null);

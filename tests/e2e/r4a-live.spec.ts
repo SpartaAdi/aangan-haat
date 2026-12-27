@@ -131,7 +131,7 @@ test("R4a-20 · a neighbour, never signed in: “I teach dance at home” → se
   const b = biz();
   expect(state(b.id)).toBe("draft true false");
   expect(sql(`select count(*) from public.business where owner_id = '${uuid(id)}'`)).toBe("1");
-  expect(sql(`select name || '|' || array_to_string(days, ',') || '|' || start_time || '|' || end_time || '|' || age_band || '|' || capacity || '|' || fee_amount || '|' || fee_cycle from public.batch where business_id = '${b.id}'`)).toBe("Dance|1,3,5|17:00:00|18:00:00|5-7|12|1500|monthly");
+  expect(sql(`select name || '|' || array_to_string(days, ',') || '|' || start_time || '|' || end_time || '|' || age_band || '|' || capacity || '|' || fee_amount || '|' || fee_cycle from public.batch where business_id = '${b.id}'`)).toBe("Dance|1,3,5|17:00|18:00|5-7|12|1500|monthly");
   expect(sql(`select count(*) from public.business_photo where business_id = '${b.id}' and status = 'pending'`)).toBe("2");
   expect(b.host_answers).toEqual({ smoke_free: true, pets: false, air_purifier: false, camera: false, first_aid: false, separate_area: false, parents_watch: false });
   expect(sql(`select version || '|' || locale || '|' || (accepted_at > now() - interval '5 minutes') from public.host_agreement_acceptance where profile_id = '${uuid(id)}'`)).toBe("launch-1|en|true");
@@ -150,9 +150,10 @@ test("R4a-20 · a neighbour, never signed in: “I teach dance at home” → se
   await expect(p.getByTestId("whats-left")).toHaveCount(0);
   for (const k of ["page", "photos", "flat"]) await expect(p.getByTestId(`checking-${k}`)).toBeVisible();
   expect(force(id, b.id), "not even past the screens").toThrow(/checklist not done/);
-  // Set-up has nothing left to ask; its address says so instead of starting again.
+  // Set-up has nothing left to ask: its address opens the page itself instead of starting again.
   await p.goto("/onboarding/setup");
-  await expect(p.getByTestId("setup-sent")).toBeVisible();
+  await p.waitForURL("**/host");
+  await expect(p.getByTestId("draft-state")).toHaveAttribute("data-state", "sent");
 });
 
 test("R4a-21 · Aditya's yes → the ready message in the host's language → his note → Go live → one thing to do", { tag: "@critical" }, async ({ browser, baseURL }) => {
@@ -312,7 +313,7 @@ test("R4a-24 · another host never sees a draft, its photos or its paper", { tag
   const as = (query: string) => sql(`begin; set local role authenticated; set local request.jwt.claims = '${claims}'; ${query}; rollback;`);
   expect(as(`select count(*) from public.business where id = '${h.biz.id}'`)).toBe("0");
   expect(as(`select count(*) from public.business_photo where business_id = '${h.biz.id}'`)).toBe("0");
-  expect(as(`select count(*) from public.verification_request where profile_id = '${uuid(h.id)}'`)).toBe("0");
+  expect(as("select count(*) from public.verification_request")).toBe("0");
   expect(as("select public.my_setup()")).toBe("[]");
   expect(force(x.id, h.biz.id)).toThrow(/not your page/);
   await x.context.close();
@@ -370,4 +371,107 @@ test("R4a-26 · Download my data: the Host Agreement tick, the food declaration 
   for (const secret of [`Nisha${RUN}`, `Nisha sweets ${RUN}`, "99999999999999", digits(other.mobile)]) expect(text).not.toContain(secret);
   await cook.context.close();
   await other.context.close();
+});
+
+test("R4a-27 · sending with no connection, or while the agreement changes: nothing is lost, nothing goes twice, and a new text asks for a new tick", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const h = await fastSignIn(browser, baseURL!, "Usha", "Rao", true);
+  const p = h.page;
+  await beforeSignIn(p, "class");
+  await sendFlat(p);
+  await onStep(p, "send");
+  await settled(p);
+  const words = "I have taught Kathak at home for six years. Small groups.";
+  await p.locator("textarea[name=text]").fill(words);
+  await p.getByTestId("host-agreement-tick").check();
+  const agreed = () => sql(`select count(*) from public.host_agreement_acceptance where profile_id = '${uuid(h.id)}'`);
+
+  // The lift: no connection.
+  await h.context.setOffline(true);
+  await p.getByTestId("setup-send").click();
+  await expect(p.getByText("Not sent yet. Check your internet and tap again. Your words are still here.")).toBeVisible();
+  await expect(p.locator("textarea[name=text]")).toHaveValue(words);
+  await expect(p.getByTestId("host-agreement-tick")).toBeChecked();
+  expect(pageOf(h.id).sent_at).toBeNull();
+  await h.context.setOffline(false);
+
+  // The text on this phone is an older one than the one in force: not accepted, nothing stored, and the box is empty again.
+  await p.route("**/onboarding/setup**", async (r) => {
+    const body = r.request().postData();
+    if (r.request().method() === "POST" && body?.includes("launch-1")) await r.continue({ postData: body.replace("launch-1", "launch-0") });
+    else await r.continue();
+  });
+  await p.getByTestId("setup-send").click();
+  await expect(p.getByText("The Host Agreement has changed. Read it and tick again.")).toBeVisible();
+  await expect(p.getByTestId("host-agreement-tick")).not.toBeChecked();
+  expect(agreed()).toBe("0");
+  expect(pageOf(h.id).sent_at).toBeNull();
+  await p.unroute("**/onboarding/setup**");
+  await tapTooEarly(p.getByTestId("setup-send"));
+  await expect(p.getByTestId("need-agreement")).toBeVisible();
+  await p.getByTestId("host-agreement-tick").check();
+  await p.getByTestId("setup-send").click();
+  await expect(p.getByTestId("setup-sent")).toBeVisible();
+  expect(agreed()).toBe("1");
+  expect(sql(`select bio from public.business where owner_id = '${uuid(h.id)}'`)).toBe(words);
+  expect(sql(`select count(*) from public.audit_log where actor_id = '${uuid(h.id)}' and action = 'page.sent'`)).toBe("1");
+  await h.context.close();
+});
+
+test("R4a-28 · without the 18+ tick and the terms there is no set-up, no page and no sending", { tag: "@critical" }, async ({ context, baseURL }) => {
+  test.setTimeout(90_000);
+  await returning(context, baseURL!);
+  const p = await context.newPage();
+  const mobile = randomMobile();
+  await p.goto("/onboarding/host");
+  await beforeSignIn(p, "class");
+  await p.waitForURL("**/signin**");
+  await settled(p);
+  await p.getByLabel("Mobile number").fill(mobile);
+  await p.getByRole("button", { name: "Send code by SMS" }).click();
+  await p.getByLabel("Enter the 6-digit code").fill(FAKE_SMS_CODE);
+  await p.waitForURL("**/signin/name");
+  const id = sql(`select id from auth.users where phone = '91${mobile}'`);
+  // The number is confirmed, the ticks aren't there: every way into set-up leads back to them.
+  for (const path of ["/onboarding/setup", "/onboarding/setup?s=send", "/host", "/host/today", "/host/photos"]) {
+    await p.goto(path);
+    await p.waitForURL("**/signin/name");
+  }
+  await settled(p);
+  await p.getByLabel("First name").fill("Meera");
+  await p.getByRole("button", { name: "Agree and continue" }).click({ force: true });
+  await expect(p).toHaveURL(/\/signin\/name/);
+  expect(sql(`select count(*) from public.business where owner_id = '${uuid(id)}'`)).toBe("0");
+  // Past the screens: a page put there by hand can't be sent either.
+  const page = uuid(sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience) values ('${uuid(id)}', 'class', 'dance', ${q(`No ticks ${RUN}`)}, 'tower', (select id from public.tower where code = 'B2'), '{5-7}') returning id`));
+  const claims = JSON.stringify({ sub: uuid(id), role: "authenticated" });
+  expect(() => sql(`begin; set local role authenticated; set local request.jwt.claims = '${claims}'; select public.business_send('${page}', 'launch-1', 'en'); rollback;`)).toThrow(/ERROR/);
+  expect(force(id, page)).toThrow(/ERROR/);
+  // What they answered before signing in still waits on the phone, for when they do tick.
+  expect(await p.evaluate(() => JSON.parse(localStorage.getItem("aangan.hostDraft.v1") ?? "null")?.type)).toBe("class");
+});
+
+test("R4a-29 · a safety report on one page stops “Go live” on the host's other page, until Aangan has looked", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const h = await sentPage(browser, baseURL!, "Nisha");
+  pageOk(h.biz.id);
+  photosOk(h.biz.id);
+  flatOk(h.id);
+  const other = newPage(h.id, "class", "yoga_fitness", `Nisha yoga ${RUN}`);
+  sql(`update public.business set status = 'paused', status_reason = 'child_safety' where id = '${other}'`);
+  const p = h.page;
+  for (const path of ["/host/today", "/host"]) {
+    await p.goto(`${path}?p=${h.biz.id}`);
+    await settled(p);
+    if (await p.getByTestId("go-live").count()) await p.getByTestId("go-live").first().click();
+    await settled(p);
+    expect(sql(`select status from public.business where id = '${h.biz.id}'`), path).toBe("draft");
+    await expect(p.locator("body"), path).toContainText("One of your pages is paused for child safety, so no page of yours can be published right now.");
+  }
+  expect(force(h.id, h.biz.id)).toThrow(/ERROR/);
+  sql(`update public.business set status = 'live', status_reason = null where id = '${other}'`);
+  await p.goto(`/host?p=${h.biz.id}`);
+  await p.getByTestId("go-live").click();
+  await expect(p.getByTestId("live-now")).toBeVisible();
+  await h.context.close();
 });

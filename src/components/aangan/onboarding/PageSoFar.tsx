@@ -4,7 +4,7 @@ import { CategoryIcon, categoryClasses } from "../CategoryIcon";
 
 /**
  * "Your page so far": grows on top from screen 2 on. Its height is kept from the start (one line for the name, one for
- * the facts), so nothing below it moves while someone types.
+ * the facts), so nothing below it moves while someone types. A page still called "Mehendi" doesn't say it twice.
  */
 export function PageSoFar({ category, over, name, empty, facts }: { category: CategoryKey; over: string; name: string; empty: string; facts: string[] }) {
   const c = categoryClasses[category];
@@ -16,7 +16,7 @@ export function PageSoFar({ category, over, name, empty, facts }: { category: Ca
       <div className="min-w-0 flex-1">
         <p className="text-small leading-tight text-ink-3">{over}</p>
         <p className={cn("mt-0.5 line-clamp-2 break-words font-display text-h2 leading-snug", name ? "text-ink" : "text-ink-3")}>{name || empty}</p>
-        <p className="min-h-[1.5em] break-words text-small text-ink-2">{facts.join(" · ")}</p>
+        <p className="min-h-[1.5em] break-words text-small text-ink-2">{facts.filter((f) => f !== name).join(" · ")}</p>
       </div>
     </section>
   );
