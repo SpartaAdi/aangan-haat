@@ -1,6 +1,6 @@
 "use client";
 
-import { SetupFoot } from "@/components/aangan/onboarding/SetupParts";
+import { SetupFoot } from "@/components/aangan/onboarding/SetupFoot";
 import { useNext } from "./Foot";
 
 /** "Next" for a screen that has saved everything already (photos, a flat paper that was sent). */

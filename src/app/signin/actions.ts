@@ -12,7 +12,8 @@ import { auth, currentStep, loadAccountFresh, readIntent } from "@/lib/auth/acco
 import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, STEP_PATH, TEXT_SIZE_COOKIE, safeNext, type SignInIntent } from "@/lib/auth/flow";
 import { CONSENT_VERSION, OPTIONAL_PURPOSES, hasRequiredConsent, type OptionalPurpose } from "@/lib/consent";
 import { contentProblem } from "@/lib/host/content";
-import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
+import { isDraftComplete, parseHostDraft } from "@/lib/onboarding/draft";
+import { parseResident } from "@/lib/onboarding/resident";
 import { saveHostSetup } from "@/lib/onboarding/save";
 import { getTokenVerifier } from "@/lib/adapters/phone-verify";
 import { allow, claimToken, clientIp, countEvent, countEventLater } from "@/lib/auth/phone-guard";

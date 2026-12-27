@@ -6,29 +6,29 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { SetupFoot, showNeed } from "@/components/aangan/onboarding/SetupParts";
+import { showNeed } from "@/components/aangan/onboarding/show-need";
 import { SetupSteps } from "@/components/aangan/onboarding/SetupSteps";
 import type { contentProblem } from "@/lib/host/content";
 import { asksAudience, type BusinessType } from "@/lib/onboarding/catalog";
-import { HOST_KEY, clearKey, isDraftComplete, loadHostDraft, newHostDraft, openAt, parseHostDraft, readyToSave, saveHostDraft, type HostDraft } from "@/lib/onboarding/local";
+import { isDraftComplete, loadHostDraft, newHostDraft, openAt, parseHostDraft, readyToSave, saveHostDraft, type HostDraft } from "@/lib/onboarding/draft";
+import { HOST_KEY, clearKey } from "@/lib/onboarding/store";
 import { audienceOf, emptyFirst, firstNeeds, signInRoad, stateMissing, stepOf, type Road, type Screen } from "@/lib/onboarding/setup";
 import { useStored } from "@/lib/onboarding/useStored";
 import { saveSetup } from "../setup/actions";
 import { basicsNeed } from "./steps/basics-need";
 import { Kind } from "./steps/Kind";
 
-// Each screen's code comes with the screen before it: nobody waits for it, and the first screen stays light.
-const loadBasics = () => import("./steps/Basics");
-const loadFirst = () => import("./steps/First");
-const loadPhotos = () => import("./steps/PhonePhotos");
-const loadStates = () => import("./steps/States");
+// The code of screens 2 to 5 comes in two files while screen 1 or 2 is read: nobody waits for it, and the first screen
+// stays light.
+const loadOne = () => import("./steps/one");
+const loadTwo = () => import("./steps/two");
 const blank = () => <div className="min-h-[60dvh]" aria-busy />;
-const Basics = dynamic(() => loadBasics().then((m) => m.Basics), { loading: blank });
-const First = dynamic(() => loadFirst().then((m) => m.First), { loading: blank });
-const PhonePhotos = dynamic(() => loadPhotos().then((m) => m.PhonePhotos), { loading: blank });
-const States = dynamic(() => loadStates().then((m) => m.States), { loading: blank });
-const SoFar = dynamic(() => import("./steps/SoFar").then((m) => m.SoFar), { loading: () => <div className="h-[5.25rem] rounded-card bg-surface shadow-card" aria-hidden /> });
-const AHEAD = [loadBasics, loadFirst, loadPhotos, loadStates];
+const Basics = dynamic(() => loadOne().then((m) => m.Basics), { loading: blank });
+const First = dynamic(() => loadOne().then((m) => m.First), { loading: blank });
+const PhonePhotos = dynamic(() => loadTwo().then((m) => m.PhonePhotos), { loading: blank });
+const States = dynamic(() => loadTwo().then((m) => m.States), { loading: blank });
+const SetupFoot = dynamic(() => loadOne().then((m) => m.SetupFoot));
+const SoFar = dynamic(() => loadOne().then((m) => m.SoFar), { loading: () => <div className="h-[5.25rem] rounded-card bg-surface shadow-card" aria-hidden /> });
 
 const SCREEN: Record<number, Screen> = { 1: "kind", 2: "basics", 3: "first", 4: "photos", 5: "states" };
 const at = (s: number) => `/onboarding/host?s=${s}`;
@@ -101,7 +101,7 @@ export function HostJourney({ road, events, fresh, prefill, homeTower, accountTo
   // The next screen's code, while this one is read. The word lists load with the first text box.
   const [check, setCheck] = useState<typeof contentProblem | null>(null);
   useEffect(() => {
-    void AHEAD[Math.max(0, step - 1)]?.().catch(() => undefined);
+    (step <= 1 ? loadOne() : loadTwo()).catch(() => undefined);
     if (step > 1) void import("@/lib/host/content").then((m) => setCheck(() => m.contentProblem), () => undefined);
   }, [step]);
 

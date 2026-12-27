@@ -7,7 +7,7 @@ import { Chip } from "@/components/aangan/Chip";
 import { Ask, boxClass } from "@/components/aangan/onboarding/SetupParts";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
 import { AUDIENCE, CATEGORIES, type AudienceBand, type BusinessType, type Category } from "@/lib/onboarding/catalog";
-import type { HostDraft } from "@/lib/onboarding/local";
+import type { HostDraft } from "@/lib/onboarding/draft";
 import { basicsNeed, type BasicsNeed } from "./basics-need";
 
 /**

@@ -3,9 +3,11 @@
  * Screens 1 to 5 work without an account (the answers stand on the phone, local.ts); after sign-in the page is saved and
  * the rest happens at /onboarding/setup.
  */
-import { toPaise } from "@/lib/food/rules";
-import { hostStateKeysFor, type HostAnswers, type HostStateKey } from "@/lib/host/rules";
+import { hostStateKeysFor, type HostAnswers, type HostStateKey } from "@/lib/host/state-keys";
+import { toPaise } from "@/lib/rules/money";
 import type { AudienceBand, BusinessType } from "./catalog";
+
+export { SETUP_PATH, setupSignIn, signInRoad } from "./setup-path";
 
 export const SCREENS = ["kind", "basics", "first", "photos", "states", "signin", "flat", "food", "send"] as const;
 export type Screen = (typeof SCREENS)[number];
@@ -28,15 +30,6 @@ export function stepOf(screen: Screen, type: BusinessType | null, road: Road): {
 export const roadCode = (r: Road) => `${r.guest ? "g" : ""}${r.flat ? "f" : ""}` || "0";
 export function parseRoad(v: unknown): Road | null {
   return typeof v === "string" && /^(0|gf?|f)$/.test(v) ? { guest: v.startsWith("g"), flat: v.endsWith("f") } : null;
-}
-
-export const SETUP_PATH = "/onboarding/setup";
-/** Where someone signs in from set-up, and which kind of page waits for them. */
-export const signInRoad = (type: BusinessType | null) => `${SETUP_PATH}${type ? `?k=${type}` : ""}`;
-/** The kind behind `next` when a sign-in is step 6 of set-up; null when it is any other sign-in. */
-export function setupSignIn(next: string | undefined): { type: BusinessType | null } | null {
-  const m = /^\/onboarding\/setup(?:\?k=(class|food|service|made|event))?$/.exec(next ?? "");
-  return m ? { type: (m[1] as BusinessType | undefined) ?? null } : null;
 }
 
 export const AGES = ["2-4", "5-7", "8-10", "11-13", "adults"] as const;

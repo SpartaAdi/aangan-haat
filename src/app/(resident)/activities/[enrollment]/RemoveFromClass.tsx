@@ -1,14 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
+import { ConfirmSheet } from "@/components/aangan/ConfirmSheetLazy";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { notify } from "@/lib/toast";
 import { leaveClass } from "../actions";
 
 // Vaul loads on first tap.
-const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
 /**
  * S9c C-1: "Remove us from this class" lives only here, at the bottom of the class page, behind a confirm. It used to

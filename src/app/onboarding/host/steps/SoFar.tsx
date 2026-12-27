@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 import { PageSoFar } from "@/components/aangan/onboarding/SetupParts";
 import { labelsFrom } from "@/lib/host/timings";
 import { TYPE_TO_CARD_CATEGORY, type Category } from "@/lib/onboarding/catalog";
-import type { HostDraft } from "@/lib/onboarding/local";
+import type { HostDraft } from "@/lib/onboarding/draft";
 import { batchWhen } from "@/lib/roster/format";
 import { endOf, firstToSave } from "@/lib/onboarding/setup";
-import { rupees, toPaise } from "@/lib/food/rules";
+import { rupees, toPaise } from "@/lib/rules/money";
 
 /** The host's own page, growing: only what they have answered, word for word what a neighbour will read. */
 export function SoFar({ d }: { d: HostDraft }) {

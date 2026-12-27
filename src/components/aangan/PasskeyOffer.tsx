@@ -2,7 +2,6 @@
 
 import { Fingerprint } from "lucide-react";
 import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { passkeyOfferCheck, passkeyRegisterFinish, passkeyRegisterStart } from "@/app/signin/passkey-actions";
 import { Button } from "@/components/ui/button";
@@ -11,9 +10,9 @@ import { track } from "@/lib/adapters/analytics/track";
 import { claim, mayAsk, notNow } from "@/lib/prompts/queue";
 import { platformPasskeyAvailable, rememberPasskeysHere, reportPasskeyEvent } from "@/lib/passkey/device";
 import { notify } from "@/lib/toast";
+import { BottomSheet } from "./BottomSheetLazy";
 
 // The sheet (Vaul) downloads only if the offer is actually going to show.
-const BottomSheet = dynamic(() => import("./BottomSheet").then((m) => m.BottomSheet), { ssr: false });
 
 function snoozed(): boolean {
   try {

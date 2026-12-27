@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { Account } from "@/lib/auth/account";
 import { contentProblem, contentRefused } from "@/lib/host/content";
 import { asksAudience, type Category } from "./catalog";
-import { isDraftComplete, type HostDraft } from "./local";
+import { isDraftComplete, type HostDraft } from "./draft";
 import { SETUP_PATH, firstToSave, nextScreen, roadCode } from "./setup";
 
 export type SetupState = {

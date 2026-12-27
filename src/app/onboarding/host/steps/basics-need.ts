@@ -1,4 +1,4 @@
-import type { HostDraft } from "@/lib/onboarding/local";
+import type { HostDraft } from "@/lib/onboarding/draft";
 
 export type BasicsNeed = "kind" | "other" | "name" | "tower";
 

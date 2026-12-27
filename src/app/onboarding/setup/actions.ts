@@ -10,7 +10,7 @@ import { PAGE_COOKIE } from "@/lib/host/load";
 import { BIO_MAX, BIO_MIN, hostStateKeysFor, type HostAnswers } from "@/lib/host/rules";
 import { cleanTimings, EN_LABELS, timingsLine, timingsValid, type Timings } from "@/lib/host/timings";
 import type { BusinessType, Category } from "@/lib/onboarding/catalog";
-import { parseHostDraft, readyToSave } from "@/lib/onboarding/local";
+import { parseHostDraft, readyToSave } from "@/lib/onboarding/draft";
 import { saveHostSetup } from "@/lib/onboarding/save";
 import { firstToSave, parseFirst } from "@/lib/onboarding/setup";
 import { createSupabaseServer } from "@/lib/supabase/server";

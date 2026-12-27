@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Chip } from "@/components/aangan/Chip";
-import { SetupFoot } from "@/components/aangan/onboarding/SetupParts";
+import { SetupFoot } from "@/components/aangan/onboarding/SetupFoot";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
 import { Button } from "@/components/ui/button";
 import { checkPicked, flatNo, METHODS, type Method } from "@/lib/verification/rules";
@@ -235,7 +235,7 @@ export function FlatForm({ initialTower, to }: { initialTower: string | null; /*
           busy={busy}
           problem={problem && !at ? t(`error.${problem}`) : null}
           onNext={() => !busy && form.current?.requestSubmit()}
-          later={busy ? undefined : { label: ts("later"), onClick: () => router.push(to) }}
+          later={busy || (preview && method && file) ? undefined : { label: ts("later"), onClick: () => router.push(to) }}
         />
       ) : (
         <Button type="submit" disabled={busy} aria-busy={busy}>

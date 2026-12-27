@@ -1,4 +1,5 @@
-import { setupSignIn, stepOf } from "@/lib/onboarding/setup";
+import { stepOf } from "@/lib/onboarding/setup";
+import { setupSignIn } from "@/lib/onboarding/setup-path";
 import { SetupSteps } from "./SetupSteps";
 
 /** R4a · Signing in on the way to a new page is one step of set-up: the same "Step 6 of 8" stands on top. */

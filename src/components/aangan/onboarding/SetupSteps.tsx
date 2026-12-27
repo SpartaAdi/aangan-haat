@@ -14,7 +14,7 @@ export function SetupSteps({ screen, step, total }: { screen: Screen | "sent"; s
   useEffect(() => track("setup_step", { step: screen }), [screen]);
   return (
     <div className="pt-1">
-      <p className="text-small font-semibold text-ink-2" data-testid="setup-step">
+      <p className="text-small font-semibold text-ink-2" data-testid="setup-step" data-screen={screen}>
         {t("stepOf", { step, total })}
       </p>
       <div className="mt-1.5 flex gap-1" aria-hidden>

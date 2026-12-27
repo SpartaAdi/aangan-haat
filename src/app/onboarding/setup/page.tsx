@@ -3,8 +3,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FlatForm } from "@/app/(resident)/profile/flat/FlatForm";
-import { PhotoManager } from "@/app/host/photos/PhotoManager";
 import { OnboardingBar } from "@/components/aangan/onboarding/OnboardingBar";
 import { PhotoSending } from "@/components/aangan/onboarding/PhotoSending";
 import { PageSoFar } from "@/components/aangan/onboarding/SetupParts";
@@ -27,12 +25,8 @@ import { loadBatches } from "@/lib/roster/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFlatView } from "@/lib/verification/load";
 import { PhotoRules } from "../host/steps/PhotoRules";
-import { FirstStep } from "./FirstStep";
-import { FoodStep } from "./FoodStep";
-import { JustNext } from "./JustNext";
 import { Preview } from "./Preview";
-import { SendStep } from "./SendStep";
-import { StatesStep } from "./StatesStep";
+import { FirstStep, FlatStep, FoodStep, JustNext, PhotosStep, SendStep, StatesStep } from "./Steps";
 
 export const metadata = { title: "Your new page" };
 export const dynamic = "force-dynamic";
@@ -108,7 +102,7 @@ async function Photos({ page, state, to }: { page: MyPage; state: SetupState; to
   return (
     <div className="space-y-4" data-need="photos">
       <PhotoRules />
-      <PhotoManager pageId={page.id} photos={views} paused={false} />
+      <PhotosStep pageId={page.id} photos={views} paused={false} />
       {views.length < PHOTO_MIN && <PhotoRules.Ideas />}
       <JustNext to={to} need={state.left.includes("photos") ? t("need.photos", { n: PHOTO_MIN - state.photos }) : null} />
     </div>
@@ -137,7 +131,7 @@ async function Flat({ account, page, to }: { account: Account; page: MyPage; to:
           {t("rejectedBody", { reason: t(`reason.${view.reason}`) })} {view.note && t("note", { note: view.note })}
         </p>
       )}
-      <FlatForm initialTower={account.profile.tower?.code ?? page.tower?.code ?? null} to={to} />
+      <FlatStep initialTower={account.profile.tower?.code ?? page.tower?.code ?? null} to={to} />
       <p className="text-small text-ink-3">{t("privacy")}</p>
     </>
   );

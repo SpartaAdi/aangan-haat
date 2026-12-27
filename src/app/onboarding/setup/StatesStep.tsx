@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SetupFoot } from "@/components/aangan/onboarding/SetupParts";
+import { SetupFoot } from "@/components/aangan/onboarding/SetupFoot";
 import type { HostAnswers } from "@/lib/host/rules";
 import type { BusinessType } from "@/lib/onboarding/catalog";
 import { stateMissing } from "@/lib/onboarding/setup";

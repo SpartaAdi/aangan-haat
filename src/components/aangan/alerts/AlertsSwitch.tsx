@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { alertsDeviceState, alertsOff, alertsOn, sendTestAlert, type TestAlertResult } from "@/app/alerts/actions";
@@ -10,8 +9,8 @@ import { mayAsk } from "@/lib/prompts/queue";
 import { notify } from "@/lib/toast";
 import { Switch } from "../Switch";
 import { AlertsCard, alertsSnoozed, rememberAlertsOn, type AlertsMode } from "./AlertsCard";
+import { IosInstallSheet } from "./IosInstallSheetLazy";
 
-const IosInstallSheet = dynamic(() => import("./IosInstallSheet").then((m) => m.IosInstallSheet), { ssr: false });
 
 type State = "loading" | "notSetUp" | "unsupported" | "ios" | "denied" | "on" | "off";
 

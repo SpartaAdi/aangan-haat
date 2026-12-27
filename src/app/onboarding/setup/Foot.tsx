@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { showNeed } from "@/components/aangan/onboarding/SetupParts";
+import { showNeed } from "@/components/aangan/onboarding/show-need";
 import type { ContentProblem } from "@/lib/host/content";
 
 type Answer = { ok: true } | { ok: false; problem: string; content?: ContentProblem };
