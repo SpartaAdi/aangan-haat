@@ -55,6 +55,16 @@ export async function adminSetPhotoReview(mode: "pre" | "post"): Promise<Result>
   return { ok: true };
 }
 
+/** R4a · "Page is fine": the yes to the page's words. Without it a new page can't go live (business_publish asks). */
+export async function adminPageOk(id: string): Promise<Result> {
+  if (!UUID.test(String(id))) return { ok: false, problem: "failed" };
+  if (!(await gateOk())) return { ok: false, problem: "not_admin" };
+  const { error } = await (await createSupabaseServer()).rpc("admin_page_ok", { p_business: id });
+  if (error) return { ok: false, problem: error.code === "42501" ? "not_admin" : "failed" };
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
 /** S13e · the two switches. Off stops saving and showing in the database itself; nothing is deleted. */
 export async function adminTrustSet(key: "ratings" | "recommendations", on: boolean): Promise<Result> {
   if ((key !== "ratings" && key !== "recommendations") || typeof on !== "boolean") return { ok: false, problem: "failed" };

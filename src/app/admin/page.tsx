@@ -4,7 +4,7 @@ import { StatTile } from "@/components/aangan/StatTile";
 import { loadGrievances } from "@/lib/admin/grievances";
 import { loadHostBoard } from "@/lib/admin/host-board";
 import { loadAdminGate } from "@/lib/admin/session";
-import { adminT as t } from "@/lib/admin/t";
+import { adminST as ts, adminT as t } from "@/lib/admin/t";
 import { requestNow, span } from "@/lib/admin/ui";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -21,6 +21,8 @@ type Dash = {
   grievances_open: number;
   grievances_overdue: number;
   photos_waiting: number;
+  /** R4a: pages a host sent that wait for "Page is fine". */
+  pages_sent?: number;
   photos_waiting_overdue: number;
   photos_new_post: number;
   pages_live: number;
@@ -123,6 +125,7 @@ export default async function AdminHome() {
       <section className="space-y-3">
         <h2 className="font-display text-h2 text-ink">{t("home.pages")}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="dash-pages">
+          <Link href="/admin/pages#check" className="pressable relative block h-full rounded-card"><StatTile value={n(d.pages_sent)} label={ts("home.pagesToCheck")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
           <Link href="/admin/photos" className="pressable relative block h-full rounded-card"><StatTile value={n(d.photos_waiting)} label={t("home.tile.photosWaiting")} tone={d.photos_waiting_overdue ? "warn" : "default"} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
           <Link href="/admin/photos" className="pressable relative block h-full rounded-card"><StatTile value={n(d.photos_new_post)} label={t("home.tile.photosNew")} className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>
           <Link href="/admin/pages" className="pressable relative block h-full rounded-card"><StatTile value={n(d.pages_live)} label={t("home.tile.pagesLive")} tone="success" className="h-full pe-8" /><ChevronRight aria-hidden className="absolute end-3 top-4 size-5 text-ink-3" /></Link>

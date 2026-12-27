@@ -11,6 +11,7 @@ import { adminT as t } from "@/lib/admin/t";
 import { readImportFile } from "@/lib/concierge/files";
 import { applyExisting, failedRowCount, parseSheet, type DraftInput, type ParseResult, type RowProblem } from "@/lib/concierge/parse";
 import { COLUMNS } from "@/lib/concierge/template";
+import { loadPageChecks } from "@/lib/admin/page-checks";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -221,12 +222,12 @@ export async function adminClaimLink(businessId: string): Promise<MessageResult>
 }
 
 /** WhatsApp a requester / complainant / host (S13g1), in their language. The phone opening is audited with its reason. */
-export async function adminContact(kind: "help_request" | "grievance" | "host", id: string): Promise<MessageResult> {
-  if (!UUID.test(String(id)) || (kind !== "help_request" && kind !== "grievance" && kind !== "host")) return fail("failed", t("common.failed"));
+export async function adminContact(kind: "help_request" | "grievance" | "host" | "page_ready", id: string): Promise<MessageResult> {
+  if (!UUID.test(String(id)) || !["help_request", "grievance", "host", "page_ready"].includes(kind)) return fail("failed", t("common.failed"));
   if (!(await gateOk())) return notAdmin();
   const supabase = await createSupabaseServer();
   // Context for the greeting (no phone in these lists).
-  let reason: "reply_request" | "confirm_claim" | "reply_grievance" | "host_help" = "reply_grievance";
+  let reason: "reply_request" | "confirm_claim" | "reply_grievance" | "host_help" | "page_ready" = "reply_grievance";
   let build: (tr: ReturnType<typeof translator>, name: string, locale: string) => string;
   if (kind === "help_request") {
     const [open, done] = await Promise.all([supabase.rpc("admin_request_list", { p_open: true }), supabase.rpc("admin_request_list", { p_open: false })]);
@@ -243,13 +244,21 @@ export async function adminContact(kind: "help_request" | "grievance" | "host", 
     if (!page) return fail("gone", t("common.failed"));
     reason = "host_help";
     build = (tr, name) => tr("wa.hostHelp", { name, business: page.name });
+  } else if (kind === "page_ready") {
+    // R4a: only when everything is through, asked again now.
+    const page = (await loadPageChecks())?.find((x) => x.id === id && x.state.ready);
+    if (!page) return fail("gone", t("common.failed"));
+    reason = "page_ready";
+    // Today has the "Go live" button; an event page has no Today yet, there it is My page.
+    const link = `${await appOrigin()}${page.type === "event" ? "/host" : "/host/today"}`;
+    build = (tr, name) => tr("wa.pageReady", { name, page: page.name, link });
   } else {
     const { data } = await supabase.rpc("admin_grievance_list");
     const g = ((data ?? []) as { id: string; ref: number }[]).find((x) => x.id === id);
     if (!g) return fail("gone", t("common.failed"));
     build = (tr, name) => tr("wa.grievance", { name, ref: String(g.ref).padStart(4, "0") });
   }
-  const { data, error } = await supabase.rpc("admin_contact_phone", { p_kind: kind, p_id: id, p_reason: reason });
+  const { data, error } = await supabase.rpc("admin_contact_phone", { p_kind: kind === "page_ready" ? "host" : kind, p_id: id, p_reason: reason });
   if (error) return error.code === "42501" ? notAdmin() : fail("failed", t("common.failed"));
   const c = ((data ?? []) as { phone: string; first_name: string | null; locale: string | null }[])[0];
   if (!c?.phone) return fail("no_phone", t("common.noPhone"));

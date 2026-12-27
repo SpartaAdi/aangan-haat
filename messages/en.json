@@ -672,7 +672,8 @@
       "request": "Hi {name}, this is Aditya from Aangan Haat, about your request “{kind}”: ",
       "claimConfirm": "Hi {name}, this is Aditya from Aangan Haat. You asked us to confirm that “{business}” is your business. ",
       "grievance": "Hi {name}, this is Aditya from Aangan Haat, about your complaint G-{ref}: ",
-      "hostHelp": "Hi {name}, this is Aditya from Aangan Haat, about your page “{business}”. Can I help with anything? "
+      "hostHelp": "Hi {name}, this is Aditya from Aangan Haat, about your page “{business}”. Can I help with anything? ",
+      "pageReady": "Hi {name}, your page “{page}” on Aangan Haat is ready. Open it and tap Go live: {link}\nAditya"
     }
   },
   "claim": {

@@ -672,7 +672,8 @@
       "request": "नमस्ते {name}, मैं Aditya, Aangan Haat से — आपकी रिक्वेस्ट “{kind}” के बारे में: ",
       "claimConfirm": "नमस्ते {name}, मैं Aditya, Aangan Haat से। आपने कन्फ़र्म करने को कहा था कि “{business}” आपका बिज़नेस है। ",
       "grievance": "नमस्ते {name}, मैं Aditya, Aangan Haat से — आपकी शिकायत G-{ref} के बारे में: ",
-      "hostHelp": "नमस्ते {name}, मैं Aditya, Aangan Haat से, आपके पेज “{business}” के बारे में। किसी चीज़ में मदद चाहिए? "
+      "hostHelp": "नमस्ते {name}, मैं Aditya, Aangan Haat से, आपके पेज “{business}” के बारे में। किसी चीज़ में मदद चाहिए? ",
+      "pageReady": "नमस्ते {name}, Aangan Haat पर आपका पेज “{page}” तैयार है। इसे खोलें और “लाइव करें” दबाएँ: {link}\nAditya"
     }
   },
   "claim": {
