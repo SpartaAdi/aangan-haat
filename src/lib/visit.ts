@@ -7,6 +7,7 @@
 import { getAnalytics } from "@/lib/adapters/analytics";
 import { tidyOpened } from "@/lib/opened";
 import { watchVisit } from "@/lib/prompts/queue";
+import { tidyScreens } from "@/lib/saved-screens";
 import { screenName } from "@/lib/screen-name";
 import { passed } from "@/lib/trials/from";
 import { tidyTrial } from "@/lib/trials/kept";
@@ -18,6 +19,7 @@ export function arrived(pathname: string): void {
   document.documentElement.dataset.screen = screenName(pathname);
   tidyOpened();
   tidyTrial();
+  tidyScreens().catch(() => {}); // the mark stays, so the next screen tries again
   passed(pathname);
   if (watching) return;
   watching = true;

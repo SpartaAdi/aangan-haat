@@ -15,7 +15,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 type Sent = { sub?: string; kind?: string; from?: string; to?: string; error?: string };
 
 /**
- * S11a Part F · My activities › Your tiffin: the plan from the cook's kitchen, upcoming skips / pauses, and a form to
+ * S11a Part F · My classes › Your tiffin: the plan from the cook's kitchen, upcoming skips / pauses, and a form to
  * send one. A notice to the cook, never an order. After sending: "Also tell on WhatsApp" with the message pre-filled
  * (Copy + Share, locked rule 3). Only the subscriber's own rows reach here (tiffin_mine; never the flat).
  */

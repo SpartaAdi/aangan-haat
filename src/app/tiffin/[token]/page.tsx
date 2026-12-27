@@ -16,7 +16,7 @@ const PROBLEMS = ["invalid", "expired", "own", "busy"] as const;
 /**
  * /tiffin/<link> (S11a Part F): a tiffin subscriber opens the link the cook sent on WhatsApp. Signed out → sign in
  * first (nothing about the kitchen is shown before that). Signed in → one tap links this subscription to them; it then
- * lives in My activities. The link works once (the database forgets it after use). Same pattern as /claim.
+ * lives in My classes. The link works once (the database forgets it after use). Same pattern as /claim.
  */
 export default async function TiffinJoinPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ r?: string }> }) {
   const [{ token }, sp, t, account] = await Promise.all([params, searchParams, getTranslations("food"), accountOrGuest()]);

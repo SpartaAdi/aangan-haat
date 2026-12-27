@@ -8,14 +8,13 @@ import { nthKey } from "@/lib/attendance/nth";
 import { indiaMinutes, toMinutes } from "@/lib/attendance/rules";
 import { dayDate, dayMonth } from "@/lib/attendance/format";
 import { childDays, feeLines, noteToday, staleAt, type ChildDay as Day, type Kid, type MyDay } from "@/lib/day/rules";
-import { monthWord } from "@/lib/fees/format";
 import { labelsFrom, timeRange } from "@/lib/host/timings";
 import { batchWhen } from "@/lib/roster/format";
-import { formatINR } from "@/lib/rules/format";
 import { cn } from "@/lib/utils";
 import { dayWord, type WeekLine } from "@/lib/week/rules";
 import { DayAction } from "./DayAction";
-import { PayButton } from "./PayButton";
+import { FeeRows } from "./FeeRows";
+import { nameOf } from "./name";
 import { StayFresh } from "./StayFresh";
 
 /** Fees on Home before "n more" (every one of them stands on My classes). */
@@ -35,7 +34,6 @@ export async function ChildDay({ day, week, locale, home = false }: { day: MyDay
   if (!days.length && !fees.length && !(home && day.asks)) return null;
   const [t, tw] = await Promise.all([getTranslations("day"), getTranslations("week")]);
   const who = nameOf(t);
-  const shown = home ? fees.slice(0, HOME_FEES) : fees;
   const ends = staleAt(week, day.today);
   return (
     <section aria-label={t("label")} className="space-y-2.5" data-testid="child-day">
@@ -62,45 +60,11 @@ export async function ChildDay({ day, week, locale, home = false }: { day: MyDay
           <span className="shrink-0 text-body font-bold text-lead-ink underline underline-offset-4">{t("answer")}</span>
         </Link>
       )}
-      {shown.length > 0 && (
-        <ul className="space-y-2" data-testid="day-fees">
-          {shown.map((f) => {
-            const amount = formatINR(f.amount, locale);
-            const month = monthWord(f.period, day.today, locale);
-            const of = [who(f.kid), f.kid.batch, f.kid.page].join(" · ");
-            return (
-              <li key={`${f.kid.id} ${f.period}`} className="flex items-center gap-3 rounded-card bg-wait py-2.5 pr-2.5 pl-4" data-testid="day-fee" data-period={f.period}>
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-body-strong text-ink">{t("fee", { month, amount })}</span>
-                  <span className="line-clamp-2 break-words text-small text-ink-2">{of}</span>
-                </span>
-                <PayButton
-                  enrollment={f.kid.id}
-                  period={f.period}
-                  title={f.kid.host ? t("payTitle", { amount, host: f.kid.host }) : t("fee", { month, amount })}
-                  note={`${month} · ${of}`}
-                  label={t("pay")}
-                  aria={t("payLabel", { amount, child: who(f.kid), month })}
-                />
-              </li>
-            );
-          })}
-          {fees.length > shown.length && (
-            <li>
-              <Link href="/activities" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="day-more-fees">
-                {t("moreFees", { n: fees.length - shown.length })}
-              </Link>
-            </li>
-          )}
-        </ul>
-      )}
+      {fees.length > 0 && <FeeRows day={day} locale={locale} most={home ? HOME_FEES : undefined} />}
       <StayFresh inMin={ends ? Math.max(toMinutes(ends) - indiaMinutes(), 0) : null} />
     </section>
   );
 }
-
-type T = Awaited<ReturnType<typeof getTranslations<"day">>>;
-export const nameOf = (t: T) => (k: Kid) => k.child?.trim() || (k.age_band === "adults" ? t("you") : t("childAges", { band: k.age_band.replace("-", "–") }));
 
 /** "Tomorrow", "Mon": the week is never longer than six days ahead. */
 export function nextWhen(l: WeekLine, today: string, locale: Locale, tomorrow: string): string {
@@ -118,19 +82,19 @@ async function Today({ d, day, week, locale, one }: { d: Day; day: MyDay; week: 
   const moved = !l.off && l.kind === "class" && (kid.start !== kid.usual_start || kid.end !== kid.usual_end);
   const kind = l.kind === "extra" ? ts("n1") : l.kind === "slot" ? ts(nthKey(l.n ?? 1)) : null;
   const L = labelsFrom((k, v) => tw(k as never, v as never));
-  const note = "break-words text-body text-lead-sub";
+  const changes = l.off || moved || kind || kid.new || d.off.length > 0;
   return (
-    <div className={cn("space-y-3 py-4", one ? "" : "first:pt-3.5 last:pb-3.5")} data-testid="day-kid" data-kid={kid.id}>
-      <Link href={`/activities/${kid.id}`} prefetch={false} className="pressable block space-y-0.5" data-testid="day-open">
+    <div className={one ? "space-y-3 py-4" : "flex flex-wrap items-center gap-x-3 gap-y-2 py-3.5"} data-testid="day-kid" data-kid={kid.id}>
+      <Link href={`/activities/${kid.id}`} prefetch={false} className={cn("pressable block space-y-0.5", !one && "min-w-0 flex-[1_1_11em]")} data-testid="day-open">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-small font-bold text-lead-sub">
           <span className="min-w-0 break-words" data-testid="day-when">{l.off ? t("cancelled", { time }) : t("today", { time })}</span>
           {d.more > 0 && <span data-testid="day-more">{t("more", { n: d.more })}</span>}
         </span>
         <span className={cn("line-clamp-3 break-words font-display leading-tight font-bold text-white", one && name.length <= 16 ? "text-display" : "text-h1")}>{name}</span>
-        <span className={cn("block", note)} data-testid="day-class">{[kid.batch, kid.page, kid.host].filter(Boolean).join(" · ")}</span>
+        <span className={cn("break-words text-lead-sub", one ? "block text-body" : "line-clamp-3 text-small")} data-testid="day-class">{[kid.batch, kid.page, kid.host].filter(Boolean).join(" · ")}</span>
       </Link>
-      {(l.off || moved || kind || kid.new || d.off.length > 0) && (
-        <div className="space-y-1 text-body font-semibold text-white" data-testid="day-changes">
+      {changes && (
+        <div className="order-last w-full space-y-1 text-body font-semibold text-white" data-testid="day-changes">
           {l.off && (
             <p className="flex items-start gap-2">
               <CalendarX className="mt-0.5 size-5 shrink-0" aria-hidden />
@@ -145,13 +109,13 @@ async function Today({ d, day, week, locale, one }: { d: Day; day: MyDay; week: 
           {kid.new && <p className="break-words">{tw("fromDayTimes", { date: dayDate(kid.new.from, locale), when: batchWhen(kid.days, kid.new.start, kid.new.end, L, kid.new.day_times) })}</p>}
         </div>
       )}
-      {!l.off && <KidAction kid={kid} day={day} week={week} locale={locale} name={name} onDark />}
+      {!l.off && <KidAction kid={kid} day={day} week={week} locale={locale} name={name} onDark small={!one} />}
     </div>
   );
 }
 
 /** "Can't come?" for one child in one class, or what was already told with the way back. Also on the class page. */
-export async function KidAction({ kid, day, week, locale, name, onDark = false, page = false, after }: { kid: Kid; day: Pick<MyDay, "today" | "parent">; week: WeekLine[]; locale: Locale; name: string; onDark?: boolean; /** The class page: leave can be sent on any day, and the notes stand in a list of their own. */ page?: boolean; after?: ReactNode }) {
+export async function KidAction({ kid, day, week, locale, name, onDark = false, page = false, small = false, after }: { kid: Kid; day: Pick<MyDay, "today" | "parent">; week: WeekLine[]; locale: Locale; name: string; onDark?: boolean; /** The class page: leave can be sent on any day, and the notes stand in a list of their own. */ page?: boolean; /** Beside the name, where two children share the card. */ small?: boolean; after?: ReactNode }) {
   const [t, tp, ta, tc] = await Promise.all([getTranslations("day"), getTranslations("parentClass"), getTranslations("attendance"), getTranslations("common")]);
   const n = noteToday(kid, day.today);
   const now = indiaMinutes();
@@ -203,7 +167,8 @@ export async function KidAction({ kid, day, week, locale, name, onDark = false, 
               text: t("cantCome"),
               aria: `${t("cantCome")} ${name}, ${kid.batch}`,
               look: cn(
-                "pressable flex min-h-[52px] w-full items-center justify-center rounded-card px-4 py-3 text-center text-body leading-tight font-bold",
+                "pressable flex items-center justify-center rounded-card text-center text-body leading-tight font-bold",
+                small ? "min-h-12 px-3.5 py-2" : "min-h-[52px] w-full px-4 py-3",
                 onDark ? (n && !page ? "border-[1.5px] border-white/40 text-white" : "bg-surface text-lead-ink") : "bg-brand-tint text-brand",
               ),
             }
@@ -220,6 +185,7 @@ export async function KidAction({ kid, day, week, locale, name, onDark = false, 
             }
           : null
       }
+      className={cn("space-y-2", small && n && "w-full")}
       after={after}
     />
   );

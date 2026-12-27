@@ -147,9 +147,11 @@ export function CantComeSheet({ open, onOpenChange, onTold, ...p }: Ask & { open
           </p>
           {n.kind !== "late" && (
             <div className="space-y-2">
-              <p className="text-body font-semibold text-ink-2">{t("reasonLabel")}</p>
+              <p className="flex flex-wrap items-baseline gap-x-2 text-body font-semibold text-ink-2">
+                {t("reasonLabel")}
+                <span className="text-small text-success-ink" aria-live="polite">{why}</span>
+              </p>
               <Reasons value={n.reason} onPick={(r) => void pick(r)} testId="notice-reason" label={t("reasonLabel")} />
-              <p className="min-h-5 text-small text-ink-2" aria-live="polite">{why}</p>
             </div>
           )}
           {wa && (
@@ -228,7 +230,8 @@ function Leave({ p, open, onOpenChange, busy, retry, onSend }: { p: Ask; open: b
       }
     >
       <div className="space-y-4 pb-2">
-        <div className="grid grid-cols-2 gap-3">
+        {/* Side by side where "Sun, 27 Dec" fits whole; under each other on a small phone with bigger text. */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5em,1fr))] gap-3 text-body">
           <DateField
             label={t("from")}
             labelClassName="block text-small font-semibold text-ink-2"

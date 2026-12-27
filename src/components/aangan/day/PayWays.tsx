@@ -1,7 +1,7 @@
 import { Check, Copy, IndianRupee } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { FeeItem } from "@/lib/fees/parent";
-import { useSlowWords } from "@/lib/slow";
+import { useSlowWords } from "@/lib/slow-words";
 import { cn } from "@/lib/utils";
 import { CopyUpi } from "./CopyUpi";
 import type { SaidWords } from "./fee-said";

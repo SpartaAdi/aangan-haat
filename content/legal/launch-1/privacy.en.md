@@ -80,7 +80,7 @@ We do **not** collect: a child's surname, date of birth, school, gender or photo
 
 **A child on a host's list.** A host can add a child (first name optional, and age group) with the parent's number. Until the parent confirms, the record is **host only**: only that host can see it, and the parent has no access. The host can send the parent a one-time invite link (it works for 30 days). When the parent signs in with that same mobile number and confirms, the record becomes **parent confirmed**: the parent can then see it, send notices and see fees. Confirming links every child on that host's list with the same parent number (for example brothers and sisters).
 
-**If you'd rather not be on a host's list,** tell the host, or ask us (section 8) and we will arrange removal with the host within 15 days. A confirmed parent can also tap "Remove us from this class" in My activities: the child is marked as left at once, and the record is cleaned up 90 days later (section 5).
+**If you'd rather not be on a host's list,** tell the host, or ask us (section 8) and we will arrange removal with the host within 15 days. A confirmed parent can also tap "Remove us from this class" in My classes: the child is marked as left at once, and the record is cleaned up 90 days later (section 5).
 
 **WhatsApp and UPI.** When you use a WhatsApp or UPI button, the message or payment goes through your own WhatsApp or UPI app. A UPI payment note contains the class, the month and the child's first name, so your UPI app and the banks see it. When we confirm your flat, we may tell you on WhatsApp, and that message includes your flat number.
 

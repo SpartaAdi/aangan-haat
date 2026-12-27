@@ -6,6 +6,7 @@ import { CANONICAL_ORIGIN_VALUE } from "@/lib/origin";
 import { PATH_HEADER } from "@/lib/perf/speed";
 import { buildCsp, cspEnvFromProcess, cspHeaderName, CSP_REPORT_PATH, makeNonce, NONCE_HEADER, STATIC_PATHS } from "@/lib/security/csp";
 import { AUTH_COOKIE_MAX_AGE, supabaseConfig } from "@/lib/supabase/config";
+import { SCREENS_COOKIE, screensMark } from "@/lib/saved-screens";
 
 /**
  * Runs before every page:
@@ -93,6 +94,7 @@ async function run(req: NextRequest): Promise<NextResponse> {
     url.search = "?expired=1";
     const out = NextResponse.redirect(url);
     for (const c of res.cookies.getAll()) out.cookies.set(c);
+    out.cookies.set(SCREENS_COOKIE, "1", screensMark(secure)); // R3b: signed out, so the saved screens go too
     return out;
   }
   return res;

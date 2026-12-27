@@ -15,7 +15,7 @@ const notes = () => import("./notes");
  * One part for both, so the sheet stays open while the card behind it learns the news. The sheet and everything that
  * talks to the server load on the tap; words and looks come ready from the server (KidAction in ChildDay.tsx).
  */
-export function DayAction({ ask, button, told, back, after }: {
+export function DayAction({ ask, button, told, back, after, className }: {
   ask: Ask;
   /** null = nothing to ask any more today (away already). */
   button: { text: string; aria: string; look: string } | null;
@@ -25,13 +25,14 @@ export function DayAction({ ask, button, told, back, after }: {
   back: { note: Notice; text: string; look: string; words: TakeBackWords } | null;
   /** Below, once something was sent on this screen and the sheet is closed (phone alerts, on the class page). */
   after?: ReactNode;
+  className: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState([false, 0] as [on: boolean, times: number]);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
-    <div className="space-y-2">
+    <div className={className}>
       {(told || back) && (
         <div className="flex flex-wrap items-center justify-between gap-x-4" data-testid="day-sent" data-kind={back?.note.kind} aria-live="polite">
           {told}

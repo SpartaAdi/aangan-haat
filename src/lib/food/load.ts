@@ -138,7 +138,7 @@ export async function loadTiffinRoster(supabase: SupabaseClient, businessId: str
   return data as TiffinRoster;
 }
 
-/** Resident: their own tiffins (never the flat), for My activities. */
+/** Resident: their own tiffins (never the flat), for My classes. */
 export async function loadTiffinMine(supabase: SupabaseClient): Promise<TiffinMine[]> {
   const { data, error } = await supabase.rpc("tiffin_mine");
   return error || !Array.isArray(data) ? [] : (data as TiffinMine[]);

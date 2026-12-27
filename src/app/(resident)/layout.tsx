@@ -5,7 +5,7 @@ import { loadAccount } from "@/lib/auth/account";
 import { hasHostToday } from "@/lib/host/load";
 
 /**
- * Home, Saved, My activities, Profile share the bottom nav, which stays put between taps.
+ * Home, My classes, Profile (and Saved, a chip on Home) share the bottom nav, which stays put between taps.
  * In host view, with a page that has a Today, the host bar shows instead.
  */
 export default async function ResidentLayout({ children }: { children: ReactNode }) {

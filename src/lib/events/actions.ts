@@ -31,7 +31,7 @@ export async function answerEvent(form: FormData): Promise<void> {
   redirect(`${eventPath(id)}?done=${going ? "going" : "interested"}`);
 }
 
-/** Neighbour: take the answer back (from the event, or from My activities). */
+/** Neighbour: take the answer back (from the event, or from My classes). */
 export async function cancelAnswer(form: FormData): Promise<void> {
   const id = form.get("event");
   const back = form.get("from") === "activities" ? "/activities" : isUuid(id) ? eventPath(id) : "/activities";

@@ -18,7 +18,7 @@ const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 
 /**
  * S9c Q1: Profile → Settings. The rarely used rows, one tap down: alerts (S10e: one switch), Face ID & fingerprint,
- * the admin console (admins only, P-5), the welcome screens again.
+ * the admin console (admins only, P-5).
  */
 export default async function SettingsPage() {
   const account = await accountOrGuest();

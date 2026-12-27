@@ -37,7 +37,7 @@ export function TrialRequests({ rows, locale, only }: { rows: HostTrial[]; local
       {group(t("waitingTitle"), waiting, "tr-waiting")}
       {group(t("afterTitle"), after, "tr-after")}
       {group(t("upcomingTitle"), upcoming, "tr-upcoming")}
-      {/* S13g1: nothing to answer or enrol: the class didn't take place. The parent sees it in My activities. */}
+      {/* S13g1: nothing to answer or enrol: the class didn't take place. The parent sees it in My classes. */}
       {group(t("classOff"), rows.filter((r) => r.off), "tr-off")}
     </div>
   );

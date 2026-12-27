@@ -29,5 +29,9 @@ export async function takeBack(enrollment: string, n: Notice, today: string, w: 
   return true;
 }
 
-/** Why, at a day the host marked absent (30 days, never over the host's own reason). */
-export const rowReason = (attendance: string, reason: Reason | null): Promise<boolean> => setAbsenceReason(attendance, reason).catch(() => false);
+/** Why, for a note the parent sent, or for a day the host marked absent (30 days, never over the host's own reason). It says how it went. */
+export async function tellWhy(on: { enrollment: string; note: Notice } | { attendance: string }, reason: Reason | null, w: { saved: string; cleared: string; failed: string; slow: SlowWords }): Promise<boolean> {
+  const ok = "note" in on ? (await tell(on.enrollment, { ...on.note, reason }, null, w.slow)).ok : await slowGuard(setAbsenceReason(on.attendance, reason), w.slow).catch(() => false);
+  void notify(ok ? (reason ? w.saved : w.cleared) : w.failed, { duration: ok ? 2000 : 4000 });
+  return ok;
+}

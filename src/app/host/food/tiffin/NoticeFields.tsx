@@ -5,7 +5,7 @@ import { input, label } from "../ui";
 
 type T = Awaited<ReturnType<typeof getTranslations<"food">>>;
 
-/** Skip (one date) or pause (from–to). Shared by the seller here and the subscriber in My activities. */
+/** Skip (one date) or pause (from–to). Shared by the seller here and the subscriber in My classes. */
 export function NoticeFields({ action, subs, today, t, submit }: { action: (f: FormData) => Promise<void>; subs: { id: string; name: string }[]; today: string; t: T; submit: string }) {
   return (
     <form action={action} className="mt-3 space-y-3" data-testid="notice-form">

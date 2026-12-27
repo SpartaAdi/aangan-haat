@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
+import { Bookmark } from "lucide-react";
 import Link from "next/link";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
 import { passkeyOfferDue } from "@/lib/auth/passkey-offer";
@@ -44,7 +45,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 export default async function HomePage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const view = parseView(sp);
-  const t = await getTranslations("home");
+  const [t, tn] = await Promise.all([getTranslations("home"), getTranslations("nav")]);
   const showGallery = isDevGalleryEnabled();
   // S8: the updates bell's count comes in the same round trip (null = no linked child → no bell).
   const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith("sb-")) && !!supabaseConfig();
@@ -95,17 +96,30 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <main className="tab-enter mx-auto max-w-lg px-4 pb-32">
         <Toran className="-mx-4 h-10 w-[calc(100%+2rem)]" />
         {/* S9c V-1: one greeting line, no hero card. */}
-        <h1 className="pt-3 font-display text-h1 text-ink [overflow-wrap:anywhere]" data-testid="home-greeting">
-          {first ? t("hello", { name: first }) : t("title")}
-        </h1>
+        <div className="flex items-center gap-3 pt-2">
+          <h1 className="min-w-0 flex-1 font-display text-h1 text-ink [overflow-wrap:anywhere]" data-testid="home-greeting">
+            {first ? t("hello", { name: first }) : t("title")}
+          </h1>
+          {/* R3b: Saved left the bar. Up here it is always in sight; at the end of the chips it was off the screen. */}
+          {account && (
+            <Link href="/saved" prefetch={false} data-testid="chip-saved" className="pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] border-line bg-surface px-3 text-small font-semibold text-ink">
+              <Bookmark className="size-5 shrink-0 text-brand" aria-hidden />
+              {tn("saved")}
+            </Link>
+          )}
+        </div>
         {!account && <p className="mt-1 text-body text-ink-2">{t("subtitle")}</p>}
         <HindiOffer />
-        {account && own && <ChildDay day={own[0]} week={own[1]} locale={(await getLocale()) as Locale} home />}
+        {account && own && (
+          <div className="mt-3 empty:hidden">
+            <ChildDay day={own[0]} week={own[1]} locale={(await getLocale()) as Locale} home />
+          </div>
+        )}
 
         <div className="mt-3 space-y-3">
           <SearchBox asking={asking} />
           <ViewSummary view={view} tower={viewerTower} />
-          <FeedControls view={view} chipCards={inChip} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} savedChip={!!account} />
+          <FeedControls view={view} chipCards={inChip} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} />
           {view.c && !hasFilters(view.f) && <Trending trending={trending} cards={inChip} kids={kids} saved={saved} back={back} />}
           {shown.length ? (
             <FeedList cards={shown} kids={kids} saved={saved} back={back} afterTwo={hostRow} />

@@ -15,7 +15,7 @@ export async function requireHostView(): Promise<void> {
   if (account && account.profile.last_mode !== "host") redirect("/");
 }
 
-/** A resident tab's main screen (Saved, My activities) in host view with a page that has a Today → host Today with the host bar. */
+/** A resident tab's main screen (Saved, My classes) in host view with a page that has a Today → host Today with the host bar. */
 export async function leaveIfHostView(): Promise<void> {
   const account = await loadAccount().catch(() => null);
   if (account && (await hasHostToday(account.profile.last_mode))) redirect("/host/today");

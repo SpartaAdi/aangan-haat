@@ -18,10 +18,7 @@ export function WhyPick({ on, value, words, label, testId }: { on: { enrollment:
     setNow(next);
     setBusy(true);
     try {
-      const [{ tell, rowReason }, { notify }] = await Promise.all([import("./notes"), import("@/lib/toast")]);
-      const ok = "note" in on ? (await tell(on.enrollment, { ...on.note, reason: next }, null, words.slow)).ok : await rowReason(on.attendance, next);
-      if (!ok) setNow(now);
-      void notify(ok ? (next ? words.saved : words.cleared) : words.failed, { duration: ok ? 2000 : 4000 });
+      if (!(await (await import("./notes")).tellWhy(on, next, words))) setNow(now);
     } catch {
       setNow(now);
     }
