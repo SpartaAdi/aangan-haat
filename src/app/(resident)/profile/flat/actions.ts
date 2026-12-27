@@ -39,7 +39,7 @@ export async function flatCheckStart(input: { tower: string; number: string; met
   }
 }
 
-/** Step 2 of 2: the file arrived → "Under review". The database checks the file really exists. */
+/** Step 2 of 2: the file arrived → "Being checked". The database checks the file really exists. */
 export async function flatCheckSubmit(requestId: string): Promise<{ ok: boolean }> {
   try {
     if (!/^[0-9a-f-]{36}$/i.test(requestId)) return { ok: false };

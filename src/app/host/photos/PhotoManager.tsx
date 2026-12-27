@@ -23,7 +23,7 @@ const chip = {
 
 /**
  * Her photos, top = cover. Add → shrink in the browser (two sizes, EXIF gone) → kept on the phone until they have
- * arrived → straight to the private review bucket via one-time links → "Under review" (or live in post mode).
+ * arrived → straight to the private review bucket via one-time links → "Being checked" (or live in post mode).
  * Order: up/down buttons (no drag: works with one thumb and a screen reader).
  */
 export function PhotoManager({ pageId, photos, paused }: { pageId: string; photos: PhotoView[]; paused: boolean }) {

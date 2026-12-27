@@ -59,7 +59,7 @@ export async function photoStart(hash: string, pageId: string): Promise<PhotoSta
   }
 }
 
-/** Step 2 of 2: both files arrived. Pre review → "Under review"; post review → live (files moved now). */
+/** Step 2 of 2: both files arrived. Pre review → "Being checked"; post review → live (files moved now). */
 export async function photoSubmit(photoId: string, width: number, height: number): Promise<{ ok: boolean; status?: "pending" | "live" }> {
   try {
     if (!UUID.test(photoId)) return { ok: false };
