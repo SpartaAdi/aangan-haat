@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { feeLines, type FeeLine, type MyDay } from "@/lib/day/rules";
 import { monthWord } from "@/lib/fees/format";
+import { payInfo } from "@/app/(resident)/activities/pay";
 import { SeeMore } from "@/components/aangan/SeeMore";
 import { formatINR } from "@/lib/rules/format";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export async function FeeRows({ day, locale, most, open }: { day: MyDay; locale:
           <span className={cn("break-words text-small text-ink-2", most ? "line-clamp-2" : "block")}>{of}</span>
         </span>
         <PayButton
+          info={payInfo}
           enrollment={f.kid.id}
           period={f.period}
           title={f.kid.host ? t("payTitle", { amount, host: f.kid.host }) : t("fee", { month, amount })}

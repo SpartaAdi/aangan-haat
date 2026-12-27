@@ -257,3 +257,9 @@ Made inside `launch-1` with Aditya's yes to these exact words (26 Dec 2026). Che
 2. **Privacy §2, the row about usage counts, one phrase more:** "a trial asked for, and whether the page was opened from a link". One fixed word (link, app or unknown), never which page, class or child. HI: "ट्रायल माँगा गया, और पेज लिंक से खुला या नहीं".
 
 **Not a change to a consent text:** when a trial request is waiting, the button under the two boxes says "Agree and send request" / "सहमत हूँ, रिक्वेस्ट भेजें" in place of "Agree and continue" (Aditya's condition, 26 Dec 2026). Its words were never part of the recorded version (`consent["launch-1"]`); the boxes, their sentences, their order and what is logged are the same.
+
+## R3b change to `launch-1` (27 Dec 2026), no re-accept
+Made inside `launch-1`, as approved with the plan (PLAN.md, the table of legal lines, and the brief for this run). Checked on Production the same day, by count only: no real residents (3 accounts, none new since 24 Dec). Nobody is asked again; no consent sentence, box, declaration line or saved yes is changed.
+1. **One name follows its screen.** Privacy §4, "If you'd rather not be on a host's list": "tap "Remove us from this class" in My activities" → "in My classes". The button, what it does and the 90 days are the same. The page is in English only today; the Hindi, for the record: "मेरी क्लास में 'हमें इस क्लास से हटाएँ' दबाएँ". LAWYER-CHECKS row 82.
+
+**Checked and not changed:** "Running late", "Absent today" and "On leave" keep these names, because Privacy uses them; they now stand in one sheet behind "Can't come?". The child's day on Home shows a parent only what "My classes" already showed them, so it needs no new line. The phone's saved copies of screens are now deleted at sign-out and when somebody signs in; that keeps less than before, and Privacy never promised to keep them.

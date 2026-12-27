@@ -519,3 +519,20 @@ None. No test id was added to the app; every test finds its button or text witho
 | 202 | An old link, the poster's code | r3a-trial › R3a2-17; poster | partial | A real camera, a link sent weeks ago: 202 |
 | – | A day that is gone, a lost answer, a double tap; an account that exists; email first | r3a-trial › R3a2-4, R3a2-6, R3a2-8, R3a2-9 (@critical) | auto | |
 | – | `trial_requested` carries link, app or unknown, and nothing else | r3a-trial › R3a2-13; unit adapters | auto | |
+
+## R3b · The parent's side (27 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 203 | Absent, late and on leave from Home, and taken back; the host is told once | r3b-day › R3b-1 to R3b-3 (@critical); parent-attendance (@critical) | partial | Whether a person finds it without help: 203 |
+| 204 | Pay from Home in two taps, "I've paid", Undo, paid meanwhile | r3b-day › R3b-4 to R3b-6 (@critical) | partial | A real UPI app opens only on a phone: 204 |
+| 205 | Near the start and after it only what is still true | unit day/rules; parent-attendance | partial | A phone that slept over the class: 205 |
+| 206 | Who sees the child's day: only the own parent; sign-out, Back, no internet, the next person | r3b-private › R3b-P1 to R3b-P5 (@critical) | partial | The installed app on a real iPhone: 206 |
+| 207 | On leave in the sheet | parent-attendance; r3b-day › R3b-1 (@critical) | partial | The real date wheel: 207 |
+| 208 | Tabs, Saved chip, old addresses | r3b-day › R3b-10; r3b-screens › R3b-15; s9b-mode | partial | Swiping back with a finger: 208 |
+| 209 | Addresses from older alerts | r3b-screens › R3b-15 | partial | An alert that is really old: 209 |
+| 210 | Longest names, Hindi, Bigger text at 320 px | r3b-screens › R3b-17; phone-layout | partial | Whether it is read at a glance: 210 |
+| – | A new time, a cancelled class, "2 more today", "From Mon", "Next: …"; what the host marked is what the parent sees | r3b-day › R3b-7 to R3b-9; pgTAP `r3b_my_day` | auto | |
+| – | Updates in order of need, only "present" folded; a year of unmarked fees | r3b-screens › R3b-12; r3b-day › R3b-19 | auto | |
+| – | Questions one at a time; Profile's eight rows; switches Off name nothing | r3b-screens › R3b-13, R3b-14, R3b-18 | auto | |
+| – | No price talk on an event that is over or cancelled (★ R1-a) | s13d1-events › R3b-11 (@critical) | auto | |

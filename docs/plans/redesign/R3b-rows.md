@@ -31,7 +31,7 @@ finished screens. "Same" = same words and behaviour. "Gone" = PLAN.md 19c or par
 | Trials: child or "For you", class, page, host, day and time; waiting, yes, no, no answer, cancelled, over, joined; address after a yes; what to bring; WhatsApp; cancel with a second question; "The class that day is cancelled", "Ask for another day" | Same, under its own heading |
 | Events you're going to (switch Off today) | Same, after the trials |
 | On the waitlist: class, child, "{host} will message you…", "… offered you a seat on …", Leave with a second question | Same, after the classes |
-| Your tiffin: plan, price, kitchen, next pauses, "No tiffin on…", take back | Same, under "Orders" |
+| Your tiffin: plan, price, kitchen, next pauses, "No tiffin on…", take back | Same, under its old heading "Your tiffin" (it says what it is; "Orders" would not) |
 | Your classes: child, batch, page · host, days and time, "From Mon, …", next extra or 2nd class, "You left on …" | Same facts, each class one row; new on the row: "Next: Today, 5 PM" and "Came to 8 of 9 marked classes" |
 | "Absent today" on the card, "Absent today · sent to {host}", Undo, "Not sent · Retry" | In "Can't come?" on the child's day, with take back and Retry |
 | Nobody and nothing: "No classes or orders yet", two tips, "Find something nearby" | Same |
@@ -86,7 +86,7 @@ finished screens. "Same" = same words and behaviour. "Gone" = PLAN.md 19c or par
 |---|---|
 | "Your account will be deleted on …" · "Keep my account" | Same, on top |
 | Guest: "You're looking around as a guest", Sign in | Same |
-| Name, tower, flat confirmed or not, Edit profile | Row 1: name and tower |
+| Name, tower, flat confirmed or not, Edit profile | Row 1: name, tower and "Edit profile" (the name stays: that screen also shows how you sign in) |
 | "Flat" row and its state | Row 2 |
 | Bigger text | Row 3, language and text size. Also in हिं A+ |
 | Settings → "Alerts" | Row 4, "Alerts", on or off |

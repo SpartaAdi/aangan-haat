@@ -31,8 +31,7 @@ await page.addInitScript(() => {
 await page.goto(base + "/", { waitUntil: "networkidle" });
 
 const TABS = [
-  ["Saved", "/saved"],
-  ["My activities", "/activities"],
+  ["My classes", "/activities"],
   ["Profile", "/profile"],
   ["Home", "/"],
 ];

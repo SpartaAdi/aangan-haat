@@ -4,14 +4,14 @@ import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { payInfo, type PayInfo } from "@/app/(resident)/activities/pay";
+import type { payInfo, PayInfo } from "@/app/(resident)/activities/pay";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
 import { PayWays } from "./PayWays";
 
 export type PayOf = { enrollment: string; period: string; title: string; note: string };
 
 /** R3b · Pay, from Home, My classes and Updates: one month of one child's fee, to one host. */
-export function PaySheet({ open, onOpenChange, enrollment, period, title, note }: PayOf & { open: boolean; onOpenChange: (o: boolean) => void }) {
+export function PaySheet({ open, onOpenChange, enrollment, period, title, note, take, ask }: PayOf & { open: boolean; onOpenChange: (o: boolean) => void; /** What was asked for with the finger-down. Given once, so an old answer is never shown again. */ take: () => Promise<PayInfo> | null; ask: typeof payInfo }) {
   const t = useTranslations("fees");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -21,7 +21,7 @@ export function PaySheet({ open, onOpenChange, enrollment, period, title, note }
   // Asked for once per opening, and again on "Try again". `onOpenChange` stays the same function (PayButton).
   useEffect(() => {
     let here = true;
-    payInfo(enrollment, period).then(
+    (take() ?? ask(enrollment, period)).then(
       (r) => {
         if (!here) return;
         if (r.state !== "done") return setInfo(r);
@@ -34,7 +34,7 @@ export function PaySheet({ open, onOpenChange, enrollment, period, title, note }
     return () => {
       here = false;
     };
-  }, [enrollment, period, attempt, onOpenChange, router]);
+  }, [enrollment, period, attempt, onOpenChange, router, take, ask]);
 
   return (
     <BottomSheet open={open} onOpenChange={onOpenChange} title={title} description={note}>
