@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, SlidersHorizontal } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
@@ -123,7 +123,10 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
             view={view}
             options={opts}
             groups={FILTER_GROUPS.map((g) => ({ group: g, label: t(`filters.group.${g}`) }))}
-          />
+          >
+            <SlidersHorizontal aria-hidden className="size-4" />
+            {t("filters.more")}
+          </MoreFilters>
           {visible.map((o) => {
             const on = isOn(view.f, o);
             return (

@@ -12,7 +12,7 @@ const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").th
 
 /**
  * S9c C-1: "Remove us from this class" lives only here, at the bottom of the class page, behind a confirm. It used to
- * sit on every card in My activities, easy to tap by mistake.
+ * sit on every card in My classes, easy to tap by mistake.
  */
 export function RemoveFromClass({ enrollment, batch }: { enrollment: string; batch: string }) {
   const t = useTranslations("myClasses");

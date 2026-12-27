@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase, noHorizontalOverflow } from "./helpers";
+import { animationsDone, hasLocalSupabase, noHorizontalOverflow } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
 
@@ -73,6 +73,8 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
 
   test("U3 · each row: the child's name on its own line; amount and its chip below it; no amount shown twice", async () => {
     const p = host.page;
+    // Measure the screen at rest: while it still slides in (220 ms), WebKit's rounding turns the 1 px below into 1.0004.
+    await animationsDone(p.locator("body"));
     for (const child of ["Aarav", "Bina"]) {
       const r = row(p, child);
       const shape = await r.evaluate((el) => {

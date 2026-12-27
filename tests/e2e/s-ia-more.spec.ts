@@ -151,6 +151,7 @@ test.describe("S-IA build · host More", () => {
   test("4 · Profile: no host rows; the account and privacy rows are the same as on More", async () => {
     const p = host.page;
     await p.goto("/profile");
+    await p.getByTestId("privacy-door").locator("summary").click(); // R3b: opens in place, as on More
     await expect(p.getByTestId("privacy-group")).toBeVisible();
     for (const id of ["page-card", "my-page-row", "more-insights", "more-tips", "advanced-card", "more-helpers"]) await expect(p.getByTestId(id), id).toHaveCount(0);
     const onProfile = await p.getByTestId("privacy-group").locator("a").allTextContents();

@@ -3,7 +3,7 @@
 ## Active context
 R3a part 2 is **merged (PR #57, `86d1eaa`, 27 Dec 2026 01:26 IST) and live since 01:28 IST**; a small repair PR for two tests follows it (tests and docs only). **No migration.** Two phrases in Privacy, both approved by Aditya on 26 Dec. The next step is **R3b · the parent's side**, in a fresh session, only when Aditya says so. Aditya's answers (26 Dec: "Go with the defaults, build R3a part 2") are in `PLAN.md`, at the top.
 
-**Way back if R3b looks wrong:** restore Vercel deployment `dpl_2Z2enU6XYr6cZeo9o9EZf5WeUtJY` (commit `86d1eaa`, this run).
+**Way back if R3b looks wrong:** restore Vercel deployment `dpl_HNjXPvK78WVV7FhzP66pYJufMAjs` (commit `11a8d45`, the test repair after this run; the same app as `dpl_2Z2enU6XYr6cZeo9o9EZf5WeUtJY`, commit `86d1eaa`).
 **Way back if this run looks wrong:** restore Vercel deployment `dpl_7TEmq6RmfPgxcRWhYGrXUwrRqhG9` (commit `44b7b88`, before this run). The database is the same as before, so the old app runs on it as it does today. A trial request that waits on somebody's phone at that moment is ignored by the old app and stays on that phone until the new app comes back or the browser's data is cleared; it never leaves the phone.
 
 ## Acceptance

@@ -1,11 +1,11 @@
-import { ALargeSmall, BellRing, Building2, CalendarDays, ChevronDown, FileText, Landmark, LayoutGrid, Lightbulb, LogOut, Megaphone, Plus, ShieldCheck, UserRound, Users } from "lucide-react";
+import { ALargeSmall, BellRing, Building2, CalendarDays, FileText, Landmark, LayoutGrid, Lightbulb, LogOut, Megaphone, Plus, ShieldCheck, UserRound, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ComponentProps, ReactNode } from "react";
 import { TextSizeSwitch, TowerEdit } from "@/app/(resident)/profile/ProfileControls";
 import { signOut } from "@/app/signin/actions";
-import { PrivacyRows, alertsRowNote } from "@/components/aangan/AccountGroups";
+import { PrivacyDoor, alertsRowNote } from "@/components/aangan/AccountRows";
 import { ListRow } from "@/components/aangan/ListRow";
 import { ModePill } from "@/components/aangan/ModePill";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
@@ -44,11 +44,10 @@ export default async function HostMorePage() {
   // Host view only: in resident view (or for a resident) Profile is the account screen.
   if (!account.profile.roles.includes("host") || account.profile.last_mode !== "host") redirect("/profile");
   // One wave, like Profile (S9b).
-  const [t, tp, tf, td, tpage, jar, flat, isAdmin, pages, features] = await Promise.all([
+  const [t, tp, tf, tpage, jar, flat, isAdmin, pages, features] = await Promise.all([
     getTranslations("hostMore"),
     getTranslations("profile"),
     getTranslations("flat"),
-    getTranslations("myData"),
     getTranslations("page"),
     cookies(),
     loadFlatView(account),
@@ -105,19 +104,7 @@ export default async function HostMorePage() {
           </li>
           <Row href="/profile/help" id="help" data-testid="help-row" icon={<FileText aria-hidden />} title={tp("helpRow")} />
           <li>
-            <details className="group" data-testid="privacy-door">
-              <summary className="pressable flex min-h-15 cursor-pointer list-none items-center gap-3 py-2.5 [&::-webkit-details-marker]:hidden" data-more-row="privacy">
-                <ShieldCheck className="size-5.5 shrink-0 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-body-strong text-ink">{td("groupPrivacy")}</span>
-                  <span className="block break-words text-small text-ink-2">{t("privacyNote")}</span>
-                </span>
-                <ChevronDown className="size-5 shrink-0 text-ink-3 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
-              </summary>
-              <div className="mb-3 rounded-card bg-surface px-4 py-1 shadow-card" data-testid="privacy-group">
-                <PrivacyRows account={account} />
-              </div>
-            </details>
+            <PrivacyDoor account={account} />
           </li>
           <li>
             <form action={signOut}>

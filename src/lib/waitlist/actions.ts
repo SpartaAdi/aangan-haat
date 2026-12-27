@@ -39,7 +39,7 @@ export async function joinWaitlist(_: JoinState, form: FormData): Promise<JoinSt
   redirect(`${waitlistPath(batch)}?done=1`);
 }
 
-/** Parent: My activities › Leave the waitlist. */
+/** Parent: My classes › Leave the waitlist. */
 export async function leaveWaitlist(form: FormData): Promise<void> {
   const id = form.get("id");
   if (isUuid(id)) await (await createSupabaseServer()).rpc("waitlist_leave", { p_id: id });

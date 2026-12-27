@@ -9,9 +9,10 @@ export function ResidentNavLinks({ label, tabs }: { label: string; tabs: Array<{
   const path = usePathname();
   return (
     <nav aria-label={label} className="pb-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface">
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-3">
         {tabs.map((tab) => {
-          const active = tab.href === "/" ? path === "/" : path.startsWith(tab.href);
+          // Saved is opened from Home and belongs to it.
+          const active = tab.href === "/" ? path === "/" || path === "/saved" : path.startsWith(tab.href);
           return (
             <li key={tab.href}>
               <Link

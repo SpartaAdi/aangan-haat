@@ -21,7 +21,7 @@ Rules
 | your page | आपका पेज | In a sentence |
 | My page (the tab, titles) | मेरा पेज | R1 |
 | Students / Orders / Jobs / People (the second tab of a host) | स्टूडेंट / ऑर्डर / काम / लोग | R2a: one word that fits the host's work. People = two kinds of work |
-| My activities (the tab, titles) | मेरी ऐक्टिविटी | R1: one spelling, ऐ- not ए-. Becomes My classes in R3b |
+| My classes (the tab, titles) | मेरी क्लास | R3b: was My activities / मेरी ऐक्टिविटी. The title (not the tab) reads "My orders / मेरे ऑर्डर" for someone who has only a tiffin plan |
 | free | फ़्री | R1: not मुफ़्त. Legal texts keep theirs |
 | class / classes | क्लास | Said in English, written in Devanagari |
 | batch | बैच | |
@@ -96,7 +96,12 @@ Rules
 | on / off (a switch) | चालू / बंद | |
 | add to the class (a trial, a waitlist) | क्लास में जोड़ें | R1: English "Add to the class", not "Enrol" |
 | Ask for it (nothing found) | बताएं क्या चाहिए | R1: it promises only what happens: shown once 2 neighbours want the same, without names |
-| Alerts (Profile) / Updates (the bell) | अलर्ट / अपडेट | R1: Alerts = what the phone shows; Updates = the list behind the bell, kept even when alerts are off |
+| Alerts (Profile) / Updates (the bell) | अलर्ट / अपडेट | R1: Alerts = what the phone shows; Updates = the list behind the bell, kept even when alerts are off. Kept so in R3b (Aditya, 27 Dec 2026) |
+| Can't come? | नहीं आ पाएँगे? | R3b: was "Tell {host}". Behind it, word for word as in Privacy: Running late / Absent today / On leave |
+| Pay (the small button beside a fee) | पेमेंट करें | R3b: the big button still says who gets how much |
+| 2 more today / Next: Art · Mon, 5:30 PM | आज 2 और / अगली: Art · सोम, 5:30 PM | R3b: the child's day on Home |
+| Already paid? Ask Meera. | पैसे दे चुके हैं? Meera से पूछ लें। | R3b: a cancelled event that had a price. Never a word about refunds |
+| Your child (the host wrote no name) | आपका बच्चा | R3b: with the age group, never a guessed name |
 | Extra tools | एक्स्ट्रा टूल | R1: never "advanced", "unlock", "upgrade" |
 | This month (a host's numbers) | इस महीने | R1 |
 | To make (food) | क्या बनाना है | R1: not "prep list" |

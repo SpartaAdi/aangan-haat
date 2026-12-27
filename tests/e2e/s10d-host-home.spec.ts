@@ -183,19 +183,22 @@ test.describe("S10d · host home two taps", () => {
     await expect(rows.filter({ hasText: "Kabir" })).toHaveAttribute("data-status", "absent");
   });
 
-  test("S10d-7 · parent's 90 days: by month, this month open, an older month folded", async () => {
+  test("S10d-7 · parent's 90 days: by month, the newest days open, the rest of the month and older months one tap away", async () => {
     const pp = parent.page;
     await pp.goto(`/activities/${eAarav}`);
     await expect(pp.getByTestId("history")).toBeVisible();
     const old = addDays(TODAY, -49);
     // Every month before the one 14 days back is folded (each class day is listed, so there can be more than one).
     const oldRow = pp.locator(`[data-testid="history-row"][data-date="${old}"]`);
-    const folded = pp.getByTestId("history-month-folded").filter({ has: oldRow });
-    await expect(folded).toHaveCount(1);
+    const older = pp.getByTestId("history-older").filter({ has: oldRow }); // R3b: older months stand behind one line
+    await expect(older).toHaveCount(1);
     await expect(oldRow).toBeHidden();
-    await folded.locator("summary").click();
+    await older.locator("summary").click();
     await expect(oldRow).toBeVisible();
-    await expect(pp.locator(`[data-testid="history-row"][data-date="${addDays(TODAY, -7)}"]`)).toBeVisible();
+    await expect(pp.getByTestId("history-row").first()).toBeVisible();
+    const week = pp.locator(`[data-testid="history-row"][data-date="${addDays(TODAY, -7)}"]`);
+    if (!(await week.isVisible())) await pp.getByTestId("history-rest").filter({ has: week }).locator("summary").click();
+    await expect(week).toBeVisible();
   });
 
   test("S10d-8 · Advanced features: Off for a new host (no poster, no fee types, no discount); On shows them; Off deletes nothing", async () => {

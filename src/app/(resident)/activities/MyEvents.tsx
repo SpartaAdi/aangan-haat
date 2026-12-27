@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { cancelAnswer } from "@/lib/events/actions";
 import { eventPath, eventWhen, type MyEvent } from "@/lib/events/rules";
 
-/** S13d1 · My activities › "You're going · {event}" + Cancel, until it's over (S13d2: a competition 7 days longer, for its entry and certificate). A cancelled one says so. No browser code. */
+/** S13d1 · My classes › "You're going · {event}" + Cancel, until it's over (S13d2: a competition 7 days longer, for its entry and certificate). A cancelled one says so. No browser code. */
 export async function MyEvents({ events, locale }: { events: MyEvent[]; locale: Locale }) {
   const [t, tl] = await Promise.all([getTranslations("event"), getTranslations("listing")]);
   return (

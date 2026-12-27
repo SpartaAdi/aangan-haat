@@ -456,7 +456,7 @@
     "label": "Main",
     "home": "Home",
     "saved": "Saved",
-    "activities": "My activities",
+    "activities": "My classes",
     "profile": "Profile",
     "profileN": "Profile"
   },
@@ -465,14 +465,17 @@
     "emptyTitle": "Nothing saved yet",
     "tip1": "Tap the bookmark on any class or kitchen to keep it here.",
     "tip2": "Saved pages stay on your account, on any phone.",
-    "cta": "Look around"
+    "cta": "Look around",
+    "back": "Back to Home"
   },
   "activities": {
-    "title": "My activities",
+    "title": "My classes",
     "emptyTitle": "No classes or orders yet",
     "tip1": "Free trials you book and classes you join show up here.",
     "tip2": "So do fees due and your food orders.",
-    "cta": "Find something nearby"
+    "cta": "Find something nearby",
+    "titleOrders": "My orders",
+    "classes": "Classes"
   },
   "profile": {
     "title": "Profile",
@@ -499,27 +502,27 @@
     "adminConsoleBody": "Only you can see this. Asks for your authenticator code.",
     "alertsRow": "Phone alerts",
     "alertsRowBody": "On or off for this phone",
-    "editProfile": "Edit profile",
     "towerLine": "Tower {code}",
     "towerUnset": "Your tower isn't set",
     "towerChange": "Change",
     "towerSet": "Set",
     "settings": "Alerts",
-    "settingsBody": "Also Face ID or fingerprint, and the welcome screens",
+    "settingsBody": "On or off for this phone. Also Face ID or fingerprint",
     "settingsBodyAdmin": "Also Face ID or fingerprint, and the admin console",
     "alertsSection": "Phone alerts",
     "helpRow": "Help, complaints & terms",
     "detailsTitle": "How you sign in",
     "detailsPhone": "Mobile: {phone}",
     "detailsEmail": "Email: {email}",
-    "settingsBodyBasic": "Also the welcome screens",
+    "settingsBodyBasic": "On or off for this phone",
     "settingsBodyAdminBasic": "Also the admin console",
     "titleN": "Profile",
     "settingsN": "Alerts",
     "alertsSectionN": "Phone alerts",
     "towerLineN": "Tower {code}",
-    "settingsBodyBasicN": "Also the welcome screens",
-    "settingsBodyAdminBasicN": "Also the admin console"
+    "settingsBodyBasicN": "On or off for this phone",
+    "settingsBodyAdminBasicN": "Also the admin console",
+    "editProfile": "Edit profile"
   },
   "draft": {
     "bar": "My page",
@@ -1460,8 +1463,8 @@
     "confirm": "Yes, confirm",
     "confirming": "Confirming…",
     "linkedTitle": "You're confirmed",
-    "linkedBody": "See your class in My activities.",
-    "goActivities": "Open My activities",
+    "linkedBody": "See your class in My classes.",
+    "goActivities": "Open My classes",
     "mismatchTitle": "This invite is for a different number",
     "mismatchBody": "Nothing was linked. Ask {host} to check the number they added — or sign in with that number.",
     "mismatchNoHost": "Nothing was linked. Ask the host to check the number they added — or sign in with that number.",
@@ -1493,12 +1496,9 @@
     "leftOn": "You left on {date}",
     "failed": "Couldn't save. Try again.",
     "cancel": "Keep us in",
-    "open": "Open {batch}: notices and attendance",
     "childBand": "For your child · Ages {band}",
     "forYou": "For you",
-    "extraNext": "Extra class · {date}, {time}",
-    "absentSent": "Absent today · sent to {host}",
-    "absentSentNoName": "Absent today · sent to the host"
+    "extraNext": "Extra class · {date}, {time}"
   },
   "pubBatches": {
     "title": "Batches",
@@ -1666,8 +1666,6 @@
     "btnLate": "Running late",
     "btnAbsent": "Absent today",
     "btnLeave": "On leave",
-    "tellHost": "Tell {host}",
-    "tellHostNoName": "Tell the host",
     "kindLate": "Running late · today",
     "kindAbsent": "Absent today",
     "kindLeave": "On leave {from}–{to}",
@@ -1714,8 +1712,7 @@
     "emptyTitle": "No classes yet",
     "emptyTip1": "Your child's class days will show here once they start.",
     "emptyTip2": "Only your own child's days are shown.",
-    "back": "Back to My activities",
-    "open": "Open {batch}",
+    "back": "Back to My classes",
     "failed": "Couldn't save. Try again.",
     "wa": {
       "greetName": "Namaste {host},",
@@ -2046,7 +2043,7 @@
   },
   "updates": {
     "title": "Updates",
-    "back": "Back to My activities",
+    "back": "Back to My classes",
     "bell": "Updates",
     "bellNew": "Updates, {n} new",
     "new": "New",
@@ -2057,8 +2054,14 @@
     "emptyTitle": "No updates yet",
     "emptyTip1": "When your child is marked present, you'll see it here.",
     "emptyTip2": "Cancelled or moved classes and notes from the host show here too.",
-    "emptyCta": "My activities",
-    "presentSlot": "{child} marked present · {class}, {slot} · {time}"
+    "emptyCta": "My classes",
+    "presentSlot": "{child} marked present · {class}, {slot} · {time}",
+    "todo": "For you to do",
+    "news": "News",
+    "presentTitle": "Present",
+    "presentDay": "{names} marked present · {n} classes",
+    "older": "Older",
+    "olderNew": "Older · {n} new"
   },
   "match": {
     "question": "{host} added {child} to {class}. Is that you?",
@@ -2067,7 +2070,7 @@
     "why": "The host typed this account's mobile number. Only say yes if it's your child.",
     "yes": "Yes, that's us",
     "no": "Not us",
-    "linked": "Done. {class} is in My activities.",
+    "linked": "Done. {class} is in My classes.",
     "notUsDone": "Thanks. We told the host it isn't you.",
     "failed": "Couldn't save. Check your internet and try again.",
     "busy": "Too many tries. Try again in an hour."
@@ -2323,7 +2326,7 @@
     "request": "Request trial",
     "sending": "Sending…",
     "sentTitle": "Request sent",
-    "seeActivities": "See My activities",
+    "seeActivities": "See My classes",
     "needMobileTitle": "Add your mobile number first",
     "needMobileBody": "Hosts keep each parent's mobile on the class list, so they can reach you. You add it once.",
     "addMobile": "Add mobile number",
@@ -2349,7 +2352,7 @@
     "signInNext": "Next, you sign in. Nothing is sent before that.",
     "moved": "{day} isn't free any more. The next free day is {next}. Nothing is sent yet.",
     "nowTitle": "What happens now?",
-    "nowBody": "{host} answers in My activities. If it's yes, you see the flat there.",
+    "nowBody": "{host} answers in My classes. If it's yes, you see the flat there.",
     "theHost": "The host",
     "theHostIn": "the host"
   },
@@ -3522,7 +3525,7 @@
     "recRemoved": "You no longer recommend that page.",
     "emptyTitle": "Nothing here yet",
     "emptyBody": "Ratings and recommendations you give show here.",
-    "emptyCta": "See your activities",
+    "emptyCta": "See your classes",
     "recommend": "Recommend",
     "recommended": "You recommend this",
     "recNote": "Your name isn't shown.",
@@ -3819,7 +3822,9 @@
         "failed": "That didn't save. Check your internet and try again."
       }
     },
-    "youSaidGoing": "You had said you're coming"
+    "youSaidGoing": "You had said you're coming",
+    "paidAsk": "Already paid? Ask {host}.",
+    "paidAskNoName": "Already paid? Ask the host."
   },
   "events": {
     "title": "Your events",
@@ -4367,5 +4372,35 @@
     },
     "addStudents": "Add students",
     "offSomeNote": "Only the chosen students' parents hear about it."
+  },
+  "day": {
+    "label": "Your child's day",
+    "today": "Today · {time}",
+    "cancelled": "Cancelled today · {time}",
+    "alsoOff": "Cancelled today: {batch}, {time}",
+    "moved": "New time today · usually {time}",
+    "more": "{n} more today",
+    "next": "Next: {batch} · {when}, {time}",
+    "nextWhen": "Next: {when}, {time}",
+    "yourChild": "Your child",
+    "childAges": "Your child · Ages {band}",
+    "you": "You",
+    "cantCome": "Can't come?",
+    "sheetToday": "{child}, today {time}",
+    "sheetMe": "Today {time}",
+    "leaveSub": "One day or more",
+    "why": "Why?",
+    "done": "Done",
+    "fee": "{month} fee · {amount}",
+    "pay": "Pay",
+    "payLabel": "Pay {amount}, {child}, {month}",
+    "payTitle": "Pay {amount} to {host}",
+    "moreFees": "{n, plural, one {# more fee} other {# more fees}}",
+    "earlier": "{n, plural, one {# earlier month not paid yet} other {# earlier months not paid yet}}",
+    "asks": "{n, plural, one {One question about a class} other {# questions about a class}}",
+    "of": "{i} of {n}",
+    "older": "Older months",
+    "restOfMonth": "{n, plural, one {# more day} other {# more days}}",
+    "answer": "Answer"
   }
 }

@@ -274,7 +274,10 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
     child("Aaradhya", { linked: true });
     child("Ishaan", { phone: "9800000001", into: full });
     const noName = child(null);
-    child("Meenakshi");
+    const meenakshi = child("Meenakshi");
+    // R3b: My classes asks one question at a time. These are the ones that wait; the other is set aside meanwhile.
+    const waiting = (...ids: string[]) =>
+      [noName, meenakshi].forEach((id) => sql(`update public.student set parent_phone = '${ids.includes(id) ? mum.mobile.replace(/\D/g, "") : "9800000002"}' where id = '${id}'`));
     const token = `${RUN}${"k".repeat(32)}`.slice(0, 32);
     sql(`insert into public.roster_invite (student_id, token_hash, created_by, expires_at) values ('${noName}', private.token_hash('${token}'), '${teacher.id}', now() + interval '1 day')`);
     const code = sql(`select page_code from public.business where id = '${page}'`);
@@ -283,10 +286,10 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
     const say = (s: string, name = "") => `${s.replaceAll("{child}", name).replaceAll("{host}", "Meena")} ${c.privacy}`;
     const small = { width: 320, locale: "hi", large: true } as const;
     const [asMum, asNewcomer] = [await sameUser(browser, baseURL!, mum, small), await sameUser(browser, baseURL!, newcomer, small)];
-    const boxes: { name: string; page: Page; path: string; box: (p: Page) => Locator; words: string; first?: (p: Page) => Promise<void> }[] = [
-      { name: "one-time card", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("consent-card").locator("label"), words: say(c.boxClass, "Aaradhya") },
-      { name: "Yes, that's us", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("match-consent").filter({ hasText: "Meenakshi" }), words: say(c.boxClass, "Meenakshi") },
-      { name: "Yes, that's us, no name", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("match-consent").filter({ hasNotText: "Meenakshi" }), words: say(c.boxClassNoName) },
+    const boxes: { name: string; page: Page; path: string; box: (p: Page) => Locator; words: string; ready?: () => void; first?: (p: Page) => Promise<void> }[] = [
+      { name: "one-time card", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("consent-card").locator("label"), words: say(c.boxClass, "Aaradhya"), ready: () => waiting() },
+      { name: "Yes, that's us", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("match-consent").filter({ hasText: "Meenakshi" }), words: say(c.boxClass, "Meenakshi"), ready: () => waiting(meenakshi) },
+      { name: "Yes, that's us, no name", page: asMum.page, path: "/activities", box: (p) => p.getByTestId("match-consent").filter({ hasNotText: "Meenakshi" }), words: say(c.boxClassNoName), ready: () => waiting(noName) },
       { name: "invite link", page: asMum.page, path: `/join/${token}`, box: (p) => p.getByTestId("join-consent"), words: say(c.boxClassNoName) },
       {
         name: "trial", page: asNewcomer.page, path: `/p/${code}`, box: (p) => p.getByTestId("trial-consent"), words: say(c.box, "Aaradhya"),
@@ -308,6 +311,7 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
     for (const b of boxes) {
       const p = b.page;
       await p.setViewportSize({ width: 320, height: 740 });
+      b.ready?.();
       await p.goto(b.path);
       await b.first?.(p);
       const box = b.box(p);

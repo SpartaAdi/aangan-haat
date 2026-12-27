@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { leaveWaitlist } from "@/lib/waitlist/actions";
 import type { MyWait } from "@/lib/waitlist/rules";
 
-/** S13c run 2 · My activities › "On the waitlist · {batch}" + Leave. No position, no count. No browser code. */
+/** S13c run 2 · My classes › "On the waitlist · {batch}" + Leave. No position, no count. No browser code. */
 export async function MyWaitlist({ waits, locale }: { waits: MyWait[]; locale: Locale }) {
   const [t, tc] = await Promise.all([getTranslations("myWaitlist"), getTranslations("consentChild")]);
   const day = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });

@@ -1,7 +1,7 @@
 import type { IsoDate } from "@/lib/attendance/rules";
 import { addDays } from "@/lib/attendance/rules";
 
-/** S13f · "This week" on My activities. Pure parts. The database (my_week) decides whose line it is and whether it shows. */
+/** S13f · "This week" on My classes. Pure parts. The database (my_week) decides whose line it is and whether it shows. */
 export type WeekLine = {
   day: IsoDate;
   start: string;

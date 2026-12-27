@@ -220,7 +220,7 @@ test.describe("S9c · host", () => {
 });
 
 test.describe("S9c · parent", () => {
-  test("S9c-9 · class cards in My activities have no Remove link; the class page has it at the bottom, behind a confirm", async ({ browser, baseURL }) => {
+  test("S9c-9 · class cards in My classes have no Remove link; the class page has it at the bottom, behind a confirm", async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     const parent = await fastSignIn(browser, baseURL!, "Nisha", "Bose");
     const owner = await fastSignIn(browser, baseURL!, "Gita", "Pal", true);

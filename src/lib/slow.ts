@@ -1,16 +1,10 @@
-import { useTranslations } from "next-intl";
+import type { SlowWords } from "./slow-words";
 import { dismissToast, notify } from "./toast";
+
+export { useSlowWords, type SlowWords } from "./slow-words";
 
 /** S10e Part C1: after this long with no answer, the screen says so (Aditya, Q2: 8 s). */
 export const SLOW_MS = 8_000;
-
-export type SlowWords = { slow: string; retry: string };
-
-/** The two words, from `common` (EN + HI). */
-export function useSlowWords(): SlowWords {
-  const t = useTranslations("common");
-  return { slow: t("slow"), retry: t("tryAgain") };
-}
 
 /**
  * S10e Part C1 · the shared helper for a server action or fetch: if the answer takes longer than 8 s, one toast says

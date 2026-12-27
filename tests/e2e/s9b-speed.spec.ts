@@ -95,8 +95,7 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     // S-TEST: each tap starts on a screen that has finished loading (was a 300 ms pause before each tap).
     const rIdle = watchRequests(r);
     for (const [label, path] of [
-      ["Saved", "/saved"],
-      ["My activities", "/activities"],
+      ["My classes", "/activities"],
       ["Profile", "/profile"],
       ["Home", "/"],
     ] as const) {
@@ -146,7 +145,7 @@ test.describe("S9b · speed, freshness, privacy hint", () => {
     const heart = p.locator(`#c-${pageCode}`).getByTestId("save-heart");
     await heart.click();
     await expect(heart).toHaveAttribute("aria-pressed", "true");
-    await p.locator('nav[aria-label="Main"] a[href="/saved"]').click();
+    await p.getByTestId("chip-saved").click(); // R3b: Saved is a chip on Home
     await p.waitForURL((u) => u.pathname === "/saved");
     await expect(p.getByTestId("saved-list")).toContainText(PAGE);
     await p.locator(`#c-${pageCode}`).getByTestId("save-heart").click();

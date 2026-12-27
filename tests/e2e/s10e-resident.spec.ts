@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { animationsDone, hasLocalSupabase, noHorizontalOverflow, returning, settled } from "./helpers";
+import { animationsDone, cantCome, hasLocalSupabase, noHorizontalOverflow, returning, settled } from "./helpers";
 import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
 import { fastSignIn } from "./fast-signin";
 
@@ -9,7 +9,7 @@ test.afterEach(crossedMidnightCheck);
 
 /**
  * S10e · Resident pass — against the LOCAL Supabase.
- * Part A: "Absent today" on the My activities card (2 taps from Home), Undo on the card, never on a cancelled day;
+ * Part A: "Absent today" on the My classes card (2 taps from Home), Undo on the card, never on a cancelled day;
  * "WhatsApp {host}" on the class page. The server's own refusal of a cancelled day is pgTAP s8b_messages_cancel.
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
@@ -71,22 +71,29 @@ test.describe("S10e · Absent today on the card", { tag: "@critical" }, () => {
     sql(`insert into public.batch_cancel (batch_id, session_date, created_by) values ('${ids.tabla}', '${TODAY}', '${host.id}')`);
   });
 
-  test("S10e-1 · My activities: Absent today on today's card (not on the cancelled one) → sent + Undo on the card → Undo", async () => {
+  test("S10e-1 · My classes: Absent today for today's class (never for the cancelled one) → sent, with the way back on the card → taken back", async () => {
     const p = parent.page;
     await p.goto("/");
-    await p.getByRole("link", { name: /My activities/ }).click();
+    await p.getByRole("link", { name: /My classes/ }).click();
     await p.waitForURL("**/activities");
     await settled(p);
-    await expect(card(p, `Tabla ${RUN}`).getByTestId("card-absent")).toHaveCount(0);
-    const k = card(p, `Kathak ${RUN}`);
-    await k.getByTestId("card-absent").click(); // tap 2 from Home
-    await expect(k.getByTestId("card-absent-sent")).toContainText("Absent today · sent to Priya");
+    // R3b: one line for Aarav. The button belongs to the class that happens; the cancelled one is only named.
+    const k = p.getByTestId("child-day");
+    await expect(k.getByTestId("day-kid")).toHaveCount(1);
+    await expect(k.getByTestId("day-kid")).toHaveAttribute("data-kid", ids.eKathak);
+    await expect(k.getByTestId("day-class")).toContainText(`Kathak ${RUN}`);
+    await expect(k.getByTestId("day-changes")).toContainText(`Cancelled today: Tabla ${RUN}`);
+    await expect(k.getByTestId("cant-come")).toHaveCount(1);
+    await (await cantCome(p)).getByTestId("btn-absent").click();
+    await expect(p.getByTestId("notice-status")).toHaveText("Sent to Priya");
+    await p.getByTestId("note-done").click();
+    await expect(k.getByTestId("day-told")).toContainText("Absent today · Sent to Priya");
     expect(sql(`select count(*) from public.attendance_notice where enrollment_id = '${ids.eKathak}' and kind = 'absent' and date_from = '${TODAY}' and cancelled_at is null`)).toBe("1");
     // A reload keeps the sent state (read from the database, not the tap).
     await p.reload();
     await settled(p);
-    await k.getByTestId("card-absent-undo").click();
-    await expect(k.getByTestId("card-absent")).toBeVisible();
+    await k.getByTestId("day-back").click();
+    await expect(k.getByTestId("cant-come")).toBeVisible();
     expect(sql(`select count(*) from public.attendance_notice where enrollment_id = '${ids.eKathak}' and kind = 'absent' and date_from = '${TODAY}' and cancelled_at is null`)).toBe("0");
   });
 
@@ -138,14 +145,14 @@ test.describe("S10e · Taking longer than usual (8 s)", () => {
     const p = parent.page;
     await p.goto("/activities");
     await settled(p);
-    const k = card(p, `Kathak ${RUN}`);
+    const k = p.getByTestId("child-day");
     await p.route("**/activities", async (route) => {
       if (route.request().method() !== "POST") return route.continue().catch(() => {});
       const answer = await route.fetch(); // the send reaches the server; only the answer is late
       await new Promise((r) => setTimeout(r, 20_000));
       await route.fulfill({ response: answer }).catch(() => {});
     });
-    await k.getByTestId("card-absent").click();
+    await (await cantCome(p)).getByTestId("btn-absent").click();
     const toast = p.locator("[data-sonner-toast]").filter({ hasText: "Taking longer than usual." });
     await expect(toast).toBeVisible({ timeout: 9_500 });
     await expect(toast).toHaveAttribute("data-mounted", "true");
@@ -154,15 +161,16 @@ test.describe("S10e · Taking longer than usual (8 s)", () => {
     await p.waitForLoadState("load");
     await settled(p);
     // The first send still landed (the server answered late): the card shows the truth, sent once.
-    await expect(k.getByTestId("card-absent-sent")).toBeVisible();
+    await expect(k.getByTestId("day-told")).toContainText("Absent today");
     expect(sql(`select count(*) from public.attendance_notice where enrollment_id = '${ids.eKathak}' and kind = 'absent' and date_from = '${TODAY}' and cancelled_at is null`)).toBe("1");
     await p.unroute("**/activities");
-    await k.getByTestId("card-absent-undo").click();
-    await expect(k.getByTestId("card-absent")).toBeVisible();
+    await k.getByTestId("day-back").click();
+    await expect(k.getByTestId("cant-come")).toBeVisible();
     // Offline: the screen's own message, not "Taking longer than usual".
+    const sheet = await cantCome(p);
     await parent.context.setOffline(true);
-    await k.getByTestId("card-absent").click();
-    await expect(k.getByTestId("card-absent-retry")).toBeVisible();
+    await sheet.getByTestId("btn-absent").click();
+    await expect(p.getByTestId("notice-retry")).toBeVisible();
     await parent.context.setOffline(false);
   });
 });
@@ -257,7 +265,7 @@ test.describe("S10e · Safari Home Screen hint", () => {
 // aangan-ui self-QA (S10e Segment rule 8): every changed resident screen at 320 px, in Hindi, with Bigger text —
 // no sideways scroll. SHOTS=<dir> also saves the screenshots for the end-of-segment report.
 test.describe("S10e · 320 px · Hindi · Bigger text", () => {
-  test("S10e-7 · My activities card, class page, Settings alerts row, class link: nothing cut off", async ({}, info) => {
+  test("S10e-7 · My classes card, class page, Settings alerts row, class link: nothing cut off", async ({}, info) => {
     const p = parent.page;
     const origin = new URL(p.url()).origin;
     const set = (text: string, lang: string) =>
@@ -279,7 +287,8 @@ test.describe("S10e · 320 px · Hindi · Bigger text", () => {
         if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${info.project.name.replace(/\W+/g, "-")}-${name}.png`, fullPage: true });
       }
       await p.goto("/activities");
-      await expect(card(p, `Kathak ${RUN}`).getByTestId("card-absent")).toContainText(/[ऀ-ॿ]/);
+      await expect(p.getByTestId("child-day").getByTestId("cant-come")).toContainText(/[ऀ-ॿ]/);
+      await expect(card(p, `Kathak ${RUN}`)).toBeVisible();
     } finally {
       await set("normal", "en");
       await p.setViewportSize({ width: 390, height: 844 });

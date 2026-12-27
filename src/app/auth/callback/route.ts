@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth/account";
 import { GOOGLE_HINT_COOKIE } from "@/lib/auth/flow";
+import { SCREENS_COOKIE, screensMark } from "@/lib/saved-screens";
 
 /**
  * Google sends people back here with ?code=… (or ?error=… if Google refused); we swap the code for
@@ -39,5 +40,6 @@ export async function GET(req: NextRequest) {
   const secure = req.headers.get("x-forwarded-proto") === "https" || req.nextUrl.protocol === "https:";
   // R3a: next time Google stands first on this phone.
   out.cookies.set(GOOGLE_HINT_COOKIE, "1", { path: "/", sameSite: "lax", secure, httpOnly: true, maxAge: 60 * 60 * 24 * 400 });
+  out.cookies.set(SCREENS_COOKIE, "1", screensMark(secure)); // R3b: the saved screens of the person before go
   return out;
 }

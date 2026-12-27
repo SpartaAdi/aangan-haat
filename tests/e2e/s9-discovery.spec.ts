@@ -117,8 +117,10 @@ test.describe("S9 · resident discovery", () => {
       await expect(p.getByTestId("chips").getByRole("link")).toHaveText(["Learn & Play", "Food", "Services & Made at home"]);
       await expect(p.getByPlaceholder("Search dance, tiffin, tuition, tailoring…")).toBeVisible();
     }
-    // No new tab in the bottom bar.
-    await expect(neha.page.locator("nav.fixed.bottom-0 a")).toHaveCount(4);
+    // R3b: three tabs in the bottom bar; Saved is a chip on Home, for people who are signed in.
+    await expect(neha.page.locator("nav.fixed.bottom-0 a")).toHaveText(["Home", "My classes", "Profile"]);
+    await expect(neha.page.getByTestId("chip-saved")).toHaveAttribute("href", "/saved");
+    await expect(g.page.getByTestId("chip-saved")).toHaveCount(0);
     await g.context.close();
   });
 

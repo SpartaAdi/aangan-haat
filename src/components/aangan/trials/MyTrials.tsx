@@ -14,7 +14,7 @@ import { trialAnchor } from "@/lib/week/rules";
 import { ContactButton } from "@/app/p/[code]/[[...slug]]/ContactButton";
 
 /**
- * S10 · My activities › Trials, on top: Waiting · Accepted (address + note) · Ended / Declined. Plain words, no blame.
+ * S10 · My classes › Trials, on top: Waiting · Accepted (address + note) · Ended / Declined. Plain words, no blame.
  * The address is in the data only inside the reveal window (the database decides).
  */
 export function MyTrials({ trials, locale }: { trials: MyTrial[]; locale: "en" | "hi" }) {

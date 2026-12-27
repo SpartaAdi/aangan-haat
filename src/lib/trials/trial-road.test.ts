@@ -159,7 +159,7 @@ describe("trial_requested: where the page was opened from, three words and never
     ["Saved", { ...o, before: "/saved" }, "app"],
     ["Home, loaded anew", { ...o, referrer: "https://aanganhaat.com/" }, "app"],
     ["an address typed by hand", o, "unknown"],
-    ["My activities", { ...o, before: "/activities" }, "unknown"],
+    ["My classes", { ...o, before: "/activities" }, "unknown"],
     ["a strange ?s", { ...o, s: "mail" }, "unknown"],
     ["back from signing in, known before", { ...o, before: "/signin/name", known: "link" as const }, "link"],
     ["back from signing in, not known", { ...o, before: "/signin/name" }, "unknown"],

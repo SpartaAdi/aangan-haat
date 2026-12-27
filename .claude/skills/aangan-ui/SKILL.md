@@ -63,7 +63,7 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 - Body line-height 1.5–1.6, muted charcoal. Uppercase micro-labels +0.05em tracking.
 - 16px outer margins on mobile. Hairline dividers rgba(0,0,0,0.06). Soft, layered, tinted shadows — never harsh black.
 - Colour tokens with dark mode. Contrast AA minimum (outdoor Gurugram sun, low-end screens).
-- Resident bottom nav: 4 tabs max (Home · Saved · My activities · Profile). Active tab = filled icon + brand colour + bold label. Respect safe-area insets.
+- Resident bottom nav: **three tabs** (Home · My classes · Profile); Saved is a chip on Home, `/saved` still works (Aditya, 24 Dec 2026; built in R3b). Active tab = filled icon + brand colour + bold label. Respect safe-area insets.
 
 ## 6. Motion (performance budget: ₹12k Android, 4G, sub-2s paint)
 - Stack: **Motion** (`motion` package, `import { motion } from "motion/react"`; formerly framer-motion) with `LazyMotion` + `m` components to keep bundle small. **No GSAP in app routes** (only for a future marketing page, if ever).

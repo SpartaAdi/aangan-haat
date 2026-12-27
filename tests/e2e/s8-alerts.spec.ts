@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, noHorizontalOverflow, pushWindowPassed, randomMobile } from "./helpers";
+import { cantCome, hasLocalSupabase, noHorizontalOverflow, pushWindowPassed, randomMobile } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 
 // S-INFRA: this file tests the offline helper / phone alerts, so it keeps the service worker on (off by default).
@@ -99,7 +99,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
          insert into public.enrollment (batch_id, student_id, joined_on) select '${batchId}', s.id, '${TODAY}'::date - 30 from s`);
   });
 
-  test("S8-8 · 1 · My activities: “Priya added Aarav to the class. Is that you?” → Yes → the class is in My activities", async () => {
+  test("S8-8 · 1 · My classes: “Priya added Aarav to the class. Is that you?” → Yes → the class is in My classes", async () => {
     const p = parent.page;
     await p.goto("/activities");
     const card = p.getByTestId("match-card");
@@ -109,7 +109,7 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     expect(await noHorizontalOverflow(p)).toBe(true);
     await card.getByTestId("match-consent-box").check(); // S10: the consent box comes first
     await card.getByTestId("match-yes").click();
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: `Done. ${batchName} is in My activities.` })).toBeVisible();
+    await expect(p.locator("[data-sonner-toast]").filter({ hasText: `Done. ${batchName} is in My classes.` })).toBeVisible();
     await expect(p.getByTestId("match-card")).toHaveCount(0);
     await expect(p.getByTestId("open-class")).toHaveCount(1);
     expect(sql(`select consent_state || ':' || parent_profile_id from public.student where id = (select student_id from public.enrollment where id = '${enrol("Aarav")}')`)).toBe(
@@ -120,7 +120,9 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
   test("S8-1 S8-2 · 2 · Updates: empty to start; iPhone in the browser → “Add Aangan to your Home Screen first”; then the switch turns on", async ({}, info) => {
     const p = parent.page;
     await p.goto("/updates");
-    await expect(p.getByRole("heading", { name: "No updates yet" })).toBeVisible();
+    // R3b: nothing has happened yet, so no news; only what this parent has to do (the fee of the class they just joined).
+    await expect(p.getByTestId("updates-todo").getByTestId("day-fee")).toHaveCount(1);
+    await expect(p.getByTestId("update-item")).toHaveCount(0);
     const box = p.getByTestId("alerts-switch");
     if (info.project.name.startsWith("iPhone")) {
       await expect(box).toHaveAttribute("data-state", "ios");
@@ -199,9 +201,9 @@ test.describe("S8 · phone alerts, updates and “Yes, that's us”", () => {
     await switchOn(h);
     const p = parent.page;
     await p.goto(`/activities/${enrol("Aarav")}`);
-    await p.getByTestId("btn-absent").click();
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Sent to Priya" })).toBeVisible();
-    await p.getByTestId("my-notice").getByTestId("notice-reason-sick").click();
+    await (await cantCome(p)).getByTestId("btn-absent").click();
+    await expect(p.getByTestId("note-sent").getByTestId("notice-status")).toHaveText("Sent to Priya");
+    await p.getByTestId("note-sent").getByTestId("notice-reason-sick").click();
     await expect.poll(() => sentTo(host.id).length, { timeout: 20_000 }).toBe(1);
     const alert = sentTo(host.id)[0]!;
     expect(alert.body).toBe(`Aarav · Absent today · ${batchName}`);

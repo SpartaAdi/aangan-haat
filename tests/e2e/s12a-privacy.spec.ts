@@ -101,13 +101,14 @@ test.describe("S12a · your data, your choice @critical", () => {
     sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
   });
 
-  test("1 · Profile groups: Account · Privacy & data · Help; every privacy row opens; fits 320 px", async () => {
+  test("1 · Profile › Privacy & data (R3b: opens in place): every privacy row opens; fits 320 px", async () => {
     const p = parent.page;
     await p.setViewportSize({ width: 320, height: 760 });
     await p.goto("/profile");
     await settled(p);
     const group = p.getByTestId("privacy-group");
     for (const [row, path] of [["data-row", "/profile/data"], ["consents-row", "/profile/consents"], ["delete-row", "/profile/delete"], ["legal-profile-row", "/profile/legal"]] as const) {
+      if (!(await group.isVisible())) await p.getByTestId("privacy-door").locator("summary").click();
       await expect(group.getByTestId(row)).toBeVisible();
       const box = await group.getByTestId(row).boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
@@ -116,6 +117,7 @@ test.describe("S12a · your data, your choice @critical", () => {
       expect(await noHorizontalOverflow(p)).toBe(true);
       await p.goBack();
       await p.waitForURL("**/profile");
+      await settled(p);
     }
   });
 

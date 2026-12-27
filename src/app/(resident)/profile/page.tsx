@@ -1,10 +1,10 @@
-import { BadgeCheck, Bell, CalendarClock, UserRound } from "lucide-react";
+import { Bell, CalendarClock, LogOut } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { setFollow } from "@/app/p/follow-actions";
-import { AccountGroups, SwitchView } from "@/components/aangan/AccountGroups";
-import { IdeasCard } from "@/components/aangan/IdeasCard";
+import { signOut } from "@/app/signin/actions";
+import { AccountRows, SwitchView } from "@/components/aangan/AccountRows";
 import { ModePill } from "@/components/aangan/ModePill";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
@@ -23,15 +23,13 @@ type Follow = { id: string; name: string; code: string };
 const card = "rounded-card bg-surface px-4 py-1 shadow-card";
 
 /**
- * S9c Profile, short (V-5, P-8): you (name, ✓ flat) · switch view · ideas (no page yet) · tower · Bigger text ·
- * Settings › (alerts, Face ID, admin, welcome screens) · Help, complaints & terms › · Need help? · Sign out.
- * S-IA build: a host's page card, How it's going, Tips and tool switches moved to host More (/host/more).
- * Language lives in the EN/हि toggle at the top of every screen (V-14).
+ * Profile in eight rows (R3b, PLAN.md part 7): name and tower · flat · bigger text · Alerts · run something from home (no
+ * page yet) · Need help? · help and complaints · Privacy & data, which opens in place. A host's switch stands above them,
+ * kitchens you follow below, signing out last. Language lives in "हिं A+" at the top of every screen.
  */
 export default async function ProfilePage() {
   const account = await accountOrGuest();
   const t = await getTranslations("profile");
-  const tf = await getTranslations("flat");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
   // S9b: one round trip. isAdmin only changes the Settings row's second line here; the console itself is one tap down.
   const [flat, isAdmin, myPage, follows, tfood, deletingOn] = account
@@ -55,37 +53,12 @@ export default async function ProfilePage() {
   const locale = await getLocale();
 
   const isHost = !!account?.profile.roles.includes("host");
-  const confirmed = flat?.state === "confirmed";
 
   return (
     <>
       <TopBar title={t("titleN")} action={<ModePill account={account} />} />
       <main className="tab-enter mx-auto max-w-lg space-y-3 px-4 pt-2 pb-32">
-        {account ? (
-          <section className={`${card} py-3`} data-testid="profile-you">
-            <div className="flex items-center gap-3">
-              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">
-                <UserRound className="size-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h1 className="break-words font-display text-h2 text-ink">{account.fullName}</h1>
-                {/* A-3 / V-5: a confirmed flat is a small fact by the name, not a card. The Edit link sits under
-                    the name (not beside it) so a long name keeps whole words at 320 px with Hindi or Bigger text. */}
-                <div className="flex flex-wrap items-center gap-x-3">
-                  {confirmed && (
-                    <p className="inline-flex items-center gap-1 text-small font-semibold text-success-ink" data-testid="flat-confirmed">
-                      <BadgeCheck className="size-4 shrink-0" aria-hidden />
-                      {tf("status.confirmed")}
-                    </p>
-                  )}
-                  <Link href="/profile/name" className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="edit-profile">
-                    {t("editProfile")}
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </section>
-        ) : (
+        {!account && (
           <section className={`${card} py-4`}>
             <h1 className="font-display text-h2 text-ink">{t("guestTitle")}</h1>
             <p className="mt-1 text-body text-ink-2">{t("guestBody")}</p>
@@ -113,9 +86,7 @@ export default async function ProfilePage() {
 
         {isHost && account && <SwitchView account={account} />}
 
-        {/* S-IA build: a host's page card, How it's going, Tips and the tool switches live on host More (/host/more).
-            No page yet: the ideas card, with "set up your page" (V-8). */}
-        {!myPage && <IdeasCard startLink={!!account} />}
+        <AccountRows account={account} flat={flat} isAdmin={isAdmin} large={large} ideas={!myPage} />
 
         {tfood && follows.length > 0 && (
           <section className={`${card} py-3`} data-testid="my-follows">
@@ -145,8 +116,14 @@ export default async function ProfilePage() {
           </section>
         )}
 
-        {/* S12a: three groups (BUILD-SUMMARY §5.3): Account · Privacy & data · Help. S-IA build: one component, shared with host More. */}
-        <AccountGroups account={account} flat={flat} isAdmin={isAdmin} large={large} />
+        {account && (
+          <form action={signOut}>
+            <Button type="submit" variant="ghost" className="text-danger" data-more-row="sign-out">
+              <LogOut aria-hidden />
+              {t("signOut")}
+            </Button>
+          </form>
+        )}
       </main>
     </>
   );

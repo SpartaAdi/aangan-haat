@@ -645,7 +645,7 @@ test.describe("S13d2 · Competitions and the clubhouse", () => {
     sql(`delete from public.event where id = '${e}'`);
   });
 
-  test("S13d2-14 · after the event: 7 more days in My activities; a saved child's name to tap", async () => {
+  test("S13d2-14 · after the event: 7 more days in My classes; a saved child's name to tap", async () => {
     both("on");
     const p = neha.page;
     const e = add(`Late entry ${RUN}`, { day: YESTERDAY });

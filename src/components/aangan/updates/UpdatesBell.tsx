@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 /**
- * S8 · The updates corner's bell (top bar of Home and My activities). Server-rendered link + count: no client code.
+ * S8 · The updates corner's bell (top bar of Home and My classes). Server-rendered link + count: no client code.
  * Only for signed-in people with a linked child or a "Yes, that's us" card (count = null → nothing).
  */
 export async function UpdatesBell({ count }: { count: number | null }) {

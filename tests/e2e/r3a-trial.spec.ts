@@ -163,7 +163,7 @@ test("R3a2-1 · a link, 5 screens, one request: nothing about the child leaves t
   const done = p.getByTestId("trial-sent");
   await expect(done).toBeVisible();
   await expect(done).toContainText(`${child} · ${h.name}`);
-  await expect(done).toContainText("Meera answers in My activities.");
+  await expect(done).toContainText("Meera answers in My classes.");
   // 11 as planned (PLAN.md part 8), and one more to put the finger into the box for the last name.
   expect(taps).toBeLessThanOrEqual(12);
 
@@ -596,7 +596,7 @@ test("R3a2-14 · after Request sent: one real alert as an example, no child's na
   expect(sql(`select count(*) from public.consent where profile_id = '${who.id}' and purpose = 'alerts' and granted`)).toBe("0"); // asking is not answering
   await card.getByTestId("alerts-not-now").click();
   await expect(card).toHaveCount(0);
-  await expect(done.getByRole("link", { name: "See My activities" })).toBeVisible();
+  await expect(done.getByRole("link", { name: "See My classes" })).toBeVisible();
   await who.context.close();
 });
 

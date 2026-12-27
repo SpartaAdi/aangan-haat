@@ -12,7 +12,7 @@ const Chip = ({ warn, children }: { warn?: boolean; children: string }) => (
 );
 
 /**
- * S13f · My activities › This week: today and the next 6 days, one fact per line, each opening where it comes from.
+ * S13f · My classes › This week: today and the next 6 days, one fact per line, each opening where it comes from.
  * Cancelled is shown, not hidden: a missing line looks like a mistake. No browser code.
  */
 export async function ThisWeek({ lines, today, locale }: { lines: WeekLine[]; today: string; locale: Locale }) {

@@ -1,57 +1,65 @@
-"use client";
-
 import { ChevronRight, Clock } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { TodayAbsent, type TodayInfo } from "./TodayAbsent";
 
-export type MyClass = { id: string; batch: string; when: string; by: string; child: string; left: string | null; /** S10b */ extra?: string | null; /** S10e: a class today, not cancelled → "Absent today" on the card. */ today?: TodayInfo | null };
+export type MyClass = {
+  id: string;
+  batch: string;
+  when: string;
+  by: string;
+  child: string;
+  left: string | null;
+  /** S10b: "Extra class · Sat 14 Dec, 5–6 PM" */
+  extra: string | null;
+  /** R3b: "Next: Today, 5 PM" */
+  next: string | null;
+  /** R3b: "Came to 8 of 9 marked classes · 1 not marked yet" (this month, the host's own marks). */
+  came: string | null;
+};
 
 function ClassLines({ c }: { c: MyClass }) {
   return (
-    <>
+    <span className="block min-w-0 flex-1 break-words">
       {/* The child leads: two children in one class gave two cards with the same title (S7b audit). */}
-      <span className="mb-0.5 block break-words text-small font-semibold text-brand">{c.child}</span>
-      <span className="block break-words text-body-strong text-ink">{c.batch}</span>
-      <span className="mt-0.5 block break-words text-small text-ink-2">{c.by}</span>
-      <span className="mt-1 flex items-start gap-1.5 break-words text-small text-ink-2">
+      <span className="block text-small font-semibold text-brand">{c.child}</span>
+      <span className="block text-body-strong text-ink">{c.batch}</span>
+      <span className="block text-small text-ink-2">{c.by}</span>
+      <span className="mt-0.5 flex items-start gap-1.5 text-small text-ink-2">
         <Clock className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
-        {c.when}
+        <span className="min-w-0">{c.when}</span>
       </span>
+      {c.next && <span className="mt-1 block text-small font-semibold text-ink" data-testid="my-class-next">{c.next}</span>}
+      {c.came && <span className="block text-small text-ink-2" data-testid="my-class-came">{c.came}</span>}
       {c.extra && (
-        <span className="mt-1 inline-block break-words rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="my-class-extra">
+        <span className="mt-1.5 inline-block rounded-chip bg-brand-tint px-2 py-0.5 text-small font-semibold text-brand" data-testid="my-class-extra">
           {c.extra}
         </span>
       )}
-    </>
+      {/* S9c C-1: "Remove us from this class" is at the bottom of the class page, behind a confirm. */}
+      {c.left && <span className="mt-1 block text-small font-semibold text-ink-2">{c.left}</span>}
+    </span>
   );
 }
 
-export function MyClasses({ classes }: { classes: MyClass[] }) {
-  const t = useTranslations("myClasses");
+/** My classes › Classes. A current class opens its own screen; its name is the visible text (S7b, label-in-name). No browser code. */
+export async function MyClasses({ classes }: { classes: MyClass[] }) {
+  const t = await getTranslations("activities");
   return (
-    <section className="space-y-3">
-      {/* S13f: the page itself has the h1 now, also when there are no classes. */}
-      <h2 className="font-display text-h1 text-ink">{t("title")}</h2>
-      <ul className="space-y-3" data-testid="my-classes">
+    <section className="space-y-2" aria-labelledby="classes-h">
+      <h2 id="classes-h" className="font-display text-h2 text-ink">{t("classes")}</h2>
+      <ul className="divide-y divide-line rounded-card bg-surface shadow-card" data-testid="my-classes">
         {classes.map((c) => (
-          <li key={c.id} className="rounded-card bg-surface p-4 shadow-card" data-testid="my-class">
-            {/* S6b: a current class opens its class screen (notices to the host, own child's attendance). Its name is the
-                visible text (child, class, host, time): S7b, label-in-name. */}
+          <li key={c.id} data-testid="my-class">
             {c.left ? (
-              <ClassLines c={c} />
+              <div className="p-4">
+                <ClassLines c={c} />
+              </div>
             ) : (
-              <Link href={`/activities/${c.id}`} prefetch={false} className="pressable -m-1 flex items-center gap-2 rounded-chip p-1" data-testid="open-class">
-                <span className="min-w-0 flex-1">
-                  <ClassLines c={c} />
-                </span>
+              <Link href={`/activities/${c.id}`} prefetch={false} className="pressable flex items-center gap-2 p-4" data-testid="open-class">
+                <ClassLines c={c} />
                 <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
               </Link>
             )}
-            {/* S9c C-1: "Remove us from this class" moved to the bottom of the class page, behind a confirm. */}
-            {c.left && <p className="mt-2 text-small font-semibold text-ink-3">{c.left}</p>}
-            {/* S10e Part A: outside the link (no button inside a link). */}
-            {!c.left && c.today && <TodayAbsent enrollment={c.id} info={c.today} />}
           </li>
         ))}
       </ul>

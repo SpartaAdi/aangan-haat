@@ -25,6 +25,7 @@ import { isLocalSupabase, supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PAGE_COOKIE } from "@/lib/host/load";
 import { SIGNED_OUT_COOKIE } from "@/lib/opened";
+import { SCREENS_COOKIE, screensMark } from "@/lib/saved-screens";
 import { TRIAL_OVER_COOKIE } from "@/lib/trials/kept";
 import { trialRoad } from "@/lib/trials/road";
 import { PUSH_COOKIE } from "@/lib/push/cookie";
@@ -60,6 +61,7 @@ function notConfigured(): ActionResult | null {
 async function nextPath(local?: LocalAnswers): Promise<string> {
   const account = await loadAccountFresh();
   if (!account) return "/signin";
+  await forgetScreensThere(); // somebody just signed in here: the copies of the person before go
   const step = await currentStep(account);
   if (step === "finish" && local) {
     const res = await completeSignIn(account, local);
@@ -458,10 +460,16 @@ async function forgetTrialThere() {
   (await cookies()).set(TRIAL_OVER_COOKIE, "1", { ...(await cookieBase()), httpOnly: false, maxAge: 60 * 60 * 24 });
 }
 
+/** Tells this phone to delete its saved copies of screens (src/lib/saved-screens.ts): they show whoever was signed in. */
+async function forgetScreensThere() {
+  (await cookies()).set(SCREENS_COOKIE, "1", screensMark((await cookieBase()).secure));
+}
+
 // ---------- session ----------
-/** Ends the session, and tells this phone to forget for whom WhatsApp was opened today (src/lib/opened.ts), and a waiting trial request. */
+/** Ends the session, and tells this phone to forget for whom WhatsApp was opened today (src/lib/opened.ts), a waiting trial request, and its saved screens. */
 async function endSession() {
   await forgetTrialThere();
+  await forgetScreensThere();
   (await cookies()).set(SIGNED_OUT_COOKIE, "1", { ...(await cookieBase()), httpOnly: false, maxAge: 60 * 60 * 24 });
   await auth().signOut();
 }

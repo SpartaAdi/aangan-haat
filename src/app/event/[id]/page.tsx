@@ -150,14 +150,19 @@ export default async function EventPage({ params, searchParams }: Params) {
             <Users className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0 break-words">{adults ? tp("adults") : tp("ages", { band: rangeText(e.age_band, e.age_band_to) })}</span>
           </p>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
-            <p className="min-w-0 text-small text-ink-2" data-testid="event-price">
-              {e.price === 0 ? <span className="num-value text-h2 text-success-ink">{tl("free")}</span> : <><span className="num-value text-h2 text-ink">{formatINR(e.price, locale)}</span> {t("perPerson")}<span className="block">{t("payDirect")}</span></>}
-            </p>
-            {open && e.seats_left !== null && (
-              <p className={`text-body font-semibold ${full ? "text-warn-ink" : "text-success-ink"}`} data-testid="event-seats">{full ? t("full") : tl("seatsLeft", { count: e.seats_left })}</p>
-            )}
-          </div>
+          {/* ★ R1-a: an event that is over or cancelled asks nobody to pay. Whoever paid already asks the host. */}
+          {e.state !== "over" && e.state !== "cancelled" ? (
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
+              <p className="min-w-0 text-small text-ink-2" data-testid="event-price">
+                {e.price === 0 ? <span className="num-value text-h2 text-success-ink">{tl("free")}</span> : <><span className="num-value text-h2 text-ink">{formatINR(e.price, locale)}</span> {t("perPerson")}<span className="block">{t("payDirect")}</span></>}
+              </p>
+              {open && e.seats_left !== null && (
+                <p className={`text-body font-semibold ${full ? "text-warn-ink" : "text-success-ink"}`} data-testid="event-seats">{full ? t("full") : tl("seatsLeft", { count: e.seats_left })}</p>
+              )}
+            </div>
+          ) : (
+            e.state === "cancelled" && e.price > 0 && <p className="break-words border-t border-line pt-3 text-body text-ink" data-testid="event-paid-ask">{e.host ? t("paidAsk", { host: e.host }) : t("paidAskNoName")}</p>
+          )}
         </section>
         {e.about && <p className="whitespace-pre-line break-words text-body text-ink-2" data-testid="event-about">{e.about}</p>}
 

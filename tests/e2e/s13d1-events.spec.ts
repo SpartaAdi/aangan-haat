@@ -217,7 +217,7 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     }
   });
 
-  test("S13d1-4 · 126: Going in 3 taps; You're going in My activities; signed out it says Full and names nobody", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  test("S13d1-4 · 126: Going in 3 taps; You're going in My classes; signed out it says Full and names nobody", { tag: "@critical" }, async ({ browser, baseURL }) => {
     const p = neha.page;
     setSwitch("on");
     setTool(host, true);
@@ -378,6 +378,40 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     await gone(tina.page, e);
     await tina.page.goto(`/p/${classCode}`);
     await expect(tina.page.getByTestId("coming-up")).not.toContainText("Diya painting");
+  });
+
+  test("R3b-11 · ★ R1-a: an event that is over or cancelled shows no price and asks nobody to pay; a cancelled one with a price says who to ask", { tag: "@critical" }, async ({ browser, baseURL }) => {
+    setSwitch("on");
+    const p = tina.page;
+    const make = (name: string, price: number) => {
+      const id = add(eventPage, `${name} ${RUN}`, { price });
+      sql(`insert into public.event_rsvp (event_id, profile_id, answer, adults, children) values ('${id}', '${tina.id}', 'going', 1, 0)`);
+      return id;
+    };
+    const [on, off, free, over] = [make("Clay", 350), make("Off", 350), make("Free off", 0), make("Over", 350)];
+    const cancel = (id: string) => sql(`update public.event set status = 'cancelled', cancelled_at = now() where id = '${id}'`);
+    cancel(off);
+    cancel(free);
+    sql(`update public.event set start_date = '${addDays(TODAY, -2)}', end_date = '${addDays(TODAY, -2)}' where id = '${over}'`);
+    // One that still happens: the price and who gets the money, as before.
+    await p.goto(`/event/${on}`);
+    await expect(p.getByTestId("event-price")).toContainText("₹350");
+    await expect(p.getByTestId("event-price")).toContainText("Pay the host directly.");
+    await expect(p.getByTestId("event-paid-ask")).toHaveCount(0);
+    for (const [id, ask] of [[off, true], [free, false], [over, false]] as const) {
+      await p.goto(`/event/${id}`);
+      await expect(p.getByTestId("event-when")).toBeVisible();
+      await expect(p.getByTestId("event-price")).toHaveCount(0);
+      await expect(p.locator("main")).not.toContainText(/₹|Pay the host|refund/i);
+      if (ask) await expect(p.getByTestId("event-paid-ask")).toHaveText("Already paid? Ask Farah.");
+      else await expect(p.getByTestId("event-paid-ask")).toHaveCount(0);
+    }
+    const hi = await sameUser(browser, baseURL!, tina, { width: 320, locale: "hi", large: true });
+    await hi.page.goto(`/event/${off}`);
+    await expect(hi.page.getByTestId("event-paid-ask")).toHaveText("पैसे दे चुके हैं? Farah से पूछ लें।");
+    expect(await noHorizontalOverflow(hi.page)).toBe(true);
+    await hi.context.close();
+    sql(`delete from public.event where id in ('${on}', '${off}', '${free}', '${over}')`);
   });
 
   test("S13d1-9 · the answer is in her own download (also when Off); she takes it back and the seats open", { tag: "@critical" }, async () => {

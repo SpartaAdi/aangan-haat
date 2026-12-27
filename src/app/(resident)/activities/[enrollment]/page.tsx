@@ -1,28 +1,34 @@
-import { ArrowLeft } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { TopBar } from "@/components/aangan/TopBar";
+import { ContactButton } from "@/app/p/[code]/[[...slug]]/ContactButton";
+import { AlertsSlot } from "@/components/aangan/alerts/AlertsSlot";
+import { BackLink } from "@/components/aangan/BackLink";
+import { KidAction, nextWhen } from "@/components/aangan/day/ChildDay";
+import { DOT } from "@/components/aangan/day/name";
+import { StayFresh } from "@/components/aangan/day/StayFresh";
 import { ProgressRow } from "@/components/aangan/ProgressRow";
+import { TopBar } from "@/components/aangan/TopBar";
 import { RateRow } from "@/components/aangan/trust/RateRow";
 import type { Locale } from "@/i18n/config";
-import type { Notice, ParentRow } from "@/lib/attendance/notices";
-import { indiaMinutes } from "@/lib/attendance/rules";
-import { nthKey } from "@/lib/attendance/slots";
+import { dayDate } from "@/lib/attendance/format";
+import { nthKey } from "@/lib/attendance/nth";
+import { expectedOn, type Notice, type ParentRow } from "@/lib/attendance/notices";
+import { indiaMinutes, toMinutes } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { dateRange, dayDate } from "@/lib/attendance/format";
+import { nextOf, staleAt, type Kid } from "@/lib/day/rules";
+import type { ParentFees } from "@/lib/fees/format";
+import { feeItems } from "@/lib/fees/parent";
 import { dayText, labelsFrom, timeRange } from "@/lib/host/timings";
+import { loadProgressRow } from "@/lib/levels/load";
+import { pushMode, vapidPublicKey } from "@/lib/push/config";
 import { batchWhen, type DayTimes } from "@/lib/roster/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { ParentClass } from "./ParentClass";
-import { pushMode, vapidPublicKey } from "@/lib/push/config";
-import { ParentFees } from "./ParentFees";
-import { RemoveFromClass } from "./RemoveFromClass";
-import { dueLine, monthName, owed, upiNote, type ParentFees as ParentFeesData } from "@/lib/fees/format";
-import { formatINR } from "@/lib/rules/format";
-import { isValidVpa, upiLink } from "@/lib/rules/links";
-import { loadProgressRow } from "@/lib/levels/load";
 import { loadRatingRow } from "@/lib/trust/load";
+import { loadMyWeek } from "@/lib/week/load";
+import { Fees } from "./Fees";
+import { History } from "./History";
+import { Notes } from "./Notes";
+import { RemoveFromClass } from "./RemoveFromClass";
 
 export const metadata = { title: "Class" };
 export const dynamic = "force-dynamic";
@@ -53,8 +59,8 @@ type Raw = {
 };
 
 /**
- * S6b · A parent's class screen (/activities/<enrolment>): one-tap notices to the host, and their own child's
- * attendance for the last 90 days. Only the confirmed parent of a trial / active enrolment gets anything; everyone
+ * S6b · A parent's class screen (/activities/<enrolment>): notices to the host, fees, and their own child's attendance
+ * for the last 90 days. R3b: Now, Fees, This month, on about two screens and drawn on the server. Only the confirmed parent of a trial / active enrolment gets anything; everyone
  * else gets "not found" — nothing about the child or the class.
  */
 export default async function ParentClassPage({ params }: { params: Promise<{ enrollment: string }> }) {
@@ -63,119 +69,122 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?next=/activities/${enrollment}`);
   const supabase = await createSupabaseServer();
-  const [{ data, error }, feesRes, rateRow, progress, t, tw, tf, tr, ts, tpz, locale] = await Promise.all([
+  const [{ data, error }, feesRes, week, rateRow, progress, t, td, tw, twk, tf, tr, ts, tpz, tp, locale] = await Promise.all([
     supabase.rpc("my_attendance", { p_enrollment: enrollment }),
     supabase.rpc("my_fees", { p_enrollment: enrollment }),
+    // R3b: today's and the next class come from the same list as Home and host Today, so they can't differ.
+    loadMyWeek(supabase),
     loadRatingRow(enrollment),
     loadProgressRow(enrollment),
     getTranslations("parentClass"),
+    getTranslations("day"),
     getTranslations("when"),
+    getTranslations("week"),
     getTranslations("fees"),
     getTranslations("roster"),
     getTranslations("slot"),
     getTranslations("feePause"),
+    getTranslations("pub"),
     getLocale() as Promise<Locale>,
   ]);
   if (error || !data) notFound();
-  // S7: fees — this month's due and any unpaid one. Pay goes to the host's own UPI ID (never through Aangan).
-  const fees = (feesRes.data ?? null) as ParentFeesData | null;
-  const hostName = fees?.host_first_name ?? null;
-  const feeWords = {
-    off: tr("offWord"),
-    reason: (r: string) => (r === "sibling" || r === "early_joiner" ? tr(`reasons.${r}`) : r),
-    sessions: (n: number, fee: string) => tf("sessions", { n, fee }),
-    paused: (from: string, to: string) => tpz("paused", { dates: dateRange(from, to, locale) }),
-  };
   const d = data as Raw;
+  const host = d.host_first_name;
+  // S7: fees: this month's due and any unpaid one. Pay goes to the host's own UPI ID (never through Aangan).
+  const fees = (feesRes.data ?? null) as ParentFees | null;
   const L = labelsFrom((k, v) => tw(k as never, v as never));
   // S6d: the usual times (weekday times grouped) on the Days line; one-date changes listed under it.
   const baseStart = d.batch.base_start ?? d.batch.start;
   const baseEnd = d.batch.base_end ?? d.batch.end;
   const split = !!d.batch.day_times && d.days.some((n) => !!d.batch.day_times?.[String(n)]);
-  // S8: cancelled dates in the same list, by date ("Cancelled · Sat 12 Dec"); S10b: extra classes too.
-  const changeLines = [
+  const daysText = split ? batchWhen(d.days, baseStart, baseEnd, L, d.batch.day_times) : dayText(d.days, L);
+  const when = [split ? "" : timeRange(baseStart, baseEnd), d.batch.new_from ? tw("fromDay", { date: dayDate(d.batch.new_from, locale) }) : ""].filter(Boolean).join(" · ");
+  // S8: cancelled dates in the same list, by date ("Cancelled · Sat 12 Dec"); S10b: extra classes; S13c: second classes.
+  const changes = [
     ...(d.changes ?? []).map((c) => ({
       date: c.date,
       text: t("timeChange", { date: dayDate(c.date, locale), time: timeRange(c.start, c.end), usual: timeRange(c.usual_start, c.usual_end) }),
     })),
     ...(d.cancels ?? []).map((date) => ({ date, text: t("cancelledOn", { date: dayDate(date, locale) }) })),
-    // S10b: "Extra class · Sat 14 Dec, 5–6 PM".
     ...(d.extras ?? []).map((x) => ({ date: x.date, text: t("extraOn", { date: dayDate(x.date, locale), time: timeRange(x.start, x.end) }) })),
-    // S13c: "2nd class · Sat 26 Dec, 6–7 PM".
     ...(d.slots ?? []).map((x) => ({ date: x.date, text: ts("on", { nth: ts(nthKey(x.n)), date: dayDate(x.date, locale), time: timeRange(x.start, x.end) }) })),
-  ]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((c) => c.text);
-
-  // S13c: two classes on one day = two lines, each with its time (worded here, so the screen's own code stays the same size).
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  // S13c: two classes on one day = two lines, each with its time.
   const rows: ParentRow[] = d.rows.map(({ start, end, n, ...r }) => {
     if (!start || !end) return r;
     const on = { date: dayDate(r.date, locale), time: timeRange(start, end) };
     return { ...r, label: n ? ts("on", { nth: ts(nthKey(n)), ...on }) : `${on.date}, ${on.time}` };
   });
 
+  const now = indiaMinutes();
+  const expected = d.cancelled_today !== true && (expectedOn(d.days, d.joined_on, d.today) || (d.extra_today === true && d.joined_on <= d.today));
+  const kid: Kid = {
+    id: enrollment,
+    child: d.child,
+    age_band: "",
+    batch: d.batch.name,
+    page: d.business,
+    host,
+    code: d.page_code,
+    days: d.days,
+    joined_on: d.joined_on,
+    start: d.batch.start,
+    end: d.batch.end,
+    usual_start: baseStart,
+    usual_end: baseEnd,
+    expected,
+    new: null,
+    notices: d.notices,
+    fees: [],
+  };
+  const mine = week.filter((l) => l.thing === enrollment);
+  const today = mine.find((l) => l.day === d.today && !l.off);
+  const next = nextOf(mine, enrollment);
+  // Today's class, else the next one. A cancelled class today is said in words, above whatever comes next.
+  const over = today ? td("today", { time: timeRange(today.start, today.end) }) : next ? td("nextWhen", { when: nextWhen(next, d.today, locale, twk("tomorrow")), time: timeRange(next.start) }) : null;
+  const ends = staleAt(mine, d.today);
+  const name = d.child?.trim() || td("yourChild");
+
   return (
     <>
-      <TopBar
-        title={t("title")}
-        start={
-          <Link href="/activities" prefetch={false} aria-label={t("back")} className="pressable -ml-2 grid size-11 shrink-0 place-items-center rounded-pill text-ink" data-testid="back">
-            <ArrowLeft className="size-6" aria-hidden />
-          </Link>
-        }
-      />
-      <ParentClass
-        enrollment={enrollment}
-        batch={d.batch.name}
-        business={d.business}
-        when={[split ? "" : timeRange(baseStart, baseEnd), d.batch.new_from ? tw("fromDay", { date: dayDate(d.batch.new_from, locale) }) : ""].filter(Boolean).join(" · ")}
-        start={d.batch.start}
-        end={d.batch.end}
-        daysText={split ? batchWhen(d.days, baseStart, baseEnd, L, d.batch.day_times) : dayText(d.days, L)}
-        changes={changeLines}
-        cancelledToday={d.cancelled_today === true}
-        extraToday={d.extra_today === true}
-        days={d.days}
-        joinedOn={d.joined_on}
-        host={d.host_first_name}
-        parent={d.parent_first_name}
-        child={d.child}
-        pageCode={d.page_code}
-        today={d.today}
-        nowMin={indiaMinutes()}
-        notices={d.notices}
-        rows={rows}
-        locale={locale}
-        alerts={{ mode: pushMode(), publicKey: vapidPublicKey() }}
-        fees={
-          <>
-            {fees && fees.rows.length > 0 ? (
-              <ParentFees
-                host={hostName}
-                items={fees.rows.map((r) => {
-                  // The UPI ID shows only where the Pay button does (an unpaid due > 0 of her own linked child).
-                  const upi = fees.upi && r.status === "due" && r.amount > 0 && isValidVpa(fees.upi) ? fees.upi : null;
-                  return {
-                    id: r.id,
-                    month: monthName(r.period, locale),
-                    line: dueLine(r, locale, feeWords),
-                    // "No fee this month" shows ₹0; the small line keeps the usual fee (as on the host's Fees screen).
-                    amount: formatINR(owed(r), locale),
-                    status: r.status,
-                    method: r.method,
-                    said: r.parent_said_at !== null,
-                    pay: upi ? upiLink({ vpa: upi, name: hostName ?? d.business, amount: r.amount, note: upiNote(d.batch.name, r.period, d.child) }) : null,
-                    upi,
-                  };
-                })}
-              />
-            ) : null}
-            <ProgressRow row={progress} enrollment={enrollment} />
-            <RateRow row={rateRow} enrollment={enrollment} />
-          </>
-        }
-        footer={<RemoveFromClass enrollment={enrollment} batch={d.batch.name} />}
-      />
+      <TopBar title={t("title")} start={<BackLink href="/activities" label={t("back")} />} />
+      <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-32">
+        <div className="space-y-2.5" data-testid="class-now">
+          <header className="space-y-3 rounded-sheet bg-lead p-4 text-white shadow-lead">
+            <div className="space-y-0.5">
+              {over && <p className="break-words text-small font-bold text-lead-sub" data-testid="class-next">{over}</p>}
+              <h1 className={`break-words font-display leading-tight font-bold text-white ${d.batch.name.length <= 16 ? "text-display" : "text-h1"}`} data-testid="class-name">{d.batch.name}</h1>
+              {d.child && <p className="break-words text-body font-semibold text-white" data-testid="class-child">{t("child", { name: d.child })}</p>}
+              <p className="break-words text-body text-lead-sub">{host ? `${d.business}${DOT}${host}` : d.business}</p>
+              <p className="break-words text-body text-lead-sub" data-testid="class-days">
+                {t("days", { days: daysText })}
+                {when ? `${DOT}${when}` : ""}
+              </p>
+            </div>
+            <KidAction kid={kid} day={{ today: d.today, parent: d.parent_first_name }} week={mine} locale={locale} name={name} onDark page after={<AlertsSlot mode={pushMode()} publicKey={vapidPublicKey()} who="parent" host={host} child={d.child} />} />
+          </header>
+          {changes.length > 0 && (
+            <ul className="space-y-1.5">
+              {changes.map((c) => (
+                <li key={c.text} className="break-words rounded-chip bg-wait px-3 py-1.5 text-small font-semibold text-warn-ink" data-testid="class-time-change">{c.text}</li>
+              ))}
+            </ul>
+          )}
+          <Notes enrollment={enrollment} notices={d.notices} host={host} times={{ start: d.batch.start, end: d.batch.end }} today={d.today} now={now} expected={expected} locale={locale} />
+          {/* S10e Part A: message the host from the class (number fetched on tap, never in the page). */}
+          {d.page_code && <ContactButton code={d.page_code} label={host ? tp("whatsapp", { name: host }) : tp("whatsappNoName")} quiet />}
+        </div>
+
+        {fees && fees.rows.length > 0 && (
+          <Fees host={fees.host_first_name} items={feeItems(fees, { batch: d.batch.name, page: d.business, child: d.child }, locale, { fees: tf, roster: tr, pause: tpz })} month={`${d.today.slice(0, 7)}-01`} />
+        )}
+        <ProgressRow row={progress} enrollment={enrollment} />
+        <RateRow row={rateRow} enrollment={enrollment} />
+
+        <History rows={rows} today={d.today} host={host} locale={locale} />
+        <RemoveFromClass enrollment={enrollment} batch={d.batch.name} />
+        <StayFresh inMin={ends ? Math.max(toMinutes(ends) - now, 0) : null} />
+      </main>
     </>
   );
 }

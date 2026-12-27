@@ -39,25 +39,26 @@ test.describe("S9c · Profile", () => {
          values ('${host.id}', 'class', 'chess', 'Meena chess ${host.mobile.slice(-4)}', 'tower', (select id from public.tower where code = 'B2'))`);
   });
 
-  test("S9c-4 · not confirmed: the Confirm your flat card shows; confirmed: no card, a ✓ Flat confirmed by the name", async () => {
+  test("S9c-4 · not confirmed: the Confirm your flat card shows; confirmed: no card, a ✓ Flat confirmed right under the name", async () => {
     const p = resident.page;
     await p.goto("/profile");
     await expect(p.getByRole("link", { name: /Confirm your flat.*Not confirmed/ })).toBeVisible();
     await expect(p.getByTestId("flat-confirmed")).toHaveCount(0);
     sql(`update public.profile set flat_status = 'verified', flat_no = 'B2-102' where id = '${resident.id}'`);
     await p.reload();
-    await expect(p.getByTestId("profile-you").getByTestId("flat-confirmed")).toHaveText("Flat confirmed");
+    await expect(p.getByTestId("flat-row").getByTestId("flat-confirmed")).toHaveText("Flat confirmed");
+    expect(await order(p, ["profile-you", "flat-row", "settings-row"])).toEqual(["profile-you", "flat-row", "settings-row"]);
     await expect(p.getByRole("link", { name: /Confirm your flat/ })).toHaveCount(0);
     // The flat number itself never shows on Profile (only inside Confirm your flat).
     await expect(p.locator("main")).not.toContainText("B2-102");
   });
 
-  test("S9c-5 · Profile order: you · switch (hosts) · your page · tower · Bigger text · Settings · Help; no Language row; one alerts row (in Settings, S10e: one switch)", async ({ browser, baseURL }, info) => {
-    const ROWS = ["profile-you", "switch-view", "page-card", "more-helpers", "ideas-card", "tower-row", "settings-row", "privacy-group", "help-row", "need-help"];
+  test("S9c-5 · Profile order (R3b, eight rows): switch (hosts) · you and tower · flat · Bigger text · Alerts · Help · Privacy & data; no Language row; one alerts row (in Settings, S10e: one switch)", async ({ browser, baseURL }, info) => {
+    const ROWS = ["profile-you", "switch-view", "page-card", "more-helpers", "ideas-card", "tower-row", "settings-row", "privacy-door", "help-row", "need-help"];
     const h = host.page;
     await h.goto("/profile");
     // S-IA build: a host's page card and "How it's going" + Tips moved from Profile to host More (/host/more).
-    expect(await order(h, ROWS)).toEqual(["profile-you", "switch-view", "tower-row", "settings-row", "privacy-group", "help-row", "need-help"]);
+    expect(await order(h, ROWS)).toEqual(["switch-view", "profile-you", "tower-row", "settings-row", "need-help", "help-row", "privacy-door"]);
     // host More is host view only: look there in host view, then put her view back.
     const mode = sql(`select last_mode from public.profile where id = '${host.id}'`);
     sql(`update public.profile set last_mode = 'host' where id = '${host.id}'`);
@@ -121,11 +122,12 @@ test.describe("S9c · Profile", () => {
     }
   });
 
-  test("S9c-6 · ideas & kits: a card near the top of Profile for a resident (with Set up your page); not in Help", async () => {
+  test("S9c-6 · ideas & kits: a row of Profile for a resident (with Set up your page); not in Help", async () => {
     const r = resident.page;
     await r.goto("/profile");
-    expect(await order(r, ["profile-you", "ideas-card", "tower-row"])).toEqual(["profile-you", "ideas-card", "tower-row"]);
-    await expect(r.getByTestId("ideas-card")).toContainText("Want to start something from home?");
+    expect(await order(r, ["profile-you", "tower-row", "settings-row", "ideas-card", "need-help"])).toEqual(["profile-you", "tower-row", "settings-row", "ideas-card", "need-help"]);
+    await expect(r.getByTestId("ideas-card")).toContainText("Run something from home?");
+    await expect(r.getByTestId("ideas-card")).toContainText("See ideas and starter kits");
     await expect(r.getByTestId("ideas-card").getByTestId("start-page")).toHaveAttribute("href", "/onboarding/host?s=1");
     await r.getByTestId("help-row").click();
     await r.waitForURL("**/profile/help");

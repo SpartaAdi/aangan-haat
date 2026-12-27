@@ -4,10 +4,10 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * S9c V-8: ideas and kits as a real card near the top (Profile for residents, Your page for hosts), with one line
- * of why — not a small row next to Terms. Residents without a page also get "Or set up your page now".
+ * S9c V-8: ideas and kits as a real card near the top (host Today before the page is live, Tips), with one line of why.
+ * R3b: residents have it as one row of Profile (AccountRows).
  */
-export async function IdeasCard({ host = false, startLink = false, className }: { host?: boolean; startLink?: boolean; className?: string }) {
+export async function IdeasCard({ host = false, className }: { host?: boolean; className?: string }) {
   const t = await getTranslations("ideas");
   return (
     <section className={cn("rounded-card bg-surface shadow-card", className)} data-testid="ideas-card">
@@ -21,11 +21,6 @@ export async function IdeasCard({ host = false, startLink = false, className }: 
         </span>
         <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
       </Link>
-      {startLink && (
-        <Link href="/onboarding/host?s=1" prefetch={false} data-testid="start-page" className="pressable -mt-2 flex min-h-11 items-center px-4 pb-3 pl-[4.5rem] text-small font-semibold text-brand underline underline-offset-4">
-          {t("cardStart")}
-        </Link>
-      )}
     </section>
   );
 }
