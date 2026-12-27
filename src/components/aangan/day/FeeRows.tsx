@@ -7,7 +7,7 @@ import { payInfo } from "@/app/(resident)/activities/pay";
 import { SeeMore } from "@/components/aangan/SeeMore";
 import { formatINR } from "@/lib/rules/format";
 import { cn } from "@/lib/utils";
-import { nameOf } from "./name";
+import { DOT, nameOf } from "./name";
 import { PayButton } from "./PayButton";
 
 /**
@@ -24,7 +24,7 @@ export async function FeeRows({ day, locale, most, open }: { day: MyDay; locale:
   const row = (f: FeeLine) => {
     const amount = formatINR(f.amount, locale);
     const month = monthWord(f.period, day.today, locale);
-    const of = [who(f.kid), f.kid.batch, f.kid.page].join(" · ");
+    const of = [who(f.kid), f.kid.batch, f.kid.page].join(DOT);
     return (
       <li key={`${f.kid.id} ${f.period}`} className="flex items-center gap-3 rounded-card bg-wait py-2.5 pr-2.5 pl-4" data-testid="day-fee" data-period={f.period}>
         <span className="min-w-0 flex-1">

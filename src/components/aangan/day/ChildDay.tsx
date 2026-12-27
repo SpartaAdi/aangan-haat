@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { dayWord, type WeekLine } from "@/lib/week/rules";
 import { DayAction } from "./DayAction";
 import { FeeRows } from "./FeeRows";
-import { nameOf } from "./name";
+import { DOT, nameOf } from "./name";
 import { StayFresh } from "./StayFresh";
 
 /** Fees on Home before "n more", which leads to My classes. */
@@ -100,7 +100,7 @@ async function Today({ d, day, week, locale, one }: { d: Day; day: MyDay; week: 
           {d.more > 0 && <span data-testid="day-more">{t("more", { n: d.more })}</span>}
         </span>
         <span className={cn("line-clamp-3 break-words font-display leading-tight font-bold text-white", one && name.length <= 16 ? "text-display" : "text-h1")}>{name}</span>
-        <span className={cn("break-words text-lead-sub", one ? "block text-body" : "line-clamp-3 text-small")} data-testid="day-class">{[kid.batch, kid.page, kid.host].filter(Boolean).join(" · ")}</span>
+        <span className={cn("break-words text-lead-sub", one ? "block text-body" : "line-clamp-3 text-small")} data-testid="day-class">{[kid.batch, kid.page, kid.host].filter(Boolean).join(DOT)}</span>
       </Link>
       {changes && (
         <div className="order-last w-full space-y-1 text-body font-semibold text-white" data-testid="day-changes">
@@ -140,7 +140,7 @@ export async function KidAction({ kid, day, week, locale, name, onDark = false, 
           n.seen && tp("seen"),
         ]
           .filter(Boolean)
-          .join(" · ")}
+          .join(DOT)}
       </span>
     </p>
   );

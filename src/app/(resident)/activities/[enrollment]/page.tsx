@@ -4,6 +4,7 @@ import { ContactButton } from "@/app/p/[code]/[[...slug]]/ContactButton";
 import { AlertsSlot } from "@/components/aangan/alerts/AlertsSlot";
 import { BackLink } from "@/components/aangan/BackLink";
 import { KidAction, nextWhen } from "@/components/aangan/day/ChildDay";
+import { DOT } from "@/components/aangan/day/name";
 import { StayFresh } from "@/components/aangan/day/StayFresh";
 import { ProgressRow } from "@/components/aangan/ProgressRow";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -154,10 +155,10 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
               {over && <p className="break-words text-small font-bold text-lead-sub" data-testid="class-next">{over}</p>}
               <h1 className={`break-words font-display leading-tight font-bold text-white ${d.batch.name.length <= 16 ? "text-display" : "text-h1"}`} data-testid="class-name">{d.batch.name}</h1>
               {d.child && <p className="break-words text-body font-semibold text-white" data-testid="class-child">{t("child", { name: d.child })}</p>}
-              <p className="break-words text-body text-lead-sub">{host ? `${d.business} · ${host}` : d.business}</p>
+              <p className="break-words text-body text-lead-sub">{host ? `${d.business}${DOT}${host}` : d.business}</p>
               <p className="break-words text-body text-lead-sub" data-testid="class-days">
                 {t("days", { days: daysText })}
-                {when ? ` · ${when}` : ""}
+                {when ? `${DOT}${when}` : ""}
               </p>
             </div>
             <KidAction kid={kid} day={{ today: d.today, parent: d.parent_first_name }} week={mine} locale={locale} name={name} onDark page after={<AlertsSlot mode={pushMode()} publicKey={vapidPublicKey()} who="parent" host={host} child={d.child} />} />

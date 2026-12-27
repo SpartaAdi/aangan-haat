@@ -2059,9 +2059,9 @@
     "todo": "For you to do",
     "news": "News",
     "presentTitle": "Present",
-    "presentDay": "{names} marked present · {n} classes",
+    "presentDay": "{names} marked present · {n} classes",
     "older": "Older",
-    "olderNew": "Older · {n} new"
+    "olderNew": "Older · {n} new"
   },
   "match": {
     "question": "{host} added {child} to {class}. Is that you?",

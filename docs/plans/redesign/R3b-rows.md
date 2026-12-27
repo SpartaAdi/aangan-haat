@@ -104,3 +104,8 @@ finished screens. "Same" = same words and behaviour. "Gone" = PLAN.md 19c or par
 | Price, "per person", "For the whole event. Pay the host directly." | Same while it is open or running. **Not on an event that is over or cancelled (★ R1-a)** |
 | – | New, cancelled and it had a price: "Already paid? Ask {host}." |
 | Everything else on the page | Same |
+
+## Afterwards: what the finished screens were checked for
+- **All sentences compared by script,** old and new, English and Hindi. Gone: "Tell {host}" and "Open {batch}: notices and attendance", because "Can't come?" and the card itself took their place; "Absent today · sent to {host}" is now "Absent today · Sent to {host}", built from two lines that were there already. Nothing else left the app.
+- **The old screens read again, top to bottom,** beside the new ones, several taps deep, with every admin switch Off and On. **Missing lines: none.**
+- **Three things differ from the list above:** the tiffin keeps its heading "Your tiffin" · "Edit profile" keeps its name · My classes shows four fees and opens the rest in place, because a host who never marks fees leaves one line a month.

@@ -2059,9 +2059,9 @@
     "todo": "आपको करना है",
     "news": "ख़बर",
     "presentTitle": "हाज़िरी",
-    "presentDay": "{names} हाज़िर मार्क हुए · {n} क्लास",
+    "presentDay": "{names} हाज़िर मार्क हुए · {n} क्लास",
     "older": "पुराने",
-    "olderNew": "पुराने · {n} नए"
+    "olderNew": "पुराने · {n} नए"
   },
   "match": {
     "question": "{host} ने {child} को {class} में जोड़ा है। क्या यह आप हैं?",
