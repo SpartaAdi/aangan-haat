@@ -264,8 +264,8 @@ test.describe("S3a · Confirm your flat fits in Hindi + Bigger text", () => {
     await r.page.getByRole("button", { name: "मेंटेनेंस बिल" }).click();
     await r.page.locator('input[type="file"]').setInputFiles({ name: "a-very-long-file-name-from-whatsapp-IMG-20261130-WA0042-final-final.png", mimeType: "image/png", buffer: PNG });
     expect(await noHorizontalOverflow(r.page)).toBe(true);
-    await r.page.getByRole("button", { name: "चेक के लिए भेजें" }).click();
-    await expect(r.page.getByText("चेक हो रहा है")).toBeVisible();
+    await r.page.getByRole("button", { name: "जाँच के लिए भेजें" }).click();
+    await expect(r.page.getByText("जाँच हो रही है")).toBeVisible();
     expect(await noHorizontalOverflow(r.page)).toBe(true);
     await r.page.goto("/profile");
     await expect(r.page.getByRole("link", { name: /अपना फ़्लैट कन्फ़र्म करें/ })).toBeVisible();

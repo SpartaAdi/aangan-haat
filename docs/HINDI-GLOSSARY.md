@@ -114,3 +114,11 @@ Rules
 | Agree and send request (a trial is waiting) | सहमत हूँ, रिक्वेस्ट भेजें | R3a: only while a trial request waits; else "Agree and continue" stays |
 | Host states: contains milk | होस्ट के अनुसार: इसमें दूध है | R3a: always attributed to the host; never "safe" or "allergen-free" |
 | Trial at {page} (sign-in) | ट्रायल: {page} | R3a |
+| Send for checking / Sent for checking | जाँच के लिए भेजें / जाँच के लिए भेज दिया | R4a: a new page. Never "review", "verify", "approve" |
+| Being checked (page, photos, flat, FSSAI number) | जाँच हो रही है | R4a: was "Under review / चेक हो रहा है" |
+| Go live / You're live! | लाइव करें / आप लाइव हैं! | R4a: the host's own tap, after everything is through |
+| Your page so far | आपका पेज अब तक | R4a: the card on top of each set-up screen |
+| Check and send | देखें और भेजें | R4a: the last set-up screen |
+| What's left | क्या बाकी है | R4a: only what the host still has to do |
+| Food safety (a set-up screen, not a promise) | फ़ूड सेफ़्टी | R4a: the FSSAI number and the six lines |
+| Page is fine (admin) | English only | R4a |

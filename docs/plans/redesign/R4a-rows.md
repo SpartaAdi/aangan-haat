@@ -36,11 +36,11 @@ Rows marked **(Q1)** to **(Q5)** follow Aditya's answers of 27 Dec 2026 ("Go wit
 | Service or item: name, price, unit, stock or ready in days, where (at my home, I come to you) | Screen 3: name, price, and what the database needs (made at home: ready now or made to order; service: where). The rest in My page |
 | Photos: "Show where it happens…", "No children in photos. Not even from the back.", "No faces of others, no flat number or name plate.", "Ideas for good photos", "{n} of 6", Cover, up, down, Remove with its question | Screen 4 and My page → Photos, same words |
 | Photos: "Getting the photo ready…", "Sending…", ten errors; a failed photo is lost and must be picked again | Same words. A failed or slow photo stays, with "Try again" |
-| Photos: Under review, Live, Not accepted with its reason, "Aangan checks every new photo before neighbours see it, usually within a day." | Same |
+| Photos: Under review, Live, Not accepted with its reason, "Aangan checks every new photo before neighbours see it, usually within a day." | Same; "Under review" reads **"Being checked"** (glossary) |
 | Host states: intro, seven lines (four for food, services, made at home), Yes, No, "Answer every item with Yes or No." | Screen 5, word for word, nothing answered beforehand. Next names the line that is missing |
 | Sign-in for a host: mobile first, Google, email, Face ID; why the mobile; name; the two ticks and the alerts choice | Screen 6, unchanged (R3a). No consent word, tick or version changes |
 | "Confirm your flat": intro, tower, flat number, "Your flat: …", kind of paper, photo or PDF, sizes, privacy line, ten errors | Screen 7 and More → You, same words |
-| Under review, Flat confirmed, Not accepted with reason and note, Expired, "Your document has been deleted.", Try again | Same place (More → You) and in "What's left" |
+| Under review (now **"Being checked"**, the glossary's word), Flat confirmed, Not accepted with reason and note, Expired, "Your document has been deleted.", Try again | Same place (More → You) and in "What's left" |
 | "About you": intro, four ready sentences per kind, at least 20 letters, 500 at most, "Don't write your flat number or phone here…" | "Check and send" and My page → About you |
 | "When do you run it?": examples, days, time, By appointment, Message me, note, "Neighbours will see:" | "Check and send" for food, services and made at home; My page → When. A class shows its batch |
 | FSSAI: intro, number, hint, "Don't have one yet? How to get it" with six steps, two facts, "Checked on …", official link | Food's last part **(Q2)** and My page. The guide stays one tap away, because the first tick says it was read |
@@ -60,7 +60,7 @@ Rows marked **(Q1)** to **(Q5)** follow Aditya's answers of 27 Dec 2026 ("Go wit
 | "Publish" again after Hide, Open again, or after Aangan took the page down | Same: one tap, no second sending, as today |
 | "You're live!", share line, WhatsApp, Copy, back to the page | After "Go live": the one next step |
 | One page stopped for child safety, account being deleted, page paused: no page can go live, with the words and the way to ask | Same words, on "Check and send" and beside "Go live" (part 18, row 35) |
-| – | New on Today: "Sent for checking. You'll get a message here." Then Aditya's note with "Go live". Then nothing |
+| – | New on Today, above the day while no page is live: "Your page isn't ready yet", or "Sent for checking. You get a WhatsApp message when it's ready.", or what is still missing, or "This page can't go live now · See why". Then Aditya's note with "Go live", then Share. Then nothing |
 
 ## My page
 | Today's row, button or line | New place |
