@@ -8,6 +8,9 @@ import { sanitizePath } from "../privacy";
  * Events we send ourselves. Anything else (PostHog's own automatic events) is dropped before it
  * leaves the phone, whatever is switched on in the PostHog dashboard.
  */
+// R4a: "setup_step" (which screen of set-up was reached) is approved, but Privacy §2 › Usage lists every count and doesn't
+// name it yet. Until Aditya says yes to that phrase (LAWYER-CHECKS row 84) it is dropped here like any unknown event.
+// Then: add it below, with KEEP { step: oneOf(...SCREENS, "sent") }, and the phrase, in one change.
 // S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
 export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved", "more_row_tap", "prompt_shown", "help_opened", "fee_marked", "trial_requested"]);
 const oneOf = (...a: string[]) => (v: unknown) => a.includes(v as string);

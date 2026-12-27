@@ -269,6 +269,9 @@ describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () =>
     expect(seen("trial_requested", { from: "fees", child: "Aarav", to: "2026-12-30", batch: "x" })).toEqual({});
     for (const event of ["notice_sent", "attendance_marked", "toString", "__proto__"]) expect(seen(event, { from: "today" }), event).toEqual({});
   });
+  it("setup_step (R4a) doesn't leave the phone while Privacy doesn't name it", () => {
+    expect(posthogConfig("https://eu.i.posthog.com").before_send({ event: "setup_step", properties: { step: "photos" } })).toBeNull();
+  });
   it("help_opened: the screen's name", () => {
     expect(send("help_opened", { screen: "host-fees", text: "help me" })).toEqual({ token: "k", distinct_id: "d", screen: "host-fees" });
     expect(send("help_opened", { screen: "Neha Dance" })).toEqual({ token: "k", distinct_id: "d" });
