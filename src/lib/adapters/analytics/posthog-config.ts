@@ -48,7 +48,8 @@ const KEEP: Record<string, Record<string, (v: unknown) => boolean>> = {
   // behind one of Aangan's own switches is never counted.
   tool_turned_on: {
     tool: oneOf("waitlist", "second_class", "pause_fee", "discounts", "fee_types", "tiffin_list", "special_menu", "poster"),
-    from: oneOf("tools", "batch", "trials", "message", "fees", "card", "extra", "batch-form", "orders", "page", "today"),
+    // "screen", as in help_opened: "from" is the first day of a child's leave and never leaves the phone.
+    screen: oneOf("tools", "batch", "trials", "message", "fees", "card", "extra", "batch-form", "orders", "page", "today"),
   },
 };
 

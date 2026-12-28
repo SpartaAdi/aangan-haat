@@ -24,7 +24,7 @@ export function useTool(from: ToolFrom) {
       if (!ok) return void notify(t("failed"));
       done?.();
       if (asked) track("prompt_shown", { prompt: "tools", answer: "yes" });
-      if (on && COUNTED_TOOLS.includes(tool)) track("tool_turned_on", { tool, from });
+      if (on && COUNTED_TOOLS.includes(tool)) track("tool_turned_on", { tool, screen: from });
       void notify(on ? t("isOn", { tool: t(`name.${tool}`) }) : t("isOff"), {
         duration: 6000,
         action: { label: tc("undo"), onClick: () => void save(tool, !on).then((back) => void (back || notify(t("failed")))) },

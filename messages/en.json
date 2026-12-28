@@ -2719,7 +2719,6 @@
     "tiffinPrep": "Tiffin · {plan}",
     "tiffinOff": "{n, plural, one {1 off (skip or pause)} other {# off (skips or pauses)}}",
     "tiffinCard": "Tiffin list",
-    "tiffinCardNote": "Plans, subscribers, skips",
     "tiffinTitle": "Tiffin list",
     "tiffinIntro": "Your monthly tiffin customers. They can send you a skip or a pause from their phone. It's a notice, never an order.",
     "tiffinSaved": "Saved.",
