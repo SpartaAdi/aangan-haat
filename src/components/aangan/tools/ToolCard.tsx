@@ -24,15 +24,18 @@ export function ToolCard({ tool, title, body, from, first, target, className, on
   };
   return (
     <AskCard icon={<ToolIcon tool={tool} />} title={title} note={body} className={className} data-testid={`offer-${tool}`}>
-      <button type="button" disabled={pending} aria-busy={pending} onClick={() => turn(tool, true, { first, asked: true, done: onOn })} className={askYes} data-testid="offer-turn-on">
-        {t("turnOn")}
-      </button>
-      <button type="button" disabled={pending} onClick={() => no("not_now")} className={askNo} data-testid="offer-not-now">
-        {t("notNow")}
-      </button>
-      <button type="button" disabled={pending} onClick={() => no("never")} className={askNo} data-testid="offer-never">
-        {t("never")}
-      </button>
+      {/* Three answers: the row starts under the icon, so they stay side by side on a phone. */}
+      <div className="-ml-13 flex w-[calc(100%+3.25rem)] shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
+        <button type="button" disabled={pending} aria-busy={pending} onClick={() => turn(tool, true, { first, asked: true, done: onOn })} className={askYes} data-testid="offer-turn-on">
+          {t("turnOn")}
+        </button>
+        <button type="button" disabled={pending} onClick={() => no("not_now")} className={askNo} data-testid="offer-not-now">
+          {t("notNow")}
+        </button>
+        <button type="button" disabled={pending} onClick={() => no("never")} className={askNo} data-testid="offer-never">
+          {t("never")}
+        </button>
+      </div>
     </AskCard>
   );
 }

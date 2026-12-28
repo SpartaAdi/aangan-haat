@@ -1,14 +1,15 @@
 import ExcelJS from "exceljs";
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase, localEnv } from "./helpers";
+import { hasLocalSupabase, localEnv, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { expectFits, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { extraOn } from "./extra-tools";
 
 /**
- * S-IA build · host More (/host/more) and More tools (/host/more/tools) — against the LOCAL Supabase.
+ * S-IA build · host More (/host/more) and Extra tools (/host/more/tools) — against the LOCAL Supabase.
  *  1. More tab → 3 groups in a fixed order (R2a); a basic class host sees 12 rows, the private ones behind one of them.
- *  2. More tools: today's 3 switches, same behaviour (Discounts on → the discount part shows; off → gone).
- *  3. Today's "Want more tools?" card opens Extra tools; the numbers, ratings and poster are on My page.
+ *  2. Extra tools (R4b): six for a class host, each Off until she turns it on (Discounts on → the discount part shows; off → gone).
+ *  3. The numbers, ratings and poster are on My page (the old "Want more tools?" card on Today is gone: r4b-tools.spec.ts).
  *  4. Profile has no host rows; account + privacy rows are the same on Profile and More.
  *  5. @critical: host_tool — logged-out and another host get nothing; Download my data lists the switches.
  *  6. 320 px in English, Hindi and Bigger text: nothing sideways (screenshots in docs/plans/s-ia-shots via ui-audit).
@@ -22,6 +23,8 @@ let host: Person; // a basic class host, in host view
 let other: Person; // another host
 let pageId = "";
 let batchId = "";
+/** Without the three tools behind Aangan's own switches. */
+const GATED = ':not([data-testid="tool-levels_badges"]):not([data-testid="tool-families_campaigns"]):not([data-testid="tool-events"])';
 
 /** Runs a query as a signed-in person (RLS + function checks apply); returns the last line or the error text. */
 function as(uid: string, query: string): string {
@@ -91,20 +94,18 @@ test.describe("S-IA build · host More", () => {
     for (const id of inside) await expect(p.locator(`[data-more-row="${id}"]`), id).toBeVisible();
   });
 
-  test("2 · More tools: 4 switches; Discounts on → the student sheet's discount part shows; off → gone", { tag: "@critical" }, async () => {
+  test("2 · Extra tools: six, all Off; Discounts on → the student sheet's discount part shows; off → gone", { tag: "@critical" }, async () => {
     const p = host.page;
     await p.goto("/host/more");
     await p.getByTestId("more-tools").click();
     await p.waitForURL("**/host/more/tools");
-    const card = p.getByTestId("advanced-card");
-    for (const k of ["scheduling", "discounts", "fee_types", "poster"]) await expect(card.getByTestId(`advanced-${k}`)).toHaveAttribute("data-on", "false");
-    // S13c: + Scheduling; the other new groups stay hidden until they ship. S13b: Levels & badges is left out of this count
-    // because s13b-levels.spec.ts may have the app-wide admin switch On at the same moment; it checks "4 while Off" itself.
-    // S13b run 2: Families list & campaigns too (s13b-families.spec.ts). S13d1: Events too (s13d1-events.spec.ts).
-    await expect(card.locator('li:not([data-testid="advanced-levels_badges"]):not([data-testid="advanced-families_campaigns"]):not([data-testid="advanced-events"])').getByRole("switch")).toHaveCount(4);
-    const sw = card.getByTestId("advanced-discounts").getByRole("switch");
-    await expect(sw).toBeEnabled();
-    await sw.click();
+    const card = p.getByTestId("tools-list");
+    for (const k of ["waitlist", "second_class", "pause_fee", "discounts", "fee_types", "poster"]) await expect(card.getByTestId(`tool-${k}`)).toHaveAttribute("data-on", "false");
+    // Levels, Families and Events are left out of this count: their own specs may have the app-wide admin switch On at the
+    // same moment, and check there that nothing shows while it is Off.
+    await expect(card.locator(`li${GATED}`)).toHaveCount(6);
+    await untilLive(card.getByTestId("tool-discounts").getByTestId("tool-turn-on"));
+    await card.getByTestId("tool-discounts").getByTestId("tool-turn-on").click();
     await expect.poll(() => sql(`select enabled::text from public.profile_feature where profile_id = '${host.id}' and feature = 'discounts'`)).toBe("true");
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Ira" }).click();
@@ -113,31 +114,29 @@ test.describe("S-IA build · host More", () => {
     await p.goto("/host/more");
     await expect(p.getByTestId("more-tools")).toContainText("1 on");
     await p.goto("/host/more/tools");
-    await p.getByTestId("advanced-discounts").getByRole("switch").click();
+    await untilLive(p.getByTestId("tool-discounts").getByRole("switch"));
+    await p.getByTestId("tool-discounts").getByRole("switch").click();
     await expect.poll(() => sql(`select enabled::text from public.profile_feature where profile_id = '${host.id}' and feature = 'discounts'`)).toBe("false");
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Ira" }).click();
     await p.getByTestId("card-edit").click();
     await expect(p.getByTestId("save-student")).toBeVisible();
     await expect(p.getByTestId("discount-part")).toHaveCount(0);
-    // Back from More tools → More.
+    expect(extraOn(host.id, "discounts")).toBe("false");
+    // Back from Extra tools → More.
     await p.goto("/host/more/tools");
     await p.getByTestId("back").click();
     await p.waitForURL((u) => u.pathname === "/host/more");
   });
 
-  test("3 · Today's “Want more tools?” card opens Extra tools; My page has the month, the ratings and the settings", async () => {
+  test("3 · My page has the month, the ratings and the settings", async () => {
     const p = host.page;
-    // The nudge needs a class page 28+ days old and attendance on 8+ days (S10d): make it due.
     sql(`update public.business set created_at = now() - interval '40 days' where id = '${pageId}'`);
     const enr = sql(`select e.id || ',' || e.student_id from public.enrollment e where e.batch_id = '${batchId}'`).split(",");
     for (let i = 1; i <= 8; i++) {
       sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status)
            values ('${batchId}', '${enr[0]}', '${enr[1]}', current_date - ${i}, 'present') on conflict do nothing`);
     }
-    await p.goto("/host/today");
-    await p.getByTestId("advanced-nudge-open").click();
-    await p.waitForURL("**/host/more/tools");
     await p.goto("/host");
     // Eight days marked for one child: the numbers of This month, from the database.
     await expect(p.getByTestId("month-students")).toHaveText("1");
@@ -153,7 +152,7 @@ test.describe("S-IA build · host More", () => {
     await p.goto("/profile");
     await p.getByTestId("privacy-door").locator("summary").click(); // R3b: opens in place, as on More
     await expect(p.getByTestId("privacy-group")).toBeVisible();
-    for (const id of ["page-card", "my-page-row", "more-insights", "more-tips", "advanced-card", "more-helpers"]) await expect(p.getByTestId(id), id).toHaveCount(0);
+    for (const id of ["page-card", "my-page-row", "more-insights", "more-tips", "tools-list", "more-helpers"]) await expect(p.getByTestId(id), id).toHaveCount(0);
     const onProfile = await p.getByTestId("privacy-group").locator("a").allTextContents();
     await p.goto("/host/more");
     expect(await p.getByTestId("privacy-group").locator("a").allTextContents()).toEqual(onProfile);
@@ -184,7 +183,7 @@ test.describe("S-IA build · host More", () => {
     expect(text.join("\n")).toContain("Discounts");
   });
 
-  test("6 · 320 px, Hindi and Bigger text: More and More tools fit, nothing sideways", async ({ browser, baseURL }, info) => {
+  test("6 · 320 px, Hindi and Bigger text: More and Extra tools fit, nothing sideways", async ({ browser, baseURL }, info) => {
     for (const o of [
       { locale: "en" as const, large: false },
       { locale: "hi" as const, large: false },
@@ -194,7 +193,7 @@ test.describe("S-IA build · host More", () => {
       const s = await sameUser(browser, baseURL!, host, { width: 320, height: 640, ...o });
       for (const [url, ready] of [
         ["/host/more", "host-more"],
-        ["/host/more/tools", "advanced-card"],
+        ["/host/more/tools", "tools-list"],
       ] as const) {
         await s.page.goto(url);
         await expect(s.page.getByTestId(ready)).toBeVisible();

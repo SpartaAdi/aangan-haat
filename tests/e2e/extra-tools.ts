@@ -1,0 +1,34 @@
+import { expect, type Page } from "@playwright/test";
+import type { Tool } from "../../src/lib/host/tools";
+import { sql } from "./phone-helpers";
+
+/**
+ * R4b · an extra tool of one host On or Off, straight in the LOCAL database, as after a tap on its switch: `host_extra`
+ * holds the choice (after the first read of a host's tools the old tables only mirror it). For a tool behind an admin
+ * switch use `host_tool`, as before.
+ */
+export const extraTool = (profile: string, tool: Exclude<Tool, "levels_badges" | "families_campaigns" | "events">, on: boolean) =>
+  sql(`insert into public.host_extra (profile_id, tool, is_on, on_at, opened_at, used_at) values ('${profile}', '${tool}', ${on}, now(), now(), now())
+       on conflict (profile_id, tool) do update set is_on = ${on}, on_at = now(), opened_at = now(), quiet_until = null, no_count = 0`);
+export const extraOn = (profile: string, tool: Tool) => sql(`select coalesce(is_on::text, 'null') from public.host_extra where profile_id = '${profile}' and tool = '${tool}'`);
+
+/** A new visit: nothing has asked anything on this phone yet (src/lib/prompts/queue.ts, one question per visit). */
+export const newVisit = (page: Page) => page.evaluate(() => localStorage.removeItem("aangan.prompts.v1"));
+
+/**
+ * A tool behind Aangan's own switch, with that switch Off: not on the Extra tools screen, not in the data that screen
+ * sends, and not in the database's own answer, even when the host's choice is On. (The app's word list, the same for
+ * everybody, holds the names of all its screens; it says nothing about this host.)
+ */
+export async function neverNamed(page: Page, who: string, tool: "levels_badges" | "families_campaigns" | "events", words: string) {
+  const html = await (await page.goto("/host/more/tools"))!.text();
+  const sent = (t: string) => new RegExp(`tool\\\\*":\\\\*"${t}`).test(html);
+  expect(sent("waitlist"), "the check itself finds a tool that is there").toBe(true);
+  expect(sent(tool)).toBe(false);
+  await expect(page.getByTestId("tool-waitlist")).toBeVisible();
+  await expect(page.getByTestId(`tool-${tool}`)).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(words);
+  const keys = sql(`set role authenticated; select set_config('request.jwt.claims', '{"sub":"${who}","role":"authenticated"}', false); select string_agg(k, ',') from jsonb_object_keys(public.host_extras()) k`).split("\n").at(-1)!.split(",");
+  expect(keys).toContain("waitlist");
+  expect(keys).not.toContain(tool);
+}

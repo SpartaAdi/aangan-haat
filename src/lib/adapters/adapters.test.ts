@@ -291,7 +291,8 @@ describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () =>
       for (const from of TOOL_FROM) {
         const props = { tool, screen: from, child: "Aarav", batch: "Kathak beginners", target: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f" };
         expect(send("tool_turned_on", props)).toEqual({ token: "k", distinct_id: "d", tool, screen: from });
-        expect(seen(props), "our own scrubber lets both words through").toEqual({ tool, screen: from });
+        // Two layers: the scrubber lets both words through and blanks the id; the allowed list (above) then drops the rest.
+        expect(seen(props), "our own scrubber").toEqual({ tool, screen: from, target: "[ID]" });
       }
     // A tool behind one of Aangan's own switches is never named, nor is anything typed.
     for (const tool of [...GATED_TOOLS, "Aarav", "", 3, null, ["poster"]]) expect(send("tool_turned_on", { tool, screen: "Aarav", from: "page" }), String(tool)).toEqual({ token: "k", distinct_id: "d" });

@@ -4,6 +4,7 @@ import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { neverNamed } from "./extra-tools";
 import { totp } from "./totp";
 
 test.afterEach(crossedMidnightCheck);
@@ -103,7 +104,7 @@ test.describe("S13b · Levels and badges", () => {
     const h = host.page;
     await h.goto(`/host/batches/${batchId}`);
     await expect(h.getByTestId("batch-actions")).toBeVisible();
-    await expect(h.getByTestId("offer-levels")).toHaveCount(0);
+    await expect(h.getByTestId("offer-levels_badges")).toHaveCount(0);
     sql(`insert into public.host_tool (profile_id, tool, enabled) values ('${host.id}', 'levels_badges', true)`);
     await h.reload();
     await expect(h.getByTestId("batch-actions")).toBeVisible();
@@ -112,8 +113,8 @@ test.describe("S13b · Levels and badges", () => {
     await h.waitForURL((u) => u.pathname === `/host/batches/${batchId}`);
     await h.goto("/host/more/tools");
     // Run 2: s13b-families.spec.ts may have its own app-wide switch On right now, so that one row is left out (S13d1: and Events, s13d1-events.spec.ts).
-    await expect(h.getByTestId("advanced-card").locator('li:not([data-testid="advanced-families_campaigns"]):not([data-testid="advanced-events"])').getByRole("switch")).toHaveCount(4);
-    await expect(h.getByTestId("advanced-levels_badges")).toHaveCount(0);
+    await expect(h.getByTestId("tools-list").locator('li:not([data-testid="tool-families_campaigns"]):not([data-testid="tool-events"])')).toHaveCount(6);
+    await neverNamed(h, host.id, "levels_badges", "Levels and badges");
     const p = neha.page;
     await p.goto(`/activities/${eAarav}`);
     await expect(p.getByRole("heading", { level: 1 }).first()).toBeVisible();
@@ -135,17 +136,19 @@ test.describe("S13b · Levels and badges", () => {
   test("S13b-3 · the offer after 4 marked classes: Not now, later Turn on → the level list", async () => {
     const h = host.page;
     await h.goto(`/host/batches/${batchId}`);
-    await expect(h.getByTestId("offer-levels")).toContainText("Track each student's level?");
+    await expect(h.getByTestId("offer-levels_badges")).toContainText("Track each student's level?");
     await h.getByTestId("offer-not-now").click();
-    await expect(h.getByTestId("offer-levels")).toHaveCount(0);
-    sql(`update public.tool_offer set quiet_until = now() - interval '1 minute' where profile_id = '${host.id}'`);
+    await expect(h.getByTestId("offer-levels_badges")).toHaveCount(0);
+    // The answer is saved behind the card: wait for it, then let its rest end. R4b: the tool itself rests too, 15 days.
+    await expect.poll(() => sql(`select count(*) from public.tool_offer t join public.host_extra x on x.profile_id = t.profile_id and x.tool = 'levels_badges' and x.quiet_until > now() + interval '14 days' where t.profile_id = '${host.id}'`)).toBe("1");
+    sql(`update public.tool_offer set quiet_until = now() - interval '1 minute' where profile_id = '${host.id}'; update public.host_extra set quiet_until = now() - interval '1 minute' where profile_id = '${host.id}'`);
     await h.goto(`/host/batches/${batchId}`);
     await h.getByTestId("offer-turn-on").click();
     await h.waitForURL((u) => u.pathname === levelsUrl());
     expect(sql(`select string_agg(tool || ':' || enabled, ',') from public.host_tool where profile_id = '${host.id}'`)).toBe("levels_badges:true"); // this tool only
     await h.goto("/host/more/tools");
-    await expect(h.getByTestId("advanced-levels_badges")).toHaveAttribute("data-on", "true");
-    await expect(h.getByTestId("advanced-levels_badges")).toContainText("Only their own parent sees it.");
+    await expect(h.getByTestId("tool-levels_badges")).toHaveAttribute("data-on", "true");
+    await expect(h.getByTestId("tool-levels_badges")).toContainText("On the batch");
   });
 
   test("S13b-4 · pick a list, change a word, Save; without a yes: “Waiting for the parent's OK” and no level to tap", { tag: "@critical" }, async () => {
@@ -366,7 +369,7 @@ test.describe("S13b · Levels and badges", () => {
       await expect(hp.getByTestId("levels-link")).toBeVisible();
       await shot(hp, `${label} students`);
       await hp.goto("/host/more/tools");
-      await expect(hp.getByTestId("advanced-levels_badges")).toBeVisible();
+      await expect(hp.getByTestId("tool-levels_badges")).toBeVisible();
       await shot(hp, `${label} tools`);
       await Promise.all([h, n, r].map((x) => x!.context.close()));
     }

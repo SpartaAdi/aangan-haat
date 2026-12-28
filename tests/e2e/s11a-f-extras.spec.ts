@@ -5,6 +5,7 @@ import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, localEnv, pushWindowPassed, settled } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
+import { extraTool } from "./extra-tools";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -106,6 +107,7 @@ test.describe("S11a-F · follow a kitchen + festive menu", { tag: "@critical" },
   test("festive menu: saved as a draft its items stay hidden; Publish shows 'order by' and alerts once", async () => {
     const p = host.page;
     const orderDay = addDays(istToday(), 2);
+    extraTool(host.id, "special_menu", true); // R4b: an extra tool
     await p.goto("/host");
     await p.getByTestId("edit-drop").click();
     await p.waitForURL(/\/host\/food\/drop/);
@@ -213,8 +215,10 @@ test.describe("S11a-F · tiffin roster", { tag: "@critical" }, () => {
   test("seller: a plan and two subscribers (first name + tower, flat only for her); tomorrow's prep list says 2", async () => {
     await notNearIstMidnight(10);
     const p = host.page;
-    await p.goto("/host");
-    await p.getByTestId("edit-tiffin").click();
+    // R4b: the tiffin list is an extra tool; it stands on Orders, where its customers are.
+    extraTool(host.id, "tiffin_list", true);
+    await p.goto("/host/food/orders");
+    await p.getByTestId("tiffin-link").click();
     await p.waitForURL(/\/host\/food\/tiffin/);
     await settled(p);
     await p.getByTestId("plan-name").fill("Lunch tiffin");

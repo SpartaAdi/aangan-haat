@@ -4,6 +4,7 @@ import { expect, test } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, crossedMidnightCheck, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { extraOn, extraTool, newVisit } from "./extra-tools";
 
 test.afterEach(crossedMidnightCheck);
 
@@ -68,7 +69,7 @@ test.describe("S13c · Waitlist and pause", () => {
     eKabir = uuid(sql(`insert into public.enrollment (batch_id, student_id, joined_on) values ('${batchId}', '${s}', '${addDays(TODAY, -70)}') returning id`));
   });
 
-  test("S13c-11 · Scheduling Off: no waitlist for parents; the host gets one offer. Not now hides it; Turn on opens the waitlist", { tag: "@critical" }, async () => {
+  test("S13c-11 · Waitlist Off: no waitlist for parents; the host gets one offer. Not now hides it; Turn on opens the waitlist", { tag: "@critical" }, async () => {
     await neha.page.goto(`/p/${code}`);
     await expect(neha.page.getByTestId("public-seats")).toHaveText("Full");
     await expect(neha.page.getByTestId("join-waitlist")).toHaveCount(0);
@@ -83,13 +84,20 @@ test.describe("S13c · Waitlist and pause", () => {
     expect(sql(`select count(*) from public.host_offer where profile_id = '${host.id}'`)).toBe("0"); // looking writes nothing
     await p.getByTestId("offer-not-now").click();
     await expect(p.getByTestId("offer-waitlist")).toHaveCount(0);
-    expect(sql(`select offer || ':' || target from public.host_offer where profile_id = '${host.id}'`)).toBe(`waitlist:${batchId}`);
-    sql(`delete from public.host_offer where profile_id = '${host.id}'`);
+    await expect.poll(() => sql(`select offer || ':' || target from public.host_offer where profile_id = '${host.id}'`)).toBe(`waitlist:${batchId}`);
+    // R4b: the tool itself rests too, 15 days, wherever it would be offered.
+    await expect.poll(() => sql(`select quiet_until > now() + interval '14 days' from public.host_extra where profile_id = '${host.id}' and tool = 'waitlist'`)).toBe("t");
+    await p.goto(`/host/batches/${batchId}`);
+    await expect(p.getByTestId("batch-actions")).toBeVisible();
+    await expect(p.getByTestId("offer-waitlist")).toHaveCount(0);
+    sql(`delete from public.host_offer where profile_id = '${host.id}'; delete from public.host_extra where profile_id = '${host.id}'`);
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("offer-turn-on").click();
     await p.waitForURL((u) => u.pathname === `/host/batches/${batchId}/waitlist`);
     await expect(p.getByTestId("wait-empty")).toBeVisible();
     expect(sql(`select string_agg(tool || ':' || enabled, ',') from public.host_tool where profile_id = '${host.id}'`)).toBe("scheduling:true");
+    // R4b: this tool only. The other two that shared the old switch stay Off.
+    expect([extraOn(host.id, "waitlist"), extraOn(host.id, "second_class"), extraOn(host.id, "pause_fee")]).toEqual(["true", "", ""]);
   });
 
   test("S13c-12 · a parent joins: the consent box is needed and names the child; no place in line or count is shown", { tag: "@critical" }, async () => {
@@ -211,6 +219,7 @@ test.describe("S13c · Waitlist and pause", () => {
   });
 
   test("S13c-15 · Pause for some days: the sum shows first; Fees and the parent show the same lower fee and the dates", { tag: "@critical" }, async () => {
+    extraTool(host.id, "pause_fee", true); // R4b: a tool of its own (before, "Scheduling" stood for all three)
     const p = host.page;
     await p.goto("/host/fees");
     const row = p.getByTestId("fee-row").filter({ hasText: "Kabir" });
@@ -246,6 +255,7 @@ test.describe("S13c · Waitlist and pause", () => {
   });
 
   test("S13c-16 · a leave of 7+ days: one card above Fees, with the leave dates filled in; Not now is for good for that leave", async () => {
+    extraTool(host.id, "pause_fee", true);
     sql(`delete from public.fee_pause where enrollment_id = '${eKabir}'`);
     const notice = uuid(sql(`insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to)
                              select '${businessId}', '${batchId}', e.id, e.student_id, 'leave', '${MONTH}-02', '${MONTH}-10' from public.enrollment e where e.id = '${eKabir}' returning id`));
@@ -263,12 +273,13 @@ test.describe("S13c · Waitlist and pause", () => {
     await p.goto("/host/fees");
     await p.getByTestId("offer-not-now").click();
     await expect(p.getByTestId("offer-pause")).toHaveCount(0);
-    expect(sql(`select offer || ':' || target from public.host_offer where profile_id = '${host.id}'`)).toBe(`pause:${notice}`);
+    await expect.poll(() => sql(`select offer || ':' || target from public.host_offer where profile_id = '${host.id}'`)).toBe(`pause:${notice}`);
   });
 
-  test("S13c-17 · Trial requests: after Enrol is refused as full, the page offers a waitlist once Scheduling is off", async () => {
-    sql(`update public.host_tool set enabled = false where profile_id = '${host.id}'`);
+  test("S13c-17 · Trial requests: after Enrol is refused as full, the page offers a waitlist once that tool is off", async () => {
+    extraTool(host.id, "waitlist", false);
     const p = host.page;
+    await newVisit(p);
     sql(`insert into public.trial_request (batch_id, business_id, requester_id, child_first_name, age_band, child_key, slot_date, slot_start, slot_end, status, decided_at)
          values ('${batchId}', '${businessId}', '${kavita.id}', 'Ishaan', '5-7', 'k${RUN}', '${addDays(TODAY, -1)}', '17:00', '18:00', 'accepted', now())`);
     await p.goto("/host/trials");
@@ -278,7 +289,7 @@ test.describe("S13c · Waitlist and pause", () => {
     await enrol.click();
     await expect(p.getByText("Add anyway?")).toBeVisible();
     await expect(p.getByTestId("offer-waitlist")).toContainText(`${batchName} is full. Keep a waitlist?`);
-    sql(`update public.host_tool set enabled = true where profile_id = '${host.id}'`);
+    extraTool(host.id, "waitlist", true);
     await p.goto("/host/trials");
     await expect(p.getByTestId("offer-waitlist")).toHaveCount(0);
   });
