@@ -1,6 +1,6 @@
 # Aangan Haat · Redesign plan (R0)
 
-**Status: APPROVED by Aditya, 24 Dec 2026.** Built so far: **R1**, **R2a**, **R2b**, **R3a** and **R3b** (part 15 says which run is BUILT). Each run starts only when Aditya says so. Before the approval every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
+**Status: APPROVED by Aditya, 24 Dec 2026.** Built so far: **R1**, **R2a**, **R2b**, **R3a**, **R3b** and **R4a** (part 15 says which run is BUILT). Each run starts only when Aditya says so. Before the approval every main screen was compared with today's app line by line: part 19 says what is back and what stays cut.
 Try it: `prototype.html` (Aditya has a private link; the file itself opens in any browser) · Neighbour test, after the build runs: `TRY-IT.md` · Before and after: `shots/`
 
 ## Aditya's answers, 24 Dec 2026
@@ -133,6 +133,19 @@ Told Aditya at the same time, no objection: customers' **flats and notes stay ou
 **★ R4a-c, 28 Dec 2026: "Yes, add the phrase."** Privacy names one count more, "how far you got when setting up a page"; `setup_step` is on.
 
 **Aditya's note when a page is ready** (decided 27 Dec 2026, word for word; it stands in Today right above "Go live" and goes after that tap). EN: "Your page is ready, {name}. Tap Go live and your neighbours can find it. Stuck anywhere? Write to me. Aditya" · HI: "आपका पेज तैयार है, {name}। “लाइव करें” दबाएं, फिर पड़ोसी इसे देख सकते हैं। कहीं अटकें तो मुझे लिखें। Aditya". "Write to me" opens the help contact the app has. It shows only when page, photos and flat are through (food: FSSAI and declaration too).
+
+## Aditya's answers for R4b, 28 Dec 2026
+"Go with the defaults."
+
+| | Question | Answer |
+|---|---|---|
+| **1** | What Privacy must say for the new table, the reminder's memory and the count `tool_turned_on` | **Yes, to these exact words,** inside `launch-1`, nobody is asked again, lawyer row 85. "Your settings": "which extra tools you turned on, when, and when you last used them; which suggestions you closed and how often; and when you last looked at your updates". Why: "To show the app the way you left it, and to suggest a tool only when your own records give a reason, such as a full class". "Usage", one phrase more: "an extra tool turned on, which one and from which screen". The Hindi for the record stands in CHANGES-launch-1 |
+| **2** | Hosts who are here already: when do the 14 days start | **At this release.** New hosts: at their first live page |
+| **3** | The trial tests that wait for midnight (`r3a-trial.spec.ts`) | **Repaired for good.** Only their shared set-up changes: late in the evening the test class starts tomorrow. Every check proves the same |
+| **4** | One part or two | **Two.** Part 1: table, Extra tools, offers, reminder, Privacy words, the test repair. Part 2, a session of its own: desktop, poster, certificate, `TRY-IT.md`, a last look for anything that still feels like the old app |
+| **5** | Four reasons of part 12 that the app can't know | **Replaced.** Poster: the page was opened 3 times from her WhatsApp links (counted already) instead of "shared 3 times" · Discounts: only "two children of the same parent" · Per-class fee: only when "0" is typed · Special menu: a short list for 2027 from the government's own holiday calendar; a festival whose date can't be confirmed gets no reminder |
+
+Told Aditya at the same time, no objection: today's one "Scheduling" switch becomes three tools, and a host who has it On keeps all three On · the old tables stay and are kept in step, so the version before this one still works · food hosts get Tiffin list, Special menu and Poster, services and made at home get Poster.
 
 ## In plain English
 
