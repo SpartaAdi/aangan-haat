@@ -1,5 +1,6 @@
 import { Hourglass } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CopyShare } from "@/app/host/food/CopyShare";
 import { BackLink } from "@/components/aangan/BackLink";
@@ -9,6 +10,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { firstName } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { usedTool } from "@/lib/host/features";
 import { loadPageOfBatch } from "@/lib/host/load";
 import { loadBatch } from "@/lib/roster/load";
 import { appOrigin } from "@/lib/site";
@@ -38,7 +40,7 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
   if (!page) redirect("/host");
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
-  const [rows, state, origin, t, tt, tc, locale] = await Promise.all([
+  const [rows, state, origin, t, tt, tc, locale, tm] = await Promise.all([
     loadHostWaitlist(supabase, id),
     loadWaitlistState(supabase, id),
     appOrigin(),
@@ -46,6 +48,8 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
     getTranslations("hostTrials"),
     getTranslations("common"),
     getLocale() as Promise<Locale>,
+    getTranslations("hostMore"),
+    usedTool("waitlist"),
   ]);
   const day = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
   const on = (iso: string) => day.format(new Date(iso));
@@ -60,6 +64,12 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
       {over && <input type="hidden" name="over" value="1" />}
       <SubmitButton label={label} className={primary} testId={`wait-${what}${over ? "-anyway" : ""}`} />
     </form>
+  );
+  // Off: the way to turn it on again.
+  const toTools = (
+    <Link href="/host/more/tools" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="wait-tools">
+      {tm("toolsTitle")}
+    </Link>
   );
   const error = q.e ? (q.e === "gone" ? t("gone") : q.e === "no_phone" ? t("noPhone") : tt("failed")) : null;
 
@@ -86,6 +96,7 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
             <Hourglass className="mx-auto size-8 text-ink-3" aria-hidden />
             <h2 className="mt-2 font-display text-h2 text-ink">{t("empty")}</h2>
             <p className="mt-1 text-body text-ink-2">{state?.on ? t("emptyTip") : t("off")}</p>
+            {!state?.on && toTools}
           </section>
         ) : (
           <ol className="space-y-2" data-testid="wait-list">
@@ -148,7 +159,12 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
             </div>
           </section>
         ) : (
-          rows.length > 0 && <p className="text-small text-ink-3">{t("off")}</p>
+          rows.length > 0 && (
+            <div>
+              <p className="text-small text-ink-3">{t("off")}</p>
+              {toTools}
+            </div>
+          )
         )}
       </main>
     </>

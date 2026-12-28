@@ -3,6 +3,7 @@ import { hasLocalSupabase, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { pickDay, saveAlone } from "./tell-helpers";
 import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { extraOn } from "./extra-tools";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -201,11 +202,11 @@ test.describe("S10d · host home two taps", () => {
     await expect(week).toBeVisible();
   });
 
-  test("S10d-8 · Advanced features: Off for a new host (no poster, no fee types, no discount); On shows them; Off deletes nothing", async () => {
+  test("S10d-8 · Extra tools: Off for a new host (no poster, no fee types, no discount); On shows them; Off deletes nothing", async () => {
     const p = host.page;
-    await p.goto("/host/more/tools"); // S-IA build: the switches moved from Profile to More › More tools
-    const card = p.getByTestId("advanced-card");
-    for (const k of ["discounts", "fee_types", "poster"]) await expect(card.getByTestId(`advanced-${k}`)).toHaveAttribute("data-on", "false");
+    await p.goto("/host/more/tools");
+    const card = p.getByTestId("tools-list");
+    for (const k of ["discounts", "fee_types", "poster"]) await expect(card.getByTestId(`tool-${k}`)).toHaveAttribute("data-on", "false");
     await p.goto("/host");
     await expect(p.getByTestId("share-row")).toBeVisible();
     await expect(p.getByTestId("poster-link")).toHaveCount(0);
@@ -218,10 +219,13 @@ test.describe("S10d · host home two taps", () => {
     await expect(p.getByTestId("save-student")).toBeVisible();
     await expect(p.getByTestId("discount-part")).toHaveCount(0);
     // Turn Discounts and Poster on.
-    await p.goto("/host/more/tools"); // S-IA build: the switches moved from Profile to More › More tools
-    await untilLive(card.getByTestId("advanced-discounts").getByRole("switch"));
-    await card.getByTestId("advanced-discounts").getByRole("switch").click();
-    await card.getByTestId("advanced-poster").getByRole("switch").click();
+    await p.goto("/host/more/tools");
+    await untilLive(card.getByTestId("tool-discounts").getByTestId("tool-turn-on"));
+    await card.getByTestId("tool-discounts").getByTestId("tool-turn-on").click();
+    await expect(card.getByTestId("tool-discounts")).toHaveAttribute("data-on", "true"); // it waits on a student's card: she stays here
+    await expect.poll(() => extraOn(host.id, "discounts")).toBe("true");
+    await card.getByTestId("tool-poster").getByTestId("tool-turn-on").click();
+    await p.waitForURL((u) => u.pathname === "/host/poster"); // its first step
     await expect.poll(() => sql(`select count(*) from public.profile_feature where profile_id = '${host.id}' and enabled`)).toBe("2");
     await p.goto(`/host/batches/${kathak}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Diya" }).click();
@@ -231,11 +235,11 @@ test.describe("S10d · host home two taps", () => {
     await expect(p.getByTestId("poster-link")).toBeVisible();
     // Existing users keep their tools: a per-class batch means fee types are On without any choice saved.
     sql(`update public.batch set fee_cycle = 'per_session' where id = '${chess}'`);
-    await p.goto("/host/more/tools"); // S-IA build: the switches moved from Profile to More › More tools
-    await expect(p.getByTestId("advanced-fee_types")).toHaveAttribute("data-on", "true");
+    await p.goto("/host/more/tools");
+    await expect(p.getByTestId("tool-fee_types")).toHaveAttribute("data-on", "true");
     // Off never deletes: turning fee types Off keeps the batch's per-class fee.
-    await untilLive(p.getByTestId("advanced-fee_types").getByRole("switch"));
-    await p.getByTestId("advanced-fee_types").getByRole("switch").click();
+    await untilLive(p.getByTestId("tool-fee_types").getByRole("switch"));
+    await p.getByTestId("tool-fee_types").getByRole("switch").click();
     await expect.poll(() => sql(`select enabled::text from public.profile_feature where profile_id = '${host.id}' and feature = 'fee_types'`)).toBe("false");
     expect(sql(`select fee_cycle from public.batch where id = '${chess}'`)).toBe("per_session");
     sql(`update public.batch set fee_cycle = 'monthly' where id = '${chess}'`);
@@ -259,13 +263,13 @@ test.describe("S10d · host home two taps", () => {
     await expect(parent.page.getByTestId("public-batch").filter({ hasText: "Kathak" }).getByText("5–10 yrs")).toBeVisible();
   });
 
-  test("S10d-10 · Hindi + Bigger text at 320 px: Today, Profile (Advanced), Edit batch, Mark attendance, the parent's class page", async ({ browser, baseURL }, info) => {
+  test("S10d-10 · Hindi + Bigger text at 320 px: Today, Extra tools, Edit batch, Mark attendance, the parent's class page", async ({ browser, baseURL }, info) => {
     test.setTimeout(150_000);
     const h = await sameUser(browser, baseURL!, host, { width: 320, height: 640, locale: "hi", large: true });
     for (const [url, ready] of [
       ["/host/today", "today-batch"],
       ["/host/students", "students"],
-      ["/host/more/tools", "advanced-card"], // S-IA build: moved from Profile
+      ["/host/more/tools", "tools-list"],
       [`/host/batches/${kathak}/edit`, "age-to"],
       [`/host/attendance/${kathak}/${TODAY}`, "att-list"],
     ] as const) {

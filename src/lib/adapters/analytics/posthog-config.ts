@@ -9,7 +9,7 @@ import { sanitizePath } from "../privacy";
  * leaves the phone, whatever is switched on in the PostHog dashboard.
  */
 // S6a: "attendance_marked" carries no ids and no counts (properties are dropped for it below).
-export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved", "more_row_tap", "prompt_shown", "help_opened", "fee_marked", "trial_requested", "setup_step"]);
+export const ALLOWED_EVENTS = new Set(["$pageview", "app_installed", "install_prompt", "attendance_marked", "notice_sent", "makeup_added", "push_enabled", "message_sent", "search_done", "demand_sent", "filter_used", "listing_saved", "more_row_tap", "prompt_shown", "help_opened", "fee_marked", "trial_requested", "setup_step", "tool_turned_on"]);
 const oneOf = (...a: string[]) => (v: unknown) => a.includes(v as string);
 /** A fixed word from our own code ("tips", "host-fees"): letters and hyphens, short. Never typed text or an id. */
 const word = (v: unknown) => typeof v === "string" && v.length <= 40 && /^[a-z]+(-[a-z]+)*$/.test(v);
@@ -33,7 +33,7 @@ const KEEP: Record<string, Record<string, (v: unknown) => boolean>> = {
   // R1 (E.3): only the row's fixed name. Before, the event also carried the whole page address with its ids.
   more_row_tap: { row: word },
   // R1 (PLAN.md §14): which card asked and the answer; which screen's "Need help?" was opened. Fixed words only.
-  prompt_shown: { prompt: oneOf("alerts", "install", "passkey", "tools"), answer: oneOf("shown", "yes", "not_now") },
+  prompt_shown: { prompt: oneOf("alerts", "install", "passkey", "tools"), answer: oneOf("shown", "yes", "not_now", "never") },
   help_opened: { screen: word },
   // R2b (PLAN.md §14): how it was paid and on which screen it was marked. Never who, how much or which month.
   fee_marked: { method: oneOf("upi", "cash", "other"), from: oneOf("fees", "today", "card") },
@@ -43,6 +43,14 @@ const KEEP: Record<string, Record<string, (v: unknown) => boolean>> = {
   // R4a (PLAN.md §14; Aditya's yes to the phrase in Privacy, 28 Dec 2026): which screen of set-up was reached. Never the
   // page, its kind or an answer. The names are those of src/lib/onboarding/setup.ts (a unit test compares them).
   setup_step: { step: oneOf("kind", "basics", "first", "photos", "states", "signin", "flat", "food", "send", "sent") },
+  // R4b (PLAN.md §14; Aditya's yes to the phrase in Privacy, 28 Dec 2026): an extra tool was turned on, which one, and from
+  // which screen. Never for whom or why. The names are those of src/lib/host/tools.ts (a unit test compares them); a tool
+  // behind one of Aangan's own switches is never counted.
+  tool_turned_on: {
+    tool: oneOf("waitlist", "second_class", "pause_fee", "discounts", "fee_types", "tiffin_list", "special_menu", "poster"),
+    // "screen", as in help_opened: "from" is the first day of a child's leave and never leaves the phone.
+    screen: oneOf("tools", "batch", "trials", "message", "fees", "card", "extra", "batch-form", "orders", "page", "today"),
+  },
 };
 
 const URL_KEY = /url|pathname|referr/i;

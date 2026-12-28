@@ -12,7 +12,7 @@ import { loadBatch } from "@/lib/roster/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { BackToBatches } from "../../BackToBatches";
 import { BatchForm } from "../../BatchForm";
-import { loadFeatures } from "@/lib/host/features";
+import { loadFeatures, usedTool } from "@/lib/host/features";
 import { batchStyles } from "../../styles";
 
 export const metadata = { title: "Edit batch" };
@@ -30,6 +30,8 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
   const [t, tw, tc, { styles, fallback }, features] = await Promise.all([getTranslations("roster"), getTranslations("when"), getTranslations("classTime"), batchStyles(page), loadFeatures()]);
+  // Shown now: "New" stands beside it this once.
+  if (features.tools.fee_types?.fresh) await usedTool("fee_types");
   // R2b: a new weekly time that waits for its Monday.
   const from = newTimesFrom(batch, indiaToday());
   const adding = addDay !== null && !batch.days.includes(addDay);
@@ -43,7 +45,9 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
           </p>
         )}
         <BatchForm
-          feeTypes={features.fee_types}
+          feeTypes={features.on.fee_types}
+          feeOffer={features.tools.fee_types?.ask}
+          feeNew={features.tools.fee_types?.fresh}
           addDay={adding ? addDay : null}
           id={batch.id}
           initial={{ name: batch.name, days: batch.days, start: batch.start_time, end: batch.end_time, age_band: batch.age_band, age_band_to: batch.age_band_to, capacity: batch.capacity, fee: batch.fee_amount, cycle: batch.fee_cycle }}

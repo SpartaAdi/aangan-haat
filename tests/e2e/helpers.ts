@@ -28,9 +28,13 @@ export async function returning(context: BrowserContext, baseURL: string, locale
   await context.addCookies([{ name: "NEXT_LOCALE", value: locale, url: baseURL }]);
 }
 
-/** A fresh Indian mobile each run (fake Firebase in the browser, code 123456 → real Send SMS Hook → Supabase). */
+/**
+ * A fresh Indian mobile each run (fake Firebase in the browser, code 123456 → real Send SMS Hook → Supabase).
+ * Never with "1507" in it: that is the flat several privacy tests search a page for (one number in 1,400 had it).
+ */
 export function randomMobile(): string {
-  return `98${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+  const mobile = `98${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+  return mobile.includes("1507") ? randomMobile() : mobile;
 }
 export const FAKE_SMS_CODE = "123456";
 
@@ -203,14 +207,16 @@ const turn = () => new Promise<void>((r) => {
  * keep it waiting until the poll's timeout.
  */
 export function watchRequests(page: Page): (timeout?: number) => Promise<void> {
-  let open = 0;
+  // The requests themselves, not a number: one that began before the counting must not be subtracted when it ends, or
+  // the wait is over while another one still runs (R2b-22, 28 Dec 2026).
+  const open = new Set<import("@playwright/test").Request>();
   let started = 0;
-  page.on("request", () => {
-    open++;
+  page.on("request", (r) => {
+    open.add(r);
     started++;
   });
-  const done = () => {
-    open = Math.max(0, open - 1);
+  const done = (r: import("@playwright/test").Request) => {
+    open.delete(r);
   };
   page.on("requestfinished", done);
   page.on("requestfailed", done);
@@ -218,11 +224,11 @@ export function watchRequests(page: Page): (timeout?: number) => Promise<void> {
     await expect
       .poll(
         async () => {
-          if (open) return false;
+          if (open.size) return false;
           const before = started;
           await page.evaluate(turn);
           await page.evaluate(turn);
-          return open === 0 && started === before;
+          return open.size === 0 && started === before;
         },
         { timeout },
       )

@@ -61,6 +61,8 @@ export const SHEETS = [
   "messages_sent",
   "tools",
   "offers",
+  // R4b
+  "extra_tools",
 ] as const;
 export type SheetKey = (typeof SHEETS)[number];
 

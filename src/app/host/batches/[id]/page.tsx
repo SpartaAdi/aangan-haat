@@ -1,14 +1,16 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
-import { LevelsOffer, WaitlistOffer } from "@/components/aangan/OfferCard";
+import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { indiaToday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFeeStates } from "@/lib/fees/open";
 import { loadClassesAndChanges } from "@/lib/host/classes-load";
+import { loadFeatures } from "@/lib/host/features";
 import { loadMyPagesOnce, loadPageOfBatch } from "@/lib/host/load";
 import { loadLevelsState } from "@/lib/levels/load";
+import { levelsPath } from "@/lib/levels/rules";
 import { loadBatch, loadRoster } from "@/lib/roster/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadWaitlistState } from "@/lib/waitlist/load";
@@ -35,8 +37,11 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
   const batch = await loadBatch(supabase, page.id, id);
   if (!batch || !batch.active) notFound();
   const today = indiaToday();
-  const [t, locale, rows, wait, lv, plan, fees, mine] = await Promise.all([
+  const [t, to, tx, features, locale, rows, wait, lv, plan, fees, mine] = await Promise.all([
     getTranslations("students"),
+    getTranslations("offer"),
+    getTranslations("extraTools"),
+    loadFeatures(),
     getLocale() as Promise<Locale>,
     loadRoster(supabase, page.id, batch.id, batch.days),
     loadWaitlistState(supabase, batch.id),
@@ -61,13 +66,18 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
           coming={plan.coming.get(batch.id) ?? []}
           today={today}
           locale={locale}
-          // S13c run 2: the waitlist, with Scheduling On (Off: only while someone is still on it).
+          // S13c run 2: the waitlist, while that tool is On (Off: only while someone is still on it).
           waiting={wait && (wait.on || wait.waiting > 0) ? wait.waiting : null}
           // S13b: levels, only with both switches On.
           levels={!!lv?.on}
+          fresh={features.tools}
         />
-        {wait?.offer && <WaitlistOffer batch={{ id: batch.id, name: batch.name }} back={`/host/batches/${batch.id}`} />}
-        {!wait?.offer && lv?.offer && <LevelsOffer batch={batch.id} back={`/host/batches/${batch.id}`} />}
+        {/* One question on this screen, and only if nothing else asked in this visit. A full batch goes first. */}
+        {wait?.offer ? (
+          <ToolOffer tool="waitlist" from="batch" title={to("waitlist", { batch: batch.name })} body={tx("ask.waitlist.body")} first={`/host/batches/${batch.id}/waitlist`} target={batch.id} />
+        ) : (
+          lv?.offer && <ToolOffer tool="levels_badges" from="batch" title={to("levels")} body={tx("ask.levels_badges.body")} first={levelsPath(batch.id)} target={batch.id} />
+        )}
         <RosterView
           batch={card}
           rows={rows.map((row) => ({ row, facts: <StudentFacts key={row.enrollment_id} row={row} batch={card} fee={fees.states.get(row.enrollment_id) ?? null} locale={locale} /> }))}

@@ -1,43 +1,67 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const rpc = vi.fn();
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseServer: vi.fn() }));
-const { parseFeatures, toolsOn } = await import("./features");
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseServer: async () => ({ rpc }) }));
+const { FALLBACK, parseFeatures, toolReason, usedTool } = await import("./features");
+const { CLASS_TOOLS, FOOD_TOOLS, GATED_TOOLS, TOOLS, toolsFor } = await import("./tools");
 
-describe("host tools (S10d + S-IA build)", () => {
-  it("reads today's switches and the new groups; a missing group is Off", () => {
-    const f = parseFeatures({ discounts: true, fee_types: false, poster: true, nudge: false, tools: { scheduling: true } });
-    expect(f.discounts && f.poster && !f.fee_types).toBe(true);
-    expect(f.tools).toEqual({ levels_badges: false, families_campaigns: false, scheduling: true, events: false });
+const off = { on: false, new: false, ask: false };
+const all = Object.fromEntries([...CLASS_TOOLS, ...FOOD_TOOLS, "poster"].map((k) => [k, off]));
+
+describe("extra tools (R4b)", () => {
+  beforeEach(() => rpc.mockReset().mockResolvedValue({ data: null, error: null }));
+
+  it("reads on, new and ask; New only while On, a question only while Off", () => {
+    const f = parseFeatures({ ...all, waitlist: { on: true, new: true, ask: true }, poster: { on: false, new: true, ask: true } });
+    expect(f.tools.waitlist).toEqual({ on: true, fresh: true, ask: false });
+    expect(f.tools.poster).toEqual({ on: false, fresh: false, ask: true });
+    expect([f.on.waitlist, f.on.poster, f.on.discounts]).toEqual([true, false, false]);
   });
-  it("no answer: every old tool shows (no one loses one), new groups Off, no nudge", () => {
-    const f = parseFeatures(null);
-    expect([f.discounts, f.fee_types, f.poster, f.nudge]).toEqual([true, true, true, false]);
-    expect(Object.values(f.tools).every((v) => v === false)).toBe(true);
-    expect([f.levelsAvailable, f.familiesAvailable, f.eventsAvailable, f.competitionsAvailable]).toEqual([false, false, false, false]);
+
+  it("no answer: every tool without an admin switch is there (nobody loses one), nothing is new and nothing asks", () => {
+    for (const f of [parseFeatures(null), parseFeatures("x"), FALLBACK]) {
+      expect(TOOLS.filter((k) => f.on[k])).toEqual([...CLASS_TOOLS, ...FOOD_TOOLS, "poster"]);
+      expect(Object.values(f.tools).some((s) => s.fresh || s.ask)).toBe(false);
+      expect(GATED_TOOLS.some((k) => f.has[k] || k in f.tools)).toBe(false);
+      expect(f.competitions).toBe(false);
+    }
   });
+
+  it("a tool the database doesn't name isn't in what a screen gets, not even as Off", () => {
+    const f = parseFeatures({ ...all, levels_badges: { on: true } });
+    expect(f.has).toMatchObject({ levels_badges: true, families_campaigns: false, events: false });
+    expect(Object.keys(f.tools)).not.toContain("events");
+    expect(parseFeatures({ ...all, something_else: { on: true } }).tools).not.toHaveProperty("something_else");
+  });
+
   it("S13d2: competitions only when the database says so, and never a tool of its own", () => {
-    const f = parseFeatures({ tools: { events: true }, available: { events: true, competitions: true } });
-    expect([f.competitionsAvailable, toolsOn(f, true)]).toEqual([true, 1]);
-    expect(parseFeatures({ tools: {}, available: { events: true } }).competitionsAvailable).toBe(false);
+    expect(parseFeatures({ ...all, competitions: { on: true } }).competitions).toBe(true);
+    expect(parseFeatures(all).competitions).toBe(false);
+    expect(TOOLS).not.toContain("competitions");
   });
-  it("S13b run 2: Families list & campaigns too, on its own", () => {
-    const f = parseFeatures({ tools: { families_campaigns: true }, available: { families_campaigns: true } });
-    expect([f.familiesAvailable, f.levelsAvailable, toolsOn(f, true), toolsOn(f, false)]).toEqual([true, false, 1, 0]);
-    expect(parseFeatures({ tools: {}, available: { levels_badges: true } }).familiesAvailable).toBe(false);
+
+  it("the list fits the host's pages: class, food, service, made at home, events; nobody without a page", () => {
+    const { tools } = parseFeatures({ ...all, levels_badges: off });
+    expect(toolsFor(["class"], tools)).toEqual([...CLASS_TOOLS, "levels_badges", "poster"]);
+    expect(toolsFor(["food"], tools)).toEqual([...FOOD_TOOLS, "poster"]);
+    for (const t of ["service", "made", "event"] as const) expect(toolsFor([t], tools)).toEqual(["poster"]);
+    expect(toolsFor(["food", "class"], tools)).toEqual([...CLASS_TOOLS, "levels_badges", ...FOOD_TOOLS, "poster"]);
+    expect(toolsFor([], tools)).toEqual([]);
   });
-  it("S13b: Levels & badges is available only when the database says so", () => {
-    expect(parseFeatures({ tools: {} }).levelsAvailable).toBe(false);
-    expect(parseFeatures({ tools: {}, available: { levels_badges: false } }).levelsAvailable).toBe(false);
-    const f = parseFeatures({ tools: { levels_badges: true }, available: { levels_badges: true } });
-    expect([f.levelsAvailable, toolsOn(f, true), toolsOn(f, false)]).toEqual([true, 1, 0]);
-  });
-  it("More tools count: class tools only for class hosts; new groups only once live", () => {
-    const f = parseFeatures({ discounts: true, fee_types: true, poster: false, tools: { scheduling: true } });
-    expect(toolsOn(f, true)).toBe(3); // discounts, fee types, Scheduling (live since S13c)
-    expect(toolsOn(f, false)).toBe(0); // Scheduling is for class pages only
-    const e = parseFeatures({ tools: { events: true }, available: { events: true } }); // live since S13d1
-    expect([e.eventsAvailable, toolsOn(e, true), toolsOn(e, false)]).toEqual([true, 1, 0]);
-    expect(parseFeatures({ tools: { events: false }, available: { events: false } }).eventsAvailable).toBe(false);
+
+  it("the moment of need is asked only when the tool may ask; an error is silence", async () => {
+    const f = parseFeatures({ ...all, poster: { on: false, new: false, ask: true } });
+    expect(await toolReason(f, "waitlist", "x")).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+    rpc.mockResolvedValueOnce({ data: { target: "p", n: 3 }, error: null });
+    expect(await toolReason(f, "poster", "p")).toEqual({ target: "p", n: 3 });
+    expect(rpc).toHaveBeenLastCalledWith("host_extra_offer", { p_tool: "poster", p_target: "p" });
+    rpc.mockResolvedValueOnce({ data: null, error: { message: "gone" } });
+    expect(await toolReason(f, "poster")).toBeNull();
+    rpc.mockRejectedValueOnce(new Error("offline"));
+    expect(await toolReason(f, "poster")).toBeNull();
+    rpc.mockRejectedValueOnce(new Error("offline"));
+    await expect(usedTool("poster")).resolves.toBeUndefined();
   });
 });

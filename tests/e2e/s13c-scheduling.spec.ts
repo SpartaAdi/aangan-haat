@@ -3,6 +3,7 @@ import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./he
 import { fastSignIn } from "./fast-signin";
 import { openMessage, otherTime, pickDay, tellParents } from "./tell-helpers";
 import { addDays, crossedMidnightCheck, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { extraOn, extraTool } from "./extra-tools";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -65,7 +66,7 @@ test.describe("S13c · Scheduling", () => {
     eKabir = enrol("Kabir", kavita);
   });
 
-  test("S13c-1 · Scheduling is Off by default: Extra class has no choice and today isn't offered; On is one tap on More tools", { tag: "@critical" }, async () => {
+  test("S13c-1 · Second class is Off by default: Extra class has no choice and today isn't offered; On is one tap on Extra tools", { tag: "@critical" }, async () => {
     const p = host.page;
     await p.goto("/host/today/extra");
     await expect(p.getByTestId("extra-batch-name")).toHaveText(batchName);
@@ -73,12 +74,16 @@ test.describe("S13c · Scheduling", () => {
     await expect(p.getByTestId("extra-people")).toHaveCount(0);
     for (const v of await p.getByTestId("day-chip").locator("input").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))) expect(v).not.toBe(TODAY);
     await p.goto("/host/more/tools");
-    const sw = p.getByTestId("advanced-scheduling").getByRole("switch");
-    await expect(sw).toHaveAttribute("aria-checked", "false");
-    await untilLive(sw);
-    await sw.click();
-    await expect(sw).toHaveAttribute("aria-checked", "true");
-    await expect.poll(() => sql(`select tool || ':' || enabled from public.host_tool where profile_id = '${host.id}'`)).toBe("scheduling:true");
+    // R4b: a tool of its own. Off = no switch, only "Turn on"; one tap turns it on and opens Extra class with the choice.
+    const row = p.getByTestId("tool-second_class");
+    await expect(row).toHaveAttribute("data-on", "false");
+    await untilLive(row.getByTestId("tool-turn-on"));
+    await row.getByTestId("tool-turn-on").click();
+    await p.waitForURL((u) => u.pathname === "/host/today/extra");
+    await expect(p.getByTestId("extra-who")).toBeVisible();
+    expect(extraOn(host.id, "second_class")).toBe("true");
+    await p.goto("/host/more/tools");
+    await expect(row.getByRole("switch")).toHaveAttribute("aria-checked", "true");
     await p.goto("/host/more");
     await expect(p.getByTestId("more-tools")).toContainText("2 on"); // + per-class fees, on by itself because this batch charges per class
   });
@@ -205,6 +210,7 @@ test.describe("S13c · Scheduling", () => {
     const items = p.locator('li[data-undo="soff"]');
     await expect(items).toHaveCount(2);
     await items.filter({ hasText: "6:30" }).getByTestId("time-remove").click();
+    await p.waitForURL((u) => u.search !== ""); // the screen it leaves has a Save button too
     await untilLive(p.getByTestId("msg-send"));
     await p.getByTestId("msg-send").click();
     await expect(p.getByTestId("msg-problem")).toContainText("Someone is already marked for that day");
@@ -221,8 +227,8 @@ test.describe("S13c · Scheduling", () => {
     await expect(items).toHaveCount(1);
   });
 
-  test("S13c-8 · Scheduling Off again: nothing new can be made, but the saved 2nd class still shows to host and parent", async () => {
-    sql(`update public.host_tool set enabled = false where profile_id = '${host.id}'`);
+  test("S13c-8 · Second class Off again: nothing new can be made, but the saved 2nd class still shows to host and parent", async () => {
+    extraTool(host.id, "second_class", false);
     const p = host.page;
     await p.goto("/host/today/extra");
     await expect(p.getByTestId("extra-who")).toHaveCount(0);
@@ -230,7 +236,7 @@ test.describe("S13c · Scheduling", () => {
     await expect(p.getByTestId("today-slot")).toHaveText("2nd class");
     await neha.page.goto(`/activities/${eAarav}`);
     await expect(neha.page.getByTestId("history-row").first()).toContainText("2nd class");
-    sql(`update public.host_tool set enabled = true where profile_id = '${host.id}'`);
+    extraTool(host.id, "second_class", true);
   });
 
   test("S13c-10 · cancelling the usual class keeps the 2nd one on and says so; a holiday removes that day's extra classes and says how many", async () => {

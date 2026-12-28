@@ -8,6 +8,7 @@ import { loadFollowCount, loadMenu, loadMyDrop } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { rupees } from "@/lib/food/rules";
 import { contentProblem } from "@/lib/host/content";
+import { usedTool } from "@/lib/host/features";
 import { endDrop, publishDrop, saveDrop } from "../extras-actions";
 import { Back, Problem, card, input, label } from "../ui";
 import { TellFollowers } from "./TellFollowers";
@@ -45,6 +46,7 @@ export default async function DropPage({
     loadMyDrop(supabase, page.id),
     loadFollowCount(supabase, page.id),
     searchParams,
+    usedTool("special_menu"),
   ]);
   const bad = sp.e === "content" ? contentProblem("food", sp.n) : null;
   const err = sp.e === "content" ? "save" : ERRORS.includes(sp.e as Err) ? (sp.e as Err) : null;

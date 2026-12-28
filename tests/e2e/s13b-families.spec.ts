@@ -4,6 +4,7 @@ import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { neverNamed, newVisit, staysAway } from "./extra-tools";
 import { totp } from "./totp";
 
 /**
@@ -143,9 +144,7 @@ test.describe("S13b run 2 · Families list and offer text", () => {
     // Admin Off, the host's own already On.
     setTool(true);
     expect(await nothing()).toEqual(before);
-    await h.goto("/host/more/tools");
-    await expect(h.getByTestId("advanced-scheduling")).toBeVisible();
-    await expect(h.getByTestId("advanced-families_campaigns")).toHaveCount(0);
+    await neverNamed(h, host.id, "families_campaigns", "Families and offers");
     // Admin On, the host's own Off.
     setTool(false);
     setSwitch("on");
@@ -167,32 +166,35 @@ test.describe("S13b run 2 · Families list and offer text", () => {
   test("S13b-F3 · Message offers it at 10 families: Not now, later Turn on → the list, and only this tool", async () => {
     const h = host.page;
     setSwitch("on");
-    sql(`delete from public.host_tool where profile_id = '${host.id}'`);
+    // S13b-F1 turned it Off by hand, and then a tool rests 30 days (R4b): a host who never chose.
+    sql(`delete from public.host_tool where profile_id = '${host.id}'; delete from public.host_extra where profile_id = '${host.id}'`);
     await h.goto("/host/message");
     await expect(h.getByTestId("msg-kinds")).toBeVisible();
-    await expect(h.getByTestId("offer-families")).toHaveCount(0); // 6 families
+    await staysAway(h.getByTestId("offer-families_campaigns")); // 6 families
     for (let i = 0; i < 4; i++) student(`Kid${i}`, `Parent${i}`, `98222333${10 + i}`, dance);
     await h.reload();
-    await expect(h.getByTestId("offer-families")).toContainText("See all your families in one place?");
+    await expect(h.getByTestId("offer-families_campaigns")).toContainText("See all your families in one place?");
     // Gone once she picks what the message is about, and never on a message that opens ready to finish.
     await untilLive(h.getByTestId("msg-send"));
     await h.getByTestId("msg-kind-no").click();
     await expect(h.getByTestId("msg-ready")).toBeVisible();
-    await expect(h.getByTestId("offer-families")).toBeHidden();
+    await expect(h.getByTestId("offer-families_campaigns")).toBeHidden();
     await h.goto(`/host/message?kind=cancel&batch=${dance}&date=${TODAY}`);
     await expect(h.getByTestId("msg-ready")).toBeVisible();
-    await expect(h.getByTestId("offer-families")).toHaveCount(0);
+    await staysAway(h.getByTestId("offer-families_campaigns"));
     await h.goto("/host/message");
     await h.getByTestId("offer-not-now").click();
-    await expect(h.getByTestId("offer-families")).toHaveCount(0);
-    sql(`update public.tool_offer set quiet_until = now() - interval '1 minute' where profile_id = '${host.id}'`);
+    await expect(h.getByTestId("offer-families_campaigns")).toHaveCount(0);
+    // The answer is saved behind the card: wait for it, then let its rest end. R4b: the tool itself rests too, 15 days.
+    await expect.poll(() => sql(`select count(*) from public.tool_offer t join public.host_extra x on x.profile_id = t.profile_id and x.tool = 'families_campaigns' and x.quiet_until > now() + interval '14 days' where t.profile_id = '${host.id}'`)).toBe("1");
+    sql(`update public.tool_offer set quiet_until = now() - interval '1 minute' where profile_id = '${host.id}'; update public.host_extra set quiet_until = now() - interval '1 minute' where profile_id = '${host.id}'`);
     await h.goto("/host/message");
     await h.getByTestId("offer-turn-on").click();
     await h.waitForURL((u) => u.pathname === "/host/families");
     await expect(h.getByTestId("family").first()).toBeVisible();
     expect(sql(`select string_agg(tool || ':' || enabled, ',') from public.host_tool where profile_id = '${host.id}'`)).toBe("families_campaigns:true");
     await h.goto("/host/more/tools");
-    await expect(h.getByTestId("advanced-families_campaigns")).toHaveAttribute("data-on", "true");
+    await expect(h.getByTestId("tool-families_campaigns")).toHaveAttribute("data-on", "true");
   });
 
   test("S13b-F4 · the list: nothing she can't already see; a number only after Offer seat or in class", { tag: "@critical" }, async () => {
@@ -358,11 +360,12 @@ test.describe("S13b run 2 · Families list and offer text", () => {
       await expect(p.getByTestId("more-families")).toBeVisible();
       await shot(p, `${label} more`);
       await p.goto("/host/more/tools");
-      await expect(p.getByTestId("advanced-families_campaigns")).toBeVisible();
+      await expect(p.getByTestId("tool-families_campaigns")).toBeVisible();
       await shot(p, `${label} tools`);
-      sql(`delete from public.host_tool where profile_id = '${host.id}'; delete from public.tool_offer where profile_id = '${host.id}'`);
+      sql(`delete from public.host_tool where profile_id = '${host.id}'; delete from public.tool_offer where profile_id = '${host.id}'; delete from public.host_extra where profile_id = '${host.id}'`);
+      await newVisit(p);
       await p.goto("/host/message");
-      await expect(p.getByTestId("offer-families")).toBeVisible();
+      await expect(p.getByTestId("offer-families_campaigns")).toBeVisible();
       await axe(p, label);
       await shot(p, `${label} message offer`);
       bothOn();

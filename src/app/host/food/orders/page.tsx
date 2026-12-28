@@ -4,6 +4,8 @@ import Link from "next/link";
 import { DateField } from "@/components/aangan/DateField";
 import { EmptyState } from "@/components/aangan/EmptyState";
 import { ModePill } from "@/components/aangan/ModePill";
+import { NewTag } from "@/components/aangan/NewTag";
+import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
 import { TopBar } from "@/components/aangan/TopBar";
 import { WorkSwitch, workTitle } from "@/components/aangan/WorkSwitch";
 import { Button } from "@/components/ui/button";
@@ -13,6 +15,7 @@ import { addDays, indiaToday } from "@/lib/attendance/rules";
 import { loadFoodDay, loadMenu } from "@/lib/food/load";
 import { chosenFoodPage } from "@/lib/food/page";
 import { byPickup } from "@/lib/food/pickup";
+import { loadFeatures, toolReason } from "@/lib/host/features";
 import { cn } from "@/lib/utils";
 import { CopyShare } from "../CopyShare";
 import { OrderRow } from "../OrderRow";
@@ -34,14 +37,18 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const today = indiaToday();
   const day = sp.d && DAY.test(sp.d) ? sp.d : today;
-  const [t, to, locale, title, data, menu] = await Promise.all([
+  const [t, to, tx, features, locale, title, data, menu] = await Promise.all([
     getTranslations("food"),
     getTranslations("orders"),
+    getTranslations("extraTools"),
+    loadFeatures(),
     getLocale() as Promise<Locale>,
     workTitle(),
     loadFoodDay(supabase, page.id, day),
     loadMenu(supabase, page.id),
   ]);
+  // R4b: the same neighbour on five days in two weeks. Asked under the orders, never above them.
+  const regular = await toolReason(features, "tiffin_list", page.id);
   const date = dayDate(day, locale);
   // S11a Part F: tiffins for that day (skips and pauses taken off) sit under the items, in the share text too.
   const lines = [...data.prep.map((p) => `• ${p.qty} × ${p.name}`), ...data.tiffin.filter((x) => x.count > 0).map((x) => `• ${x.count} × ${t("tiffinPrep", { plan: x.plan })}`)];
@@ -139,12 +146,16 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           </div>
         )}
 
+        {regular && <ToolOffer tool="tiffin_list" from="orders" title={tx("ask.tiffin_list.title", { name: String(regular.customer), n: Number(regular.days) })} body={tx("ask.tiffin_list.body")} first="/host/food/tiffin" target={page.id} />}
         <footer className="space-y-1 border-t border-line pt-3">
-          <p>
-            <Link href="/host/food/tiffin" prefetch={false} className={quiet} data-testid="tiffin-link">
-              {t("tiffinCard")}
-            </Link>
-          </p>
+          {features.on.tiffin_list && (
+            <p>
+              <Link href="/host/food/tiffin" prefetch={false} className={quiet} data-testid="tiffin-link">
+                {t("tiffinCard")}
+                {features.tools.tiffin_list?.fresh && <NewTag>{tx("new")}</NewTag>}
+              </Link>
+            </p>
+          )}
           <form method="post" action="/host/food/orders/export">
             <button type="submit" className={quiet} data-testid="food-export">
               <Download className="size-5 shrink-0" aria-hidden />

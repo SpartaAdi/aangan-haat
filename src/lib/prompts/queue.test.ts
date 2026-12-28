@@ -41,6 +41,15 @@ describe("one prompt at a time (PLAN.md §12)", () => {
     expect(may(pk, "passkey", now + 61 * DAY)).toBe(true);
   });
 
+  it("R4b: two different extra tools never ask in one visit; the same one may stay after a reload", () => {
+    const m = asked(third(), "tools:waitlist", now);
+    expect(may(m, "tools", now + 1000, "tools:poster")).toBe(false);
+    expect(may(m, "tools", now + 1000, "tools:reminder")).toBe(false);
+    expect(may(m, "alerts", now + 1000)).toBe(false);
+    expect(may(m, "tools", now + 1000, "tools:waitlist")).toBe(true);
+    expect(may(m, "tools", now + VISIT_MS + 1000, "tools:poster")).toBe(true);
+  });
+
   it("closing the install steps is a rest, not a No", () => {
     let m = saidNo(third(), "install", now, false);
     m = saidNo(m, "install", now + 31 * DAY, false);

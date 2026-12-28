@@ -21,13 +21,13 @@ const addLink = "pressable inline-flex min-h-11 items-center gap-1.5 text-body f
  * R2a · everyone in one list. The strips (one per batch) come ready from the server; here is only what answers at once:
  * the find box, the batch chips, the pieces. The chosen batch stands in the address (?b=), so Back returns to it.
  */
-export function StudentsList({ batches, items, strips, start }: { batches: RosterBatch[]; items: StudentItem[]; strips: Record<string, ReactNode>; start: string | null }) {
+export function StudentsList({ batches, items, strips, start, card = null }: { batches: RosterBatch[]; items: StudentItem[]; strips: Record<string, ReactNode>; start: string | null; /** R4b: the student whose card opens at once (?s=). */ card?: string | null }) {
   const t = useTranslations("roster");
   const ts = useTranslations("students");
   const [picked, setPicked] = useState(start);
   const [asked, setAsked] = useState("");
   const [shown, setShown] = useState(PIECE);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState(card);
   const box = useRef<HTMLInputElement>(null);
   useFreshList();
   // Letters typed before this script ran are already in the box: search for them too.

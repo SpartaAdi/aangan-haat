@@ -3,7 +3,7 @@ import type { Browser, BrowserContext, Locator, Page, Request } from "@playwrigh
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { animationsDone, emailCode, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, signInWithMobile } from "./helpers";
-import { crossedMidnightCheck, digits, expectFits, istToday, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
+import { addDays, digits, expectFits, q, sql, tag, uuid, type Person } from "./phone-helpers";
 import { newBatch, newPage, newStudent } from "./r2b-seed";
 
 /**
@@ -17,27 +17,34 @@ import { newBatch, newPage, newStudent } from "./r2b-seed";
  * The rules of a trial themselves: s10-trials.spec.ts and pgTAP s10_trials.
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase");
-test.afterEach(crossedMidnightCheck);
 
 const KEY = "aangan.trial.v1";
 const ADULT = "I am 18 or older";
 const TERMS = "I accept the Terms of Use and Privacy Notice";
 const FLAT = "B2-1507";
 
-type Host = { host: Person; name: string; id: string; code: string; batch: string; link: string };
+type Host = { host: Person; name: string; id: string; code: string; batch: string; link: string; /** The first day a trial can be booked for: a date, fixed here. */ first: string };
 
-/** A live class page with a free trial, a class every day at 23:00 (so that today's is open too) and seats. */
+/**
+ * A live class page with a free trial, a class at 23:00 every day (so that today's is open too) and seats.
+ * R4b: these tests used to wait up to 70 minutes for a new day in India, and GitHub stopped them first. From 22:45 on
+ * today's class is about to begin, so the class doesn't run on today's weekday then, and the first day is tomorrow. Either
+ * way `first` is one fixed date: midnight may pass while a test runs, and the date it looks for stays the same.
+ */
 async function classPage(browser: Browser, baseURL: string, o: { cap?: number; to?: string; days?: string } = {}): Promise<Host> {
-  await notNearIstMidnight(70);
   const host = await fastSignIn(browser, baseURL, "Meera", "Iyer", true);
+  const ist = new Date(Date.now() + 330 * 60_000);
+  const [today, late] = [ist.toISOString().slice(0, 10), ist.getUTCHours() * 60 + ist.getUTCMinutes() >= 22 * 60 + 45];
+  const first = late ? addDays(today, 1) : today;
+  const days = o.days ?? `{${[1, 2, 3, 4, 5, 6, 7].filter((d) => !late || d !== (ist.getUTCDay() || 7)).join()}}`;
   sql(`update public.profile set flat_no = '${FLAT}', flat_status = 'verified' where id = '${host.id}'`);
   const name = `Kathak ${tag()}`;
   const id = newPage(host.id, "class", "dance", name);
   sql(`update public.business set offers_trial = true, published_at = now() - interval '40 days', host_answers = '{"smoke_free":true,"pets":false,"camera":true}' where id = '${id}'`);
-  const batch = newBatch(id, "Beginners", { fee: 1800, cap: o.cap ?? 8, from: "23:00", to: "23:45", days: o.days });
+  const batch = newBatch(id, "Beginners", { fee: 1800, cap: o.cap ?? 8, from: "23:00", to: "23:45", days });
   if (o.to) sql(`update public.batch set age_band_to = '${o.to}' where id = '${batch}'`);
   const code = sql(`select page_code from public.business where id = '${id}'`);
-  return { host, name, id, code, batch, link: `/p/${code}` };
+  return { host, name, id, code, batch, link: `/p/${code}`, first };
 }
 const visitor = async (browser: Browser, baseURL: string, locale: "en" | "hi" = "en") => {
   const context = await browser.newContext();
@@ -169,7 +176,7 @@ test("R3a2-1 · a link, 5 screens, one request: nothing about the child leaves t
 
   const id = uuid(idOf(mobile));
   const trial = uuid(sql(`select id from public.trial_request where requester_id = '${id}'`));
-  expect(requests(h.id)).toBe(`requested ${child} 5-7 ${istToday()}`);
+  expect(requests(h.id)).toBe(`requested ${child} 5-7 ${h.first}`);
   // Each choice in its own row: the same text, language and order of things as before R3a.
   expect(sql(`select string_agg(concat_ws('|', purpose, granted, text_version, locale, subject_ref::text = '${trial}'), ' ' order by purpose) from public.consent where profile_id = '${id}'`)).toBe(
     "adult_declaration|t|launch-1|en alerts|f|launch-1|en child_data|t|child-1|en|t terms_privacy|t|launch-1|en",
@@ -183,7 +190,7 @@ test("R3a2-1 · a link, 5 screens, one request: nothing about the child leaves t
   await p.reload();
   await settled(p);
   await expect(p.getByTestId("trial-sheet")).toHaveCount(0);
-  expect(requests(h.id)).toBe(`requested ${child} 5-7 ${istToday()}`);
+  expect(requests(h.id)).toBe(`requested ${child} 5-7 ${h.first}`);
   await context.close();
 });
 
@@ -239,7 +246,7 @@ test("R3a2-2 · Cancel, sign-out, a day later, or someone else signing in: the p
   // Sign-out. (Kept again by the account itself: it has a mobile, so set by hand what a lost connection would leave.)
   await p.evaluate(([k, v]) => localStorage.setItem(k!, v!), [
     KEY,
-    JSON.stringify({ at: Date.now(), code: h.code, to: h.link, page: h.name, host: "Meera", batch: h.batch, batchName: "Beginners", date: istToday(), start: "23:00", end: "23:45", child: { name: "Riya", band: "5-7" }, tick: "en", from: "link" }),
+    JSON.stringify({ at: Date.now(), code: h.code, to: h.link, page: h.name, host: "Meera", batch: h.batch, batchName: "Beginners", date: h.first, start: "23:00", end: "23:45", child: { name: "Riya", band: "5-7" }, tick: "en", from: "link" }),
   ]);
   await p.goto("/profile");
   await settled(p);
@@ -305,7 +312,7 @@ test("R3a2-4 · an account that agreed long ago is asked nothing again: code, an
   await signInWithMobile(p, old.mobile);
   await expect(p.getByTestId("trial-sent")).toBeVisible();
   expect(seen.filter((x) => /name|consent|mobile|finish/.test(x))).toEqual([]);
-  expect(requests(h.id)).toBe(`requested Riya 5-7 ${istToday()}`);
+  expect(requests(h.id)).toBe(`requested Riya 5-7 ${h.first}`);
   expect(Number(sql(`select count(*) from public.consent where profile_id = '${old.id}'`))).toBe(Number(before) + 1); // the child's own
   await context.close();
 });
@@ -370,7 +377,7 @@ test("R3a2-6 · with an email a mobile is still asked for: the first button does
   await p.locator("form:has(input[type=tel]) button[type=submit]").click();
   await p.locator("input[autocomplete=one-time-code]").fill(FAKE_SMS_CODE);
   await expect(p.getByTestId("trial-sent")).toBeVisible();
-  expect(requests(h.id)).toBe(`requested Riya 5-7 ${istToday()}`);
+  expect(requests(h.id)).toBe(`requested Riya 5-7 ${h.first}`);
   await context.close();
 });
 
@@ -411,7 +418,7 @@ test("R3a2-8 · the day is gone after signing in: said so, the words are kept, a
   await fill(p, "Riya");
   await p.getByTestId("trial-request").click();
   await p.waitForURL("**/signin?**");
-  sql(`insert into public.batch_cancel (batch_id, session_date) values ('${h.batch}', '${istToday()}')`);
+  sql(`insert into public.batch_cancel (batch_id, session_date) values ('${h.batch}', '${h.first}')`);
   await signInWithMobile(p, old.mobile);
   await p.waitForURL((u) => u.pathname.startsWith(h.link));
   await expect(p.getByTestId("trial-problem")).toHaveAttribute("data-problem", "slot");
@@ -421,14 +428,14 @@ test("R3a2-8 · the day is gone after signing in: said so, the words are kept, a
   await p.getByTestId("trial-request").click();
   await expect(p.getByTestId("trial-sent")).toBeVisible();
   expect(requests(h.id)).toMatch(/^requested Riya 5-7 /);
-  expect(requests(h.id)).not.toContain(istToday());
+  expect(requests(h.id)).not.toContain(h.first);
 
   // Gone while the sheet stands open: the same words, from the database's answer.
   const h2 = await classPage(browser, baseURL!);
   await open(p, h2.link);
   await p.getByTestId("trial-other-child").click();
   await fill(p, "Kabir");
-  sql(`insert into public.batch_cancel (batch_id, session_date) values ('${h2.batch}', '${istToday()}')`);
+  sql(`insert into public.batch_cancel (batch_id, session_date) values ('${h2.batch}', '${h2.first}')`);
   await p.getByTestId("trial-request").click();
   await expect(p.getByTestId("trial-problem")).toHaveAttribute("data-problem", "slot");
   await expect(p.getByTestId("trial-child-name")).toHaveValue("Kabir");
@@ -459,10 +466,10 @@ test("R3a2-9 · an answer that got lost, and two quick taps: one request, and it
   });
   await p.getByTestId("trial-request").click();
   await expect(p.getByTestId("trial-problem")).toHaveAttribute("data-problem", "offline");
-  expect(requests(h.id)).toBe(`requested Riya 5-7 ${istToday()}`);
+  expect(requests(h.id)).toBe(`requested Riya 5-7 ${h.first}`);
   await p.getByTestId("trial-request").click();
   await expect(p.getByTestId("trial-sent")).toBeVisible();
-  expect(requests(h.id)).toBe(`requested Riya 5-7 ${istToday()}`);
+  expect(requests(h.id)).toBe(`requested Riya 5-7 ${h.first}`);
   expect(events.filter((e) => e.event === "trial_requested")).toHaveLength(1);
 
   const h2 = await classPage(browser, baseURL!);
@@ -471,7 +478,7 @@ test("R3a2-9 · an answer that got lost, and two quick taps: one request, and it
   await fill(p, "Kabir");
   await p.getByTestId("trial-request").evaluate((b: HTMLButtonElement) => (b.click(), b.click()));
   await expect(p.getByTestId("trial-sent")).toBeVisible();
-  expect(requests(h2.id)).toBe(`requested Kabir 5-7 ${istToday()}`);
+  expect(requests(h2.id)).toBe(`requested Kabir 5-7 ${h2.first}`);
   await who.context.close();
 });
 
@@ -543,7 +550,7 @@ test("R3a2-12 · the name screen works without the page's code too: the form is 
   await p.unrouteAll({ behavior: "ignoreErrors" });
   await p.getByRole("button", { name: "Agree and send request" }).click();
   await expect(p.getByTestId("trial-sent")).toBeVisible();
-  expect(requests(h.id)).toBe(`requested Riya 5-7 ${istToday()}`);
+  expect(requests(h.id)).toBe(`requested Riya 5-7 ${h.first}`);
   await context.close();
 });
 
@@ -659,7 +666,7 @@ test("R3a2-16 · only the next real class days with a free seat can be chosen; a
   const h = await classPage(browser, baseURL!); // every day
   const full = newBatch(h.id, "Full one", { cap: 1, from: "22:00", to: "22:30" });
   newStudent(h.id, full, "Aarav");
-  const day = (n: number) => sql(`select '${istToday()}'::date + ${n}`);
+  const day = (n: number) => sql(`select '${h.first}'::date + ${n}`);
   sql(`insert into public.batch_cancel (batch_id, session_date) values ('${h.batch}', '${day(1)}')`);
   const { context, page: p } = await visitor(browser, baseURL!);
   await open(p, h.link);

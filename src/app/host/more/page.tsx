@@ -9,12 +9,14 @@ import { PrivacyDoor, alertsRowNote } from "@/components/aangan/AccountRows";
 import { ListRow } from "@/components/aangan/ListRow";
 import { ModePill } from "@/components/aangan/ModePill";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
+import { NewTag } from "@/components/aangan/NewTag";
 import { TopBar } from "@/components/aangan/TopBar";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { canAskClubhouse } from "@/lib/events/rules";
-import { loadFeatures, toolsOn } from "@/lib/host/features";
+import { loadFeatures } from "@/lib/host/features";
 import { loadMyPagesOnce } from "@/lib/host/load";
+import { toolsFor } from "@/lib/host/tools";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadFlatView } from "@/lib/verification/load";
 import MoreTapTracker from "./MoreTapTracker";
@@ -44,8 +46,9 @@ export default async function HostMorePage() {
   // Host view only: in resident view (or for a resident) Profile is the account screen.
   if (!account.profile.roles.includes("host") || account.profile.last_mode !== "host") redirect("/profile");
   // One wave, like Profile (S9b).
-  const [t, tp, tf, tpage, jar, flat, isAdmin, pages, features] = await Promise.all([
+  const [t, tx, tp, tf, tpage, jar, flat, isAdmin, pages, features] = await Promise.all([
     getTranslations("hostMore"),
+    getTranslations("extraTools"),
     getTranslations("profile"),
     getTranslations("flat"),
     getTranslations("page"),
@@ -56,22 +59,25 @@ export default async function HostMorePage() {
     loadFeatures(),
   ]);
   const large = jar.get(TEXT_SIZE_COOKIE)?.value === "large";
-  // The tools are class tools (S10d): without a class page there is nothing to switch on.
   const classHost = pages.some((p) => p.type === "class");
-  const families = classHost && features.tools.families_campaigns; // both switches: the database answers
-  const events = features.eventsAvailable && ((classHost && features.tools.events) || pages.some((p) => p.type === "event" && !p.closed_at)); // S13d1
+  const families = classHost && features.on.families_campaigns; // both switches: the database answers
+  const events = features.has.events && ((classHost && features.on.events) || pages.some((p) => p.type === "event" && !p.closed_at)); // S13d1
   const clubhouse = canAskClubhouse(pages); // S13d2: a ready message, so no switch
-  const on = toolsOn(features, classHost);
+  // R4b: every kind of page has tools of its own (PLAN.md §12); without a page there is nothing to turn on.
+  const tools = toolsFor(pages.map((p) => p.type), features.tools);
+  const on = tools.filter((k) => features.on[k]).length;
+  const toolsNote = classHost ? t("toolsNote") : pages.some((p) => p.type === "food") ? t("toolsNoteFood") : t("toolsNoteOther");
+  const fresh = (k: "families_campaigns" | "events") => features.tools[k]?.fresh && <NewTag className="ml-2">{tx("new")}</NewTag>;
 
   return (
     <>
       <TopBar main title={t("title")} action={<ModePill account={account} />} />
       <main className="tab-enter mx-auto max-w-lg space-y-6 px-4 pt-1 pb-12" data-testid="host-more">
         <Group id="tools">
-          {classHost && <Row href="/host/more/tools" id="tools" icon={<LayoutGrid aria-hidden />} title={t("toolsTitle")} note={on ? t("toolsOn", { n: on }) : t("toolsNote")} />}
+          {tools.length > 0 && <Row href="/host/more/tools" id="tools" icon={<LayoutGrid aria-hidden />} title={t("toolsTitle")} note={on ? t("toolsOn", { n: on }) : toolsNote} />}
           {families && <Row href="/host/campaigns" id="campaigns" icon={<Megaphone aria-hidden />} title={t("campaignsRow")} note={t("campaignsNote")} />}
-          {families && <Row href="/host/families" id="families" icon={<Users aria-hidden />} title={t("familiesRow")} note={t("familiesNote")} />}
-          {events && <Row href="/host/events" id="events" icon={<CalendarDays aria-hidden />} title={t("eventsRow")} note={t("eventsNote")} />}
+          {families && <Row href="/host/families" id="families" icon={<Users aria-hidden />} title={<>{t("familiesRow")}{fresh("families_campaigns")}</>} note={t("familiesNote")} />}
+          {events && <Row href="/host/events" id="events" icon={<CalendarDays aria-hidden />} title={<>{t("eventsRow")}{fresh("events")}</>} note={t("eventsNote")} />}
           <Row href="/host/tips" id="tips" icon={<Lightbulb aria-hidden />} title={t("learnRow")} note={t("learnNote")} />
           {clubhouse && <Row href="/host/events/clubhouse" id="clubhouse" icon={<Landmark aria-hidden />} title={t("clubhouseRow")} note={t("clubhouseNote")} />}
           {pages.filter((p) => !p.closed_at).length < 3 && <Row href="/onboarding/host?s=1&new=1" id="add-page" icon={<Plus aria-hidden />} title={tpage("addPage")} />}

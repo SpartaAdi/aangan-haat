@@ -12,8 +12,12 @@ export type StudentCardData = {
   others: PayItem[];
   /** This month's classes with this child marked. */
   marks: { date: string; label: string; here: boolean }[];
-  pause: { href: string; change: boolean } | null;
+  pause: { href: string; change: boolean; isNew: boolean } | null;
   discounts: boolean;
+  /** R4b: Discounts was turned on and not opened yet. */
+  discountsNew: boolean;
+  /** Two children of one parent, neither with a discount: their names, for the one question about it. */
+  sibling: { child: string; other: string } | null;
   /** Other batches on the same page. */
   canMove: boolean;
   /** "Namaste Neha," for the WhatsApp chat. */

@@ -10,6 +10,8 @@ import { batchWhen, newTimesFrom } from "@/lib/roster/format";
 import type { BatchRow } from "@/lib/roster/load";
 import { rangeText } from "@/lib/rules/age-range";
 import { formatINR } from "@/lib/rules/format";
+import { NewTag } from "@/components/aangan/NewTag";
+import type { ToolStates } from "@/lib/host/tools";
 import { cn } from "@/lib/utils";
 
 /** How many coming changes the card spells out; the Change time screen has them all, each with Remove. */
@@ -28,20 +30,23 @@ type Props = {
   /** Waiting names; null = no waitlist row. */
   waiting?: number | null;
   levels?: boolean;
+  /** R4b: which of the two rows is "New". */
+  fresh?: ToolStates;
 };
 
 /**
  * R2a · one batch in a few lines: name, days and time, fee, ages, seats, the next class and what is coming up, then one
  * row of actions. The strip above the names on Students, and the head of the batch's own screen. No script.
  */
-export async function BatchCard({ batch: b, next, coming, today, locale, page, full = false, waiting = null, levels = false }: Props) {
-  const [t, ts, tw, td, tl, twl] = await Promise.all([
+export async function BatchCard({ batch: b, next, coming, today, locale, page, full = false, waiting = null, levels = false, fresh }: Props) {
+  const [t, ts, tw, td, tl, twl, tx] = await Promise.all([
     getTranslations("roster"),
     getTranslations("students"),
     getTranslations("when"),
     getTranslations("today"),
     getTranslations("levels"),
     getTranslations("hostWaitlist"),
+    getTranslations("extraTools"),
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
   const isFull = b.live >= b.capacity;
@@ -60,8 +65,8 @@ export async function BatchCard({ batch: b, next, coming, today, locale, page, f
     { href: `${edit}/edit`, icon: Pencil, label: ts("editBatch"), testId: "edit-batch-link" },
   ];
   const rows = [
-    ...(waiting !== null ? [{ href: `${edit}/waitlist`, icon: ListOrdered, label: twl("row", { n: waiting }), testId: "waitlist-link" }] : []),
-    ...(levels ? [{ href: levelsPath(b.id), icon: ListChecks, label: tl("row"), testId: "levels-link" }] : []),
+    ...(waiting !== null ? [{ href: `${edit}/waitlist`, icon: ListOrdered, label: twl("row", { n: waiting }), testId: "waitlist-link", isNew: fresh?.waitlist?.fresh }] : []),
+    ...(levels ? [{ href: levelsPath(b.id), icon: ListChecks, label: tl("row"), testId: "levels-link", isNew: fresh?.levels_badges?.fresh }] : []),
   ];
   const from = newTimesFrom(b, today);
   const when = (
@@ -130,11 +135,14 @@ export async function BatchCard({ batch: b, next, coming, today, locale, page, f
       </ul>
       {rows.length > 0 && (
         <ul className="lines mt-2">
-          {rows.map(({ href, icon: I, label, testId }) => (
+          {rows.map(({ href, icon: I, label, testId, isNew }) => (
             <li key={testId}>
               <Link href={href} prefetch={false} className="pressable flex min-h-12 items-center gap-3 py-2 text-body font-semibold text-ink" data-testid={testId}>
                 <I className="size-5 shrink-0 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1 break-words">{label}</span>
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+                  <span className="min-w-0 break-words">{label}</span>
+                  {isNew && <NewTag>{tx("new")}</NewTag>}
+                </span>
                 <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
               </Link>
             </li>

@@ -5,6 +5,7 @@ import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { animationsDone, emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { neverNamed } from "./extra-tools";
 import { totp } from "./totp";
 
 /**
@@ -144,9 +145,7 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     // Aangan's own Off, hers already On: the same, and her switch isn't offered.
     setTool(host, true);
     expect(await nothing()).toEqual(before);
-    await h.goto("/host/more/tools");
-    await expect(h.getByTestId("advanced-scheduling")).toBeVisible();
-    await expect(h.getByTestId("advanced-events")).toHaveCount(0);
+    await neverNamed(h, host.id, "events", "Neighbours say Going");
     expect(as(host.id, "select public.host_tool_set('events', true)")).toContain("not available");
     // An event page looks as it always did.
     await maker.page.goto("/host");
@@ -172,14 +171,15 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     expect(Number(sql(`select count(*) from public.audit_log where action = 'settings.events' and at > now() - interval '2 minutes'`))).toBeGreaterThanOrEqual(1);
   });
 
-  test("S13d1-3 · 125: More tools → Your events → a workshop with 2 seats; on her page with the tower, no flat", { tag: "@critical" }, async () => {
+  test("S13d1-3 · 125: Extra tools → Your events → a workshop with 2 seats; on her page with the tower, no flat", { tag: "@critical" }, async () => {
     const h = host.page;
     setSwitch("on");
     sql(`delete from public.host_tool where profile_id = '${host.id}'`);
     await h.goto("/host/more/tools");
-    const sw = h.getByTestId("advanced-events").getByRole("switch");
-    await untilLive(sw);
-    await sw.click();
+    const on = h.getByTestId("tool-events").getByTestId("tool-turn-on");
+    await untilLive(on);
+    await on.click();
+    await h.waitForURL((u) => u.pathname === "/host/events"); // R4b: its first step
     await expect.poll(() => sql(`select enabled from public.host_tool where profile_id = '${host.id}' and tool = 'events'`)).toBe("t");
     await h.goto("/host/more");
     // R2a: no "Families & events" heading; the row stands right under Extra tools.
@@ -496,7 +496,7 @@ test.describe("S13d1 · Events, workshops and camps", () => {
         await shot(p, `${label} ${name}`);
       };
       await see(h!.page, "/host/more", "more-events", "more");
-      await see(h!.page, "/host/more/tools", "advanced-events", "tools");
+      await see(h!.page, "/host/more/tools", "tool-events", "tools");
       await see(h!.page, "/host/events", "host-event", "events");
       await see(h!.page, `/host/events/${long}`, "goer", "one event");
       await see(h!.page, `/host/events/${long}/edit`, "event-form", "edit");

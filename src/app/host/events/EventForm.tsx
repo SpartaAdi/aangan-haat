@@ -139,7 +139,7 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
             </div>
             <p className={hint}>{t("kidsRule")}</p>
           </div>
-          {features.competitionsAvailable && (
+          {features.competitions && (
             <div className="hidden space-y-1.5 pt-1 group-has-[[value=event]:checked]/form:group-has-[[value=kids]:checked]/form:block" data-testid="comp">
               <input type="hidden" name="comp_shown" value="1" />
               {entered && <input type="hidden" name="comp" value="1" />}

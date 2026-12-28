@@ -1,4 +1,4 @@
-import { ChevronRight, Info, IndianRupee, MessageCircle, Share2, UserRound, Wrench } from "lucide-react";
+import { ChevronRight, Info, IndianRupee, MessageCircle, Share2, UserRound } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 import { PageLink } from "@/components/aangan/PageLink";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { ModePill } from "@/components/aangan/ModePill";
-import { AskCard, askNo, askYes } from "@/components/aangan/prompts/AskCard";
 import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
+import { ToolReminder } from "@/components/aangan/tools/ToolReminder";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { dayDate, weekdayName } from "@/lib/attendance/format";
@@ -19,9 +19,9 @@ import { saidItems } from "@/lib/fees/items";
 import { loadFeeStates } from "@/lib/fees/open";
 import { loadFoodDay, loadFoodUnpaid, loadMenu, loadTiffinDues } from "@/lib/food/load";
 import { loadClassesAndChanges } from "@/lib/host/classes-load";
-import { loadFeatures } from "@/lib/host/features";
 import { hasToday, loadMyPagesOnce, type MyPage } from "@/lib/host/load";
 import { dayQueue, splitNotices, todayRows } from "@/lib/host/queue";
+import { loadReminder } from "@/lib/host/reminder";
 import { timeRange } from "@/lib/host/timings";
 import { sideDoors, tabWordChanged } from "@/lib/host/work";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
@@ -30,7 +30,6 @@ import { loadSetup } from "@/lib/onboarding/save";
 import { loadHostTrials } from "@/lib/trials/load";
 import { cn } from "@/lib/utils";
 import { loadMyWeek } from "@/lib/week/load";
-import { dismissNudge } from "../features/actions";
 import { LiveNow, ReadyNote } from "../GoLive";
 import { ClassLead, FirstStep, FromParents, LaterToday, QuietLead } from "./ClassQueue";
 import { Lead, LeadButton, LeadNote, LeadTitle } from "./Lead";
@@ -120,7 +119,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const yesterday = addDays(today, -1);
   const dayOf = (date: string) => Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, date).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))).then((x) => x.flat());
   const hasClasses = classPages.length > 0;
-  const [batches, before, notices, trials, ahead, fees, features, week, photos, setups, foods, catalogs] = await Promise.all([
+  const [batches, before, notices, trials, ahead, fees, reminder, week, photos, setups, foods, catalogs] = await Promise.all([
     dayOf(today),
     // The class of yesterday that nobody marked: one line, never in the way of today's.
     dayOf(yesterday).catch(() => []),
@@ -130,7 +129,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     // The next class after today, for "Next: …": asked as if today were over.
     loadClassesAndChanges(supabase, classIds, today, new Date(`${today}T23:59:00+05:30`)),
     loadFeeStates(supabase, classIds, today, true),
-    loadFeatures(),
+    // R4b: one extra tool with a reason of her own, at most every 15 days. Almost always nothing.
+    live ? null : loadReminder(open),
     loadMyWeek(supabase),
     supabase
       .from("business_photo")
@@ -359,20 +359,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         )}
 
         {/* R1: the one place where Today may ask something. S8: once a parent's note shows here, a phone alert for the next
-            one; else the home screen; else, as before, S10d Part E's one-time card (4+ weeks and 8+ marked days). */}
+            one; else the home screen; else (R4b) the reminder of an extra tool, in a sheet: the screen itself never grows. */}
         {!justLive && <PromptSpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null}>
-          {hasClasses && features.nudge && (
-            <AskCard data-testid="advanced-nudge" icon={<Wrench />} title={tt("nudgeTitle")}>
-              <Link href="/host/more/tools" prefetch={false} className={askYes} data-testid="advanced-nudge-open">
-                {tt("nudgeOpen")}
-              </Link>
-              <form action={dismissNudge}>
-                <button type="submit" className={askNo} data-testid="advanced-nudge-dismiss">
-                  {tt("nudgeDismiss")}
-                </button>
-              </form>
-            </AskCard>
-          )}
+          {reminder && <ToolReminder {...reminder} />}
         </PromptSpot>}
         <HelpButton className="w-full" />
       </main>

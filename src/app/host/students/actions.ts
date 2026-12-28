@@ -8,7 +8,7 @@ import { differsFromBatch, firstName, indiaToday } from "@/lib/attendance/rules"
 import { accountOrGuest } from "@/lib/auth/guard";
 import { fillTemplate, shiftMonth, type FeeRow, type FeesMonth } from "@/lib/fees/format";
 import { feeItems, hostFirstName } from "@/lib/fees/items";
-import { loadFeatures } from "@/lib/host/features";
+import { loadFeatures, toolReason } from "@/lib/host/features";
 import { loadMyPages, loadPageOfBatch } from "@/lib/host/load";
 import { labelsFrom } from "@/lib/host/timings";
 import { daysShort } from "@/lib/roster/batch-name";
@@ -41,12 +41,13 @@ export async function loadCard(enrollment: string, periods: string[] = []): Prom
     const { page, batch } = of;
     const main = periods[0] && periods[0] <= now ? periods[0] : now;
     const months = [...new Set([main, now, ...periods.filter((p) => p < now)])];
-    const [row, loaded, before, marks, others, t, tw, ta, locale] = await Promise.all([
+    const [row, loaded, before, marks, others, sibling, t, tw, ta, locale] = await Promise.all([
       found.row(page.id, batch.days),
       Promise.all(months.map((m) => supabase.rpc("fees_month", { p_business: page.id, p_month: m }))),
       supabase.rpc("fees_earlier", { p_business: page.id }),
       supabase.rpc("student_month", { p_enrollment: enrollment }),
       loadBatches(supabase, page.id),
+      toolReason(features, "discounts", enrollment),
       getTranslations("card"),
       getTranslations("when"),
       getTranslations("attendance"),
@@ -74,8 +75,10 @@ export async function loadCard(enrollment: string, periods: string[] = []): Prom
         return { date: m.date, here, label: t(here ? "present" : "absent", { date: dayDate(m.date, locale) }) };
       }),
       // S13c: monthly fees only, while unpaid (the parent hasn't tapped "I've paid"); an existing pause stays editable.
-      pause: r && r.cycle === "monthly" && r.status === "due" && r.parent_said_at === null && r.base > 0 && (features.tools.scheduling || r.pause) ? { href: `/host/fees/pause?e=${enrollment}&m=${main.slice(0, 7)}`, change: !!r.pause } : null,
-      discounts: features.discounts,
+      pause: r && r.cycle === "monthly" && r.status === "due" && r.parent_said_at === null && r.base > 0 && (features.on.pause_fee || r.pause) ? { href: `/host/fees/pause?e=${enrollment}&m=${main.slice(0, 7)}`, change: !!r.pause, isNew: !!features.tools.pause_fee?.fresh } : null,
+      discounts: features.on.discounts,
+      discountsNew: !!features.tools.discounts?.fresh,
+      sibling: sibling ? { child: String(sibling.child), other: String(sibling.other) } : null,
       canMove: row.status !== "left" && others.some((b) => b.id !== batch.id),
       hello: parent ? fillTemplate(ta.raw("wa.greetName") as string, { parent }) : ta("wa.greet"),
       daysOnly: row.status !== "left" && differsFromBatch(row.days, batch.days) ? daysShort(row.days, words) : null,

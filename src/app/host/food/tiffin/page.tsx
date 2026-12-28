@@ -12,6 +12,7 @@ import { rupees, SUB_AHEAD_DAYS } from "@/lib/food/rules";
 import { appOrigin } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { contentProblem } from "@/lib/host/content";
+import { usedTool } from "@/lib/host/features";
 import { CopyShare } from "../CopyShare";
 import { addSellerNotice, cancelSellerNotice, endSubscriber, makeInvite, savePlan, saveSubscriber } from "../tiffin-actions";
 import { Back, Problem, card, input, label } from "../ui";
@@ -33,7 +34,7 @@ const small = "pressable inline-flex min-h-11 items-center rounded-card border-[
  */
 export default async function TiffinPage({ searchParams }: { searchParams: Promise<{ e?: string; n?: string; ok?: string; invite?: string; sub?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/tiffin");
-  const [t, tx, locale, roster, sp, origin] = await Promise.all([getTranslations("food"), getTranslations("content"), getLocale() as Promise<Locale>, loadTiffinRoster(supabase, page.id), searchParams, appOrigin()]);
+  const [t, tx, locale, roster, sp, origin] = await Promise.all([getTranslations("food"), getTranslations("content"), getLocale() as Promise<Locale>, loadTiffinRoster(supabase, page.id), searchParams, appOrigin(), usedTool("tiffin_list")]);
   const bad = sp.e === "content" ? contentProblem("food", sp.n?.slice(0, 40)) : null;
   const err = sp.e === "content" ? "plan" : ERRORS.includes(sp.e as Err) ? (sp.e as Err) : null;
   const today = indiaToday();

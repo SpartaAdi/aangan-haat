@@ -8,6 +8,7 @@ import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { firstName } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadFamilies } from "@/lib/families/load";
+import { usedTool } from "@/lib/host/features";
 import { byGroup, canMessage, type Family } from "@/lib/families/rules";
 import { showPhone } from "@/lib/roster/phone";
 import { FamilyTags } from "./FamilyTags";
@@ -33,6 +34,7 @@ export default async function FamiliesPage() {
     getTranslations("roster"),
     getTranslations("common"),
     getLocale(),
+    usedTool("families_campaigns"),
   ]);
   if (list.ok && !list.data) redirect("/host/more");
   const families = list.ok ? (list.data ?? []) : [];

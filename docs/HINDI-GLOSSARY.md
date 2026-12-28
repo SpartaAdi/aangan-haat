@@ -103,6 +103,13 @@ Rules
 | Already paid? Ask Meera. | पैसे दे चुके हैं? Meera से पूछ लें। | R3b: a cancelled event that had a price. Never a word about refunds |
 | Your child (the host wrote no name) | आपका बच्चा | R3b: with the age group, never a guessed name |
 | Extra tools | एक्स्ट्रा टूल | R1: never "advanced", "unlock", "upgrade" |
+| Turn on / Off. Nothing is deleted. | चालू करें / बंद। कुछ डिलीट नहीं हुआ। | R4b |
+| New (a tool not opened yet) | नया | R4b |
+| Don't remind me | याद न दिलाएं | R4b: final, for every tool |
+| Waitlist · Second class, or a few students · Pause a fee | वेटलिस्ट · दूसरी क्लास, या कुछ स्टूडेंट · फ़ीस रोकें | R4b: the three that were "Scheduling" |
+| Per-class and one-time fees · Discounts | हर क्लास या एक बार की फ़ीस · छूट | R4b |
+| Levels and badges · Families and offers | लेवल और बैज · परिवार और ऑफ़र | R4b: not "campaigns" |
+| Poster and QR | पोस्टर और QR | R4b: not "QR code" in the name |
 | This month (a host's numbers) | इस महीने | R1 |
 | To make (food) | क्या बनाना है | R1: not "prep list" |
 | Tiffin list / Special menu | टिफ़िन लिस्ट / ख़ास मेन्यू | R1: not "roster", not "festive or weekly menu" |

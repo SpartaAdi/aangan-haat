@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/config";
 import { weekdayName } from "@/lib/attendance/format";
 import { addDays, indiaToday, isIsoDate, weekday, type IsoDate } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { loadFeatures } from "@/lib/host/features";
+import { loadFeatures, usedTool } from "@/lib/host/features";
 import { loadMyPages } from "@/lib/host/load";
 import { timeRange } from "@/lib/host/timings";
 import { AHEAD_DAYS } from "@/lib/message/compose";
@@ -87,12 +87,12 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
     );
   }
 
-  // S13c: with Extra times On a day that has a class can take one more (until it has 2 extra ones). Off: only days
+  // S13c: with "Second class, or a few students" On a day that has a class can take one more (until it has 2 extra ones). Off: only days
   // without one; a cancelled weekly day may become the extra class.
-  const second = features.tools.scheduling;
+  const second = features.on.second_class;
   const last = addDays(today, CHIP_DAYS);
   const farthest = addDays(today, AHEAD_DAYS);
-  const [ahead, people] = await Promise.all([loadAhead(supabase, rows, today), loadRecipients(supabase, rows.map((b) => b.id))]);
+  const [ahead, people] = await Promise.all([loadAhead(supabase, rows, today), loadRecipients(supabase, rows.map((b) => b.id)), second && usedTool("second_class")]);
   const batches = rows.map((b): ExtraBatch => {
     const a = ahead.get(b.id)!;
     const open: ExtraBatch["open"] = {};
@@ -121,6 +121,8 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
           first={first}
           start={asked}
           second={second}
+          offer={!!features.tools.second_class?.ask}
+          isNew={!!features.tools.second_class?.fresh}
           pages={pages.length > 1}
           today={today}
           last={last}

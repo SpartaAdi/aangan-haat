@@ -11,7 +11,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadHostTrials } from "@/lib/trials/load";
 import { FULL_TRIAL_COOKIE } from "@/lib/trials/rules";
 import { loadWaitlistState } from "@/lib/waitlist/load";
-import { WaitlistOffer } from "@/components/aangan/OfferCard";
+import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
 import { TrialRequests } from "./TrialRequests";
 
 export const metadata = { title: "Trial requests" };
@@ -26,7 +26,7 @@ export default async function TrialRequestsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/trials");
   const supabase = await createSupabaseServer();
-  const [t, tday, locale, rows] = await Promise.all([getTranslations("hostTrials"), getTranslations("today"), getLocale() as Promise<Locale>, loadHostTrials(supabase)]);
+  const [t, tday, to, tx, locale, rows] = await Promise.all([getTranslations("hostTrials"), getTranslations("today"), getTranslations("offer"), getTranslations("extraTools"), getLocale() as Promise<Locale>, loadHostTrials(supabase)]);
   // S13c: after Enrol was refused as full, offer the waitlist once for that class.
   const refused = (await cookies()).get(FULL_TRIAL_COOKIE)?.value;
   const full = refused ? rows.find((r) => r.id === refused) : undefined;
@@ -40,7 +40,7 @@ export default async function TrialRequestsPage() {
         ) : (
           <TrialRequests rows={rows} locale={locale === "hi" ? "hi" : "en"} />
         )}
-        {full && offer && <WaitlistOffer batch={{ id: full.batch_id, name: full.batch }} back="/host/trials" />}
+        {full && offer && <ToolOffer tool="waitlist" from="trials" title={to("waitlist", { batch: full.batch })} body={tx("ask.waitlist.body")} first={`/host/batches/${full.batch_id}/waitlist`} target={full.batch_id} />}
       </main>
     </>
   );
