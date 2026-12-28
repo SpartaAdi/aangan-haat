@@ -210,6 +210,7 @@ test.describe("S13c · Scheduling", () => {
     const items = p.locator('li[data-undo="soff"]');
     await expect(items).toHaveCount(2);
     await items.filter({ hasText: "6:30" }).getByTestId("time-remove").click();
+    await p.waitForURL((u) => u.search !== ""); // the screen it leaves has a Save button too
     await untilLive(p.getByTestId("msg-send"));
     await p.getByTestId("msg-send").click();
     await expect(p.getByTestId("msg-problem")).toContainText("Someone is already marked for that day");
