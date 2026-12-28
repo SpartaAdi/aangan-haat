@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect } from "./fixtures";
-import { animationsDone, settled, untilLive } from "./helpers";
+import { animationsDone, settled, untilLive, watchRequests } from "./helpers";
 import { q, sql, uuid } from "./phone-helpers";
 
 /**
@@ -105,10 +105,43 @@ export async function answerStates(page: Page) {
   for (let i = 0; i < n; i++) await tap(lines.nth(i).locator('[role="radio"]').nth(i === 0 ? 0 : 1));
 }
 
+/**
+ * After sign-in the picked photos go up by themselves, and then the screen is read again. A tap in that very moment can
+ * get lost in WebKit (2 of 41 runs, 28 Dec 2026: the paper wasn't chosen, or Next did nothing). A neighbour
+ * needs far longer to fill in the flat than a test, so the test waits: no photo left on the phone, everything read.
+ */
+async function photosArrived(page: Page) {
+  const read = watchRequests(page);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          if (localStorage.getItem("aangan.keptPhotos.v1") !== "1") return 0; // never open the app's store when it keeps nothing
+          const db = await new Promise<IDBDatabase>((ok, no) => {
+            const r = indexedDB.open("aangan-photos", 1);
+            r.onsuccess = () => ok(r.result);
+            r.onerror = () => no(r.error);
+          });
+          const left = await new Promise<number>((ok, no) => {
+            const r = db.transaction("photos").objectStore("photos").count();
+            r.onsuccess = () => ok(r.result);
+            r.onerror = () => no(r.error);
+          });
+          db.close();
+          return left;
+        }),
+      { timeout: 20_000 },
+    )
+    .toBe(0);
+  await expect(page.getByTestId("photos-sending")).toHaveCount(0);
+  await read();
+}
+
 /** The flat with a paper, on the set-up's flat screen. */
 export async function sendFlat(page: Page, flat = "1507", o: { shot?: (name: string) => Promise<void> } = {}) {
   await onStep(page, "flat");
   await untilLive(page.locator("form"));
+  await photosArrived(page);
   await page.locator("#flat-number, input[name=flat]").fill(flat);
   await tap(page.locator("form fieldset").last().locator("button").first());
   const [paper] = await twoPhotos(page, 1);

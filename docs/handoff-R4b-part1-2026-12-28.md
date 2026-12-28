@@ -57,6 +57,9 @@ R4b part 1 is **built; its PR waits for the "Merge gate" with auto-merge on.** *
 How a test finds things changed, not what it proves. No test was deleted, skipped or loosened. ⭐ = `@critical`.
 | Test | Before | After |
 |---|---|---|
+| ⭐ `r2b-card` R2b-22, 24, 25 | left, Undo, Move into a full batch, Edit: their checks | the same checks, word for word; between a change and the next address they wait until the list has been read again |
+| ⭐ `r4a-live` R4a-20 to 24, 27, `r4a-setup` R4a-8 (through `sendFlat()`) | the way to a sent page, 27 taps | the same, the same number of taps; the flat is filled in once the picked photos have arrived |
+| ⭐ `passkeys`, ⭐ `r4a-live`, `s9b-speed` (through `watchRequests()`) | their checks | the same; the wait can no longer end too early |
 | ⭐ `r3a-trial` R3a2-1, 2, 4, 6, 8, 9, 12 | the trial is sent once, for the first class that is still open, which is today | the same; the first open class is today, or from 22:45 on tomorrow (Aditya's answer 3). No waiting any more |
 | ⭐ `r3a-trial` R3a2-3, 5, 7, 10 | their checks | the same checks; only the shared set-up changed |
 | `r3a-trial` R3a2-11, 13 to 18 | their checks | the same |
@@ -72,6 +75,28 @@ How a test finds things changed, not what it proves. No test was deleted, skippe
 
 New: `r4b-tools.spec.ts` (10, one `@critical`), `extra-tools.ts` (helpers), `r4b_host_extra.test.sql`, unit tests for the list, the festivals, the reasons and the screen.
 
+## The PR's first check was red (#429, 28 Dec 2026): a chance hit, not a leak
+Part 2 fell on ⭐ `s13c-waitlist-pause` S13c-13, iPhone 13. That privacy test searches the host's whole page for "1507", the flat of the test's parent. It found it once, in our own stopwatch line (`perf-trace`): the test server had been running for 231**507** milliseconds. The flat was nowhere in the page, and that line isn't sent in Production at all. It has nothing to do with Extra tools; any PR could have met it.
+- **Reproduced** with the same number forced: the same test falls on the same line. With the repair it passes.
+- **Repaired at the source, the check is untouched.** `src/lib/perf/trace-json.ts` writes such a number with a point (`231.507e3`, the same number to every reader). It still stands in the page and is still searched; a flat inside a text is still found (unit test). `randomMobile()` in `tests/e2e/helpers.ts` never makes a mobile with "1507" in it.
+- **What is left:** four random record ids in the same page can hold "1507" by chance, about once in 500 PRs. `r3a-trial.spec.ts` already leaves ids out of its search. Doing the same here would change a `@critical` check, so it needs Aditya's yes.
+
+### A second one, found while checking the repair
+⭐ `r2b-card` R2b-22 (iPhone 13) fell once here, not on GitHub: "interrupted by another navigation". The test is from R2b, its file was not touched by R4b.
+- **Cause:** after "Left the class", Undo, Move and Save the app reads the list again in the background. The test opened the next address at that moment. WebKit cuts the request off, Next.js then opens the page by itself, and the two collide. Data and buttons are right; Chromium doesn't mind.
+- **Reproduced** by slowing only that one request by 1.5 seconds: R2b-22 and R2b-25 fall every time. With the repair the whole file passes with the same delay.
+- **Repaired in the test only:** it waits until the list has been read, in four places (R2b-22 twice, R2b-24, R2b-25). Every check is unchanged.
+- **The shared counter `watchRequests()` had a flaw:** a request that began before the counting was subtracted when it ended, so the wait could stop too early. It now remembers the requests themselves. Used by `passkeys`, `r4a-live`, `r4b-tools`, `s9b-speed` and now `r2b-card`; it can only wait longer, never shorter.
+
+### A third one: a tap that got lost while setting up a page (R4a's screens)
+A stress round here (the files that use the counter, three times each) found ⭐ `r4a-live` red in 2 of 41 runs through the flat screen on iPhone 13 (GitHub has not met it yet): once "MyGate screenshot" wasn't chosen, once "Next" did nothing, with everything filled in.
+- **What is certain:** in both recordings the tap fell on the very moment the last picked photo had arrived and the screen was read again. The paper was never sent, so nothing half-done was stored. Every other tap worked.
+- **What isn't:** why WebKit drops it. The jump of the screen isn't the reason (measured: 1 px, and the tap counted). 136 runs that aimed at the moment hit it once.
+- **For a host:** the second tap works, and "Next" names what is missing. A test fills in the flat in half a second, a person needs far longer, so the photos are normally up by then.
+- **After the repair:** 63 of 63 runs through that screen green on iPhone 13.
+- **Repaired in the test only:** `sendFlat()` in `tests/e2e/setup-helpers.ts` waits until no photo is left on the phone. Checks and the count of 27 taps are unchanged.
+- **For the next session (part 2, the last look):** try on `/host/students` and Mark attendance whether a tap can get lost while a screen is read again. If it can there too, it is worth a repair in the app.
+
 ## Speed with a lot of data
 Pixel 5, this machine, no slowed network: 2 class pages and a kitchen, 10 batches, 300 students, 36,600 attendance marks. Every host screen opened in 0.26 to 0.51 s. "Turn on" to the tool's first step: 0.6 s. "Done" on Mark attendance to the reminder on Today: 1.0 s, and Today is usable before it.
 
@@ -84,6 +109,8 @@ Pixel 5, this machine, no slowed network: 2 class pages and a kitchen, 10 batche
 - **Lawyer:** rows 77 to 85 are waiting; **78 (allergen words) before launch.**
 - **Aditya:** `SENTRY_DSN` in Vercel; the private backup place.
 - **Lesson · "it stays away" again.** The first version of R4b-7 looked right after the page stood still. The sheet's code came half a second later, so the test stayed green with the rest period taken out. `staysAway()` looks five times. Take the guard out once and see it red, every time.
+- **Lesson · a short number in a page's source, third time** (a build file's name, #413; now a stopwatch, #429). A new number that changes with every request must not be able to show four digits side by side, or the test takes a longer secret.
+- **Lesson · after a change, wait for the background reading before you open an address:** `const read = watchRequests(p)` before the tap, `await read()` before the next `goto`. Start it before the first change of the test.
 - **Lesson · a toast can be missing offline.** Its code loads on first use. A failure message that matters without a network must be part of the screen.
 - **Lesson · "one question in a visit" is kept in `localStorage`** (`aangan.prompts.v1`). A test or a picture that wants a second question calls `newVisit()` first.
 - **Trap · no push between 22:35 and 00:30 in India (17:05 to 19:00 UTC).** The trial tests no longer wait, but classes "that began 30 minutes ago" still fall together just after midnight.

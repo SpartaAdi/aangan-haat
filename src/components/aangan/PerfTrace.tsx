@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { perfOn, settledTrace } from "@/lib/perf/trace";
+import { traceJson } from "@/lib/perf/trace-json";
 
 /**
  * S9b · the request's database timings as a hidden JSON block at the end of the page (never on Production).
@@ -10,5 +11,5 @@ import { perfOn, settledTrace } from "@/lib/perf/trace";
 export async function PerfTrace() {
   if (!perfOn() || (await headers()).get("rsc")) return null;
   const data = await settledTrace();
-  return <script type="application/json" id="perf-trace" data-testid="perf-trace" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+  return <script type="application/json" id="perf-trace" data-testid="perf-trace" dangerouslySetInnerHTML={{ __html: traceJson(data) }} />;
 }

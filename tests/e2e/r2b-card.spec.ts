@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { hasLocalSupabase, settled, untilLive } from "./helpers";
+import { hasLocalSupabase, settled, untilLive, watchRequests } from "./helpers";
 import { addDays, crossedMidnightCheck, notNearIstMidnight, sql, tag, type Person } from "./phone-helpers";
 import { BEFORE, MONTH, TODAY, dueOf, newBatch, newDue, newPage, newStudent } from "./r2b-seed";
 
@@ -35,6 +35,13 @@ const card = (p: Page) => p.getByTestId("student-card");
 const ready = (p: Page) => expect(card(p)).toHaveAttribute("data-ready", "yes");
 const place = (e: string) => sql(`select concat_ws(' ', b.name, e.status) from public.enrollment e join public.batch b on b.id = e.batch_id where e.id = '${e}'`);
 const live = (child: string) => sql(`select string_agg(b.name, ',' order by b.name) from public.enrollment e join public.batch b on b.id = e.batch_id join public.student s on s.id = e.student_id where s.business_id = '${page}' and s.child_first_name = '${child}' and e.status <> 'left'`);
+/**
+ * After a change the app reads the list again in the background (router.refresh). A test that opens an address at that
+ * moment cuts the request off, Next.js then opens the page by itself, and WebKit stops the test ("interrupted by
+ * another navigation"). So: `const read = listRead(p)` before the tap that changes something, `await read()` before the
+ * next address.
+ */
+const listRead = watchRequests;
 const counted = () => {
   let taps = 0;
   return { tap: async (l: Locator) => { taps++; await l.click(); }, taps: () => taps };
@@ -152,20 +159,24 @@ test("R2b-22 · left the class: 3 taps, with Undo; a trial child who leaves is n
   await settled(p);
   await job.tap(p.getByTestId("student-row").filter({ hasText: "Ishaan" }));
   await ready(p);
+  const back = listRead(p); // from here, so the reading after "Left the class" counts too
   await job.tap(card(p).getByTestId("card-left"));
   expect(job.taps()).toBe(3);
   await expect.poll(() => place(kid.Ishaan!)).toBe(`${KATHAK} left`);
   await undo(p, "Ishaan is off the list").click();
   await expect.poll(() => place(kid.Ishaan!)).toBe(`${KATHAK} active`);
   expect(dueOf(kid.Ishaan!)).toBe("due 1500");
+  await back();
   await settled(p);
 
   await openCard(p, "Omi");
   await expect(card(p).getByTestId("card-trial")).toBeVisible();
   await expect(card(p).getByTestId("card-fee")).toHaveCount(0);
+  const gone = listRead(p);
   await card(p).getByTestId("card-left").click();
   await expect.poll(() => place(kid.Omi!)).toBe(`${KATHAK} left`);
   await expect(toast(p, "Omi is off the list")).toBeVisible();
+  await gone();
   await settled(p);
   await p.goto("/host/fees");
   await untilLive(p.getByTestId("pay-ask").first());
@@ -235,9 +246,11 @@ test("R2b-24 · Move into a full batch asks first; nothing is moved before the y
   await p.getByTestId("move-other").click();
   await p.getByTestId("move-to").filter({ hasText: FULL }).click();
   await p.getByTestId("move-yes").click();
+  const moved = listRead(p);
   await p.getByTestId("move-yes").filter({ hasText: "Move anyway" }).click();
   await expect(p.getByTestId("move-done")).toBeVisible();
   expect(live("Kabir")).toBe(FULL);
+  await moved(); // the next test opens another address on this phone
 });
 
 test("R2b-25 · Edit: every typed word is saved, also after “no internet”; the discount has no false promise", { tag: "@critical" }, async () => {
@@ -259,10 +272,12 @@ test("R2b-25 · Edit: every typed word is saved, also after “no internet”; t
   await expect(boxes.getByRole("textbox").nth(0)).toHaveValue("Sunita Rao");
   await expect(boxes.getByRole("textbox").nth(1)).toHaveValue("Aanya R");
   await p.unroute("**/host/students**");
+  const saved = listRead(p);
   await save.click();
   await expect(toast(p, "Saved")).toBeVisible();
   await expect(p.getByRole("dialog")).toHaveCount(0); // back to the list
   expect(sql(`select concat_ws('|', s.parent_name, s.child_first_name, e.discount_pct, e.discount_reason) from public.enrollment e join public.student s on s.id = e.student_id where e.id = '${kid.Aanya}'`)).toBe("Sunita Rao|Aanya R|10|sibling");
+  await saved();
   await settled(p);
   await openCard(p, "Aanya R");
   await expect(card(p).getByTestId("card-fee")).toContainText("₹1,350");
