@@ -73,6 +73,15 @@ async function sentPage(browser: Browser, baseURL: string, first: string, kind: 
 test("R4a-20 · a neighbour, never signed in: “I teach dance at home” → sent for checking in one sitting, 27 taps, once", { tag: "@critical" }, async ({ context, baseURL }) => {
   test.setTimeout(120_000);
   await returning(context, baseURL!);
+  // Every "setup_step" the screens count on the way (Privacy: "how far you got when setting up a page").
+  const counted: string[] = [];
+  await context.exposeBinding("__counted", (_, e) => void counted.push(JSON.stringify(e)));
+  await context.addInitScript(() =>
+    window.addEventListener("aangan-track", (e) => {
+      const d = (e as CustomEvent<{ event: string; props?: unknown }>).detail;
+      if (d.event === "setup_step") (window as unknown as { __counted: (v: unknown) => void }).__counted(d.props);
+    }),
+  );
   const p = await context.newPage();
   const mobile = randomMobile();
   await p.goto("/onboarding/host");
@@ -127,6 +136,8 @@ test("R4a-20 · a neighbour, never signed in: “I teach dance at home” → se
   await expect(p.getByTestId("setup-sent")).toBeVisible({ timeout: 20_000 });
   await expect(p.getByTestId("setup-sent")).toContainText("You get a WhatsApp message when it's ready. Then tap Go live.");
   expect(taps.n, "taps from the first screen to “Sent”").toBeLessThanOrEqual(27);
+  // The count: each screen by its name, from the first to "sent", and nothing about the page or the person.
+  await expect.poll(() => [...new Set(counted)]).toEqual(["kind", "basics", "first", "photos", "states", "signin", "flat", "send", "sent"].map((step) => JSON.stringify({ step })));
 
   const b = biz();
   expect(state(b.id)).toBe("draft true false");

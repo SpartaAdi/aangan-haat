@@ -7,14 +7,12 @@ import type { Screen } from "@/lib/onboarding/setup";
 
 /**
  * R4a · "Step 3 of 8" in words, with the bars under it. The numbers are counted for this person (setup.ts), never fixed.
- * One plain count says which screen was reached (setup_step): the screen's name and nothing else. It doesn't leave the
- * phone yet: Privacy has to name it first (posthog-config.ts).
  */
-export function SetupSteps({ screen, step, total }: { screen: Screen | "sent"; step: number; total: number }) {
+export function SetupSteps({ screen, step, total }: { screen: Screen; step: number; total: number }) {
   const t = useTranslations("host");
-  useEffect(() => track("setup_step", { step: screen }), [screen]);
   return (
     <div className="pt-1">
+      <SetupCount screen={screen} />
       <p className="text-small font-semibold text-ink-2" data-testid="setup-step" data-screen={screen}>
         {t("stepOf", { step, total })}
       </p>
@@ -27,4 +25,10 @@ export function SetupSteps({ screen, step, total }: { screen: Screen | "sent"; s
       </div>
     </div>
   );
+}
+
+/** One plain count says how far somebody got (Privacy names it): the screen's name and nothing else. "sent" is the end. */
+export function SetupCount({ screen }: { screen: Screen | "sent" }) {
+  useEffect(() => track("setup_step", { step: screen }), [screen]);
+  return null;
 }

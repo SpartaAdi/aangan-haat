@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { OnboardingBar } from "@/components/aangan/onboarding/OnboardingBar";
 import { PhotoSending } from "@/components/aangan/onboarding/PhotoSending";
 import { PageSoFar } from "@/components/aangan/onboarding/PageSoFar";
-import { SetupSteps } from "@/components/aangan/onboarding/SetupSteps";
+import { SetupCount, SetupSteps } from "@/components/aangan/onboarding/SetupSteps";
 import { buttonVariants } from "@/components/ui/button";
 import type { Account } from "@/lib/auth/account";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -234,6 +234,7 @@ async function Sent({ page }: { page: MyPage }) {
     <>
       <OnboardingBar skip={false} />
       <main className="mx-auto flex min-h-[70dvh] max-w-lg flex-col items-center justify-center px-6 pt-6 pb-12 text-center" data-testid="setup-sent">
+        <SetupCount screen="sent" />
         <span aria-hidden className="tick-in grid size-24 place-items-center rounded-pill bg-success text-white ring-8 ring-success-tint">
           <Check className="size-12" strokeWidth={3} />
         </span>

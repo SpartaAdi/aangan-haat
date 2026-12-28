@@ -256,7 +256,7 @@ test("R3b-8 · today's card tells the truth: a new time, a cancelled class, “2
   const f = await hostAndParent(browser, baseURL!, null);
   const m = nowMin();
   const end = (n: number) => hm(Math.min(m + n, 23 * 60 + 59));
-  const [a, b, c] = ["Kathak", "Tabla", "Chess"].map((n, i) => newBatch(f.biz, `${n} ${f.run}`, { from: hm(Math.max(m - 30 + i, 0)), to: end(120 + i) })) as [string, string, string];
+  const [a, b, c] = ["Kathak", "Tabla", "Chess"].map((n, i) => newBatch(f.biz, `${n} ${f.run}`, { from: hm(Math.max(m - 30, 0) + i), to: end(120 + i) })) as [string, string, string];
   const riya = f.kid(a, "Riya");
   alsoIn(riya, b);
   alsoIn(riya, c);

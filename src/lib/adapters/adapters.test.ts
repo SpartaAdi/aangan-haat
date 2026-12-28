@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SCREENS } from "@/lib/onboarding/setup";
 import {
   FAKE_CODE,
   FakeAnalyticsAdapter,
@@ -269,8 +271,13 @@ describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () =>
     expect(seen("trial_requested", { from: "fees", child: "Aarav", to: "2026-12-30", batch: "x" })).toEqual({});
     for (const event of ["notice_sent", "attendance_marked", "toString", "__proto__"]) expect(seen(event, { from: "today" }), event).toEqual({});
   });
-  it("setup_step (R4a) doesn't leave the phone while Privacy doesn't name it", () => {
-    expect(posthogConfig("https://eu.i.posthog.com").before_send({ event: "setup_step", properties: { step: "photos" } })).toBeNull();
+  it("setup_step (R4a): the screen's name from our own list, nothing else; and Privacy names the count", () => {
+    for (const step of [...SCREENS, "sent"]) expect(send("setup_step", { step, name: "Meera's Dance class", type: "food", page: "1f0c" })).toEqual({ token: "k", distinct_id: "d", step });
+    for (const step of ["Dance class", "photos 2", "", 3, null, ["photos"]]) expect(send("setup_step", { step }), String(step)).toEqual({ token: "k", distinct_id: "d" });
+    const a = new FakeAnalyticsAdapter();
+    a.track("setup_step", { step: "photos", name: "Meera's Dance class" });
+    expect(a.events[0]!.props, "our own scrubber lets the screen's name through").toEqual({ step: "photos" });
+    expect(readFileSync("content/legal/launch-1/privacy.en.md", "utf8")).toContain("how far you got when setting up a page");
   });
   it("help_opened: the screen's name", () => {
     expect(send("help_opened", { screen: "host-fees", text: "help me" })).toEqual({ token: "k", distinct_id: "d", screen: "host-fees" });
