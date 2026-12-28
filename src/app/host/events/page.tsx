@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { eventPages, loadHostEvents } from "@/lib/events/load";
 import { eventWhen, type HostEventRow } from "@/lib/events/rules";
+import { usedTool } from "@/lib/host/features";
 
 export const metadata = { title: "Your events" };
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export default async function HostEventsPage() {
     getTranslations("families"),
     getTranslations("common"),
     getLocale() as Promise<Locale>,
+    usedTool("events"),
   ]);
   const row = (e: HostEventRow) => (
     <li key={e.id}>

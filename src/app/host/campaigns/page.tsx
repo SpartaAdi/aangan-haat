@@ -5,6 +5,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { firstName } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadOfferPeople } from "@/lib/families/load";
+import { usedTool } from "@/lib/host/features";
 import { loadMyPage } from "@/lib/host/load";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { OfferText } from "./OfferText";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 export default async function CampaignsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/campaigns");
-  const [people, page, t, tf, tc] = await Promise.all([loadOfferPeople(), createSupabaseServer().then(loadMyPage), getTranslations("campaign"), getTranslations("families"), getTranslations("common")]);
+  const [people, page, t, tf, tc] = await Promise.all([loadOfferPeople(), createSupabaseServer().then(loadMyPage), getTranslations("campaign"), getTranslations("families"), getTranslations("common"), usedTool("families_campaigns")]);
   if (!page || (people.ok && !people.data)) redirect("/host/more");
   return (
     <>

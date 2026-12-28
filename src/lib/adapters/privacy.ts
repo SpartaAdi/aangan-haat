@@ -45,10 +45,10 @@ export function sanitizeProps(props: Record<string, unknown> = {}): SafeProps {
 }
 
 /**
- * "from" is the first day of a child's leave (S6b), so sanitizeProps drops it everywhere. Two usage counts may say
- * where a tap happened, in one of these fixed words and nothing else (Aditya, 26 Dec 2026, R3a).
+ * "from" is the first day of a child's leave (S6b), so sanitizeProps drops it everywhere. Three usage counts may say
+ * where a tap happened, in one of these fixed words and nothing else (Aditya, 26 and 28 Dec 2026, R3a and R4b).
  */
-const FROM = /^(fee_marked (fees|today|card)|trial_requested (link|app|unknown))$/;
+const FROM = /^(fee_marked (fees|today|card)|trial_requested (link|app|unknown)|tool_turned_on (tools|batch|trials|message|fees|card|extra|batch-form|orders|page|today))$/;
 
 /** What a usage count may carry: sanitizeProps, plus the approved word for "from". */
 export function eventProps(event: string, props: Record<string, unknown> = {}): SafeProps {

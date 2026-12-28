@@ -33,8 +33,8 @@ const quiet = "pressable inline-flex min-h-11 items-center gap-1.5 text-body fon
  * R2a · Students, the second tab: everyone of all her class pages in one list, one chip per batch, and the batch's own
  * facts and actions above its names. A host without a class page has Orders or Jobs here instead.
  */
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ b?: string }> }) {
-  const { b } = await searchParams;
+export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ b?: string; s?: string }> }) {
+  const { b, s } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/students");
   const all = await loadMyPagesOnce();
@@ -62,7 +62,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const several = pages.length > 1;
   const batches = rosters.flatMap((r, i) => r.batches.map((x) => ({ ...x, page: pages[i]!.name }))).sort((x, y) => x.start_time.localeCompare(y.start_time) || x.name.localeCompare(y.name));
   // The waitlist row shows once the tool is on or somebody waits; asked only for the batches it can be about.
-  const waits = await Promise.all(batches.map((x) => (features.tools.scheduling || x.live >= x.capacity ? loadWaitlistState(supabase, x.id) : null)));
+  const waits = await Promise.all(batches.map((x) => (features.on.waitlist || x.live >= x.capacity ? loadWaitlistState(supabase, x.id) : null)));
   const strips: Record<string, ReactNode> = {};
   batches.forEach((x, i) => {
     const w = waits[i];
@@ -74,6 +74,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         next={plan.classes.find((c) => c.id === x.id)?.next ?? null}
         coming={plan.coming.get(x.id) ?? []}
         waiting={w && (w.on || w.waiting > 0) ? w.waiting : null}
+        fresh={features.tools}
         today={today}
         locale={locale}
       />
@@ -100,7 +101,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         {batches.length === 0 ? (
           <EmptyState icon={<Users />} title={ts("emptyTitle")} tips={[ts("emptyBody"), t("tip3")]} cta={{ label: t("addBatch"), href: "/host/batches/new" }} />
         ) : (
-          <StudentsList batches={list} items={items} strips={strips} start={list.some((x) => x.id === b) ? b! : null} />
+          <StudentsList batches={list} items={items} strips={strips} start={list.some((x) => x.id === b) ? b! : null} card={items.some((i) => i.row.enrollment_id === s) ? s : null} />
         )}
         {(batches.length > 0 || counts.some((n) => n > 0)) && (
           <footer className="space-y-1 border-t border-line pt-3">

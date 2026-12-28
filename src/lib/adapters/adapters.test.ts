@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { COUNTED_TOOLS, GATED_TOOLS, TOOL_FROM } from "@/lib/host/tools";
 import { SCREENS } from "@/lib/onboarding/setup";
 import {
   FAKE_CODE,
@@ -278,6 +279,27 @@ describe("R1 · new events and more_row_tap carry fixed words only (E.3)", () =>
     a.track("setup_step", { step: "photos", name: "Meera's Dance class" });
     expect(a.events[0]!.props, "our own scrubber lets the screen's name through").toEqual({ step: "photos" });
     expect(readFileSync("content/legal/launch-1/privacy.en.md", "utf8")).toContain("how far you got when setting up a page");
+  });
+  it("tool_turned_on (R4b): one of eight tools and one of our screens, nothing else; and Privacy names the count", () => {
+    const seen = (props: Record<string, unknown>) => {
+      const a = new FakeAnalyticsAdapter();
+      a.track("tool_turned_on", props);
+      return a.events[0]!.props;
+    };
+    expect(COUNTED_TOOLS).toHaveLength(8);
+    for (const tool of COUNTED_TOOLS)
+      for (const from of TOOL_FROM) {
+        const props = { tool, from, child: "Aarav", batch: "Kathak beginners", target: "8f14e45f-ceea-467a-9575-0a1b2c3d4e5f" };
+        expect(send("tool_turned_on", props)).toEqual({ token: "k", distinct_id: "d", tool, from });
+        expect(seen(props), "our own scrubber lets both words through").toMatchObject({ tool, from });
+      }
+    // A tool behind one of Aangan's own switches is never named, nor is anything typed.
+    for (const tool of [...GATED_TOOLS, "Aarav", "", 3, null, ["poster"]]) expect(send("tool_turned_on", { tool, from: "Aarav" }), String(tool)).toEqual({ token: "k", distinct_id: "d" });
+    expect(seen({ tool: "poster", from: "2026-12-28" })).toEqual({ tool: "poster" });
+    expect(readFileSync("content/legal/launch-1/privacy.en.md", "utf8")).toContain("an extra tool turned on, which one and from which screen");
+  });
+  it("prompt_shown (R4b): \"Don't remind me\" is an answer of its own, still a fixed word", () => {
+    expect(send("prompt_shown", { prompt: "tools", answer: "never", tool: "poster" })).toEqual({ token: "k", distinct_id: "d", prompt: "tools", answer: "never" });
   });
   it("help_opened: the screen's name", () => {
     expect(send("help_opened", { screen: "host-fees", text: "help me" })).toEqual({ token: "k", distinct_id: "d", screen: "host-fees" });

@@ -7,6 +7,7 @@ import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { resolveLocale, type Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { usedTool } from "@/lib/host/features";
 import { loadMyPage } from "@/lib/host/load";
 import { qrBits, qrSvg } from "@/lib/host/qr";
 import { posterNameSize, qrTarget, shortPageUrl } from "@/lib/host/rules";
@@ -43,7 +44,7 @@ export default async function PosterPage({ searchParams }: Props) {
   const supabase = await createSupabaseServer();
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
-  const [ts, appLocale, origin, sp] = await Promise.all([getTranslations("posterScreen"), getLocale(), appOrigin(), searchParams]);
+  const [ts, appLocale, origin, sp] = await Promise.all([getTranslations("posterScreen"), getLocale(), appOrigin(), searchParams, usedTool("poster")]);
   const lang: Locale = sp.lang === "hi" || sp.lang === "en" ? sp.lang : resolveLocale(appLocale);
 
   if (page.status !== "live") {

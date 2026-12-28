@@ -256,7 +256,7 @@ returns jsonb language sql stable security definer set search_path = '' as $$
          group by b.id) q
        where q.n >= 3 order by q.n desc, q.id limit 1)
     when 'tiffin_list' then (
-      select jsonb_build_object('target', q.business_id, 'customer', q.name) from (
+      select jsonb_build_object('target', q.business_id, 'customer', q.name, 'days', q.days) from (
         select o.business_id, min(btrim(o.customer_name)) as name, count(distinct o.pickup_on) as days
           from public.food_order o join public.business b on b.id = o.business_id
          where b.owner_id = p_profile and b.type = 'food' and b.closed_at is null and (p_target is null or b.id = p_target)

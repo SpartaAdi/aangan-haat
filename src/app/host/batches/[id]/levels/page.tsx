@@ -6,6 +6,7 @@ import { BackLink } from "@/components/aangan/BackLink";
 import { TopBar } from "@/components/aangan/TopBar";
 import { firstName } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
+import { usedTool } from "@/lib/host/features";
 import { loadPageOfBatch } from "@/lib/host/load";
 import { loadHostLevels, loadTemplates } from "@/lib/levels/load";
 import { levelsPath, progressPath, templatesFor } from "@/lib/levels/rules";
@@ -32,7 +33,7 @@ export default async function LevelsPage({ params, searchParams }: { params: Pro
   const page = await loadPageOfBatch(supabase, id);
   if (!page) redirect("/host");
   const lang = (await getLocale()) === "hi" ? "hi" : "en";
-  const [batch, data, templates, origin, t, tc] = await Promise.all([loadBatch(supabase, page.id, id), loadHostLevels(id), loadTemplates(lang), appOrigin(), getTranslations("levels"), getTranslations("common")]);
+  const [batch, data, templates, origin, t, tc] = await Promise.all([loadBatch(supabase, page.id, id), loadHostLevels(id), loadTemplates(lang), appOrigin(), getTranslations("levels"), getTranslations("common"), usedTool("levels_badges")]);
   if (!batch || !batch.active) notFound();
   if (!data) redirect(`/host/batches/${id}`);
   const editing = data.levels.length === 0 || sp.edit === "1";

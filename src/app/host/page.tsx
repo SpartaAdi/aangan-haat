@@ -1,18 +1,21 @@
-import { CalendarDays, CalendarOff, Camera, ClipboardList, Clock, FileCheck2, FileText, Gift, IndianRupee, LifeBuoy, PauseCircle, Plus, QrCode, RotateCcw, ShieldCheck, Sparkles, Trash2, Truck, Users, XCircle } from "lucide-react";
+import { CalendarDays, CalendarOff, Camera, ClipboardList, Clock, FileCheck2, FileText, Gift, IndianRupee, LifeBuoy, PauseCircle, Plus, QrCode, RotateCcw, ShieldCheck, Sparkles, Trash2, Users, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ModePill } from "@/components/aangan/ModePill";
-import { loadFeatures } from "@/lib/host/features";
+import { comingFestival } from "@/lib/host/festivals";
+import { loadFeatures, toolReason } from "@/lib/host/features";
 import { EditList, type EditRow } from "@/components/aangan/EditList";
 import { IdeasCard } from "@/components/aangan/IdeasCard";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
+import { NewTag } from "@/components/aangan/NewTag";
 import { ListingCardView } from "@/components/aangan/ListingCardView";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
 import { PhotoSending } from "@/components/aangan/onboarding/PhotoSending";
 import { ListRow } from "@/components/aangan/ListRow";
 import { SeeMore } from "@/components/aangan/SeeMore";
+import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import type { Account } from "@/lib/auth/account";
@@ -86,15 +89,15 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     // S7c: a never-published draft with no students can be deleted from here too, any page but a paused one closed (the
     // database decides). Fail soft: this only decides whether the two links show, so it must never take the screen down.
     page.status !== "paused" ? loadHostPages(supabase).catch((): HostPageItem[] => []) : Promise.resolve([]),
-    // S10d Part E: Advanced › Poster (class pages only; the switch lives with the class tools).
-    page.type === "class" || page.type === "event" ? loadFeatures() : Promise.resolve(null),
+    // R4b: the poster and the special menu stand here while they are On.
+    loadFeatures(),
     hasHostToday(account.profile.last_mode),
     loadMyUpis(supabase),
     // R4a: what this draft still needs from her, and what waits for Aditya. Asked only for a draft.
     page.status === "draft" ? loadSetup(supabase).then((all) => all.find((s) => s.id === page.id) ?? null) : Promise.resolve(null),
     page.status === "draft" ? loadPublishBlock(supabase) : Promise.resolve(null),
   ]);
-  const [thT, trat, ratingsTitle, tl, tfee] = await Promise.all([getTranslations("hostTrials"), getTranslations("hostTrust"), loadHostTitle(page), getTranslations("listing"), getTranslations("fees")]);
+  const [tx, thT, trat, ratingsTitle, tl, tfee] = await Promise.all([getTranslations("extraTools"), getTranslations("hostTrials"), getTranslations("hostTrust"), loadHostTitle(page), getTranslations("listing"), getTranslations("fees")]);
   // S11a: a food page's FSSAI number, declaration and menu (Part B). Other pages skip these calls.
   const [food, menu, tfood] = await Promise.all([
     page.type === "food" ? loadFoodStatus(supabase, page.id) : Promise.resolve(null),
@@ -150,7 +153,17 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       ? ((await supabase.from("business").select("offers_trial").eq("id", page.id).maybeSingle()).data as { offers_trial: boolean } | null)
       : null;
   const notAdded = tp("notAdded");
-  const tm1 = page.type === "event" && page.status !== "draft" && features?.eventsAvailable ? await getTranslations("hostMore") : null;
+  // R4b · one offer at most: a festival before a special menu, else a poster for a page that is opened from her links.
+  const isNew = (k: "special_menu" | "poster") => features.tools[k]?.fresh && <NewTag className="ml-2">{tx("new")}</NewTag>;
+  const festival = page.type === "food" && page.status === "live" ? comingFestival(indiaToday()) : null;
+  const menuAsk = festival ? await toolReason(features, "special_menu", page.id) : null;
+  const posterAsk = page.status === "live" && !menuAsk ? await toolReason(features, "poster", page.id) : null;
+  const offer = menuAsk ? (
+    <ToolOffer tool="special_menu" from="page" title={tx("ask.special_menu.title", { festival: tx(`festival.${festival!}`) })} body={tx("ask.special_menu.body")} first="/host/food/drop" target={page.id} />
+  ) : posterAsk ? (
+    <ToolOffer tool="poster" from="page" title={tx("ask.poster.title", { n: Number(posterAsk.n) })} body={tx("ask.poster.body")} first="/host/poster" target={page.id} />
+  ) : null;
+  const tm1 = page.type === "event" && page.status !== "draft" && features.has.events ? await getTranslations("hostMore") : null;
   // "Add your first batch · Optional" on a page without one (also on a draft, until set-up asks for it in R4a).
   const batchesRow: EditRow = {
     icon: <Users aria-hidden />,
@@ -171,8 +184,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           // R4a (PLAN.md 19b): the six lines she ticked, with the day.
           { icon: <FileCheck2 aria-hidden />, label: tfood("rowDecl"), value: food?.declared_at ? tfood("declDone", { date: dateFmt.format(new Date(food.declared_at)) }) : notAdded, empty: !food?.declared_at, href: "/host/food/declaration", testId: "edit-declaration" },
           // S11a Part F (Q6): festive / weekly menus live here, on Your page; the host home keeps its 3 tiles.
-          ...(page.status === "live" ? [{ icon: <Sparkles aria-hidden />, label: tfood("dropCard"), value: tfood("dropCardNote"), empty: false, href: "/host/food/drop", testId: "edit-drop" }] : []),
-          { icon: <Truck aria-hidden />, label: tfood("tiffinCard"), value: tfood("tiffinCardNote"), empty: false, href: "/host/food/tiffin", testId: "edit-tiffin" },
+          // R4b: while that tool is On. The tiffin list is on Orders, where its customers are.
+          ...(page.status === "live" && features.on.special_menu ? [{ icon: <Sparkles aria-hidden />, label: <>{tfood("dropCard")}{isNew("special_menu")}</>, value: tfood("dropCardNote"), empty: false, href: "/host/food/drop", testId: "edit-drop" }] : []),
         ]
       : []),
     // S11b: what she offers (and where, for services) sits first; Away under it.
@@ -317,6 +330,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
               </MonthPart>
             )}
             {page.type === "event" && opens && <OpensPart qr={opens.qr} wa={opens.wa} />}
+            {!live && offer}
             <EditList title={tp("neighboursSee")} rows={editRows}>
               <SeeMore label={tp("cardLook")} testId="card-look">
                 {cardView}
@@ -339,7 +353,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           <h2 className="font-display text-h2 text-ink">{tp("settings")}</h2>
           <ul className="lines">
             {page.type !== "event" && <ListRow href={feesDoor(page.id)} icon={<IndianRupee aria-hidden />} title={tfee("upiTitle")} note={upi ? <span className="break-all">{upi}</span> : notAdded} soft={!upi} data-testid="edit-upi" />}
-            {page.status === "live" && (!features || features.poster) && <ListRow href="/host/poster" icon={<QrCode aria-hidden />} title={tp("poster")} note={tp("posterNote")} data-testid="poster-link" />}
+            {page.status === "live" && features.on.poster && <ListRow href="/host/poster" icon={<QrCode aria-hidden />} title={<>{tp("poster")}{isNew("poster")}</>} note={tp("posterNote")} data-testid="poster-link" />}
           </ul>
           {openPages < MAX_PAGES ? (
             <p>

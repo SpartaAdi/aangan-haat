@@ -3,7 +3,7 @@ import { ListRow } from "./ListRow";
 
 export type EditRow = {
   icon: ReactNode;
-  label: string;
+  label: ReactNode;
   /** What is saved now, in plain words ("2 live · 1 under review", her first lines, "Mon, Wed · 4:30 PM"). */
   value: ReactNode;
   href: string;
@@ -21,7 +21,7 @@ export function EditList({ title, rows, children }: { title: string; rows: EditR
       <h2 className="font-display text-h2 text-ink">{title}</h2>
       <ul className="lines">
         {rows.map((r) => (
-          <ListRow key={r.label} href={r.href} icon={r.icon} title={r.label} note={r.value} soft={r.empty} whole={r.whole} data-testid={r.testId} />
+          <ListRow key={r.href + (r.testId ?? "")} href={r.href} icon={r.icon} title={r.label} note={r.value} soft={r.empty} whole={r.whole} data-testid={r.testId} />
         ))}
       </ul>
       {children}

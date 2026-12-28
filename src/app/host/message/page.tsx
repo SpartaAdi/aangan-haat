@@ -3,7 +3,7 @@ import { CalendarPlus, CalendarRange, CalendarX2, Clock, Pencil, RotateCcw } fro
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FamiliesOffer } from "@/components/aangan/OfferCard";
+import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
 import { TopBar } from "@/components/aangan/TopBar";
 import { MessageSwitch } from "@/components/aangan/WorkSwitch";
 import { Button } from "@/components/ui/button";
@@ -40,8 +40,10 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
   const page = await loadPageOfBatch(supabase, q.batch && UUID.test(q.batch) ? q.batch : null);
   if (!page) redirect("/host");
   const today = indiaToday();
-  const [t, locale, batchesRes, offer, lastRes] = await Promise.all([
+  const [t, to, tx, locale, batchesRes, offer, lastRes] = await Promise.all([
     getTranslations("message"),
+    getTranslations("offer"),
+    getTranslations("extraTools"),
     getLocale() as Promise<Locale>,
     supabase.from("batch").select(BATCH_COLS).eq("business_id", page.id).eq("active", true).order("start_time").order("name"),
     // O4 only on a plain visit, never when this screen opens with something to finish.
@@ -111,7 +113,7 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
         {offer && (
           // Gone once she has picked what to say or has typed, before any code has loaded too.
           <div className="[main:has([name=say]:checked:not([value=own]))_&]:hidden [main:has([name=text]:not(:placeholder-shown))_&]:hidden">
-            <FamiliesOffer page={page.id} />
+            <ToolOffer tool="families_campaigns" from="message" title={to("families")} body={tx("ask.families_campaigns.body")} first="/host/families" target={page.id} />
           </div>
         )}
       </main>

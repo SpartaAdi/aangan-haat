@@ -5,10 +5,13 @@
  * then stops), when it last asked something, and how often the answer was "Not now".
  *
  * Never in here: consent, "Is that you?", the updated terms, safety, a cancelled class, an unsent mark.
- * R4b adds the extra-tools reminder (15, then 30 days, then never).
+ * R4b · "tools" is any question about an extra tool. Here it only takes the visit's place; how long a tool rests after
+ * "Not now" is kept with the account (host_extra), so it is the same on every phone.
  */
 export type PromptId = "alerts" | "install" | "passkey" | "tools";
-export type Memory = { days: number; day: string; asked?: PromptId | "live"; quiet?: number; no: Partial<Record<PromptId, [times: number, until: number]>> };
+/** What stands on the screen: the card, and for a tool which one, so that two tools never ask in one visit. */
+type Card = PromptId | `tools:${string}`;
+export type Memory = { days: number; day: string; asked?: Card | "live"; quiet?: number; no: Partial<Record<PromptId, [times: number, until: number]>> };
 
 const KEY = "aangan.prompts.v1";
 const DAY = 86_400_000;
@@ -27,14 +30,14 @@ export function opened(m: Memory, day: string): Memory {
 }
 
 /** May this card ask now? Nothing else asked in this visit, enough days, not resting, not turned down twice. */
-export function may(m: Memory, id: PromptId, now: number): boolean {
-  if (m.asked && m.asked !== id && (m.quiet ?? 0) > now) return false;
+export function may(m: Memory, id: PromptId, now: number, card: Card = id): boolean {
+  if (m.asked && m.asked !== card && (m.quiet ?? 0) > now) return false;
   if (id === "install" && m.days < INSTALL_FROM_DAY) return false;
   const [times, until] = m.no[id] ?? [0, 0];
   return times < MAX_NO && until <= now;
 }
 
-export const asked = (m: Memory, id: PromptId, now: number): Memory => ({ ...m, asked: id, quiet: now + VISIT_MS });
+export const asked = (m: Memory, id: Card, now: number): Memory => ({ ...m, asked: id, quiet: now + VISIT_MS });
 /** A tap keeps the visit (and its quiet) going. */
 export const tapped = (m: Memory, now: number): Memory => ((m.quiet ?? 0) > now ? { ...m, quiet: now + VISIT_MS } : m);
 /** "Not now". `counts` = false: the person said yes but didn't finish (closed the install steps): only a rest. */
@@ -86,13 +89,14 @@ export function holdVisit(): void {
   write(m, { ...m, asked: "live", quiet: Date.now() + VISIT_MS });
 }
 
-/** Take this visit's one place. False = something else has it, or it isn't this card's time. */
-export function claim(id: PromptId): boolean {
+/** Take this visit's one place. False = something else has it, or it isn't this card's time. `tool`: which extra tool asks. */
+export function claim(id: PromptId, tool?: string): boolean {
   const before = read();
   const m = opened(before, today()); // today counts, even when a card asks before the day was written down
   const now = Date.now();
-  if (!may(m, id, now)) return false;
-  write(before, asked(m, id, now));
+  const card: Card = tool ? `tools:${tool}` : id;
+  if (!may(m, id, now, card)) return false;
+  write(before, asked(m, card, now));
   return true;
 }
 

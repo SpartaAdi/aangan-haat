@@ -7,7 +7,9 @@ import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode
 import { BottomSheet } from "@/components/aangan/BottomSheet";
 import { ConfirmSheet } from "@/components/aangan/ConfirmSheet";
 import { CopyIcon } from "@/components/aangan/CopyIcon";
+import { NewTag } from "@/components/aangan/NewTag";
 import { Segmented } from "@/components/aangan/Segmented";
+import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
 import type { Locale } from "@/i18n/config";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { copyLater } from "@/lib/copy-later";
@@ -19,6 +21,7 @@ import { showPhone } from "@/lib/roster/phone";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { deleteStudent, makeInvite, revokeInvite, saveStudent } from "../batches/actions";
+import { openTool } from "../features/actions";
 import { AskButtons } from "../fees/AskButtons";
 import { PayButtons, usePay, type Pay } from "../fees/usePay";
 import { loadCard } from "./actions";
@@ -42,6 +45,7 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
   const tr = useTranslations("roster");
   const tf = useTranslations("fees");
   const tc = useTranslations("common");
+  const te = useTranslations("extraTools");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [data, setData] = useState<StudentCardData | null>(null);
@@ -141,6 +145,10 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
   if (view === "move" && batch)
     return <MoveSheet enrollment={enrollment} name={title} from={batch.name} phone={s?.parent_phone ?? null} adult={!!adult} onBack={() => setView("card")} onClose={onClose} />;
 
+  const openDiscount = () => {
+    setView("edit");
+    if (data?.discountsNew !== false) void openTool("discounts").catch(() => {});
+  };
   const here = data?.marks.filter((m) => m.here).length ?? 0;
   const left = row?.status === "left";
   const hello = data?.hello ?? "";
@@ -166,7 +174,7 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
           )}
 
           {main ? (
-            <FeeBox item={main} pay={pay} pause={data?.pause ?? null} onDiscount={data?.discounts && !left ? () => setView("edit") : undefined} />
+            <FeeBox item={main} pay={pay} pause={data?.pause ?? null} onDiscount={data?.discounts && !left ? openDiscount : undefined} discountNew={data?.discountsNew} />
           ) : row?.status === "trial" ? (
             <div className={cn(box, "space-y-3")}>
               <p className="text-body text-ink-2">{t("trialFee")}</p>
@@ -179,6 +187,8 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
           ) : (
             !failed && <Waiting className="h-36" />
           )}
+          {/* The moment of need (R4b): two children of one parent. Turned on, it opens right here. */}
+          {data?.sibling && !left && <ToolOffer tool="discounts" from="card" title={te("ask.discounts.title", data.sibling)} body={te("ask.discounts.body")} onOn={() => void load().then(openDiscount)} />}
           {data && data.others.length > 0 && (
             <div className={box} data-testid="card-others">
               <p className="text-body-strong text-ink">{t("others")}</p>
@@ -334,11 +344,12 @@ function Act({ icon, title, note, danger = false, testId, ...rest }: { icon: Rea
 }
 
 /** One month's fee: how much and why, whether it is paid, and everything she can do about it. */
-function FeeBox({ item, pay, pause, onDiscount }: { item: PayItem; pay: Pay; pause: StudentCardData["pause"]; onDiscount?: () => void }) {
+function FeeBox({ item, pay, pause, onDiscount, discountNew }: { item: PayItem; pay: Pay; pause: StudentCardData["pause"]; onDiscount?: () => void; discountNew?: boolean }) {
   const t = useTranslations("card");
   const tr = useTranslations("roster");
   const tf = useTranslations("fees");
   const tz = useTranslations("feePause");
+  const te = useTranslations("extraTools");
   const settled = item.state === "paid" || item.state === "waived";
   // A free batch, or a discount of the whole fee: nothing to mark.
   const free = item.state === "waived" && item.amount === 0;
@@ -368,7 +379,7 @@ function FeeBox({ item, pay, pause, onDiscount }: { item: PayItem; pay: Pay; pau
           <>
             <button type="button" disabled={pay.chosen !== null} onClick={() => pay.mark(item, "other")} className={quiet} data-testid="pay-other">{tf("paidOther")}</button>
             <button type="button" disabled={pay.chosen !== null} onClick={() => pay.mark(item, "waived")} className={quiet} data-testid="pay-waive">{tf("waive")}</button>
-            {pause && <a href={pause.href} className={quiet} data-testid="fee-pause">{tz(pause.change ? "change" : "link")}</a>}
+            {pause && <a href={pause.href} className={quiet} data-testid="fee-pause">{tz(pause.change ? "change" : "link")}{pause.isNew && <NewTag>{te("new")}</NewTag>}</a>}
           </>
         )}
         {settled && !free && (
@@ -377,7 +388,7 @@ function FeeBox({ item, pay, pause, onDiscount }: { item: PayItem; pay: Pay; pau
             {tf("undo")}
           </button>
         )}
-        {onDiscount && <button type="button" onClick={onDiscount} className={quiet} data-testid="card-discount">{t("discount")}</button>}
+        {onDiscount && <button type="button" onClick={onDiscount} className={quiet} data-testid="card-discount">{t("discount")}{discountNew && <NewTag>{te("new")}</NewTag>}</button>}
       </div>
     </div>
   );

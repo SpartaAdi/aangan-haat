@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/config";
 import { dateRange } from "@/lib/attendance/format";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { monthName, monthStart } from "@/lib/fees/format";
+import { usedTool } from "@/lib/host/features";
 import { formatINR } from "@/lib/rules/format";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/waitlist/rules";
@@ -64,6 +65,7 @@ export default async function PauseFeePage({ searchParams }: { searchParams: Pro
     getTranslations("feePause"),
     getTranslations("hostMore"),
     getLocale() as Promise<Locale>,
+    usedTool("pause_fee"),
   ]);
   const s = data as Sheet | null;
   if (error || !s) notFound();

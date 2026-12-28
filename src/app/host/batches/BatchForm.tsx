@@ -4,6 +4,8 @@ import { PriceHelp } from "@/components/aangan/price/PriceHelp";
 import { CHILD_ORDER, normaliseTo, rangeText } from "@/lib/rules/age-range";
 import { Check, Plus } from "lucide-react";
 import { ConfirmSheet } from "@/components/aangan/ConfirmSheetLazy";
+import { NewTag } from "@/components/aangan/NewTag";
+import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, useTransition, type ReactNode } from "react";
@@ -70,6 +72,8 @@ export function BatchForm({
   fallbackStyle,
   addDay = null,
   feeTypes = true,
+  feeOffer = false,
+  feeNew = false,
   timeNote,
 }: {
   id: string | null;
@@ -82,14 +86,19 @@ export function BatchForm({
   fallbackStyle: string;
   /** S9c V-9: "Add a class today" from Today ticks today's weekday (1 = Mon … 7 = Sun); the host still taps Save. */
   addDay?: number | null;
-  /** S10d Part E: Advanced › fee types. Off: only monthly, so the "how often" chips are not shown (a batch that
+  /** Extra tools › Per-class and one-time fees. Off: only monthly, so the "how often" chips are not shown (a batch that
    *  already has another fee type keeps the chips, so it can still be changed back). */
   feeTypes?: boolean;
+  /** R4b: that tool is Off and may be offered, once she types 0 as the monthly fee. */
+  feeOffer?: boolean;
+  /** Turned on and not seen yet. */
+  feeNew?: boolean;
   /** R2b: under the times of a batch that exists: they change this week too (the page draws it). */
   timeNote?: ReactNode;
 }) {
   const t = useTranslations("roster");
   const tw = useTranslations("when");
+  const te = useTranslations("extraTools");
   const router = useRouter();
   const ids = useId();
   const words = useMemo(
@@ -455,9 +464,14 @@ export function BatchForm({
             )}
           </div>
         )}
+        {/* The moment of need: what she typed stays, and the choice opens right here. */}
+        {feeOffer && !feeTypes && v.cycle === "monthly" && v.fee === 0 && <ToolOffer tool="fee_types" from="batch-form" title={te("ask.fee_types.title")} body={te("ask.fee_types.body")} className="mt-3" />}
         {(feeTypes || (!!initial && initial.cycle !== "monthly")) && (
           <>
-            <h3 className="mt-4 mb-2 text-body font-semibold text-ink">{t("cycleTitle")}</h3>
+            <h3 className="mt-4 mb-2 flex flex-wrap items-center gap-2 text-body font-semibold text-ink">
+              {t("cycleTitle")}
+              {feeNew && <NewTag>{te("new")}</NewTag>}
+            </h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("cycleTitle")} data-testid="fee-cycle">
               {FEE_CYCLES.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={v.cycle === c} onClick={() => update({ cycle: c })} className={chip(v.cycle === c)}>

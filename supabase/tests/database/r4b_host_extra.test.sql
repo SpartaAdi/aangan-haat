@@ -229,7 +229,7 @@ reset role;
 insert into public.food_order (business_id, customer_name, tower_id, pickup_on, created_at) values ('4b000000-0000-0000-0000-00000000000c', ' kapil ', 3, private.india_today() - 13, now() - interval '40 days');
 set local role authenticated;
 select pg_temp.c();
-select is(public.host_extra_offer('tiffin_list') ->> 'target', '4b000000-0000-0000-0000-00000000000c', 'five days in two weeks: a reason');
+select is(public.host_extra_offer('tiffin_list'), '{"target": "4b000000-0000-0000-0000-00000000000c", "customer": "kapil", "days": 5}'::jsonb, 'five days in two weeks: a reason, with the name she wrote and the days');
 select is(public.host_extra_offer('special_menu') ->> 'target', '4b000000-0000-0000-0000-00000000000c', 'no special menu running: the app may look for a festival');
 
 -- ---------- The regular reminder: when it may speak ----------

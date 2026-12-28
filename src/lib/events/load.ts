@@ -20,8 +20,8 @@ export async function loadMyEvents(s: SupabaseClient): Promise<MyEvent[]> {
 /** Her open pages that can hold events now: event pages, and class pages with the Events tool On. */
 export async function eventPages(): Promise<MyPage[]> {
   const [pages, f] = await Promise.all([loadMyPagesOnce(), loadFeatures()]);
-  if (!f.eventsAvailable) return [];
-  return pages.filter((p) => !p.closed_at && (p.type === "event" || (p.type === "class" && f.tools.events)));
+  if (!f.has.events) return [];
+  return pages.filter((p) => !p.closed_at && (p.type === "event" || (p.type === "class" && f.on.events)));
 }
 
 /** `null` = Events are Off for this page; `undefined` = couldn't load. */
