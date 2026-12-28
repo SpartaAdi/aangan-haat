@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
-import { neverNamed } from "./extra-tools";
+import { neverNamed, staysAway } from "./extra-tools";
 import { totp } from "./totp";
 
 test.afterEach(crossedMidnightCheck);
@@ -104,7 +104,7 @@ test.describe("S13b · Levels and badges", () => {
     const h = host.page;
     await h.goto(`/host/batches/${batchId}`);
     await expect(h.getByTestId("batch-actions")).toBeVisible();
-    await expect(h.getByTestId("offer-levels_badges")).toHaveCount(0);
+    await staysAway(h.getByTestId("offer-levels_badges"));
     sql(`insert into public.host_tool (profile_id, tool, enabled) values ('${host.id}', 'levels_badges', true)`);
     await h.reload();
     await expect(h.getByTestId("batch-actions")).toBeVisible();

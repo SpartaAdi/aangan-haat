@@ -26,6 +26,8 @@ step (e.g. "❌ F7 failed"). **You only do the steps below.** They need a real p
 > | Tiffin roster | Tiffin list |
 > | Prep list | To make |
 > | Festive or weekly menu | Special menu |
+> | Scheduling (steps 106 to 111) | Three tools since R4b: **Second class, or a few students** (106 to 108), **Waitlist** (109), **Pause a fee** (110, 111) |
+> | Levels & badges · Families list & campaigns | Levels and badges · Families and offers (R4b) |
 > | Switch to resident view (in Profile) | the round button at the top: **Resident**, or **Host** to go back |
 > | Install Aangan Haat | Put Aangan on your home screen |
 >
@@ -258,7 +260,7 @@ Clean-up after S6c: delete the extra test page(s) only if they are empty drafts.
 | # | Login | What to do | Expected result |
 |---|---|---|---|
 | 100 | Host (host view) | Tap **More** in the host bar. | A grouped screen, 4 group headings or fewer; **Sign out** is last. |
-| 101 | Host | More › **More tools** → turn **Discounts** on → open a student. Then turn it off and open the student again. | 4 switches (Scheduling is new in S13c). On: the discount part shows. Off: it's gone. |
+| 101 | Host | **Replaced by R5** (steps 220 and 226). More › **More tools** → turn **Discounts** on → open a student. Then turn it off and open the student again. | 4 switches (Scheduling is new in S13c). On: the discount part shows. Off: it's gone. |
 | 102 | Host (page 4+ weeks old) | If Today shows **"Want more tools?"**, tap it. | More tools opens. |
 | 103 | Host | **Replaced by R5** (More is a tab of its own). Your page → the **More** link at the bottom. | The More screen opens. |
 | 104 | Host | **Replaced by R5** (the round button at the top changes sides). More → **Switch to resident view** → Profile. | No How it's going, Tips, Advanced or Your page card on Profile. |
@@ -508,3 +510,16 @@ Step 148 comes from the audit (run 1). **Before 149:** on your iPhone, in the in
 | 216 | The host's phone, mobile data | Tap **Go live** → **Share on WhatsApp** → send it to a neighbour who is signed out. | The page opens for the neighbour at once. On the host's phone nothing else asks for anything. |
 | 217 | Host's phone, in the lift or in airplane mode | On **Check and send** tap **Send for checking**. Go back online, tap again. | First a clear sentence that it wasn't sent, your words are still there. Then it is sent once: one page in admin. |
 | 218 | A grandparent or a neighbour who reads Hindi, हिं + Bigger text | Give them the **Host states** screen and the screen **Check and send**. Ask: what do you say yes to here? Who sees your flat number? | They can say it in their own words: nobody sees the flat number, only the tower. |
+
+### R4b part 1 · Extra tools (steps 219–226; iPhone and the borrowed Android as hosts, one host who only uses WhatsApp, one person who reads Hindi)
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 219 | A host who only uses WhatsApp, with a class that is full | Open the class under **Students**. Say nothing. Ask after ten seconds: what does the app ask you here, and what would you tap? | They say it in their own words ("it can keep names for me"). **Turn on** opens the waitlist, and they find **Share waitlist link** alone. |
+| 220 | iPhone, host | **More → Extra tools → Turn on** at a tool that is off. Go back, look at the screen where that tool lives, open it, look again. | Three taps to the tool. **New** stands beside it at its place, and is gone after you opened it. |
+| 221 | Your own phone, in daily life, from two weeks after this release | Use Aangan as a host as you always do. Note every time it suggests a tool. | Never when you open the app, never on Mark attendance. At most one small question after a finished job, back on Today, and then nothing for 15 days. Did it ever annoy you? |
+| 222 | iPhone, one hand, the installed app | When the small question on Today comes: pull it down with your thumb. | It follows the finger and goes. The page behind it doesn't move. Nothing was turned on. |
+| 223 | Android in airplane mode | On a card that offers a tool tap **Turn on**. Go online, tap again. | First "Couldn't save. Try again.", the card stays. Then the tool opens. |
+| 224 | A person who reads Hindi, हिं + Bigger text, outside in the sun | Show **एक्स्ट्रा टूल**. Point at three lines: what would this do for you? | They can say it for all three. No line is cut off. |
+| 225 | A host with a food page | Turn on **Tiffin list** and **Special menu**. Put the phone down, then find both without going to More. | Tiffin list under **Orders**, Special menu on **My page**. |
+| 226 | You, on every page that existed before this release | Look for what you used before: Poster on **My page**, Discounts and Pause on the student's card, second class in **Extra class**. | All still there, nothing to turn on again. |

@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { emailCode, hasLocalSupabase, holdLock, noHorizontalOverflow, returning, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
-import { neverNamed, newVisit } from "./extra-tools";
+import { neverNamed, newVisit, staysAway } from "./extra-tools";
 import { totp } from "./totp";
 
 /**
@@ -170,7 +170,7 @@ test.describe("S13b run 2 · Families list and offer text", () => {
     sql(`delete from public.host_tool where profile_id = '${host.id}'; delete from public.host_extra where profile_id = '${host.id}'`);
     await h.goto("/host/message");
     await expect(h.getByTestId("msg-kinds")).toBeVisible();
-    await expect(h.getByTestId("offer-families_campaigns")).toHaveCount(0); // 6 families
+    await staysAway(h.getByTestId("offer-families_campaigns")); // 6 families
     for (let i = 0; i < 4; i++) student(`Kid${i}`, `Parent${i}`, `98222333${10 + i}`, dance);
     await h.reload();
     await expect(h.getByTestId("offer-families_campaigns")).toContainText("See all your families in one place?");
@@ -181,7 +181,7 @@ test.describe("S13b run 2 · Families list and offer text", () => {
     await expect(h.getByTestId("offer-families_campaigns")).toBeHidden();
     await h.goto(`/host/message?kind=cancel&batch=${dance}&date=${TODAY}`);
     await expect(h.getByTestId("msg-ready")).toBeVisible();
-    await expect(h.getByTestId("offer-families_campaigns")).toHaveCount(0);
+    await staysAway(h.getByTestId("offer-families_campaigns"));
     await h.goto("/host/message");
     await h.getByTestId("offer-not-now").click();
     await expect(h.getByTestId("offer-families_campaigns")).toHaveCount(0);

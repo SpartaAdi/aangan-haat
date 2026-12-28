@@ -9,7 +9,7 @@ import { useTool } from "./useTool";
 
 /** The card of ToolOffer: Turn on · Not now · Don't remind me. */
 export function ToolCard({ tool, title, body, from, first, target, className, onOn }: Offer & { className?: string; onOn?: () => void }) {
-  const { t, turn, answer, pending } = useTool(from);
+  const { t, turn, answer, pending, problem } = useTool(from);
   const [gone, setGone] = useState(false);
   const told = useRef(false);
   useEffect(() => {
@@ -23,7 +23,7 @@ export function ToolCard({ tool, title, body, from, first, target, className, on
     answer(tool, a, { target });
   };
   return (
-    <AskCard icon={<ToolIcon tool={tool} />} title={title} note={body} className={className} data-testid={`offer-${tool}`}>
+    <AskCard icon={<ToolIcon tool={tool} />} title={title} note={problem ? <span role="alert" className="font-semibold text-danger">{problem}</span> : body} className={className} data-testid={`offer-${tool}`}>
       {/* Three answers: the row starts under the icon, so they stay side by side on a phone. */}
       <div className="-ml-13 flex w-[calc(100%+3.25rem)] shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
         <button type="button" disabled={pending} aria-busy={pending} onClick={() => turn(tool, true, { first, asked: true, done: onOn })} className={askYes} data-testid="offer-turn-on">

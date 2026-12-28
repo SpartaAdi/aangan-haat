@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { comingFestival } from "../../src/lib/host/festivals";
-import { extraOn, newVisit } from "./extra-tools";
+import { extraOn, newVisit, staysAway } from "./extra-tools";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { animationsDone, hasLocalSupabase, localEnv, settled, untilLive, watchRequests } from "./helpers";
@@ -203,7 +203,7 @@ test("R4b-4 · the moment of need for a class: a second class, a fee of 0, two c
   await p.goto(`/host/batches/${batch}`);
   await expect(p.getByTestId("offer-waitlist")).toBeVisible();
   await decided(p, () => p.goto("/host/today/extra"));
-  await expect(offer(p)).toHaveCount(0);
+  await staysAway(offer(p));
 
   // This batch has class every day, so Extra class has no free day to offer.
   await newVisit(p);
@@ -212,7 +212,7 @@ test("R4b-4 · the moment of need for a class: a second class, a fee of 0, two c
   await expect(second).toContainText("Add a second one");
   await second.getByTestId("offer-turn-on").click();
   await expect(p.getByTestId("extra-who")).toBeVisible(); // it opens right here
-  await expect(second).toHaveCount(0);
+  await staysAway(second);
   expect(new URL(p.url()).pathname).toBe("/host/today/extra");
   expect(extraOn(host.id, "second_class")).toBe("true");
 
@@ -220,7 +220,7 @@ test("R4b-4 · the moment of need for a class: a second class, a fee of 0, two c
   await p.goto("/host/batches/new");
   await untilLive(p.getByTestId("batch-name"));
   await p.getByTestId("batch-name").fill("Weekend workshop");
-  await expect(p.getByTestId("offer-fee_types")).toHaveCount(0);
+  await staysAway(p.getByTestId("offer-fee_types"));
   await p.getByTestId("fee").fill("0");
   await expect(p.getByTestId("offer-fee_types")).toContainText("Not a monthly fee?");
   await p.getByTestId("offer-fee_types").getByTestId("offer-turn-on").click();
@@ -251,16 +251,16 @@ test("R4b-5 · the moment of need for a kitchen: the same customer on 5 days, 3 
   const p = cook.page;
   for (let d = 0; d < 4; d++) newOrder(kitchen, "Kapil", "Dal and rice", 1, 12000, addDays(TODAY, -d));
   await decided(p, () => p.goto("/host/food/orders"));
-  await expect(offer(p)).toHaveCount(0); // four days: no reason yet
+  await staysAway(offer(p)); // four days: no reason yet
   newOrder(kitchen, "Kapil", "Dal and rice", 1, 12000, addDays(TODAY, -4));
   await p.reload();
   await expect(p.getByTestId("offer-tiffin_list")).toContainText("Kapil ordered on 5 days in two weeks");
   await p.getByTestId("offer-not-now").click();
-  await expect(p.getByTestId("offer-tiffin_list")).toHaveCount(0);
+  await staysAway(p.getByTestId("offer-tiffin_list"));
   await expect.poll(() => row(cook, "tiffin_list", "no_count || ' ' || (quiet_until between now() + interval '14 days' and now() + interval '16 days')")).toBe("1 true");
   await newVisit(p);
   await decided(p, () => p.reload());
-  await expect(offer(p)).toHaveCount(0);
+  await staysAway(offer(p));
 
   sql(`insert into public.page_open_count (business_id, source, n) values ('${kitchen}', 'wa', 3)`);
   await newVisit(p);
@@ -269,8 +269,15 @@ test("R4b-5 · the moment of need for a kitchen: the same customer on 5 days, 3 
   const festival = comingFestival(TODAY);
   const first = p.getByTestId(festival ? "offer-special_menu" : "offer-poster");
   await expect(first).toContainText(festival ? "is coming up" : "Opened 3 times from shared links");
+  // Without a network: it says so, the question stays, and nothing was turned on.
+  await p.context().setOffline(true);
+  await first.getByTestId("offer-turn-on").click();
+  await expect(p.getByText("Couldn't save. Try again.")).toBeVisible();
+  await p.context().setOffline(false);
+  await expect(first.getByTestId("offer-turn-on")).toBeEnabled();
+  expect(sql(`select count(*) from public.host_extra where profile_id = '${cook.id}' and is_on`)).toBe("0");
   await first.getByTestId("offer-never").click();
-  await expect(offer(p)).toHaveCount(0);
+  await staysAway(offer(p));
   await expect(toast(p, "Extra tools stays in More")).toBeVisible();
   await expect.poll(() => row(cook, "reminder", "quiet_until = 'infinity'")).toBe("t");
   // For good, and for every tool: also after every rest has ended.
@@ -278,7 +285,7 @@ test("R4b-5 · the moment of need for a kitchen: the same customer on 5 days, 3 
   for (const at of ["/host", "/host/food/orders"]) {
     await newVisit(p);
     await decided(p, () => p.goto(at));
-    await expect(offer(p), at).toHaveCount(0);
+    await staysAway(offer(p), at);
   }
   await p.goto("/host/more/tools"); // still there to turn on
   await expect(tool(p, "tiffin_list").getByTestId("tool-turn-on")).toBeVisible();
@@ -288,31 +295,31 @@ test("R4b-6 · the reminder: not on opening the app, not on Mark attendance, not
   test.setTimeout(120_000);
   const { host, p, page, batch } = await busyHost(browser, baseURL!);
   await decided(p, () => p.goto("/host/today"));
-  await expect(sheet(p)).toHaveCount(0);
+  await staysAway(sheet(p));
 
   // A trial waits: the job is done, and nothing asks.
   const neha = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
   const trial = sql(`insert into public.trial_request (batch_id, business_id, requester_id, child_first_name, age_band, child_key, slot_date, slot_start, slot_end, status)
                      values ('${batch}', '${page}', '${neha.id}', 'Ishaan', '5-7', 'k${tag()}', '${addDays(TODAY, 2)}', '06:00', '07:00', 'requested') returning id`);
   await decided(p, () => job(p));
-  await expect(sheet(p)).toHaveCount(0);
+  await staysAway(sheet(p));
   sql(`delete from public.trial_request where id = '${trial}'`);
 
   // The app opened again, with the same finished job behind her: still nothing.
   await decided(p, () => p.goto("/host/today"));
-  await expect(sheet(p)).toHaveCount(0);
+  await staysAway(sheet(p));
 
   // No connection when she comes back: nothing.
   again(batch);
   await decided(p, () => job(p, () => p.evaluate(() => Object.defineProperty(navigator, "onLine", { value: false, configurable: true }))));
-  await expect(sheet(p)).toHaveCount(0);
+  await staysAway(sheet(p));
   await expect.poll(() => row(host, "reminder", "count(*)"), "and its 15 days have not begun").toBe("0");
 
   // Everything right: a job, back on Today. On Mark attendance itself nothing asks.
   again(batch);
   await newVisit(p);
   await job(p, async () => {
-    await expect(sheet(p)).toHaveCount(0);
+    await staysAway(sheet(p));
   });
   await expect(sheet(p)).toBeVisible();
   await expect(sheet(p)).toHaveAttribute("data-tool", "waitlist");
@@ -338,7 +345,7 @@ test("R4b-7 · the reminder's answers: Not now rests 15 days, a later one 30; Do
   await expect.poll(() => row(host, "reminder", "no_count || ' ' || (quiet_until < now() + interval '16 days')")).toBe("1 true");
   // The same day, another job, another visit: it stays away.
   await decided(p, back);
-  await expect(sheet(p)).toHaveCount(0);
+  await staysAway(sheet(p));
 
   rested();
   await back();
@@ -352,7 +359,7 @@ test("R4b-7 · the reminder's answers: Not now rests 15 days, a later one 30; Do
   await expect.poll(() => row(host, "reminder", "quiet_until = 'infinity'")).toBe("t");
   rested();
   await decided(p, back);
-  await expect(sheet(p)).toHaveCount(0);
+  await staysAway(sheet(p));
   await expect(p.getByTestId("today-batch").or(p.locator('[data-lead="1"]')).first()).toBeVisible();
 });
 
@@ -372,6 +379,7 @@ test("R4b-8 · On but not used for a month: one offer to hide it; Keep it never 
   await job(p);
   await expect(sheet(p)).toHaveAttribute("data-tool", "poster");
   await sheet(p).getByTestId("reminder-hide").click();
+  await expect(toast(p, "Off. Nothing is deleted.")).toBeVisible();
   await expect.poll(() => extraOn(host.id, "poster")).toBe("false");
   expect(extraOn(host.id, "fee_types")).toBe("true");
 });

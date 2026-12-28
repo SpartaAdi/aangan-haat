@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, crossedMidnightCheck, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
-import { extraOn, extraTool, newVisit } from "./extra-tools";
+import { extraOn, extraTool, newVisit, staysAway } from "./extra-tools";
 
 test.afterEach(crossedMidnightCheck);
 
@@ -89,7 +89,7 @@ test.describe("S13c · Waitlist and pause", () => {
     await expect.poll(() => sql(`select quiet_until > now() + interval '14 days' from public.host_extra where profile_id = '${host.id}' and tool = 'waitlist'`)).toBe("t");
     await p.goto(`/host/batches/${batchId}`);
     await expect(p.getByTestId("batch-actions")).toBeVisible();
-    await expect(p.getByTestId("offer-waitlist")).toHaveCount(0);
+    await staysAway(p.getByTestId("offer-waitlist"));
     sql(`delete from public.host_offer where profile_id = '${host.id}'; delete from public.host_extra where profile_id = '${host.id}'`);
     await p.goto(`/host/batches/${batchId}`);
     await p.getByTestId("offer-turn-on").click();
@@ -269,7 +269,7 @@ test.describe("S13c · Waitlist and pause", () => {
     await expect(p.getByTestId("pause-from-leave")).toBeVisible();
     await expect(p.getByTestId("pause-amount")).toHaveText(PAUSED);
     await p.goto("/host/today");
-    await expect(p.locator('[data-testid^="offer-"]')).toHaveCount(0);
+    await staysAway(p.locator('[data-testid^="offer-"]'));
     await p.goto("/host/fees");
     await p.getByTestId("offer-not-now").click();
     await expect(p.getByTestId("offer-pause")).toHaveCount(0);
@@ -283,7 +283,7 @@ test.describe("S13c · Waitlist and pause", () => {
     sql(`insert into public.trial_request (batch_id, business_id, requester_id, child_first_name, age_band, child_key, slot_date, slot_start, slot_end, status, decided_at)
          values ('${batchId}', '${businessId}', '${kavita.id}', 'Ishaan', '5-7', 'k${RUN}', '${addDays(TODAY, -1)}', '17:00', '18:00', 'accepted', now())`);
     await p.goto("/host/trials");
-    await expect(p.getByTestId("offer-waitlist")).toHaveCount(0);
+    await staysAway(p.getByTestId("offer-waitlist"));
     const enrol = p.getByRole("button", { name: "Add to the class", exact: true });
     await untilLive(enrol);
     await enrol.click();
@@ -291,7 +291,7 @@ test.describe("S13c · Waitlist and pause", () => {
     await expect(p.getByTestId("offer-waitlist")).toContainText(`${batchName} is full. Keep a waitlist?`);
     extraTool(host.id, "waitlist", true);
     await p.goto("/host/trials");
-    await expect(p.getByTestId("offer-waitlist")).toHaveCount(0);
+    await staysAway(p.getByTestId("offer-waitlist"));
   });
 
   test("S13c-18 · changed screens fit 320 px in Hindi with Bigger text", async ({ browser, baseURL }, info) => {

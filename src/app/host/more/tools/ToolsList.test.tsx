@@ -46,7 +46,7 @@ describe("Extra tools (R4b)", () => {
     setTool.mockResolvedValue({ ok: false });
     renderWithIntl(<ToolsList rows={[row]} />);
     fireEvent.click(screen.getByTestId("tool-turn-on"));
-    await waitFor(() => expect(notify).toHaveBeenCalledWith("Couldn't save. Try again."));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save. Try again."));
     expect(push).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByTestId("tool-turn-on")).toBeInTheDocument());
   });

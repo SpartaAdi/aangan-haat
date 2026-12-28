@@ -14,7 +14,7 @@ const ID = "tool-reminder";
 
 /** Why, what it does, and the answers. Closed without an answer: nothing is counted; the next one is 15 days away anyway. */
 export function ReminderSheet({ tool, hide, title, body, first }: Reminder) {
-  const { t, turn, answer, pending } = useTool("today");
+  const { t, turn, answer, pending, problem } = useTool("today");
   const tc = useTranslations("common");
   const shown = useRef(false);
   const sheet = () => document.getElementById(ID) as HTMLDialogElement | null;
@@ -38,7 +38,7 @@ export function ReminderSheet({ tool, hide, title, body, first }: Reminder) {
         </span>
         <div className="space-y-1.5">
           <h2 id={`${ID}-title`} className="break-words pr-10 font-display text-h1 text-ink">{title}</h2>
-          <p className="break-words text-body text-ink-2">{body}</p>
+          {problem ? <p role="alert" className="text-body font-semibold text-danger">{problem}</p> : <p className="break-words text-body text-ink-2">{body}</p>}
         </div>
         <Button disabled={pending} aria-busy={pending} onClick={() => (hide ? say("hide") : turn(tool, true, { first, asked: true, done: () => sheet()?.close() }))} data-testid={hide ? "reminder-hide" : "reminder-turn-on"}>
           {t(hide ? "hide" : "turnOn")}

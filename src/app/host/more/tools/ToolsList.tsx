@@ -35,7 +35,7 @@ export function ToolsList({ rows }: { rows: ToolRow[] }) {
 }
 
 function Row({ tool, on: saved, fresh, first, place }: ToolRow) {
-  const { t, turn, pending } = useTool("tools");
+  const { t, turn, pending, problem } = useTool("tools");
   const [on, setOn] = useOptimistic(saved);
   const id = useId();
   const li = useRef<HTMLLIElement>(null);
@@ -56,8 +56,8 @@ function Row({ tool, on: saved, fresh, first, place }: ToolRow) {
           <span id={`${id}-t`} className="min-w-0 break-words text-body-strong text-ink">{name}</span>
           {on && fresh && <NewTag>{t("new")}</NewTag>}
         </span>
-        <span id={`${id}-d`} className={cn("flex items-center gap-0.5 text-small", on ? "font-semibold text-brand" : "text-ink-2")} data-testid="tool-note">
-          <span className="min-w-0 break-words">{t(on ? `place.${tool}` : `line.${tool}`)}</span>
+        <span id={`${id}-d`} className={cn("flex items-center gap-0.5 text-small", problem ? "font-semibold text-danger" : on ? "font-semibold text-brand" : "text-ink-2")} data-testid="tool-note">
+          <span key={problem ? "problem" : "note"} className="min-w-0 break-words" role={problem ? "alert" : undefined}>{problem ?? t(on ? `place.${tool}` : `line.${tool}`)}</span>
           {on && <ChevronRight className="size-4 shrink-0" aria-hidden />}
         </span>
       </span>

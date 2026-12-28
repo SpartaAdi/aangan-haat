@@ -1,5 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { Tool } from "../../src/lib/host/tools";
+import { settled } from "./helpers";
 import { sql } from "./phone-helpers";
 
 /**
@@ -31,4 +32,25 @@ export async function neverNamed(page: Page, who: string, tool: "levels_badges" 
   const keys = sql(`set role authenticated; select set_config('request.jwt.claims', '{"sub":"${who}","role":"authenticated"}', false); select string_agg(k, ',') from jsonb_object_keys(public.host_extras()) k`).split("\n").at(-1)!.split(",");
   expect(keys).toContain("waitlist");
   expect(keys).not.toContain(tool);
+}
+
+/**
+ * An offer or the reminder does NOT come. Its code loads after the screen is up, and only when there is a reason, so one
+ * look right after loading proves nothing (28 Dec 2026: the check stayed green with the fault built in). Five looks,
+ * counted in drawn frames: a slow machine draws slower and so looks later.
+ */
+export async function staysAway(what: Locator, why?: string) {
+  const page = what.page();
+  await settled(page);
+  for (let look = 0; look < 5; look++) {
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          let left = 18;
+          const frame = () => (--left ? requestAnimationFrame(frame) : done());
+          requestAnimationFrame(frame);
+        }),
+    );
+    await expect(what, why).toHaveCount(0);
+  }
 }
