@@ -2,6 +2,7 @@ import { expect, test, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, settled } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { istToday, crossedMidnightCheck, notNearIstMidnight, q, sql, tag, uuid, type Person } from "./phone-helpers";
+import { sendAndGoLive } from "./setup-helpers";
 
 // S-RLS Part 5: a failure after midnight in India says so ("crossed midnight in India: re-run").
 test.afterEach(crossedMidnightCheck);
@@ -24,6 +25,14 @@ let resident: Person;
 const ids = { biz: "", code: "", cake: "", laddoo: "", classBiz: "" };
 
 const banned = /verified|approved|certified|trusted|\bsafe\b/i;
+
+/** Nothing on My page can put it live, and the database refuses a call that goes past the screens. */
+async function notLive(p: Page) {
+  await expect(p.getByTestId("draft-state")).toBeVisible();
+  await expect(p.getByTestId("go-live")).toHaveCount(0);
+  const claims = JSON.stringify({ sub: uuid(host.id), role: "authenticated" });
+  expect(() => sql(`begin; set local role authenticated; set local request.jwt.claims = '${claims}'; select public.business_publish('${uuid(ids.biz)}'); rollback;`)).toThrow(/checklist not done/);
+}
 
 async function addItem(p: Page, o: { name: string; price: string; unit?: string; mark?: "veg" | "egg"; allergens?: string[]; max?: string }) {
   await p.goto("/host/food/menu/item");
@@ -61,7 +70,8 @@ test.describe("S11a · food page gate", { tag: "@critical" }, () => {
   test("FSSAI: the guide links to FoSCoS; a 14-digit number goes to 'being checked'; Publish stays blocked", async () => {
     const p = host.page;
     await p.goto("/host");
-    await expect(p.getByText("FSSAI reg. no.").first()).toBeVisible();
+    await expect(p.getByTestId("left-fssai")).toBeVisible();
+    await expect(p.getByTestId("left-declaration")).toBeVisible();
     await p.goto("/host/food/fssai");
     await expect(p.getByTestId("foscos-link")).toHaveAttribute("href", "https://foscos.fssai.gov.in");
     await expect(p.getByTestId("fssai-guide")).toContainText("Basic Registration (Form A)");
@@ -73,10 +83,12 @@ test.describe("S11a · food page gate", { tag: "@critical" }, () => {
     await p.getByTestId("fssai-submit").click();
     await expect(p.getByTestId("fssai-status")).toHaveAttribute("data-status", "pending");
     expect(sql(`select fssai_status || ' ' || fssai_no from public.business where id = '${ids.biz}'`)).toBe(`pending ${FSSAI}`);
-    await p.goto("/host/publish");
-    await expect(p.getByTestId("publish-open")).toContainText("FSSAI reg. no.");
-    await expect(p.getByTestId("publish-open")).toContainText("Food Seller Declaration");
-    await expect(p.getByTestId("publish-go")).toHaveCount(0);
+    // R4a: what waits for Aangan stands apart from what she still has to do, and there is nothing to go live with.
+    await p.goto("/host");
+    await expect(p.getByTestId("checking-fssai")).toBeVisible();
+    await expect(p.getByTestId("left-fssai")).toHaveCount(0);
+    await expect(p.getByTestId("left-declaration")).toContainText("Food Seller Declaration");
+    await notLive(p);
   });
 
   test("declaration: one line unticked is refused; all six are logged as food-1", async () => {
@@ -93,8 +105,8 @@ test.describe("S11a · food page gate", { tag: "@critical" }, () => {
     expect(sql(`select text_version || ' ' || (accepted_by = '${host.id}')::text from public.food_declaration where business_id = '${ids.biz}'`)).toBe("food-1 true");
     // Still not live-able: the number isn't checked yet. The database says so too.
     expect(sql(`select (private.checklist(b) ->> 'can_publish') from public.business b where id = '${ids.biz}'`)).toBe("false");
-    await p.goto("/host/publish");
-    await expect(p.getByTestId("publish-go")).toHaveCount(0);
+    await expect(p.getByTestId("left-declaration")).toHaveCount(0);
+    await notLive(p);
   });
 
   test("after the check: Publish works; the page shows 'FSSAI reg. no. on file' and no banned badge word", async () => {
@@ -105,15 +117,13 @@ test.describe("S11a · food page gate", { tag: "@critical" }, () => {
     await p.goto("/host/food/fssai");
     await expect(p.getByTestId("fssai-status")).toHaveAttribute("data-status", "checked");
     // S11a Part F (S11a-M10): FSSAI checked + declaration ticked, but no menu item on → still blocked, server too.
-    await p.goto("/host/publish");
-    await expect(p.getByTestId("publish-open")).toContainText("Add at least one menu item");
-    await expect(p.getByTestId("publish-go")).toHaveCount(0);
+    await p.goto("/host");
+    await expect(p.getByTestId("left-first")).toContainText("Add your first item");
+    await notLive(p);
     expect(sql(`select (private.checklist(b) ->> 'can_publish') from public.business b where id = '${ids.biz}'`)).toBe("false");
     await addItem(p, { name: "Nankhatai", price: "250", unit: "500 g", mark: "veg", allergens: ["milk", "gluten"] });
     await expect(p.getByTestId("item-saved")).toBeVisible();
-    await p.goto("/host/publish");
-    await p.getByTestId("publish-go").click();
-    await expect(p.getByTestId("publish-done")).toBeVisible();
+    await sendAndGoLive(p, ids.biz);
     expect(sql(`select status from public.business where id = '${ids.biz}'`)).toBe("live");
     await resident.page.goto(`/p/${ids.code}`);
     await expect(resident.page.getByTestId("fssai-chip")).toContainText(`FSSAI reg. no. on file`);

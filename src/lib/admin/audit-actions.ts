@@ -32,6 +32,8 @@ export const AUDIT_ACTIONS = [
   "fssai.submitted", "fssai.checked", "fssai.rejected", "food.declared", "food.exported", "food_order.purged", "menu_drop.ended", "tiffin.purged", "catalog.exported", "catalog_job.purged",
   // S13a growth tips
   "tip.published", "tip.unpublished", "tip.edited",
+  // R4a becoming a host (ids only; a deleted half-finished sign-up is a number, never who)
+  "page.sent", "page.accepted", "signup.expired",
   // S12a your data, your choice (ids and counts only; never who reported a page)
   "data.exported", "child.removed_by_parent", "trial.child_withdrawn",
   "account.delete_requested", "account.delete_cancelled", "account.deleted", "page.closed_for_delete", "account_deletion.purged",

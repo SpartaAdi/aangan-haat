@@ -55,6 +55,10 @@ select page_code as code1 from public.business where id = pg_temp.pg(1) \gset
 -- ---------- 1. A pause stays with the page: account deletion asked for, then taken back ----------
 set local role authenticated;
 select pg_temp.as_user('a0000000-0000-0000-0000-00000002a001');
+-- R4a: a page that was never live also needs the admin's yes to the page itself (r4a_become_host.test.sql proves that rule).
+reset role;
+update public.business set sent_at = now(), page_ok_at = now() where owner_id is not null;
+set local role authenticated;
 select lives_ok($$select public.business_publish(pg_temp.pg(1))$$, 'a ready page is published');
 select pg_temp.as_user('a0000000-0000-0000-0000-00000002a002');
 select is((public.page_report_open(:'code1', 'child_safety', null) ->> 'paused')::boolean, true, 'a child-safety report pauses the page');

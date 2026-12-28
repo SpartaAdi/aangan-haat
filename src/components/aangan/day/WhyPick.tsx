@@ -5,6 +5,7 @@ import type { Notice } from "@/lib/attendance/notices";
 import type { Reason } from "@/lib/attendance/rules";
 import type { SlowWords } from "@/lib/slow";
 import { cn } from "@/lib/utils";
+import { loadNotes } from "./load-notes";
 
 /**
  * Sick · Travel · Other on the class page: for a note the parent sent, or for a day the host marked absent (30 days).
@@ -18,7 +19,7 @@ export function WhyPick({ on, value, words, label, testId }: { on: { enrollment:
     setNow(next);
     setBusy(true);
     try {
-      if (!(await (await import("./notes")).tellWhy(on, next, words))) setNow(now);
+      if (!(await (await loadNotes()).tellWhy(on, next, words))) setNow(now);
     } catch {
       setNow(now);
     }

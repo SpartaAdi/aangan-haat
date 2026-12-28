@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Chip } from "@/components/aangan/Chip";
+import { SetupFoot } from "@/components/aangan/onboarding/SetupFoot";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
 import { Button } from "@/components/ui/button";
 import { checkPicked, flatNo, METHODS, type Method } from "@/lib/verification/rules";
@@ -20,12 +21,14 @@ const sizeText = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed
  * Photos are shrunk + stripped of EXIF in the browser (code loaded on send). The file goes straight
  * to private storage through a one-time link; our server only reserves the path and confirms it.
  */
-export function FlatForm({ initialTower }: { initialTower: string | null }) {
+export function FlatForm({ initialTower, to }: { initialTower: string | null; /** R4a: a step of set-up. The button at the bottom edge says Next and leads there; "Later" goes on without. */ to?: string }) {
   const t = useTranslations("flat");
+  const ts = useTranslations("setup");
   const router = useRouter();
   const ids = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const flatInput = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const [tower, setTower] = useState<string | null>(initialTower);
   const [number, setNumber] = useState("");
   const [method, setMethod] = useState<Method | null>(null);
@@ -41,7 +44,22 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
   }, []);
   const preview = tower ? flatNo(tower, number) : null;
   const prefix = tower ? `${tower}-` : "";
+  // R4a: what is missing stands at its own box; only "couldn't send" stands by the button.
+  const at = { noTower: "tower", badFlat: "flat", noMethod: "method", noFile: "file", tooBig: "file", type: "file", image: "file" }[problem as "noTower"] as string | undefined;
+  const missing = (box: string) =>
+    at === box && (
+      <p role="alert" className="mt-2 text-small font-semibold text-danger" data-testid={`flat-need-${box}`}>
+        {t(`error.${problem!}`)}
+      </p>
+    );
+  const label = phase === "preparing" ? t("preparing") : phase === "sending" ? t("sending") : to ? ts("next") : t("send");
   const fileMeta = file ? `${sizeText(file.size)} · ${t("pickAnother")}` : "";
+
+  // The box that needs something comes into view, and its message goes as soon as it is answered.
+  useEffect(() => {
+    if (at) document.querySelector(`[data-testid="flat-need-${at}"]`)?.scrollIntoView({ block: "center" });
+  }, [at]);
+  const clear = (...these: Problem[]) => setProblem((p) => (p && these.includes(p) ? null : p));
 
   const pick = (f: File | null) => {
     setProblem(null);
@@ -56,10 +74,10 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
     setFile(f);
   };
 
-  const send = async (form: HTMLFormElement) => {
+  const send = async (el: HTMLFormElement) => {
     setProblem(null);
     // Read the boxes on submit (WebKit: typing before hydration must still count).
-    const typed = String(new FormData(form).get("flat") ?? number).replace(/\D/g, "");
+    const typed = String(new FormData(el).get("flat") ?? number).replace(/\D/g, "");
     if (!tower) return setProblem("noTower");
     if (!flatNo(tower, typed)) return setProblem("badFlat");
     if (!method) return setProblem("noMethod");
@@ -98,7 +116,8 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
       if (!put.ok) throw new Error(`upload ${put.status}`);
       const done = await flatCheckSubmit(start.requestId);
       if (!done.ok) throw new Error("submit");
-      router.refresh();
+      if (to) router.push(to);
+      else router.refresh();
     } catch {
       setPhase("idle");
       setProblem("failed");
@@ -107,6 +126,7 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
 
   return (
     <form
+      ref={form}
       noValidate
       className="space-y-5"
       onSubmit={(e) => {
@@ -116,7 +136,11 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
     >
       <fieldset className="space-y-2">
         <legend className="mb-2 text-body font-semibold text-ink">{t("tower")}</legend>
-        <TowerPicker value={tower} onChange={setTower} />
+        <TowerPicker value={tower} onChange={(v) => {
+          setTower(v);
+          clear("noTower");
+        }} />
+        {missing("tower")}
       </fieldset>
 
       <div className="space-y-2">
@@ -141,6 +165,10 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
               const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
               if (digits !== e.target.value) e.target.value = digits;
               setNumber(digits);
+              clear("badFlat");
+            }}
+            onBlur={(e) => {
+              if (e.target.value && !/^\d{2,4}$/.test(e.target.value)) setProblem("badFlat");
             }}
             aria-describedby={`${ids}-flathint`}
             className="min-h-[52px] min-w-0 flex-1 bg-transparent px-3 text-h2 text-ink outline-none"
@@ -149,17 +177,24 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
         <p id={`${ids}-flathint`} className="text-small text-ink-3">
           {preview ? t("flatPreview", { flat: preview }) : t("flatHint")}
         </p>
+        {missing("flat")}
       </div>
 
       <fieldset>
         <legend className="mb-2 text-body font-semibold text-ink">{t("methodLabel")}</legend>
         <div role="radiogroup" aria-label={t("methodLabel")} className="flex flex-wrap gap-2">
           {METHODS.map((m) => (
-            <Chip key={m} selected={method === m} onSelectedChange={() => setMethod(m)}>
+            <Chip key={m} selected={method === m} onSelectedChange={() => {
+                setMethod(m);
+                clear("noMethod");
+                // R4a, in set-up: naming the paper opens the phone's picker for it, one tap less. The box below stays.
+                if (to && !file) fileInput.current?.click();
+              }}>
               {t(`method.${m}`)}
             </Chip>
           ))}
         </div>
+        {missing("method")}
       </fieldset>
 
       <div>
@@ -185,18 +220,30 @@ export function FlatForm({ initialTower }: { initialTower: string | null }) {
           className="sr-only"
           onChange={(e) => pick(e.target.files?.[0] ?? null)}
         />
+        {missing("file")}
         <p className="mt-2 text-small text-ink-3">{t("fileHint")}</p>
       </div>
 
-      {problem && (
+      {problem && !at && !to && (
         <p role="alert" className="rounded-card bg-surface p-4 text-body text-danger shadow-card">
           {t(`error.${problem}`)}
         </p>
       )}
 
-      <Button type="submit" disabled={busy} aria-busy={busy}>
-        {phase === "preparing" ? t("preparing") : phase === "sending" ? t("sending") : t("send")}
-      </Button>
+      {to ? (
+        <SetupFoot
+          label={label}
+          ready={!!preview && !!method && !!file}
+          busy={busy}
+          problem={problem && !at ? t(`error.${problem}`) : null}
+          onNext={() => !busy && form.current?.requestSubmit()}
+          later={busy || (preview && method && file) ? undefined : { label: ts("later"), onClick: () => router.push(to) }}
+        />
+      ) : (
+        <Button type="submit" disabled={busy} aria-busy={busy}>
+          {label}
+        </Button>
+      )}
     </form>
   );
 }

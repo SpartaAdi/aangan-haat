@@ -100,7 +100,9 @@ select ok(pg_temp.has(2, '2026-12-30 10:00', '2026-12-31 07:00-08:00 trial Yoga 
 update public.batch set days = '{6}' where id = pg_temp.id('yoga');
 delete from public.batch_time_change where batch_id = pg_temp.id('yoga');
 select ok(pg_temp.has(2, '2026-12-30 10:00', '2027-01-05 07:00-08:00 trial Yoga Mira'), 'the class moved to other weekdays: the accepted time stays');
--- The card says the same (real clock, so its own dates).
+-- The card says the same (real clock, so its own dates). The days above are taken out first: on 28 Dec 2026 "today + 3" is
+-- the 31st, which was cancelled above, and this file fell for that one day.
+delete from public.batch_cancel where batch_id = pg_temp.id('yoga');
 update public.batch set days = '{1,2,3,4,5,6,7}' where id = pg_temp.id('yoga');
 insert into public.trial_request (id, business_id, batch_id, slot_date, slot_start, slot_end, requester_id, for_self, child_first_name, age_band, status) values
   (pg_temp.id('t-card'), pg_temp.id('page'), pg_temp.id('yoga'), private.india_today() + 3, '07:00', '08:00', pg_temp.u(3), false, 'Zoya', '5-7', 'accepted');

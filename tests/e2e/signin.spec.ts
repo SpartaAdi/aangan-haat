@@ -1,13 +1,7 @@
-import { expect, test, type Page } from "./fixtures";
-
-/** Tap Continue and wait until the screen has actually changed (avoids double-taps mid-navigation). */
-async function next(page: Page) {
-  const before = page.url();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL((u) => u.toString() !== before);
-}
+import { expect, test } from "./fixtures";
 import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, switchLanguage } from "./helpers";
 import { sql } from "./phone-helpers";
+import { beforeSignIn, onStep } from "./setup-helpers";
 
 /**
  * S2 sign-in against the LOCAL Supabase (supabase start): real Supabase Auth, the real Send SMS
@@ -16,38 +10,34 @@ import { sql } from "./phone-helpers";
  */
 test.skip(!hasLocalSupabase, "needs a local Supabase (.env.local) — see docs/STATE.md");
 
+/** R4a: set-up's screens before sign-in, photos left for later. */
 async function buildDanceDraft(page: import("@playwright/test").Page) {
   await page.goto("/onboarding/host");
-  await page.getByText("Class or coaching").click();
-  await next(page);
-  await page.getByRole("button", { name: "Dance" }).click();
-  await next(page);
-  await page.getByRole("radio", { name: "Block B", exact: true }).click();
-  await page.getByRole("radio", { name: "B2", exact: true }).click();
-  await next(page);
-  await next(page);
+  await beforeSignIn(page, "class", { photos: false });
   await page.waitForURL((u) => u.pathname === "/signin"); // R3a: the mobile number is asked right here
 }
 
 test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
-  test("3 · host: Class → Dance → preview → mobile code → consent → draft checklist 3 of 9", async ({ page, context, baseURL }) => {
+  test("3 · host: Class → Dance → set-up → mobile code → consent → the saved page, and what is left", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await buildDanceDraft(page);
     await signInWithMobile(page, randomMobile());
     await nameAndConsent(page);
-    await expect(page).toHaveURL(/\/host$/);
-    // S4: created · signed in · mobile ✓ (signed in by SMS) of 9 (photos, about you, when, host states, flat, publish open).
-    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 of 9 done");
-    await expect(page.getByText("Asha's Dance class")).toBeVisible();
-    await expect(page.getByText("Coming in the next update")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /Add 2–6 photos of the space/ })).toBeVisible();
-    // S3a: "Confirm your flat" is live and opens Profile → Confirm your flat.
-    await page.getByRole("link", { name: /Confirm your flat/ }).click();
-    await expect(page).toHaveURL(/\/profile\/flat$/);
-    await page.goBack();
-    // S5: "Add your first batch" is back as an optional nudge — outside the checklist, never blocks publishing.
-    await expect(page.getByTestId("batches-card")).toContainText("Add your first batch");
-    await expect(page.getByTestId("batches-card")).toContainText("Optional");
+    // R4a: straight on to the flat, step 7 of 8; the page is saved.
+    await onStep(page, "flat");
+    await expect(page.getByTestId("setup-step")).toHaveText("Step 7 of 8");
+    await expect(page.getByTestId("page-so-far")).toContainText("Asha's Dance class");
+    await page.goto("/host");
+    await expect(page.getByTestId("draft-state")).toContainText("Asha's Dance class");
+    // What is left, each line one tap from its screen. What was answered before sign-in is not asked again.
+    await expect(page.getByTestId("left-photos")).toContainText("Add 2 photos of the space");
+    for (const done of ["left-first", "left-states", "left-mobile"]) await expect(page.getByTestId(done)).toHaveCount(0);
+    await page.getByTestId("left-flat").click();
+    await expect(page).toHaveURL(/\/onboarding\/setup\?s=flat$/);
+    await onStep(page, "flat");
+    await page.goto("/host");
+    // The batch from set-up is there.
+    await expect(page.getByTestId("batches-card")).toContainText("1 batch");
     // One way into help (Aditya, 4 Dec): "Need help?" → WhatsApp Aditya · Write to Aangan · Email.
     await settled(page);
     await page.getByTestId("need-help").click();
@@ -72,17 +62,11 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
     await expect(page.getByTestId("start-page")).toContainText("set up your page");
     await page.getByTestId("start-page").click();
     await expect(page).toHaveURL(/\/onboarding\/host\?s=1$/);
-    await page.getByText("Class or coaching").click();
-    await next(page);
-    await page.getByRole("button", { name: "Dance" }).click();
-    await next(page);
-    await page.getByRole("radio", { name: "Block B", exact: true }).click();
-    await page.getByRole("radio", { name: "B2", exact: true }).click();
-    await next(page);
-    await next(page);
-    await page.waitForURL("**/host", { timeout: 20_000 }); // already signed in: the draft is saved straight away
-    await expect(page.getByText("Meera's Dance class")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Your page is a draft" })).toBeVisible(); // R2a: said on My page itself
+    await beforeSignIn(page, "class", { photos: false });
+    await page.waitForURL("**/onboarding/setup**", { timeout: 20_000 }); // already signed in: the draft is saved straight away
+    await expect(page.getByTestId("page-so-far")).toContainText("Meera's Dance class");
+    await page.goto("/host");
+    await expect(page.getByRole("heading", { name: "Your page isn't ready yet" })).toBeVisible(); // R2a: said on My page itself
     await page.goto("/host/more");
     await expect(page.locator('[data-more-row="sign-out"]')).toBeVisible();
     await expect(page.getByTestId("start-page")).toHaveCount(0);
@@ -245,13 +229,7 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
   test("hosts must add a mobile (no skip) when they sign in by email", async ({ page, context, baseURL }) => {
     await returning(context, baseURL!);
     await page.goto("/onboarding/host");
-    await page.getByText("Home food").click();
-    await next(page);
-    await page.getByRole("button", { name: "Tiffin" }).click();
-    await next(page);
-    await page.getByRole("button", { name: "Clubhouse" }).click();
-    await next(page);
-    await next(page);
+    await beforeSignIn(page, "food", { photos: false, tower: "clubhouse" });
     const email = `e2e-h-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
     await page.getByRole("link", { name: "Continue with email" }).click();
     await page.getByLabel("Email address").fill(email);
@@ -261,7 +239,10 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
     await expect(page).toHaveURL(/\/signin\/mobile$/);
     await expect(page.getByRole("button", { name: "Skip for now" })).toHaveCount(0);
     await signInWithMobile(page, randomMobile());
-    await expect(page).toHaveURL(/\/host$/);
-    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 of 12 done"); // S11a: food adds FSSAI + the declaration; Part F: + one menu item on; publish waits for all three
+    // R4a: then on with set-up; the page is saved, and food still needs its number and the declaration (S11a).
+    await onStep(page, "flat");
+    await page.goto("/host");
+    for (const left of ["left-photos", "left-flat", "left-fssai", "left-declaration"]) await expect(page.getByTestId(left)).toBeVisible();
+    await expect(page.getByTestId("left-mobile")).toHaveCount(0);
   });
 });

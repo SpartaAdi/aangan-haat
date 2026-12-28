@@ -5,6 +5,7 @@ import { card } from "@/lib/admin/ui";
 import { pagePath, photoUrl, PHOTO_REASONS } from "@/lib/host/rules";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { ReadyHosts } from "../ReadyHosts";
 import { ModeSwitch, PhotoDecision, type PhotoStrings } from "./PhotoReview";
 
 type Item = {
@@ -88,6 +89,7 @@ export default async function AdminPhotosPage() {
 
   return (
     <div className="space-y-10">
+      <ReadyHosts />
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline gap-x-4">
           <h1 className="font-display text-h1 text-ink">{t("photos.title")}</h1>

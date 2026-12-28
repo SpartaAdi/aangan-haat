@@ -143,6 +143,51 @@
     "alert": {
       "title": "Aangan",
       "body": "Something new in Admin. Tap to see."
+    },
+    "ready": {
+      "title": "“{page}” is ready",
+      "body": "Page, photos and flat are through. {host} doesn’t know yet.",
+      "host": "the host",
+      "send": "Tell {host} on WhatsApp"
+    },
+    "check": {
+      "title": "Pages to check",
+      "hint": "Hosts sent these. Read every word. A new page can’t go live without your yes.",
+      "empty": "Nothing to check.",
+      "ok": "Page is fine",
+      "done": "You said the page is fine, {date}.",
+      "sent": "sent {date}",
+      "clubhouse": "Clubhouse",
+      "places": "{n, plural, one {# place} other {# places}}",
+      "ages": "ages {band}",
+      "adults": "adults",
+      "states": "Host states:",
+      "also": "Also waits:",
+      "waits": {
+        "photos": "Photos",
+        "flat": "Flat",
+        "fssai": "FSSAI number"
+      },
+      "hostLeft": "The host still has to do: {what}",
+      "left": {
+        "first": "batch or first item",
+        "photos": "photos",
+        "states": "Host states",
+        "mobile": "mobile number",
+        "flat": "flat paper",
+        "fssai": "FSSAI number",
+        "declaration": "food declaration",
+        "bio": "About you",
+        "when": "when they work",
+        "agreement": "Host Agreement",
+        "send": "send the page"
+      },
+      "waitsForHost": "{n, plural, one {# page waits} other {# pages wait}} for the host to go live",
+      "told": "Message opened {date}",
+      "notTold": "Message not sent yet"
+    },
+    "home": {
+      "pagesToCheck": "Pages to check"
     }
   }
 }

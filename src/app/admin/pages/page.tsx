@@ -9,6 +9,8 @@ import { loadAdminFamilies } from "@/lib/families/load";
 import { loadAdminLevels } from "@/lib/levels/load";
 import { loadAdminRatings } from "@/lib/trust/load";
 import { HIDE_REASONS, type AdminRatings } from "@/lib/trust/rules";
+import { ReadyHosts } from "../ReadyHosts";
+import { PageChecks } from "./PageChecks";
 import { PageControls, type PageStrings } from "./PageControls";
 import { StarsControl, TrustSwitch, type StarsStrings } from "./TrustControls";
 
@@ -98,6 +100,8 @@ export default async function AdminPagesPage() {
   return (
     <div className="space-y-4">
       <h1 className="font-display text-h1 text-ink">{t("pages.title")}</h1>
+      <ReadyHosts />
+      <PageChecks />
       <section className={`${card} space-y-3 p-4`} aria-labelledby="trust-h" data-testid="trust-switches">
         <h2 id="trust-h" className="text-body-strong text-ink">{t("pages.trust.title")}</h2>
         {trust && levels !== null && families !== null && events ? (

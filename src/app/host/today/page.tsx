@@ -26,10 +26,12 @@ import { timeRange } from "@/lib/host/timings";
 import { sideDoors, tabWordChanged } from "@/lib/host/work";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { loadSetup } from "@/lib/onboarding/save";
 import { loadHostTrials } from "@/lib/trials/load";
 import { cn } from "@/lib/utils";
 import { loadMyWeek } from "@/lib/week/load";
 import { dismissNudge } from "../features/actions";
+import { LiveNow, ReadyNote } from "../GoLive";
 import { ClassLead, FirstStep, FromParents, LaterToday, QuietLead } from "./ClassQueue";
 import { Lead, LeadButton, LeadNote, LeadTitle } from "./Lead";
 import { CatalogLead, CatalogList, FoodLead, FoodList, hasOpenOrders, type CatalogPart, type FoodPart } from "./Making";
@@ -54,13 +56,13 @@ function Tile({ href, icon, title, note, testId }: { href: string; icon: ReactNo
   );
 }
 
-/** A food, service or made-at-home page that neighbours can't see yet, and what to do about it. */
-function NotLive({ page, title, cta, named, testId }: { page: MyPage; title: string; cta: string; named: boolean; testId: string }) {
+/** A page that neighbours can't see yet, and what to do about it. */
+function NotLive({ page, title, note, cta, named, setup = false, testId }: { page: MyPage; title: string; note?: string; cta: string; named: boolean; /** Opens set-up where it was left. */ setup?: boolean; testId: string }) {
   return (
-    <PageLink href={named ? `/host/go/page/${page.id}?to=page` : "/host"} className="pressable flex min-h-14 flex-wrap items-center justify-between gap-x-3 rounded-card bg-wait px-4 py-2.5" data-testid={testId}>
+    <PageLink href={named ? `/host/go/page/${page.id}?to=${setup ? "setup" : "page"}` : setup ? "/onboarding/setup" : "/host"} className="pressable flex min-h-14 flex-wrap items-center justify-between gap-x-3 rounded-card bg-wait px-4 py-2.5" data-testid={testId}>
       <span className="min-w-0 break-words text-body-strong text-ink">
         {title}
-        {named && <span className="block text-small font-normal text-ink-2">{page.name}</span>}
+        {(named || note) && <span className="block text-small font-normal text-ink-2">{[named && page.name, note].filter(Boolean).join(" · ")}</span>}
       </span>
       <span className="text-body font-bold text-lead-ink underline underline-offset-4">{cta}</span>
     </PageLink>
@@ -72,7 +74,8 @@ function NotLive({ page, title, cta, named, testId }: { page: MyPage; title: str
  * needs it. One card with the next thing to do and the first big action; Fees and Message; what waits for her; the rest
  * of today; the next days. Server-rendered: the only scripts are the ones that were here before.
  */
-export default async function TodayPage() {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ live?: string; oops?: string }> }) {
+  const { live, oops } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/today");
   const all = await loadMyPagesOnce();
@@ -117,7 +120,7 @@ export default async function TodayPage() {
   const yesterday = addDays(today, -1);
   const dayOf = (date: string) => Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, date).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))).then((x) => x.flat());
   const hasClasses = classPages.length > 0;
-  const [batches, before, notices, trials, ahead, fees, features, week, photos, foods, catalogs] = await Promise.all([
+  const [batches, before, notices, trials, ahead, fees, features, week, photos, setups, foods, catalogs] = await Promise.all([
     dayOf(today),
     // The class of yesterday that nobody marked: one line, never in the way of today's.
     dayOf(yesterday).catch(() => []),
@@ -135,8 +138,10 @@ export default async function TodayPage() {
       .in("business_id", pages.map((p) => p.id))
       .eq("status", "rejected")
       .gte("decided_at", addDays(today, -7))
-      .limit(1)
+      .limit(18)
       .then((r) => (r.data ?? []) as { business_id: string }[]),
+    // R4a: a page that isn't live yet: set-up to finish, sent for checking, or ready for "Go live". No draft, no question.
+    pages.some((p) => p.status === "draft") ? loadSetup(supabase) : [],
     Promise.all(
       pages
         .filter((p) => p.type === "food")
@@ -155,7 +160,7 @@ export default async function TodayPage() {
         }),
     ),
   ]);
-  const [tf, tc] = await Promise.all([getTranslations("food"), getTranslations("catalog")]);
+  const [tf, tc, td, ts] = await Promise.all([getTranslations("food"), getTranslations("catalog"), getTranslations("draft"), getTranslations("setup")]);
 
   // ── What stands on the first card ─────────────────────────────────────────────────────────────────────────────
   const rows = todayRows(batches, today);
@@ -245,8 +250,26 @@ export default async function TodayPage() {
       : tc("tileShareNote");
 
   const named = pages.length > 1;
+  const setupOf = (p: MyPage) => setups.find((s) => s.id === p.id && !s.was_live);
+  const ready = pages.filter((p) => setupOf(p)?.ready);
+  const justLive = pages.find((p) => p.id === live && p.status === "live");
+  const waits = pages.filter((p) => setupOf(p) && !setupOf(p)!.ready);
+  // Nothing live yet: the unfinished page is what matters, so it stands above the day. Later it is one line among others.
+  const unfinished = waits.map((p) => {
+    const s = setupOf(p)!;
+    const missing = s.sent_at ? s.left.length : 0;
+    return s.block ? (
+      <NotLive key={p.id} page={p} title={td("blocked")} cta={td("why")} named={named} testId="page-blocked" />
+    ) : s.sent_at && !missing ? (
+      <NotLive key={p.id} page={p} title={ts("sent.title")} note={td("sentNote")} cta={t("see")} named={named} testId="page-sent" />
+    ) : (
+      <NotLive key={p.id} page={p} title={missing ? td("fix", { n: missing }) : td("title")} cta={td("carryOn")} named={named} setup={!s.sent_at} testId={missing ? "page-fix" : "page-not-ready"} />
+    );
+  });
   const mine = week.filter((w) => w.day === today && w.child && !w.off && !w.away);
-  const photo = photos[0] ? (named ? `/host/go/page/${photos[0].business_id}?to=page` : "/host/photos") : null;
+  // A photo that is missing on an unfinished page is named there already.
+  const refused = photos.find((x) => !waits.some((p) => p.id === x.business_id && setupOf(p)!.left.includes("photos")));
+  const photo = refused ? (named ? `/host/go/page/${refused.business_id}?to=page` : "/host/photos") : null;
   return (
     <>
       <TopBar main title={tt("title")} action={<ModePill account={account} />} />
@@ -259,6 +282,10 @@ export default async function TodayPage() {
               {t("tabChanged")}
             </p>
           )}
+          {/* R4a: Aditya's note with "Go live" right under it; after the tap the one next step, Share. Then never again. */}
+          {justLive && <LiveNow page={justLive} on="today" />}
+          {!justLive && ready.map((p) => <ReadyNote key={p.id} page={p} name={name} named={named} on="today" oops={oops} />)}
+          {!pages.some((p) => p.status === "live") && unfinished}
           {first}
           <div className="grid grid-cols-2 gap-3">
             <Tile href={payDoor} icon={<IndianRupee aria-hidden />} title={hasClasses ? tt("tileFees") : tf("tilePayments")} note={payNote} testId={hasClasses ? "tile-fees" : "tile-payments"} />
@@ -270,10 +297,11 @@ export default async function TodayPage() {
               testId={hasClasses ? "tile-message" : onlyShare ? "tile-share" : "tile-food-message"}
             />
           </div>
-          {foods.filter((f) => f.page.status !== "live").map((f) => (
+          {pages.some((p) => p.status === "live") && unfinished}
+          {foods.filter((f) => f.page.status !== "live" && !setupOf(f.page)).map((f) => (
             <NotLive key={f.page.id} page={f.page} title={tf("notLive")} cta={tf("notLiveCta")} named={named} testId="food-not-live" />
           ))}
-          {catalogs.filter((c) => c.page.status !== "live").map((c) => (
+          {catalogs.filter((c) => c.page.status !== "live" && !setupOf(c.page)).map((c) => (
             <NotLive key={c.page.id} page={c.page} title={tc("notLive")} cta={tc("notLiveCta")} named={named} testId="catalog-not-live" />
           ))}
           {isNew && <p className="text-body text-ink-2">{lead === "class" ? t("newClass") : t("newOrders")}</p>}
@@ -332,7 +360,7 @@ export default async function TodayPage() {
 
         {/* R1: the one place where Today may ask something. S8: once a parent's note shows here, a phone alert for the next
             one; else the home screen; else, as before, S10d Part E's one-time card (4+ weeks and 8+ marked days). */}
-        <PromptSpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null}>
+        {!justLive && <PromptSpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null}>
           {hasClasses && features.nudge && (
             <AskCard data-testid="advanced-nudge" icon={<Wrench />} title={tt("nudgeTitle")}>
               <Link href="/host/more/tools" prefetch={false} className={askYes} data-testid="advanced-nudge-open">
@@ -345,7 +373,7 @@ export default async function TodayPage() {
               </form>
             </AskCard>
           )}
-        </PromptSpot>
+        </PromptSpot>}
         <HelpButton className="w-full" />
       </main>
     </>

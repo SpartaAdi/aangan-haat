@@ -32,6 +32,9 @@ export const TYPE_TO_CARD_CATEGORY = {
   event: "events",
 } as const satisfies Record<BusinessType, Interest>;
 
+/** Which word stands between the first name and the page's name: Hindi says "की डांस क्लास" and "के कैंडल". */
+export const nameKind = (d: { type: BusinessType | null; category: string | null }) => (d.type === "food" ? "food" : (d.category ?? "other"));
+
 /** Only classes and events ask "Who is it for?" with age bands; the rest default to everyone. */
 export function asksAudience(type: BusinessType): boolean {
   return type === "class" || type === "event";

@@ -116,7 +116,7 @@ test.describe("S9 Part B · ideas, kits, Trending", () => {
     const before = sql(`select count(*) from public.business where owner_id = '${asha.id}'`);
     await r.goto("/ideas/kit-art-jam");
     await r.getByTestId("idea-host-this").click();
-    await r.waitForURL((u) => u.pathname === "/onboarding/host" && u.searchParams.get("s") === "3");
+    await r.waitForURL((u) => u.pathname === "/onboarding/host" && u.searchParams.get("s") === "2"); // R4a: name and place share a screen
     await expect.poll(async () => JSON.parse((await r.evaluate(() => localStorage.getItem("aangan.hostDraft.v1"))) ?? "{}")).toMatchObject({
       type: "event",
       category: "workshop",

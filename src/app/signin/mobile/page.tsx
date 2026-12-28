@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { AddPhoneFallback, RecaptchaNote, phoneScreen } from "@/components/aangan/signin/PhoneExtras";
+import { SetupSignIn } from "@/components/aangan/onboarding/SetupSignIn";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { WhatFor } from "@/components/aangan/signin/WhatFor";
 import { readIntent } from "@/lib/auth/account";
@@ -23,6 +24,7 @@ export default async function AddMobilePage({ searchParams }: { searchParams: Pr
     <>
       <SignInBar cancel />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
+        <SetupSignIn next={intent.next} />
         {trial && <WhatFor next={intent.next} last user={account.session.userId} />}
         <h1 className="mt-4 font-display text-h1 text-ink">{host || trial ? t("titleHost") : t("title")}</h1>
         <p className="mt-1 text-body text-ink-2">{why}</p>

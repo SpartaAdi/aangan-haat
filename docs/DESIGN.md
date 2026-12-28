@@ -123,6 +123,16 @@ Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; 
 - **Updates**: "For you to do", then "News", then "Present" with one line per day. Only "present" is ever folded.
 - **A dot never starts a line**: "₹1,500" and its "·" are kept together with a no-break space in the message.
 
+**Becoming a host (R4a).** Parts in `src/components/aangan/onboarding/`:
+- **`SetupSteps`**: "Step 3 of 8" in words above one bar per step. The total is the person's own: no step they skip is counted.
+- **`PageSoFar`**: one white card on top from step 2 on: icon, page name, facts. It keeps its height, so nothing moves while someone types. A line never begins with a dot (`Dotted`).
+- **The example page** (step 1): small, marked "Example", with labels in place of facts ("Your photos", "Your price"). Never a name, number or rating.
+- **`SetupFoot`**: one violet button on solid white, "Later" as a link under it. While something is missing the button is grey, can still be tapped, and names the first missing thing above itself ("Add the fee"). The box itself goes red and the message leaves as soon as it is right.
+- **"Host states"**: one line per question, Yes and No side by side, none chosen beforehand.
+- **`PhotoSending`**: "Sending photo 1 of 2…". A photo that fails stays on the phone with **Try again**. No bar that pretends to move.
+- **My page before it is live**: one violet card with the state in one sentence and one button, then "What's left" on lines, then "Being checked" with an eye, no arrow, nothing to tap.
+- **Aditya's note** (`ReadyNote`): white card with a violet edge, his words, "Write to me", and **Go live** right under it. After the tap: a green-edged card, "You're live!", WhatsApp and Copy. Nothing else asks in that visit.
+
 **One question per visit (`src/lib/prompts/queue.ts`, PLAN.md §12).** Alerts, "put Aangan on your home screen" and Face ID share one place in line. At most one asks per visit (30 minutes without a tap ends a visit). "Not now" rests it for 30 days (Face ID 60); the second "Not now" is the last. The install card waits for the third day. Consent, "Is that you?", updated terms, safety, a cancelled class and an unsent mark never stand in this line.
 
 ## 4. Navigation
@@ -150,25 +160,24 @@ Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; 
 ### 5.1 to 5.3 Gone with R3a
 Welcome cards (S-01), "What brings you here?" (S-02) and the resident's three questions (S-03). What replaced them: the listings themselves, "Run something from home?" (`HostRow`) after the second card on Home, the chips and filters, and the optional tower on the name screen.
 
-### 5.4 Host journey (S-04 → S-06) — build first, sign in to save (IKEA effect)
-1. **What do you run?** ChoiceCards: Class or coaching · Home food · Service · Made at home · Event or playdate. (Each with one example line.)
-2. **Which one?** Chips by type, with "Other":
+### 5.4 Becoming a host (R4a, 27 Dec 2026): build first, sign in to save
+One question per screen, "Step X of Y", the page growing on top. 8 steps, food 9. Taps for a class host, counted by test R4a-20: 27.
+1. **What do you run?** Class or coaching · Home food · Service · Made at home (Event only while Events are On), one example line each, and under them a small example page. A tap opens the sorts for that kind, with "Other":
    - Class: Dance, Art & craft, Music, Tuition, Phonics, Abacus, Chess, Yoga & fitness, Coding, Languages, Public speaking
    - Food: Tiffin, Cakes & bakes, Snacks, Festive sweets, Pickles & preserves, Healthy meals
    - Service: Tailoring & alterations, Mehendi, Beauty & grooming, Pet sitting, 1:1 tutoring
    - Made at home: Candles, Jewellery, Crafts & decor, Plants, Gifts
    - Event: Playdate, Workshop, Birthday activity, Competition, Movie or story time
-3. **Basics** (smart defaults): Page name (pre-filled "Priya's Dance Class" from first name later; editable) · Where: Tower chip or Clubhouse (S10c: a host whose flat is confirmed sees only "At my home (Tower B2)" and "Clubhouse", no tower list; everyone else keeps the list with "We'll match this to your flat once it's confirmed.") · Who it's for: age-band chips (classes/events) or "Everyone".
-4. **Preview your page** (S-05) — their card + page as residents would see it. Banner: *"Residents see your tower, never your flat number."* CTA **Continue** (not "Sign up").
-5. **Sign in to save** (mobile code, Google or email code) → name and consent on one screen (see 5.5).
-6. **Your page is a draft** (S-06) — checklist, starts 2/5 done (✓ Page created · ✓ Signed in):
-   - Add your first batch / menu / service
-   - Add 2–4 photos of the space (never children)
-   - Confirm your flat (upload once, deleted after check)
-   - *Food only:* Add your FSSAI reg. no. (link: "How to get one — free guide")
-   - Publish
-   Each item opens one focused screen. "Ask Aangan for help" button on every step → admin requests inbox. Items whose screen isn't built yet are shown greyed out, not tappable, labelled "Coming in the next update" (never a dead end).
-Then → Host Today screen.
+2. **Name and place**: the name is filled in ("Dance class"; with the host's first name once they are signed in). "Check the spelling: it stays", because no screen changes it later. Tower or clubhouse; a confirmed flat shows only "At my home (Tower B2)" and the clubhouse. Who it's for, only where no batch says it.
+3. **Your first batch / item / service**: the few things a neighbour asks first. One is enough; the rest is in Students, Menu or My page.
+4. **Photos of the space**: 2 to 6. "No children in photos. Not even from the back." They stay on the phone until sign-in. "Later" is allowed.
+5. **Host states**: seven lines, four for food, services and made at home. Answered by hand.
+6. **Sign in to save** (5.5): mobile, code, then name and ticks on one screen. The page is saved in the same step.
+7. **Confirm your flat**: the tower from step 2 is filled in. "Later" is allowed.
+   *Food only, then:* **Food safety**: the FSSAI number (guide one tap away) and the six lines of the Food Seller Declaration.
+8. **Check and send**: the page as neighbours will see it, a few lines about you, the Host Agreement in short with its tick, **Send for checking**. Then "Sent for checking", what happens next, and one useful thing to do meanwhile.
+
+**What stays on the phone** (`src/lib/onboarding/`): before sign-in the kind, name, tower, first batch or item and answers (`draft.ts`), until the account has them; the photos (`photos.ts`) and what was typed on the last screens (`words.ts`: about you, when, FSSAI number) until they are sent, 7 days at most, and gone at sign-out. Never the flat number or the paper.
 
 ### 5.5 Sign-in + consent (shared)
 One screen (R3a), in this order:

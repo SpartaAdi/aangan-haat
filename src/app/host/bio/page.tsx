@@ -27,7 +27,7 @@ export default async function BioPage() {
         <p className="text-body text-ink-2">{t("intro")}</p>
         {/* Before the box, not after Save: she reads it before she types (S7b audit). */}
         <p className="text-small text-ink-3">{t("privacy")}</p>
-        <TextForm kind="bio" initial={page.bio ?? ""} suggestions={templates} min={BIO_MIN} max={BIO_MAX} />
+        <TextForm initial={page.bio ?? ""} suggestions={templates} min={BIO_MIN} max={BIO_MAX} />
       </main>
     </>
   );

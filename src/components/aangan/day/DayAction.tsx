@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import type { Notice } from "@/lib/attendance/notices";
 import { onTap } from "@/lib/on-tap";
+import { loadNotes as notes } from "./load-notes";
 import type { TakeBackWords } from "./notes";
 import type { Ask } from "./types";
 
 const Sheet = onTap(() => import("./CantComeSheet").then((m) => m.CantComeSheet));
-const notes = () => import("./notes");
 
 /**
  * R3b · what a parent can do about today's class: "Can't come?", and what they already told the host with the way back.

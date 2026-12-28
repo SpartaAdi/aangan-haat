@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarOff, Camera, ClipboardList, Clock, FileText, Gift, IndianRupee, LifeBuoy, PauseCircle, Plus, QrCode, RotateCcw, ShieldCheck, Sparkles, Trash2, Truck, Users, XCircle } from "lucide-react";
+import { CalendarDays, CalendarOff, Camera, ClipboardList, Clock, FileCheck2, FileText, Gift, IndianRupee, LifeBuoy, PauseCircle, Plus, QrCode, RotateCcw, ShieldCheck, Sparkles, Trash2, Truck, Users, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -10,14 +10,14 @@ import { IdeasCard } from "@/components/aangan/IdeasCard";
 import { NeedHelp } from "@/components/aangan/NeedHelp";
 import { ListingCardView } from "@/components/aangan/ListingCardView";
 import { PasskeyOfferSlot } from "@/components/aangan/PasskeyOfferSlot";
-import { ProgressSteps, type Step } from "@/components/aangan/ProgressSteps";
+import { PhotoSending } from "@/components/aangan/onboarding/PhotoSending";
 import { ListRow } from "@/components/aangan/ListRow";
 import { SeeMore } from "@/components/aangan/SeeMore";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import type { Account } from "@/lib/auth/account";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { PAGE_COOKIE, hasHostToday, loadChecklist, loadHostPages, type HostPageItem, loadMyPages, loadOpensWeek, pickPage, type MyPage } from "@/lib/host/load";
+import { PAGE_COOKIE, hasHostToday, loadChecklist, loadHostPages, type HostPageItem, loadMyPages, loadOpensWeek, loadPublishBlock, pickPage, type MyPage } from "@/lib/host/load";
 import { feesDoor } from "@/lib/host/work";
 import { labelsFrom, timingsLine } from "@/lib/host/timings";
 import { dayDate } from "@/lib/attendance/format";
@@ -26,6 +26,7 @@ import { batchWhen, newTimesFrom, type DayTimes, type TimesBefore } from "@/lib/
 import { loadBatchTimes, loadRosterCounts } from "@/lib/roster/load";
 import { pagePath, pageUrl } from "@/lib/host/rules";
 import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
+import { loadSetup } from "@/lib/onboarding/save";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadMyUpis } from "@/lib/host/upi";
@@ -33,6 +34,8 @@ import { loadHostTitle } from "@/lib/trust/load";
 import { loadFoodStatus, loadMenu } from "@/lib/food/load";
 import { loadCatalogMine } from "@/lib/catalog/load";
 import { loadFlatView } from "@/lib/verification/load";
+import { DraftState } from "./DraftState";
+import { LiveNow, ReadyNote } from "./GoLive";
 import { HidePage } from "./HidePage";
 import { LiveCard, MonthPart, OpensPart, PageChips } from "./PageCard";
 import { reopenPage } from "./pages/actions";
@@ -44,17 +47,19 @@ export const metadata = { title: "My page" };
 
 const card = "rounded-card bg-surface p-4 shadow-card";
 const link = "pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-brand underline underline-offset-4";
+/** What set-up and "What's left" ask for: on a draft an empty one stands there, not also under "What you've filled in". */
+const ASKED = new Set(["edit-photos", "edit-bio", "edit-when", "edit-states", "edit-menu", "edit-fssai", "edit-declaration", "edit-catalog"]);
 /** One login runs up to three pages (Aditya, 10 Dec). */
 const MAX_PAGES = 3;
 
 /**
- * My page, the third tab (S-06; R2a's first new shape). Its state first: live (share it), a draft (what is left to do), or
- * paused / taken down with the reason. Then this month, what neighbours see, and the page's settings. The database
+ * My page, the third tab (S-06; R2a's first new shape). Its state first: live (share it), a draft (R4a: "What's left" with
+ * one button, "Sent for checking", or Aditya's note with "Go live"), or paused / taken down with the reason. Then this month, what neighbours see, and the page's settings. The database
  * decides what's done on a draft (business_checklist). Help, tips and the account are on More; the resident view is one
  * tap in the top bar. A host with only events has no bottom bar, so this screen keeps her doors to help and More.
  */
-export default async function HostPage({ searchParams }: { searchParams: Promise<{ reopened?: string }> }) {
-  const { reopened } = await searchParams;
+export default async function HostPage({ searchParams }: { searchParams: Promise<{ reopened?: string; live?: string; oops?: string }> }) {
+  const { reopened, live, oops } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host");
   const supabase = await createSupabaseServer();
@@ -64,7 +69,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   if (!page) redirect("/onboarding/host");
   // S7d: a closed page shows only that it's closed, when it goes for good, and Open again.
   if (page.closed_at) return <ClosedPage page={page} pages={pages} account={account} />;
-  const [t, tp, tf, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages, features, bar, upis] = await Promise.all([
+  const [t, tp, tf, tw, locale, flat, check, origin, opens, tr, roster, batchTimes, tm, hostPages, features, bar, upis, setup, block] = await Promise.all([
     getTranslations("draft"),
     getTranslations("page"),
     getTranslations("flat"),
@@ -85,6 +90,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     page.type === "class" || page.type === "event" ? loadFeatures() : Promise.resolve(null),
     hasHostToday(account.profile.last_mode),
     loadMyUpis(supabase),
+    // R4a: what this draft still needs from her, and what waits for Aditya. Asked only for a draft.
+    page.status === "draft" ? loadSetup(supabase).then((all) => all.find((s) => s.id === page.id) ?? null) : Promise.resolve(null),
+    page.status === "draft" ? loadPublishBlock(supabase) : Promise.resolve(null),
   ]);
   const [thT, trat, ratingsTitle, tl, tfee] = await Promise.all([getTranslations("hostTrials"), getTranslations("hostTrust"), loadHostTitle(page), getTranslations("listing"), getTranslations("fees")]);
   // S11a: a food page's FSSAI number, declaration and menu (Part B). Other pages skip these calls.
@@ -112,7 +120,6 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const batchLine = (b: { name: string; days: number[]; start_time: string; end_time: string; day_times: DayTimes | null; times_before: TimesBefore | null }) => [b.name, batchWhen(b.days, b.start_time, b.end_time, whenLabels, b.day_times), newDay(newTimesFrom(b, indiaToday()))].filter(Boolean).join(" · ");
   const fromBatches = batchTimes.length > 0;
   const whenHref = fromBatches ? "/host/students" : "/host/when";
-  const flatNote = flat.state === "none" ? undefined : tf(`status.${flat.state}`);
   const url = pageUrl(origin, page.page_code, page.name);
   const why = page.stop_reason ?? page.status_reason;
   const reason = why ? tp(`reason.${why}`) : null;
@@ -121,7 +128,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   const trep = reportHold ? await getTranslations("report") : null;
 
   const photosNote = check
-    ? [check.photos_live || check.photos_pending ? tp("photosNote", { live: check.photos_live, pending: check.photos_pending }) : null, check.photos_rejected ? tp("photosRejected", { count: check.photos_rejected }) : null]
+    ? [check.photos_live ? tp("photosLive", { n: check.photos_live }) : null, check.photos_pending ? tp("photosPending", { n: check.photos_pending }) : null, check.photos_rejected ? tp("photosRejected", { count: check.photos_rejected }) : null]
         .filter(Boolean)
         .join(" · ") || undefined
     : undefined;
@@ -137,7 +144,6 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       : (page.timings_note ?? "");
 
   const bioLine = page.bio?.trim().split(/\n/)[0]?.trim() ?? "";
-  const statesLine = page.host_states_at ? tp("statesOn", { date: dateFmt.format(new Date(page.host_states_at)) }) : "";
   // S10: "Free first class: On/Off" (class pages only).
   const trialRow =
     page.type === "class"
@@ -161,7 +167,9 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
     ...(page.type === "food"
       ? [
           { icon: <ClipboardList aria-hidden />, label: tfood("menuCard"), value: menu.length ? tfood("menuCount", { on: menuOn, off: menu.length - menuOn }) : notAdded, empty: !menu.length, href: "/host/food/menu", testId: "edit-menu" },
-          { icon: <FileText aria-hidden />, label: tfood("rowFssai"), value: food?.fssai_no ? tfood("chipNo", { no: food.fssai_no }) : notAdded, empty: !food?.fssai_no, href: "/host/food/fssai", testId: "edit-fssai" },
+          { icon: <FileText aria-hidden />, label: tfood("rowFssai"), value: food?.fssai_no ?? notAdded, empty: !food?.fssai_no, href: "/host/food/fssai", testId: "edit-fssai" },
+          // R4a (PLAN.md 19b): the six lines she ticked, with the day.
+          { icon: <FileCheck2 aria-hidden />, label: tfood("rowDecl"), value: food?.declared_at ? tfood("declDone", { date: dateFmt.format(new Date(food.declared_at)) }) : notAdded, empty: !food?.declared_at, href: "/host/food/declaration", testId: "edit-declaration" },
           // S11a Part F (Q6): festive / weekly menus live here, on Your page; the host home keeps its 3 tiles.
           ...(page.status === "live" ? [{ icon: <Sparkles aria-hidden />, label: tfood("dropCard"), value: tfood("dropCardNote"), empty: false, href: "/host/food/drop", testId: "edit-drop" }] : []),
           { icon: <Truck aria-hidden />, label: tfood("tiffinCard"), value: tfood("tiffinCardNote"), empty: false, href: "/host/food/tiffin", testId: "edit-tiffin" },
@@ -201,70 +209,16 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       ? [{ icon: <Gift aria-hidden />, label: thT("switchTitle"), value: trialRow.offers_trial ? thT("on") : thT("off"), empty: !trialRow.offers_trial, href: "/host/trial", testId: "edit-trial" }]
       : []),
   ];
-  // The draft checklist. Every done item can still be opened and changed (Aditya, 2 Dec). Once the page is
-  // live it gives way to "Edit your page" below (Aditya, 4 Dec).
-  const change = tp("change");
   const published = page.status !== "draft";
-  const steps: Step[] = [
-    { label: t("created"), done: true },
-    { label: t("signedIn"), done: true },
-    // S9c V-12: a done step shows what is saved (its name + value), not the prompt that asked for it.
-    check?.photos ? { label: tp("editPhotos"), done: true, href: "/host/photos", note: photosNote, editLabel: change } : { label: tp("photos"), done: false, href: "/host/photos", note: photosNote, editLabel: change },
-    check?.bio && bioLine ? { label: tp("editBio"), done: true, href: "/host/bio", note: bioLine, editLabel: change } : { label: tp("bio"), done: !!check?.bio, href: "/host/bio", editLabel: change },
-    check?.when && whenText
-      ? { label: fromBatches ? tp("editWhenBatches") : tp("editWhen"), done: true, href: whenHref, note: whenText, editLabel: change }
-      : { label: tp("when"), done: !!check?.when, href: whenHref, note: fromBatches ? tp("whenFromBatches") : undefined, editLabel: change },
-    check?.host_states && statesLine ? { label: tp("editStatesN"), done: true, href: "/host/states", note: statesLine, editLabel: change } : { label: tp("states"), done: !!check?.host_states, href: "/host/states", editLabel: change },
-    // Live since S3a: opens Profile → Confirm your flat and shows its status.
-    { label: t("flat"), done: flat.state === "confirmed", href: flat.state === "confirmed" ? undefined : "/profile/flat", note: flatNote },
-    { label: tp("mobile"), done: !!check?.mobile, href: check?.mobile ? undefined : "/host/mobile" },
-    // S11a Part B: the FSSAI number (checked by Aangan on FoSCoS) and the Food Seller Declaration, then Publish.
-    ...(page.type === "food"
-      ? [
-          // S11a Part F: at least one item switched on (business_publish refuses an empty menu too).
-          {
-            label: tfood("rowMenu"),
-            done: menuOn > 0,
-            href: "/host/food/menu",
-            note: menu.length ? tfood("menuCount", { on: menuOn, off: menu.length - menuOn }) : undefined,
-            editLabel: change,
-          },
-          {
-            label: tfood("rowFssai"),
-            done: food?.fssai_status === "checked",
-            href: "/host/food/fssai",
-            note:
-              food?.fssai_status === "pending"
-                ? tfood("rowFssaiPending")
-                : food?.fssai_status === "rejected" && food.reason
-                  ? tfood("statusRejected", { reason: tfood(`reason.${food.reason}`) })
-                  : food?.fssai_status === "checked"
-                    ? tfood("chip")
-                    : undefined,
-            editLabel: change,
-          },
-          {
-            label: tfood("rowDecl"),
-            done: !!food?.declared_at,
-            href: food?.declared_at ? undefined : "/host/food/declaration",
-            note: food?.declared_at ? tfood("declDone", { date: dateFmt.format(new Date(food.declared_at)) }) : undefined,
-          },
-        ]
-      : []),
-    // S11b: at least one item switched on (business_publish refuses an empty list too).
-    ...(catKind ? [{ label: tcat("rowItems", { kind: catKind }), done: catOn > 0, href: "/host/catalog", note: catCount, editLabel: change }] : []),
-    published
-        ? { label: tp("published"), done: true }
-        : { label: t("publish"), done: false, href: "/host/publish" },
-  ];
   const upi = upis.find((u) => u.id === page.id)?.upi_id ?? null;
   const openPages = pages.filter((p) => !p.closed_at).length;
+  const firstWord = (account.fullName ?? "").trim().split(/\s+/)[0] ?? "";
   const cardView = (
     <ListingCardView
       t={tl}
       title={page.name}
       // First name only, exactly as neighbours see it on the public page.
-      hostName={(account.fullName ?? "").trim().split(/\s+/)[0] ?? ""}
+      hostName={firstWord}
       category={TYPE_TO_CARD_CATEGORY[page.type]}
       place={page.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: page.tower?.code ?? "" }}
     />
@@ -316,7 +270,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           </section>
         )}
 
-        {page.status === "live" && (
+        {page.status === "live" && live === page.id && <LiveNow page={page} on="page" />}
+        {page.status === "live" && live !== page.id && (
           <LiveCard
             page={page}
             url={url}
@@ -325,12 +280,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             away={cat?.away_until ? tcat("awayOn", { date: dateFmt.format(new Date(`${cat.away_until}T12:00:00+05:30`)) }) : null}
           />
         )}
-        {!published && (
-          <section>
-            <h2 className="font-display text-h1 text-ink">{t("title")}</h2>
-            <p className="text-body text-ink-2">{t("body")}</p>
-          </section>
-        )}
+        {setup && (setup.ready && !setup.was_live && !block ? <ReadyNote page={page} name={firstWord} named={false} on="page" oops={oops} /> : <DraftState page={page} state={setup} block={page.stop_reason ? (block ?? "stopped") : block} reasons={{ flat: flat.state === "rejected" || flat.state === "expired" ? tf(`status.${flat.state}`) : null, fssai: food?.fssai_status === "rejected" && food.reason ? tfood("statusRejected", { reason: tfood(`reason.${food.reason}`) }) : null, photos: setup.photos_rejected ? tp("photosRejected", { count: setup.photos_rejected }) : null }} />)}
+        {!published && <PhotoSending pages={pages.filter((p) => p.status === "draft").map((p) => p.id)} />}
 
         {/* S10c Q1: a page whose tower isn't the host's confirmed flat. Never fixed silently: one tap, then gone. */}
         {towerFix && (
@@ -374,18 +325,13 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           </>
         ) : (
           <>
-            <ProgressSteps steps={steps} />
+            {/* What she has filled in, each part one tap away. What is missing stands above, once. */}
+            <EditList title={tp("filledIn")} rows={editRows.filter((r) => !(r.empty && ASKED.has(r.testId ?? "")) && !(r.testId === "batches-card" && setup?.left.includes("first")))}>
+              <SeeMore label={tp("cardLook")} testId="card-look">
+                {cardView}
+              </SeeMore>
+            </EditList>
             <p className="text-small text-ink-3">{t("saved")}</p>
-            {roster && (
-              <ul className="lines">
-                <ListRow href={batchesRow.href} icon={batchesRow.icon} title={batchesRow.label} note={batchesRow.value} data-testid={batchesRow.testId} />
-              </ul>
-            )}
-            {/* While she is still filling it in, the card stands open: it carries her page's name and grows with each step. */}
-            <section className="space-y-2" data-testid="card-look">
-              <h2 className="font-display text-h2 text-ink">{tp("cardLook")}</h2>
-              {cardView}
-            </section>
           </>
         )}
 
@@ -430,7 +376,8 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
         {!published && <IdeasCard host />}
         {/* While she is setting up, help stands on this screen too; later it is on Today and under More. */}
         {bar ? !published && <NeedHelp write className="w-full" /> : <NoBarDoors more={t("profile")} />}
-        <PasskeyOfferSlot userId={account.session.userId} />
+        {/* Right after "Go live" only Share stands here. */}
+        {!live && <PasskeyOfferSlot userId={account.session.userId} />}
       </main>
     </>
   );

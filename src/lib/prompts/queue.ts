@@ -8,7 +8,7 @@
  * R4b adds the extra-tools reminder (15, then 30 days, then never).
  */
 export type PromptId = "alerts" | "install" | "passkey" | "tools";
-export type Memory = { days: number; day: string; asked?: PromptId; quiet?: number; no: Partial<Record<PromptId, [times: number, until: number]>> };
+export type Memory = { days: number; day: string; asked?: PromptId | "live"; quiet?: number; no: Partial<Record<PromptId, [times: number, until: number]>> };
 
 const KEY = "aangan.prompts.v1";
 const DAY = 86_400_000;
@@ -79,6 +79,12 @@ export function watchVisit(): () => void {
 }
 
 export const mayAsk = (id: PromptId): boolean => may(opened(read(), today()), id, Date.now());
+
+/** R4a: right after "Go live" only Share stands on the screen. Nothing else asks in this visit. */
+export function holdVisit(): void {
+  const m = read();
+  write(m, { ...m, asked: "live", quiet: Date.now() + VISIT_MS });
+}
 
 /** Take this visit's one place. False = something else has it, or it isn't this card's time. */
 export function claim(id: PromptId): boolean {

@@ -221,7 +221,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const here = pagePath(page.code, page.name);
   const signIn = `/signin?next=${encodeURIComponent(here)}`;
   const long = page.name.length > 34;
-  /** Who it's for and when, for pages that have no batches to say it. */
+  /** Who it's for and when, for pages that have no batches to say it. ★ R3a-b: with batches each says its own ages. */
   const facts = (
     <dl className="space-y-3">
       {when && (
@@ -349,7 +349,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
           )}
 
           {!fromHost && <SafariHint />}
-          {offers && facts}
+          {offers && batches.length === 0 && facts}
 
           {page.bio && (
             <section>

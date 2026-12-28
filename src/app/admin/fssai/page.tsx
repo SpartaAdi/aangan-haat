@@ -3,6 +3,7 @@ import { loadAdminGate } from "@/lib/admin/session";
 import { adminDate, adminT as t } from "@/lib/admin/t";
 import { card, td, th } from "@/lib/admin/ui";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { ReadyHosts } from "../ReadyHosts";
 import { PhoneReveal } from "../PhoneReveal";
 import { phoneWhy } from "../phone-why";
 import { decideFssai } from "./actions";
@@ -37,6 +38,7 @@ export default async function FssaiQueuePage({ searchParams }: { searchParams: P
   const recent = ((done.data ?? []) as Row[]).slice(0, 50);
   return (
     <div className="space-y-10">
+      <ReadyHosts />
       <section className="space-y-3">
         <h1 className="font-display text-h1 text-ink">{t("fssai.title")}</h1>
         <p className="text-small text-ink-3">{t("fssai.intro")}</p>

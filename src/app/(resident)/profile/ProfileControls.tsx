@@ -5,7 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { saveTower, setTextSize } from "@/app/onboarding/actions";
 import { Switch } from "@/components/aangan/Switch";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
-import { loadResident, saveResident } from "@/lib/onboarding/local";
+import { loadResident, saveResident } from "@/lib/onboarding/resident";
 
 /** Bigger text: switches instantly on this screen, then saves (cookie + account). */
 export function TextSizeSwitch({ initial }: { initial: boolean }) {

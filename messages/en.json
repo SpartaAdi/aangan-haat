@@ -216,7 +216,6 @@
     "seeInHindi": "हिंदी में देखें"
   },
   "host": {
-    "progressFirst": "Tulip Violet",
     "stepOf": "Step {step} of {total}",
     "type": {
       "title": "What do you run?",
@@ -242,19 +241,13 @@
       }
     },
     "category": {
-      "title": "Which one?",
       "other": "Other",
       "otherLabel": "What is it called?",
       "otherPlaceholder": "For example: Bharatanatyam"
     },
-    "missing": "Let's pick what you run first.",
-    "missingCta": "Go back",
     "basics": {
-      "title": "The basics",
       "nameLabel": "Page name",
-      "nameHint": "This is what neighbours see. You can change it anytime.",
       "whereLabel": "Where",
-      "atTower": "Tower {tower}",
       "myTower": "My tower",
       "clubhouse": "Clubhouse",
       "whoLabel": "Who it's for",
@@ -268,24 +261,11 @@
         "made": "{category}",
         "event": "{category}"
       },
-      "ownedName": "{first}'s {page}",
+      "ownedName": "{first}'s {page}{kind, select, other {}}",
       "atHome": "At my home (Tower {tower})",
       "matchLater": "We'll match this to your flat once it's confirmed."
     },
-    "preview": {
-      "title": "Preview your page",
-      "body": "This is how residents will see your card.",
-      "banner": "Your page shows your tower, never your flat number.",
-      "you": "You",
-      "later": "Batches, timings, fees and photos come next. Nothing is public until you publish."
-    },
-    "both": {
-      "title": "And what are you looking for?"
-    },
-    "continue": "Continue",
-    "continueSignIn": "Continue",
-    "reassure": "Next: sign in to save your draft. It stays private until you publish.",
-    "advancedHint": "Extra tools come later: More › Extra tools."
+    "reassure": "Next: sign in to save your draft. It stays private until you publish."
   },
   "hostCategories": {
     "dance": "Dance",
@@ -353,6 +333,8 @@
     "emailLabel": "Email address",
     "phonePlaceholder": "98765 43210",
     "emailPlaceholder": "name@gmail.com",
+    "needMobile": "Type a 10-digit mobile starting with 6, 7, 8 or 9.",
+    "needEmail": "Type the whole email, like name@gmail.com.",
     "sendSms": "Send code by SMS",
     "sendEmail": "Email me a code",
     "smsReassure": "We only use it to sign you in and so hosts can reach you on WhatsApp.",
@@ -438,7 +420,7 @@
     "title": "Add your mobile number?",
     "titleHost": "Add your mobile number",
     "body": "Hosts can reach you on WhatsApp, and you can sign in with an SMS code too.",
-    "bodyHost": "Parents and customers contact you on WhatsApp, so hosts need a mobile number. We check it with a code.",
+    "bodyHost": "Neighbours reach you on WhatsApp, so we check your number.",
     "trialGoes": "Your request goes to {host} as soon as the code is right."
   },
   "finish": {
@@ -526,21 +508,26 @@
   },
   "draft": {
     "bar": "My page",
-    "title": "Your page is a draft",
-    "body": "Only you can see it. Finish these steps to publish.",
-    "created": "Page created",
-    "signedIn": "Signed in",
-    "firstBatch": "Add your first batch",
-    "firstMenu": "Add your menu",
-    "firstItem": "Add your first service or item",
-    "photos": "Add 2–6 photos of the space (never children)",
+    "title": "Your page isn't ready yet",
+    "body": "Only you can see it.",
     "flat": "Confirm your flat (upload once, deleted after the check)",
-    "fssai": "Add your FSSAI reg. no.",
-    "publish": "Publish",
-    "nextUpdate": "Coming in the next update",
-    "toResident": "Switch to resident view",
     "profile": "More",
-    "saved": "Everything is saved as you go."
+    "saved": "Everything is saved as you go.",
+    "carryOn": "Carry on",
+    "left": "What's left",
+    "fix": "{n, plural, one {One thing is} other {# things are}} still missing",
+    "offTitle": "Neighbours can't see your page now",
+    "checking": "Being checked",
+    "checkingNote": "Nothing to do for you here.",
+    "check": {
+      "page": "The words on your page",
+      "photos": "Your photos",
+      "flat": "Your flat",
+      "fssai": "Your FSSAI number"
+    },
+    "sentNote": "You get a WhatsApp message when it's ready.",
+    "blocked": "This page can't go live now",
+    "why": "See why"
   },
   "help": {
     "button": "Need help? WhatsApp Aditya",
@@ -636,11 +623,11 @@
       "image": "Couldn't read this photo. Try another, or take a screenshot of it.",
       "failed": "Couldn't send it. Please try again.",
       "busy": "Too many tries. Please wait a few minutes.",
-      "already": "This is already under review."
+      "already": "This is already being checked."
     },
     "status": {
       "none": "Not confirmed",
-      "review": "Under review",
+      "review": "Being checked",
       "confirmed": "Flat confirmed",
       "rejected": "Not accepted",
       "expired": "Expired, please upload again"
@@ -672,7 +659,8 @@
       "request": "Hi {name}, this is Aditya from Aangan Haat, about your request “{kind}”: ",
       "claimConfirm": "Hi {name}, this is Aditya from Aangan Haat. You asked us to confirm that “{business}” is your business. ",
       "grievance": "Hi {name}, this is Aditya from Aangan Haat, about your complaint G-{ref}: ",
-      "hostHelp": "Hi {name}, this is Aditya from Aangan Haat, about your page “{business}”. Can I help with anything? "
+      "hostHelp": "Hi {name}, this is Aditya from Aangan Haat, about your page “{business}”. Can I help with anything? ",
+      "pageReady": "Hi {name}, your page “{page}” on Aangan Haat is ready. Open it and tap Go live: {link}\nAditya"
     }
   },
   "claim": {
@@ -717,7 +705,8 @@
       "invalidTitle": "This link doesn't work",
       "invalidBody": "Check that you opened the whole link, or ask Aangan for a new one."
     },
-    "home": "Go to Home"
+    "home": "Go to Home",
+    "carryOn": "Carry on"
   },
   "support": {
     "title": "Help",
@@ -790,7 +779,6 @@
     "states": "Answer \"Host states\"",
     "mobile": "Add your mobile number",
     "publish": "Publish",
-    "photosNote": "{live} live · {pending} under review",
     "photosRejected": "{count, plural, one {# photo not accepted, see why} other {# photos not accepted, see why}}",
     "liveTitle": "Your page is live",
     "liveBody": "Neighbours can open it from your link or QR code.",
@@ -878,7 +866,10 @@
       "jobs": "jobs",
       "unpaid": "not paid yet",
       "tiffin": "tiffin customers"
-    }
+    },
+    "filledIn": "What you've filled in",
+    "photosLive": "{n} live",
+    "photosPending": "{n} being checked"
   },
   "photos": {
     "title": "Photos of the space",
@@ -898,12 +889,11 @@
     "removeNo": "Keep",
     "dismiss": "OK, remove",
     "status": {
-      "pending": "Under review",
+      "pending": "Being checked",
       "live": "Live",
       "rejected": "Not accepted"
     },
     "reviewNote": "Aangan checks every new photo before neighbours see it, usually within a day.",
-    "postNote": "New photos show on your page straight away.",
     "rejectedWhy": "Reason: {reason}",
     "reason": {
       "children": "a child is in the photo",
@@ -3119,7 +3109,14 @@
       "my_events": "Events you answered",
       "events": "Your events",
       "my_entries": "Competitions you entered",
-      "entry_results": "Results you recorded"
+      "entry_results": "Results you recorded",
+      "host_agreement": "Host Agreement: your yes",
+      "food_declarations": "Food declaration: your yes",
+      "fssai_checks": "FSSAI checks",
+      "tiffin_breaks": "Tiffin breaks",
+      "tiffin_paid": "Tiffin payments",
+      "tiffin_notices": "Tiffin customers: breaks",
+      "tiffin_money": "Tiffin customers: payments"
     },
     "col": {
       "name": "Name",
@@ -3222,7 +3219,8 @@
       "interested": "Interested",
       "agreed": "Agreed on",
       "result": "Result",
-      "recorded": "Recorded on"
+      "recorded": "Recorded on",
+      "accepted": "Page checked on"
     },
     "yes": "Yes",
     "no": "No",
@@ -4402,5 +4400,133 @@
     "older": "Older months",
     "restOfMonth": "{n, plural, one {# more day} other {# more days}}",
     "answer": "Answer"
+  },
+  "setup": {
+    "title": "Your new page",
+    "next": "Next",
+    "later": "Later",
+    "soFar": "Your page so far",
+    "soFarEmpty": "Its name shows here",
+    "example": {
+      "tag": "Example",
+      "line": "Your page will look like this.",
+      "photos": "Your photos",
+      "when": "Days and time",
+      "price": "Your price",
+      "book": "Book free trial"
+    },
+    "basicsTitle": "Name and place",
+    "what": "What is it?",
+    "nameHint": "Neighbours see this name. Check the spelling: it stays.",
+    "firstTitle": {
+      "class": "Your first batch",
+      "food": "Your first item",
+      "service": "Your first service",
+      "made": "Your first item"
+    },
+    "firstNote": "One is enough. You can add more later.",
+    "days": "Days",
+    "starts": "Starts at",
+    "otherTime": "Other",
+    "ends": "Ends at",
+    "ages": "Ages",
+    "seats": "Seats",
+    "seatsLess": "One seat less",
+    "seatsMore": "One seat more",
+    "count": {
+      "stock": "How many are ready?",
+      "order": "Ready in how many days?"
+    },
+    "countLess": "One less",
+    "countMore": "One more",
+    "fee": "Fee",
+    "feeOften": "How the fee is paid",
+    "numberOnly": "Only a number, like 1500.",
+    "whyPhotos": "So neighbours see the place before they come.",
+    "photosPick": "Choose photos",
+    "photosMore": "Add more",
+    "photosKept": "They stay on this phone until you sign in.",
+    "need": {
+      "kind": "Pick what it is",
+      "other": "Write what it is called",
+      "name": "Add the page name",
+      "tower": "Pick your tower",
+      "words": "Change the word marked in red",
+      "days": "Pick the days",
+      "start": "Pick the start time",
+      "ages": "Pick the ages",
+      "fee": "Add the fee",
+      "item": "Add its name",
+      "price": "Add the price",
+      "photos": "Add {n, plural, one {1 more photo} other {# photos}}, or tap Later",
+      "state": "Yes or No: {line}",
+      "bio": "Write a little about you: at least {n} letters",
+      "when": "Say when you work"
+    },
+    "signInNext": "Next: sign in to save it. Only you see it until you go live.",
+    "saving": "Saving your page…",
+    "saveFailed": "Not saved yet. Check your internet and tap again. Your answers are still here.",
+    "step": {
+      "flatWhy": "So neighbours know you live here.",
+      "foodTitle": "Food safety",
+      "foodWhy": "The law asks it of home kitchens too.",
+      "sendTitle": "Check and send",
+      "sendIntro": "This is what neighbours will see. Nothing is public yet.",
+      "still": "Still to do",
+      "flatDone": "Your paper is being checked. Nothing more to do here."
+    },
+    "photo": {
+      "sending": "Sending photo {n} of {total}…",
+      "failed": "{n, plural, one {1 photo isn''t} other {# photos aren''t}} sent yet. They are safe on this phone.",
+      "again": "Try again"
+    },
+    "left": {
+      "first": {
+        "class": "Add your first batch",
+        "food": "Add your first item",
+        "service": "Add your first service",
+        "made": "Add your first item"
+      },
+      "photos": "{n, plural, one {Add 1 more photo of the space} other {Add # photos of the space}}",
+      "states": "Answer Yes or No about your home",
+      "mobile": "Add your mobile number",
+      "flat": "Confirm your flat",
+      "fssai": "Add your FSSAI number",
+      "declaration": "Tick the Food Seller Declaration",
+      "bio": "Write a few lines about you",
+      "when": "Say when you work",
+      "send": "Check and send",
+      "agreement": "Read and agree to the Host Agreement"
+    },
+    "whenLabel": "When do you work?",
+    "agreed": "You have agreed to the Host Agreement.",
+    "agreementChanged": "The Host Agreement has changed. Read it and tick again.",
+    "send": "Send for checking",
+    "sendNow": "Sending your page…",
+    "sendFailed": "Not sent yet. Check your internet and tap again. Your words are still here.",
+    "sendPhotos": "Wait a moment: your photos are still going.",
+    "sent": {
+      "title": "Sent for checking",
+      "body": "Aditya checks your page, photos and flat.",
+      "bodyFood": "Aditya checks your page, photos, flat and FSSAI number.",
+      "then": "You get a WhatsApp message when it''s ready. Then tap Go live.",
+      "next": {
+        "class": "Add students meanwhile",
+        "food": "Write an order meanwhile",
+        "other": "See Today",
+        "event": "See my page"
+      },
+      "extra": "Extra tools come later: More › Extra tools."
+    },
+    "states": "Host states",
+    "whenMore": "Pick days and time myself",
+    "stillTap": "First: {what}"
+  },
+  "goLive": {
+    "label": "Your page is ready",
+    "note": "Your page is ready{name, select, none {} other {, {name}}}. Tap Go live and your neighbours can find it. Stuck anywhere? <write>Write to me.</write> <by>Aditya</by>",
+    "go": "Go live",
+    "going": "Going live…",
+    "failed": "Not live yet. Check your internet and tap again."
   }
 }

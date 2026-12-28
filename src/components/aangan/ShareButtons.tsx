@@ -76,7 +76,7 @@ export function ShareButtons({ url, name, className, source, quiet = false, slim
         </div>
         <div className="grid grid-cols-2 gap-2">
           {children}
-          <button type="button" onClick={() => void copy()} data-testid="share-copy" className={edge}>
+          <button type="button" onClick={() => void copy()} data-testid="share-copy" className={cn(edge, !children && "col-span-2")}>
             {t("copy")}
           </button>
         </div>
@@ -125,7 +125,7 @@ export function ShareButtons({ url, name, className, source, quiet = false, slim
         target="_blank"
         rel="noopener noreferrer"
         data-testid="share-whatsapp"
-        className={cn("pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-5 py-3 text-body font-semibold", quiet ? "border-[1.5px] border-whatsapp bg-surface text-whatsapp" : "bg-whatsapp text-white")}
+        className={cn("pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card px-5 py-3 text-center text-body font-semibold", quiet ? "border-[1.5px] border-whatsapp bg-surface text-whatsapp" : "bg-whatsapp text-white")}
       >
         <MessageCircle className="size-5 shrink-0" aria-hidden />
         {t("whatsapp")}

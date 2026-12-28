@@ -2,14 +2,13 @@
 
 import { Fingerprint, Laptop, Smartphone, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
 import { passkeyRegisterFinish, passkeyRegisterStart, passkeyRemove, passkeyStepUp } from "@/app/signin/passkey-actions";
 import { Button } from "@/components/ui/button";
 import { passkeysHere, platformPasskeyAvailable, rememberPasskeysHere, reportPasskeyEvent } from "@/lib/passkey/device";
 import { notify } from "@/lib/toast";
+import { BottomSheet } from "@/components/aangan/BottomSheetLazy";
 
-const BottomSheet = dynamic(() => import("@/components/aangan/BottomSheet").then((m) => m.BottomSheet), { ssr: false });
 
 const ICON = { iphone: Smartphone, ipad: Smartphone, android: Smartphone, computer: Laptop, other: Fingerprint } as const;
 

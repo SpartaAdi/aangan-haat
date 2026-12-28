@@ -9,6 +9,7 @@ import { OTPInput } from "@/components/aangan/OTPInput";
 import { Button } from "@/components/ui/button";
 import type { AuthFailure } from "@/lib/adapters/auth";
 import { afterSignInStep } from "@/lib/onboarding/local";
+import { normalizeIndianMobile } from "@/lib/rules/links";
 import { useEarlyWords } from "@/lib/use-early-words";
 
 const RESEND_SECONDS = 30;
@@ -50,6 +51,8 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote, o
   const [pending, start] = useTransition();
   const verifying = useRef(false);
   const [ready, setReady] = useState(false);
+  // R4a: a wrong number or address is named at the box when the person leaves it, and the words go as soon as it is right.
+  const [visited, setVisited] = useState(false);
   const tidy = (raw: string) => (kind === "phone" ? raw.replace(/[^\d\s]/g, "").slice(0, 14) : raw);
   const early = useEarlyWords<HTMLFormElement>((typed) => {
     setValue(tidy(typed("target") ?? ""));
@@ -96,7 +99,9 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote, o
   };
 
   const showFallback = error === "send_failed" && !!sendFallback;
-  const errorText = error && !showFallback ? tErr(error) : null;
+  const good = kind === "phone" ? !!normalizeIndianMobile(value) : /^\S+@\S+\.\S+$/.test(value.trim());
+  const atBox = !sentTo && !good && (error === "invalid_input" || (visited && !!value.trim()));
+  const errorText = atBox ? t(kind === "phone" ? "needMobile" : "needEmail") : error && !showFallback ? tErr(error) : null;
   const fallback = showFallback ? (
     <div role="alert" className="mt-4">
       {sendFallback}
@@ -133,14 +138,20 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote, o
               id={inputId}
               name="target"
               value={value}
-              onChange={(e) => setValue(tidy(e.target.value))}
+              onChange={(e) => {
+                setValue(tidy(e.target.value));
+                if (error !== "invalid_input") return;
+                setError(null);
+                setVisited(true);
+              }}
+              onBlur={() => setVisited(true)}
               type={kind === "phone" ? "tel" : "email"}
               inputMode={kind === "phone" ? "numeric" : "email"}
               autoComplete={kind === "phone" ? "tel-national" : "email"}
               autoCapitalize="none"
               spellCheck={false}
               placeholder={kind === "phone" ? t("phonePlaceholder") : t("emailPlaceholder")}
-              aria-invalid={error === "invalid_input" || undefined}
+              aria-invalid={atBox || undefined}
               aria-describedby={errorText ? `${inputId}-err` : undefined}
               className="min-h-13 w-full min-w-0 rounded-chip border-[1.5px] border-field bg-surface px-3 text-body text-ink outline-none focus:border-brand aria-invalid:border-danger"
             />

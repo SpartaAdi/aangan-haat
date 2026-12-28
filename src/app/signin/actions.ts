@@ -11,9 +11,10 @@ import type { AuthFailure } from "@/lib/adapters/auth";
 import { auth, currentStep, loadAccountFresh, readIntent } from "@/lib/auth/account";
 import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, STEP_PATH, TEXT_SIZE_COOKIE, safeNext, type SignInIntent } from "@/lib/auth/flow";
 import { CONSENT_VERSION, OPTIONAL_PURPOSES, hasRequiredConsent, type OptionalPurpose } from "@/lib/consent";
-import { asksAudience } from "@/lib/onboarding/catalog";
-import { contentProblem, contentRefused } from "@/lib/host/content";
-import { isDraftComplete, parseHostDraft, parseResident } from "@/lib/onboarding/local";
+import { contentProblem } from "@/lib/host/content";
+import { isDraftComplete, parseHostDraft } from "@/lib/onboarding/draft";
+import { parseResident } from "@/lib/onboarding/resident";
+import { saveHostSetup } from "@/lib/onboarding/save";
 import { getTokenVerifier } from "@/lib/adapters/phone-verify";
 import { allow, claimToken, clientIp, countEvent, countEventLater } from "@/lib/auth/phone-guard";
 import { completeWithToken, type PhoneKind } from "@/lib/auth/phone-token";
@@ -354,42 +355,12 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
   let to = intent.next;
   let draftSave: Promise<unknown> | null = null;
   if (draft && isDraftComplete(draft)) {
-    const first = (account.fullName ?? "").split(" ")[0] ?? "";
-    const row = {
-      id: draft.id,
-      type: draft.type,
-      category: draft.category,
-      category_other: draft.category === "other" ? draft.categoryOther.trim() : null,
-      name: draft.name.trim(),
-      location_kind: draft.location,
-      // S10c: a confirmed flat decides the tower of an "at home" page (the database refuses any other).
-      tower_id:
-        draft.location !== "tower"
-          ? null
-          : account.profile.flat_status === "verified" && account.profile.tower_id
-            ? account.profile.tower_id
-            : draft.tower
-              ? (towerIds.get(draft.tower) ?? null)
-              : null,
-      audience: asksAudience(draft.type) ? draft.audience : ["everyone"],
-    };
-    if (draft.nameIsSuggested && first) row.name = await possessiveName(first, draft.name.trim());
-    const { id: _id, ...fields } = row;
     // Host view needs the host role, which the database grants when the draft is saved: so this one waits.
-    draftSave = insertOrUpdate(supabase, "business", row, fields, "id", draft.id).then(async (error) => {
-      // S6c: a 4th page is refused by the database (3 per person) → the page list says why.
-      if (error) {
-        if (error.code === "P0005") to = "/host/pages?full=1";
-        // S-AUDIT 2a: a word the page can't have: back to that step, which shows the word. A published page keeps its type.
-        else if (contentRefused(error)) to = `/onboarding/host?s=${contentProblem(draft.type, row.category_other) ? 2 : 3}`;
-        else if (error.hint === "type_fixed") to = "/host/pages";
-        return;
-      }
-      await supabase.from("profile").update({ last_mode: "host" }).eq("id", uid);
+    draftSave = saveHostSetup(supabase, account, draft, draft.tower ? (towerIds.get(draft.tower) ?? null) : null, true).then(async (r) => {
       // S6c: the page just made becomes the one every host screen works on.
-      (await cookies()).set(PAGE_COOKIE, draft.id, { ...(await cookieBase()), maxAge: YEAR });
+      if (r.saved) (await cookies()).set(PAGE_COOKIE, draft.id, { ...(await cookieBase()), maxAge: YEAR });
       // R3a: someone who came to book a trial goes back to it. Their own draft is saved and waits in the host view.
-      if (!trialRoad(intent.next)) to = "/host";
+      if (!r.saved || !trialRoad(intent.next)) to = r.to;
     });
   } else if (intent.as === "host" && intent.next === "/") {
     // A host with nowhere else to go starts her page. One arriving from a claim link goes back to it.
@@ -410,7 +381,7 @@ async function completeSignIn(account: NonNullable<Awaited<ReturnType<typeof loa
  */
 async function insertOrUpdate(
   supabase: Awaited<ReturnType<typeof createSupabaseServer>>,
-  table: "business" | "resident_prefs",
+  table: "resident_prefs",
   row: Record<string, unknown>,
   fields: Record<string, unknown>,
   key: string,
@@ -421,12 +392,6 @@ async function insertOrUpdate(
   if (error.code !== "23505") return error;
   const res = await supabase.from(table).update(fields).eq(key, value);
   return res.error;
-}
-
-async function possessiveName(first: string, page: string): Promise<string> {
-  const { getTranslations } = await import("next-intl/server");
-  const t = await getTranslations("host.basics");
-  return t("ownedName", { first, page }).slice(0, 60);
 }
 
 // ---------- cancel a half-finished sign-up ----------

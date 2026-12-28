@@ -81,6 +81,10 @@ select lives_ok($$ select public.catalog_item_set_on((select id from public.cata
 select lives_ok($$ select public.catalog_item_save('11b00000-0000-0000-0000-000000000001', null, 'Hem alteration', 15000, '30 min', null, null, null, null) $$, 'second service');
 select lives_ok($$ select public.business_set_where('11b00000-0000-0000-0000-000000000001', false, true) $$, 'I come to your home');
 do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
+-- R4a: a page that was never live also needs the admin's yes to the page itself (r4a_become_host.test.sql proves that rule).
+reset role;
+update public.business set sent_at = now(), page_ok_at = now() where owner_id is not null;
+set local role authenticated;
 select lives_ok($$ select public.business_publish('11b00000-0000-0000-0000-000000000001') $$, 'with an item on, it publishes');
 reset role;
 select is((select status from public.business where id = '11b00000-0000-0000-0000-000000000001'), 'live', 'service page is live');

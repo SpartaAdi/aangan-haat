@@ -3,7 +3,7 @@
 import { PriceHelp } from "@/components/aangan/price/PriceHelp";
 import { CHILD_ORDER, normaliseTo, rangeText } from "@/lib/rules/age-range";
 import { Check, Plus } from "lucide-react";
-import dynamic from "next/dynamic";
+import { ConfirmSheet } from "@/components/aangan/ConfirmSheetLazy";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, useTransition, type ReactNode } from "react";
@@ -32,7 +32,6 @@ import type { DayTimes } from "@/lib/roster/format";
 import { saveBatch } from "./actions";
 
 // Loads only when a new day would go over capacity (S6a), so the form stays small.
-const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
 const chip = (on: boolean) =>
   cn(

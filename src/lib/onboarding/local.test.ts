@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { HOST_KEY, RESIDENT_KEY, afterSignInStep, isDraftComplete, loadResident, newHostDraft, parseHostDraft, parseResident } from "./local";
+import { isDraftComplete, newHostDraft, parseHostDraft } from "./draft";
+import { HOST_KEY, RESIDENT_KEY, afterSignInStep, dropTower, towerOnPhone } from "./local";
+import { loadResident, parseResident } from "./resident";
 
 describe("answers kept on the phone are validated before use", () => {
   it("resident: keeps only known towers, interests and age bands", () => {
@@ -46,5 +48,25 @@ describe("R3a · one person's answers never reach the next account on the same p
     window.localStorage.clear();
     expect(newHostDraft("B2").tower).toBe("B2");
     expect(newHostDraft().tower).toBeNull();
+  });
+  it("R4a: set-up after sign-in also means the draft is in the account", () => {
+    afterSignInStep("/onboarding/setup?s=flat&r=gf");
+    expect(window.localStorage.getItem(HOST_KEY)).toBeNull();
+  });
+  it("R4a: on the way to a trial the draft goes only when it was whole enough to be saved", () => {
+    const whole = { id: "x", type: "class", category: "dance", name: "Dance class", location: "tower", tower: "B2" };
+    const trial = "/trial/abcdef?s=1";
+    for (const half of [{ ...whole, name: " " }, { ...whole, tower: null }, { ...whole, category: null }, { ...whole, category: "other", categoryOther: "" }]) {
+      window.localStorage.setItem(HOST_KEY, JSON.stringify(half));
+      afterSignInStep(trial);
+      expect(window.localStorage.getItem(HOST_KEY)).not.toBeNull();
+    }
+  });
+  it("R4a: the sign-in screens read the tower without the lists behind it", () => {
+    expect(towerOnPhone()).toBe("A5");
+    dropTower();
+    expect(loadResident()).toMatchObject({ tower: null, interests: ["food"] });
+    window.localStorage.setItem(HOST_KEY, JSON.stringify({ tower: "B7" }));
+    expect(towerOnPhone()).toBe("B7");
   });
 });

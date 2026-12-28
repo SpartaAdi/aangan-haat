@@ -5,6 +5,7 @@ import { HindiOffer } from "@/components/aangan/HindiOffer";
 import { PasskeySignInLazy as PasskeySignIn } from "@/components/aangan/PasskeyLazy";
 import { EmailButton, GoogleButton, RecaptchaNote, SignInFallback, phoneScreen } from "@/components/aangan/signin/PhoneExtras";
 import { PhoneTokenFlow } from "@/components/aangan/signin/PhoneTokenFlow";
+import { SetupSignIn } from "@/components/aangan/onboarding/SetupSignIn";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { WhatFor } from "@/components/aangan/signin/WhatFor";
 import { currentStep, loadAccount } from "@/lib/auth/account";
@@ -42,7 +43,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const as = sp.as === "host" ? "host" : "resident";
   const next = safeNext(sp.next);
   const q = new URLSearchParams({ as, next }).toString();
-  const back = as === "host" ? "/onboarding/host?s=4" : "/profile";
+  const back = as === "host" ? "/onboarding/host?s=5" : "/profile";
   // Face ID / fingerprint (S2b): first when this browser used one before, otherwise last. Hidden when PASSKEYS=off.
   const passkeys = passkeySignInOffered();
   const hinted = passkeys && (await hasPasskeyHint());
@@ -53,6 +54,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <>
       {road ? <SignInBar cancel next={next} /> : <SignInBar backHref={back} />}
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
+        <SetupSignIn next={next} />
         <HindiOffer className="-mb-2" />
         <WhatFor next={next} />
         <h1 className="mt-4 font-display text-h1 text-ink">{as === "host" ? t("titleHost") : t("title")}</h1>

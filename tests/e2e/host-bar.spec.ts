@@ -97,6 +97,8 @@ test.describe("S7d · host bar on every host screen", () => {
       ["/profile/settings", "more"],
     ];
     for (const [url, tab] of shown) {
+      // R4a: Publish is for a page that was live before (a new one is sent for checking from set-up, which has its own foot).
+      if (url === "/host/publish") sql(`update public.business set published_at = now() where owner_id = '${host.id}'`);
       await p.goto(url);
       const nav = p.getByTestId("host-nav");
       await expect(nav, url).toBeVisible();

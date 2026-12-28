@@ -13,7 +13,7 @@ export type Step = {
   comingSoon?: string;
   /** Live step: the whole row opens this screen. */
   href?: string;
-  /** Current state under the label (e.g. "Under review"). */
+  /** Current state under the label (e.g. "Being checked"). */
   note?: string;
   /** Shown under a done item that can still be opened, e.g. "Change". */
   editLabel?: string;

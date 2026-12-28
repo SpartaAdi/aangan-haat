@@ -4,14 +4,18 @@ import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { normalizeIndianMobile } from "@/lib/rules/links";
 import { cn } from "@/lib/utils";
 
+/** The app's one help contact: WhatsApp to Aditya with a pre-filled line. */
+export async function helpHref(): Promise<string> {
+  const t = await getTranslations("help");
+  return whatsappMessaging.whatsappLink(t("prefill"), normalizeIndianMobile(process.env.NEXT_PUBLIC_HELP_WHATSAPP ?? ""));
+}
+
 /**
  * "Need help? WhatsApp Aditya" (DESIGN.md §5.6). Opens WhatsApp with a pre-filled line.
  * The Aangan number comes from NEXT_PUBLIC_HELP_WHATSAPP; without it WhatsApp asks which chat.
  */
 export async function HelpButton({ className, label }: { className?: string; label?: "help" | "askAangan" }) {
-  const t = await getTranslations("help");
-  const phone = normalizeIndianMobile(process.env.NEXT_PUBLIC_HELP_WHATSAPP ?? "");
-  const href = whatsappMessaging.whatsappLink(t("prefill"), phone);
+  const [t, href] = await Promise.all([getTranslations("help"), helpHref()]);
   return (
     <a
       href={href}

@@ -1,6 +1,7 @@
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { adminDate, adminST, adminT as t } from "@/lib/admin/t";
 import { loadAdminGate } from "@/lib/admin/session";
+import { ReadyHosts } from "../ReadyHosts";
 import { PhoneReveal } from "../PhoneReveal";
 import { QueueRow, type QueueStrings } from "../QueueRow";
 import { phoneWhy } from "../phone-why";
@@ -76,6 +77,7 @@ export default async function AdminFlatsPage() {
 
   return (
     <div className="space-y-10">
+      <ReadyHosts />
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline gap-x-4">
           <h1 className="font-display text-h1 text-ink">{t("flats.title")}</h1>

@@ -1,14 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/adapters/analytics/track";
 import { claim, mayAsk, notNow } from "@/lib/prompts/queue";
 import { AskCard, askNo, askYes } from "./prompts/AskCard";
+import { IosInstallSheet } from "./alerts/IosInstallSheetLazy";
 
 // The sheet (Vaul) only loads when an iPhone user taps Install. Shared with the S8 alerts card.
-const IosInstallSheet = dynamic(() => import("./alerts/IosInstallSheet").then((m) => m.IosInstallSheet), { ssr: false });
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;

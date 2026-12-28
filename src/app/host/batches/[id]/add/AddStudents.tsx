@@ -4,7 +4,7 @@ import { DateField } from "@/components/aangan/DateField";
 import { ClipboardPaste, Contact, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
+import { ConfirmSheet } from "@/components/aangan/ConfirmSheetLazy";
 import { addDays } from "@/lib/attendance/rules";
 import { useDeferredValue, useId, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,6 @@ import { addStudents } from "../../actions";
 import type { RosterBatch } from "../RosterView";
 
 // Only the over-capacity question is a sheet (no typing in it); it loads when needed.
-const ConfirmSheet = dynamic(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet), { ssr: false });
 
 type Tab = "paste" | "contacts" | "one";
 type ContactsApi = { select: (props: string[], opts: { multiple: boolean }) => Promise<Array<{ name?: string[]; tel?: string[] }>> };

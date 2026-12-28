@@ -5,7 +5,9 @@
  * whether a host's page was opened from a link or from inside the app.
  */
 import { getAnalytics } from "@/lib/adapters/analytics";
-import { tidyOpened } from "@/lib/opened";
+import { SIGNED_OUT_COOKIE, tidyOpened } from "@/lib/opened";
+import { dropPhotos, tidyPhotos } from "@/lib/onboarding/photos";
+import { forgetWords, tidyWords } from "@/lib/onboarding/words";
 import { watchVisit } from "@/lib/prompts/queue";
 import { tidyScreens } from "@/lib/saved-screens";
 import { screenName } from "@/lib/screen-name";
@@ -17,6 +19,11 @@ let watching = false;
 export function arrived(pathname: string): void {
   // The problem screen reads it from here: every page carries that screen, so it can't bring the list of names itself.
   document.documentElement.dataset.screen = screenName(pathname);
+  // R4a: photos and words of a page that isn't sent yet go at sign-out, and after 7 days. Asked before tidyOpened clears the mark.
+  const out = document.cookie.split("; ").includes(`${SIGNED_OUT_COOKIE}=1`);
+  if (out) forgetWords();
+  else tidyWords();
+  (out ? dropPhotos() : tidyPhotos()).catch(() => {});
   tidyOpened();
   tidyTrial();
   tidyScreens().catch(() => {}); // the mark stays, so the next screen tries again

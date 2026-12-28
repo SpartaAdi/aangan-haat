@@ -1,139 +1,34 @@
 /**
- * Onboarding answers kept on the phone until the person signs in (DESIGN.md §5.3, §5.4),
- * then synced to resident_prefs / business by /signin/finish. Every read and write is guarded:
- * storage can be missing (private mode) and the flows must still work.
+ * What a phone kept before sign-in goes into the account: resident_prefs / business, by /signin (DESIGN.md §5.3, §5.4).
+ * Every sign-in screen carries this file, so the lists that check the answers stay out of it (resident.ts, draft.ts).
  */
-import { AUDIENCE, BUSINESS_TYPES, INTERESTS, KID_AGE_BANDS, isCategory, type AudienceBand, type BusinessType, type Interest, type KidAgeBand } from "./catalog";
-import { isTower } from "@/lib/society";
 import { forgetTrial, keptTrial } from "@/lib/trials/kept";
 import { trialRoad } from "@/lib/trials/road";
-import { writeStored } from "./useStored";
+import type { HostDraft } from "./draft";
+import { SETUP_PATH } from "./setup-path";
+import { HOST_KEY, RESIDENT_KEY, clearKey, read, write } from "./store";
 
-export type ResidentAnswers = { tower: string | null; interests: Interest[]; ages: KidAgeBand[]; noKids: boolean };
-export type HostDraft = {
-  id: string;
-  type: BusinessType | null;
-  category: string | null;
-  categoryOther: string;
-  name: string;
-  /** True while the name is still our suggestion (we can add their first name after sign-in). */
-  nameIsSuggested: boolean;
-  location: "tower" | "clubhouse";
-  tower: string | null;
-  audience: AudienceBand[];
-};
+export { HOST_KEY, RESIDENT_KEY };
 
-export const RESIDENT_KEY = "aangan.resident.v1";
-export const HOST_KEY = "aangan.hostDraft.v1";
-export const PREFS_TOAST_KEY = "aangan.prefsToastShown.v1";
-
-export const emptyResident: ResidentAnswers = { tower: null, interests: [], ages: [], noKids: false };
-
-function read(key: string): unknown {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as unknown) : null;
-  } catch {
-    return null;
+/** The tower someone named on this phone, as a resident or for their page; whatever the storage holds, a short text. */
+export function towerOnPhone(): string {
+  for (const key of [RESIDENT_KEY, HOST_KEY]) {
+    const tower = (read(key) as { tower?: unknown } | null)?.tower;
+    if (typeof tower === "string" && tower.length <= 4) return tower;
   }
-}
-function write(key: string, value: unknown) {
-  writeStored(key, value);
-}
-export function clearKey(key: string) {
-  try {
-    window.localStorage.removeItem(key);
-  } catch {
-    /* ignore */
-  }
-  window.dispatchEvent(new Event("aangan-storage"));
+  return "";
 }
 
-const pick = <T extends string>(list: readonly T[], value: unknown): T[] =>
-  Array.isArray(value) ? [...new Set(value.filter((v): v is T => (list as readonly string[]).includes(v as string)))] : [];
-
-/** Validates anything (local storage is user-controlled) into a clean ResidentAnswers. */
-export function parseResident(value: unknown): ResidentAnswers {
-  const v = (value ?? {}) as Record<string, unknown>;
-  const noKids = v.noKids === true;
-  return {
-    tower: typeof v.tower === "string" && isTower(v.tower) ? v.tower : null,
-    interests: pick(INTERESTS, v.interests),
-    ages: noKids ? [] : pick(KID_AGE_BANDS, v.ages),
-    noKids,
-  };
+/** The tower was chosen on the name screen: the one remembered from before no longer counts. */
+export function dropTower() {
+  const was = read(RESIDENT_KEY) as { tower?: unknown } | null;
+  if (was?.tower) write(RESIDENT_KEY, { ...was, tower: null });
 }
 
-export function parseHostDraft(value: unknown): HostDraft | null {
-  if (!value || typeof value !== "object") return null;
-  const v = value as Record<string, unknown>;
-  if (typeof v.id !== "string" || !/^[0-9a-f-]{36}$/i.test(v.id)) return null;
-  const type = (BUSINESS_TYPES as readonly string[]).includes(v.type as string) ? (v.type as BusinessType) : null;
-  const category = type && typeof v.category === "string" && isCategory(type, v.category) ? v.category : null;
-  const audience = pick([...AUDIENCE, "everyone"] as const, v.audience);
-  return {
-    id: v.id,
-    type,
-    category,
-    categoryOther: typeof v.categoryOther === "string" ? v.categoryOther.slice(0, 40) : "",
-    name: typeof v.name === "string" ? v.name.slice(0, 60) : "",
-    nameIsSuggested: v.nameIsSuggested !== false,
-    location: v.location === "clubhouse" ? "clubhouse" : "tower",
-    tower: typeof v.tower === "string" && isTower(v.tower) ? v.tower : null,
-    audience: audience.includes("everyone") ? ["everyone"] : audience.length ? audience : ["everyone"],
-  };
-}
-
-export const loadResident = (): ResidentAnswers => parseResident(read(RESIDENT_KEY));
-export const saveResident = (a: ResidentAnswers) => write(RESIDENT_KEY, a);
-export const loadHostDraft = (): HostDraft | null => parseHostDraft(read(HOST_KEY));
-export const saveHostDraft = (d: HostDraft) => write(HOST_KEY, d);
-
-/** `accountTower`: a signed-in person's own tower, which is no longer kept on the phone. */
-export function newHostDraft(accountTower: string | null = null): HostDraft {
-  return {
-    id: crypto.randomUUID(),
-    type: null,
-    category: null,
-    categoryOther: "",
-    name: "",
-    nameIsSuggested: true,
-    location: "tower",
-    tower: loadResident().tower ?? accountTower,
-    audience: ["everyone"],
-  };
-}
-
-export function hasFlag(key: string): boolean {
-  try {
-    return window.localStorage.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-}
-export function setFlag(key: string) {
-  try {
-    window.localStorage.setItem(key, "1");
-  } catch {
-    /* ignore */
-  }
-}
-
-/** A draft is complete enough to save once type, category, name and place are set. */
-export function isDraftComplete(d: HostDraft | null): d is HostDraft & { type: BusinessType; category: string } {
-  if (!d || !d.type || !d.category || !d.name.trim()) return false;
-  if (d.category === "other" && !d.categoryOther.trim()) return false;
-  if (d.location === "tower" && !d.tower) return false;
-  return true;
-}
-
-function readRaw(key: string): unknown {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as unknown) : null;
-  } catch {
-    return null;
-  }
+/** Was the page on this phone whole enough for the server to save it? The same rule as isDraftComplete (draft.ts). */
+function draftSaved(): boolean {
+  const d = read(HOST_KEY) as Partial<HostDraft> | null;
+  return !!d?.type && !!d.category && !!String(d.name ?? "").trim() && (d.category !== "other" || !!String(d.categoryOther ?? "").trim()) && (d.location === "clubhouse" || !!d.tower);
 }
 
 /**
@@ -142,8 +37,8 @@ function readRaw(key: string): unknown {
  */
 export function localAnswers(): { resident: unknown; draft: unknown; textSize: "normal" | "large" } {
   return {
-    resident: readRaw(RESIDENT_KEY),
-    draft: readRaw(HOST_KEY),
+    resident: read(RESIDENT_KEY),
+    draft: read(HOST_KEY),
     textSize: document.documentElement.dataset.text === "large" ? "large" : "normal",
   };
 }
@@ -156,7 +51,7 @@ export function localAnswers(): { resident: unknown; draft: unknown; textSize: "
  */
 export function afterSignInStep(to: string | undefined) {
   const road = trialRoad(to);
-  if (to === "/host" || (road && isDraftComplete(loadHostDraft()))) clearKey(HOST_KEY);
+  if (to === "/host" || to?.startsWith(SETUP_PATH) || (road && draftSaved())) clearKey(HOST_KEY);
   if (!to || to.startsWith("/signin")) return;
   clearKey(RESIDENT_KEY);
   if (!road?.waits || keptTrial()?.code !== road.code) forgetTrial();

@@ -1,7 +1,6 @@
 "use client";
 
 import { BellRing } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { alertsDeviceOn, alertsOn } from "@/app/alerts/actions";
@@ -10,8 +9,8 @@ import { track } from "@/lib/adapters/analytics/track";
 import { claim, notNow as rest } from "@/lib/prompts/queue";
 import { notify } from "@/lib/toast";
 import { AskCard, askNo, askYes } from "../prompts/AskCard";
+import { IosInstallSheet } from "./IosInstallSheetLazy";
 
-const IosInstallSheet = dynamic(() => import("./IosInstallSheet").then((m) => m.IosInstallSheet), { ssr: false });
 
 export type AlertsMode = "real" | "fake" | "off";
 export type AlertsAsk = {

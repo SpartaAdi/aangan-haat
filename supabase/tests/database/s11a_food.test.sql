@@ -141,6 +141,10 @@ select pg_temp.as_user('a0000000-0000-0000-0000-00000000f001');
 select lives_ok($$ select public.food_declaration_accept('11a00000-0000-0000-0000-000000000001', 'food-1') $$, 'declaration food-1 accepted');
 select is((select text_version from public.food_declaration where business_id = '11a00000-0000-0000-0000-000000000001'), 'food-1', 'logged with its version');
 do $$ begin perform public.host_agreement_accept('launch-1', 'en'); end $$; -- S12b: hosts tick the Host Agreement before publishing
+-- R4a: a page that was never live also needs the admin's yes to the page itself (r4a_become_host.test.sql proves that rule).
+reset role;
+update public.business set sent_at = now(), page_ok_at = now() where owner_id is not null;
+set local role authenticated;
 select lives_ok($$ select public.business_publish('11a00000-0000-0000-0000-000000000001') $$, 'checked number + declaration → publishes');
 select is((select status from public.business where id = '11a00000-0000-0000-0000-000000000001'), 'live', 'the food page is live');
 select throws_ok($$ select public.fssai_submit('11a00000-0000-0000-0000-000000000001', '99999999999999') $$, '55000', 'page is live', 'a live page keeps its checked number');

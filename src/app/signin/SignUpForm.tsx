@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { setLocale } from "@/i18n/actions";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { cn } from "@/lib/utils";
-import { afterSignInStep, loadHostDraft, loadResident, localAnswers, saveResident } from "@/lib/onboarding/local";
+import { afterSignInStep, dropTower, localAnswers, towerOnPhone } from "@/lib/onboarding/local";
 import { goesByItself, onKept, peekTrial, sendNow } from "@/lib/trials/kept";
 import { BLOCKS, isTower, towersInBlock, type Block } from "@/lib/society";
 import { postSignUp, saveSignUp } from "./actions";
@@ -78,7 +78,7 @@ export function SignUpForm({ name, sends = false }: { name: { first: string; las
     form.noValidate = true;
     const tower = form.elements.namedItem("tower");
     // A tower given earlier on this phone (the old questions, or a host's draft) is already chosen; it can be changed.
-    if (tower instanceof HTMLSelectElement && !tower.value) tower.value = loadResident().tower ?? loadHostDraft()?.tower ?? "";
+    if (tower instanceof HTMLSelectElement && !tower.value) tower.value = towerOnPhone();
   }, []);
 
   /** Brings the first box that needs something into the middle of the screen. */
@@ -104,7 +104,7 @@ export function SignUpForm({ name, sends = false }: { name: { first: string; las
     if (send) sendNow();
     start(async () => {
       // This box is the answer now. An older one on the phone would come back into the account with the next step.
-      if (name && loadResident().tower) saveResident({ ...loadResident(), tower: null });
+      if (name) dropTower();
       const res = await saveSignUp({
         name: name ? { first: text("first"), last: text("last"), tower } : undefined,
         adult: true,

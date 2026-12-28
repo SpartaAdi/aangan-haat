@@ -60,6 +60,14 @@ export function ClaimFlow({ token, preview, hostName }: { token: string; preview
       <Link href="/host">{t("goToPage")}</Link>
     </Button>
   );
+  // R4a: what the flyer didn't say is asked right away; it ends on "Check and send", like every new page.
+  const carryOn = (
+    <Button asChild>
+      <Link href="/onboarding/setup" data-testid="claim-carry-on">
+        {t("carryOn")}
+      </Link>
+    </Button>
+  );
   const home = (
     <Button asChild variant="secondary">
       <Link href="/">{t("home")}</Link>
@@ -78,7 +86,7 @@ export function ClaimFlow({ token, preview, hostName }: { token: string; preview
 
   switch (screen) {
     case "claimed":
-      return <Outcome icon={<CircleCheck />} tone="success" title={t("claimedTitle")} body={t("claimedBody")}>{goToPage}</Outcome>;
+      return <Outcome icon={<CircleCheck />} tone="success" title={t("claimedTitle")} body={t("claimedBody")}>{carryOn}</Outcome>;
     case "mismatch":
       return <Outcome icon={<ShieldAlert />} tone="warn" title={t("mismatchTitle")} body={t("mismatchBody")}>{ask}{problem}</Outcome>;
     case "no_phone":

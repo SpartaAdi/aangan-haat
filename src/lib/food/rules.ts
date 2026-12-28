@@ -2,6 +2,9 @@
  * S11a · Food rules shared by the app. Pure, unit-tested (rules.test.ts).
  * Locked rule 9: Aangan lists and directs; an order is placed on WhatsApp, never inside the app.
  */
+import { rupees, toPaise } from "@/lib/rules/money";
+
+export { rupees, toPaise };
 
 /** The fixed allergen chips; "none" = "None of these" and stands alone (same list as the menu_item check). */
 export const ALLERGENS = ["milk", "egg", "gluten", "peanuts", "tree_nuts", "soy", "sesame", "mustard"] as const;
@@ -11,19 +14,6 @@ export type VegMark = "veg" | "egg";
 /** The Food Seller Declaration wording in force (Host Agreement §7A). Same as private.food_declaration_version(). */
 export const DECLARATION_VERSION = "food-1";
 export const DECLARATION_LINES = 6;
-
-/** "₹250" from paise; whole rupees drop the decimals. */
-export function rupees(paise: number): string {
-  const r = paise / 100;
-  return `₹${r.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(r) ? 0 : 2, maximumFractionDigits: 2 })}`;
-}
-
-/** Typed rupees → paise, or null. Accepts "250", "250.50", "₹ 1,200". */
-export function toPaise(input: string): number | null {
-  const s = input.replace(/[₹,\s]/g, "");
-  if (!/^\d{1,6}(\.\d{1,2})?$/.test(s)) return null;
-  return Math.round(Number(s) * 100);
-}
 
 /** 14 digits, spaces allowed while typing. */
 export function cleanFssai(input: string): string | null {

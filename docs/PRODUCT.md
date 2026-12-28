@@ -18,9 +18,15 @@ adds, removes or renames a screen. **S-IA (21 Dec 2026):** checked against all 1
    used it last, Face ID / fingerprint (passkey) on a phone that has it. Then, once: name, tower (optional) and the two ticks on one screen.
 3. **Resident discovers**: Home → one search or a category chip → compact card → listing page → free trial / WhatsApp the host.
    Save with the heart; Saved tab lists them. No results → "Didn't find it?" demand box.
-4. **Host sets up**: host journey builds the page first, signs in to save → page basics (bio, timings, photos, tower) →
-   batches (days, time, seats) → add children (first name + age band) → publish (admin checks before it goes live; food also
-   needs an FSSAI number and the Food Seller Declaration).
+4. **Host sets up (R4a, 27 Dec 2026)**: 8 steps, food 9. Without an account: what do you run → name and tower → the first
+   batch or item → photos → "Host states". Then sign in, once: mobile, code, name and ticks. Then the flat → food only: "Food
+   safety" (FSSAI number and six ticks) → **Check and send** (the page as neighbours will see it, Host Agreement, "Send for
+   checking"). What someone typed or picked stays on the phone until it is saved: after Back, sign-in, a closed app or no internet.
+   Someone signed in, or with a confirmed flat, gets fewer steps, and "Step X of Y" counts only theirs.
+   **Aditya checks** the page's words ("Page is fine"), photos and flat, for food the FSSAI number too. After the last yes the
+   admin screen offers a ready WhatsApp message to the host. The host sees his note with **Go live** on Today and My page:
+   one tap, and the page is public. Then one next step: Share on WhatsApp, with Copy beside it. The database refuses "Go live"
+   while a yes is missing. Hide, open again and publish again stay one tap, without a second check.
 5. **Host's day (R2a, 25 Dec 2026).** Four tabs: **Today · Students · My page · More**. The second tab reads **Orders** for food and things made at home, **Jobs** for services, **People** for a host with two kinds of work (with a switch at the top); a host with only events has no bar yet.
    **Today is for the person, not the page:** all their pages together. First the class that runs now or next, with its notes from parents and **Mark attendance**; then Fees and Message; then **Waiting for you** (trial requests, "Neha says paid", photos not accepted, trials to finish); then the day's other classes, each with its own Mark. A kitchen leads with **To make** and Add order; services and things made at home with today's jobs or orders and Share my page. A host with classes and a kitchen sees both, and the Fees tile shows both numbers.
    **Students:** a find box, a chip for every batch, one line per student ("parent hasn't joined", "Not paid yet" only where true). A batch chip shows the batch's card: days, time, fee, seats, next class, Mark attendance, Change time, Extra class, Message, Edit.
@@ -84,6 +90,8 @@ words; friendly screens for a missing page, no internet and a screen that didn't
 _R2a (25 Dec 2026): the host's side has four tabs. Every row that moved, with its new place: `docs/plans/redesign/R2a-rows.md`._
 _R3a part 1 (26 Dec 2026): Home without questions, sign-in with the mobile first, name, tower and ticks on one screen, and a new
 weekly time that is true on every card. Every row with its new place: `docs/plans/redesign/R3a-rows.md`._
+_R4a (27 Dec 2026): becoming a host in 8 steps, "Send for checking", one "Go live". Every row with its new place:
+`docs/plans/redesign/R4a-rows.md`._
 _V2a (18 Dec 2026): look and feel only (colours, number style, CSS motion). No screen, flow, tap count or wording changed._
 Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab host bar (R2a; three tabs until 25 Dec 2026). "Guest" = signed out.
 
@@ -111,13 +119,14 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/profile/alerts` · `/flat` · `/name` · `/help` · `/legal` | Profile sub-screens | resident, host | |
 | `/profile/data` (+ `POST /profile/data/export`) · `/consents` · `/delete` | Download my data · What you agreed to · Delete my account (S12a) | resident, host | Privacy & data group on Profile; delete has a 7-day grace with "Keep my account". S13d2: What you agreed to lists each competition entry with Take back, also with every switch Off |
 | `/p/[code]/[[...slug]]` | Public listing page (S-09) | anyone | tower only, never flat number. S13e: "4.6 ★ from 12 parents" from 5 ratings, "On Aangan since…", "140 classes held" (from 10), "5 neighbours recommend" (from 5), Recommend button for a confirmed flat. Never changes any order. S13d1: "Coming up" rows for the page's events, each a link to `/event/[id]` |
-| `/onboarding/host` | Host set-up | guest, host | four short steps, then sign-in saves the draft (R4a rebuilds it) |
+| `/onboarding/host` (`?s=1` to `5`) | Set-up, before sign-in (R4a) | guest, host | kind and sort, with an example page → name, where, who for → first batch or item → photos → "Host states". Nothing leaves the phone before sign-in |
+| `/onboarding/setup` (`?s=first · photos · states · flat · food · send · sent`) | Set-up, after sign-in (R4a) | host | opens the first step that is missing; a draft from before R4a too. **Check and send** shows the page, asks about you (and when, without batches), the Host Agreement once, then "Send for checking". `sent`: what happens next. After sending the address opens My page |
 | `/welcome` · `/onboarding` · `/onboarding/resident` · `/language` | old addresses | anyone | open Home since R3a |
 | `/signin` · `/mobile` · `/email` · `/continue` · `/name` · `/consent` · `/finish` | Sign-in | guest | R3a: the mobile box is on `/signin` itself (`/signin/phone` opens it and keeps `?as=` and `?next=`). `/signin/name` holds name, tower and the ticks; `/signin/consent` only the ticks, for someone who already has a name. Firebase / reCAPTCHA code loads only here |
 | `/signin/updated` | "We've updated our terms" (S12b) | resident, host | anyone whose terms consent is `draft-1` / `pilot-1` sees it once before any signed-in screen: 5 lines, links, **I agree** (logs `launch-1` adult + terms rows) or **Not now** (signs out) |
-| `/host/agreement` | Host Agreement tick (S12b) | host | once before the first publish, and once for hosts whose page was live before S12b; 6-line summary, full text at `/host-agreement`, one box; the database refuses a publish without it. Food keeps its own §7A declaration |
+| `/host/agreement` | Host Agreement tick (S12b) | host | R4a: a new page asks it on "Check and send". This screen: once before publishing again, and once for hosts whose page was live before S12b; 6-line summary, full text at `/host-agreement`, one box; the database refuses a publish without it. Food keeps its own §7A declaration |
 | `/host-agreement` · `/ideas/disclaimer` | Host Agreement, Ideas disclaimer (S12b, `launch-1`) | guest | full English text + Hindi summary, as `/terms` |
-| `/host/today` | Host Today (S-07, R2a) | host | all pages of the person together: the class now or next (or To make, or today's jobs) with its big action · two tiles · Waiting for you · later today · next days · one question per visit · help. "Change" on the first card opens that batch |
+| `/host/today` | Host Today (S-07, R2a) | host | all pages of the person together: the class now or next (or To make, or today's jobs) with its big action · two tiles · Waiting for you · later today · next days · one question per visit · help. R4a: a page that isn't live yet stands above the day (not ready · sent for checking · something missing), then Aditya's note with Go live, then Share. "Change" on the first card opens that batch |
 | `/host/students` | **Students** (R2a), the second tab | class host | find box · batch chips (`?b=<batch>`) · one line per student · Add students · Add a batch · Excel. A tap on a student opens the **student card** (R2b): this month's fee and other unpaid months, attendance this month, the parent's WhatsApp or the join link, Edit, **Move to another batch** (same page only), Left the class, Remove from list |
 | `/host/go/[batch]` · `/host/go/page/[id]` | Shortcuts (S10d, R2a) | host | set the right page, then open Students / Edit / Extra class, or that page's My page, list, Fees, Payments, Message or Add a batch. Own pages only |
 | `/host/today/add` | old address | host | opens `/host/today/extra` (R2a) |
@@ -145,10 +154,11 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/host/message` | **Message** (R2b) | class host | one screen: what to say, the next batch chosen, the ready text, one button. `?batch=` opens that batch, `?kind=cancel` No class, `?kind=holiday` Holiday. S13g1: how many people have a free trial then is said after sending |
 | `/host/message/sent?m=` | Sent (R2b) | the host who sent it | what one message reached; WhatsApp one by one, Copy, "Class is on after all". Another host gets Message |
 | `/host/batches/[id]/time` | **Change time** (S6d, R2b) | host | Only this day · Every week; Coming up with Remove. `?cancel=1` opens Message › No class |
-| `/host` | My page | host | R2a order: a chip per page · the page's state with Share, See it, Copy link · This month · What neighbours see · Page settings (UPI ID, poster, hide / close, another page). A draft shows its check list first; S10c tower card when the page's tower ≠ the confirmed flat's |
+| `/host` | My page | host | R2a order: a chip per page · the page's state with Share, See it, Copy link · This month · What neighbours see · Page settings (UPI ID, poster, hide / close, another page). R4a: a page that isn't live shows **What's left** (only what the host still has to do, each line opens its screen), then **Being checked**, then "Go live" with Aditya's note; S10c tower card when the page's tower ≠ the confirmed flat's |
 | `/host/pages` | Your pages (several per login) | host | |
 | `/host/batches/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches | host | `/[id]`: the batch's card, its students, changes that are coming, waitlist, archive. `/host/batches` is an old address and opens `/host/students` (R2a) |
-| `/host/bio` · `/host/when` · `/host/photos` · `/host/states` · `/host/publish` · `/host/poster` | Page set-up | host | |
+| `/host/bio` · `/host/when` · `/host/photos` · `/host/states` · `/host/poster` | The page's parts | host | also from My page |
+| `/host/publish` | Publish again | host | only for a page that was live before (hidden, taken down). R4a: for a new page this address opens set-up or My page |
 | `/host/catalog` · `/item` · `/away` · `/jobs` · `/jobs/new` · `/payments` · `/share` | Services + made-at-home (S11b) | host | catalogue, Where, Away, job / order log, Share my page (`/payments` is an old address: it opens Fees with that page's chip, R2b); Today shows Add job / order · Payments · Share for these pages; `POST /host/catalog/jobs/export` = Excel |
 | `/host/food/menu` · `/menu/item` · `/fssai` · `/declaration` · `/orders` · `/orders/new` · `/payments` · `/message` · `/drop` · `/tiffin` (+ `POST /host/food/orders/export`) | Food host screens (S11a, Part F) | host | menu, FSSAI guide + number, Food Seller Declaration, order log, food Message (`/payments` is an old address: it opens Fees with that page's chip, R2b), special menu, tiffin list; Today shows Add order · Payments · Message |
 | `/tiffin/[token]` | Tiffin invite | invited resident | joins a seller's tiffin plan (S11a Part F) |
