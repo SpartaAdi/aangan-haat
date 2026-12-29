@@ -2,8 +2,8 @@ import type { Browser, Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { staysAway } from "./extra-tools";
-import { animationsDone, hasLocalSupabase, settled, untilLive } from "./helpers";
-import { addDays, crossedMidnightCheck, expectFits, notNearIstMidnight, sameUser, sql, tag, type Person } from "./phone-helpers";
+import { animationsDone, hasLocalSupabase, settled, untilLive, watchRequests } from "./helpers";
+import { addDays, crossedMidnightCheck, expectFits, layoutProblems, notNearIstMidnight, sameUser, sql, tag, type Person } from "./phone-helpers";
 import { MONTH, NAMES, TODAY, dueOf, newBatch, newDue, newPage, newStudent } from "./r2b-seed";
 
 /**
@@ -130,15 +130,19 @@ test("D-2 Today, Fees and Home use the width; below 1024 px one column as before
   for (const i of [0, 1]) expect(Math.abs(right(head) - right(await box(sums.nth(i))))).toBeLessThanOrEqual(1);
   expect((await box(kabir)).height).toBeLessThan(90);
   await expect(said).toContainText("Neha Rao");
+  // As on a phone before: no line of headings, a hairline between the two rows and none above the first. (Before anything is
+  // marked: a paid row leaves the list while it is being looked at.)
+  await p.setViewportSize({ width: 390, height: 844 });
+  await expect(p.getByTestId("fee-heads").first()).toBeHidden();
+  expect(await p.getByTestId("fees-due").getByTestId("fee-row").evaluateAll((all) => all.map((r) => getComputedStyle(r).borderTopWidth))).toEqual(["0px", "1px"]);
+  await p.setViewportSize(WIDE);
   await untilLive(kabir.getByRole("button", { name: /Mark paid/ }));
   await kabir.getByRole("button", { name: /Mark paid/ }).click();
+  const read = watchRequests(p);
   await kabir.getByRole("button", { name: "Cash", exact: true }).click();
   await expect.poll(() => dueOf(host.kid.id)).toContain("said");
   await expect.poll(() => sql(`select count(*) from public.due where business_id = '${host.biz}' and status = 'paid' and paid_method = 'cash'`)).toBe("2");
-  await p.setViewportSize({ width: 390, height: 844 });
-  await expect(p.getByTestId("fee-heads").first()).toBeHidden();
-  const over = () => p.getByTestId("fees-due").getByTestId("fee-row").evaluateAll((all) => all.map((r) => getComputedStyle(r).borderTopWidth));
-  expect(await over(), "a hairline between the rows, none above the first").toEqual(["0px", ...Array.from({ length: (await over()).length - 1 }, () => "1px")]);
+  await read(); // the list is read again after a payment: only then another address
 
   // Home: three cards in a row. (Three pages of this host's own, so it doesn't lean on what else is there.)
   for (const n of ["one", "two"]) newPage(host.id, "food", "home_food", `Kitchen ${n} ${tag()}`);
@@ -147,6 +151,7 @@ test("D-2 Today, Fees and Home use the width; below 1024 px one column as before
   await openAt(p, "/");
   const cards = p.getByTestId("feed-card");
   await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(3);
+  await animationsDone(p.getByTestId("feed"), { subtree: true }); // the first six slide in, 30 ms apart
   const cells = await p.getByTestId("feed").locator(":scope > li").evaluateAll((l) => l.slice(0, 3).map((x) => { const r = x.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; }));
   expect(cells[1]).toEqual(cells[0]);
   expect(cells[2]).toEqual(cells[0]);
@@ -300,6 +305,8 @@ test("D-6 nothing cut off at 1024 px, in Hindi with Bigger text and the longest 
   }
   sql(`update public.profile set last_mode = 'resident' where id = '${host.id}'`);
   await openAt(p, "/");
-  await expectFits(p, info, "home, 1024 px, Hindi, Bigger text");
+  // Other files' pages stand on Home too, some named with one 38-letter word that fits no column, on a phone neither.
+  const { errors } = await layoutProblems(p);
+  expect(errors.filter((e) => !/^word split across lines: "[^\s"]{30,}"/.test(e)), "home, 1024 px, Hindi, Bigger text").toEqual([]);
   await context.close();
 });
