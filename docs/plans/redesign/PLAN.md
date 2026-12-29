@@ -693,6 +693,22 @@ Same method, for a parent with two children in classes (child's day 5, fees 0.5,
 ### Desktop, above 1024 px
 The same tabs, the same words, in a rail on the left. Lists use the width: Today in two columns (classes left, waiting and fees right), Students as a list with the open student beside it, Fees as a table, Home as a three-column grid. Nothing exists only on desktop.
 
+#### Wide layout: what the plan said, what was built (R4b part 2)
+Aditya, 29 Dec 2026: take the recommendation, as long as every screen below 1024 px stays exactly as it is and nothing in level 3 is touched. No case changes a phone screen.
+
+| Where | The plan or the prototype | The real screen | Chosen, and why |
+|---|---|---|---|
+| Today, the right column | The plan: "waiting and fees right". The prototype drew the fees on the left, and "later today" on the right | The next class, the three big actions, waiting, fees, later classes | **The plan's sentence:** classes and the three actions left, waiting and fees right. A host reads the day on one side and what is open on the other |
+| Home | "A three-column grid" | A list of cards | Three columns from 1024 px. With Bigger text two, because three would cut names |
+| Students, before anybody is opened | Nothing said | The list; a tap opens the student in a sheet | The right half says "Tap a name. The fee, attendance and parent then stand here." No student opens by itself: nobody should meet a child's details they didn't ask for |
+| An open student's address | "An address opened on a phone and on a computer shows the same thing" (brief) | `?s=` opens a student, on a phone in the sheet | The address names the student while they stand beside the list, so the same address opens the same student on a phone. Opening one adds no step: Back leaves Students, as on a phone |
+| Fees | "As a table" | Rows with name, sum, line and buttons | The same rows get columns with heads: name, sum, what the parent said, buttons. No new number |
+| My page | Drawn in the prototype, not in the plan's sentence | One long column | Two columns, as drawn |
+| Mark attendance | Drawn in the prototype, not in the plan's sentence | One name under the other | More names in a row, so a class of 12 needs no scrolling. The first tap on a name does the same |
+| More, Profile, Message, set-up steps with the rail | Nothing said | One column | One readable column beside the rail. Long lines are hard to read |
+| Sheets from below | Nothing said | They slide up from the bottom edge | A window in the middle with a ✕; the same content and buttons |
+| A page opened from WhatsApp, sign-in, first set-up | "The same small button and nothing else" | One column, no bar | Unchanged in the middle, no rail: there is no bar to replace |
+
 ### Compared with Appendix A and the earlier plan
 **An honest note:** the brief asked me to open Appendix A only after writing my structure. It was in the same message, so I had seen it. I wrote the five days, the job map and the scores first and judged its ideas by the same numbers, but I can't claim a fully fresh start. `IA-replan.md` I did read only afterwards.
 

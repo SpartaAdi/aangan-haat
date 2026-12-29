@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { comingFestival } from "../../src/lib/host/festivals";
-import { extraOn, newVisit, staysAway, undoIsGone } from "./extra-tools";
+import { extraOn, frames, newVisit, staysAway, undoIsGone } from "./extra-tools";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { animationsDone, hasLocalSupabase, localEnv, settled, untilLive, watchRequests } from "./helpers";
@@ -398,10 +398,8 @@ test("R4b-8 · On but not used for a month: one offer to hide it; Keep it never 
   expect(extraOn(host.id, "fee_types")).toBe("true");
 });
 
-test("R4b-11 · the reminder waits for Undo: it can be tapped the whole time and nothing covers it; the question comes afterwards; a touch, a key or leaving keeps it away and doesn't count", async ({ browser, baseURL }) => {
-  test.setTimeout(120_000);
-  const { host, p, batch } = await busyHost(browser, baseURL!);
-  const undo = toast(p, "marked present").getByRole("button", { name: "Undo", exact: true });
+/** ★ R4b-b · `back`: marks a class and stands on Today again, a new visit. `unasked`: no question came, and it doesn't count as asked. */
+function askedLater(host: Person, p: Page, batch: string) {
   const back = async () => {
     again(batch);
     await newVisit(p);
@@ -414,6 +412,14 @@ test("R4b-11 · the reminder waits for Undo: it can be tapped the whole time and
     expect(row(host, "reminder", "count(*)"), `${why}: its 15 days have not begun`).toBe("0");
     expect(await p.evaluate(() => JSON.parse(localStorage.getItem("aangan.prompts.v1") ?? "{}").asked ?? ""), `${why}: the visit's place is free`).not.toContain("tools");
   };
+  return { back, unasked };
+}
+
+test("R4b-11 · the reminder waits for Undo: it can be tapped the whole time and nothing covers it; the question comes afterwards; a touch or leaving keeps it away and doesn't count", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const { host, p, batch } = await busyHost(browser, baseURL!);
+  const undo = toast(p, "marked present").getByRole("button", { name: "Undo", exact: true });
+  const { back, unasked } = askedLater(host, p, batch);
 
   // She changes her mind: from the first moment on Today until the line goes, a tap on Undo lands on Undo.
   await back();
@@ -423,7 +429,7 @@ test("R4b-11 · the reminder waits for Undo: it can be tapped the whole time and
     const there = await undo.evaluate((b) => { if (b.closest("[data-sonner-toast]")?.getAttribute("data-removed") === "true") return null; const r = b.getBoundingClientRect(); return { free: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), sheet: !!document.querySelector('[data-testid="tool-reminder"]') }; }, null, { timeout: 500 }).catch(() => null);
     if (there && (await undo.isVisible().catch(() => false))) expect(there, `look ${looks}`).toEqual({ free: true, sheet: false });
     looks++;
-    await p.waitForTimeout(150);
+    await frames(p, 9);
   }
   expect(looks, "Undo stood there for a while").toBeGreaterThan(10);
   await comes(p); // and only now the question
@@ -464,6 +470,24 @@ test("R4b-11 · the reminder waits for Undo: it can be tapped the whole time and
   await back();
   await comes(p);
   await expect.poll(() => row(host, "reminder", "quiet_until > now() + interval '14 days'")).toBe("t");
+});
+
+test("R4b-12 · a key, the wheel or the phone's Back keeps the reminder away too, and doesn't count", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const { host, p, batch } = await busyHost(browser, baseURL!);
+  const { back, unasked } = askedLater(host, p, batch);
+  await back();
+  await p.keyboard.press("Tab");
+  await unasked("after a key");
+  await back();
+  await p.evaluate(() => void document.body.dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY: 40 })));
+  await unasked("after the wheel");
+  await back();
+  await p.evaluate(() => history.back()); // Leaving without a touch: the swipe from the edge.
+  await expect(p.getByTestId("host-today")).toHaveCount(0);
+  await unasked("after Back");
+  await back();
+  await comes(p); // the check itself finds a question that is there
 });
 
 test("R4b-9 · Today never grows: with every tool On it has the same words, the same buttons and the same height", async ({ browser, baseURL }) => {

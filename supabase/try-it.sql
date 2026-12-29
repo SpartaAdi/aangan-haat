@@ -3,9 +3,10 @@
 -- 1. It stops unless this is that database: only there supabase/preview-seed.sql has made "sample-host-1".
 -- 2. It empties every page, class, order, message and request, and removes the invented people.
 -- 3. It makes them again: invented names, addresses at @example.invalid (nobody can sign in as them) and mobiles
---    that start with 61000, which India has given to nobody as far as we know. No UPI ID, so nobody can pay anyone.
+--    that start with 61000; we never call or message them. No UPI ID, so nobody can pay anyone.
 -- 4. The account that signed in last becomes "Meera Iyer": she teaches Kathak and is Tara's parent, so one phone can do
 --    all six tasks without signing out. Nobody signed in yet: the pages are there, Meera isn't; it says so.
+-- No consent record is made up: the database takes a parent's yes for a child only from the app itself, and that stays so.
 -- Safe to run as often as you like. Class times are set around the moment it runs.
 \set ON_ERROR_STOP on
 begin;
@@ -20,7 +21,8 @@ begin
   end if;
 end $$;
 
-truncate public.business, public.demand_request, public.help_request, public.grievance, public.idea, public.host_extra, public.rate_hit, public.updates_seen cascade;
+set local client_min_messages = warning; -- it would name fifty tables
+truncate public.business, public.demand_request, public.help_request, public.grievance, public.idea, public.host_extra, private.rate_hit, private.updates_seen cascade;
 delete from auth.users where email like '%@example.invalid';
 
 commit;
@@ -46,6 +48,8 @@ declare
   -- The class a host marks began about 20 minutes ago; Tara's art class starts in an hour. Never past midnight.
   t0 timestamp := greatest(date_trunc('day', now_ist), least(date_trunc('hour', now_ist) + interval '5 min' * floor(extract(minute from now_ist) / 5) - interval '20 min', date_trunc('day', now_ist) + interval '22 hours'));
   hm text := 'HH24:MI';
+  -- Beginners meets today, on Monday and on Thursday, so "no class on Monday" is one of the three days offered.
+  days int[] := (select array_agg(distinct x order by x) from unnest(array[extract(isodow from now_ist)::int, 1, 4]) x);
 begin
   select id into me from auth.users where email not like '%@example.invalid' order by last_sign_in_at desc nulls last limit 1;
 
@@ -76,7 +80,7 @@ begin
 
   -- Task 6: tonight's food.
   insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states, host_states_at, status, published_at, fssai_no, fssai_status)
-  values ((select id from person where n = 3), 'food', 'meals', 'Sunita''s Kitchen (sample)', 'tower', (select id from public.tower where code = 'B14'), '{everyone}',
+  values ((select id from person where n = 3), 'food', 'healthy_meals', 'Sunita''s Kitchen (sample)', 'tower', (select id from public.tower where code = 'B14'), '{everyone}',
           'Dal, sabzi and rotis, cooked at home. An invented page, for trying the app.', 'Dinner 7 to 9 PM', '{smoke_free}', now(), 'live', now(), '10000000000000', 'checked')
   returning id into biz;
   insert into public.food_declaration (business_id, accepted_by, text_version) values (biz, (select id from person where n = 3), 'food-1');
@@ -85,7 +89,7 @@ begin
 
   -- Task 4: the art class Tara goes to.
   insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, host_states, host_states_at, status, published_at)
-  values ((select id from person where n = 2), 'class', 'art', 'Rang Art Class (sample)', 'tower', (select id from public.tower where code = 'B9'), '{5-7}',
+  values ((select id from person where n = 2), 'class', 'art_craft', 'Rang Art Class (sample)', 'tower', (select id from public.tower where code = 'B9'), '{5-7}',
           'Drawing and colours in a small group. An invented page, for trying the app.', '{smoke_free}', now(), 'live', now())
   returning id into biz;
   insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
@@ -106,7 +110,6 @@ begin
   insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
   values (biz, '6100000001', 'Meera Iyer', 'Tara', '5-7', me, 'parent_confirmed') returning id into stu;
   insert into public.enrollment (batch_id, student_id, joined_on, status) values (bat, stu, first_day, 'active') returning id into enr;
-  insert into public.consent (profile_id, purpose, granted, text_version, locale, subject_ref) values (me, 'child_data', true, 'child-5', 'en', stu);
   insert into public.due (business_id, enrollment_id, period, base, amount, status, paid_method, marked_at)
   values (biz, enr, first_day, 1200, 1200, 'paid', 'upi', first_day + interval '4 days'), (biz, enr, month1, 1200, 1200, 'paid', 'upi', greatest(month1 + interval '2 days', now() - interval '1 hour'));
 
@@ -116,7 +119,7 @@ begin
           'Kathak for beginners, small groups. An invented page, for trying the app.', '{smoke_free}', now(), 'live', now(), true)
   returning id into biz;
   insert into public.batch (business_id, name, days, start_time, end_time, age_band, capacity, fee_amount, fee_cycle)
-  values (biz, 'Beginners', '{1,2,3,4,5,6,7}', to_char(t0, hm), to_char(t0 + interval '60 min', hm), '5-7', 14, 1500, 'monthly')
+  values (biz, 'Beginners', days, to_char(t0, hm), to_char(t0 + interval '60 min', hm), '5-7', 14, 1500, 'monthly')
   returning id into bat;
   for p in
     select * from (values (1, 'Kiara', 11, true), (2, 'Diya', 12, true), (3, 'Riya', 13, false), (4, 'Aarav', 14, true), (5, 'Kabir', 15, false), (6, 'Myra', 16, true),
@@ -130,9 +133,10 @@ begin
     insert into public.due (business_id, enrollment_id, period, base, amount, status, paid_method, marked_by, marked_at)
     values (biz, enr, first_day, 1500, 1500, 'paid', 'upi', me, first_day + interval '4 days'),
            (biz, enr, month1, 1500, 1500, case when p.paid then 'paid' else 'due' end, case when p.paid then 'cash' end, case when p.paid then me end, case when p.paid then greatest(month1 + interval '2 days', now() - interval '1 hour') end);
-    -- The last five classes were marked.
+    -- The classes of the last three weeks were marked.
     insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, marked_by, marked_at)
-    select bat, enr, stu, today - d, case when (d + p.n) % 7 = 0 then 'absent' else 'present' end, me, (today - d) + time '19:00' from generate_series(1, 5) d;
+    select bat, enr, stu, today - d, case when (d + 3 * p.n) % 11 = 0 then 'absent' else 'present' end, me, (today - d) + time '19:00' from generate_series(1, 21) d
+     where extract(isodow from today - d)::int = any(days) and today - d >= first_day;
     if p.child = 'Diya' then
       insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to, reason, created_by)
       values (biz, bat, enr, stu, 'absent', today, today, 'sick', (select id from person where n = p.parent));

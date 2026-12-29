@@ -1,29 +1,62 @@
 # Try it with a neighbour · 15 minutes each
 
-**When:** after the last build run, R4b (Aditya, 24 Dec 2026). The steps below are written for the prototype. R4b rewrites them for the built app, with test data, before anyone is asked.
+**The real, built app, with invented people.** Walked through by script on 29 Dec 2026: all six tasks, English and Hindi, on both phone types, twice in a row with a fresh start in between.
 
 **Who:** 3 to 5 people. At least one who runs something from home, one parent, one older person who mainly uses WhatsApp. One at a time.
-**You need:** your phone with the prototype open, and this page.
+**You need:** your phone, internet, and this page.
 
-**Before each person:** tap **Restart** at the top. Ask which language they use at home, and set it with **हिं A+**. Keep the first look (Courtyard). Don't show the other looks.
+## Open it (once, the day before)
 
-**Say this first:** "यह असली ऐप नहीं है, नमूना है। मैं ऐप को जाँच रहा/रही हूँ, आपको नहीं। जो सोच रहे हैं, बोलते जाइए।"
-*"This isn't the real app, it's a sample. I'm testing the app, not you. Please think aloud."*
+1. On your phone, open this address in a normal browser tab and save it as a bookmark:
+   **https://aangan-haat-git-claude-cool-knuth-gsmn3q-spartaadis-projects.vercel.app**
+2. **Profile → Sign in → Continue with email.** Type the email you use for Supabase. The test app can send mail to that address only, about twice an hour.
+3. Type the 6-digit code. Any name and tower will do. Tap the two boxes. At the mobile number: **Skip for now**.
+4. Do a **Fresh start** (below). You are now **Meera Iyer**, who teaches Kathak and is Tara's mother.
+
+You stay signed in. **No neighbour needs a mobile number, a code or an account.** They use your phone.
+
+> **Not tested by a person yet:** the mail with the code. Nobody has signed in on this test app before, and I can't receive your mail. No mail after two minutes? Look in Spam, then tell me. Don't use the real app instead.
+
+## Fresh start (before every person, about a minute)
+
+1. GitHub app or github.com → **aangan-haat → Actions → Try it · fresh start → Run workflow → Run workflow**.
+2. Wait for the green tick.
+3. In the test app open **Today** again (pull the page down, or tap the bookmark). It says **Now** and **Beginners · 12 students · Not marked**.
+
+Class times are set around the moment you press the button, so press it just before the person starts, not hours before. A red cross that says "asleep": open supabase.com → **aangan-preview → Restore project**, wait for "Healthy", press again.
+
+## What can't happen
+
+- **It can't reach the live app.** The test app knows one database, *aangan-preview*, and no address of the real one. The fresh start stops by itself on any other database.
+- **It costs ₹0.** Vercel's free previews and Supabase's free plan.
+- **Nobody is real:** 12 parents, 13 children, 3 other hosts, all invented, no UPI ID.
+- **One thing you must watch: WhatsApp.** The numbers are invented too, but a stranger could own one. If a person taps a WhatsApp button and WhatsApp opens, **don't press Send.** Go back.
+
+## Before each person
+
+Fresh start. Ask which language they use at home and set it with **हिं A+** (there is also Bigger text). For tasks 1 to 3 the phone shows **Today**. For 4 and 6 tap **Resident** at the top first. For 5 open the link yourself.
+
+**Say this first:** "यह असली ऐप है, पर नाम सब बनाए हुए हैं। कुछ बिगड़ेगा नहीं। मैं ऐप को जाँच रहा/रही हूँ, आपको नहीं। जो सोच रहे हैं, बोलते जाइए।"
+*"This is the real app, but every name in it is made up. You can't break anything. I'm testing the app, not you. Please think aloud."*
 
 **Then be quiet.** No hints, no pointing, no "try up there". If they are stuck for a full minute, say "कोई बात नहीं, अगला करते हैं" and go on. Count that as *gave up*.
 
 ## The six tasks
 
-| | Open as | Say it like this | They did it when |
-|---|---|---|---|
-| **1** | Class host | "आप डांस सिखाती हैं। आज की क्लास में Kiara नहीं आई। हाज़िरी लगाइए।" · *You teach dance. Kiara is missing today. Mark attendance.* | "10 present · 2 absent" is on the screen (Diya is the second: her parent had already written "sick") |
-| **2** | Class host | "Riya की मम्मी ने अभी कैश दिया। लिख लीजिए।" · *Riya's mother just paid in cash. Note it.* | Riya has left the "Not paid yet" list |
-| **3** | Class host | "सोमवार को Beginners की क्लास नहीं होगी। सबको बताइए।" · *No Beginners class on Monday. Tell everyone.* | "Sent in the app to 9 parents" |
-| **4** | Parent | "Riya को बुख़ार है, आज नहीं जाएगी। टीचर को बताइए।" · *Riya has a fever and isn't going today. Tell the teacher.* | "Absent today · Sent to Meera" |
-| **5** | WhatsApp link | "पड़ोसी ने यह लिंक भेजा। बेटी 6 साल की है। पहली क्लास फ़्री में बुक कीजिए।" · *A neighbour sent this link. Your daughter is 6. Book the free first class.* | "Request sent". Any mobile number and any 6 digits work |
-| **6** | Parent | "आज रात के लिए घर का खाना ढूँढिए।" · *Find home-cooked food for tonight.* | A kitchen's page is open |
+| | Start here | Say it like this | They did it when the phone shows | Fewest taps |
+|---|---|---|---|---|
+| **1** | Today | "आप डांस सिखाती हैं। आज की क्लास में Kiara नहीं आई। हाज़िरी लगाइए।" · *You teach dance. Kiara is missing today. Mark attendance.* | **10 present · 2 absent** · 10 आए · 2 नहीं आए (Diya is the second: her parent had already written "sick") | 3 |
+| **2** | Today | "Riya की मम्मी ने अभी कैश दिया। लिख लीजिए।" · *Riya's mother just paid in cash. Note it.* | **Riya · ₹1,500 paid in cash**, and Riya has left "Not paid yet" · पेमेंट बाकी | 3 |
+| **3** | Today | "सोमवार को Beginners की क्लास नहीं होगी। सबको बताइए।" · *No Beginners class on Monday. Tell everyone.* (On a Monday say "गुरुवार", *Thursday*) | **Sent in the app to 9 parents** · ऐप में 9 माता-पिता को भेजा, with Monday's date above | 4 |
+| **4** | Resident → Home | "आपकी बेटी Tara को बुख़ार है, आज नहीं जाएगी। टीचर को बताइए।" · *Your daughter Tara has a fever and isn't going today. Tell the teacher.* | **Absent today · Sent to Asha** · आज नहीं आएँगे · Asha को भेज दिया. "Sick" is optional | 2 |
+| **5** | The bookmark's address with **/p/dance2** at the end | "पड़ोसी ने यह लिंक भेजा। Tara 6 साल की है। पहली क्लास फ़्री में बुक कीजिए।" · *A neighbour sent this link. Tara is 6. Book the free first class.* | **Request sent** · रिक्वेस्ट भेज दी | 3 |
+| **6** | Resident → Home | "आज रात के लिए घर का खाना ढूँढिए।" · *Find home-cooked food for tonight.* | **Sunita's Kitchen** is open, with its menu | 2 |
+
+The address for task 5: https://aangan-haat-git-claude-cool-knuth-gsmn3q-spartaadis-projects.vercel.app/p/dance2
 
 A person who doesn't run anything can still do 1 to 3; it shows if a beginner understands the host side. If time is short: 1, 4 and 5.
+
+The yellow line "One question about a class" on Home belongs there: the app asks a parent to agree before it keeps anything about a child. If they open it, let them read. Note what they say.
 
 **At the end, ask three things:** "सबसे मुश्किल क्या लगा?" (*What was hardest?*) · Point at **Extra tools** in More: "यह क्या होगा?" (*What do you think this is?*) · Point at **Resident** at the top: "इसे दबाने से क्या होगा?" (*What happens if you press this?*)
 
@@ -41,7 +74,7 @@ Write **✓** did it · **H** needed help · **✗** gave up, and their own word
 
 ## What the result means (my suggestion, not a rule)
 
-- **Build it:** every task was done without help by all but one person at most, and nobody gave up on 1, 4 or 5.
+- **Go on:** every task was done without help by all but one person at most, and nobody gave up on 1, 4 or 5.
 - **Change first:** two or more people needed help or gave up on the *same* task. I change that part, you show it again, then you decide.
 - **Stop and talk:** the older person gives up on three or more tasks.
 - One person's trouble on one task is a note, not a reason to change.
