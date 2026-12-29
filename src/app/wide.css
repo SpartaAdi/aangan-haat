@@ -207,6 +207,9 @@
     font-size: var(--text-small);
     font-weight: 600;
   }
+  .fee-table > .fee-heads + li {
+    border-top-width: 1px;
+  }
   .fee-table [data-testid="fee-open"] {
     display: grid;
     grid-column: 1 / 4;
@@ -313,6 +316,10 @@
 .fee-heads,
 .beside-hint {
   display: none;
+}
+/* Under a line that isn't there, the first row has no hairline above it. */
+.fee-heads + li {
+  border-top-width: 0;
 }
 @keyframes aangan-window-in {
   from {

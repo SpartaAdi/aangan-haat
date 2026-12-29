@@ -8,7 +8,7 @@ import { InstallPrompt } from "../InstallPrompt";
 
 // Each card downloads only when it is its turn to ask.
 const AlertsCard = dynamic(() => optional(import(/* webpackChunkName: "alerts" */ "../alerts/AlertsCard").then((m) => m.AlertsCard)), { ssr: false });
-const PasskeyOffer = dynamic(() => optional(import(/* webpackChunkName: "offer" */ "../PasskeyOffer").then((m) => m.PasskeyOffer)), { ssr: false });
+const PasskeyOffer = dynamic(() => optional(import("../PasskeyOffer").then((m) => m.PasskeyOffer)), { ssr: false });
 
 /**
  * R1 · The one place where a screen may ask something: the end of the first screen of Today or Home (PLAN.md §12).

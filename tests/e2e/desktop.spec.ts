@@ -137,6 +137,8 @@ test("D-2 Today, Fees and Home use the width; below 1024 px one column as before
   await expect.poll(() => sql(`select count(*) from public.due where business_id = '${host.biz}' and status = 'paid' and paid_method = 'cash'`)).toBe("2");
   await p.setViewportSize({ width: 390, height: 844 });
   await expect(p.getByTestId("fee-heads").first()).toBeHidden();
+  const over = () => p.getByTestId("fees-due").getByTestId("fee-row").evaluateAll((all) => all.map((r) => getComputedStyle(r).borderTopWidth));
+  expect(await over(), "a hairline between the rows, none above the first").toEqual(["0px", ...Array.from({ length: (await over()).length - 1 }, () => "1px")]);
 
   // Home: three cards in a row. (Three pages of this host's own, so it doesn't lean on what else is there.)
   for (const n of ["one", "two"]) newPage(host.id, "food", "home_food", `Kitchen ${n} ${tag()}`);
