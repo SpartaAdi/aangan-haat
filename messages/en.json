@@ -2959,6 +2959,7 @@
     "seeAll": "See all tips",
     "tipMore": "More",
     "tipLess": "Less",
+    "tipOk": "OK",
     "moreTips": "Tips for your page",
     "moreTipsNote": "Short, practical ideas",
     "tipsEmptyCta": "Back to my page"
@@ -4441,6 +4442,7 @@
     },
     "photo": {
       "sending": "Sending photo {n} of {total}…",
+      "sent": "{n, plural, one {Photo sent} other {# photos sent}}",
       "failed": "{n, plural, one {1 photo isn''t} other {# photos aren''t}} sent yet. They are safe on this phone.",
       "again": "Try again"
     },

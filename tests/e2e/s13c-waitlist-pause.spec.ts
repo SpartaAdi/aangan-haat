@@ -36,8 +36,13 @@ const codeFiles = () =>
   );
 /** A page's source without those exact names. Everything else stays: text, links, and the data inside its scripts. */
 const withoutCodeFiles = (source: string, names = codeFiles()) => names.reduce((s, name) => s.replaceAll(name, "[code file]"), source);
+/**
+ * Record ids are random: "1507" can stand in one by chance. Only a complete id goes (8-4-4-4-12), as in r3a-trial.spec.ts,
+ * and nothing else (Aditya, 28 Dec 2026; this one test only). "S13c-13 proof" shows what is still found.
+ */
+const withoutRecordIds = (source: string) => source.replace(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/g, "[id]");
 /** Neha's flat is A3-1507: the number may stand nowhere in what the host's phone gets. */
-const expectNoFlat = (source: string) => expect(withoutCodeFiles(source)).not.toContain("1507");
+const expectNoFlat = (source: string) => expect(withoutRecordIds(withoutCodeFiles(source))).not.toContain("1507");
 
 let host: Person;
 let neha: Person;
@@ -152,6 +157,11 @@ test.describe("S13c · Waitlist and pause", () => {
     expect(withoutCodeFiles(tag, [chance])).not.toContain("1507");
     for (const found of [`${tag}A3-1507`, `${tag}<script>self.__next_f.push([1,"A3-1507"])</script>`, `<a href="/static/chunks/A3-1507.js">`, `<script src="/_next/static/chunks/other-c651111599e1507b.js">`])
       expect(withoutCodeFiles(found, [chance]), found).toContain("1507");
+    // A record id that holds the number by chance is not a flat; the number beside it, alone, or in the page's data is.
+    const id = "3f1507ab-1507-4c1e-9d15-0715071507ab";
+    expectNoFlat(`<li data-batch="${id}">Juniors</li><script>self.__next_f.push([1,"{\\"id\\":\\"${id}\\"}"])</script>`);
+    for (const found of [`<li data-batch="${id}">${id}A3-1507</li>`, `<li data-batch="${id}">1507</li>`, `<script>self.__next_f.push([1,"{\\"id\\":\\"${id}\\",\\"flat\\":\\"1507\\"}"])</script>`])
+      expect(() => expectNoFlat(found), found).toThrow("1507");
   });
 
   test("S13c-13 · the host sees first names and the age group, never the flat; the number only after Offer seat; Enrol asks when full", { tag: "@critical" }, async () => {

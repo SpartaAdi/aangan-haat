@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { AFTER_UNDO_MS } from "../../src/components/aangan/tools/when-quiet";
 import type { Tool } from "../../src/lib/host/tools";
 import { settled } from "./helpers";
 import { sql } from "./phone-helpers";
@@ -32,6 +33,16 @@ export async function neverNamed(page: Page, who: string, tool: "levels_badges" 
   const keys = sql(`set role authenticated; select set_config('request.jwt.claims', '{"sub":"${who}","role":"authenticated"}', false); select string_agg(k, ',') from jsonb_object_keys(public.host_extras()) k`).split("\n").at(-1)!.split(",");
   expect(keys).toContain("waitlist");
   expect(keys).not.toContain(tool);
+}
+
+/**
+ * ★ R4b-b · After Mark attendance the reminder waits until "2 marked present · Undo" has gone (5 seconds), and then a
+ * moment more (AFTER_UNDO_MS). Whoever proves that it stays away must first wait that long, or the check sees nothing.
+ */
+export async function undoIsGone(page: Page) {
+  await page.mouse.move(2, 2); // A pointer resting on the message stops its clock; a finger doesn't rest there.
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 15_000 });
+  await page.waitForTimeout(AFTER_UNDO_MS + 300);
 }
 
 /**

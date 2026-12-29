@@ -2,3 +2,4 @@
 export { claim } from "@/lib/prompts/queue";
 export { ReminderSheet } from "./ReminderSheet";
 export { ToolCard } from "./ToolCard";
+export { whenQuiet } from "./when-quiet";

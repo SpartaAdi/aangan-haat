@@ -7,8 +7,9 @@
  * Never in here: consent, "Is that you?", the updated terms, safety, a cancelled class, an unsent mark.
  * R4b · "tools" is any question about an extra tool. Here it only takes the visit's place; how long a tool rests after
  * "Not now" is kept with the account (host_extra), so it is the same on every phone.
+ * "tip" (./tip.ts) asks nothing, but it takes the same one place.
  */
-export type PromptId = "alerts" | "install" | "passkey" | "tools";
+export type PromptId = "alerts" | "install" | "passkey" | "tools" | "tip";
 /** What stands on the screen: the card, and for a tool which one, so that two tools never ask in one visit. */
 type Card = PromptId | `tools:${string}`;
 export type Memory = { days: number; day: string; asked?: Card | "live"; quiet?: number; no: Partial<Record<PromptId, [times: number, until: number]>> };
@@ -19,7 +20,7 @@ export const VISIT_MS = 30 * 60_000;
 /** "Put Aangan on your home screen" waits for the third day someone opens the app. */
 export const INSTALL_FROM_DAY = 3;
 /** Days of rest after the first "Not now". The second is the last. */
-const REST: Record<PromptId, number> = { alerts: 30, install: 30, passkey: 60, tools: 30 };
+const REST: Record<Exclude<PromptId, "tip">, number> = { alerts: 30, install: 30, passkey: 60, tools: 30 };
 export const MAX_NO = 2;
 
 export const empty = (): Memory => ({ days: 0, day: "", no: {} });
@@ -41,14 +42,14 @@ export const asked = (m: Memory, id: Card, now: number): Memory => ({ ...m, aske
 /** A tap keeps the visit (and its quiet) going. */
 export const tapped = (m: Memory, now: number): Memory => ((m.quiet ?? 0) > now ? { ...m, quiet: now + VISIT_MS } : m);
 /** "Not now". `counts` = false: the person said yes but didn't finish (closed the install steps): only a rest. */
-export const saidNo = (m: Memory, id: PromptId, now: number, counts = true): Memory => ({
+export const saidNo = (m: Memory, id: keyof typeof REST, now: number, counts = true): Memory => ({
   ...m,
   no: { ...m.no, [id]: [(m.no[id]?.[0] ?? 0) + (counts ? 1 : 0), now + REST[id] * DAY] },
 });
 
 // The phone's own storage; without it (private mode) this page's memory, so there is still only one card.
 let here: Memory | null = null;
-function read(): Memory {
+export function read(): Memory {
   try {
     const m = JSON.parse(localStorage.getItem(KEY) ?? "null") as Memory | null;
     if (m && typeof m.days === "number" && m.no && typeof m.no === "object") return m;
@@ -57,7 +58,7 @@ function read(): Memory {
   }
   return here ?? empty();
 }
-function write(before: Memory, m: Memory) {
+export function write(before: Memory, m: Memory) {
   if (m === before) return;
   here = m;
   try {
@@ -100,7 +101,7 @@ export function claim(id: PromptId, tool?: string): boolean {
   return true;
 }
 
-export function notNow(id: PromptId, counts = true): void {
+export function notNow(id: keyof typeof REST, counts = true): void {
   const m = read();
   write(m, saidNo(m, id, Date.now(), counts));
 }

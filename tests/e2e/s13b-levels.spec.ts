@@ -135,6 +135,10 @@ test.describe("S13b · Levels and badges", () => {
 
   test("S13b-3 · the offer after 4 marked classes: Not now, later Turn on → the level list", async () => {
     const h = host.page;
+    // While the tool is Off its row says who will see a level (R4b part 1 had left this line without a check).
+    await h.goto("/host/more/tools");
+    await expect(h.getByTestId("tool-levels_badges")).toHaveAttribute("data-on", "false");
+    await expect(h.getByTestId("tool-levels_badges")).toContainText("Only the child's own parent sees it");
     await h.goto(`/host/batches/${batchId}`);
     await expect(h.getByTestId("offer-levels_badges")).toContainText("Track each student's level?");
     await h.getByTestId("offer-not-now").click();
