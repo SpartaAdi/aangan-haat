@@ -16,7 +16,7 @@ export type { RosterBatch };
 
 // Sheets load on first open: the roster screen itself stays small on a ₹12k phone.
 // The sheet library (Vaul) loads on first use, so the roster stays under the 170 KB budget.
-const ConfirmSheet = onTap(() => import("@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet));
+const ConfirmSheet = onTap(() => import(/* webpackChunkName: "sure" */ "@/components/aangan/ConfirmSheet").then((m) => m.ConfirmSheet));
 
 export function RosterView({ batch, rows }: { batch: RosterBatch; rows: Omit<StudentItem, "batch">[] }) {
   const t = useTranslations("roster");

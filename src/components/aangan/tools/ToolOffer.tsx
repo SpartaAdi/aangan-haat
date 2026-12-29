@@ -31,7 +31,7 @@ export function useAsk(who: string): typeof import("./ask") | null {
   const [ask, setAsk] = useState<typeof import("./ask") | null>(null);
   useEffect(() => {
     let here = true;
-    import("./ask").then((m) => here && m.claim("tools", who) && setAsk(m), () => {});
+    import(/* webpackChunkName: "ask" */ "./ask").then((m) => here && m.claim("tools", who) && setAsk(m), () => {});
     return () => {
       here = false;
     };

@@ -91,7 +91,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <TopBar main title={title} action={<ModePill account={account} />} />
-      <main className="tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+      <main className="people tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <WorkSwitch at={null} />
         {removed > 0 && (
           <p className="rounded-card bg-sand p-3 text-small text-ink-2" data-testid="children-removed">
@@ -103,6 +103,8 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         ) : (
           <StudentsList batches={list} items={items} strips={strips} start={list.some((x) => x.id === b) ? b! : null} card={items.some((i) => i.row.enrollment_id === s) ? s : null} />
         )}
+        {/* R4b: on a wide screen the tapped student stands beside the list (./Beside); until then this says so. */}
+        {items.length > 0 && <p className="beside-hint" data-testid="beside-hint">{ts("beside")}</p>}
         {(batches.length > 0 || counts.some((n) => n > 0)) && (
           <footer className="space-y-1 border-t border-line pt-3">
             {batches.length > 0 &&

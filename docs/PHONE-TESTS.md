@@ -523,3 +523,16 @@ Step 148 comes from the audit (run 1). **Before 149:** on your iPhone, in the in
 | 224 | A person who reads Hindi, हिं + Bigger text, outside in the sun | Show **एक्स्ट्रा टूल**. Point at three lines: what would this do for you? | They can say it for all three. No line is cut off. |
 | 225 | A host with a food page | Turn on **Tiffin list** and **Special menu**. Put the phone down, then find both without going to More. | Tiffin list under **Orders**, Special menu on **My page**. |
 | 226 | You, on every page that existed before this release | Look for what you used before: Poster on **My page**, Discounts and Pause on the student's card, second class in **Extra class**. | All still there, nothing to turn on again. |
+
+### R4b part 2 · Computer, poster, tip and the neighbour test (steps 227–234; iPhone, the borrowed Android, a computer, a printer)
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 227 | You, on a computer, as a host | Open Aangan in a wide window. Go through **Today · Students · Fees · My page**. Then make the window slowly as narrow as a phone. | Wide: the four names stand on the left, two columns beside them. Narrow: they move to the bottom and everything looks as on your phone. Never both, never neither. |
+| 228 | A tablet, if a neighbour has one | Open Aangan, turn the tablet on its side and back. | On its side, a large one shows the names on the left; upright they are at the bottom. What you had typed is still there. |
+| 229 | A host with 10 or more students, on a computer | "Three parents just paid. Note it, and look when each child was last here." Say nothing else. | They open one student after the other beside the list, without going back in between. Note where they stop. |
+| 230 | iPhone and Android, one hand | Host → **My page → Poster**. Print it on plain A4 or A5, once in English, once in Hindi. Hang it up and scan it from one step away, by day and under the lobby light. | One page, nothing cut off, no tabs on the paper. Both phones open your page. |
+| 231 | iPhone, host, after a real class | **Mark attendance**, save, then keep your thumb near **Undo** and don't touch anything. | "2 marked present · Undo" stands there alone. Only after it has gone may one small question come. If you touch anything first, none comes. |
+| 232 | iPhone, a new host, slow mobile data | Set-up with two photos, then sign in. Tap **MyGate screenshot** the moment the photos have arrived. | The button does what it says at the first tap. "2 photos sent" stays, nothing jumps under your finger. |
+| 233 | You, first in **Admin → Tips** (publish one), then as a host on a day without a class | Open **Today** in the evening. Tap **OK**. Look again the next days. | One tip at the end of Today, short and useful. After OK no tip for 15 days. With a class within the hour there is none. |
+| 234 | 3 to 5 neighbours, one at a time | The six tasks in `docs/plans/redesign/TRY-IT.md`. | The table there says what counts as done. |

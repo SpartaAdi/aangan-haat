@@ -98,10 +98,17 @@ export function shortPageUrl(origin: string, code: string): string {
 export function posterNameSize(name: string): number {
   const n = [...name.trim()].length;
   if (n <= 14) return 11;
-  if (n <= 24) return 9;
-  if (n <= 40) return 7.5;
-  return 6.2;
+  if (n <= 20) return 9;
+  if (n <= 34) return 7;
+  if (n <= 46) return 6.2;
+  return 5.4;
 }
+
+/** The QR code's box on the poster, in the same measure: a little smaller the more lines the name takes. 5.6 cm on A5 at the least. */
+export const posterQrSize = (name: string) => {
+  const size = posterNameSize(name);
+  return size > 9 ? 46 : size > 8 ? 42 : 38;
+};
 
 /** Public file addresses in the space-photos bucket (no Vercel image service involved). */
 export function photoUrl(supabaseUrl: string, businessId: string, photoId: string, size: "large" | "small"): string {

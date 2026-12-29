@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { AFTER_UNDO_MS } from "../../src/components/aangan/tools/when-quiet";
 import type { Tool } from "../../src/lib/host/tools";
 import { settled } from "./helpers";
 import { sql } from "./phone-helpers";
@@ -35,6 +36,37 @@ export async function neverNamed(page: Page, who: string, tool: "levels_badges" 
 }
 
 /**
+ * ★ R4b-b · After Mark attendance the reminder waits until "2 marked present · Undo" has gone (5 seconds), and then a
+ * moment more (AFTER_UNDO_MS). Whoever proves that it stays away must first wait that long, or the check sees nothing.
+ */
+export async function undoIsGone(page: Page) {
+  await page.mouse.move(2, 2); // A pointer resting on the message stops its clock; a finger doesn't rest there.
+  await page.evaluate(() => void delete (window as unknown as { quietSince?: number }).quietSince);
+  await page.waitForFunction(
+    (quiet) => {
+      const w = window as unknown as { quietSince?: number };
+      if (document.querySelector("[data-sonner-toast]")) w.quietSince = undefined; // a new line: count again
+      else w.quietSince ??= performance.now();
+      return w.quietSince !== undefined && performance.now() - w.quietSince > quiet;
+    },
+    AFTER_UNDO_MS + 300,
+    { timeout: 20_000 },
+  );
+}
+
+/** Waits until the screen has been drawn `n` more times. */
+export const frames = (page: Page, n: number) =>
+  page.evaluate(
+    (count) =>
+      new Promise<void>((done) => {
+        let left = count;
+        const frame = () => (--left ? requestAnimationFrame(frame) : done());
+        requestAnimationFrame(frame);
+      }),
+    n,
+  );
+
+/**
  * An offer or the reminder does NOT come. Its code loads after the screen is up, and only when there is a reason, so one
  * look right after loading proves nothing (28 Dec 2026: the check stayed green with the fault built in). Five looks,
  * counted in drawn frames: a slow machine draws slower and so looks later.
@@ -43,14 +75,7 @@ export async function staysAway(what: Locator, why?: string) {
   const page = what.page();
   await settled(page);
   for (let look = 0; look < 5; look++) {
-    await page.evaluate(
-      () =>
-        new Promise<void>((done) => {
-          let left = 18;
-          const frame = () => (--left ? requestAnimationFrame(frame) : done());
-          requestAnimationFrame(frame);
-        }),
-    );
+    await frames(page, 18);
     await expect(what, why).toHaveCount(0);
   }
 }

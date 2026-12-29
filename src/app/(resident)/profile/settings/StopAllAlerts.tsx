@@ -22,7 +22,7 @@ export function StopAllAlerts({ mode, publicKey }: { mode: AlertsMode; publicKey
     try {
       const r = await slowGuard(updateChoice({ purpose: "alerts", granted: false }), slow).catch(() => ({ ok: false as const }));
       if (!r.ok) return void notify(t("failed"));
-      const [{ pushAdapterFor }, { rememberAlertsOn }] = await Promise.all([import("@/lib/adapters/push"), import("@/components/aangan/alerts/AlertsCard")]);
+      const [{ pushAdapterFor }, { rememberAlertsOn }] = await Promise.all([import(/* webpackChunkName: "alerts" */ "@/lib/adapters/push"), import(/* webpackChunkName: "alerts" */ "@/components/aangan/alerts/AlertsCard")]);
       const adapter = pushAdapterFor(mode, publicKey);
       const sub = adapter ? await adapter.current().catch(() => null) : null;
       if (adapter && sub) {

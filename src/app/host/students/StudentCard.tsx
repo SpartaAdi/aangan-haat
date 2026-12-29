@@ -3,7 +3,7 @@
 import { Check, ChevronRight, LogOut, MessageCircle, Pencil, Repeat, RotateCcw, Send, Trash2, UserPlus, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { BottomSheet } from "@/components/aangan/BottomSheet";
 import { ConfirmSheet } from "@/components/aangan/ConfirmSheet";
 import { CopyIcon } from "@/components/aangan/CopyIcon";
@@ -30,6 +30,16 @@ import type { RosterBatch } from "./StudentRow";
 // What a second tap opens loads then.
 const StudentEdit = onTap(() => import("./sheets").then((m) => m.StudentEdit));
 const MoveSheet = onTap(() => import("./sheets").then((m) => m.MoveSheet));
+// R4b: only a wide screen ever loads it.
+const Beside = onTap(() => import("./Beside").then((m) => m.Beside));
+
+const WIDE = "(min-width: 1024px)";
+const onWide = (f: () => void) => {
+  const q = matchMedia(WIDE);
+  q.addEventListener("change", f);
+  return () => q.removeEventListener("change", f);
+};
+const isWide = () => matchMedia(WIDE).matches;
 
 const box = "rounded-card bg-surface p-4 shadow-card";
 const quiet = "pressable inline-flex min-h-11 items-center gap-2 text-body font-semibold text-ink-2 underline underline-offset-4";
@@ -39,8 +49,10 @@ const tag = "inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-small 
  * ★2 · The student card, the same from every name (Fees, Today, Students, a batch): the fee and how it was paid, this
  * month, the parent's WhatsApp, move, left. What the caller already knows (`fee`, or `row` and `batch`) shows at once;
  * the rest is read when it opens. Names, days, joining date and discount are one tap further, with their own Save.
+ * `beside` (R4b, Students only): on a wide screen the card stands next to the list instead of over it. Same card, same
+ * reads, same rights: only what holds it changes, also when the window is made narrower or a tablet is turned.
  */
-export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBatch, onClose }: { enrollment: string; name: string; fee?: PayItem; row?: RosterRow; batch?: RosterBatch; onClose: () => void }) {
+export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBatch, beside = false, onClose }: { enrollment: string; name: string; fee?: PayItem; row?: RosterRow; batch?: RosterBatch; beside?: boolean; onClose: () => void }) {
   const t = useTranslations("card");
   const tr = useTranslations("roster");
   const tf = useTranslations("fees");
@@ -55,6 +67,7 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
   const [pending, start] = useTransition();
   const periods = useRef<string[]>(fee?.period ? [fee.period] : []);
   const turn = useRef(0);
+  const wide = useSyncExternalStore(onWide, isWide, () => false) && beside;
 
   const load = useCallback(() => {
     const mine = ++turn.current;
@@ -131,8 +144,8 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
       changed(tr("copied"));
     });
 
-  if (view === "edit" && row && batch)
-    return (
+  const over =
+    view === "edit" && row && batch ? (
       <StudentEdit
         row={row}
         batch={batch}
@@ -141,9 +154,11 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
         // Saved or discarded: back to the list, as before. Closed without a change: one step back, to the card.
         onClose={(done) => (done ? onClose() : setView("card"))}
       />
-    );
-  if (view === "move" && batch)
-    return <MoveSheet enrollment={enrollment} name={title} from={batch.name} phone={s?.parent_phone ?? null} adult={!!adult} onBack={() => setView("card")} onClose={onClose} />;
+    ) : view === "move" && batch ? (
+      <MoveSheet enrollment={enrollment} name={title} from={batch.name} phone={s?.parent_phone ?? null} adult={!!adult} onBack={() => setView("card")} onClose={onClose} />
+    ) : null;
+  if (over && !wide) return over;
+  const Frame = wide ? Beside : BottomSheet;
 
   const openDiscount = () => {
     setView("edit");
@@ -154,7 +169,7 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
   const hello = data?.hello ?? "";
   return (
     <>
-      <BottomSheet open={view === "card"} onOpenChange={(o) => !o && onClose()} title={title}>
+      <Frame open={wide || view === "card"} onOpenChange={(o) => !o && onClose()} title={title} id={enrollment}>
         <div className="space-y-3 pb-4" data-testid="student-card" data-ready={data ? "yes" : undefined}>
           <div className="-mt-3 text-body text-ink-2">
             {batch && (
@@ -300,7 +315,8 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
             </ul>
           )}
         </div>
-      </BottomSheet>
+      </Frame>
+      {over}
       {view === "remove" && s && batch && (
         <ConfirmSheet
           open

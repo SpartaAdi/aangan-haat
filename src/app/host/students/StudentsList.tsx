@@ -44,7 +44,7 @@ export function StudentsList({ batches, items, strips, start, card = null }: { b
   };
   const q = asked.trim().toLowerCase();
   const row = (i: StudentItem) => (
-    <StudentRow key={i.row.enrollment_id} facts={i.facts} byParent={!!q && !i.row.student.child_first_name?.toLowerCase().includes(q)} onOpen={() => setOpenId(i.row.enrollment_id)} />
+    <StudentRow key={i.row.enrollment_id} facts={i.facts} byParent={!!q && !i.row.student.child_first_name?.toLowerCase().includes(q)} open={openId === i.row.enrollment_id} onOpen={() => setOpenId(i.row.enrollment_id)} />
   );
   const chip = (id: string | null, name: string) => (
     <li key={id ?? "all"} className="shrink-0">
@@ -166,7 +166,7 @@ export function StudentsList({ batches, items, strips, start, card = null }: { b
         </section>
       )}
       {open && (
-        <StudentCard key={open.row.enrollment_id} enrollment={open.row.enrollment_id} name={open.row.student.child_first_name ?? ""} row={open.row} batch={open.batch} onClose={() => setOpenId(null)} />
+        <StudentCard key={open.row.enrollment_id} enrollment={open.row.enrollment_id} name={open.row.student.child_first_name ?? ""} row={open.row} batch={open.batch} beside onClose={() => setOpenId(null)} />
       )}
     </>
   );

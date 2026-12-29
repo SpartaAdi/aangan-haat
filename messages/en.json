@@ -53,7 +53,7 @@
     "card3Title": "Free for everyone",
     "card3Body": "Money goes straight to the host by UPI or cash. Aangan Haat never takes a cut.",
     "emptyTitle": "Neighbours are setting up their pages",
-    "emptyBody": "Listings appear here as soon as the first page goes live.",
+    "emptyBody": "Pages appear here as soon as the first one goes live.",
     "galleryLink": "Open the design gallery (preview only)",
     "hello": "Namaste, {name}",
     "signIn": "Sign in",
@@ -1890,7 +1890,12 @@
     "payToId": "Their UPI ID",
     "copyUpi": "Copy UPI ID",
     "payFallback": "Didn't open the app you use? Copy the ID, pay {amount} in any UPI app, then tap I've paid.",
-    "upiSame": "Use the same as {page}"
+    "upiSame": "Use the same as {page}",
+    "heads": {
+      "name": "Name",
+      "amount": "Amount",
+      "about": "What for"
+    }
   },
   "legalDoc": {
     "version": "Version {version} · in effect from {date}",
@@ -2959,6 +2964,7 @@
     "seeAll": "See all tips",
     "tipMore": "More",
     "tipLess": "Less",
+    "tipOk": "OK",
     "moreTips": "Tips for your page",
     "moreTipsNote": "Short, practical ideas",
     "tipsEmptyCta": "Back to my page"
@@ -4040,7 +4046,8 @@
     "excel": "Download Excel",
     "seatsOnly": "Neighbours see only how many seats are left, never names or numbers.",
     "batch": "Batch",
-    "nowIn": "Now in {batch}"
+    "nowIn": "Now in {batch}",
+    "beside": "Tap a name. The fee, attendance and parent then stand here."
   },
   "sideDoor": {
     "message": "Message to whom",
@@ -4441,6 +4448,7 @@
     },
     "photo": {
       "sending": "Sending photo {n} of {total}…",
+      "sent": "{n, plural, one {Photo sent} other {# photos sent}}",
       "failed": "{n, plural, one {1 photo isn''t} other {# photos aren''t}} sent yet. They are safe on this phone.",
       "again": "Try again"
     },

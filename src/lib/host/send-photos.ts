@@ -9,14 +9,14 @@ import { photoStart, photoSubmit } from "@/app/host/actions";
  * There is one sender for the whole app, so moving to the next screen neither stops it nor starts it twice.
  */
 export type PhotoProblem = "six" | "same" | "sameRejected" | "busy" | "paused" | "failed";
-export type Sending = { now: number; total: number; waiting: number; problem: PhotoProblem | null };
+export type Sending = { now: number; total: number; waiting: number; problem: PhotoProblem | null; /** How many arrived in the last round, and which round that was. */ sent: number; round: number };
 
-const IDLE: Sending = { now: 0, total: 0, waiting: 0, problem: null };
+const IDLE: Sending = { now: 0, total: 0, waiting: 0, problem: null, sent: 0, round: 0 };
 let state = IDLE;
 let running: Promise<number> | null = null;
 const heard = new Set<() => void>();
-const set = (next: Sending) => {
-  state = next;
+const set = (next: Partial<Sending>) => {
+  state = { ...state, ...next };
   heard.forEach((f) => f());
 };
 export const sendingNow = () => state;
@@ -66,7 +66,7 @@ export function sendPhotos(pages: string[]): Promise<number> {
       if (r === "failed" || r === "busy" || r === "paused") break;
     }
     const waiting = (await Promise.all(pages.map(keptPhotos))).flat().length;
-    set({ now: 0, total: 0, waiting, problem });
+    set({ now: 0, total: 0, waiting, problem, sent, round: state.round + 1 });
     return sent;
   })().finally(() => {
     running = null;

@@ -101,6 +101,16 @@ _R4b part 1 (28 Dec 2026): Extra tools for every host, offers with a reason, one
   15 days, never on Mark attendance, never offline, never while a trial, a parent's note or "I've paid" waits. No reason, no reminder.
 - **Answers:** Turn on · Not now (15 days, then 30, then never) · Don't remind me (final, for every tool). One question per visit, whatever its kind.
 - **On but not used for 30 days:** one offer to hide it, once. "Keep it" is final.
+- **After Mark attendance (★ R4b-b):** the reminder waits until "2 marked present · Undo" has gone, and comes only if the host has touched nothing since.
+  A touch, a key or leaving: no question, and it doesn't count as asked.
+
+_R4b part 2 (29 Dec 2026): the computer's wide layout, poster and certificate in the app's look, one tip on a quiet Today._
+- **From 1024 px:** the same tabs, words, addresses and permissions, laid out in columns with the tabs on the left (PLAN.md part 7, "Wide layout").
+  Nothing exists only there; below 1024 px nothing changed.
+- **Tip on Today:** one of Aditya's published tips at the end of a quiet Today: nothing to mark now or within the hour, nobody waiting, nothing else
+  asked in this visit, at most every 15 days. The phone remembers when a tip stood there and whether it was closed, not which. No count is sent.
+  While no tip is published, none comes.
+- **Neighbour test:** a preview with invented people only, `docs/plans/redesign/TRY-IT.md`; "Try it · fresh start" under GitHub › Actions resets it.
 
 _R4a (27 Dec 2026): becoming a host in 8 steps, "Send for checking", one "Go live". Every row with its new place:
 `docs/plans/redesign/R4a-rows.md`._
@@ -112,7 +122,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/` | Home (S-08) | guest, resident | search, chips, feed; guest gets Sign in button. R3b: for a parent who confirmed a child, above the search: today's class per child, "Can't come?", fees that are due with Pay, one line while a question waits; nobody else sees any of it. The chip **Saved** beside the greeting. R3a: "हिंदी में देखें" on a first visit; "Run something from home?" after the second card, not for a host; "Trending" from 40 live pages. A card whose class gets a new weekly time says "From Mon, 28 Dec: …" and names this week's class at the old time |
 | `/host/insights` | This month (S13a) | host | per chosen page: ≤ 4 cards from her own records; 1st–7th: last month's summary (Copy / Share / Excel); one published tip. From My page and More; not for event pages. V2b: the "Not marked paid" card = what Payments lists (last 30 days), the month only in the monthly summary |
 | `/host/ratings` | Ratings and milestones (S13e) | host | live page; from My page and More › Grow. Below 5 ratings only the count; from 5 the average + 3 private averages; recommendations; private milestones from her own records; "Ask Aangan to check". Never a name, date or single rating. "Milestones" while ratings are Off |
-| `/host/tips` | Tips (S13a) | host | published growth tips only (admin publishes); from More and This month |
+| `/host/tips` | Tips (S13a) | host | published growth tips only (admin publishes); from More, This month and the tip on Today (R4b) |
 | `/admin/tips` | Tips (S13a) | admin | 8 drafts → Publish / Unpublish / Edit (en + hi), audit-logged |
 | `/search` | Search results | guest, resident | S13f: under “What neighbours are asking for”, a signed-in person also sees "3 or more from Tower B2" (from 3 different people there; one tower at most; never how many) |
 | `/saved` | Saved | resident | R3b: not a tab any more; the chip on Home leads here, ← leads back |
@@ -138,8 +148,8 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/signin/updated` | "We've updated our terms" (S12b) | resident, host | anyone whose terms consent is `draft-1` / `pilot-1` sees it once before any signed-in screen: 5 lines, links, **I agree** (logs `launch-1` adult + terms rows) or **Not now** (signs out) |
 | `/host/agreement` | Host Agreement tick (S12b) | host | R4a: a new page asks it on "Check and send". This screen: once before publishing again, and once for hosts whose page was live before S12b; 6-line summary, full text at `/host-agreement`, one box; the database refuses a publish without it. Food keeps its own §7A declaration |
 | `/host-agreement` · `/ideas/disclaimer` | Host Agreement, Ideas disclaimer (S12b, `launch-1`) | guest | full English text + Hindi summary, as `/terms` |
-| `/host/today` | Host Today (S-07, R2a) | host | all pages of the person together: the class now or next (or To make, or today's jobs) with its big action · two tiles · Waiting for you · later today · next days · one question per visit · help. R4a: a page that isn't live yet stands above the day (not ready · sent for checking · something missing), then Aditya's note with Go live, then Share. "Change" on the first card opens that batch |
-| `/host/students` | **Students** (R2a), the second tab | class host | find box · batch chips (`?b=<batch>`) · one line per student · Add students · Add a batch · Excel. A tap on a student opens the **student card** (R2b): this month's fee and other unpaid months, attendance this month, the parent's WhatsApp or the join link, Edit, **Move to another batch** (same page only), Left the class, Remove from list |
+| `/host/today` | Host Today (S-07, R2a) | host | all pages of the person together: the class now or next (or To make, or today's jobs) with its big action · two tiles · Waiting for you · later today · next days · one question per visit, or a tip on a quiet day (R4b) · help. From 1024 px classes left, waiting and fees right. R4a: a page that isn't live yet stands above the day (not ready · sent for checking · something missing), then Aditya's note with Go live, then Share. "Change" on the first card opens that batch |
+| `/host/students` | **Students** (R2a), the second tab | class host | find box · batch chips (`?b=<batch>`) · one line per student · Add students · Add a batch · Excel. A tap on a student opens the **student card** (R2b; from 1024 px beside the list, `?s=<student>`): this month's fee and other unpaid months, attendance this month, the parent's WhatsApp or the join link, Edit, **Move to another batch** (same page only), Left the class, Remove from list |
 | `/host/go/[batch]` · `/host/go/page/[id]` | Shortcuts (S10d, R2a) | host | set the right page, then open Students / Edit / Extra class, or that page's My page, list, Fees, Payments, Message or Add a batch. Own pages only |
 | `/host/today/add` | old address | host | opens `/host/today/extra` (R2a) |
 | `/host/today/extra` | Extra class (S10b) | host | one date (≤ 60 days, S10d), saved and told in one step (R2b). "Second class, or a few students" On (S13c, R4b): 2nd class on a class day, or Chosen students |
@@ -161,7 +171,7 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/event/certificate/[entry]` | Certificate (S13d2) | only the parent who made the entry | child's first name, "Took part in" / "1st place in", event, date, "Recorded by {host}, {page}", Tulip Violet. **Save certificate** draws a picture on the phone (`aangan-certificate.jpg`). Everyone else, the host and the admin included: "not here". Gone 90 days after the event |
 | `/host/trial` | Free first class switch + note (S10) | host | from My page |
 | `/trial/mobile` | Add mobile before a trial (S10) | resident | R3a: someone signed in without a mobile or halfway through sign-up passes here; sets the return step, then the sign-in mobile screen |
-| `/host/fees` | **Fees**, **Payments** or **Fees and payments** (R2b) | host | one list for all pages, a chip per page (`?p=<page>`), the month (`?m=`) for class fees, the last 30 days for orders, jobs and tiffin. Mark paid → UPI / Cash → Undo for 6 s · Parents say they paid · Remind all · Earlier months · Paid · No fee this month · one UPI ID per page · one Excel per page. A name opens the student card, or the order's details |
+| `/host/fees` | **Fees**, **Payments** or **Fees and payments** (R2b) | host | one list for all pages, a chip per page (`?p=<page>`), the month (`?m=`) for class fees, the last 30 days for orders, jobs and tiffin. Mark paid → UPI / Cash → Undo for 6 s · Parents say they paid · Remind all · Earlier months · Paid · No fee this month · one UPI ID per page · one Excel per page. A name opens the student card, or the order's details. From 1024 px a table with heads |
 | `/host/fees/pause?e=&m=` | Pause the fee (S13c) | host | monthly fees, part of one month; dates → sum → Save; frozen once paid, waived or "I've paid" |
 | `/host/message` | **Message** (R2b) | class host | one screen: what to say, the next batch chosen, the ready text, one button. `?batch=` opens that batch, `?kind=cancel` No class, `?kind=holiday` Holiday. S13g1: how many people have a free trial then is said after sending |
 | `/host/message/sent?m=` | Sent (R2b) | the host who sent it | what one message reached; WhatsApp one by one, Copy, "Class is on after all". Another host gets Message |

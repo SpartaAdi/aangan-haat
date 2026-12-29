@@ -84,6 +84,12 @@ export function dayQueue(rows: TodayRow[], now: number): Queue {
   };
 }
 
+/** R4b · Nothing to do with a class now or within the hour: the only time a tip may stand on Today (PLAN.md §12). */
+export function quietNow(rows: TodayRow[], q: Queue, now: number): boolean {
+  if (q.lead && q.when !== "next") return false;
+  return !rows.some((r) => !r.cancelled && minutes(r.start) - 60 <= now && now < minutes(r.end));
+}
+
 /** Parents' notes stand on the class they are about; what no class of today carries stays "From parents" (leave in the next days). */
 export function splitNotices(notices: HostNotice[], rows: TodayRow[], today: IsoDate): { on: Map<string, HostNotice[]>; ahead: HostNotice[] } {
   const on = new Map<string, HostNotice[]>();

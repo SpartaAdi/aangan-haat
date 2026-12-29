@@ -28,7 +28,12 @@ function ensureHost(): Promise<void> {
   return hostReady;
 }
 
+let coming = 0;
+/** Messages asked for that don't stand on the screen yet: the first one waits for Sonner's code. */
+export const messagesComing = () => coming;
+
 export async function notify(message: string, options: ToastOptions = {}): Promise<void> {
+  coming++;
   try {
     const [{ toast }] = await Promise.all([import("sonner"), ensureHost()]);
     // Toasts with an action (Undo) also get a ✕ to close them (Aditya, 11 Dec); plain ones just time out.
@@ -36,6 +41,7 @@ export async function notify(message: string, options: ToastOptions = {}): Promi
   } catch {
     // Offline before the toast code ever loaded: the screen itself still shows what happened (e.g. "Not saved · Retry").
   }
+  coming--;
 }
 
 /** S10e: close a toast shown with an id (e.g. "Taking longer than usual" once the answer arrives). */

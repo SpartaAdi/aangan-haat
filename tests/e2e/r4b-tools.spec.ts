@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { comingFestival } from "../../src/lib/host/festivals";
-import { extraOn, newVisit, staysAway } from "./extra-tools";
+import { extraOn, frames, newVisit, staysAway, undoIsGone } from "./extra-tools";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { animationsDone, hasLocalSupabase, localEnv, settled, untilLive, watchRequests } from "./helpers";
@@ -76,8 +76,11 @@ async function job(p: Page, before?: () => Promise<unknown>) {
   await expect(p.getByTestId("att-done")).toBeVisible();
   await before?.();
   await p.getByTestId("att-done").click();
+  await p.mouse.move(2, 2); // The finger is off the glass. A pointer resting on the message would stop its clock.
   await p.waitForURL((u) => u.pathname === "/host/today");
 }
+/** ★ R4b-b: the reminder comes only once the line with "Undo" (5 seconds) has gone. */
+const comes = (p: Page) => expect(sheet(p)).toBeVisible({ timeout: 15_000 });
 const again = (batch: string) => sql(`delete from public.attendance where batch_id = '${batch}' and session_date = '${TODAY}'`);
 
 test("R4b-1 · host_extra: signed out, a parent and another host get nothing and can change nothing; the owner reads only her own", { tag: "@critical" }, async ({ browser, baseURL }) => {
@@ -302,16 +305,19 @@ test("R4b-6 · the reminder: not on opening the app, not on Mark attendance, not
   const trial = sql(`insert into public.trial_request (batch_id, business_id, requester_id, child_first_name, age_band, child_key, slot_date, slot_start, slot_end, status)
                      values ('${batch}', '${page}', '${neha.id}', 'Ishaan', '5-7', 'k${tag()}', '${addDays(TODAY, 2)}', '06:00', '07:00', 'requested') returning id`);
   await decided(p, () => job(p));
+  await undoIsGone(p);
   await staysAway(sheet(p));
   sql(`delete from public.trial_request where id = '${trial}'`);
 
   // The app opened again, with the same finished job behind her: still nothing.
   await decided(p, () => p.goto("/host/today"));
+  await undoIsGone(p);
   await staysAway(sheet(p));
 
   // No connection when she comes back: nothing.
   again(batch);
   await decided(p, () => job(p, () => p.evaluate(() => Object.defineProperty(navigator, "onLine", { value: false, configurable: true }))));
+  await undoIsGone(p);
   await staysAway(sheet(p));
   await expect.poll(() => row(host, "reminder", "count(*)"), "and its 15 days have not begun").toBe("0");
 
@@ -319,9 +325,10 @@ test("R4b-6 · the reminder: not on opening the app, not on Mark attendance, not
   again(batch);
   await newVisit(p);
   await job(p, async () => {
+    await undoIsGone(p);
     await staysAway(sheet(p));
   });
-  await expect(sheet(p)).toBeVisible();
+  await comes(p);
   await expect(sheet(p)).toHaveAttribute("data-tool", "waitlist");
   await expect(sheet(p)).toContainText("Beginners is full: 2 of 2");
   await expect.poll(() => row(host, "reminder", "quiet_until between now() + interval '14 days' and now() + interval '16 days'")).toBe("t");
@@ -340,25 +347,30 @@ test("R4b-7 · the reminder's answers: Not now rests 15 days, a later one 30; Do
     await job(p);
   };
   await back();
+  await comes(p);
   await sheet(p).getByTestId("reminder-not-now").click();
   await expect(sheet(p)).toBeHidden();
   await expect.poll(() => row(host, "reminder", "no_count || ' ' || (quiet_until < now() + interval '16 days')")).toBe("1 true");
   // The same day, another job, another visit: it stays away.
   await decided(p, back);
+  await undoIsGone(p);
   await staysAway(sheet(p));
 
   rested();
   await back();
+  await comes(p);
   await sheet(p).getByTestId("reminder-not-now").click();
   await expect.poll(() => row(host, "reminder", "no_count || ' ' || (quiet_until > now() + interval '29 days')")).toBe("2 true");
 
   rested();
   await back();
+  await comes(p);
   await sheet(p).getByTestId("reminder-never").click();
   await expect(sheet(p)).toBeHidden();
   await expect.poll(() => row(host, "reminder", "quiet_until = 'infinity'")).toBe("t");
   rested();
   await decided(p, back);
+  await undoIsGone(p);
   await staysAway(sheet(p));
   await expect(p.getByTestId("today-batch").or(p.locator('[data-lead="1"]')).first()).toBeVisible();
 });
@@ -369,6 +381,7 @@ test("R4b-8 · On but not used for a month: one offer to hide it; Keep it never 
   sql(`update public.batch set capacity = 9 where id = '${batch}';
        insert into public.host_extra (profile_id, tool, is_on, on_at, opened_at, used_at) select '${host.id}', t, true, now() - interval '50 days', now() - interval '45 days', now() - interval '31 days' from unnest('{fee_types,poster}'::text[]) t`);
   await job(p);
+  await comes(p);
   await expect(sheet(p)).toHaveAttribute("data-hide", "true");
   await expect(sheet(p)).toContainText("Per-class and one-time fees: not used for a month");
   await sheet(p).getByTestId("reminder-keep").click();
@@ -377,11 +390,104 @@ test("R4b-8 · On but not used for a month: one offer to hide it; Keep it never 
   again(batch);
   await newVisit(p);
   await job(p);
+  await comes(p);
   await expect(sheet(p)).toHaveAttribute("data-tool", "poster");
   await sheet(p).getByTestId("reminder-hide").click();
   await expect(toast(p, "Off. Nothing is deleted.")).toBeVisible();
   await expect.poll(() => extraOn(host.id, "poster")).toBe("false");
   expect(extraOn(host.id, "fee_types")).toBe("true");
+});
+
+/** ★ R4b-b · `back`: marks a class and stands on Today again, a new visit. `unasked`: no question came, and it doesn't count as asked. */
+function askedLater(host: Person, p: Page, batch: string) {
+  const back = async () => {
+    again(batch);
+    await newVisit(p);
+    await job(p);
+    await expect(p.getByTestId("host-today")).toBeVisible();
+  };
+  const unasked = async (why: string) => {
+    await undoIsGone(p);
+    await staysAway(sheet(p), why);
+    expect(row(host, "reminder", "count(*)"), `${why}: its 15 days have not begun`).toBe("0");
+    expect(await p.evaluate(() => JSON.parse(localStorage.getItem("aangan.prompts.v1") ?? "{}").asked ?? ""), `${why}: the visit's place is free`).not.toContain("tools");
+  };
+  return { back, unasked };
+}
+
+test("R4b-11 · the reminder waits for Undo: it can be tapped the whole time and nothing covers it; the question comes afterwards; a touch or leaving keeps it away and doesn't count", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const { host, p, batch } = await busyHost(browser, baseURL!);
+  const undo = toast(p, "marked present").getByRole("button", { name: "Undo", exact: true });
+  const { back, unasked } = askedLater(host, p, batch);
+
+  // She changes her mind: from the first moment on Today until the line goes, a tap on Undo lands on Undo.
+  await back();
+  let looks = 0;
+  while (await undo.isVisible().catch(() => false)) {
+    // null = the line has gone meanwhile, or is fading out.
+    const there = await undo.evaluate((b) => { if (b.closest("[data-sonner-toast]")?.getAttribute("data-removed") === "true") return null; const r = b.getBoundingClientRect(); return { free: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), sheet: !!document.querySelector('[data-testid="tool-reminder"]') }; }, null, { timeout: 500 }).catch(() => null);
+    if (there && (await undo.isVisible().catch(() => false))) expect(there, `look ${looks}`).toEqual({ free: true, sheet: false });
+    looks++;
+    await frames(p, 9);
+  }
+  expect(looks, "Undo stood there for a while").toBeGreaterThan(10);
+  await comes(p); // and only now the question
+  expect(row(host, "reminder", "count(*)")).toBe("1");
+  sql(`delete from public.host_extra where profile_id = '${host.id}'`);
+
+  // Undo itself: the marks go back, and nobody asks.
+  await back();
+  await undo.click();
+  await expect.poll(() => sql(`select count(*) from public.attendance where batch_id = '${batch}' and session_date = '${TODAY}' and status is not null`)).toBe("0");
+  await unasked("after Undo");
+
+  // A touch anywhere, also one that does nothing.
+  await back();
+  await p.getByTestId("today-date").click();
+  await unasked("after a touch");
+
+  // A touch right after the line has gone: the finger was on its way.
+  await back();
+  await expect(p.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 15_000 });
+  await p.getByTestId("today-date").click();
+  await unasked("after a touch in the last moment");
+
+  // She goes on to Fees, or puts the app away.
+  await back();
+  await p.getByTestId("tile-fees").click();
+  await p.waitForURL("**/host/fees");
+  await unasked("after leaving");
+  await back();
+  await p.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+  });
+  await unasked("after putting the app away");
+
+  // None of that counted: the next finished job may bring it.
+  await back();
+  await comes(p);
+  await expect.poll(() => row(host, "reminder", "quiet_until > now() + interval '14 days'")).toBe("t");
+});
+
+test("R4b-12 · a key, the wheel or the phone's Back keeps the reminder away too, and doesn't count", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const { host, p, batch } = await busyHost(browser, baseURL!);
+  const { back, unasked } = askedLater(host, p, batch);
+  await back();
+  await p.keyboard.press("Tab");
+  await unasked("after a key");
+  await back();
+  await p.evaluate(() => void document.body.dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY: 40 })));
+  await unasked("after the wheel");
+  await back();
+  await p.evaluate(() => history.back()); // Leaving without a touch: the swipe from the edge.
+  await expect(p.getByTestId("host-today")).toHaveCount(0);
+  await unasked("after Back");
+  await back();
+  await comes(p); // the check itself finds a question that is there
 });
 
 test("R4b-9 · Today never grows: with every tool On it has the same words, the same buttons and the same height", async ({ browser, baseURL }) => {
@@ -437,6 +543,7 @@ test("R4b-10 · 320 px, Hindi, Bigger text, the longest names: Extra tools, the 
     again(batch);
     await newVisit(p);
     await job(p);
+    await comes(p);
     await fits("reminder", sheet(p));
     await sheet(p).getByTestId("reminder-not-now").click();
     sql(`delete from public.host_extra where profile_id = '${host.id}'`);

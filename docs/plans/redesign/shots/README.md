@@ -57,3 +57,8 @@ Left: the app before R3a. Right: R3a. The iPhone's engine, the same data, invent
 Left: the app before R3a part 2. Right: now. The iPhone's engine, the same data, invented names and numbers, a drawn picture in place of a photo, 390 px wide; picture 11 is 320 px.
 
 [A host's page, the first screen](r3a/07-host-page-first-screen.webp) · [The whole page](r3a/08-host-page.webp) · [A kitchen's page](r3a/09-food-page.webp) · [A trial in five screens](r3a/10-trial-in-five-screens.webp) · [Hindi with Bigger text](r3a/11-hindi-bigger-text-host-page.webp)
+
+## R4b part 2 · the real app, before and after (`r4b/`)
+Left: the app before R4b part 2. Right: now. Chrome's engine at 1280 px, the same data, invented names, phone numbers covered. "Preview, don't print" stands on a poster only on a test address.
+
+[Today, Students, Fees and Home on a computer](r4b/01-wide.webp) · [Poster and certificate](r4b/02-poster-certificate.webp)

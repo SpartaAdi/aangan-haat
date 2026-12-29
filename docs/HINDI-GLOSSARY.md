@@ -129,3 +129,7 @@ Rules
 | What's left | क्या बाकी है | R4a: only what the host still has to do |
 | Food safety (a set-up screen, not a promise) | फ़ूड सेफ़्टी | R4a: the FSSAI number and the six lines |
 | Page is fine (admin) | English only | R4a |
+| Photo sent / 2 photos sent | फ़ोटो भेज दी / 2 फ़ोटो भेज दीं | R4b: the line in the set-up that stays after sending |
+| A tip · OK · See all tips | एक टिप · ठीक है · सारे टिप्स देखें | R4b: the tip on a quiet Today |
+| Name · Amount · What for (heads of the fee table) | नाम · रकम · किस लिए | R4b: computer only |
+| Tap a name. The fee, attendance and parent then stand here. | किसी नाम पर टैप करें। फ़ीस, हाज़िरी और माता-पिता यहाँ दिखेंगे। | R4b: computer only, beside the list of students |

@@ -14,10 +14,10 @@ export type StudentItem = { row: RosterRow; batch: RosterBatch; facts: ReactNode
 export const StudentCard = onTap(() => import("./StudentCard").then((m) => m.StudentCard));
 
 /** R2a · one student, on Students and on the batch's own screen. A tap opens the student's card. */
-export function StudentRow({ facts, byParent = false, onOpen }: { facts: ReactNode; /** Found by the parent's name: say whose parent that is. */ byParent?: boolean; onOpen: () => void }) {
+export function StudentRow({ facts, byParent = false, open = false, onOpen }: { facts: ReactNode; /** Found by the parent's name: say whose parent that is. */ byParent?: boolean; /** R4b: marked on a wide screen, where the card stands beside the list. */ open?: boolean; onOpen: () => void }) {
   return (
     <li>
-      <button type="button" onPointerDown={StudentCard.warm} onClick={onOpen} data-by-parent={byParent || undefined} className="group/row pressable flex min-h-15 w-full items-center gap-3 py-2.5 text-left" data-testid="student-row">
+      <button type="button" onPointerDown={StudentCard.warm} onClick={onOpen} data-by-parent={byParent || undefined} aria-current={open || undefined} className="group/row pressable flex min-h-15 w-full items-center gap-3 py-2.5 text-left" data-testid="student-row">
         {facts}
       </button>
     </li>

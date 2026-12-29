@@ -1,6 +1,9 @@
-import { BODY, BRAND, DISPLAY, INK, INK2, loadFonts, textBlock, type Block } from "@/lib/host/poster-draw";
+import { BODY, BRAND, DISPLAY, drawToran, INK, INK2, LINE, loadFonts, roundRect, textBlock, type Block } from "@/lib/host/poster-draw";
 
-/** S13d2 · the certificate as a picture, drawn on the parent's phone with the poster's own text code (Hindi needs it). */
+/**
+ * S13d2 · the certificate as a picture, drawn on the parent's phone with the poster's own text code (Hindi needs it).
+ * R4b: Aangan's look since the redesign, as on the poster: the page's cream, the bunting, one white card. Same words.
+ */
 export type CertificateSpec = { lang: "en" | "hi"; title: string; child: string; result: string; event: string; date: string; recorded: string; society: string };
 
 /** 4:3, big enough to print on A5. */
@@ -19,25 +22,26 @@ export function drawCertificate(canvas: HTMLCanvasElement, s: CertificateSpec): 
   const ctx = canvas.getContext("2d")!;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#fff9f1";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = BRAND;
-  ctx.fillRect(0, 0, W * 0.7, 28);
-  ctx.fillStyle = "#ffb020";
-  ctx.fillRect(W * 0.7, 0, W * 0.3, 28);
-  ctx.strokeStyle = "#e6e1f5";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(50, 78, W - 100, H - 128);
+  const card = { x: 56, y: drawToran(ctx, W) + 8, w: W - 112, h: 0 };
+  card.h = H - card.y - 56;
+  ctx.fillStyle = LINE;
+  roundRect(ctx, card.x - 4, card.y - 4, card.w + 8, card.h + 8, 48);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  roundRect(ctx, card.x, card.y, card.w, card.h, 44);
+  ctx.fill();
 
   const lh = s.lang === "hi" ? 1.35 : 1.2;
   const line = (text: string, size: number, color: string, display = false): Block =>
     textBlock(ctx, { text, font: `${display ? 700 : 400} ${size}px ${display ? DISPLAY : BODY}`, size, lh, color, width: W - 240, balance: true, sheetW: W });
   const middle = { event: line(s.event, 64, INK, true), result: line(s.result, 48, INK2) };
   const blocks = [line(s.title, 60, BRAND, true), line(s.child, 118, INK, true), ...certificateLines(s).map((k) => middle[k]), line(s.date, 44, INK2), line(s.recorded, 40, INK2), line(s.society, 40, INK2)];
-  const room = H - 128 - 60;
+  const room = card.h - 80;
   const tall = blocks.reduce((n, b) => n + b.h, 0);
   const gap = Math.min(34, (room - tall) / (blocks.length - 1));
-  let y = 78 + (H - 128 - tall - gap * (blocks.length - 1)) / 2;
+  let y = card.y + (card.h - tall - gap * (blocks.length - 1)) / 2;
   for (const b of blocks) {
     b.draw(y);
     y += b.h + gap;

@@ -19,14 +19,14 @@ import type { MakeupCtx } from "./MakeupSheet";
 // R2a: the day and batch lists are in the page already (DaySheets), so they open without loading anything.
 // S6b: the make-up picker (and its "full that day" question) loads on first open; S9d: the download starts when its
 // button is pressed. The Undo bar's code comes on the first touch of the screen (below). Never on load: 170 KB rule.
-const loadMakeup = () => import("./MakeupSheet");
+const loadMakeup = () => import(/* webpackChunkName: "mark" */ "./MakeupSheet");
 const MakeupSheet = dynamic(() => loadMakeup().then((m) => m.MakeupSheet), { ssr: false });
 // The Undo bar: the first touch asks the app's toast host (components/aangan/ToasterLazy) to load and mount now; it
 // draws nothing until a toast, and the first Undo bar then doesn't wait for Sonner (9.9 KB).
 const warmToasts = () => void dispatchEvent(new Event(TOAST_HOST_EVENT));
 // Only needed when a parent's notice is on the list / nobody comes that day: loaded then, not before.
 const SeenMarker = dynamic(() => optional(import("../../SeenMarker").then((m) => m.SeenMarker)), { ssr: false });
-const EmptyState = dynamic(() => import("@/components/aangan/EmptyState").then((m) => m.EmptyState));
+const EmptyState = dynamic(() => import(/* webpackChunkName: "mark" */ "@/components/aangan/EmptyState").then((m) => m.EmptyState));
 // S6b: Undo messages on this screen sit at the bottom, just above the button bar (Aditya, 10 Dec, pick 1a).
 const BOTTOM = { position: "bottom-center" } as const;
 
@@ -202,7 +202,7 @@ export function MarkSheet({
 
   // S6b: make-up add / remove / undo live in the make-up chunk (loaded on first use, not before the first tap).
   const mk: MakeupCtx = { batchId: batch.id, date, t, nameOf, setRows, setOthers };
-  const dropMakeup = (r: Row) => void import("./MakeupSheet").then((m) => m.dropMakeup(mk, r, true));
+  const dropMakeup = (r: Row) => void import(/* webpackChunkName: "mark" */ "./MakeupSheet").then((m) => m.dropMakeup(mk, r, true));
 
   const setReason = (r: Row, k: Reason) => {
     const next = r.reason === k ? null : k;

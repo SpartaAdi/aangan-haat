@@ -87,7 +87,7 @@ Rows marked **(Q1)** to **(Q5)** follow Aditya's answers of 28 Dec 2026 ("Go wit
 | Today's row, button or line | New place |
 |---|---|
 | My page › "Poster and QR code", live page. Always there for food, services, made at home and events | A tool (19c). **On for every page that has it today** |
-| `/host/poster`: what it is, "never your flat", preview warning, language, the poster (brand, society, kind, name, tower or clubhouse, QR, "Scan to see the page", "Photos, timings and a WhatsApp button are on the page.", the address to type), Save or share the PDF, how to print on iPhone, Android and paper, "Create with AI" with three texts and Copy, QR as PNG and SVG, "Your page isn't live yet" | Same in part 1. **Part 2** gives the poster the approved look and keeps every line |
+| `/host/poster`: what it is, "never your flat", preview warning, language, the poster (brand, society, kind, name, tower or clubhouse, QR, "Scan to see the page", "Photos, timings and a WhatsApp button are on the page.", the address to type), Save or share the PDF, how to print on iPhone, Android and paper, "Create with AI" with three texts and Copy, QR as PNG and SVG, "Your page isn't live yet" | Same in part 1. **Part 2, built 29 Dec 2026:** the approved look, every line kept, checked in the running app in English and Hindi. "Preview — don't print" stands beside the code instead of over the name |
 
 ## Offers
 | Today's row, button or line | New place |
@@ -105,14 +105,24 @@ Rows marked **(Q1)** to **(Q5)** follow Aditya's answers of 28 Dec 2026 ("Go wit
 |---|---|
 | More › "Learn for hosts": the intro, every published tip, "nothing yet" with its button, ideas | Same |
 | A tip on This month and on My page's month | Same |
-| — (part 12, place 5: a tip on a quiet Today, one in 15 days) | **Part 2.** Not promised in part 1, no line of today is involved |
+| — (part 12, place 5: a tip on a quiet Today, one in 15 days) | **Part 2, built 29 Dec 2026:** a card at the end of a quiet Today: "A tip", its title and words, OK, See all tips. No line of today is involved |
 
 ## Certificate, **Part 2**
 | Today's row, button or line | New place |
 |---|---|
-| "Certificate", first name, "Took part in" or 1st, 2nd, 3rd place in, the event, the date, "Recorded by {host}, {page}", the society, Save certificate, "Kept for 90 days after the event", "couldn't make the picture", "not here" for everybody but the parent who entered the child | Same words and the same rule in part 2, in the approved look: no surname, age, tower, flat, photo, seal |
+| "Certificate", first name, "Took part in" or 1st, 2nd, 3rd place in, the event, the date, "Recorded by {host}, {page}", the society, Save certificate, "Kept for 90 days after the event", "couldn't make the picture", "not here" for everybody but the parent who entered the child | **Built 29 Dec 2026:** same words, same rule, in the approved look: no surname, age, tower, flat, photo, seal |
 
 ## Wide screens, **Part 2**
 | Today | New place |
 |---|---|
-| Every screen is one column, at most 512 px wide, with the bar at the bottom, on any width | Above 1024 px: the same tabs in a rail on the left; Today in two columns, Students with the open student beside the list, Fees as a table, Home in three columns. Below it: exactly as now |
+| Every screen is one column, at most 512 px wide, with the bar at the bottom, on any width | Above 1024 px: the same tabs in a rail on the left; Today in two columns, Students with the open student beside the list, Fees as a table, Home in three columns. Below it: exactly as now. **Built 29 Dec 2026** |
+
+**Added when the rows were compared with the running app (part 2):**
+| Today | New place |
+|---|---|
+| Sheets come up from the bottom edge, on any width | From 1024 px a window in the middle with a ✕, the same content and buttons. Below it: exactly as now |
+| The bar of Save, Mark, Add stands above the tabs | From 1024 px at the bottom edge, beside the rail, as wide as the page |
+| Fees: a row with name, sum, what for, buttons | From 1024 px the same row in columns, with the heads Name · Amount · What for |
+| The student card in a sheet, opened with a tap or `?s=` | From 1024 px beside the list. Escape or ✕ closes it. Same content, same questions to the server |
+| Printing any host screen printed the bar at the bottom too | No tabs on paper, on any width |
+| Set-up: "Sending photo 1 of 2…" goes away when the photos have arrived | It stays as "2 photos sent", so that nothing below jumps under the finger |

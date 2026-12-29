@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
+import { Toran } from "@/components/aangan/Toran";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -43,7 +44,8 @@ export default async function CertificatePage({ params }: { params: Promise<{ en
     <>
       <TopBar title={spec.title} start={<BackLink href={eventPath(c.event_id)} label={tc("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <article className="space-y-3 rounded-card border-t-8 border-brand bg-surface px-4 py-8 text-center shadow-card" data-testid="certificate">
+        <article className="space-y-3 rounded-card bg-surface px-4 pb-8 text-center shadow-card" data-testid="certificate">
+          <Toran className="-mx-4 h-10 w-[calc(100%+2rem)]" />
           <p className="font-display text-h2 text-brand">{spec.title}</p>
           <h1 className="break-words font-display text-h1 text-ink" data-testid="certificate-child">{spec.child}</h1>
           {certificateLines(spec).map((k) => middle[k])}

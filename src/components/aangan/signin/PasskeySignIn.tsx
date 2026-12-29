@@ -70,7 +70,7 @@ export function PasskeySignIn({ hinted, as, next }: Props) {
     setProblem(null);
     try {
       // Everything a sign-in needs downloads on tap, not with the screen.
-      const [ceremony, local, start] = await Promise.all([import("@/lib/passkey/webauthn"), import("@/lib/onboarding/local"), passkeySignInStart()]);
+      const [ceremony, local, start] = await Promise.all([import(/* webpackChunkName: "key" */ "@/lib/passkey/webauthn"), import("@/lib/onboarding/local"), passkeySignInStart()]);
       if (!start.ok) {
         setProblem({ line: lineFor(start.reason), code: start.detail ?? start.reason });
         return;

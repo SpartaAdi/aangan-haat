@@ -76,6 +76,9 @@ export function withoutPlace(props: Record<string, unknown>): Record<string, unk
   return Object.fromEntries(Object.entries(props ?? {}).filter(([k]) => (k.startsWith("$") || k === "token" || k === "distinct_id") && !/url|path|referr|host|title|search|query/i.test(k)));
 }
 
+/** R4b: a preview (always at vercel.app) has the live app's key. What a tester does there never counts as the live app. */
+export const isPreviewHost = (host: string) => /\.vercel\.app$/i.test(host);
+
 /** Locked-down PostHog settings. Code wins over the dashboard: no remote scripts, no auto-tracking. */
 export function posthogConfig(host: string) {
   return {
@@ -100,7 +103,7 @@ export function posthogConfig(host: string) {
     persistence: "localStorage" as const,
     ip: false,
     before_send: <E extends { event: string; properties: Record<string, unknown> }>(e: E | null): E | null => {
-      if (!e || !ALLOWED_EVENTS.has(e.event)) return null;
+      if (!e || !ALLOWED_EVENTS.has(e.event) || isPreviewHost(globalThis.location?.hostname ?? "")) return null;
       e.properties = scrubUrlProps(e.properties);
       const keep = KEEP[e.event];
       if (keep) {

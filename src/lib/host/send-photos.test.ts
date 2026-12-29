@@ -28,7 +28,8 @@ describe("R4a · a photo leaves the phone only when the server has it", () => {
     expect(start.mock.calls.map((c) => c[0])).toEqual(["a", "b"]);
     expect(start.mock.calls.every((c) => c[1] === PAGE)).toBe(true);
     expect(await keptPhotos(PAGE)).toEqual([]);
-    expect(sendingNow()).toEqual({ now: 0, total: 0, waiting: 0, problem: null });
+    const { round } = sendingNow();
+    expect(sendingNow()).toEqual({ now: 0, total: 0, waiting: 0, problem: null, sent: 2, round });
   });
   it("no connection: both stay, the line says so, and Try again sends them", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
@@ -38,6 +39,11 @@ describe("R4a · a photo leaves the phone only when the server has it", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
     expect(await sendPhotos([PAGE])).toBe(2);
     expect(await keptPhotos(PAGE)).toEqual([]);
+  });
+  it("the round goes up with every answer, so a screen can tell what arrived while it was open (the line that stays)", async () => {
+    const before = sendingNow().round;
+    await sendPhotos([PAGE]);
+    expect(sendingNow()).toMatchObject({ sent: 2, round: before + 1 });
   });
   it("two calls at once (a double tap, two screens) send each photo once", async () => {
     await Promise.all([sendPhotos([PAGE]), sendPhotos([PAGE])]);

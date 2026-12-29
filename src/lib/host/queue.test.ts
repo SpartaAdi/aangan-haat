@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DayBatch, HostNotice } from "@/lib/attendance/load";
-import { dayQueue, splitNotices, todayRows, type TodayRow } from "./queue";
+import { dayQueue, quietNow, splitNotices, todayRows, type TodayRow } from "./queue";
 
 const T = "2026-12-25";
 const row = (key: string, start: string, end: string, x: Partial<TodayRow> = {}): TodayRow => ({
@@ -74,5 +74,26 @@ describe("today's classes and the parents' notes on them", () => {
     const r = splitNotices([note("n1", "x", T), note("n2", "x", "2026-12-27"), note("n3", "gone", "2026-12-24", "2026-12-28")], rows, T);
     expect(r.on.get("x")!.map((n) => n.id)).toEqual(["n1"]);
     expect(r.ahead.map((n) => n.id)).toEqual(["n2", "n3"]);
+  });
+});
+
+describe("a quiet Today (the only time a tip may stand there)", () => {
+  const quiet = (rows: TodayRow[], now: number) => quietNow(rows, dayQueue(rows, now), now);
+  const five = row("five", "17:00", "18:00");
+
+  it("no class today, or only one that is more than an hour away", () => {
+    expect(quiet([], at(10))).toBe(true);
+    expect(quiet([five], at(15, 59))).toBe(true);
+    expect(quiet([five], at(16))).toBe(false); // within the hour
+  });
+  it("never while a class runs or waits for its marks, also when it is marked already", () => {
+    expect(quiet([five], at(17, 30))).toBe(false);
+    expect(quiet([five], at(18, 20))).toBe(false); // over, not marked
+    const marked = row("five", "17:00", "18:00", { present: 3 });
+    expect(quiet([marked], at(17, 30))).toBe(false);
+    expect(quiet([marked], at(18, 20))).toBe(true);
+  });
+  it("a class that is off counts for nothing", () => {
+    expect(quiet([row("off", "17:00", "18:00", { cancelled: true })], at(16, 30))).toBe(true);
   });
 });

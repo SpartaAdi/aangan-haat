@@ -18,7 +18,7 @@ begin
     select * from (values
       (1, 'SAMPLE Priya', 'A3', 'class', 'dance', 'SAMPLE · Kathak for kids', '5-7', 3, '16:00', '17:00', 1500),
       (2, 'SAMPLE Rohan', 'B2', 'class', 'chess', 'SAMPLE · Chess club', '8-10', 6, '10:00', '11:00', 1200),
-      (3, 'SAMPLE Meera', 'B14', 'class', 'art', 'SAMPLE · Art and craft', '5-7', 2, '17:00', '18:00', 1000),
+      (3, 'SAMPLE Meera', 'B14', 'class', 'art_craft', 'SAMPLE · Art and craft', '5-7', 2, '17:00', '18:00', 1000),
       (4, 'SAMPLE Kabir', 'A1', 'class', 'abacus', 'SAMPLE · Abacus maths', '8-10', 7, '11:00', '12:00', 1800)
     ) v(n, full_name, tower, type, category, name, band, day_no, start_t, end_t, fee)
   loop

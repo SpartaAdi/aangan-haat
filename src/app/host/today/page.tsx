@@ -6,8 +6,6 @@ import type { ReactNode } from "react";
 import { PageLink } from "@/components/aangan/PageLink";
 import { HelpButton } from "@/components/aangan/HelpButton";
 import { ModePill } from "@/components/aangan/ModePill";
-import { PromptSpot } from "@/components/aangan/prompts/PromptSpot";
-import { ToolReminder } from "@/components/aangan/tools/ToolReminder";
 import { TopBar } from "@/components/aangan/TopBar";
 import type { Locale } from "@/i18n/config";
 import { dayDate, weekdayName } from "@/lib/attendance/format";
@@ -20,10 +18,12 @@ import { loadFeeStates } from "@/lib/fees/open";
 import { loadFoodDay, loadFoodUnpaid, loadMenu, loadTiffinDues } from "@/lib/food/load";
 import { loadClassesAndChanges } from "@/lib/host/classes-load";
 import { hasToday, loadMyPagesOnce, type MyPage } from "@/lib/host/load";
-import { dayQueue, splitNotices, todayRows } from "@/lib/host/queue";
+import { dayQueue, quietNow, splitNotices, todayRows } from "@/lib/host/queue";
 import { loadReminder } from "@/lib/host/reminder";
 import { timeRange } from "@/lib/host/timings";
 import { sideDoors, tabWordChanged } from "@/lib/host/work";
+import { loadTips } from "@/lib/insights/load";
+import { tipForToday } from "@/lib/insights/tip";
 import { pushMode, vapidPublicKey } from "@/lib/push/config";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { loadSetup } from "@/lib/onboarding/save";
@@ -34,6 +34,7 @@ import { LiveNow, ReadyNote } from "../GoLive";
 import { ClassLead, FirstStep, FromParents, LaterToday, QuietLead } from "./ClassQueue";
 import { Lead, LeadButton, LeadNote, LeadTitle } from "./Lead";
 import { CatalogLead, CatalogList, FoodLead, FoodList, hasOpenOrders, type CatalogPart, type FoodPart } from "./Making";
+import { TodaySpot } from "./TodaySpot";
 import { Waiting } from "./Waiting";
 
 export const metadata = { title: "Today" };
@@ -119,7 +120,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const yesterday = addDays(today, -1);
   const dayOf = (date: string) => Promise.all(classPages.map((p) => loadDayBatches(supabase, p.id, date).then((bs) => bs.map((b) => ({ ...b, page: p.name }))))).then((x) => x.flat());
   const hasClasses = classPages.length > 0;
-  const [batches, before, notices, trials, ahead, fees, reminder, week, photos, setups, foods, catalogs] = await Promise.all([
+  const [batches, before, notices, trials, ahead, fees, reminder, tips, week, photos, setups, foods, catalogs] = await Promise.all([
     dayOf(today),
     // The class of yesterday that nobody marked: one line, never in the way of today's.
     dayOf(yesterday).catch(() => []),
@@ -131,6 +132,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     loadFeeStates(supabase, classIds, today, true),
     // R4b: one extra tool with a reason of her own, at most every 15 days. Almost always nothing.
     live ? null : loadReminder(open),
+    // R4b: the published tips, for a quiet day (below). None is published, or it isn't quiet: Today is as always.
+    live ? [] : loadTips(supabase, locale).catch(() => []),
     loadMyWeek(supabase),
     supabase
       .from("business_photo")
@@ -270,11 +273,16 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   // A photo that is missing on an unfinished page is named there already.
   const refused = photos.find((x) => !waits.some((p) => p.id === x.business_id && setupOf(p)!.left.includes("photos")));
   const photo = refused ? (named ? `/host/go/page/${refused.business_id}?to=page` : "/host/photos") : null;
+  // R4b: nothing to mark, cook or finish now, no class within the hour, and nobody waits for an answer.
+  const calm =
+    !isNew && !unfinished.length && !ready.length && !trials.length && !notices.length && !said.length && !photo && !missed.length &&
+    quietNow(rows, queue, indiaMinutes()) && !foods.some(hasOpenOrders) && !catalogs.some((c) => c.jobs.some((j) => j.on === today && j.status === "open"));
+  const tip = calm ? tipForToday(tips, today, hasClasses) : null;
   return (
     <>
       <TopBar main title={tt("title")} action={<ModePill account={account} />} />
-      <main className="tab-enter mx-auto max-w-lg space-y-5 px-4 pt-1 pb-12" data-testid="host-today" data-lead={lead}>
-        <div className="space-y-3">
+      <main className="day tab-enter mx-auto max-w-lg space-y-5 px-4 pt-1 pb-12" data-testid="host-today" data-lead={lead}>
+        <div className="day-now mb-3 space-y-3">
           {hello}
           {tabWordChanged(open, today) && (
             <p className="flex items-start gap-2 rounded-card bg-brand-tint px-4 py-2.5 text-small font-semibold text-lead-ink" role="status" data-testid="tab-changed">
@@ -287,27 +295,32 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           {!justLive && ready.map((p) => <ReadyNote key={p.id} page={p} name={name} named={named} on="today" oops={oops} />)}
           {!pages.some((p) => p.status === "live") && unfinished}
           {first}
-          <div className="grid grid-cols-2 gap-3">
-            <Tile href={payDoor} icon={<IndianRupee aria-hidden />} title={hasClasses ? tt("tileFees") : tf("tilePayments")} note={payNote} testId={hasClasses ? "tile-fees" : "tile-payments"} />
-            <Tile
-              href={sayDoor}
-              icon={onlyShare ? <Share2 aria-hidden /> : <MessageCircle aria-hidden />}
-              title={onlyShare ? tc("tileShare") : tt("tileMessage")}
-              note={sayNote}
-              testId={hasClasses ? "tile-message" : onlyShare ? "tile-share" : "tile-food-message"}
-            />
-          </div>
-          {pages.some((p) => p.status === "live") && unfinished}
-          {foods.filter((f) => f.page.status !== "live" && !setupOf(f.page)).map((f) => (
-            <NotLive key={f.page.id} page={f.page} title={tf("notLive")} cta={tf("notLiveCta")} named={named} testId="food-not-live" />
-          ))}
-          {catalogs.filter((c) => c.page.status !== "live" && !setupOf(c.page)).map((c) => (
-            <NotLive key={c.page.id} page={c.page} title={tc("notLive")} cta={tc("notLiveCta")} named={named} testId="catalog-not-live" />
-          ))}
-          {isNew && <p className="text-body text-ink-2">{lead === "class" ? t("newClass") : t("newOrders")}</p>}
         </div>
+        {/* R4b: on a wide screen this part stands beside the classes (src/app/wide.css); on a phone nothing changes. */}
+        <div className="day-side space-y-5">
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Tile href={payDoor} icon={<IndianRupee aria-hidden />} title={hasClasses ? tt("tileFees") : tf("tilePayments")} note={payNote} testId={hasClasses ? "tile-fees" : "tile-payments"} />
+              <Tile
+                href={sayDoor}
+                icon={onlyShare ? <Share2 aria-hidden /> : <MessageCircle aria-hidden />}
+                title={onlyShare ? tc("tileShare") : tt("tileMessage")}
+                note={sayNote}
+                testId={hasClasses ? "tile-message" : onlyShare ? "tile-share" : "tile-food-message"}
+              />
+            </div>
+            {pages.some((p) => p.status === "live") && unfinished}
+            {foods.filter((f) => f.page.status !== "live" && !setupOf(f.page)).map((f) => (
+              <NotLive key={f.page.id} page={f.page} title={tf("notLive")} cta={tf("notLiveCta")} named={named} testId="food-not-live" />
+            ))}
+            {catalogs.filter((c) => c.page.status !== "live" && !setupOf(c.page)).map((c) => (
+              <NotLive key={c.page.id} page={c.page} title={tc("notLive")} cta={tc("notLiveCta")} named={named} testId="catalog-not-live" />
+            ))}
+            {isNew && <p className="text-body text-ink-2">{lead === "class" ? t("newClass") : t("newOrders")}</p>}
+          </div>
 
-        <Waiting trials={trials} said={said} photo={photo} locale={locale} />
+          <Waiting trials={trials} said={said} photo={photo} locale={locale} />
+        </div>
 
         {lead !== "class" && hasClasses && !newBatch && (
           <p className="text-body text-ink-2" data-testid="no-class-line">
@@ -359,10 +372,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         )}
 
         {/* R1: the one place where Today may ask something. S8: once a parent's note shows here, a phone alert for the next
-            one; else the home screen; else (R4b) the reminder of an extra tool, in a sheet: the screen itself never grows. */}
-        {!justLive && <PromptSpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null}>
-          {reminder && <ToolReminder {...reminder} />}
-        </PromptSpot>}
+            one; else the home screen; else (R4b) the reminder of an extra tool, in a sheet: the screen itself never grows;
+            else, on a quiet day, one tip. */}
+        {!justLive && <TodaySpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null} reminder={reminder} tip={tip && { title: tip.title, body: tip.body }} />}
         <HelpButton className="w-full" />
       </main>
     </>

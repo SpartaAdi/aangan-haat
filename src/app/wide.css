@@ -1,0 +1,336 @@
+/*
+ * Redesign R4b · a wide screen (PLAN.md §7, Desktop). From 1024 px the bar at the bottom stands on the left, and Today,
+ * Students, Fees, My page and Home use the width. Everything is in this one media query: below it, not a pixel changes.
+ * The same elements, the same words, the same order when read aloud. Nothing exists only here. Not for paper ("screen").
+ *
+ * nav.pb-nav = the host bar and the resident bar. Where :has() is unknown the phone's layout stays, bar at the bottom.
+ */
+@media screen and (min-width: 1024px) {
+  /* ── The rail ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+  html:has(nav.pb-nav) {
+    --rail: 14rem;
+    --side: 2rem;
+    /* A very wide screen: page and rail stay together in the middle. */
+    --edge: max(0px, (100% - 82rem) / 2);
+    /* No bar at the bottom. HostNavLinks measures its own height and writes it on <html>. */
+    --host-nav-h: 0px !important;
+    scrollbar-gutter: stable;
+  }
+  /* Bigger text on a small computer: the words need the room more than the edges do. */
+  html[data-text="large"]:has(nav.pb-nav) {
+    --rail: 11rem;
+    --side: 1.25rem;
+  }
+  html:has(nav.pb-nav) body {
+    padding-inline: calc(var(--edge) + var(--rail)) var(--edge);
+  }
+  html:has(nav.pb-nav) nav.pb-nav {
+    inset: 0 auto 0 var(--edge);
+    z-index: 25;
+    width: var(--rail);
+    padding: 5rem 0.5rem 1rem;
+    overflow-y: auto;
+    border-top: 0;
+    border-right: 1px solid var(--color-line);
+    background: var(--color-bg);
+    transition: none;
+  }
+  html:has(nav.pb-nav) nav.pb-nav > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-width: none;
+    margin: 0;
+  }
+  html:has(nav.pb-nav) .nav-tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-card);
+    font-size: var(--text-body);
+  }
+  html:has(nav.pb-nav) .nav-tab > :first-child {
+    width: 1.75rem;
+    background: none;
+  }
+  html:has(nav.pb-nav) .nav-tab > :last-child {
+    min-width: 0;
+    text-align: start;
+  }
+  html:has(nav.pb-nav) .nav-tab[aria-current="page"] {
+    background: var(--color-brand-tint);
+  }
+  /* The app's sign above the tabs, as on the phone's home screen. A picture only: the browser tab carries the name. */
+  html:has(nav.pb-nav) nav.pb-nav::before {
+    content: "";
+    position: absolute;
+    top: 1.25rem;
+    left: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: url("/icons/icon-192.png") center / cover;
+  }
+
+  /* ── The page beside it ───────────────────────────────────────────────────────────────────────────────────────── */
+  html:has(nav.pb-nav) header.top-line > div {
+    max-width: none;
+    min-height: 4.75rem;
+    padding-inline: var(--side);
+  }
+  html:has(nav.pb-nav) header.top-line > div > .text-h1 {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+  }
+  /* One column reads best at this width; the screens below use more. */
+  html:has(nav.pb-nav) main.max-w-lg,
+  html:has(nav.pb-nav) .skeleton.max-w-lg {
+    max-width: 44rem;
+    margin-inline: 0;
+    padding-inline: var(--side);
+    padding-bottom: 4rem;
+  }
+  /* A screen's own bar at the bottom edge starts beside the rail, its buttons under what they belong to. */
+  html:has(nav.pb-nav) :is(.above-host-nav, .pb-safe).fixed.inset-x-0 {
+    left: calc(var(--edge) + var(--rail));
+    padding: 0.75rem var(--side) 1rem;
+  }
+  html:has(nav.pb-nav) :is(.above-host-nav, .pb-safe).fixed.inset-x-0 > .max-w-lg {
+    max-width: 40rem;
+    margin-inline: 0;
+  }
+  html:has(nav.pb-nav) main .above-host-nav.sticky {
+    padding-bottom: 1rem;
+    border-top-color: transparent;
+    background: var(--color-bg);
+  }
+  /* Chips in one row that slides on a phone: here they have room, and a mouse has no finger to slide with. */
+  html:has(nav.pb-nav) main .overflow-x-auto.\-mx-4 {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  /* ── Two columns: Today, My page, Students ────────────────────────────────────────────────────────────────────── */
+  /* The second column is one element across all rows; the last row takes what it is longer than the first. */
+  html:has(nav.pb-nav) main:is(.day, .mine, .people) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: repeat(40, auto) 1fr;
+    column-gap: var(--side);
+    align-items: start;
+    max-width: none;
+  }
+  html[data-text="large"]:has(nav.pb-nav) main:is(.day, .mine, .people) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html:has(nav.pb-nav) main:is(.day, .mine, .people) > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+  html:has(nav.pb-nav) main > :is(.day-side, .mine-side, .beside, .beside-hint) {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin-block: 0;
+  }
+  /* Today: the greeting goes across, so the first card of each column starts at the same height. */
+  html:has(nav.pb-nav) .day > .day-now {
+    display: contents;
+  }
+  html:has(nav.pb-nav) .day-now > * {
+    grid-column: 1;
+    min-width: 0;
+    margin-bottom: 0.75rem;
+  }
+  html:has(nav.pb-nav) .day-now > :first-child {
+    grid-column: 1 / -1;
+  }
+  html:has(nav.pb-nav) .day-now > :last-child {
+    margin-bottom: 1.25rem;
+  }
+  html:has(nav.pb-nav) .day > .day-side {
+    grid-row: 2 / -1;
+  }
+
+  /* Students: the open one stays in sight while the list scrolls. */
+  html:has(nav.pb-nav) main > :is(.beside, .beside-hint) {
+    position: sticky;
+    top: 5rem;
+    border-radius: var(--radius-card);
+    padding: 1rem 1.25rem;
+  }
+  html:has(nav.pb-nav) main > .beside {
+    max-height: calc(100dvh - 6.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    animation: aangan-fade-in 120ms linear backwards;
+  }
+  html:has(nav.pb-nav) main > .beside-hint {
+    display: block;
+    border: 1.5px dashed var(--color-line);
+    color: var(--color-ink-2);
+  }
+  html:has(nav.pb-nav) main:has(> .beside) > .beside-hint {
+    display: none;
+  }
+  html:has(nav.pb-nav) .people [aria-current="true"][data-testid="student-row"] {
+    border-radius: var(--radius-card);
+    background: var(--color-brand-tint);
+    box-shadow: -0.75rem 0 0 var(--color-brand-tint);
+  }
+
+  /* ── Fees as a table ──────────────────────────────────────────────────────────────────────────────────────────── */
+  html:has(nav.pb-nav) main:has(.fee-table) {
+    max-width: none;
+  }
+  .fee-table {
+    display: grid;
+    grid-template-columns: minmax(10.5rem, 1fr) 6rem minmax(0, 1.4fr) minmax(8rem, auto);
+    column-gap: var(--side);
+  }
+  .fee-table > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: var(--side);
+    align-items: center;
+  }
+  .fee-table > .fee-heads {
+    padding-bottom: 0.25rem;
+    color: var(--color-ink-2);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+  .fee-table > .fee-heads + li {
+    border-top-width: 1px;
+  }
+  .fee-table [data-testid="fee-open"] {
+    display: grid;
+    grid-column: 1 / 4;
+    grid-template-columns: subgrid;
+    align-items: center;
+    width: auto;
+    max-width: none;
+  }
+  .fee-table [data-testid="fee-open"] > span:nth-child(2) {
+    display: grid;
+    grid-column: 2 / 4;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  .fee-heads > :nth-child(2),
+  .fee-table [data-testid="fee-open"] > span:nth-child(2) > :first-child {
+    text-align: end;
+  }
+  /* The dot between amount and parent is for one line of text; here a column does it. */
+  .fee-table [data-testid="fee-open"] > span:nth-child(2) > :nth-child(2) {
+    display: none;
+  }
+  .fee-table [data-testid="fee-open"] > span:nth-child(3) {
+    grid-column: 2 / 4;
+  }
+  .fee-table > li > :last-child:not(span:only-child, .fee-heads > *) {
+    justify-self: end;
+  }
+
+  /* ── Home, Saved, Search: cards three in a row ────────────────────────────────────────────────────────────────── */
+  html:has(nav.pb-nav) main:has(.stagger-in) {
+    max-width: none;
+  }
+  html:has(nav.pb-nav) main .stagger-in {
+    display: grid;
+    /* Three, or two where Bigger text needs the room. */
+    grid-template-columns: repeat(auto-fill, minmax(max(14rem, (100% - 2rem) / 3), 1fr));
+    gap: 1rem;
+  }
+  html:has(nav.pb-nav) main .stagger-in > li {
+    margin: 0;
+  }
+  html:has(nav.pb-nav) main .stagger-in > li > * {
+    height: 100%;
+  }
+  /* The bunting hangs in several bows instead of one that is pulled wide. */
+  html:has(nav.pb-nav) main > svg[aria-hidden].h-10 {
+    background: url("/toran.svg") 0 0 / 22.5rem 100% round;
+  }
+  html:has(nav.pb-nav) main > svg[aria-hidden].h-10 > * {
+    display: none;
+  }
+
+  /* ── Mark attendance: more names in a row ─────────────────────────────────────────────────────────────────────── */
+  html:has(nav.pb-nav) .names:not([data-one]) {
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  }
+
+  /* ── Sheets: a window in the middle ───────────────────────────────────────────────────────────────────────────── */
+  [data-vaul-drawer].max-w-lg,
+  .quick-sheet {
+    bottom: 50%;
+    max-width: 30rem;
+    max-height: 86dvh;
+    border-radius: var(--radius-sheet);
+    translate: 0 50%;
+  }
+  [data-vaul-drawer].max-w-lg::after {
+    display: none;
+  }
+  /* The grip is for a finger, the ✕ for a mouse. */
+  [data-vaul-drawer].max-w-lg > [aria-hidden]:first-child {
+    visibility: hidden;
+    margin-top: 0;
+  }
+  .sheet-x {
+    display: grid;
+  }
+  [data-vaul-drawer].max-w-lg:has(.sheet-x) h2 {
+    padding-right: 2.5rem;
+  }
+  [data-vaul-drawer].max-w-lg[data-state="open"] {
+    animation-name: aangan-window-in !important;
+    animation-duration: 200ms !important;
+  }
+  [data-vaul-drawer].max-w-lg[data-state="closed"] {
+    animation-name: aangan-fade-out !important;
+    animation-duration: 140ms !important;
+  }
+
+  /* A mouse shows what can be pressed before it is pressed. */
+  @media (hover: hover) and (pointer: fine) {
+    html:has(nav.pb-nav) .nav-tab:not([aria-current="page"]):hover {
+      background: var(--color-sand);
+    }
+    [data-testid="students"] button:hover .text-body-strong,
+    .fee-table [data-testid="fee-open"]:hover > :first-child {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+}
+
+.fee-heads,
+.beside-hint {
+  display: none;
+}
+/* Under a line that isn't there, the first row has no hairline above it. */
+.fee-heads + li {
+  border-top-width: 0;
+}
+@keyframes aangan-window-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes aangan-window-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

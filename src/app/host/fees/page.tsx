@@ -83,6 +83,12 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
             </div>
           }
           offer={offer && <PauseOffer offer={offer} month={month.slice(0, 7)} />}
+          heads={
+            // Only where the lines stand in columns (src/app/wide.css). Read aloud, each line says everything itself.
+            <li aria-hidden className="fee-heads" data-testid="fee-heads">
+              {(["name", "amount", "about"] as const).map((k) => <span key={k}>{tf(`heads.${k}`)}</span>)}
+            </li>
+          }
         />
       </main>
     </>

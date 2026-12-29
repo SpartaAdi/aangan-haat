@@ -46,7 +46,7 @@ const tag = "inline-flex shrink-0 items-center rounded-chip px-2.5 py-1 text-sma
  * hasn't, page by page, then earlier months, no fee, and everyone who has paid, folded. A tap on the name opens the
  * child's card; "Mark paid" turns into UPI and Cash where it stands. Each page keeps its own UPI ID, Excel and rules.
  */
-export function FeesBoard({ pages, start, month, monthName, thisMonth, months, offer }: { pages: BoardPage[]; start: string | null; month: string; monthName: string; thisMonth: boolean; /** The month with its arrows. */ months: ReactNode; offer: ReactNode }) {
+export function FeesBoard({ pages, start, month, monthName, thisMonth, months, offer, heads }: { pages: BoardPage[]; start: string | null; month: string; monthName: string; thisMonth: boolean; /** The month with its arrows. */ months: ReactNode; offer: ReactNode; /** R4b: what stands in which column, on a wide screen only. */ heads: ReactNode }) {
   const t = useTranslations("pay");
   const tf = useTranslations("fees");
   const tfood = useTranslations("food");
@@ -102,7 +102,12 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
       </a>
     </li>
   );
-  const row = (i: PayItem) => <PayRow key={i.id} item={i} pay={pay} onOpen={() => setOpenId(i.id)} />;
+  const lines = (of: PayItem[], testId?: string) => (
+    <ul className="fee-table lines" data-testid={testId}>
+      {heads}
+      {of.map((i) => <PayRow key={i.id} item={i} pay={pay} onOpen={() => setOpenId(i.id)} />)}
+    </ul>
+  );
   const money = (r: number, o: number, className?: string) => (
     <p className={cn("flex flex-wrap justify-between gap-x-4 text-body text-ink-2", className)}>
       <span>{t.rich("received", { amount: formatINR(r, locale), b: (c) => <b className="num-value text-ink" data-testid="fees-received">{c}</b> })}</span>
@@ -136,7 +141,7 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
         <section className="space-y-2" aria-labelledby="said-h" data-testid="fees-said">
           <Title id="said-h" n={said.length}>{t("said")}</Title>
           <p className="text-small text-ink-2">{t("check")}</p>
-          <ul className="space-y-2">
+          <ul className="fee-table space-y-2">
             {said.map((i) => (
               <PayRow key={i.id} item={i} pay={pay} said onOpen={() => setOpenId(i.id)} />
             ))}
@@ -157,7 +162,7 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
                 {ask.length === 1 ? t("remind") : t("remindAll", { n: ask.length })}
               </button>
             )}
-            <ul className="lines">{due.map(row)}</ul>
+            {lines(due)}
           </section>
         );
       })}
@@ -179,7 +184,7 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
       {earlier.length > 0 && (
         <section className="space-y-1" aria-labelledby="earlier-h" data-testid="fees-earlier">
           <Title id="earlier-h" n={earlier.length}>{t("earlier")}</Title>
-          <ul className="lines">{earlier.map(row)}</ul>
+          {lines(earlier)}
         </section>
       )}
 
@@ -198,12 +203,12 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
                 </>
               )}
             </div>
-            {due.length > 0 && <ul className="lines" data-testid="unpaid-list">{due.map(row)}</ul>}
+            {due.length > 0 && lines(due, "unpaid-list")}
             {tiffin.length > 0 && (
               <div data-testid="dues">
                 <h3 className="text-body-strong text-ink">{t("tiffin")}</h3>
                 <p className="text-small text-ink-2">{tfood("duesNote")}</p>
-                <ul className="lines">{tiffin.map(row)}</ul>
+                {lines(tiffin)}
               </div>
             )}
             {!due.length && !tiffin.length && (
@@ -224,7 +229,7 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
       {none.length > 0 && (
         <section className="space-y-1" aria-labelledby="none-h" data-testid="fees-waived">
           <Title id="none-h" n={none.length}>{tf("group.waived")}</Title>
-          <ul className="lines">{none.map(row)}</ul>
+          {lines(none)}
         </section>
       )}
 
@@ -234,7 +239,7 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
             {t("paidN", { n: paid.length })}
             <ChevronDown className="size-5 shrink-0 text-ink-3 transition-transform duration-200 ease-out group-open:rotate-180" aria-hidden />
           </summary>
-          <ul className="lines">{paid.map(row)}</ul>
+          {lines(paid)}
         </details>
       )}
 
@@ -308,6 +313,8 @@ const Title = ({ id, n, children }: { id: string; n: number; children: ReactNode
 function PayRow({ item, pay, said = false, onOpen }: { item: PayItem; pay: Pay; said?: boolean; onOpen: () => void }) {
   const tf = useTranslations("fees");
   const done = item.state === "paid" || item.state === "waived";
+  // Amount and dot in parts of their own: on a wide screen the amount is a column (src/app/wide.css).
+  const [before, sum, dot, ...rest] = item.facts.split(/(₹[\d,.]+)(\u00a0· )?/);
   return (
     <li
       className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2", said && "rounded-card bg-wait px-4 py-3", pay.chosen?.id === item.id && "opacity-60 transition-opacity duration-200")}
@@ -319,7 +326,9 @@ function PayRow({ item, pay, said = false, onOpen }: { item: PayItem; pay: Pay; 
         <span className="block break-words text-body-strong text-ink">{item.name}</span>
         <span className="block break-words text-small text-ink-2">
           {/* The amount is the one dark word of the line. */}
-          {item.facts.split(/(₹[\d,]+)/).map((x, i) => (i === 1 ? <span key={i} className="num-value text-ink">{x}</span> : x))}
+          <span>{before}<span className="num-value text-ink">{sum}</span></span>
+          <span>{dot}</span>
+          <span>{rest}</span>
         </span>
         {item.why && <span className="block break-words text-small text-ink-3">{item.why}</span>}
       </button>
