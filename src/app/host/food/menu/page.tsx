@@ -28,7 +28,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         {sp.saved === "1" && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="item-saved">
-            {t("saveItem")} ✓
+            {t("tiffinSaved")}
           </p>
         )}
         {sp.told === "1" && (

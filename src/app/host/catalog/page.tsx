@@ -37,7 +37,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         <Problem text={sp.e ? t("errGeneric") : null} />
         {(sp.saved === "1" || sp.where === "1" || sp.away) && (
           <p role="status" className="text-body font-semibold text-success-ink" data-testid="catalog-saved">
-            {sp.away === "1" ? t("awaySaved") : sp.away === "0" ? t("backSaved") : `${tf("saveItem")} ✓`}
+            {sp.away === "1" ? t("awaySaved") : sp.away === "0" ? t("backSaved") : tf("tiffinSaved")}
           </p>
         )}
 
@@ -101,7 +101,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               </label>
               <p className="text-small text-ink-3">{t("whereNote")}</p>
               <Button type="submit" variant="secondary" size="md" data-testid="where-save">
-                {tf("saveItem")}
+                {tf("dropSave")}
               </Button>
             </form>
           </section>

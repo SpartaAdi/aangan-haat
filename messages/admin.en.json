@@ -570,7 +570,7 @@
     },
     "demand": {
       "title": "What neighbours asked for",
-      "intro": "Texts from the \"What are you looking for?\" box. Phone numbers, emails, flat numbers and names of people on Aangan are replaced before they are stored. No names, phones or flats are shown here. Rows are deleted after 180 days.",
+      "intro": "Texts neighbours send with \"Ask for it\" in Search. Phone numbers, emails, flat numbers and names of people on Aangan are replaced before they are stored. No names, phones or flats are shown here. Rows are deleted after 180 days.",
       "termsTitle": "Terms",
       "term": "Term",
       "n30": "Last 30 days",
@@ -597,7 +597,7 @@
     },
     "ideas": {
       "title": "Ideas and kits",
-      "intro": "Business ideas and playdate/event kits for \"Start something\" in Profile. Everything starts as a draft: residents see an item only after you publish it. The permissions card quotes the Terms of Use and can't be edited here.",
+      "intro": "Business ideas and playdate/event kits for \"Run something from home?\" on Home and in Profile. Everything starts as a draft: residents see an item only after you publish it. The permissions card quotes the Terms of Use and can't be edited here.",
       "item": "Item",
       "kind": "Kind",
       "status": "Status",
@@ -674,7 +674,7 @@
     },
     "tips": {
       "title": "Tips for hosts",
-      "intro": "Short tips shown to hosts on \"How it's going\" and under More. They start as drafts: hosts see a tip only after you publish it. No statistics, no earnings claims, no quotes.",
+      "intro": "Short tips for hosts: on a quiet Today (one every 15 days), in \"This month\" and under More. They start as drafts: hosts see a tip only after you publish it. No statistics, no earnings claims, no quotes.",
       "tip": "Tip",
       "status": "Status",
       "updated": "Updated",
