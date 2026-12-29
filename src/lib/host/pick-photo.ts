@@ -13,7 +13,7 @@ export async function pickPhoto(file: File): Promise<Prepared | "type" | "tooBig
     // Fingerprint of the picked file (Aditya, 4 Dec): the same photo can't be added twice.
     const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
     const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-    return { hash, ...(await (await import("./prepare-photo")).preparePhoto(file)) };
+    return { hash, ...(await (await import(/* webpackChunkName: "photo" */ "./prepare-photo")).preparePhoto(file)) };
   } catch {
     return "image";
   }

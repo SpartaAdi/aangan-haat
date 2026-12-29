@@ -240,7 +240,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <TopBar main title={t("bar")} action={<ModePill account={account} />} />
-      <main className="tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+      <main className="mine tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         {pages.length > 1 && <PageChips pages={pages} at={page.id} />}
 
         {reopened === "1" && page.status === "draft" && (
@@ -311,7 +311,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
           </section>
         )}
 
-        {published ? (
+        {published && (
           <>
             {page.type !== "event" && (
               <MonthPart page={page}>
@@ -331,60 +331,65 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
             )}
             {page.type === "event" && opens && <OpensPart qr={opens.qr} wa={opens.wa} />}
             {!live && offer}
+          </>
+        )}
+        {/* R4b: on a wide screen the second column (src/app/wide.css). */}
+        <div className="mine-side space-y-4">
+          {published ? (
             <EditList title={tp("neighboursSee")} rows={editRows}>
               <SeeMore label={tp("cardLook")} testId="card-look">
                 {cardView}
               </SeeMore>
             </EditList>
-          </>
-        ) : (
-          <>
-            {/* What she has filled in, each part one tap away. What is missing stands above, once. */}
-            <EditList title={tp("filledIn")} rows={editRows.filter((r) => !(r.empty && ASKED.has(r.testId ?? "")) && !(r.testId === "batches-card" && setup?.left.includes("first")))}>
-              <SeeMore label={tp("cardLook")} testId="card-look">
-                {cardView}
-              </SeeMore>
-            </EditList>
-            <p className="text-small text-ink-3">{t("saved")}</p>
-          </>
-        )}
-
-        <section data-testid="page-settings">
-          <h2 className="font-display text-h2 text-ink">{tp("settings")}</h2>
-          <ul className="lines">
-            {page.type !== "event" && <ListRow href={feesDoor(page.id)} icon={<IndianRupee aria-hidden />} title={tfee("upiTitle")} note={upi ? <span className="break-all">{upi}</span> : notAdded} soft={!upi} data-testid="edit-upi" />}
-            {page.status === "live" && features.on.poster && <ListRow href="/host/poster" icon={<QrCode aria-hidden />} title={<>{tp("poster")}{isNew("poster")}</>} note={tp("posterNote")} data-testid="poster-link" />}
-          </ul>
-          {openPages < MAX_PAGES ? (
-            <p>
-              <Link href="/onboarding/host?s=1&new=1" prefetch={false} className={link} data-testid="add-page">
-                <Plus className="size-5 shrink-0" aria-hidden />
-                {tp("addPage")}
-              </Link>
-              <span className="block text-small text-ink-3">{tp("addPageNote", { max: MAX_PAGES })}</span>
-            </p>
           ) : (
-            <p className="text-small text-ink-3">{tm("max", { max: MAX_PAGES })}</p>
+            <>
+              {/* What she has filled in, each part one tap away. What is missing stands above, once. */}
+              <EditList title={tp("filledIn")} rows={editRows.filter((r) => !(r.empty && ASKED.has(r.testId ?? "")) && !(r.testId === "batches-card" && setup?.left.includes("first")))}>
+                <SeeMore label={tp("cardLook")} testId="card-look">
+                  {cardView}
+                </SeeMore>
+              </EditList>
+              <p className="text-small text-ink-3">{t("saved")}</p>
+            </>
           )}
-          <div className="mt-2 flex flex-wrap items-center gap-x-5">
-            <Link href="/host/pages" prefetch={false} className={link} data-testid="my-pages-link">
-              {tm("profileRow")}
-            </Link>
-            {/* S10d: it opens the same 90-day confirm box on Your pages. */}
-            {canClose && (
-              <Link href={`/host/pages?close=${page.id}#close-confirm`} prefetch={false} className={link} data-testid="page-close-link">
-                {tm("close")}
-              </Link>
+
+          <section data-testid="page-settings">
+            <h2 className="font-display text-h2 text-ink">{tp("settings")}</h2>
+            <ul className="lines">
+              {page.type !== "event" && <ListRow href={feesDoor(page.id)} icon={<IndianRupee aria-hidden />} title={tfee("upiTitle")} note={upi ? <span className="break-all">{upi}</span> : notAdded} soft={!upi} data-testid="edit-upi" />}
+              {page.status === "live" && features.on.poster && <ListRow href="/host/poster" icon={<QrCode aria-hidden />} title={<>{tp("poster")}{isNew("poster")}</>} note={tp("posterNote")} data-testid="poster-link" />}
+            </ul>
+            {openPages < MAX_PAGES ? (
+              <p>
+                <Link href="/onboarding/host?s=1&new=1" prefetch={false} className={link} data-testid="add-page">
+                  <Plus className="size-5 shrink-0" aria-hidden />
+                  {tp("addPage")}
+                </Link>
+                <span className="block text-small text-ink-3">{tp("addPageNote", { max: MAX_PAGES })}</span>
+              </p>
+            ) : (
+              <p className="text-small text-ink-3">{tm("max", { max: MAX_PAGES })}</p>
             )}
-            {canDelete && (
-              <Link href={`/host/pages?del=${page.id}`} prefetch={false} className={`${link} text-danger`} data-testid="draft-delete">
-                <Trash2 className="size-4 shrink-0" aria-hidden />
-                {tm("delete")}
+            <div className="mt-2 flex flex-wrap items-center gap-x-5">
+              <Link href="/host/pages" prefetch={false} className={link} data-testid="my-pages-link">
+                {tm("profileRow")}
               </Link>
-            )}
-            {page.status === "live" && <HidePage />}
-          </div>
-        </section>
+              {/* S10d: it opens the same 90-day confirm box on Your pages. */}
+              {canClose && (
+                <Link href={`/host/pages?close=${page.id}#close-confirm`} prefetch={false} className={link} data-testid="page-close-link">
+                  {tm("close")}
+                </Link>
+              )}
+              {canDelete && (
+                <Link href={`/host/pages?del=${page.id}`} prefetch={false} className={`${link} text-danger`} data-testid="draft-delete">
+                  <Trash2 className="size-4 shrink-0" aria-hidden />
+                  {tm("delete")}
+                </Link>
+              )}
+              {page.status === "live" && <HidePage />}
+            </div>
+          </section>
+        </div>
 
         {/* S9c V-8: ideas and kits while there is still something to choose; on a live page they are under More. */}
         {!published && <IdeasCard host />}

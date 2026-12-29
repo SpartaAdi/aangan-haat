@@ -281,8 +281,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <TopBar main title={tt("title")} action={<ModePill account={account} />} />
-      <main className="tab-enter mx-auto max-w-lg space-y-5 px-4 pt-1 pb-12" data-testid="host-today" data-lead={lead}>
-        <div className="space-y-3">
+      <main className="day tab-enter mx-auto max-w-lg space-y-5 px-4 pt-1 pb-12" data-testid="host-today" data-lead={lead}>
+        <div className="day-now mb-3 space-y-3">
           {hello}
           {tabWordChanged(open, today) && (
             <p className="flex items-start gap-2 rounded-card bg-brand-tint px-4 py-2.5 text-small font-semibold text-lead-ink" role="status" data-testid="tab-changed">
@@ -295,27 +295,32 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           {!justLive && ready.map((p) => <ReadyNote key={p.id} page={p} name={name} named={named} on="today" oops={oops} />)}
           {!pages.some((p) => p.status === "live") && unfinished}
           {first}
-          <div className="grid grid-cols-2 gap-3">
-            <Tile href={payDoor} icon={<IndianRupee aria-hidden />} title={hasClasses ? tt("tileFees") : tf("tilePayments")} note={payNote} testId={hasClasses ? "tile-fees" : "tile-payments"} />
-            <Tile
-              href={sayDoor}
-              icon={onlyShare ? <Share2 aria-hidden /> : <MessageCircle aria-hidden />}
-              title={onlyShare ? tc("tileShare") : tt("tileMessage")}
-              note={sayNote}
-              testId={hasClasses ? "tile-message" : onlyShare ? "tile-share" : "tile-food-message"}
-            />
-          </div>
-          {pages.some((p) => p.status === "live") && unfinished}
-          {foods.filter((f) => f.page.status !== "live" && !setupOf(f.page)).map((f) => (
-            <NotLive key={f.page.id} page={f.page} title={tf("notLive")} cta={tf("notLiveCta")} named={named} testId="food-not-live" />
-          ))}
-          {catalogs.filter((c) => c.page.status !== "live" && !setupOf(c.page)).map((c) => (
-            <NotLive key={c.page.id} page={c.page} title={tc("notLive")} cta={tc("notLiveCta")} named={named} testId="catalog-not-live" />
-          ))}
-          {isNew && <p className="text-body text-ink-2">{lead === "class" ? t("newClass") : t("newOrders")}</p>}
         </div>
+        {/* R4b: on a wide screen this part stands beside the classes (src/app/wide.css); on a phone nothing changes. */}
+        <div className="day-side space-y-5">
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Tile href={payDoor} icon={<IndianRupee aria-hidden />} title={hasClasses ? tt("tileFees") : tf("tilePayments")} note={payNote} testId={hasClasses ? "tile-fees" : "tile-payments"} />
+              <Tile
+                href={sayDoor}
+                icon={onlyShare ? <Share2 aria-hidden /> : <MessageCircle aria-hidden />}
+                title={onlyShare ? tc("tileShare") : tt("tileMessage")}
+                note={sayNote}
+                testId={hasClasses ? "tile-message" : onlyShare ? "tile-share" : "tile-food-message"}
+              />
+            </div>
+            {pages.some((p) => p.status === "live") && unfinished}
+            {foods.filter((f) => f.page.status !== "live" && !setupOf(f.page)).map((f) => (
+              <NotLive key={f.page.id} page={f.page} title={tf("notLive")} cta={tf("notLiveCta")} named={named} testId="food-not-live" />
+            ))}
+            {catalogs.filter((c) => c.page.status !== "live" && !setupOf(c.page)).map((c) => (
+              <NotLive key={c.page.id} page={c.page} title={tc("notLive")} cta={tc("notLiveCta")} named={named} testId="catalog-not-live" />
+            ))}
+            {isNew && <p className="text-body text-ink-2">{lead === "class" ? t("newClass") : t("newOrders")}</p>}
+          </div>
 
-        <Waiting trials={trials} said={said} photo={photo} locale={locale} />
+          <Waiting trials={trials} said={said} photo={photo} locale={locale} />
+        </div>
 
         {lead !== "class" && hasClasses && !newBatch && (
           <p className="text-body text-ink-2" data-testid="no-class-line">

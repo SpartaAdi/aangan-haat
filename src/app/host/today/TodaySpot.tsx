@@ -8,7 +8,7 @@ import type { Reminder } from "@/lib/host/reminder";
 import { optional } from "@/lib/optional";
 import type { TipWords } from "./TipSpot";
 
-const TipSpot = dynamic(() => optional(import("./TipSpot").then((m) => m.TipSpot)), { ssr: false });
+const TipSpot = dynamic(() => optional(import(/* webpackChunkName: "ask" */ "./TipSpot").then((m) => m.TipSpot)), { ssr: false });
 
 /**
  * R1, R4b · the one place where Today may ask something (PLAN.md §12). After the cards every screen knows (alerts, home

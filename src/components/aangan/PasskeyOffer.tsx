@@ -78,7 +78,7 @@ export function PasskeyOffer({ onSettled }: { /** R1: false = it won't ask now, 
     setBusy(true);
     let message = t("offerFailed");
     try {
-      const [ceremony, start] = await Promise.all([import("@/lib/passkey/webauthn"), passkeyRegisterStart()]);
+      const [ceremony, start] = await Promise.all([import(/* webpackChunkName: "key" */ "@/lib/passkey/webauthn"), passkeyRegisterStart()]);
       if (start.ok) {
         const made = await ceremony.createPasskey(start.options);
         if (made.ok) {

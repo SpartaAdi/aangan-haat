@@ -114,7 +114,8 @@ describe("S4b links", () => {
   it("steps the poster name size down by length (graphemes, not bytes)", async () => {
     const { posterNameSize } = await import("./rules");
     expect(posterNameSize("Priya's Dance")).toBe(11);
-    expect(posterNameSize("x".repeat(60))).toBe(6.2);
+    expect(posterNameSize("x".repeat(45))).toBe(6.2);
+    expect(posterNameSize("x".repeat(60))).toBe(5.4);
     expect(posterNameSize("गीता की रसोई")).toBe(11);
     expect(posterNameSize("a".repeat(30))).toBeLessThan(posterNameSize("a".repeat(20)));
   });

@@ -89,7 +89,7 @@ export function FlatForm({ initialTower, to }: { initialTower: string | null; /*
     let body: Blob;
     try {
       setPhase("preparing");
-      const lib = await import("@/lib/verification/shrink-photo");
+      const lib = await import(/* webpackChunkName: "photo" */ "@/lib/verification/shrink-photo");
       if (check.kind === "pdf") {
         if (!(await lib.looksLikePdf(chosen))) throw new Error("not pdf");
         body = chosen;

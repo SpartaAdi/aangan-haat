@@ -1,3 +1,5 @@
+import { TORAN, toranFlag } from "@/components/aangan/Toran";
+
 /**
  * Draws the A5 poster on a canvas in the phone (S4b, round 2). The browser shapes Hindi correctly on a
  * canvas with the app's own fonts (server-side renderers can't), and the result becomes a real A5 PDF
@@ -12,6 +14,8 @@ export type PosterSpec = {
   name: string;
   /** Name size in % of the width (posterNameSize). */
   nameSize: number;
+  /** QR size in % of the width (posterQrSize). */
+  qrBox: number;
   place: string;
   scan: string;
   contact: string;
@@ -23,12 +27,16 @@ export type PosterSpec = {
   qrSize: number;
 };
 
-/** A5 at 300 dpi. */
+/** A5 at 300 dpi. Aangan's look since the redesign (R4b): bunting, the violet card of the app's screens, QR black on white. */
 export const POSTER_PX = { w: 1748, h: 2480 } as const;
 
 export const INK = "#1e1a2b";
 export const INK2 = "#55506a";
-const INK3 = "#6e6985";
+/** The app's lead card and the quiet words on it (globals.css: --color-lead, --color-lead-sub). */
+const LEAD = "#43209f";
+const LEAD_SUB = "#ddd3ff";
+export const LINE = "#eadfd3";
+const PREVIEW_INK = "#a81f27";
 export const BRAND = "#5b2ee0";
 export const DISPLAY = '"Baloo 2", "Mukta", system-ui, sans-serif';
 export const BODY = '"Mukta", "Noto Sans Devanagari", system-ui, sans-serif';
@@ -103,7 +111,7 @@ export function textBlock(ctx: Ctx, opts: { text: string; font: string; size: nu
   };
 }
 
-function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -111,6 +119,30 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+/** The bunting of the app's Home, `width` pixels wide from the left edge; returns its height. */
+export function drawToran(ctx: Ctx, width: number): number {
+  const k = width / TORAN.w;
+  ctx.save();
+  ctx.scale(k, k);
+  ctx.strokeStyle = "rgba(30, 26, 43, 0.2)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 6);
+  ctx.quadraticCurveTo(TORAN.w / 2, 22, TORAN.w, 6);
+  ctx.stroke();
+  TORAN.flags.forEach((fill, i) => {
+    const { x, y } = toranFlag(i);
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(x - 11, y);
+    ctx.lineTo(x + 11, y);
+    ctx.lineTo(x, y + 18);
+    ctx.fill();
+  });
+  ctx.restore();
+  return TORAN.h * k;
 }
 
 /** Every font face the poster needs, including the Devanagari half, before drawing. */
@@ -138,39 +170,41 @@ export function drawPoster(canvas: HTMLCanvasElement, spec: PosterSpec): boolean
 
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
-  const band = 2.2 * c;
-  ctx.fillStyle = BRAND;
-  ctx.fillRect(0, 0, W * 0.7, band);
-  ctx.fillStyle = "#ffb020";
-  ctx.fillRect(W * 0.7, 0, W * 0.3, band);
+  const toran = drawToran(ctx, W);
 
-  const maxW = 86 * c;
-  const gap = 2 * c;
+  const maxW = 88 * c;
+  const gap = 1.6 * c;
   const nameLh = spec.lang === "hi" ? 1.3 : 1.18;
 
   const brand = textBlock(ctx, { text: spec.brand, font: `700 ${5.4 * c}px ${DISPLAY}`, size: 5.4 * c, lh: 1.1, color: BRAND, width: maxW });
   const society = textBlock(ctx, { text: spec.society, font: `400 ${3.3 * c}px ${BODY}`, size: 3.3 * c, lh: 1.3, color: INK2, width: maxW });
-  const chipText = textBlock(ctx, { text: spec.category, font: `600 ${4 * c}px ${BODY}`, size: 4 * c, lh: 1.3, color: "#4a22c4", width: maxW - 5.2 * c });
-  ctx.font = `600 ${4 * c}px ${BODY}`;
-  const chipW = Math.min(maxW, ctx.measureText(spec.category).width + 5.2 * c);
-  const chip: Block = {
-    h: 2 * c + chipText.h + 1.6 * c,
+  // The card: what it is, the page's name, the tower.
+  const pad = 4.5 * c;
+  const inner = maxW - 2 * pad;
+  const category = textBlock(ctx, { text: spec.category, font: `600 ${4 * c}px ${BODY}`, size: 4 * c, lh: 1.3, color: LEAD_SUB, width: inner });
+  const name = textBlock(ctx, { text: spec.name, font: `700 ${spec.nameSize * c}px ${DISPLAY}`, size: spec.nameSize * c, lh: nameLh, color: "#ffffff", width: inner, balance: true });
+  const place = textBlock(ctx, { text: spec.place, font: `400 ${4.4 * c}px ${BODY}`, size: 4.4 * c, lh: 1.3, color: LEAD_SUB, width: inner });
+  const onCard = [category, name, place];
+  const card: Block = {
+    h: 2 * pad + onCard.reduce((h, b) => h + b.h, 0) + 2 * c,
     draw: (top) => {
-      ctx.fillStyle = "#efe9ff";
-      roundRect(ctx, (W - chipW) / 2, top + 2 * c, chipW, chipText.h + 1.6 * c, 1.6 * c);
+      ctx.fillStyle = LEAD;
+      roundRect(ctx, (W - maxW) / 2, top, maxW, card.h, 4.5 * c);
       ctx.fill();
-      chipText.draw(top + 2 * c + 0.8 * c);
+      let y = top + pad;
+      for (const b of onCard) {
+        b.draw(y);
+        y += b.h + c;
+      }
     },
   };
-  const name = textBlock(ctx, { text: spec.name, font: `700 ${spec.nameSize * c}px ${DISPLAY}`, size: spec.nameSize * c, lh: nameLh, color: INK, width: maxW, balance: true });
-  const place = textBlock(ctx, { text: spec.place, font: `400 ${4.4 * c}px ${BODY}`, size: 4.4 * c, lh: 1.3, color: INK2, width: maxW });
 
-  const qrBox = 46 * c;
+  const qrBox = spec.qrBox * c;
   const qr: Block = {
     h: qrBox,
     draw: (top) => {
       const x = (W - qrBox) / 2;
-      ctx.fillStyle = "#e6e1f5";
+      ctx.fillStyle = LINE;
       roundRect(ctx, x - 0.35 * c, top - 0.35 * c, qrBox + 0.7 * c, qrBox + 0.7 * c, 2.3 * c);
       ctx.fill();
       ctx.fillStyle = "#ffffff";
@@ -186,42 +220,47 @@ export function drawPoster(canvas: HTMLCanvasElement, spec: PosterSpec): boolean
     },
   };
   const scan = textBlock(ctx, { text: spec.scan, font: `700 ${6 * c}px ${DISPLAY}`, size: 6 * c, lh: 1.2, color: BRAND, width: maxW });
-  const contact = textBlock(ctx, { text: spec.contact, font: `400 ${3.5 * c}px ${BODY}`, size: 3.5 * c, lh: 1.35, color: INK2, width: maxW * 0.9 });
-  const url = textBlock(ctx, { text: spec.url, font: `400 ${3 * c}px ${BODY}`, size: 3 * c, lh: 1.3, color: INK3, width: maxW, url: true });
+  const contact = textBlock(ctx, { text: spec.contact, font: `400 ${3.5 * c}px ${BODY}`, size: 3.5 * c, lh: 1.35, color: INK2, width: maxW * 0.9, balance: true });
+  const url = textBlock(ctx, { text: spec.url, font: `400 ${3 * c}px ${BODY}`, size: 3 * c, lh: 1.3, color: INK2, width: maxW, url: true });
 
-  const top = [brand, society, chip, name, place];
-  const bottom = [qr, scan, contact, url];
-  const stackH = (bs: Block[]) => bs.reduce((s, b) => s + b.h, 0) + gap * (bs.length - 1);
-  const innerTop = band + 6 * c;
-  const innerBottom = H - 5 * c;
-  // The free space sits above the QR (CSS margin-top: auto); it may shrink but never below half a gap.
-  const fits = stackH(top) + gap / 4 + stackH(bottom) <= innerBottom - innerTop;
-
-  // The watermark goes under the QR, so a preview poster still scans.
-  if (spec.preview) {
-    ctx.save();
-    ctx.translate(W / 2, H / 2);
-    ctx.rotate((-30 * Math.PI) / 180);
-    ctx.font = `700 ${9 * c}px ${DISPLAY}`;
-    const tw = ctx.measureText(spec.preview).width;
-    ctx.strokeStyle = "rgba(192, 38, 45, 0.28)";
-    ctx.lineWidth = 0.6 * c;
-    roundRect(ctx, -tw / 2 - 3 * c, -7.5 * c, tw + 6 * c, 15 * c, 2 * c);
-    ctx.stroke();
-    ctx.fillStyle = "rgba(192, 38, 45, 0.28)";
-    ctx.fillText(spec.preview, 0, 0);
-    ctx.restore();
-  }
+  const top = [brand, society, card];
+  const bottom = [scan, contact, url];
+  const stackH = (bs: Block[], between: number) => bs.reduce((s, b) => s + b.h, 0) + between * (bs.length - 1);
+  const topH = stackH(top, gap);
+  const bottomH = stackH(bottom, 0.8 * c);
+  const innerTop = toran + c;
+  const innerBottom = H - 4.5 * c;
+  // The QR stands in the middle of the room between the card and the words under it; that room may shrink to one gap.
+  const room = innerBottom - innerTop - topH - bottomH - qrBox;
+  const fits = room >= 2 * gap;
 
   let y = innerTop;
   for (const b of top) {
     b.draw(y);
     y += b.h + gap;
   }
-  y = innerBottom - stackH(bottom);
+  const qrTop = innerBottom - bottomH - room / 2 - qrBox;
+  qr.draw(qrTop);
+  // A preview says so on both sides of the code, in full: it covers no word and no part of the code.
+  if (spec.preview)
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(W / 2 + side * (qrBox / 2 + 7.4 * c), qrTop + qrBox / 2);
+      ctx.rotate((side * Math.PI) / 2);
+      ctx.font = `700 ${3.6 * c}px ${DISPLAY}`;
+      const long = ctx.measureText(spec.preview).width + 4 * c;
+      ctx.strokeStyle = PREVIEW_INK;
+      ctx.fillStyle = PREVIEW_INK;
+      ctx.lineWidth = 0.4 * c;
+      roundRect(ctx, -long / 2, -3.4 * c, long, 6.8 * c, 1.6 * c);
+      ctx.stroke();
+      ctx.fillText(spec.preview, 0, 0);
+      ctx.restore();
+    }
+  y = innerBottom - bottomH;
   for (const b of bottom) {
     b.draw(y);
-    y += b.h + gap;
+    y += b.h + 0.8 * c;
   }
   return fits;
 }

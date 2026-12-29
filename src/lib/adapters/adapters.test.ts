@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { COUNTED_TOOLS, GATED_TOOLS, TOOL_FROM } from "@/lib/host/tools";
 import { SCREENS } from "@/lib/onboarding/setup";
 import {
@@ -14,7 +14,7 @@ import {
   sanitizeProps,
   scrubString,
 } from "./index";
-import { posthogConfig } from "./analytics/posthog-config";
+import { isPreviewHost, posthogConfig } from "./analytics/posthog-config";
 
 describe("privacy scrubber — no child data, contacts or flats leave the phone", () => {
   it("drops child, flat, phone, name and free-text keys", () => {
@@ -182,6 +182,13 @@ describe("PostHog settings are locked down in code", () => {
   });
   it("only lets our own events through", () => {
     expect(cfg.before_send({ event: "$pageview", properties: {} })).not.toBeNull();
+    // R4b: a preview carries the live app's key. A tester's taps there never count as the live app.
+    expect(["aangan-haat-git-x-spartaadis-projects.vercel.app", "aanganhaat.com", "www.aanganhaat.com", "vercel.app.example.com"].map(isPreviewHost)).toEqual([true, false, false, false]);
+    vi.stubGlobal("location", { hostname: "aangan-haat-1a2b-spartaadis-projects.vercel.app" });
+    expect(cfg.before_send({ event: "$pageview", properties: {} })).toBeNull();
+    vi.stubGlobal("location", { hostname: "aanganhaat.com" });
+    expect(cfg.before_send({ event: "$pageview", properties: {} })).not.toBeNull();
+    vi.unstubAllGlobals();
     expect(cfg.before_send({ event: "$autocapture", properties: { $el_text: "Priya" } })).toBeNull();
     expect(cfg.before_send({ event: "$dead_click", properties: {} })).toBeNull();
     expect(cfg.before_send({ event: "$web_vitals", properties: {} })).toBeNull();

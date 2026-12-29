@@ -188,20 +188,26 @@ test.describe("S4b · poster + QR", () => {
       const start = text.indexOf(">>\nstream\n", text.indexOf("/DCTDecode")) + ">>\nstream\n".length;
       const jpeg = pdf.subarray(start, start + len).toString("base64");
       await p.addScriptTag({ path: require.resolve("jsqr/dist/jsQR.js") });
-      const decoded = await p.evaluate(async (b64) => {
+      // As a phone's camera does, coming nearer: five sizes, from half an A5 sheet's worth of dots to all of it. The
+      // library misses about 1 clean code in 100 at one single size, so one miss of five is allowed, a wrong address never.
+      const read = await p.evaluate(async (b64) => {
         const img = new Image();
         img.src = `data:image/jpeg;base64,${b64}`;
         await img.decode();
         const canvas = document.createElement("canvas");
-        canvas.width = 874;
-        canvas.height = 1240;
-        const ctx = canvas.getContext("2d")!;
-        ctx.drawImage(img, 0, 0, 874, 1240);
-        const data = ctx.getImageData(0, 0, 874, 1240);
+        const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
         const jsQR = (window as unknown as { jsQR: (d: Uint8ClampedArray, w: number, h: number) => { data: string } | null }).jsQR;
-        return jsQR(data.data, 874, 1240)?.data ?? null;
+        return [600, 740, 874, 1100, 1300].map((w) => {
+          const h = Math.round((w * 2480) / 1748);
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+          return jsQR(ctx.getImageData(0, 0, w, h).data, w, h)?.data ?? null;
+        });
       }, jpeg);
-      expect(decoded).toBe(`${baseURL!.replace(/\/+$/, "")}/p/${code}?s=qr`);
+      const right = `${baseURL!.replace(/\/+$/, "")}/p/${code}?s=qr`;
+      expect(read.filter((x) => x !== null && x !== right)).toEqual([]);
+      expect(read.filter((x) => x === right).length, JSON.stringify(read)).toBeGreaterThanOrEqual(4);
     });
   }
 

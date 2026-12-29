@@ -12,6 +12,7 @@ import "@fontsource/mukta/700.css";
 import "@fontsource/baloo-2/700.css";
 import "@fontsource/baloo-2/800.css";
 import "./globals.css";
+import "./wide.css";
 import { AnalyticsPageview } from "@/components/aangan/AnalyticsPageview";
 import { PerfTrace } from "@/components/aangan/PerfTrace";
 import { SpeedInsightsTags } from "@/components/aangan/SpeedInsightsTags";

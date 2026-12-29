@@ -26,8 +26,9 @@ export function hostTabFor(path: string): HostTab["key"] | null {
  * S10d (replaces S7d's X11 rule): the host bar shows on every host screen, always. It steps aside only while the
  * keyboard is open (a text field has focus, or the visible area shrinks by a keyboard's height), so typing never has
  * two bars over it. Screens that pin their own Save bar sit it just above the host bar (.above-host-nav).
+ * R4b: from 1024 px the same bar stands on the left (src/app/wide.css), and nothing hides it.
  */
-const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]), textarea, [contenteditable=true]";
+const TYPING = "input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=range]),textarea,[contenteditable=true]";
 
 export function useKeyboardOpen(): boolean {
   const [open, setOpen] = useState(false);
@@ -36,10 +37,11 @@ export function useKeyboardOpen(): boolean {
     const d = document;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let down = false;
-    const typing = () => !!d.activeElement?.matches(TYPING);
+    const typing = () => d.activeElement?.matches(TYPING);
     // V2a Part 0: the bar never comes back while a finger is down (it would land under it and take the tap).
+    // R4b: beside the page (a wide screen) the tabs are never in the way of typing.
     const check = () => {
-      const open = typing() || (vv ? innerHeight - vv.height > 150 : false);
+      const open = innerWidth < 1024 && (typing() || (!!vv && innerHeight - vv.height > 150));
       if (open || !down) setOpen(open);
     };
     // Leaving a field, or tapping a checkbox after typing (which focuses it): come back 300 ms after the finger

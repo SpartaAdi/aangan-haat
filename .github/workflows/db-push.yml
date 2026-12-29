@@ -1,10 +1,11 @@
 name: Database migrations
 
-# S-INFRA (Aditya, 15 Dec 2026): only main migrates PRODUCTION. A seg/** push migrates the PREVIEW project (fake
-# SAMPLE data only, supabase/preview-seed.sql) and never reads a Production secret.
+# S-INFRA (Aditya, 15 Dec 2026): only main migrates PRODUCTION. A push to a work branch (seg/**, and claude/** since
+# R4b part 2: that is what the sessions use now, and the preview database had stood still since 26 Dec) migrates the
+# PREVIEW project (fake SAMPLE data only, supabase/preview-seed.sql) and never reads a Production secret.
 # Production: push to main, or run by hand from main. Repo secrets SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF,
 # SUPABASE_DB_PASSWORD (unchanged).
-# Preview: push to seg/**, or run by hand from a seg/** branch. Repo secrets PREVIEW_SUPABASE_ACCESS_TOKEN,
+# Preview: push to seg/** or claude/**, or run by hand from such a branch. Repo secrets PREVIEW_SUPABASE_ACCESS_TOKEN,
 # PREVIEW_SUPABASE_PROJECT_REF, PREVIEW_SUPABASE_DB_PASSWORD; until they are set the preview job says so and stops.
 # Only migrations are pushed — never supabase/config.toml (that file holds local test settings).
 # S7c: first runs "Database backup" (db-backup.yml). Once BACKUP_PASSPHRASE is set, a failed backup stops the
@@ -12,7 +13,7 @@ name: Database migrations
 
 on:
   push:
-    branches: [main, "seg/**"]
+    branches: [main, "seg/**", "claude/**"]
   workflow_dispatch:
 
 # One push at a time per database; never cancel a migration half-way.
@@ -122,7 +123,7 @@ jobs:
   # S-INFRA: branch pushes go to the PREVIEW project. Production's secrets are never read here.
   preview:
     name: supabase db push (preview)
-    if: startsWith(github.ref, 'refs/heads/seg/')
+    if: startsWith(github.ref, 'refs/heads/seg/') || startsWith(github.ref, 'refs/heads/claude/')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -146,37 +147,39 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # A free Supabase project sleeps after a week without use. Say so plainly instead of failing obscurely.
+      # A free Supabase project sleeps after a week without use. That is no fault of the push, so it says so in yellow
+      # and stops; the next push, or "Try it · fresh start", needs it awake.
       - name: Is the preview database awake?
         if: steps.secrets.outputs.ready == 'true'
         run: |
           status=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF" | jq -r '.status // "unknown"') || status=unreachable
           echo "Preview project status: $status"
-          if [ "$status" != "ACTIVE_HEALTHY" ]; then
-            echo "::error::The preview database is asleep or not ready ($status). Wake it: supabase.com → open the preview project → Restore project. Wait until it says Healthy, then re-run this job."
-            exit 1
+          if [ "$status" = "ACTIVE_HEALTHY" ]; then
+            echo "AWAKE=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::The preview database is asleep or not ready ($status), so nothing was migrated there. Wake it: supabase.com → open the preview project → Restore project. Wait until it says Healthy, then re-run this job."
           fi
 
       - uses: actions/checkout@v4
-        if: steps.secrets.outputs.ready == 'true'
+        if: env.AWAKE == 'true'
         with:
           fetch-depth: 0
 
       - uses: supabase/setup-cli@v1
-        if: steps.secrets.outputs.ready == 'true'
+        if: env.AWAKE == 'true'
         with:
           version: 3.2.0
 
       - name: Placeholder hook secret for the config check (random, thrown away)
-        if: steps.secrets.outputs.ready == 'true'
+        if: env.AWAKE == 'true'
         run: |
           s="v1,whsec_$(openssl rand -base64 32)"
           echo "::add-mask::$s"
           echo "SEND_SMS_HOOK_SECRET=$s" >> "$GITHUB_ENV"
 
       - name: Find the preview database pooler address
-        if: steps.secrets.outputs.ready == 'true'
+        if: env.AWAKE == 'true'
         run: |
           echo "::add-mask::$SUPABASE_DB_PASSWORD"
           res=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
@@ -192,13 +195,13 @@ jobs:
           echo "DB_URL=$url" >> "$GITHUB_ENV"
 
       - name: Apply migrations (preview)
-        if: steps.secrets.outputs.ready == 'true'
+        if: env.AWAKE == 'true'
         run: supabase db push --remote="$DB_URL" --skip-vault --yes
 
       - name: SAMPLE data (only the first time)
-        if: steps.secrets.outputs.ready == 'true'
+        if: env.AWAKE == 'true'
         run: psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f supabase/preview-seed.sql
 
       - name: Show what the preview database now has
-        if: steps.secrets.outputs.ready == 'true'
+        if: env.AWAKE == 'true'
         run: supabase migration list --remote="$DB_URL"

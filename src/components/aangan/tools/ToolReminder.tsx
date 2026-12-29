@@ -17,7 +17,7 @@ export function ToolReminder(r: Reminder) {
     const busy = new AbortController();
     const stop = () => busy.abort();
     for (const e of ["pointerdown", "keydown", "wheel", "visibilitychange"]) document.addEventListener(e, stop, { capture: true, passive: true, signal: busy.signal });
-    import("./ask").then((m) => m.whenQuiet(busy.signal, () => setAsk(m)), () => {});
+    import(/* webpackChunkName: "ask" */ "./ask").then((m) => m.whenQuiet(busy.signal, () => setAsk(m)), () => {});
     return stop;
   }, []);
   return ask && <ask.ReminderSheet {...r} />;

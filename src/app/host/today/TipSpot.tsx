@@ -3,7 +3,7 @@
 import { Lightbulb } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AskCard, askNo } from "@/components/aangan/prompts/AskCard";
 import { claimTip, closeTip } from "@/lib/prompts/tip";
 
@@ -12,8 +12,8 @@ export type TipWords = { title: string; body: string };
 /** R4b · one published tip at the end of a quiet Today, at most every 15 days. Its words stand there in full. */
 export function TipSpot({ title, body }: TipWords) {
   const t = useTranslations("insights");
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(claimTip()), []);
+  // This part only ever runs on the phone (TodaySpot), so the visit's place can be asked for right away.
+  const [open, setOpen] = useState(claimTip);
   if (!open) return null;
   return (
     <AskCard

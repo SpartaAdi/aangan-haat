@@ -152,7 +152,6 @@ async function way() {
   const s = await SCREEN.flat();
   await page.goto(`${base}/host`);
   let n = 0;
-  let nextTaps = 0;
   const lost = [];
   const t0 = Date.now();
   while (Date.now() - t0 < SECONDS * 1000 && n < TAPS) {
@@ -177,7 +176,6 @@ async function way() {
     if (args.includes("--busy")) await page.evaluate(() => { const i = document.querySelector('form input[type="file"]'); i.addEventListener("change", () => { for (const w of [0, 20, 40, 60, 80, 100]) setTimeout(() => { const t = performance.now(); while (performance.now() - t < 18); }, w); }, { capture: true, once: true }); });
     await page.locator('form input[type="file"]').first().setInputFiles({ name: "paper.jpg", mimeType: "image/jpeg", buffer: paper });
     await page.getByTestId("setup-next").click();
-    nextTaps++;
     if (!(await heard(async () => !page.url().includes("s=flat") || (await page.getByTestId("setup-next").innerText().catch(() => "")) !== "Next", 1200))) await at((await chip.getAttribute("aria-pressed").catch(() => "?")) === "true" ? "Next" : "paper");
     await page.waitForURL((u) => !u.search.includes("s=flat"), { timeout: 6000 }).catch(() => {});
   }

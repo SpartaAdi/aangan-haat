@@ -4,13 +4,14 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
+import { Toran } from "@/components/aangan/Toran";
 import { Button } from "@/components/ui/button";
 import { resolveLocale, type Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { usedTool } from "@/lib/host/features";
 import { loadMyPage } from "@/lib/host/load";
 import { qrBits, qrSvg } from "@/lib/host/qr";
-import { posterNameSize, qrTarget, shortPageUrl } from "@/lib/host/rules";
+import { posterNameSize, posterQrSize, qrTarget, shortPageUrl } from "@/lib/host/rules";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -85,6 +86,7 @@ export default async function PosterPage({ searchParams }: Props) {
     category,
     name: page.name,
     nameSize: posterNameSize(page.name),
+    qrBox: posterQrSize(page.name),
     place,
     scan: tp("scan"),
     contact: tp("contact"),
@@ -149,25 +151,28 @@ export default async function PosterPage({ searchParams }: Props) {
 
         <div className="poster-frame">
           <article className="poster" lang={lang} data-testid="poster" aria-label={page.name}>
-            <div className="poster-band" aria-hidden />
-            {preview && (
-              <div className="poster-preview" data-testid="poster-preview-mark">
-                <span>{tp("preview")}</span>
-              </div>
-            )}
+            <Toran className="poster-toran" />
             <div className="poster-in">
               <p className="poster-brand">{tp("brand")}</p>
               <p className="poster-society">{tp("society")}</p>
-              <p className="poster-cat">{category}</p>
-              <h1 className="poster-name" style={{ fontSize: `${posterNameSize(page.name)}cqw` }} data-testid="poster-name">
-                {page.name}
-              </h1>
-              <p className="poster-place">{place}</p>
-              {/* Made on the server by our own code from our own address: safe to inline. */}
-              <div className="poster-qr" role="img" aria-label={tp("scan")} data-testid="poster-qr" dangerouslySetInnerHTML={{ __html: qr }} />
-              <p className="poster-scan">{tp("scan")}</p>
-              <p className="poster-contact">{tp("contact")}</p>
-              <p className="poster-url">{spec.url}</p>
+              <div className="poster-card">
+                <p className="poster-cat">{category}</p>
+                <h1 className="poster-name" style={{ fontSize: `${spec.nameSize}cqw` }} data-testid="poster-name">
+                  {page.name}
+                </h1>
+                <p className="poster-place">{place}</p>
+              </div>
+              <div className="poster-middle">
+                {spec.preview && <p className="poster-preview" data-testid="poster-preview-mark">{spec.preview}</p>}
+                {/* Made on the server by our own code from our own address: safe to inline. */}
+                <div className="poster-qr" style={{ width: `${spec.qrBox}cqw` }} role="img" aria-label={tp("scan")} data-testid="poster-qr" dangerouslySetInnerHTML={{ __html: qr }} />
+                {spec.preview && <p className="poster-preview" aria-hidden>{spec.preview}</p>}
+              </div>
+              <div className="poster-words">
+                <p className="poster-scan">{tp("scan")}</p>
+                <p className="poster-contact">{tp("contact")}</p>
+                <p className="poster-url">{spec.url}</p>
+              </div>
             </div>
           </article>
         </div>

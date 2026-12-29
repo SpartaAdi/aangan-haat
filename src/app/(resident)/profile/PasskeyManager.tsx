@@ -48,7 +48,7 @@ export function PasskeyManager({ rows }: { rows: PasskeyRow[] | null }) {
     setAdding(true);
     let message = t("addFailed");
     try {
-      const [ceremony, start] = await Promise.all([import("@/lib/passkey/webauthn"), passkeyRegisterStart()]);
+      const [ceremony, start] = await Promise.all([import(/* webpackChunkName: "key" */ "@/lib/passkey/webauthn"), passkeyRegisterStart()]);
       if (!start.ok) {
         if (start.reason === "needs_code") {
           setAdding(false);
