@@ -18,13 +18,13 @@ R4b part 2 is **built; its PR waits for the "Merge gate" with auto-merge on.** *
 | One tip on a quiet Today, at most every 15 days, no class within the hour, in the queue; else Today as now | PASS (T-1 to T-3). **On Production all 8 tips are drafts:** nothing shows until Aditya publishes one |
 | The reminder waits for "Undo" (★ R4b-b) | PASS (R4b-7, 11, 12). **Seven guards taken out one by one, each time red:** touch, key, wheel, Back, app put away, the line still there, the pause after it |
 | S13c-13 leaves out complete record ids and nothing else | PASS, `@critical`, both phones. Its proof has three new lines that turn it red |
-| `TRY-IT.md` for the built app, safe, ₹0 | PASS for the guide, the data and the walk-through (all six tasks, both phones, English and Hindi, twice in a row). **PARTIAL for the preview itself:** @@PREVIEW@@ |
+| `TRY-IT.md` for the built app, safe, ₹0 | PASS for the guide, the data and the walk-through (all six tasks, both phones, English and Hindi, twice in a row). **PARTIAL for the preview itself:** the preview of this branch exists only after the push, so three things are looked at right after it and stand in the session's report, not here: the address answers, its security header names the preview's database and no other, and the fresh start runs there once. **No person has signed in there yet, so the mail with the code is untried.** Do that first, before a neighbour sits beside you |
 | The lost tap | A cause found in the app and repaired; one of the two recorded losses is not explained. See below |
 | Speed on a slow phone | PARTIAL. Every on-tap piece under 0.3 s; "Turn on" to the tool's first step 0.46 s. See below |
 | Sizes (KB gz, before → after, same machine) | PASS. Home 161.046 → 161.005 (161) · Mark attendance 161.121 → 161.101 (161.10) · host Today 159.37 → 159.47 (160) · My page 162.45 → 162.50 (163) · Fees 160.69 → 161.22 (162) · Students 158.68 → 158.66 (160) · Extra tools 158.55 → 158.53 (160) |
 | This run's rows in part 19 checked in the running app | PASS. **Missing lines: none** (`R4b-rows.md`) |
 | No hard-coded words, `en` and `hi` complete, nothing cut off with Bigger text | PASS (D-6, `phone-layout` whole) |
-| All `@critical` green on both phones, database rules, unit tests | @@CRITICAL@@ |
+| All `@critical` green on both phones, database rules, unit tests | PASS. Four parts as GitHub cuts them, each whole on a brand-new database: iPhone 13 154 and 175 passed, Pixel 5 175 and 162 passed, 0 failed, 10 skipped as before. 4,256 database rules, 1,168 unit tests (the way GitHub runs them), lint and types: green. `phone-layout` whole: 13 and 13. Part 2 was run twice: the first time 3 alert tests were red because my start script gave app and tests two different `FAKE_PUSH_LOG` files; the alerts stood in the app's file, with the right words |
 
 ## What a phone downloads, before and after (390 px, signed in, until nothing more comes)
 | Screen | Code | Style |
