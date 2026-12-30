@@ -282,6 +282,7 @@ test.describe("S11b · request, stock, away, job log", () => {
     // Deleting the order puts the stock back.
     await p.goto("/host/catalog/jobs");
     await p.getByTestId("job-row").filter({ hasText: "Ravi" }).getByTestId("job-row-open").click();
+    await p.getByTestId("job-row").filter({ hasText: "Ravi" }).getByTestId("job-delete-ask").click(); // R5a: it asks first
     await p.getByTestId("job-row").filter({ hasText: "Ravi" }).getByTestId("job-delete").click();
     await expect(p.getByTestId("job-row")).toHaveCount(0);
     expect(sql(`select stock from public.catalog_item where business_id = '${ids.made}' and name = 'Soy candle'`)).toBe("3");
