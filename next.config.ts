@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import withSerwistInit from "@serwist/next";
@@ -18,6 +18,13 @@ const withSerwist = withSerwistInit({
   // Never auto-reload when the network returns: it would wipe half-filled forms.
   reloadOnOnline: false,
 });
+
+// R5a: every button that saves has an id that Next.js makes from a key, and it makes a new key every 14 days, or when a
+// build has no cache. A copy of the app that was open meanwhile then says "Not saved · Retry", and no Retry can help. So
+// the key stays the same: made one way from the database secret (never stored or shown), new only when that one is new.
+if (process.env.SUPABASE_SECRET_KEY) {
+  process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY ??= createHmac("sha256", process.env.SUPABASE_SECRET_KEY).update("aangan server actions v1").digest("base64");
+}
 
 // S9d: module sizes per chunk. Off unless ANALYZE=true (never in CI or on Vercel).
 // Writes .next/analyze/client.json (and .html); scripts/perf/bundle-report.mjs reads it.
