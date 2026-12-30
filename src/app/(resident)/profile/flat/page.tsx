@@ -73,7 +73,7 @@ export default async function FlatPage() {
           <>
             {view.state === "none" && <p className="text-body text-ink-2">{t("intro")}</p>}
             {view.state !== "none" && <h2 className="font-display text-h2 text-ink">{t("tryAgain")}</h2>}
-            <FlatForm initialTower={account.profile.tower?.code ?? null} />
+            <FlatForm initialTower={account.profile.tower?.code ?? ("tower" in view ? view.tower : null)} />
           </>
         )}
 

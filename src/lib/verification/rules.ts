@@ -51,8 +51,8 @@ export type ResidentView =
   | { state: "none" }
   | { state: "review"; flatNo: string; submittedAt: string }
   | { state: "confirmed"; flatNo: string }
-  | { state: "rejected"; reason: Reason; note: string | null }
-  | { state: "expired" };
+  | { state: "rejected"; reason: Reason; note: string | null; tower: string | null }
+  | { state: "expired"; tower: string | null };
 
 export function residentView(
   profile: { flat_status: FlatStatus; flat_no: string | null },
@@ -60,7 +60,9 @@ export function residentView(
 ): ResidentView {
   if (profile.flat_status === "verified" && profile.flat_no) return { state: "confirmed", flatNo: profile.flat_no };
   if (latest?.status === "pending" && latest.flat_no && latest.submitted_at) return { state: "review", flatNo: latest.flat_no, submittedAt: latest.submitted_at };
-  if (latest?.status === "rejected" && isReason(latest.reason)) return { state: "rejected", reason: latest.reason, note: latest.reason_note };
-  if (latest?.status === "expired") return { state: "expired" };
+  // R5a: "Try again" starts with the tower of the last try. The number is typed again: it may be what was wrong.
+  const tower = latest?.flat_no?.split("-")[0] || null;
+  if (latest?.status === "rejected" && isReason(latest.reason)) return { state: "rejected", reason: latest.reason, note: latest.reason_note, tower };
+  if (latest?.status === "expired") return { state: "expired", tower };
   return { state: "none" };
 }

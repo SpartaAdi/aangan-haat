@@ -26,8 +26,8 @@ describe("flat verification rules", () => {
     expect(residentView({ flat_status: "verified", flat_no: "B2-102" }, null)).toEqual({ state: "confirmed", flatNo: "B2-102" });
     const row = { flat_no: "B2-102", reason: null, reason_note: null, submitted_at: "2026-11-30T10:00:00Z" };
     expect(residentView(none, { ...row, status: "pending" })).toMatchObject({ state: "review" });
-    expect(residentView(none, { ...row, status: "rejected", reason: "other", reason_note: "Page 1 please" })).toEqual({ state: "rejected", reason: "other", note: "Page 1 please" });
-    expect(residentView(none, { ...row, status: "expired" })).toEqual({ state: "expired" });
+    expect(residentView(none, { ...row, status: "rejected", reason: "other", reason_note: "Page 1 please" })).toEqual({ state: "rejected", reason: "other", note: "Page 1 please", tower: "B2" });
+    expect(residentView(none, { ...row, status: "expired" })).toEqual({ state: "expired", tower: "B2" });
     expect(residentView(none, { ...row, status: "abandoned" })).toEqual({ state: "none" });
   });
 });
