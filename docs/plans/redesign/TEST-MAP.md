@@ -37,7 +37,7 @@ None of these blocks a job, leaks data or gets money wrong. Nothing was changed.
 | Feature | As planned? | Test that proves it | Verdict | Still open |
 |---|---|---|---|---|
 | [S] Next class today | Yes | r2a-today › R2a-2, R2a-4; class-times › 3; attendance › 7; lib/host/queue.test.ts | PROVEN |  |
-| [S] Mark attendance | Yes | r5-gaps › R5-5; r5-hard › R5-20 to R5-32 · r2a-today › R2a-2, 3, 4; attendance › 3, 4, 14; s10d-host-home › S10d-6 | PROVEN |  |
+| [S] Mark attendance | Yes | r5-gaps › R5-5; r5-hard › R5-20 to R5-32, R5-46 · r2a-today › R2a-2, 3, 4; attendance › 3, 4, 14; s10d-host-home › S10d-6 | PROVEN |  |
 | [S] "Mark other 11 present" | Yes | s10d-host-home › S10d-6; r2a-today › R2a-2, R2a-3 | PROVEN |  |
 | [S] Undo a mark, clear a mark | Yes | attendance › 5, 6; s10c-fixes › S10c-5; s10c_clear_mark.test.sql | PROVEN |  |
 | [S] Attendance for another day or batch | NOT AS PLANNED in part. Line on Today: yes. "Not marked" on the batch: no; both screens show name and time only, "Not marked" is only on Today  | r5-gaps › R5-2 · attendance › 8; pages › 3 | PROVEN |  |

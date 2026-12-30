@@ -564,5 +564,5 @@ Every feature and every promised line with its test: `docs/plans/redesign/TEST-M
 | 236 | An open copy of the app can still save after a release | unit action-key; `scripts/probes/old-copy/` (by hand, two builds) | partial | A real release: 236 |
 | 237 | The day with 200% browser text, 320 px, Hindi, Bigger text, reduced motion | r5-hard › R5-20 | partial | 200% on a real Android: 237 |
 | 238 | The network goes at Save: words stay, one row | r5-hard › R5-22, R5-31 | partial | A real dead spot: 238 |
-| 239 | "Next" stays under the finger when "Later" goes | r4a-setup › R5-1; `scripts/probes/lost-tap.mjs` | partial | A real thumb: 239 |
+| 239 | "Next" stays under the finger when "Later" goes | r4a-setup › R5-1; r5-hard › R5-46; `scripts/probes/lost-tap.mjs` | partial | A real thumb: 239 |
 | 240 | The preview's sign-in and fresh start | – | manual | Only Aditya can sign in there |
