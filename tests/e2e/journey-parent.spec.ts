@@ -18,14 +18,14 @@ const anywhere = (text: string) =>
 for (const way of ["mobile", "email"] as const)
   test(`J2 · a new parent, signed in by ${way}: the link, the trial, yes, enrolled, can't come and back, attendance, paid`, { tag: "@critical" }, async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
-    await notNearIstMidnight(90); // the class of the story is today at 11 PM
+    await notNearIstMidnight(25); // the class of the story is today at 11:40 PM
     const [RUN, TODAY] = [tag(), istToday()];
     const [child, FLAT] = [`Zar${RUN}`, "B2-1507"];
     const meera = await hostOf(browser, baseURL!, "Meera", "Iyer");
     sql(`update public.profile set flat_no = '${FLAT}', flat_status = 'verified' where id = '${meera.id}'`);
     const biz = newPage(meera.id, "class", "dance", `Kathak ${RUN}`, "meera@okaxis");
     sql(`update public.business set offers_trial = true, published_at = now() - interval '40 days' where id = '${biz}'`);
-    const batch = newBatch(biz, `Beginners ${RUN}`, { fee: 1800, cap: 8, from: "23:00", to: "23:45", days: "{1,2,3,4,5,6,7}" });
+    const batch = newBatch(biz, `Beginners ${RUN}`, { fee: 1800, cap: 8, from: "23:40", to: "23:55", days: "{1,2,3,4,5,6,7}" });
     const code = sql(`select page_code from public.business where id = '${biz}'`);
     const h = meera.page;
 
