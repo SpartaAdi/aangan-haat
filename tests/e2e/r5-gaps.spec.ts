@@ -124,8 +124,12 @@ test("R5-5 · Mark attendance: two names beside each other, one below the other 
   const p = h.page;
   const list = p.getByTestId("att-list");
   const sheet = `/host/attendance/${batch}/${TODAY}`;
-  /** Where the second name stands: beside the first (same height) or below it. */
-  const beside = () => p.getByTestId("att-name").evaluateAll((all) => Math.abs(all[0]!.getBoundingClientRect().top - all[1]!.getBoundingClientRect().top) < 20);
+  /** Where the second name stands: beside the first (same height) or below it. Only once the list can be seen: until the
+   *  page is shown, every name stands at 0. */
+  const beside = async () => {
+    await expect(p.getByTestId("att-name").nth(1)).toBeVisible();
+    return p.getByTestId("att-name").evaluateAll((all) => Math.abs(all[0]!.getBoundingClientRect().top - all[1]!.getBoundingClientRect().top) < 20);
+  };
   await p.goto(sheet);
   await expect(p.getByTestId("att-row")).toHaveCount(12);
   await settled(p);

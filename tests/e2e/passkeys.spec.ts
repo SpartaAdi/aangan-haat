@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, randomMobile, returning, signInWithMobile, watchRequests } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, randomMobile, returning, settled, signInWithMobile, watchRequests } from "./helpers";
 
 /**
  * S2b · Face ID / fingerprint (passkeys) against the LOCAL Supabase (rp_id localhost, origin :3100),
@@ -47,6 +47,35 @@ const OFFER = "Sign in with Face ID or fingerprint next time?";
 /** "Added 7 Oct 2027". English (India) shortens September to four letters: "Added 7 Sept 2027". */
 const ADDED = /^Added \d{1,2} \w{3,4} \d{4}$/;
 const PK_BUTTON = "Sign in with Face ID / fingerprint";
+
+/**
+ * No Face ID button on this sign-in screen. It is drawn a moment after the last file has come: one look right after
+ * idle() stayed green with the button on its way (R5a, tried with the hint left on the phone). So: the screen has
+ * started, nothing is on the way, and then ten looks, one per drawn picture.
+ */
+async function noFaceIdButton(page: Page, idle: () => Promise<void>) {
+  await settled(page);
+  await idle();
+  for (let look = 0; look < 10; look++) {
+    expect(await page.getByRole("button", { name: PK_BUTTON }).count(), "Face ID button").toBe(0);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
+}
+
+/**
+ * Home does not offer Face ID. The offer's code comes late, waits 700 ms (a browser timer, run at once here: the test
+ * has installed the fake clock), asks the server and then draws its sheet. Five quick looks were over before that in 4
+ * of 6 runs (R5a, tried with the offer allowed; it came at look 12 at the latest). So: look again and again for 2.5 s.
+ */
+async function noOffer(page: Page, idle: () => Promise<void>) {
+  const from = Date.now();
+  do {
+    await idle();
+    await page.clock.runFor(1_000);
+    await idle();
+    await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
+  } while (Date.now() - from < 2_500);
+}
 
 test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
   test.skip(({ browserName }) => browserName !== "chromium", "virtual authenticator is Chromium-only");
@@ -99,11 +128,13 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
 
     // Sign out → no hint in this browser tab any more → no Face ID button (no iPhone "scan QR code" sheet).
     await signOut(page);
+    // An empty screen in between (R5a): Home is still asking for its tabs here, and once Home is gone nobody reports
+    // those requests as ended. idle() then waited for them until the timeout.
+    await page.goto("about:blank");
     const idle = watchRequests(page);
     await page.goto("/signin");
     await expect(page.getByLabel("Mobile number")).toBeVisible();
-    await idle(); // S-TEST: the screen has loaded its Face ID piece and decided (was an 800 ms sleep)
-    await expect(page.getByRole("button", { name: PK_BUTTON })).toHaveCount(0);
+    await noFaceIdButton(page, idle);
     // A phone that still has the hint (passkey removed from another device): the old passkey is refused → quiet fallback.
     await context.addCookies([{ name: "ah_pk", value: "1", url: baseURL! }]);
     await page.reload();
@@ -154,8 +185,7 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     const idle = watchRequests(page);
     await page.goto("/signin");
     await expect(page.getByRole("link", { name: "Continue with email" })).toBeVisible();
-    await idle(); // S-TEST: the screen has loaded its Face ID piece and decided (was an 800 ms sleep)
-    await expect(page.getByRole("button", { name: PK_BUTTON })).toHaveCount(0);
+    await noFaceIdButton(page, idle);
   });
 
   test("4 · cancelling the Face ID prompt keeps every option, one short line, no error wall", async ({ page, context, baseURL }) => {
@@ -193,13 +223,7 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
     await page.clock.install();
     await page.reload();
     await expect(page.getByRole("heading", { name: "Namaste, Ravi" })).toBeVisible();
-    // Five looks, not one: the 700 ms start only once the offer's own code is there, and its sheet is drawn after the answer.
-    for (let look = 0; look < 5; look++) {
-      await idle();
-      await page.clock.runFor(1_000);
-      await idle();
-      await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
-    }
+    await noOffer(page, idle);
 
     // S9c V-7: this phone's passkey is gone, so "Add this device" is back.
     await page.goto("/profile/settings");
@@ -251,25 +275,25 @@ test.describe("S2b · passkeys (flag on)", { tag: "@critical" }, () => {
 });
 
 test.describe("S2b · PASSKEYS=off hides everything", { tag: "@critical" }, () => {
-  test("no button on /signin, no offer on Home, no Profile section", async ({ page, context, baseURL }) => {
+  test("no button on /signin, no offer on Home, no Profile section", async ({ page, context, baseURL, browserName }) => {
     const off = offUrl(baseURL!);
     await returning(context, off);
-    if (test.info().project.use.browserName === "chromium") await faceId(context, page);
+    // R5a: a phone that has Face ID and used it here before. (The Pixel had none: its name stood in another place.)
+    if (browserName === "chromium") await faceId(context, page);
+    await context.addCookies([{ name: "ah_pk", value: "1", url: off }]);
     const idle = watchRequests(page);
     await page.goto(`${off}/signin`);
     await expect(page.getByRole("link", { name: "Continue with Google" })).toBeVisible();
-    await idle(); // S-TEST: nothing left to load or decide (was a 1 s sleep)
-    await expect(page.getByRole("button", { name: PK_BUTTON })).toHaveCount(0);
+    await noFaceIdButton(page, idle);
+    await context.clearCookies({ name: "ah_pk" }); // without it, so that Home would make the offer if it could
 
     await page.goto(`${off}/signin/phone`);
     await signInWithMobile(page, randomMobile());
     await page.clock.install(); // S-TEST (was a 1.5 s sleep): the offer's 700 ms timer, run at once below
     await nameAndConsent(page, "Off", "Flag");
     await page.waitForURL((u) => u.pathname === "/");
-    await idle();
-    await page.clock.runFor(1_000);
-    await idle();
-    await expect(page.getByRole("dialog", { name: OFFER })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Namaste, Off" })).toBeVisible();
+    await noOffer(page, idle);
     await page.goto(`${off}/profile`);
     await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
     await expect(page.getByText("Face ID & fingerprint")).toHaveCount(0);
