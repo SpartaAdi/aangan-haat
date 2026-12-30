@@ -1,3 +1,4 @@
+import { SafeForm } from "@/components/aangan/KeepForm";
 import { DateField } from "@/components/aangan/DateField";
 import { Check, Soup } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -74,7 +75,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
           ))}
           <details className={card} open={roster.plans.length === 0}>
             <summary className="pressable flex min-h-11 cursor-pointer items-center text-body font-semibold text-brand">{t("planAdd")}</summary>
-            <form action={savePlan} className="mt-3 space-y-3" data-testid="plan-form">
+            <SafeForm action={savePlan} failed={t("tiffinErr.save")} className="mt-3 space-y-3" data-testid="plan-form">
               <input type="hidden" name="page" value={page.id} />
               <label className="block space-y-1">
                 <span className={label}>{t("planName")}</span>
@@ -112,7 +113,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
               <Button type="submit" className="w-full" data-testid="plan-save">
                 {t("planSave")}
               </Button>
-            </form>
+            </SafeForm>
           </details>
         </section>
 
@@ -165,7 +166,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
           ) : (
             <details className={card} open={roster.subs.length === 0}>
               <summary className="pressable flex min-h-11 cursor-pointer items-center text-body font-semibold text-brand">{t("subAdd")}</summary>
-              <form action={saveSubscriber} className="mt-3 space-y-3" data-testid="sub-form">
+              <SafeForm action={saveSubscriber} failed={t("tiffinErr.save")} className="mt-3 space-y-3" data-testid="sub-form">
                 <input type="hidden" name="page" value={page.id} />
                 <label className="block space-y-1">
                   <span className={label}>{t("subPlan")}</span>
@@ -196,7 +197,7 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
                 <Button type="submit" className="w-full" data-testid="sub-save">
                   {t("subSave")}
                 </Button>
-              </form>
+              </SafeForm>
             </details>
           )}
         </section>

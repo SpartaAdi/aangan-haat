@@ -28,7 +28,9 @@ export function Toaster() {
         classNames: {
           // pointer-events: an open sheet switches taps off for the whole page behind it; Undo must still work (R2b).
           toast:
-            "!pointer-events-auto !rounded-card !border-0 !bg-ink !text-white !shadow-lead !font-sans !text-body !gap-3 !px-4 !py-3",
+            "!pointer-events-auto !rounded-card !border-0 !bg-ink !text-white !shadow-lead !font-sans !text-body !flex-wrap !gap-3 !px-4 !py-3",
+          // With the browser's text at 200% Undo goes under the words: beside them they broke letter by letter (R5a).
+          content: "!min-w-0 !flex-[1_1_6rem]",
           actionButton: "!bg-white/20 !text-white !font-bold !rounded-chip !min-h-11 !px-3.5 !text-body",
           title: "!font-semibold",
           closeButton:

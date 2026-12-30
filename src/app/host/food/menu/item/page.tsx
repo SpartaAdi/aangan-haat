@@ -1,3 +1,4 @@
+import { SafeForm } from "@/components/aangan/KeepForm";
 import { getTranslations } from "next-intl/server";
 import { PriceHelp } from "@/components/aangan/price/PriceHelp";
 import { redirect } from "next/navigation";
@@ -48,7 +49,7 @@ export default async function MenuItemPage({ searchParams }: { searchParams: Pro
       <TopBar main title={title} start={<Back href="/host/food/menu" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <Problem text={err} />
-        <form action={saveMenuItem} className="space-y-5" data-testid="item-form">
+        <SafeForm action={saveMenuItem} failed={t("dropErr.save")} className="space-y-5" data-testid="item-form">
           <input type="hidden" name="page" value={page.id} />
           {item && <input type="hidden" name="item" value={item.id} />}
           <div className="space-y-1.5">
@@ -117,7 +118,7 @@ export default async function MenuItemPage({ searchParams }: { searchParams: Pro
           </div>
 
           <Button type="submit" data-testid="save-item">{t("saveItem")}</Button>
-        </form>
+        </SafeForm>
         {item && (
           <form action={deleteMenuItem}>
             <input type="hidden" name="item" value={item.id} />

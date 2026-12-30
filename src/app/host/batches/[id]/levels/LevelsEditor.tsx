@@ -30,7 +30,7 @@ export function LevelsEditor({ batch, saved, starts }: { batch: string; saved: D
     const wrong = listProblem(list);
     if (wrong) return setProblem(wrong);
     start(async () => {
-      const r = await saveLevels(batch, list.map(({ id, name, meaning }) => ({ id, name, meaning })));
+      const r = await saveLevels(batch, list.map(({ id, name, meaning }) => ({ id, name, meaning }))).catch(() => ({ ok: false, problem: "failed" }) as const);
       if (!r.ok) return setProblem(r.problem);
       router.replace(levelsPath(batch));
       router.refresh();

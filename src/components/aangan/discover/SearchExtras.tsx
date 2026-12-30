@@ -31,12 +31,7 @@ const subscribe = (fn: () => void) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
 };
-let snapshot = "";
-const getSnapshot = () => {
-  const now = JSON.stringify(readRecent());
-  if (now !== snapshot) snapshot = now;
-  return snapshot;
-};
+const getSnapshot = () => JSON.stringify(readRecent());
 
 export function RecentSearches({ labels }: { labels: { title: string; clear: string } }) {
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "[]");
@@ -90,6 +85,7 @@ const noop = () => () => {};
 // S10c: the listening code, loaded when the search box gets focus or the mic is pressed (not with the page).
 let speech: typeof import("./speech") | null = null;
 const loadSpeech = () => import("./speech").then((m) => (speech = m));
+const warmSpeech = () => void loadSpeech().catch(() => undefined);
 
 export function MicButton({ lang, labels }: { lang: string; labels: { start: string; listening: string; failed: string; stop: string; listeningLine: string; failedLine: string } }) {
   // Feature-detect after hydration (server: no mic). Never a dead button: hidden where the browser can't listen.
@@ -97,28 +93,30 @@ export function MicButton({ lang, labels }: { lang: string; labels: { start: str
   const [state, setState] = useState<"idle" | "listening" | "failed">("idle");
   const stopped = useRef(false);
   const btn = useRef<HTMLButtonElement>(null);
+  const spoken = useRef<HTMLInputElement>(null); // goes with the search only once she has spoken
   useEffect(() => {
     const form = btn.current?.form;
-    const load = () => void loadSpeech().catch(() => undefined);
-    form?.addEventListener("focusin", load, { once: true });
-    return () => form?.removeEventListener("focusin", load);
+    form?.addEventListener("focusin", warmSpeech, { once: true });
+    return () => form?.removeEventListener("focusin", warmSpeech);
   }, [ok]);
+  const on = state === "listening";
   if (!ok) return null;
   return (
     <>
+      <input ref={spoken} type="hidden" name="v" value="1" disabled />
       <button
         ref={btn}
         type="button"
         data-testid="mic"
-        aria-label={state === "listening" ? labels.stop : labels.start}
-        aria-pressed={state === "listening"}
-        className={`pressable grid size-11 shrink-0 place-items-center rounded-card ${state === "listening" ? "bg-brand text-white" : "text-brand"}`}
-        onPointerDown={() => void loadSpeech().catch(() => undefined)}
+        aria-label={on ? labels.stop : labels.start}
+        aria-pressed={on}
+        className={`pressable grid size-11 shrink-0 place-items-center rounded-card ${on ? "bg-brand text-white" : "text-brand"}`}
+        onPointerDown={warmSpeech}
         onClick={async (e) => {
           const form = e.currentTarget.form;
           if (!form) return;
           // S10c: tap again = stop.
-          if (state === "listening") {
+          if (on) {
             stopped.current = true;
             speech?.stop();
             return setState("idle");
@@ -133,14 +131,7 @@ export function MicButton({ lang, labels }: { lang: string; labels: { start: str
           setState("idle");
           const input = form.elements.namedItem("q") as HTMLInputElement | null;
           if (input) input.value = text;
-          let v = form.elements.namedItem("v") as HTMLInputElement | null;
-          if (!v) {
-            v = document.createElement("input");
-            v.type = "hidden";
-            v.name = "v";
-            form.appendChild(v);
-          }
-          v.value = "1";
+          spoken.current!.disabled = false;
           form.requestSubmit();
         }}
       >
@@ -149,7 +140,7 @@ export function MicButton({ lang, labels }: { lang: string; labels: { start: str
       {state !== "idle" && (
         // S10c: visible, under the box (the form wraps), and read out.
         <p role="status" className={`order-last w-full break-words pb-2 pr-3 text-small ${state === "failed" ? "text-danger" : "text-ink-2"}`} data-testid="mic-status">
-          {state === "listening" ? labels.listeningLine : labels.failedLine}
+          {on ? labels.listeningLine : labels.failedLine}
         </p>
       )}
     </>

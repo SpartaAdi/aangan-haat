@@ -12,6 +12,8 @@ import { afterSignInStep } from "@/lib/onboarding/local";
 import { normalizeIndianMobile } from "@/lib/rules/links";
 import { useEarlyWords } from "@/lib/use-early-words";
 
+/** No network at the tap: a sentence under the box, and what was typed stays (R5a; it was the error screen). */
+const lost = () => ({ ok: false, reason: "unknown" }) as const;
 const RESEND_SECONDS = 30;
 
 type Props = {
@@ -69,7 +71,7 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote, o
     start(async () => {
       setError(null);
       setDetail(null);
-      const res = await send(target);
+      const res: ActionResult = await send(target).catch(lost);
       if (res.ok) {
         setSentTo(target);
         setCode("");
@@ -85,7 +87,7 @@ export function CodeFlow({ kind, send, verify, onSkip, sendFallback, sendNote, o
     verifying.current = true;
     start(async () => {
       setError(null);
-      const res = await verify(sentTo, c);
+      const res: ActionResult = await verify(sentTo, c).catch(lost);
       verifying.current = false;
       if (res.ok) {
         setDone(true);

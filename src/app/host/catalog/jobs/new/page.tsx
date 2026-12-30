@@ -33,7 +33,7 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
     <>
       <TopBar main title={title} start={<Back href="/host/catalog/jobs" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
-        <KeepForm action={addCatalogJob} save={<Button type="submit" data-testid="save-job">{t("saveJob", { kind })}</Button>} className="space-y-4" data-testid="job-form">
+        <KeepForm action={addCatalogJob} failed={tf("dropErr.save")} save={<Button type="submit" data-testid="save-job">{t("saveJob", { kind })}</Button>} className="space-y-4" data-testid="job-form">
           <input type="hidden" name="page" value={page.id} />
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">

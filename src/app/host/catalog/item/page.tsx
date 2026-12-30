@@ -1,3 +1,4 @@
+import { SafeForm } from "@/components/aangan/KeepForm";
 import { getTranslations } from "next-intl/server";
 import { PriceHelp } from "@/components/aangan/price/PriceHelp";
 import { redirect } from "next/navigation";
@@ -57,7 +58,7 @@ export default async function CatalogItemPage({ searchParams }: { searchParams: 
       <TopBar main title={title} start={<Back href="/host/catalog" />} />
       <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         <Problem text={err} />
-        <form action={saveCatalogItem} className="space-y-5" data-testid="catalog-form">
+        <SafeForm action={saveCatalogItem} failed={tf("dropErr.save")} className="space-y-5" data-testid="catalog-form">
           <input type="hidden" name="page" value={page.id} />
           <input type="hidden" name="kind" value={kind} />
           {item && <input type="hidden" name="item" value={item.id} />}
@@ -128,7 +129,7 @@ export default async function CatalogItemPage({ searchParams }: { searchParams: 
           )}
 
           <Button type="submit" data-testid="save-catalog-item">{tf("saveItem")}</Button>
-        </form>
+        </SafeForm>
         {item && (
           <form action={deleteCatalogItem}>
             <input type="hidden" name="item" value={item.id} />

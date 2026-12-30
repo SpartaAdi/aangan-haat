@@ -30,7 +30,7 @@ export function DayAction({ ask, button, told, back, after, className }: {
   const router = useRouter();
   const [open, setOpen] = useState([false, 0] as [on: boolean, times: number]);
   const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(0); // 1 = on its way, 2 = there was no network
   return (
     <div className={className}>
       {(told || back) && (
@@ -39,21 +39,22 @@ export function DayAction({ ask, button, told, back, after, className }: {
           {back && (
             <button
               type="button"
-              disabled={busy}
+              disabled={busy === 1}
               onPointerDown={() => void notes().catch(() => 0)}
               onClick={async () => {
-                setBusy(true);
+                setBusy(1);
                 try {
                   await (await notes()).takeBack(ask.enrollment, back.note, ask.today, back.words, () => router.refresh());
                 } catch {
+                  if (!navigator.onLine) return setBusy(2);
                   location.reload(); // The file didn't come: a fresh page shows what is true and brings it.
                 }
-                setBusy(false);
+                setBusy(0);
               }}
               className={back.look}
               data-testid="day-back"
             >
-              {back.text}
+              {busy > 1 ? back.words.failed : back.text}
             </button>
           )}
         </div>
