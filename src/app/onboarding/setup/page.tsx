@@ -79,7 +79,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <OnboardingBar backHref={back} skip={false} />
       <main className="mx-auto max-w-lg px-4 pb-44">
         <SetupSteps screen={screen} step={step} total={total} />
-        <div className="step-enter mt-4 space-y-4">
+        <div className="step-fade mt-4 space-y-4">
           {screen !== "send" && <PageSoFar category={TYPE_TO_CARD_CATEGORY[page.type]} over={t("soFar")} name={page.name} empty="" facts={await factsOf(page, category)} />}
           {screen !== "photos" && <PhotoSending pages={[page.id]} />}
           <h1 className="font-display text-h1 text-ink">{title}</h1>

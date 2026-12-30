@@ -237,7 +237,7 @@ export function FlatForm({ initialTower, to }: { initialTower: string | null; /*
           busy={busy}
           problem={problem && !at ? t(`error.${problem}`) : null}
           onNext={() => !busy && form.current?.requestSubmit()}
-          later={busy || (preview && method && file) ? undefined : { label: ts("later"), onClick: () => router.push(to) }}
+          later={{ label: ts("later"), onClick: () => router.push(to), gone: busy || !!(preview && method && file) }}
         />
       ) : (
         <Button type="submit" disabled={busy} aria-busy={busy}>

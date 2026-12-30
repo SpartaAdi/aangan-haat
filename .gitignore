@@ -13,3 +13,7 @@ public/swe-worker*.js
 next-env.d.ts
 *.tsbuildinfo
 e2e-results/
+# R5: a picture folder whose variable wasn't set becomes a folder called "undefined" (22 pictures got into the repo with PR #63).
+undefined/
+null/
+NaN/

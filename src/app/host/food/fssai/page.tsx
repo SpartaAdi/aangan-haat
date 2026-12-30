@@ -1,3 +1,4 @@
+import { SafeForm } from "@/components/aangan/KeepForm";
 import { CheckCircle2, Clock, ExternalLink, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -59,7 +60,7 @@ export default async function FssaiPage({ searchParams }: { searchParams: Promis
         )}
 
         {sp.from === "setup" ? null : canEdit ? ( // From set-up only the guide is read: the number box is one step back.
-          <form action={submitFssai} className={`${card} space-y-3`} data-testid="fssai-form">
+          <SafeForm action={submitFssai} failed={t("dropErr.save")} className={`${card} space-y-3`} data-testid="fssai-form">
             <input type="hidden" name="page" value={page.id} />
             <label htmlFor="fssai" className={label}>{t("numberLabel")}</label>
             <input
@@ -75,7 +76,7 @@ export default async function FssaiPage({ searchParams }: { searchParams: Promis
             />
             <p id="fssai-hint" className="text-small text-ink-2">{t("numberHint")}</p>
             <Button type="submit" data-testid="fssai-submit">{t("submit")}</Button>
-          </form>
+          </SafeForm>
         ) : (
           page.status !== "draft" && <p className="text-small text-ink-2">{t("liveLocked")}</p>
         )}

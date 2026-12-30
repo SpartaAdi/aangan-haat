@@ -554,3 +554,15 @@ None. No test id was added to the app; every test finds its button or text witho
 | – | Another host's draft, photos, paper; an account without 18+ and terms; a page stopped for child safety | r4a-live › R4a-24, R4a-28, R4a-29 (@critical); pgTAP `r4a_become_host` | auto | |
 | – | No "For" on a page with batches; Download my data with the missing rows | r4a-live › R4a-25, R4a-26 (@critical) | auto | |
 | – | The nightly clean-up: who goes, who never | pgTAP `r4a_become_host` | auto | |
+
+## R5a · The complete test (30 and 31 Dec 2026)
+Every feature and every promised line with its test: `docs/plans/redesign/TEST-MAP.md`. The eight journeys: `journey-*.spec.ts`; the hard conditions: `r5-hard.spec.ts`.
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 235 | The app opened again the next morning shows today; the register is today's | r5-hard › R5-32 (@critical); `scripts/probes/new-year/` | partial | A real phone that slept a night: 235 |
+| 236 | An open copy of the app can still save after a release | unit action-key; `scripts/probes/old-copy/` (by hand, two builds) | partial | A real release: 236 |
+| 237 | The day with 200% browser text, 320 px, Hindi, Bigger text, reduced motion | r5-hard › R5-20 | partial | 200% on a real Android: 237 |
+| 238 | The network goes at Save: words stay, one row | r5-hard › R5-22, R5-31 | partial | A real dead spot: 238 |
+| 239 | "Next" stays under the finger when "Later" goes | r4a-setup › R5-1; r5-hard › R5-46; `scripts/probes/lost-tap.mjs` | partial | A real thumb: 239 |
+| 240 | The preview's sign-in and fresh start | – | manual | Only Aditya can sign in there |

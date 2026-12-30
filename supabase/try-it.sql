@@ -1,13 +1,16 @@
 -- R4b part 2 · The neighbour test (docs/plans/redesign/TRY-IT.md): a fresh start before each person.
 -- For the PREVIEW database only (aangan-preview), started by hand: GitHub → Actions → "Try it · fresh start".
--- 1. It stops unless this is that database: only there supabase/preview-seed.sql has made "sample-host-1".
+-- 1. It stops unless this is that database: only there supabase/preview-seed.sql has made "sample-host-1". And it stops
+--    where anybody ever signed in by mobile or Google: the preview has neither, the live app always has (every host
+--    needs a mobile). Two signs that have nothing to do with each other (R5a).
 -- 2. It empties every page, class, order, message and request, and removes the invented people.
 -- 3. It makes them again: invented names, addresses at @example.invalid (nobody can sign in as them) and mobiles
 --    that start with 61000; we never call or message them. No UPI ID, so nobody can pay anyone.
 -- 4. The account that signed in last becomes "Meera Iyer": she teaches Kathak and is Tara's parent, so one phone can do
 --    all six tasks without signing out. Nobody signed in yet: the pages are there, Meera isn't; it says so.
 -- No consent record is made up: the database takes a parent's yes for a child only from the app itself, and that stays so.
--- Safe to run as often as you like. Class times are set around the moment it runs.
+-- Safe to run as often as you like. Class times are set around the moment it runs. All or nothing (R5a): if anything
+-- goes wrong halfway, the database is as it was before, so the next press works.
 \set ON_ERROR_STOP on
 begin;
 
@@ -19,18 +22,17 @@ begin
   if (select count(*) from auth.users where email is null or email not like '%@example.invalid') > 20 then
     raise exception 'More than 20 real accounts: this does not look like the preview database. Nothing was changed.';
   end if;
+  if exists (select 1 from auth.identities where provider <> 'email') then
+    raise exception 'Somebody signed in here by mobile or Google: this is not the preview database. Nothing was changed.';
+  end if;
 end $$;
 
 set local client_min_messages = warning; -- it would name fifty tables
 truncate public.business, public.demand_request, public.help_request, public.grievance, public.idea, public.host_extra, private.rate_hit, private.updates_seen cascade;
 delete from auth.users where email like '%@example.invalid';
 
-commit;
-
 -- The four SAMPLE hosts of every preview.
 \ir preview-seed.sql
-
-begin;
 
 do $$
 declare
@@ -51,7 +53,11 @@ declare
   -- Beginners meets today, on Monday and on Thursday, so "no class on Monday" is one of the three days offered.
   days int[] := (select array_agg(distinct x order by x) from unnest(array[extract(isodow from now_ist)::int, 1, 4]) x);
 begin
-  select id into me from auth.users where email not like '%@example.invalid' order by last_sign_in_at desc nulls last limit 1;
+  -- Signed in and through the sign-up. Asking for a code already makes an account with a sign-in time, so the time alone
+  -- says nothing (30 Dec 2026: an account whose code never worked would have become Meera).
+  select u.id into me from auth.users u
+   where u.email not like '%@example.invalid' and exists (select 1 from public.consent c where c.profile_id = u.id and c.purpose = 'terms_privacy' and c.granted)
+   order by u.last_sign_in_at desc nulls last limit 1;
 
   create temp table person (n int, full_name text, tower text, id uuid) on commit drop;
   insert into person (n, full_name, tower) values
@@ -97,7 +103,7 @@ begin
   returning id into bat;
 
   if me is null then
-    raise notice 'NOBODY HAS SIGNED IN YET. Open the preview, sign in with your email, then run this again.';
+    raise notice 'NOBODY HAS SIGNED IN YET. Open the preview, sign in with your email up to Home, then run this again.';
     return;
   end if;
 

@@ -156,7 +156,10 @@ export async function layoutProblems(page: Page, o: { narrow: boolean } = { narr
  */
 export async function glance(page: Page): Promise<Buffer> {
   const tall = await page.evaluate(() => document.documentElement.scrollHeight);
-  return page.screenshot({ fullPage: tall < 30000, scale: "css" });
+  // R5a: for a full-page picture Chromium makes the screen 4 × 4 px for a blink. An open sheet with a box in use measures
+  // itself again then (vaul, for the keyboard) and stayed 1 px high. So with a sheet open: only what stands on the screen.
+  const sheet = await page.locator("[data-vaul-drawer]").count();
+  return page.screenshot({ fullPage: tall < 30000 && !sheet, scale: "css" });
 }
 
 /** Runs the four checks, attaches a full-page screenshot (and any notes) to the report; fails on errors only. */

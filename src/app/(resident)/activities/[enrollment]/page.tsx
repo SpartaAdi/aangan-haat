@@ -142,7 +142,6 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
   const next = nextOf(mine, enrollment);
   // Today's class, else the next one. A cancelled class today is said in words, above whatever comes next.
   const over = today ? td("today", { time: timeRange(today.start, today.end) }) : next ? td("nextWhen", { when: nextWhen(next, d.today, locale, twk("tomorrow")), time: timeRange(next.start) }) : null;
-  const ends = staleAt(mine, d.today);
   const name = d.child?.trim() || td("yourChild");
 
   return (
@@ -183,7 +182,7 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
 
         <History rows={rows} today={d.today} host={host} locale={locale} />
         <RemoveFromClass enrollment={enrollment} batch={d.batch.name} />
-        <StayFresh inMin={ends ? Math.max(toMinutes(ends) - now, 0) : null} />
+        <StayFresh inMin={Math.max(toMinutes(staleAt(mine, d.today)) - now, 0)} />
       </main>
     </>
   );

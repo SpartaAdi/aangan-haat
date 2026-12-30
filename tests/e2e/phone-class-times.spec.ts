@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { cantCome, hasLocalSupabase } from "./helpers";
+import { cantCome, hasLocalSupabase, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { otherTime, pickDay, tellParents } from "./tell-helpers";
 import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
@@ -71,6 +71,8 @@ test.describe("Phone steps · class time changes", () => {
 
     await p.goto(`/host/batches/${batchId}/edit`);
     if ((await p.getByTestId("day-time-row").count()) === 0) await p.getByTestId("split-times").click();
+    // The times stand open at once here: a choice made before the page has started jumps back (R5a, listed in STATE).
+    await untilLive(p.getByTestId(`day-from-${dow}`));
     await p.getByTestId(`day-from-${dow}`).selectOption("17:00"); // an earlier start leaves the end alone,
     await p.getByTestId(`day-to-${dow}`).selectOption("18:00"); // so the end goes back by hand too
     await p.getByTestId("save-batch").click();

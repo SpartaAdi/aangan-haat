@@ -97,7 +97,10 @@ test("T-2 it stays away: a class within the hour, a fee somebody says is paid, a
   test.setTimeout(120_000);
   const { p, biz, batch, kid } = await quietHost(browser, baseURL!);
   const at = (min: number) => new Date(Date.now() + (330 + min) * 60_000).toISOString().slice(11, 16);
-  const other = newBatch(biz, "Juniors", { from: at(50), to: at(53) });
+  // In 50 minutes; late in the evening sooner, so that the class still ends before midnight in India (R5a).
+  const ist = new Date(Date.now() + 330 * 60_000);
+  const soon = Math.min(50, 24 * 60 - (ist.getUTCHours() * 60 + ist.getUTCMinutes()) - 5);
+  const other = newBatch(biz, "Juniors", { from: at(soon), to: at(soon + 3) });
   newStudent(biz, other, "Kabir");
   await today(p);
   await staysAway(card(p), "a class within the hour");

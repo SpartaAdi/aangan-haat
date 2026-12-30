@@ -27,7 +27,7 @@ export default async function AddStudentsPage({ params }: { params: Promise<{ id
   return (
     <>
       <TopBar title={t("sheetTitle")} start={<BackToBatches href={`/host/batches/${batch.id}`} />} />
-      <main className="step-enter mx-auto max-w-lg px-4 pt-2">
+      <main className="step-fade mx-auto max-w-lg px-4 pt-2">
         <p className="mb-3 break-words text-body font-semibold text-ink-2">{batch.name}</p>
         <AddStudents
           batch={{ id: batch.id, name: batch.name, capacity: batch.capacity, live: batch.live, fee: batch.fee_amount, age_band: batch.age_band, days: batch.days }}

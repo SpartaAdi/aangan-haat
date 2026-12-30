@@ -20,7 +20,7 @@ export function TextForm({ initial, suggestions, min, max }: { initial: string; 
   const save = (value: string) =>
     start(async () => {
       setProblem(null);
-      const r = await saveBio(value);
+      const r = await saveBio(value).catch(() => ({ ok: false, problem: "failed" }) as const);
       if (r.ok) {
         void notify(tp("saved"));
         router.push("/host");

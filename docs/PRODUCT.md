@@ -112,6 +112,17 @@ _R4b part 2 (29 Dec 2026): the computer's wide layout, poster and certificate in
   While no tip is published, none comes.
 - **Neighbour test:** a preview with invented people only, `docs/plans/redesign/TRY-IT.md`; "Try it · fresh start" under GitHub › Actions resets it.
 
+_R5a (30 and 31 Dec 2026): the complete test. No screen is new, moved or gone. What a person can notice:_
+- **A new day:** the app that stood open since yesterday shows today as soon as it comes to the front. Typed words stay.
+- **No network at Save:** every form keeps what was typed and says "Couldn't save. Check your internet and try again."
+- **Back after marking** shows the marks; before, a marked class looked unmarked.
+- **"Not marked yesterday"** opens yesterday's class, also when two or more are open.
+- **Orders and jobs:** Delete asks "Delete it for good, with its payment note?" first.
+- **A full class:** "This makes 11 for 10 seats. Add anyway?"
+- **Sold out or away:** "You pay the host directly" stands there too.
+- **Remind all** leaves out a parent whose payment was marked a moment ago.
+- **What is tested, row by row:** `docs/plans/redesign/TEST-MAP.md`.
+
 _R4a (27 Dec 2026): becoming a host in 8 steps, "Send for checking", one "Go live". Every row with its new place:
 `docs/plans/redesign/R4a-rows.md`._
 _V2a (18 Dec 2026): look and feel only (colours, number style, CSS motion). No screen, flow, tap count or wording changed._

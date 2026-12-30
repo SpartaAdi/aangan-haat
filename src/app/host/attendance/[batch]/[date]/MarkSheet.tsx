@@ -32,6 +32,10 @@ const BOTTOM = { position: "bottom-center" } as const;
 
 export type Row = SheetRow & { failed?: boolean };
 
+// R5a · what was marked on a list since it came from the server. Back shows the phone's kept copy of the screen, with the
+// list as it first came: it said "3 not marked" for a marked class, and "All present" then made an absent child present.
+const marked = new WeakMap<Row[], Row[]>();
+
 // The button bar's two buttons: the shared Button's exact classes (components/ui/button.tsx, size lg), written out
 // so this screen doesn't load Radix Slot + cva for two buttons (S6b, 170 KB budget after the first tap).
 const BAR_BTN =
@@ -87,9 +91,15 @@ export function MarkSheet({
   base: string;
 }) {
   const t = useTranslations("attendance");
-  const [rows, setRows] = useState<Row[]>(initial);
   // Saves go one after another, in tap order, so a later tap can never be overtaken by an earlier one.
   const queue = useRef<Promise<void>>(Promise.resolve());
+  const now = () => marked.get(initial) ?? initial;
+  const [rows, show] = useState<Row[]>(now);
+  // Kept first, then shown: a save that fails after she has left the screen still stands there as "Not saved".
+  const setRows = (f: (cur: Row[]) => Row[]) => {
+    marked.set(initial, f(now()));
+    show(now);
+  };
   const tracked = useRef(false);
   const [others, setOthers] = useState<OtherRow[]>(initialOthers);
   // null = never opened (make-up code not loaded yet).
@@ -97,23 +107,21 @@ export function MarkSheet({
   const bar = useRef<HTMLDivElement>(null);
   const c = counts(rows);
   // S10d 3.9: children whose parent sent a note today come first (not pre-marked); otherwise the saved order.
-  const shown = rows.some((r) => r.notice) ? [...rows].sort((a, b) => Number(!!b.notice) - Number(!!a.notice)) : rows;
-  // S10d 3.8: "Mark other {n} present": n = the children the button marks present (noted Absent / On leave go absent).
-  const otherN = rows.filter((r) => r.status === null && !(r.notice && (r.notice.kind === "absent" || r.notice.kind === "leave"))).length;
+  const shown = [...rows].sort((a, b) => +!!b.notice - +!!a.notice);
+  // All present (Aditya, 10 Dec, Q1 a): a child whose parent said Absent today / On leave is marked Absent with the
+  // parent's reason; Running late → present.
+  const rest = allPresentChanges(rows);
+  // S10d 3.8: "Mark other {n} present": n = the children the button marks present.
+  const otherN = rest.filter((x) => x.s === "present").length;
   const showBar = rows.length > 0;
 
   // The bottom Undo message sits above the button bar: tell the toast host the bar's height (safe area included).
   useEffect(() => {
     const root = document.documentElement.style;
     const el = bar.current;
-    if (!el) {
-      root.removeProperty("--toast-above");
-      return;
-    }
-    // S10d: the bar now sits on top of the host bar, so toasts go above both.
-    const set = () => root.setProperty("--toast-above", `calc(${el.offsetHeight}px + var(--host-nav-h, 0px))`);
-    set();
-    const ro = new ResizeObserver(set);
+    if (!el) return;
+    // S10d: the bar now sits on top of the host bar, so toasts go above both. (The observer speaks once at the start.)
+    const ro = new ResizeObserver(() => root.setProperty("--toast-above", `calc(${el.offsetHeight}px + var(--host-nav-h, 0px))`));
     ro.observe(el);
     return () => {
       ro.disconnect();
@@ -129,13 +137,6 @@ export function MarkSheet({
   const one = rows.length > 12 || rows.some((r) => nameOf(r).length > 9);
   const band = (b: string) => (b === "adults" ? t("adults") : t("ages", { band: b.replace("-", "–") }));
 
-  const noticeLine = (r: Row) =>
-    !r.notice
-      ? null
-      : [t(r.notice.kind === "late" ? "parentLate" : r.notice.kind === "absent" ? "parentAbsent" : "parentLeave"), r.notice.reason ? t(`reasons.${r.notice.reason}`) : null]
-          .filter(Boolean)
-          .join(" · ");
-
   const apply = (changes: MarkChange[]) =>
     setRows((cur) =>
       cur.map((r) => {
@@ -147,12 +148,7 @@ export function MarkSheet({
   const send = (changes: MarkChange[]) => {
     const ids = new Set(changes.map((x) => x.e));
     queue.current = queue.current.then(async () => {
-      let ok = false;
-      try {
-        ok = (await save(changes)).ok;
-      } catch {
-        ok = false;
-      }
+      const ok = await save(changes).then((r) => r.ok, () => false);
       // Never lose a tap silently: a failed save stays on screen as "Not saved · Retry".
       setRows((cur) => cur.map((r) => (ids.has(r.e) ? { ...r, failed: !ok } : r)));
       if (ok && !tracked.current) {
@@ -188,21 +184,9 @@ export function MarkSheet({
   // The earlier state of a row, for Undo (a parent's reason goes back as the parent's).
   const undoOf = (r: Row): MarkChange => ({ e: r.e, s: r.status, r: r.reason, ...(r.reason && r.reason_by === "parent" ? { b: "parent" as const } : {}) });
 
-  // All present (Aditya, 10 Dec, Q1 a): a child whose parent said Absent today / On leave is marked Absent with the
-  // parent's reason; Running late → present.
-  const allPresent = () => {
-    const changes = allPresentChanges(rows);
-    if (!changes.length) return;
-    commit(
-      changes,
-      changes.map((x) => ({ e: x.e, s: null, r: null })),
-      t("toastAll", { n: changes.filter((x) => x.s === "present").length }),
-    );
-  };
-
   // S6b: make-up add / remove / undo live in the make-up chunk (loaded on first use, not before the first tap).
   const mk: MakeupCtx = { batchId: batch.id, date, t, nameOf, setRows, setOthers };
-  const dropMakeup = (r: Row) => void import(/* webpackChunkName: "mark" */ "./MakeupSheet").then((m) => m.dropMakeup(mk, r, true));
+  const dropMakeup = (r: Row) => void loadMakeup().then((m) => m.dropMakeup(mk, r, true));
 
   const setReason = (r: Row, k: Reason) => {
     const next = r.reason === k ? null : k;
@@ -211,8 +195,6 @@ export function MarkSheet({
 
   // S10c Q3: "Not marked" clears the mark (same save path as Undo: status null). Never sends an alert.
   const clear = (r: Row) => commit([{ e: r.e, s: null, r: null }], [undoOf(r)], t("toastCleared", { name: nameOf(r) }));
-
-  const retry = (r: Row) => send([undoOf(r)]);
 
   // S9d · preload on intent: pressing the sheet's button starts its download; once it's in, the sheet is mounted closed
   // (draws nothing), so the tap only opens it (React holds a lazy part back ~300 ms on its first reveal).
@@ -223,14 +205,14 @@ export function MarkSheet({
       <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48" onPointerDownCapture={warmToasts}>
         <header>
           <div className="flex flex-wrap items-center justify-between gap-x-3">
-            <p className="text-body-strong text-ink">{rows.length > 0 && t(c.unmarked > 0 ? "hint" : "hintDone")}</p>
+            <p className="text-body-strong text-ink">{showBar && t(c.unmarked > 0 ? "hint" : "hintDone")}</p>
             {otherDay}
           </div>
           <p className="text-small text-ink-2">
             <span data-testid="date-text">{dateText}</span>
-            {["", batch.when, ...(rows.length > 0 && !mixed ? [band(rows[0]!.age_band)] : [])].join(" · ")}
+            {["", batch.when, ...(showBar && !mixed ? [band(rows[0]!.age_band)] : [])].join(" · ")}
           </p>
-          {rows.length > 0 && (
+          {showBar && (
             <p className={cn("flex items-center gap-1.5 text-small font-semibold", c.unmarked > 0 ? "text-ink-2" : "text-success-ink")} aria-live="polite">
               {c.unmarked === 0 && <Check className="size-5 shrink-0" strokeWidth={3} aria-hidden />}
               <span data-testid="att-counter">{t("counter", c)}</span>
@@ -238,7 +220,7 @@ export function MarkSheet({
           )}
         </header>
 
-        {rows.length === 0 ? (
+        {!showBar ? (
           <EmptyState
             icon={emptyIcon}
             title={t("noneTitle")}
@@ -272,7 +254,8 @@ export function MarkSheet({
                       )}
                       {r.notice && (
                         <span className="block break-words font-semibold text-warn-ink" data-testid="att-notice" data-kind={r.notice.kind}>
-                          {noticeLine(r)}
+                          {t(r.notice.kind === "late" ? "parentLate" : r.notice.kind === "absent" ? "parentAbsent" : "parentLeave")}
+                          {r.notice.reason && ` · ${t(`reasons.${r.notice.reason}`)}`}
                         </span>
                       )}
                       <span className={cn("block font-semibold", r.status === "present" ? "text-success-ink" : r.status ? "text-danger" : "sr-only")}>
@@ -284,7 +267,7 @@ export function MarkSheet({
                   {r.failed && (
                     <button
                       type="button"
-                      onClick={() => retry(r)}
+                      onClick={() => send([undoOf(r)])}
                       className="pressable flex min-h-11 items-center justify-center gap-1.5 rounded-b-card bg-danger px-2 text-small font-semibold text-white"
                       data-testid="att-retry"
                     >
@@ -353,7 +336,6 @@ export function MarkSheet({
                 href={`${base}/tell`}
                 prefetch={false}
                 className={cn(BAR_BTN, c.unmarked > 0 ? BAR_SECONDARY : BAR_WHATSAPP)}
-                data-slot="button"
                 data-testid="tell-parents"
               >
                 <MessageCircle aria-hidden />
@@ -361,13 +343,13 @@ export function MarkSheet({
               </Link>
             )}
             {c.unmarked > 0 && (
-              <button type="button" onClick={allPresent} className={cn(BAR_BTN, BAR_PRIMARY)} data-slot="button" data-testid="all-present">
+              <button type="button" onClick={() => commit(rest, rest.map((x) => ({ e: x.e, s: null, r: null })), t("toastAll", { n: otherN }))} className={cn(BAR_BTN, BAR_PRIMARY)} data-testid="all-present">
                 <Check aria-hidden />
                 {otherN === rows.length ? t("markAll", { n: otherN }) : otherN > 0 ? t("markOther", { n: otherN }) : t("save")}
               </button>
             )}
             {c.unmarked + c.absent === 0 && (
-              <Link href="/host/today" prefetch={false} className={cn(BAR_BTN, BAR_SECONDARY)} data-slot="button" data-testid="att-done">
+              <Link href="/host/today" prefetch={false} className={cn(BAR_BTN, BAR_SECONDARY)} data-testid="att-done">
                 {t("back")}
               </Link>
             )}

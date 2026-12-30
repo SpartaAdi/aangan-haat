@@ -256,6 +256,7 @@ test.describe("S11a-F · tiffin roster", { tag: "@critical" }, () => {
     await r.waitForURL(/\/activities/);
     const card = r.getByTestId("tiffin-card");
     await expect(card).toContainText(`Lunch tiffin from ${KITCHEN}`);
+    await expect(card).toContainText("₹3,000 a month");
     expect(await r.getByTestId("my-tiffin").innerText()).not.toContain("102");
     expect(await r.getByTestId("my-tiffin").innerText()).not.toContain("Ravi");
     // The link works once.

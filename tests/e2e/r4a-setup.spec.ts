@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, untilLive } from "./helpers";
+import { animationsDone, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, untilLive } from "./helpers";
 import { expectFits, q, sameUser, sql, tag, uuid } from "./phone-helpers";
 import { beforeSignIn, next, nextButton, onStep, sendFlat, tapTooEarly, twoPhotos } from "./setup-helpers";
 
@@ -122,6 +122,38 @@ test("R4a-3 · what is missing is named: at the box when it is left, and by Next
   await expect(p.locator("main").getByRole("alert")).toHaveText("Type a 10-digit mobile starting with 6, 7, 8 or 9.");
   await mobile.fill("9876543210");
   await expect(p.locator("main").getByRole("alert")).toHaveCount(0);
+});
+
+/** Where "Next" stands. The bar slides in once with the screen: read only when nothing moves any more. */
+async function restingY(p: Page) {
+  await animationsDone(p.locator("body"));
+  return Math.round((await p.getByTestId("setup-next").boundingBox())!.y);
+}
+
+test("R5-1 · “Next” stays under the finger when “Later” goes away beside it: the tap counts", async ({ browser, baseURL }) => {
+  test.setTimeout(60_000);
+  const h = await fastSignIn(browser, baseURL!, "Nita", "Rao", true);
+  sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience) values ('${h.id}', 'class', 'dance', ${q(`Nita ${tag()}`)}, 'tower', (select id from public.tower where code = 'B2'), '{5-7}');
+    update public.profile set roles = '{resident,host}', tower_id = (select id from public.tower where code = 'B2') where id = '${h.id}'`);
+  const p = h.page;
+  await p.goto("/onboarding/setup?s=flat&r=f");
+  await settled(p);
+  await p.locator("input[name=flat]").fill("1507");
+  // The paper's name also opens the phone's own file picker: not in this test.
+  await p.evaluate(() => { HTMLInputElement.prototype.click = () => undefined; });
+  await p.locator("form fieldset").last().locator("button").first().click();
+  await expect(p.getByTestId("setup-later")).toBeVisible();
+  const before = await restingY(p);
+  const box = (await p.getByTestId("setup-next").boundingBox())!;
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await p.mouse.down();
+  await p.locator('form input[type="file"]').first().setInputFiles((await twoPhotos(p, 1))[0]!);
+  await expect(p.getByTestId("setup-later")).toBeHidden();
+  // A pressed button shrinks by a hair, which is the 1 px.
+  expect(Math.abs((await restingY(p)) - before), "Next must not move").toBeLessThanOrEqual(2);
+  await p.mouse.up();
+  await p.waitForURL((u) => !u.search.includes("s=flat"), { timeout: 20_000 });
+  expect(sql(`select status from public.verification_request where profile_id = '${h.id}'`)).toBe("pending");
 });
 
 test("R4a-4 · typed words and picked photos survive Back, a closed app and no connection; Next works offline", async ({ context, baseURL }) => {

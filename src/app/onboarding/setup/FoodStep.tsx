@@ -118,7 +118,7 @@ export function FoodStep({ page, status, number, note, agreedOn, lines, to }: { 
         busy={go.busy}
         problem={go.problem}
         onNext={() => void go.next(need, () => save(false))}
-        later={need ? { label: go.later.label, onClick: () => void go.next(null, () => save(true)) } : undefined}
+        later={{ label: go.later.label, onClick: () => void go.next(null, () => save(true)), gone: !need }}
       />
     </div>
   );

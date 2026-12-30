@@ -447,6 +447,14 @@ html[data-text="large"] {
   /* backwards, not both: nothing stays transformed after 220 ms. */
   animation: aangan-step-in 220ms var(--ease-out) backwards;
 }
+/*
+ * The same change without the rise, for a screen that holds a bar pinned to the bottom edge (SetupFoot, .above-host-nav).
+ * While a parent is transformed, "fixed" means fixed to that parent: for 220 ms the button stood in the middle of the
+ * screen or below its edge, and a quick tap hit what came under it (R5a: "Send for checking" opened Help). Test R5-46.
+ */
+.step-fade {
+  animation: aangan-fade-in 220ms var(--ease-out) backwards;
+}
 
 /* Welcome cards: native horizontal swipe with snap points (no JS gesture code). */
 .snap-row {
@@ -485,6 +493,7 @@ html[data-text="large"] {
 
 @media (prefers-reduced-motion: reduce) {
   .step-enter,
+  .step-fade,
   .pop-in {
     animation: aangan-fade-in 160ms linear both;
   }
@@ -767,11 +776,23 @@ html[lang="hi"] .time-pair-row > :first-child {
   display: block;
 }
 @supports selector(:has(a)) {
-  .search-wrap:focus-within:has(input:not(:placeholder-shown)) .zero-click:not(.zero-click-open) {
+  .search-wrap:focus-within:has([name="q"]:not(:placeholder-shown)) .zero-click:not(.zero-click-open) {
     display: none;
   }
 }
 
+
+/* R5a · a message without a network, before the toast's own code ever came (lib/toast.ts). `output` = a polite live region. */
+body > output {
+  position: fixed;
+  inset: max(12px, env(safe-area-inset-top)) 16px auto;
+  z-index: 50;
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 600;
+}
 
 /*
  * S10e Part C3 · Mark attendance: the Undo message sits just above the button bar (--toast-above). Scrolled to the
@@ -780,6 +801,22 @@ html[lang="hi"] .time-pair-row > :first-child {
  */
 main:has(~ [data-testid="att-bar"]) {
   padding-bottom: calc(var(--toast-above, 13rem) + 6rem);
+}
+/*
+ * R5a · Few lines fit on the screen (the browser's text at 200%, or a phone held sideways): the pinned buttons covered
+ * two thirds of it. There they stand below the list instead. rem here is the browser's own text size.
+ */
+@media (max-height: 27rem) {
+  :root {
+    --toast-above: var(--host-nav-h, 0px) !important;
+  }
+  .above-host-nav {
+    position: static;
+    margin-bottom: var(--host-nav-h, 0px);
+  }
+  main:has(~ .above-host-nav) {
+    padding-bottom: 1rem;
+  }
 }
 
 /* ---------- R1 · the date box (components/aangan/DateField.tsx) ---------- */

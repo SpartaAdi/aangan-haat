@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { FoodOrder } from "@/lib/food/load";
 import { rupees } from "@/lib/food/rules";
 import { deleteFoodOrder, setFoodOrderPaid, setFoodOrderStatus } from "./actions";
-import { MarkButton, PaidButtons, RecordRow } from "./RecordRow";
+import { DeleteAsk, MarkButton, PaidButtons, RecordRow } from "./RecordRow";
 
 /**
  * R2a · One order on a line, on Today and in Orders: "Collected" is one tap, a tap on the line opens Ready, how they paid
@@ -45,12 +45,7 @@ export async function OrderRow({ order: o, showTime = true }: { order: FoodOrder
       />
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         {step("ready")}
-        <form action={deleteFoodOrder}>
-          <input type="hidden" name="order" value={o.id} />
-          <button type="submit" className="pressable inline-flex min-h-11 items-center text-small font-semibold text-danger underline underline-offset-4" data-testid="order-delete">
-            {t("deleteOrder")}
-          </button>
-        </form>
+        <DeleteAsk action={deleteFoodOrder} id={o.id} name="order" testId="order" words={{ ask: t("deleteOrder"), sure: to("deleteSure"), yes: to("deleteYes") }} />
       </div>
     </RecordRow>
   );

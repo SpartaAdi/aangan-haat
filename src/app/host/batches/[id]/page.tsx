@@ -57,7 +57,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
     <>
       <TopBar title={t("batch")} start={<BackToBatches href={`/host/students?b=${batch.id}`} />} />
       {/* S7d: pb-28 = room for the pinned "Add students" bar; the host layout adds room for the host bar below it. */}
-      <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-28">
+      <main className="step-fade mx-auto max-w-lg space-y-4 px-4 pt-2 pb-28">
         <BatchCard
           full
           batch={batch}

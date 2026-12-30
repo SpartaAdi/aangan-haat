@@ -1,3 +1,4 @@
+import { SafeForm } from "@/components/aangan/KeepForm";
 import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import { Problem, input, label } from "@/app/host/food/ui";
@@ -65,7 +66,7 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
   return (
     <>
       <Problem text={bad ? tx(bad.kind, { word: bad.word }) : problem ? t(`problem.${problem}`, { n: /^\d{1,3}$/.test(q.taken ?? "") ? Number(q.taken) : 0, days: CAMP_DAYS }) : null} />
-      <form action={saveEvent} className="group/form space-y-6" data-testid="event-form">
+      <SafeForm action={saveEvent} failed={t("problem.failed")} className="group/form space-y-6" data-testid="event-form">
         <input type="hidden" name="page" value={page.id} />
         {event && <input type="hidden" name="event" value={event.id} />}
         <fieldset className="space-y-2">
@@ -203,7 +204,7 @@ export async function EventForm({ page, event, q }: { page: Pick<MyPage, "id" | 
           testId="event-save"
         />
         {!event && <p className={hint}>{t("publishNote")}</p>}
-      </form>
+      </SafeForm>
     </>
   );
 }

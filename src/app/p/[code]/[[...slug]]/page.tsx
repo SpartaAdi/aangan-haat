@@ -204,6 +204,8 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   const me = (menu || catalog) && user ? (viewer ?? (await accountOrGuest().catch(() => null))) : null;
   // profile.flat_no is already "B2-102"; without it, the tower alone (they add the flat in the sheet).
   const myFlat = me?.profile.flat_no ?? me?.profile.tower?.code ?? "";
+  // PLAN.md 19a: "You pay the host directly" on every page that shows a price, also while everything is sold out.
+  const priced = batches.some((b) => b.fee > 0) || [...(menu?.items ?? []), ...(catalog?.items ?? [])].some((i) => (i.price ?? 0) > 0);
   // S11a Part F: after a drop's "order by", its items can't be ordered here (the seller can still log one herself).
   const orderable = menu ? menu.items.filter((i) => i.left !== 0 && !i.closed) : [];
   // Follow (signed-in, not her own page): is this person following, and is the page theirs? Only their own row is readable.
@@ -498,7 +500,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </Link>
           )
         }
-        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote") : tcat("pubNote", { name: host ?? "" })) : menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? (user ? tr2("reassure") : tr2("reassureGuest")) : user ? t("whatsappReassure") : t(batches.some((b) => b.fee > 0) ? "signInPay" : "signInReassure")}
+        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote", { name: host ?? "" }) : tcat("pubNote", { name: host ?? "" })) : menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? (user ? tr2("reassure") : tr2("reassureGuest")) : user ? t("whatsappReassure") : t(priced ? "signInPay" : "signInReassure")}
       />
     </>
   );

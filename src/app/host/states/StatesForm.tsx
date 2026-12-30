@@ -29,7 +29,7 @@ export function StatesForm({ keys, initial, cameraLabel }: { keys: HostStateKey[
   const save = () => {
     if (keys.some((k) => typeof answers[k] !== "boolean")) return setProblem(t("pick"));
     start(async () => {
-      const r = await saveHostAnswers(answers);
+      const r = await saveHostAnswers(answers).catch(() => ({ ok: false, problem: "failed" }) as const);
       if (!r.ok) return setProblem(r.problem === "incomplete" ? t("pick") : tp("failed"));
       void notify(tp("saved"));
       router.push("/host");

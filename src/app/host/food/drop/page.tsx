@@ -1,3 +1,4 @@
+import { SafeForm } from "@/components/aangan/KeepForm";
 import { DateField } from "@/components/aangan/DateField";
 import { Megaphone, UtensilsCrossed } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -85,7 +86,7 @@ export default async function DropPage({
         {items.length === 0 ? (
           <EmptyState className="empty-cat-food" icon={<UtensilsCrossed />} title={t("dropNeedItems")} cta={{ label: t("addItem"), href: "/host/food/menu/item" }} />
         ) : (
-          <form action={saveDrop} className="space-y-4" data-testid="drop-form">
+          <SafeForm action={saveDrop} failed={t("dropErr.save")} className="space-y-4" data-testid="drop-form">
             <input type="hidden" name="page" value={page.id} />
             <label className="block space-y-1">
               <span className={label}>{t("dropName")}</span>
@@ -117,7 +118,7 @@ export default async function DropPage({
             <Button type="submit" variant={drop && !drop.published ? "secondary" : "primary"} className="w-full" data-testid="drop-save">
               {t("dropSave")}
             </Button>
-          </form>
+          </SafeForm>
         )}
 
         {drop && !drop.published && (

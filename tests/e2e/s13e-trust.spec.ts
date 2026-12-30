@@ -335,6 +335,12 @@ test.describe("S13e · Trust", () => {
     await expect(p.getByTestId("rate-row")).toHaveCount(0);
     await p.goto(`/p/${code}`);
     await expect(p.getByTestId("page-stars")).toHaveCount(0);
+    // R5a: Off is Off everywhere: her card in search has no stars, and on My page the way in speaks of milestones only.
+    await p.goto(`/search?q=${encodeURIComponent(NAME)}`);
+    await expect(p.locator(`main a[href*="${code}"]`).first()).toBeVisible();
+    await expect(p.getByTestId("card-stars")).toHaveCount(0);
+    await host.page.goto("/host");
+    await expect(host.page.getByTestId("ratings-card")).toHaveText("Milestones");
     await host.page.goto("/host/ratings");
     await expect(host.page.getByRole("heading", { level: 1 })).toHaveText("Milestones");
     await expect(host.page.getByTestId("host-stars")).toHaveCount(0);

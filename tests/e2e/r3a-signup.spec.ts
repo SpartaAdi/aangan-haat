@@ -242,6 +242,7 @@ test("R3a-7 · the tower is optional, says why, and nobody sees it who couldn't 
   const a = await toName(c1, baseURL!);
   await expect(a.p.getByText("Your tower · optional")).toBeVisible();
   await expect(a.p.getByText("So pages from your tower come first.")).toBeVisible();
+  await expect(a.p.getByText("Public pages show your name and tower — never your flat number.")).toBeVisible();
   expect(await a.p.getByLabel("Your tower").locator("option").count()).toBe(31); // "Choose" and the 30 towers
   await a.p.getByLabel("First name").fill("Asha");
   await a.p.getByLabel(ADULT).check({ force: true });

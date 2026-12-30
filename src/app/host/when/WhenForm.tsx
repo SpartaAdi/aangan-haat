@@ -24,7 +24,7 @@ export function WhenForm({ type, initial }: { type: BusinessType; initial: Timin
     const clean = cleanTimings(v);
     if (!timingsValid(clean)) return setProblem(clean.note && clean.note.length > NOTE_MAX ? t("long", { max: NOTE_MAX }) : t("needPick"));
     start(async () => {
-      const r = await saveTimings(clean);
+      const r = await saveTimings(clean).catch(() => ({ ok: false, problem: "failed" }) as const);
       if (!r.ok) return setProblem(r.problem === "content" ? tx(r.content.kind, { word: r.content.word }) : r.problem === "empty" ? t("needPick") : tp("failed"));
       void notify(tp("saved"));
       router.push("/host");

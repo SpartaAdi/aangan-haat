@@ -2,7 +2,7 @@ import type { Browser, Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { staysAway } from "./extra-tools";
-import { animationsDone, hasLocalSupabase, settled, untilLive, watchRequests } from "./helpers";
+import { animationsDone, hasLocalSupabase, randomMobile, settled, untilLive, watchRequests } from "./helpers";
 import { addDays, crossedMidnightCheck, expectFits, layoutProblems, notNearIstMidnight, sameUser, sql, tag, type Person } from "./phone-helpers";
 import { MONTH, NAMES, TODAY, dueOf, newBatch, newDue, newPage, newStudent } from "./r2b-seed";
 
@@ -236,10 +236,23 @@ test("D-4 Back leaves Students in one step, on a computer and on a phone", async
 
 test("D-5 the student beside the list: another host, the child's parent and a signed-out visitor get nothing; gone after sign-out", { tag: "@critical" }, async ({ browser, baseURL }) => {
   test.setTimeout(150_000);
-  const neha = await fastSignIn(browser, baseURL!, "Neha", "Sharma");
+  const other = await classHost(browser, baseURL!);
+  const guest = await browser.newContext({ viewport: WIDE });
+  const stranger = await onWide(browser, baseURL!, other);
+  // Neha's number is invented so that its last five digits stand nowhere on these pages before she exists: the app's own
+  // file names are full of digits ("fba49402c26.js" was read as her number once, R5a). The check below stays as strict.
+  let before = "";
+  for (const ctx of [stranger.context, guest]) {
+    const q = await ctx.newPage();
+    await openAt(q, "/host/students?s=11111111-1111-4111-8111-111111111111");
+    before += await q.content();
+    await q.close();
+  }
+  let mobile = randomMobile();
+  while (before.includes(mobile.slice(-5))) mobile = randomMobile();
+  const neha = await fastSignIn(browser, baseURL!, "Neha", "Sharma", false, { mobile });
   const child = `Dia${tag()}`;
   const host = await classHost(browser, baseURL!, { child, parent: neha });
-  const other = await classHost(browser, baseURL!);
   const { page: p, context } = await onWide(browser, baseURL!, host);
   // What the card asks the server for, word for word.
   const asked: { action: string; body: string; type: string }[] = [];
@@ -260,9 +273,7 @@ test("D-5 the student beside the list: another host, the child's parent and a si
   // Proof: the host's own replay brings the number.
   expect(await (await replay(context, asked[0]!)).text()).toContain(neha.mobile.slice(-5));
 
-  const guest = await browser.newContext({ viewport: WIDE });
   const parent = await onWide(browser, baseURL!, neha);
-  const stranger = await onWide(browser, baseURL!, other);
   for (const [who, ctx, theirs] of [["another host", stranger.context, false], ["the parent", parent.context, true], ["signed out", guest, false]] as const) {
     const q = await ctx.newPage();
     await openAt(q, url);

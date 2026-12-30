@@ -22,7 +22,7 @@ const RUN = tag();
 const TODAY = istToday();
 const SOON = addDays(TODAY, 7);
 const YESTERDAY = addDays(TODAY, -1);
-const DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const BOX_EN =
   "I'm this child's parent or guardian. I agree that Meena can see my child's first name for this competition, and record on Aangan that my child took part or came 1st, 2nd or 3rd. In the app, only Meena and I see this. I can take it back any time, and then it is deleted.";
 const BOX_HI =

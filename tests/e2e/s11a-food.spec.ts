@@ -261,7 +261,8 @@ test.describe("S11a · menu, order on WhatsApp, order log", () => {
     await p.goto(`/host/food/orders?d=${today}`);
     const asha = p.getByTestId("order-row").filter({ hasText: "Asha" });
     // R2a: Collected is one tap in the row; Ready and how they paid open with a tap on the row (2 taps in all).
-    const openRow = () => asha.locator("details").evaluate((d) => ((d as HTMLDetailsElement).open ? null : (d.querySelector("summary") as HTMLElement).click()));
+    // The second folding part in the row is the question before Delete (R5a).
+    const openRow = () => asha.locator("details").first().evaluate((d) => ((d as HTMLDetailsElement).open ? null : (d.querySelector("summary") as HTMLElement).click()));
     await openRow();
     await asha.getByTestId("order-ready").click();
     await expect(p.getByTestId("order-row").filter({ hasText: "Asha" })).toHaveAttribute("data-status", "ready");

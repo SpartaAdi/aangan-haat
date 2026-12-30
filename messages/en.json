@@ -2411,7 +2411,7 @@
     "enrolled": "Added. They're on your class list.",
     "closed": "Done. Their details are deleted.",
     "full": "That day is full now.",
-    "over": "The class is full ({live} of {capacity}). Add anyway?",
+    "over": "The class is full. This makes {live} for {capacity} seats. Add anyway?",
     "enrolAnyway": "Add anyway",
     "gone": "This request was already answered.",
     "failed": "Something went wrong. Please try again.",
@@ -2910,7 +2910,7 @@
     "pubTitle": "{kind, select, service {Services} other {What I make}}",
     "pubAsk": "Ask {name} on WhatsApp for what's on offer.",
     "pubAway": "Away until {date}",
-    "pubAwayNote": "Requests open again after that date.",
+    "pubAwayNote": "Requests open again after that date. You pay {name} directly.",
     "pubCta": "{kind, select, service {Request on WhatsApp} other {Order on WhatsApp}}",
     "pubSignIn": "{kind, select, service {Sign in to request on WhatsApp} other {Sign in to order on WhatsApp}}",
     "pubNote": "Goes to {name} on WhatsApp. You pay {name} directly.",
@@ -4056,6 +4056,8 @@
     "share": "Share my page"
   },
   "orders": {
+    "deleteSure": "Delete it for good, with its payment note?",
+    "deleteYes": "Yes, delete",
     "anyTime": "No time written",
     "anotherDay": "Another day",
     "emptyTitle": "No orders yet",

@@ -2,8 +2,9 @@ name: Try it · fresh start
 
 # R4b part 2 (30 Dec 2026): the reset between two people of the neighbour test, docs/plans/redesign/TRY-IT.md.
 # By hand only. It empties the PREVIEW database (invented names) and fills it again: supabase/try-it.sql. That file
-# stops by itself on any database without the preview's SAMPLE hosts. This job knows the three PREVIEW_ secrets and no
-# Production secret, so it can't reach the live app's data. Nothing here prints a name, an address or a password.
+# stops by itself on any database without the preview's SAMPLE hosts, or where anybody signed in by mobile or Google.
+# This job knows the three PREVIEW_ secrets and no Production secret, and asks for the project's name before it writes
+# (R5a), so it can't reach the live app's data. Nothing here prints a person's name, an address or a password.
 
 on:
   workflow_dispatch:
@@ -29,8 +30,15 @@ jobs:
       # A free Supabase project sleeps after a week without use. Say so plainly instead of failing obscurely.
       - name: Is the preview database awake?
         run: |
-          status=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF" | jq -r '.status // "unknown"') || status=unreachable
+          project=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF") || project='{}'
+          # R5a: the project's own name, before anything is written: a wrong secret must never lead to the live app.
+          name=$(echo "$project" | jq -r '.name // "unknown"')
+          if [ "$name" != "aangan-preview" ] && [ "$name" != "unknown" ]; then
+            echo "::error::PREVIEW_SUPABASE_PROJECT_REF points at \"$name\", not at aangan-preview. Nothing was changed. Correct that secret on GitHub."
+            exit 1
+          fi
+          status=$(echo "$project" | jq -r '.status // "unreachable"')
           echo "Preview project status: $status"
           if [ "$status" != "ACTIVE_HEALTHY" ]; then
             echo "::error::The preview database is asleep or not ready ($status). Wake it: supabase.com → open the preview project → Restore project. Wait until it says Healthy, then re-run this job."
@@ -54,7 +62,11 @@ jobs:
           echo "::add-mask::$url"
           echo "DB_URL=$url" >> "$GITHUB_ENV"
 
+      - name: Has the code in the mail 6 digits?
+        run: scripts/ci-code-length.sh "the test app (aangan-preview)"
+
       - name: Empty it and fill it again
+        if: ${{ !cancelled() && env.DB_URL != '' }}
         run: |
           psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f supabase/try-it.sql 2>&1 | sed 's/^.*NOTICE: */::notice::/'
           exit "${PIPESTATUS[0]}"

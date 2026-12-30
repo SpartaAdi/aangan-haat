@@ -91,9 +91,9 @@ export type FeeLine = { kid: Kid; period: IsoDate; amount: number };
 export const feeLines = (day: MyDay | null): FeeLine[] =>
   (day?.kids ?? []).flatMap((kid) => kid.fees.map((f) => ({ kid, ...f }))).sort((a, b) => a.period.localeCompare(b.period));
 
-/** Minutes since midnight at which what stands on the screen stops being true: the first class of today that ends. */
-export const staleAt = (week: WeekLine[], today: IsoDate): string | null =>
-  week.filter((l) => ofChild(l) && l.day === today).map((l) => l.end).sort()[0] ?? null;
+/** When what stands on the screen stops being true: the first class of today that ends, else midnight ("Tomorrow" is then today). */
+export const staleAt = (week: WeekLine[], today: IsoDate): string =>
+  week.filter((l) => ofChild(l) && l.day === today).map((l) => l.end).sort()[0] ?? "24:00";
 
 /** The next class of one enrolment, for its row on My classes. */
 export const nextOf = (week: WeekLine[], id: string): WeekLine | null => week.find((l) => l.thing === id && ofChild(l) && !l.off && !l.away) ?? null;

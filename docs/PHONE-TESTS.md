@@ -536,3 +536,14 @@ Step 148 comes from the audit (run 1). **Before 149:** on your iPhone, in the in
 | 232 | iPhone, a new host, slow mobile data | Set-up with two photos, then sign in. Tap **MyGate screenshot** the moment the photos have arrived. | The button does what it says at the first tap. "2 photos sent" stays, nothing jumps under your finger. |
 | 233 | You, first in **Admin → Tips** (publish one), then as a host on a day without a class | Open **Today** in the evening. Tap **OK**. Look again the next days. | One tip at the end of Today, short and useful. After OK no tip for 15 days. With a class within the hour there is none. |
 | 234 | 3 to 5 neighbours, one at a time | The six tasks in `docs/plans/redesign/TRY-IT.md`. | The table there says what counts as done. |
+
+### R5a · The complete test (steps 235–240; iPhone with the installed app, the borrowed Android)
+
+| Step | Who | Do | Expect |
+|---|---|---|---|
+| 235 | iPhone, host, the installed app | In the evening open **Today** and leave the app open. Next morning unlock the phone and open Aangan from where it was. | Today's date and today's classes within a second or two. **Mark attendance** opens today's list, never yesterday's. |
+| 236 | iPhone, host, on the day of a release | Leave **Mark attendance** open while a new version goes live. Then mark a child. *(Counts from the release after this one: the release that brings the repair can still ask you to open the screen again once.)* | It is saved. No "Not saved · Retry". |
+| 237 | Android: Chrome → Settings → Accessibility → text scaling 200% | **Mark attendance**: mark three children, tap **Undo**. | Names and buttons are large, nothing lies over anything else, Undo can be tapped. |
+| 238 | iPhone, host, in airplane mode | **Orders → Add order**, type everything, **Save**. Go online, **Save** again. | First "Couldn't save. Check your internet and try again.", every word still there. Then one order, not two. |
+| 239 | iPhone, a new host | Set-up, the flat: choose a photo or a screenshot and tap **Next** at once with your thumb. | The first tap counts. "Next" doesn't move under your thumb. |
+| 240 | You, on the preview, before the first neighbour | Sign in with the 6-digit code from the mail, then **Try it · fresh start** (`docs/plans/redesign/TRY-IT.md`). | You are Meera Iyer, Today says "Beginners · 12 students · Not marked". |

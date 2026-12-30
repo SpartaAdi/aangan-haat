@@ -62,7 +62,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
           </nav>
         )}
         {/* The key starts a fresh form when a name is tapped: the boxes themselves are never controlled by script. */}
-        <KeepForm key={last?.id ?? "new"} action={addFoodOrder} save={<Button type="submit" data-testid="save-order">{t("saveOrder")}</Button>} className="space-y-4" data-testid="order-form">
+        <KeepForm key={last?.id ?? "new"} action={addFoodOrder} failed={t("dropErr.save")} save={<Button type="submit" data-testid="save-order">{t("saveOrder")}</Button>} className="space-y-4" data-testid="order-form">
           <input type="hidden" name="page" value={page.id} />
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">

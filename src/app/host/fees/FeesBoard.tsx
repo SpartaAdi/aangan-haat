@@ -75,6 +75,11 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
   const all = pages.flatMap((p) => [...p.items, ...p.earlier]);
   const open = all.find((i) => i.id === openId) ?? null;
   const upiPage = pages.find((p) => p.id === upiOf) ?? null;
+  // R5a: a fee being marked paid this moment still stands in the list; that parent is not asked for it again.
+  const remindAll = (ask: PayItem[]) => {
+    const open = ask.filter((i) => i.id !== pay.chosen?.id);
+    if (open.length) setRemind(open);
+  };
   const nameOf = (p: BoardPage) => (p.closed ? t("closed", { page: p.name }) : p.name);
 
   const pick = (id: string | null) => {
@@ -157,7 +162,7 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
           <section key={p.id} className="space-y-1" aria-labelledby={`due-${p.id}`} data-testid="fees-due" data-page={p.id}>
             <Title id={`due-${p.id}`} n={due.length}>{here.length > 1 ? t("notPaidOn", { page: nameOf(p) }) : t("notPaid")}</Title>
             {ask.length > 0 && (
-              <button type="button" onPointerDown={RemindSheet.warm} onClick={() => setRemind(ask)} className={link} data-testid="remind-all">
+              <button type="button" onPointerDown={RemindSheet.warm} onClick={() => remindAll(ask)} className={link} data-testid="remind-all">
                 <MessageCircle className="size-5 shrink-0" aria-hidden />
                 {ask.length === 1 ? t("remind") : t("remindAll", { n: ask.length })}
               </button>
