@@ -2910,7 +2910,7 @@
     "pubTitle": "{kind, select, service {Services} other {What I make}}",
     "pubAsk": "Ask {name} on WhatsApp for what's on offer.",
     "pubAway": "Away until {date}",
-    "pubAwayNote": "Requests open again after that date.",
+    "pubAwayNote": "Requests open again after that date. You pay {name} directly.",
     "pubCta": "{kind, select, service {Request on WhatsApp} other {Order on WhatsApp}}",
     "pubSignIn": "{kind, select, service {Sign in to request on WhatsApp} other {Sign in to order on WhatsApp}}",
     "pubNote": "Goes to {name} on WhatsApp. You pay {name} directly.",

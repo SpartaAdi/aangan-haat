@@ -69,6 +69,7 @@ test("J8 · admin: a photo and a flat paper go back with a reason, both come aga
   await p.locator('form input[type="file"]').first().setInputFiles((await twoPhotos(p, 1))[0]!);
   await p.getByRole("button", { name: "Send for checking" }).click();
   await expect.poll(() => sql(`select string_agg(status, ' ' order by created_at) from public.verification_request where profile_id = '${uuid(host.id)}'`), { timeout: 20_000 }).toBe("rejected pending");
+  await expect(p.getByText("Being checked").first()).toBeVisible(); // the screen has moved on by itself
   await p.goto("/host");
   await expect(p.getByTestId("draft-state")).toHaveAttribute("data-state", "sent");
 

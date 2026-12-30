@@ -9,7 +9,7 @@ import { copyText } from "@/lib/clipboard";
 /** Copy + Share to WhatsApp for one ready-made message (locked rule 3). Tiny on purpose: one chunk per food screen. */
 export function CopyShare({ text, testId = "food-share", phone }: { text: string; testId?: string; phone?: string }) {
   const t = useTranslations("message");
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<boolean | null>(null);
   return (
     <div className="flex flex-wrap gap-2">
       <a
@@ -31,6 +31,8 @@ export function CopyShare({ text, testId = "food-share", phone }: { text: string
         {done ? <Check className="size-5 shrink-0" aria-hidden /> : <Copy className="size-5 shrink-0" aria-hidden />}
         {done ? t("copied") : t("copy")}
       </button>
+      {/* R5a: a phone that refuses the clipboard says so; before, the tap did nothing at all. */}
+      {done === false && <p role="alert" className="w-full text-body text-danger">{t("copyFailed")}</p>}
     </div>
   );
 }
