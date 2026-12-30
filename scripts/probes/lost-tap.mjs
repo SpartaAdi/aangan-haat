@@ -2,7 +2,7 @@
 // to run by hand. It taps WITHOUT waiting, many times, at shifted moments around the instant the new screen arrives, and
 // says of each tap: did the finger go down on the button, did a click arrive at it, did the screen answer.
 //
-//   node scripts/probes/lost-tap.mjs <base> [--engine webkit|chromium] [--screens flat,students,mark,way,note] [--taps 300] [--seconds 55]
+//   node scripts/probes/lost-tap.mjs <base> [--engine webkit|chromium] [--screens flat,students,mark,way,note,next] [--taps 300] [--seconds 55]
 //        [--by mouse|click|touch] [--hold 0,40,90] [--fault none|jump|swap] [--photos] [--busy]
 //
 // LOCAL build + local Supabase only (fake SMS code). WebKit: run it inside the Playwright image (docs/STATE.md).
@@ -229,7 +229,69 @@ async function note() {
   console.log(`note      ${ENGINE}: ${seen.made} taps held while the line about the photos went away, LOST ${seen.lost} · the buttons moved by ${[...new Set(seen.moved)].join(", ")} px`);
 }
 if (SCREENS.includes("note")) await note();
-for (const name of SCREENS.filter((x) => x !== "way" && x !== "note")) {
+/**
+ * "next" (R5a): the finger is already down on "Next" when "Later" goes away beside it (the last missing thing has just
+ * arrived), and lifts 30 ms later. Old place = where "Next" stood while "Later" was there; new place = where it stands
+ * once "Later" is gone, touched only then. `moved` says by how much the button jumped.
+ */
+async function next() {
+  const s = await SCREEN.flat();
+  await page.goto(`${base}/host`);
+  for (const place of opt("places", "old,new").split(",")) {
+    const t0 = Date.now();
+    const seen = { made: 0, lost: 0, moved: [], hit: {} };
+    for (let n = 0; n < TAPS && Date.now() - t0 < SECONDS * 1000; n++) {
+      sql(`delete from public.verification_request where profile_id = '${host}'`);
+      await page.goto(base + s.url);
+      await s.ready().waitFor();
+      await page.waitForFunction(() => Object.keys(document.querySelector("form") ?? {}).some((k) => k.startsWith("__reactProps")));
+      await page.evaluate(() => { HTMLInputElement.prototype.click = () => {}; });
+      await page.locator("input[name=flat]").fill("1507");
+      await page.locator("form fieldset").last().locator("button").first().click();
+      const el = page.getByTestId("setup-next");
+      const later = page.getByTestId("setup-later");
+      await later.waitFor();
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+      const before = await el.boundingBox();
+      const paper = Buffer.from(await page.evaluate(() => { const c = Object.assign(document.createElement("canvas"), { width: 600, height: 400 }); c.getContext("2d").fillText(String(Math.random()), 9, 9); return c.toDataURL("image/jpeg").split(",")[1]; }), "base64");
+      const arrive = () => page.locator('form input[type="file"]').first().setInputFiles({ name: "paper.jpg", mimeType: "image/jpeg", buffer: paper });
+      const gone = () => later.waitFor({ state: "hidden" });
+      await page.evaluate(() => void (window.__log.length = 0));
+      if (place === "old") {
+        await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+        await page.mouse.down();
+        await arrive();
+        await gone();
+        await sleep(30);
+      } else {
+        await arrive();
+        await gone();
+        const now = await el.boundingBox();
+        await page.mouse.move(now.x + now.width / 2, now.y + now.height / 2);
+        await page.mouse.down();
+        await sleep(30);
+      }
+      const after = await el.boundingBox();
+      await page.mouse.up();
+      // Heard: "Next" sends the paper, so its words change ("Preparing…", "Sending…") or the next screen comes.
+      let ok = false;
+      for (let i = 0; i < 80 && !ok; i++) {
+        ok = !page.url().includes("s=flat") || (await el.getAttribute("aria-busy").catch(() => null)) === "true" || (await el.innerText().catch(() => "")) !== "Next";
+        if (!ok) await sleep(10);
+      }
+      const click = (await page.evaluate(() => window.__log.filter((l) => l.type === "click")))[0]?.on ?? (page.url().includes("s=flat") ? "no click" : "next screen");
+      seen.made++;
+      seen.moved.push(Math.round(after.y - before.y));
+      seen.hit[click] = (seen.hit[click] ?? 0) + 1;
+      if (!ok) seen.lost++;
+      if (ok) await page.waitForURL((u) => !u.search.includes("s=flat"), { timeout: 8000 }).catch(() => {});
+    }
+    bad += seen.lost;
+    console.log(`next      ${ENGINE}, ${place} place: ${seen.made} taps while "Later" went away, LOST ${seen.lost} · "Next" moved by ${[...new Set(seen.moved)].join(", ")} px · the click landed on ${JSON.stringify(seen.hit)}`);
+  }
+}
+if (SCREENS.includes("next")) await next();
+for (const name of SCREENS.filter((x) => !["way", "note", "next"].includes(x))) {
   const s = await SCREEN[name]();
   await page.goto(base + s.url);
   await s.ready().waitFor();

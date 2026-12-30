@@ -236,7 +236,7 @@ export function HostJourney({ road, start, events, fresh, prefill, homeTower, ac
           busy={saving === "now"}
           problem={saving === "failed" ? t("saveFailed") : null}
           onNext={next}
-          later={step === 4 && need ? { label: t("later"), onClick: () => go(5) } : undefined}
+          later={step === 4 ? { label: t("later"), onClick: () => go(5), gone: !need } : undefined}
           note={step === 5 && road.guest ? t("signInNext") : undefined}
         />
       )}
