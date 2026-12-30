@@ -76,6 +76,6 @@ describe("notes and fees", () => {
 
   it("the screen reads again when the first class of today ends", () => {
     expect(staleAt([line("a", TODAY, "17:00"), line("b", TODAY, "15:00"), line("a", "2026-12-29", "09:00")], TODAY)).toBe("16:00");
-    expect(staleAt([line("a", "2026-12-29", "09:00")], TODAY)).toBeNull();
+    expect(staleAt([line("a", "2026-12-29", "09:00")], TODAY)).toBe("24:00");
   });
 });

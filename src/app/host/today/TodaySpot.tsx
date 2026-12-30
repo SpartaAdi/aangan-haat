@@ -19,11 +19,15 @@ const TipSpot = dynamic(() => optional(import(/* webpackChunkName: "ask" */ "./T
 export function TodaySpot({ alerts, reminder, tip, drawn }: { /** This drawing of Today, its own number. */ drawn: string; alerts: ComponentProps<typeof PromptSpot>["alerts"]; reminder: Reminder | null; tip: TipWords | null }) {
   // False on the page the app opened with (it was drawn on the server), true on a screen reached with a tap.
   const [cameBack] = useState(useSyncExternalStore(still, () => true, () => false));
-  // R5a: Back shows the phone's kept copy, from before she marked the class: "Not marked". Seen before = ask again.
+  // R5a: Back shows the phone's kept copy, from before she marked the class: "Not marked". Seen before = ask again. And
+  // coming back to the app asks again: a parent's note may have come, a class may be over (a new day: src/lib/visit.ts).
   const router = useRouter();
   useEffect(() => {
     if (seen === drawn) router.refresh();
     seen = drawn;
+    const again = () => document.visibilityState === "visible" && navigator.onLine && router.refresh();
+    document.addEventListener("visibilitychange", again);
+    return () => document.removeEventListener("visibilitychange", again);
   }, [drawn, router]);
   // ★ R4b-b: a touch counts from the first moment, also while the other cards still make up their minds.
   const busy = useRef<AbortController>(null);

@@ -36,7 +36,6 @@ export async function ChildDay({ day, week, locale, home = false }: { day: MyDay
   if (!days.length && !fees.length && !(home && day.asks)) return null;
   const [t, tw] = await Promise.all([getTranslations("day"), getTranslations("week")]);
   const who = nameOf(t);
-  const ends = staleAt(week, day.today);
   return (
     <section aria-label={t("label")} className="space-y-2.5" data-testid="child-day">
       {today.length > 0 && (
@@ -63,7 +62,7 @@ export async function ChildDay({ day, week, locale, home = false }: { day: MyDay
         </Link>
       )}
       {fees.length > 0 && <FeeRows day={day} locale={locale} {...(home ? { most: HOME_FEES } : { open: OPEN_FEES })} />}
-      <StayFresh inMin={ends ? Math.max(toMinutes(ends) - indiaMinutes(), 0) : null} />
+      <StayFresh inMin={Math.max(toMinutes(staleAt(week, day.today)) - indiaMinutes(), 0)} />
     </section>
   );
 }

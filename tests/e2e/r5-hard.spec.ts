@@ -445,3 +445,43 @@ test("R5-31 · the network goes at Save: every form keeps what was typed and say
   await expect(p.locator("[name=name]")).toHaveValue("Kheer");
   await host.context.close();
 });
+
+test("R5-32 · the app comes out of the pocket: Today shows a parent's note that came meanwhile; the next morning no screen still says yesterday, and what is marked or typed stays", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  const d = await aDay(browser, baseURL!);
+  const back = (p: Page) => p.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
+  const h = d.host.page;
+  await h.goto("/host/today");
+  await untilLive(h.getByTestId("tile-attendance"));
+  await expect(h.locator("main")).not.toContainText("Riya");
+  sql(`insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to, created_by)
+       select b.business_id, b.id, e.id, e.student_id, 'absent', '${TODAY}', '${TODAY}', '${d.neha.id}' from public.enrollment e join public.batch b on b.id = e.batch_id where e.id = '${d.riya.id}'`);
+  await back(h);
+  await expect(h.locator("main")).toContainText("Riya");
+
+  // The sheet and a half-written message, still open the next day. The phone's own clock says so (R5a, src/lib/visit.ts).
+  await h.context().clock.install();
+  await h.goto(`/host/attendance/${d.batch}/${TODAY}`);
+  await settled(h);
+  await h.getByTestId("att-row").filter({ hasText: "Aarav" }).getByRole("button").first().click();
+  await expect.poll(() => marks(d)).toBe("absent 1");
+  const bio = await h.context().newPage();
+  await bio.goto(`/host/food/menu/item?page=${d.kitchen}`);
+  await settled(bio);
+  await bio.locator("input[type=text], input:not([type])").first().fill("Lemon rice");
+  const asked = (p: Page) => p.waitForRequest((r) => r.headers()["rsc"] === "1" && new URL(r.url()).pathname === new URL(p.url()).pathname, { timeout: 4000 }).then(() => "asked again", () => "left alone");
+  for (const p of [h, bio]) {
+    const sameDay = asked(p);
+    await back(p);
+    expect(await sameDay, "the same day: nothing to ask").toBe("left alone");
+  }
+  await h.context().clock.setSystemTime(Date.now() + 86_400_000);
+  for (const p of [h, bio]) {
+    const nextDay = asked(p);
+    await back(p);
+    expect(await nextDay, "a new day").toBe("asked again");
+    await settled(p);
+  }
+  await expect(h.getByTestId("att-row").filter({ hasText: "Aarav" })).toHaveAttribute("data-status", "absent");
+  await expect(bio.locator("input[type=text], input:not([type])").first()).toHaveValue("Lemon rice");
+  await close(d);
+});
