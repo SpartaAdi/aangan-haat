@@ -314,3 +314,73 @@ test("R5-44 · Fees names the classes counted, a pause and who has left, and the
   expect(await b.en.content()).not.toContain(digits(neha.mobile));
   await Promise.all([b.close(), h.context.close(), neha.context.close()]);
 });
+
+test("R5-45 · a host hides the page and takes the UPI ID away, each with its own words and effect; a trial by name, an adult's own trial, her own class, and a day without students", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  test.setTimeout(150_000);
+  const RUN = tag();
+  const h = await hostOf(browser, baseURL!, "Asha", "Menon");
+  const neha = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
+  const b = await both(browser, baseURL!, h);
+  const p = b.en;
+  const biz = newPage(h.id, "class", "dance", `Kathak ${RUN}`, `asha${RUN}@okaxis`);
+  sql(`update public.business set offers_trial = true where id = '${biz}'`);
+  const weekday = (d: string) => ((new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
+  // Classes only tomorrow: today is a day without a class.
+  const batch = newBatch(biz, `Evening ${RUN}`, { days: `{${weekday(addDays(TODAY, 1))}}` });
+  await stands(b, "/host/attendance", [["attendance.noBatchTitle", "No class running today"], ["attendance.noBatchBody", "Pick a batch to mark another day."]]);
+  await stands(b, `/host/attendance/${batch}/${TODAY}`, [["attendance.noneTitle", "Nobody comes on this day"]]);
+
+  // An accepted trial stands above the names on its day; an adult's own trial says so, and Add makes a student of that adult.
+  const adults = newBatch(biz, `Adults ${RUN}`, { from: "00:01", to: "00:02" });
+  sql(`update public.batch set age_band = 'adults' where id = '${adults}'`);
+  const trial = (into: string, child: string | null) =>
+    uuid(sql(`insert into public.trial_request (business_id, batch_id, slot_date, slot_start, slot_end, requester_id, for_self, child_first_name, age_band, child_key, status, decided_at)
+              values ('${biz}', '${into}', '${TODAY}', '00:01', '00:02', '${neha.id}', ${child ? "false" : "true"}, ${child ? q(child) : "null"}, '${child ? "5-7" : "adults"}', md5('${child ?? "self"}${RUN}'), 'accepted', now()) returning id`));
+  const [, self] = [trial(batch, "Tara"), trial(adults, null)];
+  await stands(b, `/host/attendance/${batch}/${TODAY}`, [["hostTrials.trialToday", "Free trial today: Tara", { names: "Tara" }]]);
+  await stands(b, "/host/trials", [["hostTrials.self", "An adult, for themselves"], ["hostTrials.enrolAskSelf", "Add them to the class?"]]);
+  await p.goto("/host/trials");
+  await settled(p);
+  const request = p.getByTestId("trial-request").filter({ hasText: say("en", "hostTrials.self") });
+  await untilLive(request.getByTestId("trial-enrol"));
+  await request.getByTestId("trial-enrol").click();
+  await expect.poll(() => sql(`select status from public.trial_request where id = '${self}'`)).toBe("enrolled");
+  expect(sql(`select count(*) from public.enrollment e join public.student s on s.id = e.student_id where e.batch_id = '${adults}' and s.parent_profile_id = '${neha.id}' and e.status = 'active'`)).toBe("1");
+
+  // Her own page: a trial there is refused in words, and nothing is written.
+  const mine = sql(`select count(*) from public.trial_request where business_id = '${biz}'`);
+  await p.goto(pathOf(biz));
+  await settled(p);
+  await untilLive(p.getByTestId("trial-book").first());
+  await p.getByTestId("trial-book").first().click();
+  await p.getByTestId("trial-batch").filter({ hasText: `Evening ${RUN}` }).click();
+  await p.getByTestId("trial-child-name").fill("Riya");
+  await p.getByTestId("trial-consent-box").check();
+  await p.getByTestId("trial-request").click();
+  await expect(p.getByTestId("trial-problem")).toHaveText("This is your own class.");
+  expect(sql(`select count(*) from public.trial_request where business_id = '${biz}'`)).toBe(mine);
+
+  // An empty box saved takes the UPI ID away; the parent then pays by cash or asks.
+  await p.goto("/host/fees");
+  await settled(p);
+  await p.getByTestId("upi-line").getByRole("button").first().click();
+  await p.getByTestId("upi-input").fill("");
+  await p.getByTestId("upi-save").click();
+  await expect(p.locator("[data-sonner-toast]").first()).toContainText("UPI ID removed");
+  await expect.poll(() => sql(`select coalesce(upi_id, 'none') from public.business where id = '${biz}'`)).toBe("none");
+
+  // Hide my page: "Keep it live" changes nothing; "Yes, hide it" takes it away from a neighbour who opens the link.
+  const status = () => sql(`select status from public.business where id = '${biz}'`);
+  await stands(b, "/host", [["page.hideSure", "Hide your page? Neighbours won't see it until you publish again."]], (x) => x.getByRole("button", { name: say(x === b.en ? "en" : "hi", "page.hide") }).click());
+  await p.getByRole("button", { name: "Keep it live" }).click();
+  await expect(p.getByRole("button", { name: "Hide my page" })).toBeVisible();
+  expect(status()).toBe("live");
+  await neha.page.goto(pathOf(biz));
+  await expect(neha.page.locator("main")).toContainText(`Kathak ${RUN}`);
+  await p.getByRole("button", { name: "Hide my page" }).click();
+  await p.getByRole("button", { name: "Yes, hide it" }).click();
+  await expect.poll(status).not.toBe("live");
+  await neha.page.goto(pathOf(biz));
+  await expect(neha.page.locator("main")).not.toContainText(`Kathak ${RUN}`);
+  await Promise.all([b.close(), h.context.close(), neha.context.close()]);
+});
