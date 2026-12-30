@@ -332,7 +332,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         {hasClasses && !newBatch && (queue.lead || lead !== "class" || missed.length > 0) && (
           <div className="-mt-3 flex flex-wrap items-center gap-x-5">
             {missed.length > 0 && (
-              <Link href={missed.length === 1 ? missed[0]!.href : "/host/attendance?pick=1"} prefetch={false} className={cn(quiet, "text-warn-ink")} data-testid="not-marked-yesterday">
+              // R5a: always yesterday's own sheet; once it is marked, this line names the next one. (The list of all batches
+              // opened today's sheet for a batch that also has class today.)
+              <Link href={missed[0]!.href} prefetch={false} className={cn(quiet, "text-warn-ink")} data-testid="not-marked-yesterday">
                 {t("yesterday", { batch: missed.length === 1 ? missed[0]!.name : `${missed[0]!.name} +${missed.length - 1}` })}
               </Link>
             )}
