@@ -9,13 +9,13 @@
 
 1. On your phone, open this address in a normal browser tab and save it as a bookmark:
    **https://aangan-haat-git-claude-cool-knuth-gsmn3q-spartaadis-projects.vercel.app**
-2. **Profile → Sign in → Continue with email.** Type the email you use for Supabase. The test app can send mail to that address only, about twice an hour.
-3. Type the 6-digit code. Any name and tower will do. Tap the two boxes. At the mobile number: **Skip for now**.
+2. **Profile → Sign in → Continue with email.** Type the email you use for Supabase. The mail comes from **Aangan Haat (preview)**.
+3. Type the 6-digit code. *(8 digits in the mail? Then a setting is wrong and no code can work: supabase.com → **aangan-preview** → Authentication → Sign In / Providers → Email → **Email OTP length: 6** → Save. Then "Send a new code".)* Any name and tower will do. Tap the two boxes. At the mobile number: **Skip for now**.
 4. Do a **Fresh start** (below). You are now **Meera Iyer**, who teaches Kathak and is Tara's mother.
 
 You stay signed in. **No neighbour needs a mobile number, a code or an account.** They use your phone.
 
-> **Not tested by a person yet:** the mail with the code. Nobody has signed in on this test app before, and I can't receive your mail. No mail after two minutes? Look in Spam, then tell me. Don't use the real app instead.
+> **Tried by Aditya on 30 Dec 2026:** the mail arrives, but its code had 8 digits and the app has 6 boxes. The setting above repairs it. Whether the sign-in and the fresh start then work is still to be seen by a person. No mail after two minutes? Look in Spam, then tell me. Don't use the real app instead.
 
 ## Fresh start (before every person, about a minute)
 
@@ -23,11 +23,11 @@ You stay signed in. **No neighbour needs a mobile number, a code or an account.*
 2. Wait for the green tick.
 3. In the test app open **Today** again (pull the page down, or tap the bookmark). It says **Now** and **Beginners · 12 students · Not marked**.
 
-Class times are set around the moment you press the button, so press it just before the person starts, not hours before. A red cross that says "asleep": open supabase.com → **aangan-preview → Restore project**, wait for "Healthy", press again.
+Class times are set around the moment you press the button, so press it just before the person starts, not hours before. If the button stops with a red cross, the test app is as it was before: nothing is half done. The run says why. "The code has 8 digits": the setting in step 3 above; the fresh start itself was still done. "Asleep": open supabase.com → **aangan-preview → Restore project**, wait for "Healthy", press again.
 
 ## What can't happen
 
-- **It can't reach the live app.** The test app knows one database, *aangan-preview*, and no address of the real one. The fresh start stops by itself on any other database.
+- **It can't reach the live app.** The test app knows one database, *aangan-preview*, and no address of the real one. The fresh start asks for the project's name first, and stops by itself on a database without the invented hosts, or where anybody ever signed in by mobile or Google.
 - **It costs ₹0.** Vercel's free previews and Supabase's free plan.
 - **Nobody is real:** 12 parents, 13 children, 3 other hosts, all invented, no UPI ID.
 - **One thing you must watch: WhatsApp.** The numbers are invented too, but a stranger could own one. If a person taps a WhatsApp button and WhatsApp opens, **don't press Send.** Go back.

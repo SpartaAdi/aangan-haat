@@ -120,6 +120,11 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         run: supabase migration list --remote="$DB_URL"
 
+      # Last on purpose: everything above is done by then. Red means that nobody can sign in by email.
+      - name: Has the code in the mail 6 digits?
+        if: steps.secrets.outputs.ready == 'true'
+        run: scripts/ci-code-length.sh "the live app (aangan-haat)"
+
   # S-INFRA: branch pushes go to the PREVIEW project. Production's secrets are never read here.
   preview:
     name: supabase db push (preview)
@@ -152,8 +157,15 @@ jobs:
       - name: Is the preview database awake?
         if: steps.secrets.outputs.ready == 'true'
         run: |
-          status=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF" | jq -r '.status // "unknown"') || status=unreachable
+          project=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF") || project='{}'
+          # R5a: the project's own name, before anything is written: a wrong secret must never lead to the live app.
+          name=$(echo "$project" | jq -r '.name // "unknown"')
+          if [ "$name" != "aangan-preview" ] && [ "$name" != "unknown" ]; then
+            echo "::error::PREVIEW_SUPABASE_PROJECT_REF points at \"$name\", not at aangan-preview. Nothing was changed. Correct that secret on GitHub."
+            exit 1
+          fi
+          status=$(echo "$project" | jq -r '.status // "unreachable"')
           echo "Preview project status: $status"
           if [ "$status" = "ACTIVE_HEALTHY" ]; then
             echo "AWAKE=true" >> "$GITHUB_ENV"
@@ -197,6 +209,10 @@ jobs:
       - name: Apply migrations (preview)
         if: env.AWAKE == 'true'
         run: supabase db push --remote="$DB_URL" --skip-vault --yes
+
+      - name: Has the code in the mail 6 digits? (preview)
+        if: env.AWAKE == 'true'
+        run: scripts/ci-code-length.sh "the test app (aangan-preview)" warning
 
       - name: SAMPLE data (only the first time)
         if: env.AWAKE == 'true'

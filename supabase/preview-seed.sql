@@ -9,6 +9,10 @@ declare
   uid uuid;
   bid uuid;
 begin
+  -- R5a: never into the live app's database, whatever a secret points at. There people sign in by mobile or Google.
+  if exists (select 1 from auth.identities where provider <> 'email') then
+    raise exception 'Somebody signed in here by mobile or Google: this is not the preview database. Nothing was added.';
+  end if;
   if exists (select 1 from auth.users where email like 'sample-host-%@example.invalid') then
     raise notice 'SAMPLE data already there; nothing to do.';
     return;

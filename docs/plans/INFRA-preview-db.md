@@ -25,8 +25,11 @@ Before this segment a branch push migrated Production. From the S-INFRA merge on
 2. **Email sign-in by code.** In `aangan-preview`: Authentication → Sign In / Providers → Email: on, "Confirm email"
    on. Then Authentication → Emails → Templates, for each of **Confirm signup**, **Magic link** and **Change email
    address**: subject `Your Aangan Haat code: {{ .Token }}`, body = the text of `supabase/templates/email-code.html`
-   (the same as Production), Save. Leave Phone and Google off. (Supabase's built-in mailer only sends to members of
-   your Supabase organisation, a few an hour: fine for you testing previews.)
+   (the same as Production), Save. Leave Phone and Google off. **On the same Email page: "Email OTP length" = 6, Save.**
+   A new project may stand at 8, and the app has 6 boxes: then no code can ever work (found 30 Dec 2026, R5a; since then
+   every push and every "Try it · fresh start" checks the number, `scripts/ci-code-length.sh`). (Without your own mail
+   server, Supabase only sends to members of your Supabase organisation, a few an hour. The preview has one: its mails
+   come from "Aangan Haat (preview)".)
 3. **Sign-in addresses.** Authentication → URL Configuration → Site URL: your preview link base
    `https://aangan-haat-git-seg-s-infra-spartaadis-projects.vercel.app`. Redirect URLs → Add:
    `https://*-spartaadis-projects.vercel.app/**`. Save.
