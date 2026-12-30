@@ -20,7 +20,7 @@ export type MakeupCtx = {
   date: string;
   t: ReturnType<typeof useTranslations<"attendance">>;
   nameOf: (r: Pick<Row, "child" | "parent" | "tail">) => string;
-  setRows: Dispatch<SetStateAction<Row[]>>;
+  setRows: (f: (cur: Row[]) => Row[]) => void;
   setOthers: Dispatch<SetStateAction<OtherRow[]>>;
 };
 

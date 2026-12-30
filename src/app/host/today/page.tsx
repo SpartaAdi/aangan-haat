@@ -1,4 +1,5 @@
 import { ChevronRight, Info, IndianRupee, MessageCircle, Share2, UserRound } from "lucide-react";
+import { randomUUID } from "node:crypto";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -376,7 +377,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         {/* R1: the one place where Today may ask something. S8: once a parent's note shows here, a phone alert for the next
             one; else the home screen; else (R4b) the reminder of an extra tool, in a sheet: the screen itself never grows;
             else, on a quiet day, one tip. */}
-        {!justLive && <TodaySpot alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null} reminder={reminder} tip={tip && { title: tip.title, body: tip.body }} />}
+        {!justLive && <TodaySpot drawn={randomUUID()} alerts={notices.length > 0 ? { mode: pushMode(), publicKey: vapidPublicKey(), who: "host" } : null} reminder={reminder} tip={tip && { title: tip.title, body: tip.body }} />}
         <HelpButton className="w-full" />
       </main>
     </>

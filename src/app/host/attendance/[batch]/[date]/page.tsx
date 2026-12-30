@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 export default async function MarkAttendancePage({ params }: { params: Promise<{ batch: string; date: string }> }) {
   const { batch, date } = await params;
   const account = await accountOrGuest();
-  if (!account) redirect(`/signin?as=host&next=/host/attendance`);
+  if (!account) redirect(`/signin?as=host&next=${encodeURIComponent(`/host/attendance/${batch}/${date}`)}`);
   if (!/^[0-9a-f-]{36}$/i.test(batch)) notFound();
   const today = indiaToday();
   if (!dateInWindow(date, today)) redirect(`/host/attendance/${batch}/${today}`);
