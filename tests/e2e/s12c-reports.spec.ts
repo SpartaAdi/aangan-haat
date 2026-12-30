@@ -83,7 +83,7 @@ test.describe("S12c · child-safety report limits", { tag: "@critical" }, () => 
     const p = host.page;
     await host.context.addCookies([{ name: "aangan_page", value: pages[0]!.id, url: baseURL!, httpOnly: true, sameSite: "Lax" }]);
     await p.goto("/host");
-    await expect(p.getByTestId("page-paused-report")).toBeVisible();
+    await expect(p.getByTestId("page-paused-report")).toHaveText("Aangan got a report about this page. We look within 6 hours, during reply hours. We never share who reported.");
     for (const who of [`Ravi${RUN}`, `Zed${RUN}`, reporter.mobile.slice(-5), held.mobile.slice(-5)]) await expect(p.locator("main")).not.toContainText(who);
     sql(`update public.profile set last_mode = 'resident' where id = '${host.id}'`);
     await p.goto("/profile/data");

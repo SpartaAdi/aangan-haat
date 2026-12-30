@@ -2,12 +2,13 @@ import type { Browser, Page } from "@playwright/test";
 import { createTranslator } from "next-intl";
 import en from "../../messages/en.json";
 import hi from "../../messages/hi.json";
+import { extraTool } from "./extra-tools";
 import { fastSignIn } from "./fast-signin";
 import { expect, test } from "./fixtures";
 import { hasLocalSupabase, returning, settled, untilLive } from "./helpers";
 import { hostOf } from "./journey-helpers";
-import { addDays, crossedMidnightCheck, digits, notNearIstMidnight, q, sameUser, sql, tag, type Person } from "./phone-helpers";
-import { dueOf, newBatch, newJob, newOrder, newPage, newStudent, TODAY } from "./r2b-seed";
+import { addDays, crossedMidnightCheck, digits, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
+import { dueOf, MONTH, newBatch, newJob, newOrder, newPage, newStudent, TODAY } from "./r2b-seed";
 
 /**
  * R5a, part A · the lines of PLAN.md 19a, 19b and 19d about money, privacy and safety that no test read: each one stands
@@ -62,10 +63,16 @@ test("R5-40 · a host's page says the price with its unit, whom to pay, and what
   newBatch(kathak, "Class", { fee: 200, cycle: "per_session" });
   newBatch(kathak, "Once", { fee: 2500, cycle: "one_time" });
   newBatch(kathak, "Gift", { fee: 0 });
+  const alone = newPage(h.id, "class", "dance", `Lone ${RUN}`);
+  newBatch(alone, "Only", { fee: 900, cycle: "per_session" });
   const units: Line[] = [["roster.perCycle.monthly", "per month"], ["roster.perCycle.per_session", "per class"], ["roster.perCycle.one_time", "one-time"], ["roster.free", "Free"]];
   await stands(guest, pathOf(kathak), [...units, ["pub.signInPay", "You pay the host directly. Only neighbours who sign in can see the host's number."]]);
   await stands(neighbour, pathOf(kathak), [...units, ["pub.whatsappReassure", "Opens your own WhatsApp. Pay the host directly by UPI or cash."]]);
   for (const price of ["₹1,500", "₹200", "₹2,500"]) await expect(guest.en.locator("main")).toContainText(price);
+  await guest.en.goto(`/search?q=${encodeURIComponent(`Lone ${RUN}`)}`);
+  const card = guest.en.getByTestId("feed-card").filter({ hasText: `Lone ${RUN}` });
+  await expect(card).toContainText("₹900");
+  await expect(card).toContainText("per class");
 
   const kitchen = newPage(h.id, "food", "home_food", `Kitchen ${RUN}`);
   const dish = (name: string, paise: number, allergens: string) => sql(`insert into public.menu_item (business_id, name, price_paise, is_on, veg_mark, allergens) values ('${kitchen}', ${q(name)}, ${paise}, true, 'veg', '${allergens}')`);
@@ -238,5 +245,72 @@ test("R5-43 · a parent reads who gets the money, also without a UPI ID, that on
   await stands(b, `/activities/${two.id}`, [["fees.direct", "Money goes directly to Asha. Paid in cash? Tap I've paid too.", { name: "Asha" }]]);
   expect(dueOf(one.id)).toBe("due 1500");
   await stands(b, "/profile/settings", [["alerts.lockNote", "The lock screen shows only a first name, the class and a time."]], (p) => p.getByTestId("alerts-more").locator("summary").click());
+  await Promise.all([b.close(), h.context.close(), neha.context.close()]);
+});
+
+test("R5-44 · Fees names the classes counted, a pause and who has left, and the reminder asks for the lower amount; a trial, a waitlist and a class for a few say who sees what", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  test.setTimeout(150_000);
+  const RUN = tag();
+  const h = await hostOf(browser, baseURL!, "Asha", "Menon");
+  const neha = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
+  sql(`update public.profile set tower_id = (select id from public.tower where code = 'A3') where id = '${neha.id}'`);
+  const b = await both(browser, baseURL!, h);
+  const p = b.en;
+  const biz = newPage(h.id, "class", "dance", `Kathak ${RUN}`, "asha@okaxis");
+  const each = newBatch(biz, `Each ${RUN}`, { fee: 250, cycle: "per_session", from: "00:01", to: "00:02" });
+  const month = newBatch(biz, `Month ${RUN}`, { fee: 3000, from: "17:00", to: "18:00" });
+  const [aarav, kabir, left] = [newStudent(biz, each, "Aarav"), newStudent(biz, month, "Kabir", { parent: "Kavita" }), newStudent(biz, month, "Leela")];
+  sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, marked_by) select '${each}', id, student_id, '${TODAY}', 'present', '${h.id}' from public.enrollment where id = '${aarav.id}';
+       insert into public.due (business_id, enrollment_id, period, base, amount) values ('${biz}', '${left.id}', '${MONTH}', 3000, 3000);
+       update public.enrollment set status = 'left', left_on = '${TODAY}' where id = '${left.id}'`);
+  extraTool(h.id, "pause_fee", true);
+  extraTool(h.id, "second_class", true);
+  extraTool(h.id, "waitlist", true);
+
+  // Fees: "1 class × ₹250"; she who left still owes, and the row says so; a pause lowers the sum on the row and in the message.
+  const row = (name: string) => p.getByTestId("fee-row").filter({ hasText: name });
+  await p.goto("/host/fees");
+  await expect(row("Aarav")).toContainText("₹250");
+  await expect(row("Aarav")).toContainText("1 class × ₹250");
+  await expect(row("Leela")).toContainText("Left");
+  const last = new Date(Date.UTC(Number(TODAY.slice(0, 4)), Number(TODAY.slice(5, 7)), 0)).getUTCDate();
+  const half = MONTH.slice(0, 8);
+  sql(`insert into public.fee_pause (enrollment_id, month, date_from, date_to, created_by) values ('${kabir.id}', '${MONTH}', '${half}01', '${half}${last - 15}', '${h.id}')`);
+  await p.goto("/host/fees");
+  await settled(p);
+  const owes = Number(dueOf(kabir.id, MONTH).replace(/\D/g, ""));
+  expect(owes, "less than the whole month").toBeLessThan(3000);
+  expect(owes).toBeGreaterThan(0);
+  const money = `₹${owes.toLocaleString("en-IN")}`;
+  await expect(row("Kabir")).toContainText(money);
+  await untilLive(row("Kabir").getByTestId("fee-open"));
+  await row("Kabir").getByTestId("fee-open").click();
+  const ask = new URL((await p.getByTestId("fee-remind-wa").getAttribute("href"))!).searchParams.get("text")!;
+  expect(ask).toContain(`Kabir's Month ${RUN} fee for`);
+  expect(ask).toContain(`is ${money} (Paused 1–${last - 15} `);
+  expect(ask).not.toContain("3,000");
+
+  // A trial after the class: the parent by first name, never the tower; "Not this time" wipes the child, and says so.
+  const trial = (child: string) =>
+    uuid(sql(`insert into public.trial_request (business_id, batch_id, slot_date, slot_start, slot_end, requester_id, for_self, child_first_name, age_band, child_key, status, decided_at)
+              values ('${biz}', '${each}', '${TODAY}', '00:01', '00:02', '${neha.id}', false, '${child}', '5-7', md5('${child}${RUN}'), 'accepted', now()) returning id`));
+  const tara = trial("Tara");
+  await p.goto("/host/trials");
+  await settled(p);
+  const request = p.getByTestId("trial-request").filter({ hasText: "Tara" });
+  await expect(request).toContainText("Parent: Neha");
+  await expect(request).not.toContainText("Gupta");
+  expect(await p.locator("main").innerText()).not.toContain("A3");
+  await request.getByTestId("trial-not-this-time").click();
+  await expect(p.getByTestId("trial-request-done")).toHaveText("Done. Their details are deleted.");
+  expect(sql(`select status || '|' || coalesce(child_first_name, '-') from public.trial_request where id = '${tara}'`)).toBe("ended|-");
+
+  await stands(b, `/host/today/extra?batch=${month}`, [["extraClass.tickNote", "Only their parents see this class."]], async (x) => {
+    await untilLive(x.getByTestId("extra-who"));
+    await x.getByTestId("extra-who").getByText(say(x === b.en ? "en" : "hi", "extraClass.whoSome")).click();
+  });
+  sql(`insert into public.waitlist_entry (business_id, batch_id, profile_id, for_self, child_first_name, age_band, child_key) values ('${biz}', '${month}', '${neha.id}', false, 'Ira', '5-7', md5('Ira${RUN}'))`);
+  await stands(b, `/host/batches/${month}/waitlist`, [["hostWaitlist.offerNote", "This shows you their mobile number."]]);
+  expect(await b.en.content()).not.toContain(digits(neha.mobile));
   await Promise.all([b.close(), h.context.close(), neha.context.close()]);
 });

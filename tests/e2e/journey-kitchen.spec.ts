@@ -64,6 +64,7 @@ test("J4 · a food host: menu, FSSAI number and declaration, not live before Adi
   await expect(p.getByTestId("go-live")).toHaveCount(0);
   await p.goto("/host/food/fssai");
   await expect(p.getByTestId("fssai-status")).toHaveAttribute("data-status", "rejected");
+  await expect(p.getByTestId("fssai-status")).toContainText("Not accepted: this number wasn't found on FoSCoS");
   await p.getByLabel("Your 14-digit FSSAI number").fill(good);
   await p.getByTestId("fssai-submit").click();
   await expect(p.getByTestId("fssai-status")).toHaveAttribute("data-status", "pending");
@@ -82,7 +83,7 @@ test("J4 · a food host: menu, FSSAI number and declaration, not live before Adi
   // 4 · Live. A second dish; the page says the number is on file, and nothing about safe or approved.
   await p.goto("/host");
   await expect(p.getByTestId("edit-fssai")).toContainText(good);
-  await expect(p.getByTestId("edit-declaration")).toBeVisible();
+  await expect(p.getByTestId("edit-declaration")).toContainText(/Agreed on \d{1,2} [A-Z][a-z]{2}/);
   await p.getByTestId("go-live").click();
   await expect(p.getByTestId("live-now")).toBeVisible({ timeout: 20_000 });
   await p.goto("/host/food/menu/item");
