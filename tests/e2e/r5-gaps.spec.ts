@@ -4,6 +4,7 @@ import { CLASS_CONSENT_VERSION } from "../../src/lib/consent/child-versions";
 import { fastSignIn } from "./fast-signin";
 import { expect, test } from "./fixtures";
 import { cantCome, hasLocalSupabase, returning, settled, untilLive } from "./helpers";
+import { extraTool } from "./extra-tools";
 import { excel, hostOf } from "./journey-helpers";
 import { addDays, crossedMidnightCheck, digits, notNearIstMidnight, q, sql, tag, uuid } from "./phone-helpers";
 import { dueOf, MONTH, newBatch, newPage, newStudent, TODAY } from "./r2b-seed";
@@ -292,4 +293,62 @@ test("R5-9 · ★10: a host who is a parent sees her own child's class on Today,
   await today();
   await expect(line).toHaveCount(0);
   await Promise.all([h.context.close(), kavita.context.close()]);
+});
+
+test("R5-10 · a fee per class and a one-time fee are chosen on the batch form and saved so; Copy gives an absent child's message and the page's link; the class page opens the host's WhatsApp", { tag: "@critical" }, async ({ browser, baseURL, browserName }) => {
+  test.setTimeout(120_000);
+  const RUN = tag();
+  const h = await hostOf(browser, baseURL!, "Asha", "Menon");
+  const neha = await fastSignIn(browser, baseURL!, "Neha", "Gupta");
+  const biz = newPage(h.id, "class", "dance", `Kathak ${RUN}`);
+  extraTool(h.id, "fee_types", true);
+  const p = h.page;
+  for (const [cycle, word, fee] of [["Per class", "per class", 250], ["One-time", "one-time", 900]] as const) {
+    await p.goto("/host/batches/new");
+    await untilLive(p.getByTestId("save-batch"));
+    await p.getByRole("group", { name: "Which days?" }).getByRole("button", { name: "Mon", exact: true }).click();
+    await p.getByRole("button", { name: "4:30 PM", exact: true }).click();
+    await p.getByRole("radiogroup", { name: "Age group" }).getByRole("radio", { name: "5–7" }).click();
+    await p.getByRole("radiogroup", { name: "How many seats?" }).getByRole("radio", { name: "10", exact: true }).click();
+    await p.getByLabel("Other amount (₹)").fill(String(fee));
+    await p.getByTestId("fee-cycle").getByRole("radio", { name: cycle }).click();
+    await p.getByTestId("batch-name").fill(`${cycle} ${RUN}`);
+    await p.getByTestId("save-batch").click();
+    await p.waitForURL(/\/host\/batches\/[0-9a-f-]{36}$/);
+    await expect(p.locator("main")).toContainText(word);
+    expect(sql(`select fee_amount || ' ' || fee_cycle from public.batch where id = '${p.url().split("/").pop()}'`)).toBe(`${fee} ${cycle === "Per class" ? "per_session" : "one_time"}`);
+  }
+
+  // Marked absent: Copy holds the same words as WhatsApp, to this child's parent.
+  const daily = newBatch(biz, `Daily ${RUN}`, { from: "00:01", to: "00:02" });
+  const aarav = newStudent(biz, daily, "Aarav", { profile: neha.id });
+  sql(`insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, marked_by) select '${daily}', id, student_id, '${TODAY}', 'absent', '${h.id}' from public.enrollment where id = '${aarav.id}'`);
+  await p.goto(`/host/attendance/${daily}/${TODAY}/tell`);
+  const wa = new URL((await p.getByTestId("tell-wa").getAttribute("href"))!);
+  expect(wa.pathname).toBe(`/91${digits(aarav.phone)}`);
+  expect(wa.searchParams.get("text")).toContain("Aarav");
+  const words = await copied(p, "tell-copy", browserName);
+  if (words) expect(wa.searchParams.get("text")).toBe(words);
+
+  // The page's own link, on My page: opens for a guest.
+  const code = sql(`select page_code from public.business where id = '${biz}'`);
+  await p.goto("/host");
+  await untilLive(p.getByTestId("share-copy").first());
+  if (words) await p.evaluate(() => navigator.clipboard.writeText("")); // what the last Copy left there
+  const link = await copied(p, "share-copy", browserName);
+  if (link) expect(new URL(link).pathname).toContain(`/p/${code}`);
+
+  // The parent's way to the host, from the class. Her number is fetched on the tap, never in the page.
+  const n = neha.page;
+  let opened = "";
+  await neha.context.route("https://wa.me/**", async (route) => {
+    opened = route.request().url();
+    await route.fulfill({ status: 200, body: "ok" });
+  });
+  await n.goto(`/activities/${aarav.id}`);
+  await untilLive(n.getByTestId("whatsapp-host"));
+  expect(await n.content()).not.toContain(digits(h.mobile));
+  await n.getByTestId("whatsapp-host").click();
+  await expect.poll(() => opened).toContain(`https://wa.me/91${digits(h.mobile)}?text=`);
+  await Promise.all([h.context.close(), neha.context.close()]);
 });

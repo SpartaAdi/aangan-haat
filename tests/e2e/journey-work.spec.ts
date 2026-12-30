@@ -15,7 +15,8 @@ for (const kind of ["service", "made"] as const)
     await notNearIstMidnight(15);
     const [RUN, TODAY] = [tag(), istToday()];
     const thing = kind === "made" ? "Clay diya, set of 6" : "Blouse stitching";
-    const host = await fastSignIn(browser, baseURL!, "Leela", `Das${RUN}`, true);
+    // The first name makes the page's name ("Leela…'s Candles"): of this run only, or the second round meets two.
+    const host = await fastSignIn(browser, baseURL!, `Leela${RUN}`, `Das${RUN}`, true);
     const p = host.page;
 
     // 1 · The set-up to the last tap, Aditya's yes, live.

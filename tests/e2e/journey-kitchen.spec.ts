@@ -25,7 +25,8 @@ test("J4 · a food host: menu, FSSAI number and declaration, not live before Adi
   await notNearIstMidnight(15);
   const [RUN, TODAY] = [tag(), istToday()];
   const [bad, good] = ["22420000000019", "22420000000027"];
-  const cook = await fastSignIn(browser, baseURL!, "Sunita", `Rao${RUN}`, true);
+  // The first name makes the page's name: of this run only, or the second round meets two.
+  const cook = await fastSignIn(browser, baseURL!, `Sunita${RUN}`, `Rao${RUN}`, true);
   const p = cook.page;
 
   // 1 · The set-up with the first dish, the number and all six lines, and off it goes to Aditya.
