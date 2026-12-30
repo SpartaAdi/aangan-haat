@@ -136,7 +136,7 @@ export function DeleteAsk({ action, id, name, testId, words }: { action: (form: 
       <summary className="pressable inline-flex min-h-11 cursor-pointer list-none items-center text-small font-semibold text-danger underline underline-offset-4 [&::-webkit-details-marker]:hidden" data-testid={`${testId}-delete-ask`}>
         {words.ask}
       </summary>
-      <form action={action} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-chip bg-bg p-3">
+      <form action={action} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-chip border-[1.5px] border-line p-3">
         <input type="hidden" name={name} value={id} />
         <p className="text-body text-ink">{words.sure}</p>
         <button type="submit" className="pressable min-h-11 rounded-card border-[1.5px] border-danger bg-surface px-4 text-body font-semibold text-danger" data-testid={`${testId}-delete`}>
