@@ -259,3 +259,37 @@ test("R5-8 · kitchen: the server refuses the declaration when one line is missi
   expect(new URL(g.url()).searchParams.get("next")).toContain(`/p/${code}`);
   await Promise.all([guest.close(), h.context.close()]);
 });
+
+test("R5-9 · ★10: a host who is a parent sees her own child's class on Today, never another family's; it goes when the class is off or the child isn't coming", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  test.setTimeout(90_000);
+  const RUN = tag();
+  const h = await hostOf(browser, baseURL!, "Meera", "Iyer");
+  const kavita = await fastSignIn(browser, baseURL!, "Kavita", "Rao", true);
+  newBatch(newPage(h.id, "class", "dance", `Dance ${RUN}`), `Dance ${RUN}`);
+  const chess = newPage(kavita.id, "class", "chess", `Chess ${RUN}`);
+  const late = newBatch(chess, `Late ${RUN}`, { from: "00:01", to: "23:58" });
+  const mine = newStudent(chess, late, "Riya", { parent: "Meera Iyer", profile: h.id, phone: digits(h.mobile) });
+  newStudent(chess, late, "Zoya"); // another family, the same class
+  const left = newStudent(chess, late, "Unasked", { parent: "Meera Iyer", profile: h.id, phone: digits(h.mobile) });
+  sql(`update public.enrollment set status = 'left', left_on = '${addDays(TODAY, -3)}' where id = '${left.id}'`);
+  const p = h.page;
+  const line = p.getByTestId("your-child");
+  const today = async () => {
+    await p.goto("/host/today");
+    await settled(p);
+  };
+  await today();
+  await expect(line).toContainText(`Riya · Late ${RUN}`);
+  for (const other of ["Zoya", "Unasked"]) expect(await p.content()).not.toContain(other);
+  const note = uuid(sql(`insert into public.attendance_notice (business_id, batch_id, enrollment_id, student_id, kind, date_from, date_to, created_by)
+                         select '${chess}', '${late}', id, student_id, 'absent', '${TODAY}', '${TODAY}', '${h.id}' from public.enrollment where id = '${mine.id}' returning id`));
+  await today();
+  await expect(line).toHaveCount(0);
+  sql(`update public.attendance_notice set cancelled_at = now() where id = '${note}'`);
+  await today();
+  await expect(line).toBeVisible();
+  sql(`insert into public.batch_cancel (batch_id, session_date) values ('${late}', '${TODAY}')`);
+  await today();
+  await expect(line).toHaveCount(0);
+  await Promise.all([h.context.close(), kavita.context.close()]);
+});

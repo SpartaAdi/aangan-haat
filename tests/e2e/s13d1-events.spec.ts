@@ -20,7 +20,7 @@ test.afterEach(crossedMidnightCheck);
 const RUN = tag();
 const TODAY = istToday();
 const DAY = addDays(TODAY, 7);
-const DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const DB = process.env.LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 let release: (() => void) | undefined;
 let host: Person; // a class page
 let neha: Person;
@@ -375,6 +375,8 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     await neha.page.goto(`/event/${e}`);
     await expect(neha.page.getByTestId("event-status")).toHaveText("Cancelled by the host.");
     await expect(neha.page.getByTestId("going")).toHaveCount(0);
+    // R5a: what she had said stands as the past, never as "You're going".
+    await expect(neha.page.getByTestId("going-now").getByRole("heading")).toHaveText("You had said you're coming");
     await gone(tina.page, e);
     await tina.page.goto(`/p/${classCode}`);
     await expect(tina.page.getByTestId("coming-up")).not.toContainText("Diya painting");
