@@ -492,3 +492,57 @@ test("R5-32 · the app comes out of the pocket: Today shows a parent's note that
   await expect(bio.locator("input[type=text], input:not([type])").first()).toHaveValue("Lemon rice");
   await close(d);
 });
+
+test("R5-46 · the bar with the button stands at the bottom edge from the first moment of a screen, also while the screen is still coming in", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const run = tag();
+  const host = await hostOf(browser, baseURL!, "Asha", "Menon");
+  const biz = newPage(host.id, "class", "dance", `Kathak ${run}`, `asha${run}@okaxis`);
+  const batch = newBatch(biz, `Kathak ${run}`);
+  for (const n of NAMES.slice(0, 3)) newStudent(biz, batch, n);
+  const setter = await hostOf(browser, baseURL!, "Reena", "Shah");
+  sql(`insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, status)
+       values ('${setter.id}', 'class', 'dance', 'Draft ${run}', 'tower', (select id from public.tower where code = 'B2'), '{everyone}', 'draft')`);
+  const code = sql(`select page_code from public.business where id = '${biz}'`);
+
+  /** Every bar pinned to the screen: which one, and where it stands. */
+  const bars = (p: Page) =>
+    p.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("body *")]
+        .filter((e) => getComputedStyle(e).position === "fixed" && !!e.querySelector("button, a") && e.getBoundingClientRect().height > 0)
+        .map((e) => {
+          const r = e.getBoundingClientRect();
+          return `${e.querySelector("button, a")!.textContent}: ${Math.round(r.top)} to ${Math.round(r.bottom)}`;
+        }),
+    );
+  /** Whose, which screen, how many bars, and whether the part with the bar fades in (the last two stand at once). */
+  const screens: [Person, string, number, boolean][] = [
+    ...["photos", "states", "flat", "send"].map((s): [Person, string, number, boolean] => [setter, `/onboarding/setup?s=${s}`, 1, true]),
+    [host, `/host/batches/${batch}`, 2, true],
+    [host, `/host/batches/${batch}/add`, 2, true],
+    [host, `/host/attendance/${batch}/${TODAY}`, 2, false],
+    [host, `/p/${code}`, 1, false],
+  ];
+  for (const who of [setter, host]) {
+    // The same screen twice: once as it is at rest, once held in the very first moment of its way in.
+    const held = await who.context.newPage();
+    await held.addInitScript(() => {
+      const css = new CSSStyleSheet();
+      css.replaceSync("main, main * { animation-play-state: paused !important; }");
+      document.adoptedStyleSheets = [css];
+    });
+    for (const [, path, n, fades] of screens.filter(([w]) => w === who)) {
+      for (const p of [who.page, held]) {
+        await p.goto(path);
+        await settled(p);
+        expect(new URL(p.url()).pathname + new URL(p.url()).search, "the screen itself").toContain(path);
+      }
+      await animationsDone(who.page.locator("body"), { subtree: true });
+      const rest = await bars(who.page);
+      expect(rest.length, `${path}: ${rest.join(" · ")}`).toBe(n);
+      if (fades) expect(await held.evaluate(() => document.getAnimations().some((a) => a.playState === "paused")), `${path}: the check really holds the screen`).toBe(true);
+      expect(await bars(held), path).toEqual(rest);
+    }
+    await who.context.close();
+  }
+});

@@ -447,6 +447,14 @@ html[data-text="large"] {
   /* backwards, not both: nothing stays transformed after 220 ms. */
   animation: aangan-step-in 220ms var(--ease-out) backwards;
 }
+/*
+ * The same change without the rise, for a screen that holds a bar pinned to the bottom edge (SetupFoot, .above-host-nav).
+ * While a parent is transformed, "fixed" means fixed to that parent: for 220 ms the button stood in the middle of the
+ * screen or below its edge, and a quick tap hit what came under it (R5a: "Send for checking" opened Help). Test R5-46.
+ */
+.step-fade {
+  animation: aangan-fade-in 220ms var(--ease-out) backwards;
+}
 
 /* Welcome cards: native horizontal swipe with snap points (no JS gesture code). */
 .snap-row {
@@ -485,6 +493,7 @@ html[data-text="large"] {
 
 @media (prefers-reduced-motion: reduce) {
   .step-enter,
+  .step-fade,
   .pop-in {
     animation: aangan-fade-in 160ms linear both;
   }

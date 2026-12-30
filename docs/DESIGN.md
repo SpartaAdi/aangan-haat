@@ -67,6 +67,7 @@ A state is never only a colour: it always has a word or an icon too.
 | A card or a row → its page | The name travels from the row to the title (View Transitions, where the browser has them). Not on Back | 220 ms |
 | A tick after something is done (`.tick-in`) | Grows in once, with a ring | 400 ms, once |
 | First cards of a feed (`.stagger-in`) | Fade and 8 px, 30 ms apart, the first 6 | 220 ms |
+| A screen with a button bar pinned to the bottom edge (`.step-fade`) | Fade only, no rise: while a parent moves, the bar would be pinned to the parent and stand in the wrong place (R5a, test R5-46) | 220 ms |
 | Two states in one place (`.swap-in`), a check in a chip (`.chip-pop`) | A fade | 160 ms |
 | **Mark attendance** | **Only the press.** It is used every day, often with one hand | – |
 
