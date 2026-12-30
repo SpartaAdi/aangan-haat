@@ -5,9 +5,10 @@ import { fastSignIn } from "./fast-signin";
 import { expect, test } from "./fixtures";
 import { cantCome, hasLocalSupabase, returning, settled, untilLive } from "./helpers";
 import { extraTool } from "./extra-tools";
-import { excel, hostOf } from "./journey-helpers";
+import { excel, hostOf, openConsole } from "./journey-helpers";
 import { addDays, crossedMidnightCheck, digits, notNearIstMidnight, q, sql, tag, uuid } from "./phone-helpers";
 import { dueOf, MONTH, newBatch, newPage, newStudent, TODAY } from "./r2b-seed";
+import { answerStates, checkAndSend, next, onStep, sendFlat, twoPhotos } from "./setup-helpers";
 
 /** R5a, part A · rows of docs/plans/redesign/TEST-MAP.md that no test proved, money, attendance and consent first. */
 test.skip(!hasLocalSupabase, "needs a local Supabase");
@@ -351,4 +352,53 @@ test("R5-10 · a fee per class and a one-time fee are chosen on the batch form a
   await n.getByTestId("whatsapp-host").click();
   await expect.poll(() => opened).toContain(`https://wa.me/91${digits(h.mobile)}?text=`);
   await Promise.all([h.context.close(), neha.context.close()]);
+});
+
+test("R5-11 · a page Aditya drafted from a flyer: claimed, filled in where it is empty, sent for checking, and it waits on his list", { tag: "@critical" }, async ({ browser, baseURL }) => {
+  test.setTimeout(150_000);
+  const RUN = tag();
+  const PAGE = `Flyer Art ${RUN}`;
+  const desk = await openConsole(browser, baseURL!);
+  const a = desk.page;
+  const host = await fastSignIn(browser, baseURL!, `Mira${RUN}`, "Sen");
+  await a.goto("/admin/drafts/new");
+  await a.getByLabel("Business name (as on the flyer)").fill(PAGE);
+  await a.getByLabel("Type").selectOption("class");
+  await a.locator('select[name="category"]').selectOption("art_craft");
+  await a.getByLabel("Tower").selectOption("B2");
+  await a.getByLabel("Mobile number").fill(host.mobile);
+  await a.getByTestId("save-draft").click();
+  await a.waitForURL(/\/admin\/drafts\/[0-9a-f-]{36}/);
+  const popup = a.waitForEvent("popup").catch(() => null);
+  await a.getByRole("button", { name: "Make claim link and send on WhatsApp" }).click();
+  await (await popup)?.close().catch(() => undefined);
+  const link = /\/claim\/[A-Za-z0-9_-]{32}/.exec(await a.getByTestId("wa-message").innerText())![0];
+
+  const p = host.page;
+  await p.goto(link);
+  await p.getByTestId("claim-yes").click();
+  await p.getByTestId("claim-carry-on").click();
+  await p.waitForURL("**/onboarding/setup**");
+  await onStep(p, "first");
+  await expect(p.getByTestId("page-so-far")).toContainText(PAGE);
+  for (const d of [1, 3]) await p.locator('[data-need="days"] button').nth(d - 1).click();
+  await p.locator('[data-need="start"] button').nth(1).click();
+  await p.locator('[data-need="ages"] button').nth(1).click();
+  await p.locator('[data-need="fee"] input').fill("1200");
+  await next(p);
+  await onStep(p, "photos");
+  await p.getByTestId("photo-input").setInputFiles(await twoPhotos(p));
+  await expect(p.getByTestId("photo-item")).toHaveCount(2, { timeout: 20_000 });
+  await next(p);
+  await onStep(p, "states");
+  await answerStates(p);
+  await next(p);
+  await sendFlat(p);
+  await checkAndSend(p);
+  const id = uuid(sql(`select id from public.business where name = ${q(PAGE)}`));
+  expect(sql(`select owner_id || ' ' || status || ' ' || (sent_at is not null) || ' ' || (page_ok_at is null) from public.business where id = '${id}'`)).toBe(`${host.id} draft true true`);
+  expect(sql(`select fee_amount || ' ' || array_length(days, 1) from public.batch where business_id = '${id}'`)).toBe("1200 2");
+  await a.goto("/admin/pages");
+  await expect(a.getByTestId("page-check").filter({ hasText: PAGE })).toBeVisible();
+  await Promise.all([desk.context.close(), host.context.close()]);
 });

@@ -337,6 +337,13 @@ test("R5-28 · very long names, in Hindi with Bigger text at 320 px: every daily
   }
   await r.page.goto("/activities");
   await fits(r.page, "my classes");
+  // Home: the three chips stay on one line and slide.
+  await r.page.goto("/");
+  await expect(r.page.getByTestId("chips")).toBeVisible();
+  const tops = await r.page.locator('[data-testid="chips"] > li').evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(tops.length).toBe(3);
+  expect(new Set(tops).size, "on one line").toBe(1);
+  await fits(r.page, "Home");
   await close(d, h, r);
 });
 
