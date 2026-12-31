@@ -1,3 +1,5 @@
+import { CATEGORIES } from "@/lib/onboarding/catalog";
+
 /**
  * S9 · search words and demand terms (pure, unit-tested).
  * One entry per thing neighbours look for. `words` are what people type (English, Hinglish, Hindi in Devanagari);
@@ -97,6 +99,27 @@ export function termOf(text: string): DemandTerm | null {
 export type CategoryLabel = { key: string; label: string };
 
 /**
+ * R5b · words for a whole kind of page. "food", "khana", "dinner" and "lunch" name no single category, so they found
+ * nothing while a kitchen was live. Not demand terms: a neighbour's request still counts under "tiffin" and the rest.
+ */
+const WIDE: ReadonlyArray<{ words: string[]; categories: readonly string[] }> = [
+  { words: ["food", "foods", "khane", "भोजन", "खाने"], categories: CATEGORIES.food },
+  {
+    words: ["khana", "khaana", "meal", "meals", "lunch", "dinner", "breakfast", "thali", "tiffin", "dabba", "खाना", "लंच", "डिनर", "थाली", "टिफिन"],
+    categories: ["tiffin", "healthy_meals"],
+  },
+].map((w) => ({ ...w, words: w.words.map(normalize) }));
+
+const CLASS_WORDS = ["class", "classes", "क्लास"].map(normalize);
+
+/** Small words say nothing about what somebody looks for: "ghar ka khana" found Kathak through "ka", "for" every page. */
+const SMALL = new Set(
+  ["for", "the", "and", "with", "from", "near", "any", "need", "want", "some", "home", "ghar", "today", "tonight", "chahiye", "liye", "घर", "का", "के", "की", "में", "लिए", "आज", "चाहिए"]
+    .map(normalize)
+    .concat(CLASS_WORDS),
+);
+
+/**
  * A search query → what search_live() needs: the words to look for in names and bios (the query's own words and every
  * synonym of an entry they hit) and the catalog keys whose label (EN or HI) or synonyms match. "swim" finds the
  * swimming entry (a typed word that starts a synonym, 3+ letters), "नृत्य" finds dance.
@@ -106,7 +129,8 @@ export function expandQuery(q: string, labels: CategoryLabel[]): { words: string
   const words = new Set<string>();
   const categories = new Set<string>();
   if (!nq) return { words: [], categories: [] };
-  const tokens = nq.split(" ").filter((t) => t.length >= 2);
+  // Two Latin letters are inside half of all names, so they count only when they are all there is ("PT").
+  const tokens = nq.split(" ").filter((t) => t.length >= (isLatin(t) ? 3 : 2) && !SMALL.has(t));
   if (nq.length >= 2) words.add(nq);
   for (const t of tokens) words.add(t);
   for (const [key, list] of NORMALISED) {
@@ -115,6 +139,9 @@ export function expandQuery(q: string, labels: CategoryLabel[]): { words: string
     for (const w of list) words.add(w);
     for (const c of SYNONYMS[key].categories) categories.add(c);
   }
+  // "classes" on its own means all of them; "dance classes" means dance.
+  if (!tokens.length && nq.split(" ").some((t) => CLASS_WORDS.includes(t))) for (const c of CATEGORIES.class) categories.add(c);
+  for (const w of WIDE) if (w.words.some((x) => tokens.includes(x))) for (const c of w.categories) categories.add(c);
   for (const { key, label } of labels) {
     const nl = normalize(label);
     if (!nl) continue;

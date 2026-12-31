@@ -87,7 +87,7 @@ begin
   -- Task 6: tonight's food.
   insert into public.business (owner_id, type, category, name, location_kind, tower_id, audience, bio, timings_note, host_states, host_states_at, status, published_at, fssai_no, fssai_status)
   values ((select id from person where n = 3), 'food', 'healthy_meals', 'Sunita''s Kitchen (sample)', 'tower', (select id from public.tower where code = 'B14'), '{everyone}',
-          'Dal, sabzi and rotis, cooked at home. An invented page, for trying the app.', 'Dinner 7 to 9 PM', '{smoke_free}', now(), 'live', now(), '10000000000000', 'checked')
+          'Dal, sabzi and rotis, cooked at home. Dinner every evening, 7 to 9 PM. An invented page, for trying the app.', 'Dinner 7 to 9 PM', '{smoke_free}', now(), 'live', now(), '10000000000000', 'checked')
   returning id into biz;
   insert into public.food_declaration (business_id, accepted_by, text_version) values (biz, (select id from person where n = 3), 'food-1');
   insert into public.menu_item (business_id, name, price_paise, unit, veg_mark, allergens, sort) values
@@ -132,7 +132,7 @@ begin
       (7, 'Ishaan', 17, true), (8, 'Saanvi', 18, true), (9, 'Vihaan', 19, true), (10, 'Zoya', null, false), (11, 'Advik', null, true), (12, 'Anaya', null, true)) v(n, child, parent, paid)
   loop
     insert into public.student (business_id, parent_phone, parent_name, child_first_name, age_band, parent_profile_id, consent_state)
-    values (biz, (6100000010 + p.n)::text, coalesce((select full_name from person where n = p.parent), p.child || '''s parent'), p.child, '5-7',
+    values (biz, (6100000010 + p.n)::text, coalesce((select full_name from person where n = p.parent), (array['Nazia Ali', 'Divya Nair', 'Ritu Gupta'])[p.n - 9]), p.child, '5-7',
             (select id from person where n = p.parent), case when p.parent is null then 'host_only' else 'parent_confirmed' end)
     returning id into stu;
     insert into public.enrollment (batch_id, student_id, joined_on, status) values (bat, stu, first_day, 'active') returning id into enr;
