@@ -555,6 +555,27 @@ None. No test id was added to the app; every test finds its button or text witho
 | – | No "For" on a page with batches; Download my data with the missing rows | r4a-live › R4a-25, R4a-26 (@critical) | auto | |
 | – | The nightly clean-up: who goes, who never | pgTAP `r4a_become_host` | auto | |
 
+## R4b · Extra tools, computer, poster, reminder (rows added in R5b, 31 Dec 2026)
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 219 | The moment of need for a full class: one card, Turn on opens the waitlist | r4b-tools › R4b-4 | partial | Whether a person understands it: 219 |
+| 220 | Extra tools in 3 taps; "New" until it was opened | r4b-tools › R4b-2 | auto | |
+| 221 | The reminder: never on opening, never on Mark attendance, one reason after a job, then 15 days of rest | r4b-tools › R4b-6, R4b-7, R4b-8 | partial | Whether it annoys in daily life: 221 |
+| 222 | The small question is a sheet that can be put away; nothing is turned on by it | r4b-tools › R4b-7, R4b-11 | partial | The finger on the sheet: 231 |
+| 223 | Turn on without a network: a sentence, the card stays | r4b-tools › R4b-6; r5-hard › R5-22 | partial | A real dead spot: 238 |
+| 224 | Extra tools in Hindi with Bigger text at 320 px | r4b-tools › R4b-10 | partial | Whether it is understood: 224 |
+| 225 | Tiffin list under Orders, Special menu on My page | r4b-tools › R4b-2, R4b-3 | auto | |
+| 226 | Nobody loses a tool they used before | r4b-tools › R4b-3 | auto | |
+| 227 | Names at the side when wide, at the bottom when narrow, never both | desktop.spec (@critical part); r5b-home › R5b-1 | partial | Your own computer: 227 |
+| 228 | A tablet on its side | desktop.spec | partial | A real tablet: 228 |
+| 229 | Student card beside the list on a wide screen | desktop.spec | partial | Whether a person finds it: 229 |
+| 230 | The poster: one page, a code that opens the page | s13a-helpers; journey-class-host | partial | Paper, light, a real camera: 230 |
+| 231 | The question waits for Undo | r4b-tools › R4b-11, R4b-12 | partial | A real thumb: 231 |
+| 232 | Buttons stay in place while photos arrive | r4a-setup › R4a-4; r5-hard › R5-46 | partial | Real mobile data: 212 |
+| 233 | One tip on a quiet Today; OK rests it for 15 days | calm-tip › T-1 to T-3; s13a-helpers | auto | |
+| 234 | The six tasks | – | manual | The neighbours: `docs/plans/redesign/TRY-IT.md` |
+
 ## R5a · The complete test (30 and 31 Dec 2026)
 Every feature and every promised line with its test: `docs/plans/redesign/TEST-MAP.md`. The eight journeys: `journey-*.spec.ts`; the hard conditions: `r5-hard.spec.ts`.
 
@@ -566,3 +587,19 @@ Every feature and every promised line with its test: `docs/plans/redesign/TEST-M
 | 238 | The network goes at Save: words stay, one row | r5-hard › R5-22, R5-31 | partial | A real dead spot: 238 |
 | 239 | "Next" stays under the finger when "Later" goes | r4a-setup › R5-1; r5-hard › R5-46; `scripts/probes/lost-tap.mjs` | partial | A real thumb: 239 |
 | 240 | The preview's sign-in and fresh start | – | manual | Only Aditya can sign in there |
+
+## R5b · The safety net (31 Dec 2026)
+Addresses, one list with where each lands: `docs/OLD-ADDRESSES.md`. By hand, not in GitHub: `scripts/probes/links/` (every link and who sees what, with each switch), `scripts/probes/new-year/night.probe.ts` (over midnight), `scripts/probes/old-copy/` (a release while a screen is open).
+
+| Step | What it checks | Covered by | Status | Manual part / why |
+|---|---|---|---|---|
+| 241 | A tapped alert opens the right side of the app for someone who is a parent and a host | r5b-alerts › R5b-3 to R5b-5; unit push/open | partial | A real alert on a locked phone: 241 |
+| 242 | "Run something from home?" below the last listing, full width, above "Need help?" | r5b-home › R5b-1 | partial | Whether it looks right: 242 |
+| – | 123 old addresses, alert links, printed codes and WhatsApp links land where the list says; 10 more with their switch On and Off | r5b-addresses › R5b-2 | auto | |
+| – | Report a page, tiffin notice, away dates and "What are you looking for?" keep their words without a network | r5b-forms › R5b-6, R5b-7 | auto | |
+| – | Long amounts and names on My page and in new orders | r5b-look › R5b-8 | auto | |
+| – | An answered trial request keeps its answer after the phone's Back | r5b-back › R5b-9 | auto | |
+| – | Legal pages, consent sentences and the food declaration, word for word, both languages | unit legal, child-versions, declaration | auto | |
+| – | Forms left open overnight offer the new day | unit DateField, PickChips; the night probe | partial | A phone that slept: 235 |
+| – | "food", "khana", "dinner" find a kitchen; "for" and "ka" find nothing | unit discovery | auto | |
+| – | Cancel in the sign-up never deletes an account that agreed once | unit never-agreed | auto | |

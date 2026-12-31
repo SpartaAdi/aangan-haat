@@ -36,7 +36,7 @@ host's page and the trial sheet, written from the code of `44b7b88` before anyth
 | Card: the next class while a new weekly time waits | True now: this week's old time, and a line "From Mon, 28 Dec: Tue, Fri · 6–7 PM" |
 | Own tower first, then clubhouse, then the rest | Same |
 | "Trending this week · Dance" inside a chip | Hidden until 40 pages are live (19c) |
-| – | New: "Run something from home? Make your page. Free." after the second card; not for a host |
+| – | New: "Run something from home? Make your page. Free." after the second card; not for a host. *(31 Dec 2026, R5b: below the last listing, full width)* |
 | Nobody offers this here yet · Ask for it · Invite someone who runs one · Start one yourself: ideas and kits | Same |
 | Neighbours are setting up their pages (no page at all) · the same three ways on | Same |
 | One question per visit (Face ID or the home screen) · Need help? | Same |

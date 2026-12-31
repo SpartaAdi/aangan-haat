@@ -45,7 +45,9 @@ test.describe("Hindi typography", () => {
     expect(h1).toBeGreaterThanOrEqual(1.3);
     expect(h1).toBeLessThanOrEqual(1.4);
     // No Hindi word on the screen is spaced out (R1: every element, not one label; the capital micro labels are gone).
-    const spaced = await page.locator("body *").evaluateAll((els) => els.filter((el) => !["0px", "normal"].includes(getComputedStyle(el).letterSpacing)).map((el) => el.outerHTML.slice(0, 80)));
+    // Only once the listings stand there, and all in one step: an element that is swapped out meanwhile has no letter-spacing to read (R5b).
+    await expect(page.locator("[data-skeleton]")).toHaveCount(0);
+    const spaced = await page.evaluate(() => [...document.querySelectorAll("body *")].filter((el) => !["0px", "normal"].includes(getComputedStyle(el).letterSpacing)).map((el) => el.outerHTML.slice(0, 80)));
     expect(spaced).toEqual([]);
     expect(await findClipped(page)).toEqual([]);
     // S9c (V-1) folded Home's hero line into the greeting, so Home has no body-size paragraph left: body text is
