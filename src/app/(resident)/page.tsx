@@ -73,7 +73,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const shown = orderFeed(applyView(inChip, { c: null, b: null, f: view.f }), viewerTower);
   const back = viewHref(view);
   const fu = one(sp.fu);
-  const hostRow = account?.profile.roles.includes("host") ? null : <HostRow />;
   const track: { event: string; props: Record<string, string> } | null =
     one(sp.sv) === "1" ? { event: "listing_saved", props: {} } : fu ? { event: "filter_used", props: { group: fu } } : null;
 
@@ -121,14 +120,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <ViewSummary view={view} tower={viewerTower} />
           <FeedControls view={view} chipCards={inChip} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} />
           {view.c && !hasFilters(view.f) && <Trending trending={trending} cards={inChip} kids={kids} saved={saved} back={back} />}
-          {shown.length ? (
-            <FeedList cards={shown} kids={kids} saved={saved} back={back} afterTwo={hostRow} />
-          ) : (
-            <>
-              <Nobody whole={all.length === 0} />
-              {hostRow}
-            </>
-          )}
+          {shown.length ? <FeedList cards={shown} kids={kids} saved={saved} back={back} /> : <Nobody whole={all.length === 0} />}
+          {!account?.profile.roles.includes("host") && <HostRow />}
         </div>
         {track && <TrackOnce event={track.event} props={track.props} drop={["sv", "fu"]} />}
 

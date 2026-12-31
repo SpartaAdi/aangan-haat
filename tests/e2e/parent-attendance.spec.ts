@@ -368,14 +368,17 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
   });
 
   test("class times live on the batch: My page's one row for them opens Students; public page has no old When line", async ({ browser, baseURL }) => {
-    sql(`update public.business set timings_note = 'Weekdays · 6:30–7:30 PM', timings = null where id = '${businessId}'`);
+    // R5b (Aditya's yes, 31 Dec 2026): the old note has words no class time can contain. It said "6:30–7:30 PM", and this
+    // file's class starts ten minutes before the test: set up at 5:40 or 6:40, the check met the real class time (#435).
+    const oldNote = "Weekday evenings after the temple bell";
+    sql(`update public.business set timings_note = '${oldNote}', timings = null where id = '${businessId}'`);
     const p = host.page;
     await p.goto("/host");
     const row = p.getByTestId("batches-card");
     await expect(row).toContainText("Batches, times and fees");
     await expect(p.getByTestId("edit-when")).toHaveCount(0);
     await expect(row).toContainText(batchName);
-    await expect(row).not.toContainText("6:30");
+    await expect(p.locator("main")).not.toContainText(oldNote);
     await row.click();
     await p.waitForURL("**/host/students");
     await p.getByTestId("batch-open").click();
@@ -387,7 +390,7 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     await guest.goto(`/p/${code}`);
     await expect(guest.getByTestId("public-seats").first()).toBeVisible();
     await expect(guest.getByTestId("public-when")).toHaveCount(0);
-    expect(await guest.content()).not.toContain("6:30–7:30");
+    expect(await guest.content()).not.toContain(oldNote);
     await ctx.close();
   });
 
