@@ -83,7 +83,12 @@ jobs:
           # R5a, 31 Dec 2026: 94 new tests (1,586 in all, 740 in the merge set), eight of them whole journeys of up to a
           # minute. All cuts are new, by the seconds each file took: about 8 to 10 minutes a part. In the merge set the
           # new iPhone tests stand in parts 1 and 2; part 2, the slowest until now, gave as much to part 3.
-          if [ "$suite" = full ]; then weights=193:201:114:202:296:193:195:192; else weights=160:183:187:210; fi
+          # R5b, 31 Dec 2026: 26 new tests, none in the merge set (1,612 in all, 740 in the merge set as before). The merge
+          # set's part 2 took 11.0 minutes in run #434, part 4 took 6.7. Now part 2 gives s13d2-competitions and s13e-trust
+          # (21 tests) to part 3, and part 3 gives r3a-trial, r3b-day and r3b-private of the Pixel (24) to part 4. The full
+          # suite is cut anew: its part 6 took 10.7. Each cut is the best in the worse of two counts, the seconds of each
+          # file here and GitHub's minutes per part: at most about 10 a part. Every cut stands between two files.
+          if [ "$suite" = full ]; then weights=224:170:116:183:233:244:176:266; else weights=160:162:184:234; fi
           echo "weights=$weights" >> "$GITHUB_OUTPUT"
           echo "total=$total" >> "$GITHUB_OUTPUT"
           echo "parts=$(seq -s, 1 $total | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"

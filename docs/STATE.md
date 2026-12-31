@@ -8,9 +8,10 @@
 **First-time eyes (part E):** all six neighbour tasks work with the fewest taps, English and Hindi. Eight hesitations, my judgement, in the handoff; eleven things to watch in `TRY-IT.md`.
 **Lists (part G):** `TRY-IT.md` has this run's preview address, so **Aditya signs in there once more**; the fresh start says now if it worked. `docs/PHONE-TESTS.md` is rewritten: 59 steps on top, every older step below with its mark, no number changed. New: 241, 242.
 **Names, places and addresses that changed since `1f925c0`:** `docs/plans/redesign/RENAMED.md`.
-@@STATE@@
+**Full suite, once, here** (31 Dec, both phones, a fresh database per part): **1,612 tests: 1,583 passed, 5 failed, 1 did not run, 23 skipped.** Three reds were the tests' fault, repaired and proven red and green, among them ⭐ J8 (another test turned the app-wide photo switch while J8 sent its photos). Two never came back and have **no found cause: "146 · the FSSAI guide" (iPhone) and R5-30 (Android)**; if one goes red on `main`, read the handoff first. App code unchanged since. Unit tests 1,202 of 1,202.
+**CI parts cut anew** (`ci.yml`): blocking 160 · 162 · 184 · 234, the same 740 tests, part 2 no longer the longest; full 224 · 170 · 118 · 181 · 233 · 244 · 180 · 262. No new blocking test. **The next session checks the minutes.**
 **Left, and how serious:** nothing blocks a job, leaks data or gets money wrong. The list by size: handoff.
-**Open for Aditya:** ★ R5b-a (advice: go), ★ R5b-b, ★ R5b-c, ★ R5a-a, ★ R5a-b, ★ R3a-a, ★ R4a-a, ★ R4a-b, ★ R4b-a · `/review-animations` · before launch: the three test numbers in the phone settings go (`PRE-LAUNCH-AUDIT.md` D.11).
+**Open for Aditya:** ★ R5b-a (advice: go), ★ R5b-b, ★ R5b-c, ★ R5b-d, ★ R5a-a, ★ R5a-b, ★ R3a-a, ★ R4a-a, ★ R4a-b, ★ R4b-a · `/review-animations` · before launch: the three test numbers in the phone settings go (`PRE-LAUNCH-AUDIT.md` D.11).
 **Next free:** phone step 243, lawyer row 86. **Next:** nothing to build until the neighbours have tried it. First check then: this merge, the minutes of all parts.
 
 **Previous segment:** **R5a · The complete test after the redesign, parts A to C**: started 30 Dec 2026. Branch `claude/gracious-hawking-gsid9g`. **Merged: PR #64, 31 Dec 2026, 05:29 IST, merge commit `810f842`.** Handoff: `docs/handoff-R5a-2026-12-31.md`. Aditya, 30 Dec: "go with the defaults" (full suite here at the start and at the end; repair what blocks, leaks or gets money wrong, and small visual faults, list the rest; the phone checklist keeps its numbers; at most 60 minutes on "Turn on").
