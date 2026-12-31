@@ -131,6 +131,36 @@ export async function holdLock(name: string, o: { waitMs?: number; staleMs?: num
   }
 }
 
+const SENDING = "aangan-e2e-photos-";
+const sending = () =>
+  fs.readdirSync(os.tmpdir()).filter((d) => d.startsWith(SENDING) && Date.now() - (fs.statSync(path.join(os.tmpdir(), d), { throwIfNoEntry: false })?.mtimeMs ?? 0) < 400_000);
+
+/**
+ * R5b · Whether a sent photo waits for Aditya or is live at once is one switch for the whole app, and one test turns it
+ * (host-page.spec.ts, "post mode"). A test that sends photos and expects them to wait is on record while it runs: any
+ * number of them side by side, only never while the switch is turned. fixtures.ts does it for the files named there.
+ * Returns the release function.
+ */
+export async function photosWait(): Promise<() => void> {
+  const mine = path.join(os.tmpdir(), `${SENDING}${process.pid}-${Math.random().toString(36).slice(2, 8)}`);
+  const release = () => fs.rmSync(mine, { recursive: true, force: true });
+  const free = await holdLock("photo-switch", { waitMs: 400_000, staleMs: 420_000 }); // held only while the switch is being turned
+  fs.mkdirSync(mine);
+  free();
+  return release;
+}
+
+/** The one test that turns the switch: whoever is sending photos finishes first, and nobody new starts. Turn it back before releasing. */
+export async function photoSwitch(): Promise<() => void> {
+  const release = await holdLock("photo-switch", { staleMs: 420_000 });
+  for (const until = Date.now() + 300_000; sending().length; await new Promise((r) => setTimeout(r, 500)))
+    if (Date.now() > until) {
+      release();
+      throw new Error("waited too long for the tests that send photos");
+    }
+  return release;
+}
+
 /**
  * Waits until React has hydrated this element (its event handlers are attached). On WebKit a tap that lands
  * before that does nothing, and "networkidle" isn't proof of it. React marks hydrated DOM nodes with __reactProps$….

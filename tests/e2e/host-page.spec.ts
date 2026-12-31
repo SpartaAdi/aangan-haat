@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { emailCode, hasLocalSupabase, holdLock, localEnv, noHorizontalOverflow, settled, speedBound } from "./helpers";
+import { emailCode, hasLocalSupabase, holdLock, localEnv, noHorizontalOverflow, photoSwitch, settled, speedBound } from "./helpers";
 import { totp } from "./totp";
 import { fastSignIn } from "./fast-signin";
 import { onStep, tapTooEarly } from "./setup-helpers";
@@ -417,36 +417,42 @@ test.describe("S4 · host page", () => {
   });
 
   test("post mode: a new photo is live at once; admin removes it with a reason → files deleted, host sees why", async () => {
-    await admin.goto("/admin/photos");
-    await admin.getByRole("button", { name: "Switch to: after going live" }).click();
-    await expect(admin.getByTestId("photo-mode")).toContainText("Now: after going live");
+    // R5b: this turns a switch of the whole app, so nobody else may be sending photos (photosWait in helpers.ts).
+    test.setTimeout(360_000);
+    const done = await photoSwitch();
+    try {
+      await admin.goto("/admin/photos");
+      await admin.getByRole("button", { name: "Switch to: after going live" }).click();
+      await expect(admin.getByTestId("photo-mode")).toContainText("Now: after going live");
 
-    const p = host.page;
-    await p.goto("/host/photos");
-    await uploadPhoto(p);
-    await expect(p.getByTestId("photo-item")).toHaveCount(3);
-    await expect(p.locator('[data-testid="photo-item"][data-status="live"]')).toHaveCount(3);
-    // A live page keeps at least 2 photos — removing is fine with 3.
+      const p = host.page;
+      await p.goto("/host/photos");
+      await uploadPhoto(p);
+      await expect(p.getByTestId("photo-item")).toHaveCount(3);
+      await expect(p.locator('[data-testid="photo-item"][data-status="live"]')).toHaveCount(3);
+      // A live page keeps at least 2 photos — removing is fine with 3.
 
-    await admin.goto("/admin/photos");
-    const card = admin.getByTestId("photo-new").filter({ hasText: pageName });
-    await expect(card).toHaveCount(1);
-    await card.getByRole("button", { name: "Remove" }).click();
-    await card.getByLabel("Reason").selectOption("children");
-    await card.getByRole("button", { name: "Reject and delete the photo" }).click();
-    await expect(card).toHaveCount(0);
-    const { data: pub } = await service().storage.from("space-photos").list(businessId);
-    expect(pub ?? []).toHaveLength(4); // the 2 approved photos, 2 sizes each
+      await admin.goto("/admin/photos");
+      const card = admin.getByTestId("photo-new").filter({ hasText: pageName });
+      await expect(card).toHaveCount(1);
+      await card.getByRole("button", { name: "Remove" }).click();
+      await card.getByLabel("Reason").selectOption("children");
+      await card.getByRole("button", { name: "Reject and delete the photo" }).click();
+      await expect(card).toHaveCount(0);
+      const { data: pub } = await service().storage.from("space-photos").list(businessId);
+      expect(pub ?? []).toHaveLength(4); // the 2 approved photos, 2 sizes each
 
-    await p.goto("/host/photos");
-    await expect(p.getByText("Not accepted")).toBeVisible();
-    await expect(p.getByText("Reason: a child is in the photo")).toBeVisible();
-    // Removing a live photo when only 2 remain is refused while the page is live.
-    await p.locator('[data-testid="photo-item"][data-status="live"]').first().getByRole("button", { name: "Remove" }).click();
-    await p.getByRole("group", { name: "Remove this photo?" }).getByRole("button", { name: "Remove" }).click();
-    await expect(p.locator("main").getByRole("alert")).toContainText("A live page needs at least 2 photos");
-
-    sql(`update private.app_setting set value = 'pre' where key = 'photo_review'`);
+      await p.goto("/host/photos");
+      await expect(p.getByText("Not accepted")).toBeVisible();
+      await expect(p.getByText("Reason: a child is in the photo")).toBeVisible();
+      // Removing a live photo when only 2 remain is refused while the page is live.
+      await p.locator('[data-testid="photo-item"][data-status="live"]').first().getByRole("button", { name: "Remove" }).click();
+      await p.getByRole("group", { name: "Remove this photo?" }).getByRole("button", { name: "Remove" }).click();
+      await expect(p.locator("main").getByRole("alert")).toContainText("A live page needs at least 2 photos");
+    } finally {
+      sql(`update private.app_setting set value = 'pre' where key = 'photo_review'`);
+      done();
+    }
   });
 
   test("dashboard counts pages and photos from the database", async () => {
