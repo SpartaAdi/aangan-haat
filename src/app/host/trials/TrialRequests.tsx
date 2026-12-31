@@ -14,6 +14,14 @@ type Done = "accepted" | "declined" | "enrolled" | "closed";
 const primary = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white disabled:opacity-60";
 const secondary = "pressable inline-flex min-h-12 flex-1 items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-4 text-body font-semibold text-ink disabled:opacity-60";
 
+/**
+ * R5b · what was answered since the app was opened. The phone's Back brings the kept copy of this screen, drawn before the
+ * answer: without this it asked "Accept?" again, as if her yes had been lost. Kept with the state it answered, so a row
+ * that comes fresh from the server speaks for itself.
+ */
+const answered = new Map<string, Done>();
+const key = (r: HostTrial) => `${r.id} ${r.state} ${r.decide}`;
+
 /** S10d: `only="after"` shows just "After the class → Enrol / Not this time" (host Today, until done). */
 export function TrialRequests({ rows, locale, only }: { rows: HostTrial[]; locale: "en" | "hi"; only?: "after" }) {
   const t = useTranslations("hostTrials");
@@ -45,7 +53,7 @@ export function TrialRequests({ rows, locale, only }: { rows: HostTrial[]; local
 
 function Row({ r, locale }: { r: HostTrial; locale: "en" | "hi" }) {
   const t = useTranslations("hostTrials");
-  const [done, setDone] = useState<Done | null>(null);
+  const [done, setDone] = useState(answered.get(key(r)));
   const [problem, setProblem] = useState<string | null>(null);
   const [over, setOver] = useState<{ live: number; capacity: number } | null>(null);
   const [pending, start] = useTransition();
@@ -55,7 +63,10 @@ function Row({ r, locale }: { r: HostTrial; locale: "en" | "hi" }) {
       setProblem(null);
       try {
         const res = await work();
-        if (res.ok) return setDone(ok);
+        if (res.ok) {
+          answered.set(key(r), ok);
+          return setDone(ok);
+        }
         if (res.problem === "over" && typeof res.live === "number" && typeof res.capacity === "number") return setOver({ live: res.live, capacity: res.capacity });
         setProblem(res.problem === "full" ? t("full") : res.problem === "gone" ? t("gone") : t("failed"));
       } catch {

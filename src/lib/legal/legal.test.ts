@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -64,6 +65,36 @@ describe("S12b · legal version launch-1", () => {
       expect(w.termsBody).toContain("<privacy>");
       expect(w.termsBody).not.toMatch(/never shown to neighbours|कभी नहीं दिखता/); // S13g1: it named no exception
     }
+  });
+});
+
+/** The words people agreed to under launch-1, compared with the last version before the redesign (1f925c0) in run R5b.
+ *  Red here = a consent or legal text changed. Never just write the new mark: a new meaning needs a new version (and a new yes),
+ *  a factual correction needs Aditya's OK and its line in docs/legal/CHANGES-launch-1.md. Then update the mark.
+ *  The child sentences are locked in src/lib/consent/child-versions.test.ts, the food declaration in src/lib/food/declaration.test.ts. */
+describe("R5b · word for word", () => {
+  const mark = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 16);
+  const words = (key: string) => mark(JSON.stringify([en, hi].map((m) => key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], m))));
+
+  it.each([
+    ["consent.launch-1", "e9c36326e9cbf4fc"],
+    ["reaccept", "5931910b4877c890"],
+    ["hostAgreement", "239054bdb1410825"],
+    ["legalDoc", "42ff9d9f4bcfaae4"],
+    ["myProgress.box", "f079563e16e3e159"],
+    ["event.entry.box", "13a229114a8bd5d4"],
+  ])("%s, English and Hindi", (key, want) => {
+    expect(words(key)).toBe(want);
+  });
+
+  it.each([
+    ["terms", "8d42f3c9a13cd9b7"],
+    ["privacy", "2b91475bc7913091"],
+    ["contact", "e9fb8200809690cd"],
+    ["host", "5d835053b0ca928d"],
+    ["disclaimer", "8608e081a8845ca8"],
+  ])("the %s page", (page, want) => {
+    expect(mark(read(page))).toBe(want);
   });
 });
 

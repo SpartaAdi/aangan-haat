@@ -99,7 +99,8 @@ export async function decideTrial(id: string, accept: boolean): Promise<DecideRe
   pushTrialLater(account.profile.id, id);
   // S-INFRA: no revalidatePath for the host's own screens. Redrawing them dropped this row (it leaves its group) a
   // moment after its "Accepted / Declined" note showed, so the host saw the row vanish. The row keeps its note; the
-  // next visit to Today / Trial requests reads fresh data (dynamic pages are never served from the router cache).
+  // next visit to Today / Trial requests reads fresh data. Only the phone's Back shows the kept copy: the row remembers
+  // its answer there (R5b, TrialRequests).
   return { ok: true, state: r.state };
 }
 

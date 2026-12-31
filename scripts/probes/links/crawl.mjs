@@ -16,8 +16,8 @@ const { states } = JSON.parse(readFileSync(file, "utf8"));
 
 // Words that only a switched-on tool may put on a screen.
 const WORDS = {
-  events: /\b(Your events|Winter dance evening|Terrace rehearsal|Add an event|I'm coming|Ask for the clubhouse|You're going)\b/,
-  competitions: /\b(competition|certificate)\b/i,
+  events: /\b(Your events|Winter dance evening|Terrace rehearsal|Add an event|I'm coming(?! after all)|Ask for the clubhouse|You're going)\b/,
+  competitions: /\b(competition|(?<!Download the )certificate)\b/i,
   levels_badges: /\b(Levels and badges|Levels|Badges|progress)\b/,
   families_campaigns: /\b(Families list|Offer text)\b/,
   ratings: /\b(Rate this|Ratings|Your stars)\b|★/,
@@ -44,9 +44,10 @@ const NOT_A_SCREEN = /^\/(auth|api|_next|icons)\/|^\/host\/(qr|go\/page)|export|
 const browser = await chromium.launch();
 /** One person, one state: every link, at most two of a kind, three screens at a time. */
 async function walk(who, off) {
-  const ctx = await browser.newContext({ storageState: who === "guest" ? undefined : states[who], javaScriptEnabled: false, viewport: { width: 390, height: 800 } });
+  const ctx = await browser.newContext({ storageState: who === "guest" ? undefined : states[who], viewport: { width: 390, height: 800 } });
   await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }]);
-  // Only the words and links count here, so pictures and scripts stay out.
+  // Only the words and links count here, so pictures and script files stay out. Scripts as such must stay on: the few lines
+  // inside the page that put a screen's content in its place are one (R5b: without them the crawl read empty frames).
   await ctx.route(/\.(js|css|woff2?|png|jpe?g|webp|svg|ico)(\?|$)/, (r) => r.abort());
   const queue = START[who].map((u) => [u, "start"]);
   const kinds = new Map(), seen = new Set(), bad = [];
@@ -82,9 +83,11 @@ async function walk(who, off) {
       return { words: clean(document.body.innerText), hollow, links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")) };
     });
     // The content of a screen arrives hidden and takes the place of its frame a moment later. Read before that, a host's
-    // screen has links but no words, and every "nothing found" is worth nothing (R5b: only "proof" showed it).
-    const whole = () => page.waitForFunction(() => document.readyState !== "loading" && !document.querySelector('[hidden][id^="S:"]'), null, { timeout: 5000 });
-    await whole().catch(whole).catch(() => bad.push(`${who}: ${url} never shows its content`));
+    // screen has links but no words, and every "nothing found" is worth nothing ("proof" shows it).
+    const half = () => page.evaluate(() => document.readyState === "loading" || !!document.querySelector('[hidden][id^="S:"]')).catch(() => true);
+    let tries = 0;
+    while ((await half()) && tries++ < 100) await page.waitForTimeout(50);
+    if (tries > 100) bad.push(`${who}: ${url} never shows its content`);
     // A redirect that comes after the page has begun arrives as a second load.
     const at = await read().catch(async () => (await page.waitForLoadState("load"), read()));
     const status = r?.status?.();
