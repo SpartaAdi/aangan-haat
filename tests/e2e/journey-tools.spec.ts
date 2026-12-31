@@ -66,8 +66,7 @@ test("J6 · extra tools: the offer, on, its first step; the reminder waits for U
   await untilLive(offer.getByTestId("offer-turn-on"));
   await offer.getByTestId("offer-turn-on").click();
   await expect.poll(() => extraOn(id, "waitlist")).toBe("true");
-  await expect(p).toHaveURL(new RegExp(`/host/batches/${batch}`));
-  await p.goto(`/host/batches/${batch}/waitlist`);
+  await p.waitForURL(`**/host/batches/${batch}/waitlist*`); // the tap itself leads there (R5b: opening it a second time collided with that)
   await expect(p.getByTestId("wait-empty")).toBeVisible();
 
   // 2 · After a job "Undo" has its five seconds first; then one question, about a tool she doesn't have.
