@@ -19,7 +19,7 @@ async function cookieBase() {
 /** S6c: work on another of my pages. Only one of my own pages can be chosen (RLS lists only mine). */
 export async function choosePage(id: string, next: "/host" | "/host/today" = "/host"): Promise<void> {
   const account = await accountOrGuest();
-  if (!account) redirect("/signin?as=host");
+  if (!account) redirect("/signin?as=host&next=/host");
   if (!UUID.test(id)) redirect("/host/pages");
   const pages = await loadMyPages(await createSupabaseServer());
   if (!pages.some((p) => p.id === id)) redirect("/host/pages");
@@ -30,7 +30,7 @@ export async function choosePage(id: string, next: "/host" | "/host/today" = "/h
 /** S6c: delete a never-published draft with no students (the database checks; audit_log records it). Its photo files are queued for the photo job (S7c). */
 export async function deleteDraft(id: string): Promise<void> {
   const account = await accountOrGuest();
-  if (!account) redirect("/signin?as=host");
+  if (!account) redirect("/signin?as=host&next=/host");
   if (!UUID.test(id)) redirect("/host/pages");
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("business_delete_draft", { p_business: id });
@@ -46,7 +46,7 @@ export async function deleteDraft(id: string): Promise<void> {
  */
 export async function closePage(id: string): Promise<void> {
   const account = await accountOrGuest();
-  if (!account) redirect("/signin?as=host");
+  if (!account) redirect("/signin?as=host&next=/host");
   if (!UUID.test(id)) redirect("/host/pages");
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("business_close", { p_business: id });
@@ -60,7 +60,7 @@ export async function closePage(id: string): Promise<void> {
 /** S7d: open a closed page again (closed_at cleared; it stays a draft, batches stay ended; one Aangan paused comes back paused). Refused at 3 open pages, or while the account waits to be deleted. */
 export async function reopenPage(id: string): Promise<void> {
   const account = await accountOrGuest();
-  if (!account) redirect("/signin?as=host");
+  if (!account) redirect("/signin?as=host&next=/host");
   if (!UUID.test(id)) redirect("/host/pages");
   const supabase = await createSupabaseServer();
   const { error } = await supabase.rpc("business_reopen", { p_business: id });

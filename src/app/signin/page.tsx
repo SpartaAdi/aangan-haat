@@ -42,8 +42,10 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const [t, ta] = await Promise.all([getTranslations("signin"), getTranslations("addMobile")]);
   const as = sp.as === "host" ? "host" : "resident";
   const next = safeNext(sp.next);
+  // R5b: "Your draft is ready" only to someone who may have one, never to a host on the way back to her own screens.
+  const saves = as === "host" && !/^\/(host|open)(?![\w-])/.test(next);
   const q = new URLSearchParams({ as, next }).toString();
-  const back = as === "host" ? "/onboarding/host?s=5" : "/profile";
+  const back = saves ? "/onboarding/host?s=5" : as === "host" ? "/" : "/profile";
   // Face ID / fingerprint (S2b): first when this browser used one before, otherwise last. Hidden when PASSKEYS=off.
   const passkeys = passkeySignInOffered();
   const hinted = passkeys && (await hasPasskeyHint());
@@ -57,9 +59,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <SetupSignIn next={next} />
         <HindiOffer className="-mb-2" />
         <WhatFor next={next} />
-        <h1 className="mt-4 font-display text-h1 text-ink">{as === "host" ? t("titleHost") : t("title")}</h1>
+        <h1 className="mt-4 font-display text-h1 text-ink">{saves ? t("titleHost") : t("title")}</h1>
         {/* On the way to a trial the card above says what this is for. */}
-        {!road && <p className="mt-1 text-body text-ink-2">{as === "host" ? t("bodyHost") : t("body")}</p>}
+        {!road && (saves || as !== "host") && <p className="mt-1 text-body text-ink-2">{saves ? t("bodyHost") : t("body")}</p>}
         {sp.expired && <p className="mt-4 rounded-card bg-brand-tint p-4 text-body text-ink">{t("expired")}</p>}
         {(sp.error === "google" || sp.error === "google-off") && (
           <p role="alert" className="mt-4 rounded-card bg-surface p-4 text-body text-danger shadow-card">

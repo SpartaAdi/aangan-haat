@@ -2,6 +2,7 @@
 import { defaultCache } from "@serwist/next/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { Serwist } from "serwist";
+import { alertWay } from "@/lib/push/open";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -109,7 +110,8 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const raw = (event.notification.data as { url?: string } | null)?.url ?? "/";
-  const target = new URL(raw.startsWith("/") && !raw.startsWith("//") ? raw : "/", self.location.origin).href;
+  // R5b: an alert for the other view (host or parent) turns the view first.
+  const target = new URL(alertWay(raw), self.location.origin).href;
   event.waitUntil(
     (async () => {
       const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

@@ -64,7 +64,7 @@ const MAX_PAGES = 3;
 export default async function HostPage({ searchParams }: { searchParams: Promise<{ reopened?: string; live?: string; oops?: string }> }) {
   const { reopened, live, oops } = await searchParams;
   const account = await accountOrGuest();
-  if (!account) redirect("/signin?as=host");
+  if (!account) redirect("/signin?as=host&next=/host");
   const supabase = await createSupabaseServer();
   // S6c: every page of this login; the one being worked on is the chosen one (switcher), else the first.
   const pages = await loadMyPages(supabase);

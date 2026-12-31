@@ -4074,7 +4074,6 @@
     "now": "Now",
     "ended": "Not marked yet",
     "change": "Change",
-    "changeLabel": "Change {batch}",
     "moreNotes": "{n, plural, one {1 more note} other {# more notes}}",
     "noStudents": "No students yet",
     "addStudents": "Add students",

@@ -3593,7 +3593,6 @@
   "queue.now": "Now",
   "queue.ended": "Not marked yet",
   "queue.change": "Change",
-  "queue.changeLabel": "Change {batch}",
   "queue.moreNotes": "{n, plural, one {1 more note} other {# more notes}}",
   "queue.noStudents": "No students yet",
   "queue.addStudents": "Add students",
