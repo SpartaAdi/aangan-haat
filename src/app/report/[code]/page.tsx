@@ -1,6 +1,7 @@
 import { Flag } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { SafeForm } from "@/components/aangan/KeepForm";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import { accountOrGuest } from "@/lib/auth/guard";
@@ -67,7 +68,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
             </Button>
           </>
         ) : (
-          <form action={sendReport} className="space-y-4">
+          <SafeForm action={sendReport} failed={t("failed")} className="space-y-4">
             <input type="hidden" name="code" value={code} />
             <p className="text-body text-ink-2">{t("intro", { name })}</p>
             <fieldset className="space-y-2">
@@ -99,7 +100,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
             <Button type="submit" className="w-full" data-testid="report-send">
               {t("send")}
             </Button>
-          </form>
+          </SafeForm>
         )}
 
         <div className="flex flex-wrap gap-x-4">

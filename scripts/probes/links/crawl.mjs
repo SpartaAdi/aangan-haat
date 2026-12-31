@@ -2,7 +2,7 @@
 // Reports: a link that ends on "This page isn't here" or an error · a heading with nothing under it · a word of a tool whose switch is Off.
 // LOCAL database only. The people and pages come from the picture run, which keeps them in a file:
 //   node scripts/ui-audit.mjs http://localhost:3100 out --only=offline --envs=en-390 --data=normal --save=people.json
-//   node scripts/probes/links/crawl.mjs http://localhost:3100 people.json [state …]      (off, all, or a switch's name)
+//   node scripts/probes/links/crawl.mjs http://localhost:3100 people.json [state …]      (off, all, proof, or a switch's name)
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -33,26 +33,42 @@ const START = {
   madeHost: ["/host/today", "/host/catalog/jobs", "/host", "/host/more", "/profile"],
   admin: ["/admin"],
 };
-const shape = (u) => u.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "*").replace(/\/p\/[a-z0-9]{6}[^?#]*/, "/p/*").replace(/\d{4}-\d{2}(-\d{2})?/g, "#").replace(/=\d+/g, "=n");
+// Filters can be combined without end: one filter counts with its value, two by their names, more as one kind.
+const shape = (u) => {
+  const [path, q = ""] = u.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "*").replace(/\/p\/[a-z0-9]{6}[^?#]*/, "/p/*").replace(/\d{4}-\d{2}(-\d{2})?/g, "#").split("?");
+  const names = q.split("&").filter(Boolean);
+  return path + (names.length > 2 ? "?…" : names.length === 2 ? "?" + names.map((n) => n.split("=")[0]).sort().join("&") : q && "?" + q.replace(/=\d+/, "=n"));
+};
 const NOT_A_SCREEN = /^\/(auth|api|_next|icons)\/|^\/host\/(qr|go\/page)|export|template|^\/again|\/import\/template/;
 
 const browser = await chromium.launch();
-/** One person, one state: every link, at most three of a kind. */
+/** One person, one state: every link, at most two of a kind, three screens at a time. */
 async function walk(who, off) {
   const ctx = await browser.newContext({ storageState: who === "guest" ? undefined : states[who], javaScriptEnabled: false, viewport: { width: 390, height: 800 } });
   await ctx.addCookies([{ name: "NEXT_LOCALE", value: "en", url: base }]);
-  const page = await ctx.newPage();
+  // Only the words and links count here, so pictures and scripts stay out.
+  await ctx.route(/\.(js|css|woff2?|png|jpe?g|webp|svg|ico)(\?|$)/, (r) => r.abort());
   const queue = START[who].map((u) => [u, "start"]);
   const kinds = new Map(), seen = new Set(), bad = [];
-  while (queue.length) {
-    const [url, from] = queue.shift();
-    if (seen.has(url)) continue;
-    seen.add(url);
+  let busy = 0;
+  const one = async (page) => {
+    const next = queue.shift();
+    if (!next) return void (await new Promise((r) => setTimeout(r, 50)));
+    const [url, from] = next;
+    if (seen.has(url)) return;
     const k = shape(url), n = kinds.get(k) ?? 0;
-    if (n >= 3) continue;
+    if (n >= 2) return;
+    seen.add(url);
     kinds.set(k, n + 1);
-    const r = await page.goto(base + url, { waitUntil: "domcontentloaded" }).catch((e) => ({ status: () => String(e).slice(0, 80) }));
-    const at = await page.evaluate(() => {
+    busy++;
+    if (process.env.SHOW) console.error(who, url);
+    await look(page, url, from).finally(() => busy--);
+  };
+  const look = async (page, url, from) => {
+    const go = () => page.goto(base + url, { waitUntil: "domcontentloaded" });
+    // The screen before may still be sending us on: that ends this address once, not twice.
+    const r = await go().catch(go).catch((e) => ({ status: () => String(e).slice(0, 80) }));
+    const read = () => page.evaluate(() => {
       const clean = (s) => (s ?? "").replace(/\s+/g, " ").trim();
       const hollow = [];
       for (const h of document.querySelectorAll("main h2, main h3")) {
@@ -65,6 +81,8 @@ async function walk(who, off) {
       }
       return { words: clean(document.body.innerText), hollow, links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")) };
     });
+    // A redirect that comes after the page has begun arrives as a second load.
+    const at = await read().catch(async () => (await page.waitForLoadState("load"), read()));
     const status = r?.status?.();
     if (status !== 200 || /This page isn't here|Something went wrong/.test(at.words)) bad.push(`${who}: ${url} (${status}) from ${from}`);
     for (const h of at.hollow) bad.push(`${who}: ${url} heading “${h}” with nothing under it`);
@@ -72,9 +90,13 @@ async function walk(who, off) {
     for (let l of at.links) {
       if (!l || !l.startsWith("/") || l.startsWith("//")) continue;
       l = l.split("#")[0];
-      if (l && !NOT_A_SCREEN.test(l)) queue.push([l, url]);
+      if (l && !NOT_A_SCREEN.test(l) && !seen.has(l)) queue.push([l, url]);
     }
-  }
+  };
+  await Promise.all([1, 2, 3].map(async () => {
+    const page = await ctx.newPage();
+    while (queue.length || busy) await one(page);
+  }));
   await ctx.close();
   return { who, screens: seen.size, kinds: kinds.size, bad };
 }
@@ -82,13 +104,16 @@ async function walk(who, off) {
 const set = (on) => sql(SWITCHES.map((s) => `update private.app_setting set value = '${on.includes(s) ? "on" : "off"}' where key = '${s}'`).join(";"));
 // Competitions stand on Events: alone they are nothing.
 const STATES = { off: [], ...Object.fromEntries(SWITCHES.map((s) => [s, s === "competitions" ? ["events", s] : [s]])), all: SWITCHES };
+// "proof": everything On, but judged as if it were Off. It must find words of every tool, or this probe proves nothing.
+const PROOF = { proof: SWITCHES };
 let wrong = 0;
-for (const [name, on] of Object.entries(STATES)) {
+for (const [name, on] of Object.entries(only.includes("proof") ? PROOF : STATES)) {
   if (only.length && !only.includes(name)) continue;
   set(on);
-  const off = SWITCHES.filter((s) => !on.includes(s));
+  const off = SWITCHES.filter((s) => name === "proof" || !on.includes(s));
+  const t0 = Date.now();
   const res = await Promise.all(Object.keys(START).filter((w) => w === "guest" || states[w]).map((w) => walk(w, off)));
-  console.log(`\n${name}: ${res.map((r) => `${r.who} ${r.kinds}/${r.screens}`).join(" · ")}`);
+  console.log(`\n${name}: ${res.map((r) => `${r.who} ${r.kinds}/${r.screens}`).join(" · ")} (${Math.round((Date.now() - t0) / 1000)} s)`);
   for (const b of res.flatMap((r) => r.bad)) { wrong++; console.log("  ✗ " + b); }
 }
 set([]);

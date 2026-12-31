@@ -144,7 +144,7 @@ Aangan starts with these switches Off, so nobody has such a link yet. If a switc
 | Old address | From | Who | Switch | Off: lands on | Off: you see | On: lands on | On: you see |
 |---|---|---|---|---|---|---|---|
 | `/event/{event}` | WhatsApp link | guest | Events | same | This page isn't here | same | Winter evening {tag} |
-| `/activities/progress/{enrollment}` | Progress | parent | Levels | same | This page isn't here | same | Tara's progress |
+| `/activities/progress/{enrollment}` | Progress | parent | Levels | same | Levels and badges are switched off | same | Tara's progress |
 | `/activities/rate/{class}` | Rate | parent | Ratings | same | This page isn't here | same | Rate Kathak {tag} |
 | `/event/{event}` | WhatsApp link | parent | Events | same | This page isn't here | same | Winter evening {tag} |
 | `/host/batches/{batch}/levels` | Levels | host | Levels | `/host/batches/{batch}` | Beginners {tag} | same | Levels & badges |

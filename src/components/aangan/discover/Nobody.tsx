@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { whatsappMessaging } from "@/lib/adapters/messaging";
 import { appOrigin } from "@/lib/site";
-import { StartOwnLink } from "./DemandBox";
+import { StartOwnLink } from "./StartOwnLink";
 
 /**
  * Empty states (DESIGN §7, never a dead end): "Nobody offers this here yet" (a category with nothing live) or the

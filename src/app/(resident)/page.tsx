@@ -15,7 +15,6 @@ import { ChildDay } from "@/components/aangan/day/ChildDay";
 import { loadMyDay } from "@/lib/day/load";
 import { loadMyWeek } from "@/lib/week/load";
 import { accountOrGuest } from "@/lib/auth/guard";
-import { isDevGalleryEnabled } from "@/lib/env";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { hasHostToday } from "@/lib/host/load";
@@ -46,7 +45,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const view = parseView(sp);
   const [t, tn] = await Promise.all([getTranslations("home"), getTranslations("nav")]);
-  const showGallery = isDevGalleryEnabled();
   // S8: the updates bell's count comes in the same round trip (null = no linked child → no bell).
   const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith("sb-")) && !!supabaseConfig();
   const feed = loadFeed();
@@ -129,14 +127,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <PromptSpot passkey={!!account && (await passkeyOfferDue(account.session.userId))} className="mt-6" />
         {/* S9c V-3: one "Need help?" → WhatsApp Aditya · Email us (no email line on Home). */}
         <NeedHelp className="mt-4 w-full" />
-
-        {showGallery && (
-          <p className="mt-8 text-center">
-            <Link href="/dev/ui" className="inline-flex min-h-11 items-center text-small font-semibold text-brand underline underline-offset-4">
-              {t("galleryLink")}
-            </Link>
-          </p>
-        )}
       </main>
     </>
   );

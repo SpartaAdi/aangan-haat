@@ -384,20 +384,14 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </Link>
           </section>
           {/* S7c: plain links to the legal pages (no JS). */}
-          <nav aria-label={tl("footerLabel")} className="flex flex-wrap items-center gap-x-1 text-small text-ink-3" data-testid="legal-footer">
-            <a href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 underline underline-offset-4">{tl("footerTerms")}</a>
-            <span aria-hidden>·</span>
+          <nav aria-label={tl("footerLabel")} className="-mx-1 flex flex-wrap items-center gap-x-3 text-small text-ink-3" data-testid="legal-footer">
+            <a href="/terms" className="inline-flex min-h-11 min-w-11 items-center px-1 underline underline-offset-4">{tl("footerTerms")}</a>
             <a href="/privacy" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerPrivacy")}</a>
-            <span aria-hidden>·</span>
             <a href="/contact" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerContact")}</a>
-            <span aria-hidden>·</span>
             <a href="/host-agreement" className="inline-flex min-h-11 items-center px-1 underline underline-offset-4">{tl("footerHost")}</a>
             {/* S12a Part 6: quiet, at the very foot, far from the WhatsApp button. Not on the host's own preview. */}
             {trep && (
-              <>
-                <span aria-hidden>·</span>
-                <a href={`/report/${page.code}`} className="inline-flex min-h-11 items-center px-1 underline underline-offset-4" data-testid="report-link">{trep("link")}</a>
-              </>
+              <a href={`/report/${page.code}`} className="inline-flex min-h-11 items-center px-1 underline underline-offset-4" data-testid="report-link">{trep("link")}</a>
             )}
           </nav>
         </div>

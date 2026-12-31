@@ -78,9 +78,10 @@ export async function MonthPart({ page, children }: { page: MyPage; children?: R
       <h2 className="font-display text-h2 text-ink">{t("title")}</h2>
       {views.length ? (
         <>
-          <dl className="mt-1.5 grid grid-cols-3 gap-3">
+          {/* Thirds, and wider where an amount needs it: "₹15,600" must never run into the "1" beside it. */}
+          <dl className="mt-1.5 grid grid-cols-[repeat(3,minmax(min-content,1fr))] gap-3">
             {views.map((v) => (
-              <div key={v.key} className="flex min-w-0 flex-col-reverse justify-end">
+              <div key={v.key} className="flex flex-col-reverse justify-end">
                 <dt className="text-small leading-snug break-words text-ink-2">{small(v.key)}</dt>
                 <dd className="font-display text-h1 leading-tight tabular-nums text-ink" data-testid={`month-${v.key}`}>
                   {v.number}

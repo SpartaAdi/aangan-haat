@@ -73,7 +73,9 @@ test.beforeAll(async ({ browser, baseURL }) => {
   if (!SWITCHES) return;
   sql(`insert into public.host_tool (profile_id, tool, enabled) select '${people.host.id}', t, true from unnest('{events,levels_badges,families_campaigns}'::text[]) t;
        insert into public.batch_level (batch_id, sort, name) values ('${batch}', 1, 'First steps');
-       insert into public.progress_consent (enrollment_id, profile_id, text_version, locale) values ('${kid.id}', '${people.parent.id}', 'child-3', 'en')`);
+       insert into public.progress_consent (enrollment_id, profile_id, text_version, locale) values ('${kid.id}', '${people.parent.id}', 'child-3', 'en');
+       insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status)
+         select '${batch}', e.id, e.student_id, '${TODAY}'::date - d, 'present' from public.enrollment e, generate_series(1, 5) d where e.id = '${kid.id}'`); // five classes: she may rate it
   setSwitches(SWITCHES);
 });
 test.afterAll(async () => {
