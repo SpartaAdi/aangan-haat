@@ -117,7 +117,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
             ))}
           </ul>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
             <DateField id="pickup_on" name="pickup_on" label={t("pickupDate")} labelClassName={label} defaultValue={day} min={addDays(today, -7)} max={addDays(today, 60)} required />
             <div className="space-y-1.5">
               <label htmlFor="pickup_note" className={label}>{t("pickupTime")}</label>

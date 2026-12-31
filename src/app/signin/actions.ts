@@ -10,6 +10,7 @@ import { LOCALE_COOKIE } from "@/i18n/config";
 import type { AuthFailure } from "@/lib/adapters/auth";
 import { auth, currentStep, loadAccountFresh, readIntent } from "@/lib/auth/account";
 import { INTENT_COOKIE, MOBILE_SKIP_COOKIE, STEP_PATH, TEXT_SIZE_COOKIE, safeNext, type SignInIntent } from "@/lib/auth/flow";
+import { neverAgreed } from "@/lib/auth/never-agreed";
 import { CONSENT_VERSION, OPTIONAL_PURPOSES, hasRequiredConsent, type OptionalPurpose } from "@/lib/consent";
 import { contentProblem } from "@/lib/host/content";
 import { isDraftComplete, parseHostDraft } from "@/lib/onboarding/draft";
@@ -409,9 +410,9 @@ export async function cancelSignIn(form?: FormData): Promise<void> {
   if (account && road && account.fullName?.trim() && hasRequiredConsent(account.consents)) {
     (await cookies()).set(MOBILE_SKIP_COOKIE, "1", { ...(await cookieBase()), maxAge: YEAR });
   } else if (account) {
-    const neverAgreed = account.consents.length === 0;
+    const halfMade = account.consents.length === 0 && (await neverAgreed()); // asked again: an unread list is no "never"
     await endSession();
-    if (neverAgreed) {
+    if (halfMade) {
       const { createSupabaseAdmin } = await import("@/lib/supabase/admin");
       await createSupabaseAdmin().auth.admin.deleteUser(account.session.userId);
     }

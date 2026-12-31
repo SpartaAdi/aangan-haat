@@ -87,7 +87,7 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
               ))}
             </ul>
           </fieldset>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
             <DateField id="on" name="on" label={t("date", { kind })} labelClassName={label} defaultValue={day} min={addDays(today, -7)} max={addDays(today, 90)} required />
             <div className="space-y-1.5">
               <label htmlFor="note" className={label}>{t("jobNote")}</label>

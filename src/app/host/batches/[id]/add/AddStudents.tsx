@@ -50,13 +50,16 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
   const [over, setOver] = useState<{ rows: AddRow[]; live: number; capacity: number } | null>(null);
   const [pending, start] = useTransition();
   // S6c (Aditya, 10 Dec): joined last week, added this week → the classes already held can be marked.
-  const [joined, setJoined] = useState(today);
+  // R5b: null = today, so that a screen left open overnight doesn't add her since yesterday (on the 1st: with a fee for the month before).
+  const [picked, setJoined] = useState<string | null>(null);
+  const joined = picked ?? today;
   const earliest = addDays(today, -60);
   const joinedOk = joined >= earliest && joined <= today;
   const adults = batch.age_band === "adults";
   const boxes = useEarlyWords<HTMLDivElement>((typed) => {
     setText(typed("paste") ?? "");
-    setJoined(typed("joined") || today);
+    const day = typed("joined");
+    setJoined(day && day !== today ? day : null);
   });
 
   // Typing stays instant; the preview catches up a moment later on a slow phone.
@@ -294,7 +297,7 @@ export function AddStudents({ batch, known, today }: { batch: RosterBatch; known
           </div>
         )}
         <section className="mt-2 space-y-1.5" data-testid="joined-field">
-          <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={earliest} max={today} required onValue={(v) => setJoined(v || today)} name="joined" data-testid="joined-date" />
+          <DateField label={t("joinedLabel")} labelClassName="block text-body font-semibold text-ink" value={joined} min={earliest} max={today} required onValue={(v) => setJoined(v || null)} name="joined" data-testid="joined-date" />
           <p className="text-small text-ink-3">{t("joinedHint")}</p>
           {!joinedOk && (
             <p role="alert" className="text-small font-semibold text-warn-ink">

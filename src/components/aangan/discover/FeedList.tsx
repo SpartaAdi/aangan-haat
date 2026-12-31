@@ -1,6 +1,5 @@
 import { Bookmark } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Fragment, type ReactNode } from "react";
 import { saveToggle } from "@/app/(resident)/discover-actions";
 import { ListingCardView, type ListingCardData } from "@/components/aangan/ListingCardView";
 import type { Locale } from "@/i18n/config";
@@ -27,7 +26,6 @@ export async function FeedList({
   back,
   testId = "feed",
   anchors = true,
-  afterTwo,
 }: {
   cards: LiveCard[];
   kids?: Record<string, number>;
@@ -36,8 +34,6 @@ export async function FeedList({
   testId?: string;
   /** false for a second list of the same cards on one screen (Trending): ids must stay unique. */
   anchors?: boolean;
-  /** One row between the cards, after the second (or after the last, when there are fewer). */
-  afterTwo?: ReactNode;
 }) {
   const [t, tl, tw, tr, locale] = await Promise.all([
     getTranslations("discover"),
@@ -77,37 +73,34 @@ export async function FeedList({
   };
   return (
     <ul className="stagger-in space-y-3" data-testid={testId}>
-      {cards.map((c, i) => {
+      {cards.map((c) => {
         const isSaved = saved.has(c.id);
         return (
-          <Fragment key={c.id}>
-            <li id={anchors ? `c-${c.code}` : undefined} data-type={c.type} className="scroll-mt-20">
-              <ListingCardView
-                t={tl}
-                {...toData(c)}
-                testId={anchors ? "feed-card" : "trending-card"}
-                travels={anchors ? c.code : undefined}
-                href={pagePath(c.code, c.name)}
-                saveSlot={
-                  <form action={saveToggle}>
-                    <input type="hidden" name="id" value={c.id} />
-                    <input type="hidden" name="code" value={c.code} />
-                    <input type="hidden" name="back" value={back} />
-                    <button
-                      type="submit"
-                      aria-pressed={isSaved}
-                      aria-label={isSaved ? tl("saved") : tl("save")}
-                      data-testid="save-heart"
-                      className="pressable grid size-11 place-items-center rounded-pill text-ink-2"
-                    >
-                      <Bookmark className={isSaved ? "size-6 fill-brand text-brand" : "size-6"} aria-hidden />
-                    </button>
-                  </form>
-                }
-              />
-            </li>
-            {afterTwo && i === Math.min(1, cards.length - 1) && <li>{afterTwo}</li>}
-          </Fragment>
+          <li key={c.id} id={anchors ? `c-${c.code}` : undefined} data-type={c.type} className="scroll-mt-20">
+            <ListingCardView
+              t={tl}
+              {...toData(c)}
+              testId={anchors ? "feed-card" : "trending-card"}
+              travels={anchors ? c.code : undefined}
+              href={pagePath(c.code, c.name)}
+              saveSlot={
+                <form action={saveToggle}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="code" value={c.code} />
+                  <input type="hidden" name="back" value={back} />
+                  <button
+                    type="submit"
+                    aria-pressed={isSaved}
+                    aria-label={isSaved ? tl("saved") : tl("save")}
+                    data-testid="save-heart"
+                    className="pressable grid size-11 place-items-center rounded-pill text-ink-2"
+                  >
+                    <Bookmark className={isSaved ? "size-6 fill-brand text-brand" : "size-6"} aria-hidden />
+                  </button>
+                </form>
+              }
+            />
+          </li>
         );
       })}
     </ul>

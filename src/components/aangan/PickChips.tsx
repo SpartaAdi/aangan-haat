@@ -88,7 +88,8 @@ export function DayChips({ label, days, value, min, max, onDay, later }: { label
       <div ref={chips} className={later ? "snap-row -mx-4 flex items-center scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5 empty:hidden" : "flex flex-wrap gap-2"} data-testid="day-chips">
         {days.length > 0 && (
           <Pick
-            key={own ? "own" : "chips"}
+            // A new day moves the row on: it starts again, so the day the screen names is also the one the form sends.
+            key={own ? "own" : days[0]!.d}
             row={!!later}
             name="date"
             value={own ? "" : value}

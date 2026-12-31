@@ -1,4 +1,5 @@
 import { DateField } from "@/components/aangan/DateField";
+import { SafeForm } from "@/components/aangan/KeepForm";
 import type { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { input, label } from "../ui";
@@ -8,7 +9,7 @@ type T = Awaited<ReturnType<typeof getTranslations<"food">>>;
 /** Skip (one date) or pause (from–to). Shared by the seller here and the subscriber in My classes. */
 export function NoticeFields({ action, subs, today, t, submit }: { action: (f: FormData) => Promise<void>; subs: { id: string; name: string }[]; today: string; t: T; submit: string }) {
   return (
-    <form action={action} className="mt-3 space-y-3" data-testid="notice-form">
+    <SafeForm action={action} failed={t("tiffinErr.save")} className="mt-3 space-y-3" data-testid="notice-form">
       {subs.length === 1 ? (
         <input type="hidden" name="sub" value={subs[0]!.id} />
       ) : (
@@ -38,6 +39,6 @@ export function NoticeFields({ action, subs, today, t, submit }: { action: (f: F
       <Button type="submit" className="w-full" data-testid="notice-save">
         {submit}
       </Button>
-    </form>
+    </SafeForm>
   );
 }

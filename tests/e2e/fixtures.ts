@@ -5,7 +5,9 @@
  * `browser.newContext()`) is watched. When a test times out, the requests still in flight (method + URL + how long)
  * are printed to the log and attached to the report, so a page that never finishes loading names what it waits for.
  */
+import path from "node:path";
 import { test as base, type BrowserContext, type Request } from "@playwright/test";
+import { photosWait } from "./helpers";
 
 export * from "@playwright/test";
 
@@ -41,7 +43,14 @@ export function openRequests(contexts: BrowserContext[] = current): string[] {
   return rows.sort((a, b) => a[0] - b[0]).map(([, s]) => s);
 }
 
-export const test = base.extend<{ _openRequests: void }, { _watchContexts: void }>({
+/**
+ * R5b · These files send photos and expect them to wait for Aditya. host-page.spec.ts turns that switch for the whole app
+ * for some seconds; J8 (@critical) met it on 31 Dec 2026 and found its photos live. So neither runs during the other.
+ * A new file that sends photos through the app belongs in this list.
+ */
+const SENDS_PHOTOS = ["journey-admin", "journey-class-host", "journey-kitchen", "journey-privacy", "journey-work", "r4a-live", "r4a-setup", "r5-gaps"];
+
+export const test = base.extend<{ _openRequests: void; _photosWait: void }, { _watchContexts: void }>({
   _watchContexts: [
     async ({ browser }, use) => {
       const newContext = browser.newContext.bind(browser);
@@ -80,5 +89,13 @@ export const test = base.extend<{ _openRequests: void }, { _watchContexts: void 
       current = [];
     },
     { auto: true },
+  ],
+  _photosWait: [
+    async ({}, use, testInfo) => {
+      const done = SENDS_PHOTOS.includes(path.basename(testInfo.file, ".spec.ts")) ? await photosWait() : undefined;
+      await use();
+      done?.();
+    },
+    { auto: true, timeout: 420_000 }, // its own limit: waiting for the switch doesn't use up the test's time
   ],
 });

@@ -123,7 +123,7 @@ None of these blocks a job, leaks data or gets money wrong. Nothing was changed.
 | Milestones | host/ratings, a screen of its own opened from This month (plan: inside it). NOT AS PLANNED (Hindi): "माइलस्टोन" (hi.json:3506, 3522); plan: अब तक | s13e-trust › S13e-4, S13e-8, S13e-11 · lib/trust/rules.test.ts | PROVEN |  |
 | [S] Openings of the page in 7 days | Yes | poster › poster scan, the host's own scan · pgTAP s4b_page_opens | PROVEN |  |
 | Tips / सुझाव | Yes | s13a-helpers › tips · calm-tip › T-1, T-2, T-3 · s-ia-more › 1 · pgTAP s13a:173-199 | PROVEN |  |
-| Ideas to start something new | Yes | onboarding › "Run something from home?" on Home · s9c-profile (128-131) · s9-ideas › S9-15, S9-16, S9-17 | PARTLY | The card on "Learn for hosts" is opened by no test |
+| Ideas to start something new | Yes | onboarding › "Run something from home?" on Home · r5b-home › R5b-1 (its place, below the last listing) · s9c-profile (128-131) · s9-ideas › S9-15, S9-16, S9-17 | PARTLY | The card on "Learn for hosts" is opened by no test |
 | Second and third page, switching | Yes | pages › 1, 2, 4, 5, 7 · phone-pages › C9, U2, X2 to X5 · r2a-today › R2a-6 | PROVEN |  |
 | [S] Ratings from parents (admin Off) | Yes | s13e-trust › S13e-1 to 6, 9, 11 (@critical but 9) · pgTAP s13e_trust | PROVEN |  |
 | [S] Recommendations (admin Off) | Yes | s13e-trust › S13e-1, 2, 7 (@critical) | PROVEN |  |

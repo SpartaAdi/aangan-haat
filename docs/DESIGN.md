@@ -160,7 +160,7 @@ Button (primary / secondary / ghost / whatsapp-green `#13804A` (white text 5:1; 
 - **An iPhone draws a page before its code has arrived** only when the page holds a picture larger than 32 px. The root layout therefore holds one invisible 40 px drawing. Don't remove it: without it, sign-in and every host's page stay white on a slow connection (test R3a-12).
 
 ### 5.1 to 5.3 Gone with R3a
-Welcome cards (S-01), "What brings you here?" (S-02) and the resident's three questions (S-03). What replaced them: the listings themselves, "Run something from home?" (`HostRow`) after the second card on Home, the chips and filters, and the optional tower on the name screen.
+Welcome cards (S-01), "What brings you here?" (S-02) and the resident's three questions (S-03). What replaced them: the listings themselves, "Run something from home?" (`HostRow`; since 31 Dec 2026 one full-width strip on light violet, `brand-tint`, below the last listing and above "Need help?", on phone and laptop, never between the cards), the chips and filters, and the optional tower on the name screen.
 
 ### 5.4 Becoming a host (R4a, 27 Dec 2026): build first, sign in to save
 One question per screen, "Step X of Y", the page growing on top. 8 steps, food 9. Taps for a class host, counted by test R4a-20: 27.

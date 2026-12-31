@@ -84,6 +84,27 @@ describe("synonyms", () => {
     expect(expandQuery("x", labels)).toEqual({ words: [], categories: [] });
     expect(expandQuery("a".repeat(500), labels).words.every((w) => w.length <= 80)).toBe(true);
   });
+  it("R5b · everyday words find food: what you type for tonight's dinner names no category", () => {
+    for (const q of ["food", "Food!", "khana", "dinner", "lunch", "tiffin", "thali", "home food tonight", "ghar ka khana", "खाना", "घर का खाना", "डिनर", "आज का खाना"])
+      expect(expandQuery(q, labels).categories, q).toContain("healthy_meals");
+    expect(expandQuery("food", labels).categories).toEqual(expect.arrayContaining(["cakes_bakes", "pickles", "snacks", "tiffin"]));
+    // "classes" alone means all of them, "dance classes" only dance.
+    expect(expandQuery("classes", labels).categories).toEqual(expect.arrayContaining(["dance", "chess"]));
+    expect(expandQuery("dance classes", labels).categories).toEqual(["dance"]);
+    expect(expandQuery("swimming class", labels).categories).toEqual([]);
+    // Only what was asked for: no food for dance, no dance for food.
+    expect(expandQuery("dance", labels).categories).not.toContain("healthy_meals");
+    expect(expandQuery("cake", labels).categories).not.toContain("healthy_meals");
+    expect(expandQuery("ghar ka khana", labels).categories).not.toContain("dance");
+  });
+  it("R5b · small words are not searched for: \"ka\" is inside Kathak, \"for\" is in every text", () => {
+    expect(expandQuery("ghar ka khana", labels).words).not.toContain("ka");
+    expect(expandQuery("घर का खाना", labels).words).not.toContain("का");
+    expect(expandQuery("yoga for adults", labels).words).not.toContain("for");
+    expect(expandQuery("home food tonight", labels).words).not.toEqual(expect.arrayContaining(["home"]));
+    expect(expandQuery("PT", labels).words).toEqual(["pt"]);
+    expect(expandQuery("home decor", labels).categories).toContain("crafts_decor");
+  });
 });
 
 describe("feed", () => {

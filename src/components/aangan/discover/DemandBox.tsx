@@ -1,14 +1,14 @@
-import { Lightbulb, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { demandSend } from "@/app/(resident)/discover-actions";
+import { SafeForm } from "../KeepForm";
 
 /**
  * S9c A-2 · "Didn't find it?" — the one way to ask, shown only when a search finds nothing (the old "What are you
  * looking for?" box on Home is gone; there is one search box). One button sends the words the person searched for,
  * through the same demand_add flow as before: signed in, 5 a day, scrubbed in SQL before storage, raw text admin-only,
  * public terms only when ≥ 2 people asked. Guests sign in first and come back to this step with the words kept.
- * Plain server form: no JS. The S9b privacy line stays visible at this step.
+ * A server form that works before any JS; without a network it says so and stays (SafeForm). The S9b privacy line stays visible at this step.
  */
 export async function DemandBox({ back, text, asked }: { back: string; /** The searched words (already trimmed, ≤ 80). */ text: string; asked?: string }) {
   const t = await getTranslations("discover");
@@ -21,7 +21,7 @@ export async function DemandBox({ back, text, asked }: { back: string; /** The s
           {t("askThanks")}
         </p>
       ) : (
-        <form action={demandSend} className="mt-3">
+        <SafeForm action={demandSend} failed={t("askError")} className="mt-3">
           <input type="hidden" name="back" value={back} />
           <input type="hidden" name="text" value={text} data-testid="demand-text" />
           <p className="text-small text-ink-3">
@@ -42,19 +42,8 @@ export async function DemandBox({ back, text, asked }: { back: string; /** The s
           ) : asked === "error" ? (
             <p role="alert" className="mt-2 text-small text-danger">{t("askError")}</p>
           ) : null}
-        </form>
+        </SafeForm>
       )}
     </section>
-  );
-}
-
-/** A-4b: the secondary "Start one yourself" link in Home's empty states and search with no results. */
-export async function StartOwnLink() {
-  const t = await getTranslations("discover");
-  return (
-    <Link href="/ideas" prefetch={false} className="pressable inline-flex min-h-11 items-center justify-center gap-2 text-body font-semibold text-brand underline underline-offset-4" data-testid="start-own">
-      <Lightbulb className="size-5 shrink-0" aria-hidden />
-      {t("startOwn")}
-    </Link>
   );
 }

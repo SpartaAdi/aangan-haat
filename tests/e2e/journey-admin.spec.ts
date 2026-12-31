@@ -60,6 +60,9 @@ test("J8 · admin: a photo and a flat paper go back with a reason, both come aga
   await untilLive(p.getByTestId("photo-input"));
   await p.getByTestId("photo-input").setInputFiles((await twoPhotos(p))[1]!);
   await expect.poll(() => sql(`select count(*) from public.business_photo where business_id = '${id}' and status = 'pending'`), { timeout: 20_000 }).toBe("1");
+  // R5b: she sees it herself, and the screen is done with its fresh look. Leaving in the middle of it, WebKit drops that
+  // request and Next.js answers by opening this screen again, over the next address.
+  await expect(p.locator('[data-testid="photo-item"][data-status="pending"]')).toHaveCount(1, { timeout: 20_000 });
   await p.goto("/profile/flat");
   await expect(p.getByText("the document wasn't clear enough to read")).toBeVisible();
   await untilLive(p.locator("form"));

@@ -1,5 +1,6 @@
 import { DateField } from "@/components/aangan/DateField";
 import { getLocale, getTranslations } from "next-intl/server";
+import { SafeForm } from "@/components/aangan/KeepForm";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function AwayPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { supabase, page } = await chosenCatalogPage("/host/catalog/away");
-  const [t, locale, mine, sp] = await Promise.all([getTranslations("catalog"), getLocale() as Promise<Locale>, loadCatalogMine(supabase, page.id), searchParams]);
+  const [t, tf, locale, mine, sp] = await Promise.all([getTranslations("catalog"), getTranslations("food"), getLocale() as Promise<Locale>, loadCatalogMine(supabase, page.id), searchParams]);
   const today = indiaToday();
   return (
     <>
@@ -32,11 +33,11 @@ export default async function AwayPage({ searchParams }: { searchParams: Promise
             {t("awayOn", { date: dayMonth(mine.away_until, locale as Locale) })}
           </p>
         )}
-        <form action={setAway} className="space-y-3">
+        <SafeForm action={setAway} failed={tf("dropErr.save")} className="space-y-3">
           <input type="hidden" name="page" value={page.id} />
           <DateField id="until" name="until" label={t("awayUntil")} labelClassName={label} min={today} max={addDays(today, 90)} defaultValue={mine.away_until ?? addDays(today, 1)} required data-testid="away-date" />
           <Button type="submit" data-testid="away-save">{t("awaySave")}</Button>
-        </form>
+        </SafeForm>
         {mine.away_until && (
           <form action={setAway}>
             <input type="hidden" name="page" value={page.id} />

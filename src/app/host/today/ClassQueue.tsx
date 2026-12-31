@@ -105,7 +105,7 @@ export async function ClassLead({ queue, notes, several, locale }: { queue: Queu
       data-testid="today-batch"
       data-lead="1"
       title={
-        <Link href={batchHref(r)} prefetch={false} aria-label={t("changeLabel", { batch: r.name })} className="pressable flex min-h-11 items-center justify-between gap-3" data-testid="lead-batch">
+        <Link href={batchHref(r)} prefetch={false} className="pressable flex min-h-11 items-center justify-between gap-3" data-testid="lead-batch">
           <LeadTitle small={r.name.length > 24}>{r.name}</LeadTitle>
           <span className="inline-flex shrink-0 items-center gap-0.5 rounded-pill border-[1.5px] border-white/40 py-1 pr-1.5 pl-3 text-small font-bold">
             {t("change")}
