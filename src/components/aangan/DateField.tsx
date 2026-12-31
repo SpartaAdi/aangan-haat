@@ -63,6 +63,12 @@ export function DateField({
   const changed = useRef(false);
   const ready = useSyncExternalStore(never, () => true, () => false);
   const [own, setOwn] = useState(defaultValue);
+  // R5b · a form left open overnight offered yesterday. Its day moves on with the screen (src/lib/visit.ts, newDay), unless somebody chose one.
+  const [offered, setOffered] = useState(defaultValue);
+  if (offered !== defaultValue) {
+    setOffered(defaultValue);
+    if (own === offered) setOwn(defaultValue);
+  }
   const [open, setOpen] = useState(false);
   const day = value ?? own;
   const today = open ? indiaToday() : "";

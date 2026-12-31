@@ -8,10 +8,15 @@
 #   4. SWAP=/tmp/swap npx playwright test -c scripts/probes/old-copy/playwright.config.ts --project="Pixel 5"
 set -u
 NEW=$PWD; OLD=$(cd "$OLD" && pwd); mkdir -p "$SWAP"; rm -f "$SWAP"/*; PID=
+up() { curl -fs http://localhost:3300/signin 2>/dev/null; }
+# The server itself is stopped (exec: no shell in between), and a version counts as live only when its own build answers.
+# Without both, the old one kept the port, the new one died of it, and the probe was green without any release (31 Dec 2026).
 run() {
-  [ -n "$PID" ] && kill "$PID" 2>/dev/null; sleep 1
-  cd "$1" && node_modules/.bin/next start -p 3300 > "$SWAP/server.log" 2>&1 & PID=$!
-  for _ in $(seq 60); do curl -fs -o /dev/null http://localhost:3300/signin && break; sleep 0.3; done
+  if [ -n "$PID" ]; then kill "$PID"; wait "$PID" 2>/dev/null; fi
+  if up > /dev/null; then echo "swap: something else answers on :3300" >&2; exit 1; fi
+  (cd "$1" && exec node node_modules/next/dist/bin/next start -p 3300) > "$SWAP/server.log" 2>&1 & PID=$!
+  for _ in $(seq 60); do up | grep -qF "$(cat "$1/.next/BUILD_ID")" && return; sleep 0.3; done
+  echo "swap: the build in $1 never answered" >&2; kill "$PID"; exit 1
 }
 run "$OLD"; touch "$SWAP/old"
 while [ ! -f "$SWAP/stop" ]; do

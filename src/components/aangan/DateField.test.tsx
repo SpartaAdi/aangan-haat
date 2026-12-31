@@ -79,4 +79,23 @@ describe("the date box (R1 · G.5)", () => {
     fireEvent.click(box());
     expect(days()).toEqual([]);
   });
+
+  // R5b: a form left open overnight. The screen asks for itself again in the morning and comes with the new day.
+  it("moves on with the day the screen offers, but never away from a day somebody chose", () => {
+    const form = (day: string) => (
+      <NextIntlClientProvider locale="en" messages={en} timeZone="Asia/Kolkata">
+        <DateField label="From" name="from" defaultValue={day} required />
+      </NextIntlClientProvider>
+    );
+    const { container, rerender } = render(form("2026-12-24"));
+    const value = () => container.querySelector<HTMLInputElement>('input[type="date"]')!.value;
+    rerender(form("2026-12-25"));
+    expect(value()).toBe("2026-12-25");
+    expect(box()).toHaveTextContent("Fri, 25 Dec");
+    fireEvent.click(box());
+    fireEvent.click(screen.getAllByTestId("date-day")[3]!);
+    expect(value()).toBe("2026-12-27");
+    rerender(form("2026-12-26"));
+    expect(value()).toBe("2026-12-27");
+  });
 });

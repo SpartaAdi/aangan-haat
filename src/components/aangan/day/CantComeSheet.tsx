@@ -211,8 +211,10 @@ function Row({ kind, icon, text, sub, busy, onPick }: { kind: NoticeKind; icon: 
 /** From and To (today … 60 days), how many of the child's own classes that covers, and why. */
 function Leave({ p, open, onOpenChange, busy, retry, onSend }: { p: Ask; open: boolean; onOpenChange: (o: boolean) => void; busy: boolean; retry: ReactNode; onSend: (n: Note) => void }) {
   const t = useTranslations("parentClass");
-  const [from, setFrom] = useState(p.today);
-  const [to, setTo] = useState(p.today);
+  // null = today, also when the day changes while the sheet stands open (R5b).
+  const [pickedFrom, setFrom] = useState<string | null>(null);
+  const [pickedTo, setTo] = useState<string | null>(null);
+  const [from, to] = [pickedFrom ?? p.today, pickedTo ?? p.today];
   const [reason, setReason] = useState<Reason | null>(null);
   const ok = leaveValid(from, to, p.today);
   return (
