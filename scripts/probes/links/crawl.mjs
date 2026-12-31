@@ -16,9 +16,9 @@ const { states } = JSON.parse(readFileSync(file, "utf8"));
 
 // Words that only a switched-on tool may put on a screen.
 const WORDS = {
-  events: /\b(Your events|Coming up at|Add an event|I'm coming)\b/,
+  events: /\b(Your events|Winter dance evening|Terrace rehearsal|Add an event|I'm coming|Ask for the clubhouse|You're going)\b/,
   competitions: /\b(competition|certificate)\b/i,
-  levels_badges: /\b(Levels and badges|Levels|Badges)\b/,
+  levels_badges: /\b(Levels and badges|Levels|Badges|progress)\b/,
   families_campaigns: /\b(Families list|Offer text)\b/,
   ratings: /\b(Rate this|Ratings|Your stars)\b|★/,
   recommendations: /\b(neighbours? recommend|Recommend)\b/,
@@ -81,6 +81,10 @@ async function walk(who, off) {
       }
       return { words: clean(document.body.innerText), hollow, links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")) };
     });
+    // The content of a screen arrives hidden and takes the place of its frame a moment later. Read before that, a host's
+    // screen has links but no words, and every "nothing found" is worth nothing (R5b: only "proof" showed it).
+    const whole = () => page.waitForFunction(() => document.readyState !== "loading" && !document.querySelector('[hidden][id^="S:"]'), null, { timeout: 5000 });
+    await whole().catch(whole).catch(() => bad.push(`${who}: ${url} never shows its content`));
     // A redirect that comes after the page has begun arrives as a second load.
     const at = await read().catch(async () => (await page.waitForLoadState("load"), read()));
     const status = r?.status?.();
