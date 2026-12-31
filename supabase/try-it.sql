@@ -29,6 +29,7 @@ end $$;
 
 set local client_min_messages = warning; -- it would name fifty tables
 truncate public.business, public.demand_request, public.help_request, public.grievance, public.idea, public.host_extra, private.rate_hit, private.updates_seen cascade;
+set local client_min_messages = notice; -- from here on it speaks again: "Ready …" or "NOBODY HAS SIGNED IN YET …" (R5b: it stayed silent)
 delete from auth.users where email like '%@example.invalid';
 
 -- The four SAMPLE hosts of every preview.
