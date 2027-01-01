@@ -26,7 +26,7 @@ Everything is in `docs/plans/fable/`.
 By a script that taps (`proto.mjs`, on this machine only, not in the repo): the six tasks of `TRY-IT.md`, set-up of a new host to "Sent for checking", finding a student, a tool switched on, a trial without a child on file, a food order sheet, every still screen, the "new ideas". 71 screens per run, each checked for sideways scroll, anything outside the screen, and tap targets under 44 px.
 - English 390 px · **Hindi, Bigger text, 320 px** · very full data, Bigger text, 320 px · long names, Hindi · computer width: **0 script errors, 0 failed steps, 0 layout findings, 0 English words left in Hindi** in the last runs.
 - With nothing in it: the screens that can exist are right (empty Today, Students, Fees, Home, My classes); the steps that need data can't run, as expected.
-- Looked at by eye: about 120 of the screenshots, in contact sheets.
+- Looked at by eye: about 100 of the screenshots, in contact sheets.
 - **Not tested:** a real phone · Safari's engine · a screen reader · the link inside the Claude app (this machine can't open claude.ai) · the Hindi by a native reader (fixed sentences are copied from `messages/hi.json`; the rest is my wording).
 
 ## What a fresh session does next
