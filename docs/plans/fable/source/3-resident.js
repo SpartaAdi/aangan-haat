@@ -75,7 +75,10 @@ SCREENS.page = (id) => {
     body = `<h2>${L("Prices")}</h2>${p.items.map((m) => `<div class="batch"><div class="r1"><b>${esc(L(m.n))}</b><span><b class="num" style="font-size:1.15rem">${rs(m.p)}</b> <span class="quiet">${L(m.u)}</span></span></div></div>`).join("")}${photos}<h2>${L("About")}</h2><p>${esc(L(p.about))}</p>`;
     cta = `${btn("bw", "wa", L("Ask on WhatsApp"), { ic: "chat" })}<div class="fine">${L("You pay {name} directly.", { name: p.host })}</div>`;
   }
-  return { html: `${sign(p, { cls: "bleed" + (S.fromLink ? " hang" : ""), bar })}${body}<div class="cta">${cta}</div>`, tab: S.role === "link" ? null : "home" };
+  const tail = `<p class="quiet" style="margin-top:1.4rem">${L("On Aangan since {m}", { m: "Dec 2026" })}${p.kind === "class" ? dot + L("{n} classes held", { n: 60 }) : ""}</p>
+    ${p.kind === "class" && !own ? `<button class="link" data-a="wa">${ic("chat")}${L("Ask {h} on WhatsApp", { h: p.host })}</button>` : ""}
+    <p class="quiet" style="margin:.4rem 0 1rem">${["Report this page", "Terms", "Privacy", "Complaints"].map((x) => `<span style="text-decoration:underline;text-underline-offset:3px">${L(x)}</span>`).join(dot)}</p>`;
+  return { html: `${sign(p, { cls: "bleed" + (S.fromLink ? " hang" : ""), bar })}${body}${tail}<div class="cta">${cta}</div>`, tab: S.role === "link" ? null : "home" };
 };
 const CONSENT = "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this trial. Attendance is kept only if we join. I can remove us any time.";
 const CONSENT_CLASS = "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this class. Attendance is deleted 90 days after {child} leaves the class. I can remove us any time.";

@@ -841,7 +841,15 @@ const HI = {
 "Admissions open": "एडमिशन चालू हैं",
 "Cooking this week": "इस हफ़्ते बन रहा है",
 "Aangan": "Aangan",
-"How did they pay?": "पैसे कैसे मिले?"
+"How did they pay?": "पैसे कैसे मिले?",
+"On Aangan since {m}": "Aangan पर {m} से",
+"{n} classes held": "{n} क्लास हुईं",
+"Ask {h} on WhatsApp": "{h} से WhatsApp पर पूछें",
+"Report this page": "इस पेज की शिकायत करें",
+"Terms": "शर्तें",
+"Privacy": "प्राइवेसी",
+"Complaints": "शिकायतें",
+"Dec 2026": "दिस॰ 2026"
 };
 
 /* F1 prototype · core: words, sample data, signs, small parts, the shell. Invented names only. */
@@ -1079,7 +1087,7 @@ SCREENS.attend = () => {
   const one = kids.some((k) => k.n.length > 14);
   const cell = (k) => { const m = D.mark[k.n], ask = !D.allMarked && S.undo && S.undo.kid === k.n && m === "a";
     const one1 = `<button class="kidb ${m || ""}" data-a="mark" data-v="${esc(k.n)}"><span class="dot">${m === "a" ? ic("x", "sm") : m === "p" ? ic("check", "sm") : esc(k.n[0])}</span><span class="nn">${esc(k.n)}${m ? `<span class="ss">${m === "a" ? L("Absent") + (D.why[k.n] ? dot + L(D.why[k.n]) : "") : L("Present")}</span>` : ""}</span></button>`;
-    return ask ? `<div class="whyrow">${one1}<div class="chips"><span class="quiet">${L("Why?")}</span>${["Sick", "Travel", "Other"].map((w) => chip("why", w, L(w), D.why[k.n] === w)).join("")}</div></div>` : one1; };
+    return ask && S.ideas ? `<div class="whyrow">${one1}<div class="chips"><span class="quiet">${L("Why?")}</span>${["Sick", "Travel", "Other"].map((w) => chip("why", w, L(w), D.why[k.n] === w)).join("")}</div></div>` : one1; };
   const foot = D.allMarked || !kids.length ? "" : `<div class="foot">${btn("b1", "markrest", L("Mark other {n} present", { n: c.n }), { ic: "check", dis: !c.n })}</div>`;
   const done = D.allMarked ? `${stamp(L("All marked"), L("{p} present · {a} absent", c))}${c.a ? btn("bw", "wa", L("Tell {n} absent parents", { n: c.a }), { ic: "chat" }) : ""}<div style="height:.5rem"></div>${btn("b2", "tab", L("Back to Today"), { arg: "today" })}<p class="quiet" style="text-align:center;margin:.9rem 0 .4rem">${L("Wrong mark? Tap the name.")}</p>` : "";
   const html = `${topBar(D.batches[0].n, { back: 1 })}${done}
@@ -1309,7 +1317,10 @@ SCREENS.page = (id) => {
     body = `<h2>${L("Prices")}</h2>${p.items.map((m) => `<div class="batch"><div class="r1"><b>${esc(L(m.n))}</b><span><b class="num" style="font-size:1.15rem">${rs(m.p)}</b> <span class="quiet">${L(m.u)}</span></span></div></div>`).join("")}${photos}<h2>${L("About")}</h2><p>${esc(L(p.about))}</p>`;
     cta = `${btn("bw", "wa", L("Ask on WhatsApp"), { ic: "chat" })}<div class="fine">${L("You pay {name} directly.", { name: p.host })}</div>`;
   }
-  return { html: `${sign(p, { cls: "bleed" + (S.fromLink ? " hang" : ""), bar })}${body}<div class="cta">${cta}</div>`, tab: S.role === "link" ? null : "home" };
+  const tail = `<p class="quiet" style="margin-top:1.4rem">${L("On Aangan since {m}", { m: "Dec 2026" })}${p.kind === "class" ? dot + L("{n} classes held", { n: 60 }) : ""}</p>
+    ${p.kind === "class" && !own ? `<button class="link" data-a="wa">${ic("chat")}${L("Ask {h} on WhatsApp", { h: p.host })}</button>` : ""}
+    <p class="quiet" style="margin:.4rem 0 1rem">${["Report this page", "Terms", "Privacy", "Complaints"].map((x) => `<span style="text-decoration:underline;text-underline-offset:3px">${L(x)}</span>`).join(dot)}</p>`;
+  return { html: `${sign(p, { cls: "bleed" + (S.fromLink ? " hang" : ""), bar })}${body}${tail}<div class="cta">${cta}</div>`, tab: S.role === "link" ? null : "home" };
 };
 const CONSENT = "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this trial. Attendance is kept only if we join. I can remove us any time.";
 const CONSENT_CLASS = "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this class. Attendance is deleted 90 days after {child} leaves the class. I can remove us any time.";

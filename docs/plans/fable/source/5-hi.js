@@ -530,5 +530,13 @@ const HI = {
 "Admissions open": "एडमिशन चालू हैं",
 "Cooking this week": "इस हफ़्ते बन रहा है",
 "Aangan": "Aangan",
-"How did they pay?": "पैसे कैसे मिले?"
+"How did they pay?": "पैसे कैसे मिले?",
+"On Aangan since {m}": "Aangan पर {m} से",
+"{n} classes held": "{n} क्लास हुईं",
+"Ask {h} on WhatsApp": "{h} से WhatsApp पर पूछें",
+"Report this page": "इस पेज की शिकायत करें",
+"Terms": "शर्तें",
+"Privacy": "प्राइवेसी",
+"Complaints": "शिकायतें",
+"Dec 2026": "दिस॰ 2026"
 };

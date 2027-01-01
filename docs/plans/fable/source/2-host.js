@@ -35,7 +35,7 @@ SCREENS.attend = () => {
   const one = kids.some((k) => k.n.length > 14);
   const cell = (k) => { const m = D.mark[k.n], ask = !D.allMarked && S.undo && S.undo.kid === k.n && m === "a";
     const one1 = `<button class="kidb ${m || ""}" data-a="mark" data-v="${esc(k.n)}"><span class="dot">${m === "a" ? ic("x", "sm") : m === "p" ? ic("check", "sm") : esc(k.n[0])}</span><span class="nn">${esc(k.n)}${m ? `<span class="ss">${m === "a" ? L("Absent") + (D.why[k.n] ? dot + L(D.why[k.n]) : "") : L("Present")}</span>` : ""}</span></button>`;
-    return ask ? `<div class="whyrow">${one1}<div class="chips"><span class="quiet">${L("Why?")}</span>${["Sick", "Travel", "Other"].map((w) => chip("why", w, L(w), D.why[k.n] === w)).join("")}</div></div>` : one1; };
+    return ask && S.ideas ? `<div class="whyrow">${one1}<div class="chips"><span class="quiet">${L("Why?")}</span>${["Sick", "Travel", "Other"].map((w) => chip("why", w, L(w), D.why[k.n] === w)).join("")}</div></div>` : one1; };
   const foot = D.allMarked || !kids.length ? "" : `<div class="foot">${btn("b1", "markrest", L("Mark other {n} present", { n: c.n }), { ic: "check", dis: !c.n })}</div>`;
   const done = D.allMarked ? `${stamp(L("All marked"), L("{p} present · {a} absent", c))}${c.a ? btn("bw", "wa", L("Tell {n} absent parents", { n: c.a }), { ic: "chat" }) : ""}<div style="height:.5rem"></div>${btn("b2", "tab", L("Back to Today"), { arg: "today" })}<p class="quiet" style="text-align:center;margin:.9rem 0 .4rem">${L("Wrong mark? Tap the name.")}</p>` : "";
   const html = `${topBar(D.batches[0].n, { back: 1 })}${done}
