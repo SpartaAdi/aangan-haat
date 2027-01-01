@@ -120,3 +120,28 @@ describe("S4b links", () => {
     expect(posterNameSize("a".repeat(30))).toBeLessThan(posterNameSize("a".repeat(20)));
   });
 });
+
+describe("F2 · the poster's line under the code is true for that page", () => {
+  it("promises times and fees, a menu or prices only when the page has them", async () => {
+    const { posterScanKey } = await import("./rules");
+    const none = { batches: 0, dishes: 0, priced: 0 };
+    expect(posterScanKey("class", { ...none, batches: 2 })).toBe("scanClass");
+    expect(posterScanKey("class", none)).toBe("scan");
+    expect(posterScanKey("food", { ...none, dishes: 1 })).toBe("scanFood");
+    expect(posterScanKey("food", none)).toBe("scan");
+    expect(posterScanKey("service", { ...none, priced: 1 })).toBe("scanItems");
+    expect(posterScanKey("made", { ...none, priced: 3 })).toBe("scanItems");
+    expect(posterScanKey("made", none)).toBe("scan");
+    // What another kind of page has never counts: a kitchen with no dish promises no menu because of a batch.
+    expect(posterScanKey("food", { batches: 4, dishes: 0, priced: 9 })).toBe("scan");
+    expect(posterScanKey("class", { batches: 0, dishes: 5, priced: 5 })).toBe("scan");
+    expect(posterScanKey("event", { batches: 1, dishes: 1, priced: 1 })).toBe("scan");
+  });
+
+  it("the drawing on the sign steps down with the name, and the code never goes under 5.6 cm on A5", async () => {
+    const { posterEmblemSize, posterQrSize } = await import("./rules");
+    expect(posterEmblemSize("Priya's Dance")).toBe(13);
+    expect(posterEmblemSize("x".repeat(60))).toBe(8.5);
+    for (const n of [1, 12, 25, 40, 60]) expect((posterQrSize("x".repeat(n)) / 100) * 148, String(n)).toBeGreaterThanOrEqual(56);
+  });
+});

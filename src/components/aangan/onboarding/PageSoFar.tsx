@@ -1,24 +1,18 @@
-import type { CategoryKey } from "@/design/tokens";
-import { cn } from "@/lib/utils";
+import type { BusinessType } from "@/lib/onboarding/catalog";
 import { Dotted } from "../Dotted";
-import { CategoryIcon, categoryClasses } from "../CategoryIcon";
+import { Sign } from "../sign/Sign";
 
 /**
- * "Your page so far": grows on top from screen 2 on. Its height is kept from the start (one line for the name, one for
- * the facts), so nothing below it moves while someone types. A page still called "Mehendi" doesn't say it twice.
+ * "Your page so far": grows on top from screen 2 on. F2: it is her sign, painting itself as she types: the colour and
+ * drawing of her kind of work, her page's own frame (its id is known from the first screen), the name, who and where.
+ * Under it, word for word, the facts a neighbour will read. Its height is kept from the start (one line for the name,
+ * one for the facts), so nothing below it moves while someone types a short name.
  */
-export function PageSoFar({ category, over, name, empty, facts }: { category: CategoryKey; over: string; name: string; empty: string; facts: string[] }) {
-  const c = categoryClasses[category];
+export function PageSoFar({ type, category, seed, over, name, empty, by, facts }: { type: BusinessType; category: string | null; seed: string; over: string; name: string; empty: string; by: string; /** Left out on the name screen: the answers stand right there, and the sign and the box must fit above the keyboard. */ facts?: string[] }) {
   return (
-    <section className="flex items-start gap-3 rounded-card bg-surface p-3 shadow-card" data-testid="page-so-far">
-      <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-chip", c.tint, c.ink)}>
-        <CategoryIcon category={category} className="size-6" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-small leading-tight text-ink-3">{over}</p>
-        <p className={cn("mt-0.5 line-clamp-2 break-words font-display text-h2 leading-snug", name ? "text-ink" : "text-ink-3")}>{name || empty}</p>
-        <p className="min-h-[1.5em] break-words text-small text-ink-2"><Dotted text={facts.filter((f) => f !== name).join(" · ")} /></p>
-      </div>
+    <section data-testid="page-so-far">
+      <Sign type={type} category={category} seed={seed} kind={over} name={name || empty} by={by || "\u00a0"} size="small" className={name ? undefined : "sign--ghost"} testId="so-far-sign" />
+      {facts && <p className="mt-2 min-h-[1.5em] break-words text-small text-ink-2"><Dotted text={facts.filter((f) => f !== name).join(" · ")} /></p>}
     </section>
   );
 }

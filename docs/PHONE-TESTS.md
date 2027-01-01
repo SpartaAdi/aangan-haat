@@ -9,7 +9,7 @@
 
 **How:** eight sittings, about 30 minutes each. Do 1 to 4 first: **a FAIL there stops the launch.** Write **P** or **F** in the last column, or send me only the numbers that failed and what you saw. Throughout: note anything slow, unclear or clumsy (that is old step U13).
 
-**The numbers never change,** so your saved ticks still fit. That is why they jump. "Also ticks off" names older steps that need no visit of their own any more. New in this list: 241 and 242. Next free number: **243**.
+**The numbers never change,** so your saved ticks still fit. That is why they jump. "Also ticks off" names older steps that need no visit of their own any more. New in this list: 241 and 242; **F2 (1 Jan 2027): 243 to 247**, their own short sitting below. Next free number: **248**.
 
 | Sitting | What | Steps | Launch blocker |
 |---|---|---|---|
@@ -21,7 +21,18 @@
 | 6 | A new page, from the first word to live | 6 | 214 and 216 |
 | 7 | Parent, shared phone, Android | 10 | 206 and 237 |
 | 8 | Computer and reading | 3 | L9 |
-| | **Together** | **59** | |
+| F2 | The front door: sign, share picture, poster, name, guest order | 5 | 243 and 245 |
+| | **Together** | **64** | |
+
+## Sitting F2 · The front door (iPhone, a second phone, a printer) · after F2 is live
+
+| Step | Phone | Do | What should happen | P / F |
+|---|---|---|---|---|
+| **243** · new | iPhone, WhatsApp, and a second person | Send yourself the link of a live class page, then of your kitchen page, then of a page with a Hindi name. Look at the pictures in the chat **before** tapping. Then tap one. | Each picture shows that host's own painted sign, in its kind's colour, readable in the chat without opening it, with her photo beside it if she has one. The Hindi name has its letters joined correctly. The page behind the link opens with the same sign on top, her photos directly under it. No flat, no surname, no phone number, no child anywhere. A link you shared before today may still show the old picture: WhatsApp keeps pictures for a while. | |
+| **244** · new | Printer (black and white is fine), a second phone | My page → Poster → **Save or share poster (PDF)** → print on A5 or A4. Hang it up. Scan the code from one step away with the second phone's camera. | One sheet: her sign, the code, one line that says what a scan shows, the address, Aangan Haat with the logo, "Tulip Violet · Sector 69", all on one centre line. No ages, days, times or prices. The scan opens her page at the first try. In black and white every line is still easy to read. *On a test address "Preview — don't print" stands beside the code; on aanganhaat.com it doesn't.* | |
+| **245** · new | Android, signed out, then a phone that never used Aangan | Open a kitchen page from a link. Tap **Order on WhatsApp**. Sign in. | The sign-in screen says whose page the order is for and why it asks. After the code (and, on the new phone, name and the two ticks) you are back on that page with the order sheet open. Nothing is chosen and nothing was sent: WhatsApp opens only after you pick a dish and press the button. | |
+| **246** · new | iPhone, as a host with a live page | My page → the pencil on the sign → change the name → **Save**. Then open an old link to the page and scan an old printed code. Try a name with a flat number in it. | The sign shows the new name on My page and on the page. The old link and the old code still open the page, now at its new address. The name with a flat number is refused with the reason. "Your link and QR code stay the same." stands under the button. | |
+| **247** · new | iPhone, English, then हिं, with Bigger text | Start a new page (Run something from home?) and reach the name step. Type a long name slowly, then delete it. | Her sign stands above the box and paints each letter as she types, in her kind's colour with her tower. No word of a long name breaks in the middle. Typing never stutters. No step, question or tick of the set-up changed. | |
 
 ## Sitting 1 · Getting in (iPhone, then Android) · launch blockers
 

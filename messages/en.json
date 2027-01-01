@@ -87,7 +87,6 @@
     "ages": "Ages {band}",
     "save": "Save",
     "saved": "Saved",
-    "noPhoto": "No photo yet",
     "photoCount": "1/{n}",
     "ratingMixed": "{rating} ★ from {count} students and parents"
   },
@@ -324,7 +323,10 @@
     },
     "or": "or",
     "trialAt": "Trial at",
-    "trialGoes": "Your request goes to {host} once you're signed in."
+    "trialGoes": "Your request goes to {host} once you're signed in.",
+    "orderAt": "Your order at",
+    "requestAt": "Your request to",
+    "orderWhy": "A host's WhatsApp number is shown only after sign-in. Then you are back on this page."
   },
   "code": {
     "emailTitle": "Your email",
@@ -1083,9 +1085,11 @@
     "brand": "Aangan Haat",
     "society": "Tulip Violet · Sector 69",
     "scan": "Scan to see the page",
-    "contact": "Photos, timings and a WhatsApp button are on the page.",
     "orType": "Or type: {url}",
-    "preview": "Preview — don’t print"
+    "preview": "Preview — don’t print",
+    "scanClass": "Scan to see times and fees",
+    "scanFood": "Scan to see the menu",
+    "scanItems": "Scan to see prices"
   },
   "posterScreen": {
     "title": "Poster",
@@ -2631,7 +2635,6 @@
     "pubMenu": "Menu",
     "pubOrder": "Order on WhatsApp",
     "pubOrderNote": "You order on WhatsApp. Pay {name} directly.",
-    "pubSignIn": "Sign in to order",
     "sheetTitle": "Your order",
     "less": "One less {name}",
     "more": "One more {name}",
@@ -2911,7 +2914,6 @@
     "pubAway": "Away until {date}",
     "pubAwayNote": "Requests open again after that date. You pay {name} directly.",
     "pubCta": "{kind, select, service {Request on WhatsApp} other {Order on WhatsApp}}",
-    "pubSignIn": "{kind, select, service {Sign in to request on WhatsApp} other {Sign in to order on WhatsApp}}",
     "pubNote": "Goes to {name} on WhatsApp. You pay {name} directly.",
     "reqTitle": "{kind, select, service {Request on WhatsApp} other {Order on WhatsApp}}",
     "reqNote": "WhatsApp opens with this typed out for {name}.",
@@ -4388,7 +4390,7 @@
     },
     "basicsTitle": "Name and place",
     "what": "What is it?",
-    "nameHint": "Neighbours see this name. Check the spelling: it stays.",
+    "nameHint": "Neighbours see this name. You can change it later.",
     "firstTitle": {
       "class": "Your first batch",
       "food": "Your first item",
@@ -4633,5 +4635,13 @@
       "diwali": "Diwali",
       "christmas": "Christmas"
     }
+  },
+  "pageName": {
+    "title": "Page name",
+    "label": "Name on your sign",
+    "keeps": "Your link and QR code stay the same.",
+    "empty": "Type a name.",
+    "long": "Keep it to {max} letters.",
+    "edit": "Change the name"
   }
 }

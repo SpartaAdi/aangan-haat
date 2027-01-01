@@ -1,4 +1,6 @@
 import { TORAN, toranFlag } from "@/components/aangan/Toran";
+import { SIGN_GOLD } from "@/lib/sign/look";
+import { boardPaths } from "@/lib/sign/paint";
 
 /**
  * Draws the A5 poster on a canvas in the phone (S4b, round 2). The browser shapes Hindi correctly on a
@@ -10,15 +12,26 @@ export type PosterSpec = {
   lang: "en" | "hi";
   brand: string;
   society: string;
-  category: string;
+  /** The kind of work on the sign ("Dance"). */
+  kind: string;
   name: string;
   /** Name size in % of the width (posterNameSize). */
   nameSize: number;
   /** QR size in % of the width (posterQrSize). */
   qrBox: number;
-  place: string;
+  /** The drawing's size on the sign, in % of the width (posterEmblemSize). */
+  emblemSize: number;
+  /** "by Priya · Tower B2": first name and tower or clubhouse, never a flat. */
+  by: string;
+  /** The sign: her kind's colour, her page's frame (0–3) and rule, and the drawing as outlines on a 48 × 48 board. */
+  color: string;
+  frame: number;
+  rule: string;
+  emblem: readonly string[];
+  /** The app's mark as outlines on a 100 × 100 board. */
+  mark: { fill: string; d: string }[];
+  /** What a scan shows; true for this page (posterScanKey). */
   scan: string;
-  contact: string;
   url: string;
   /** "Preview — don't print", or null on Production. */
   preview: string | null;
@@ -27,14 +40,11 @@ export type PosterSpec = {
   qrSize: number;
 };
 
-/** A5 at 300 dpi. Aangan's look since the redesign (R4b): bunting, the violet card of the app's screens, QR black on white. */
+/** A5 at 300 dpi. F2: the host's painted sign on top, everything on one centre line, QR black on white. */
 export const POSTER_PX = { w: 1748, h: 2480 } as const;
 
 export const INK = "#1e1a2b";
 export const INK2 = "#55506a";
-/** The app's lead card and the quiet words on it (globals.css: --color-lead, --color-lead-sub). */
-const LEAD = "#43209f";
-const LEAD_SUB = "#ddd3ff";
 export const LINE = "#eadfd3";
 const PREVIEW_INK = "#a81f27";
 export const BRAND = "#5b2ee0";
@@ -146,7 +156,7 @@ export function drawToran(ctx: Ctx, width: number): number {
 }
 
 /** Every font face the poster needs, including the Devanagari half, before drawing. */
-export const loadPosterFonts = (spec: PosterSpec) => loadFonts([spec.brand, spec.society, spec.category, spec.name, spec.place, spec.scan, spec.contact, spec.preview ?? ""].join(" "));
+export const loadPosterFonts = (spec: PosterSpec) => loadFonts([spec.brand, spec.society, spec.kind, spec.name, spec.by, spec.scan, spec.url, spec.preview ?? ""].join(" "));
 
 /** The app's own fonts for exactly these letters. */
 export async function loadFonts(sample: string): Promise<void> {
@@ -158,7 +168,20 @@ export async function loadFonts(sample: string): Promise<void> {
   await document.fonts.ready;
 }
 
-/** Draws the poster; returns false if it would not fit on the sheet (never expected: posterNameSize). */
+/** Outlines drawn on a `box`-sized board, scaled to `size` pixels with their corner at (x, y). */
+function withBoard(ctx: Ctx, x: number, y: number, size: number, box: number, paint: () => void) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / box, size / box);
+  paint();
+  ctx.restore();
+}
+
+/**
+ * Draws the poster; returns false if it would not fit on the sheet (never expected: posterNameSize).
+ * The same sheet as poster.css, top to bottom on the centre line: the sign, the code, what a scan shows, the short
+ * address, Aangan Haat with its mark, the society.
+ */
 export function drawPoster(canvas: HTMLCanvasElement, spec: PosterSpec): boolean {
   const { w: W, h: H } = POSTER_PX;
   canvas.width = W;
@@ -170,32 +193,56 @@ export function drawPoster(canvas: HTMLCanvasElement, spec: PosterSpec): boolean
 
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
-  const toran = drawToran(ctx, W);
 
   const maxW = 88 * c;
   const gap = 1.6 * c;
   const nameLh = spec.lang === "hi" ? 1.3 : 1.18;
 
-  const brand = textBlock(ctx, { text: spec.brand, font: `700 ${5.4 * c}px ${DISPLAY}`, size: 5.4 * c, lh: 1.1, color: BRAND, width: maxW });
-  const society = textBlock(ctx, { text: spec.society, font: `400 ${3.3 * c}px ${BODY}`, size: 3.3 * c, lh: 1.3, color: INK2, width: maxW });
-  // The card: what it is, the page's name, the tower.
-  const pad = 4.5 * c;
-  const inner = maxW - 2 * pad;
-  const category = textBlock(ctx, { text: spec.category, font: `600 ${4 * c}px ${BODY}`, size: 4 * c, lh: 1.3, color: LEAD_SUB, width: inner });
+  // The sign: the drawing, what it is, the name, the painted rule, who and where.
+  const u = 4.4 * c;
+  const cut = 0.7 * u;
+  const inner = maxW - 12 * c;
+  const emblem = spec.emblemSize * c;
+  const kind = textBlock(ctx, { text: spec.kind, font: `600 ${4.2 * c}px ${BODY}`, size: 4.2 * c, lh: 1.3, color: "#ffffff", width: inner });
   const name = textBlock(ctx, { text: spec.name, font: `700 ${spec.nameSize * c}px ${DISPLAY}`, size: spec.nameSize * c, lh: nameLh, color: "#ffffff", width: inner, balance: true });
-  const place = textBlock(ctx, { text: spec.place, font: `400 ${4.4 * c}px ${BODY}`, size: 4.4 * c, lh: 1.3, color: LEAD_SUB, width: inner });
-  const onCard = [category, name, place];
-  const card: Block = {
-    h: 2 * pad + onCard.reduce((h, b) => h + b.h, 0) + 2 * c,
+  const by = textBlock(ctx, { text: spec.by, font: `600 ${4.4 * c}px ${BODY}`, size: 4.4 * c, lh: 1.3, color: "#ffffff", width: inner });
+  const ruleW = 14 * c;
+  const sign: Block = {
+    h: 4 * c + emblem + 0.8 * c + kind.h + name.h + 1.5 * c + ruleW / 8 + 1.5 * c + by.h + 3.5 * c + cut,
     draw: (top) => {
-      ctx.fillStyle = LEAD;
-      roundRect(ctx, (W - maxW) / 2, top, maxW, card.h, 4.5 * c);
-      ctx.fill();
-      let y = top + pad;
-      for (const b of onCard) {
-        b.draw(y);
-        y += b.h + c;
+      const x = (W - maxW) / 2;
+      const board = boardPaths(maxW, sign.h, u, spec.frame);
+      ctx.save();
+      ctx.translate(x, top);
+      ctx.fillStyle = spec.color;
+      ctx.fill(new Path2D(board.board));
+      ctx.strokeStyle = SIGN_GOLD;
+      for (const line of board.frame) {
+        ctx.lineWidth = line.width;
+        ctx.lineCap = line.round ? "round" : "butt";
+        ctx.setLineDash(line.dash);
+        ctx.stroke(new Path2D(line.d));
       }
+      ctx.restore();
+      let y = top + 4 * c;
+      withBoard(ctx, (W - emblem) / 2, y, emblem, 48, () => {
+        ctx.strokeStyle = SIGN_GOLD;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (const d of spec.emblem) ctx.stroke(new Path2D(d));
+      });
+      y += emblem + 0.8 * c;
+      kind.draw(y);
+      y += kind.h;
+      name.draw(y);
+      y += name.h + 1.5 * c;
+      withBoard(ctx, (W - ruleW) / 2, y, ruleW, 64, () => {
+        ctx.fillStyle = SIGN_GOLD;
+        ctx.fill(new Path2D(spec.rule));
+      });
+      y += ruleW / 8 + 1.5 * c;
+      by.draw(y);
     },
   };
 
@@ -219,26 +266,42 @@ export function drawPoster(canvas: HTMLCanvasElement, spec: PosterSpec): boolean
       for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (spec.qrBits[r * n + col] === "1") ctx.fillRect(ox + col * m, oy + r * m, m, m);
     },
   };
-  const scan = textBlock(ctx, { text: spec.scan, font: `700 ${6 * c}px ${DISPLAY}`, size: 6 * c, lh: 1.2, color: BRAND, width: maxW });
-  const contact = textBlock(ctx, { text: spec.contact, font: `400 ${3.5 * c}px ${BODY}`, size: 3.5 * c, lh: 1.35, color: INK2, width: maxW * 0.9, balance: true });
-  const url = textBlock(ctx, { text: spec.url, font: `400 ${3 * c}px ${BODY}`, size: 3 * c, lh: 1.3, color: INK2, width: maxW, url: true });
+  // Ink, not a colour: these lines must read on any printer.
+  const scan = textBlock(ctx, { text: spec.scan, font: `700 ${6 * c}px ${DISPLAY}`, size: 6 * c, lh: 1.2, color: INK, width: maxW, balance: true });
+  const url = textBlock(ctx, { text: spec.url, font: `400 ${3.4 * c}px ${BODY}`, size: 3.4 * c, lh: 1.3, color: INK2, width: maxW, url: true });
+  // Whose board this is: the app's mark beside its name, then the society.
+  const markSize = 6.4 * c;
+  const brandFont = `700 ${5 * c}px ${DISPLAY}`;
+  const brand: Block = {
+    h: markSize,
+    draw: (top) => {
+      ctx.font = brandFont;
+      const wide = ctx.measureText(spec.brand).width;
+      const x = (W - (markSize + 1.8 * c + wide)) / 2;
+      withBoard(ctx, x, top, markSize, 100, () => {
+        for (const m of spec.mark) {
+          ctx.fillStyle = m.fill;
+          ctx.fill(new Path2D(m.d));
+        }
+      });
+      ctx.fillStyle = INK;
+      ctx.textAlign = "left";
+      ctx.fillText(spec.brand, x + markSize + 1.8 * c, top + markSize / 2);
+      ctx.textAlign = "center";
+    },
+  };
+  const society = textBlock(ctx, { text: spec.society, font: `400 ${3.3 * c}px ${BODY}`, size: 3.3 * c, lh: 1.3, color: INK2, width: maxW });
 
-  const top = [brand, society, card];
-  const bottom = [scan, contact, url];
-  const stackH = (bs: Block[], between: number) => bs.reduce((s, b) => s + b.h, 0) + between * (bs.length - 1);
-  const topH = stackH(top, gap);
-  const bottomH = stackH(bottom, 0.8 * c);
-  const innerTop = toran + c;
+  // From the bottom up: the society, the app, then the two lines under the code.
+  const bottom: [Block, number][] = [[scan, 0.8 * c], [url, 3 * c], [brand, 0.6 * c], [society, 0]];
+  const bottomH = bottom.reduce((sum, [b, after]) => sum + b.h + after, 0);
+  const innerTop = 5 * c;
   const innerBottom = H - 4.5 * c;
-  // The QR stands in the middle of the room between the card and the words under it; that room may shrink to one gap.
-  const room = innerBottom - innerTop - topH - bottomH - qrBox;
+  // The QR stands in the middle of the room between the sign and the words under it; that room may shrink to one gap.
+  const room = innerBottom - innerTop - sign.h - bottomH - qrBox;
   const fits = room >= 2 * gap;
 
-  let y = innerTop;
-  for (const b of top) {
-    b.draw(y);
-    y += b.h + gap;
-  }
+  sign.draw(innerTop);
   const qrTop = innerBottom - bottomH - room / 2 - qrBox;
   qr.draw(qrTop);
   // A preview says so on both sides of the code, in full: it covers no word and no part of the code.
@@ -257,10 +320,10 @@ export function drawPoster(canvas: HTMLCanvasElement, spec: PosterSpec): boolean
       ctx.fillText(spec.preview, 0, 0);
       ctx.restore();
     }
-  y = innerBottom - bottomH;
-  for (const b of bottom) {
+  let y = innerBottom - bottomH;
+  for (const [b, after] of bottom) {
     b.draw(y);
-    y += b.h + 0.8 * c;
+    y += b.h + after;
   }
   return fits;
 }

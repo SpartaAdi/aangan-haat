@@ -48,10 +48,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Never print server-action arguments (they include phone numbers and sign-in codes), even in dev.
   logging: { serverFunctions: false },
+  // F2: the letter shaper (WebAssembly) runs as it is from node_modules; bundling it would lose its .wasm file.
+  serverExternalPackages: ["harfbuzzjs"],
   // The WhatsApp preview picture reads its two fonts from disk at run time.
   // S7c: the legal pages read their text (content/legal/<version>/*.md) from disk at run time.
   outputFileTracingIncludes: {
-    "/og/p/[code]": ["./src/app/og/fonts/*.woff", "./src/app/og/mark.svg"],
+    // F2: and the font with Devanagari plus the shaper's own file, for a Hindi name on the picture.
+    "/og/p/[code]": ["./src/app/og/fonts/*.woff", "./src/app/og/fonts/*.ttf", "./src/app/og/mark.svg", "./node_modules/harfbuzzjs/dist/*"],
     "/terms": ["./content/legal/**/*.md"],
     "/privacy": ["./content/legal/**/*.md"],
     "/contact": ["./content/legal/**/*.md"],

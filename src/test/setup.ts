@@ -4,8 +4,11 @@ import { afterEach } from "vitest";
 
 afterEach(() => cleanup());
 
+// A test that needs no page (`// @vitest-environment node`) has no window: the stand-ins below are for jsdom only.
+const dom = typeof window !== "undefined";
+
 // jsdom lacks matchMedia; components read prefers-reduced-motion / display-mode.
-if (!window.matchMedia) {
+if (dom && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,
@@ -20,6 +23,8 @@ if (!window.matchMedia) {
 }
 
 // jsdom has no pointer capture; Vaul's sheet asks for it on every press.
-Element.prototype.setPointerCapture ??= () => undefined;
-Element.prototype.releasePointerCapture ??= () => undefined;
-Element.prototype.hasPointerCapture ??= () => false;
+if (dom) {
+  Element.prototype.setPointerCapture ??= () => undefined;
+  Element.prototype.releasePointerCapture ??= () => undefined;
+  Element.prototype.hasPointerCapture ??= () => false;
+}

@@ -4,9 +4,12 @@ import QRCode from "qrcode";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 import { hasLocalSupabase, noHorizontalOverflow, returning, settled } from "./helpers";
 import { fastSignIn } from "./fast-signin";
+import { newBatch, newStudent } from "./r2b-seed";
 
 /**
  * S4b · QR code + printable poster + open counts — against the LOCAL Supabase.
+ * F2: the poster is the host's sign, the code, one true line about what a scan shows, the address, Aangan Haat and the
+ * society, on one centre line. No ages, days or times, and still never a phone, a flat, a surname or a child.
  * The QR holds exactly /p/<code>?s=qr (no name part, level Q, quiet zone 4). The poster is ONE A5 page in
  * English and Hindi with the longest allowed name (60 characters, SAMPLE), never shows a phone or flat,
  * and previews carry "Preview — don't print". ?s=qr / ?s=wa are counted once per phone per day, then
@@ -99,19 +102,48 @@ test.describe("S4b · poster + QR", () => {
     await guest.close();
   });
 
-  test("poster: no phone, no flat, no surname; preview mark; 3 cm+ QR; fits at A5", async () => {
+  test("poster: the sign, the code, a true scan line, the address, Aangan Haat, the society; no phone, flat, surname or child; no ages, days or times", async ({ baseURL }) => {
     const p = host.page;
     await p.goto("/host/poster?lang=en");
     const poster = p.getByTestId("poster");
-    const text = await poster.innerText();
-    expect(text).toContain(LONG_EN);
-    expect(text).toContain("Tower B2");
-    expect(text).toContain("Scan to see the page");
-    expect(text).not.toContain("102");
-    expect(text).not.toContain(digits(host.mobile).slice(-4));
-    expect(text).not.toContain("Sharma");
+    // Every piece of text on the sheet, in reading order.
+    const lines = () =>
+      poster.evaluate((el) => {
+        const out: string[] = [];
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent?.trim() && !n.parentElement?.closest("svg")) out.push(n.textContent.trim());
+        return out;
+      });
+    // No batch yet: the line promises only what a scan shows.
+    const address = `Or type: ${new URL(baseURL!).host}/p/${code}`;
+    // Top to bottom (the preview mark stands on both sides of the code).
+    expect(await lines()).toEqual(["Dance", LONG_EN, "by Priya · Tower B2", "Preview — don’t print", "Preview — don’t print", "Scan to see the page", address, "Aangan Haat", "Tulip Violet · Sector 69"]);
+    await expect(p.getByTestId("poster-sign-name")).toHaveText(LONG_EN);
     await expect(p.getByTestId("poster-preview-mark")).toBeVisible(); // not Production
     await expect(p.getByTestId("poster-preview-warn")).toBeVisible();
+
+    // A class with a batch and a child in it: the line may now promise times and fees. They stay on the page: a public
+    // notice doesn't say when children are at a home, and it would go out of date.
+    const batch = newBatch(businessId, "Juniors", { from: "16:30", to: "17:30", fee: 1800 });
+    newStudent(businessId, batch, "Zoravar", { parent: "Parent Oberoi" });
+    await p.reload();
+    await expect(p.getByTestId("poster-scan")).toHaveText("Scan to see times and fees");
+    const text = (await lines()).join("\n");
+    expect(await lines()).toEqual(["Dance", LONG_EN, "by Priya · Tower B2", "Preview — don’t print", "Preview — don’t print", "Scan to see times and fees", address, "Aangan Haat", "Tulip Violet · Sector 69"]);
+    for (const secret of ["102", digits(host.mobile).slice(-4), "Sharma", "Zoravar", "Oberoi", "Juniors"]) expect(text, secret).not.toContain(secret);
+    // Days, clock times, ages and money, in any of the ways the app writes them.
+    for (const gone of [/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/, /\d{1,2}[:.]\d{2}/, /\b(AM|PM)\b/i, /\d\s*[–-]\s*\d/, /\b(years?|yrs?|ages?)\b/i, /₹|Rs\.?\s*\d|1,?800/, /every week/i]) expect(text).not.toMatch(gone);
+    // The line of the old poster that not every page can keep is gone.
+    expect(text).not.toContain("Photos, timings");
+    // One centre line: every part's middle is the sheet's middle.
+    const off = await poster.evaluate((el) => {
+      const mid = (r: DOMRect) => r.left + r.width / 2;
+      const sheet = mid(el.getBoundingClientRect());
+      return ["[data-testid=poster-sign]", ".poster-sign-name, [data-testid=poster-sign-name]", "[data-testid=poster-qr]", "[data-testid=poster-scan]", ".poster-url", ".poster-brand", ".poster-society"].map((q) => Math.abs(mid(el.querySelector(q)!.getBoundingClientRect()) - sheet));
+    });
+    expect(Math.max(...off), JSON.stringify(off)).toBeLessThanOrEqual(1);
+    // Black on white, whatever the theme or the sign's colour.
+    expect(await p.getByTestId("poster-qr").evaluate((el) => [getComputedStyle(el).backgroundColor, el.querySelector("path[stroke]")!.getAttribute("stroke")])).toEqual(["rgb(255, 255, 255)", "#1E1A2B"]);
     expect(await noHorizontalOverflow(p)).toBe(true);
   });
 
@@ -138,23 +170,47 @@ test.describe("S4b · poster + QR", () => {
       const fit = await p.evaluate(() => {
         const sheet = document.querySelector<HTMLElement>("[data-testid=poster]")!;
         const inner = sheet.querySelector<HTMLElement>(".poster-in")!;
-        const name = document.querySelector<HTMLElement>("[data-testid=poster-name]")!;
+        const name = document.querySelector<HTMLElement>("[data-testid=poster-sign-name]")!;
+        const sign = document.querySelector<HTMLElement>("[data-testid=poster-sign]")!;
+        const foot = sheet.querySelector<HTMLElement>(".poster-society")!;
         const qr = document.querySelector<HTMLElement>("[data-testid=poster-qr]")!;
         const s = sheet.getBoundingClientRect();
         return {
           innerFits: inner.scrollHeight <= inner.clientHeight + 1 && inner.scrollWidth <= inner.clientWidth + 1,
           nameAboveQr: name.getBoundingClientRect().bottom <= qr.getBoundingClientRect().top,
           nameNotClipped: name.scrollWidth <= name.clientWidth + 1,
+          // The whole sign stands above the code, and the last line above the sheet's lower edge.
+          signAboveQr: sign.getBoundingClientRect().bottom <= qr.getBoundingClientRect().top,
+          footOnSheet: foot.getBoundingClientRect().bottom <= s.bottom,
+          // No word of the name is broken: every line box of the name ends at a space or at the end.
+          nameWords: (() => {
+            const range = document.createRange();
+            const node = name.firstChild!;
+            const text = node.textContent ?? "";
+            let last = -1;
+            for (let i = 1; i < text.length; i++) {
+              range.setStart(node, i - 1);
+              range.setEnd(node, i);
+              const a = range.getBoundingClientRect();
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const b = range.getBoundingClientRect();
+              if (b.top > a.top + a.height / 2 && text[i - 1] !== " " && text[i] !== " ") last = i;
+            }
+            return last;
+          })(),
           sheetOnPage: s.bottom <= window.innerHeight + 1 && s.right <= window.innerWidth + 1,
-          qrMm: (qr.getBoundingClientRect().width / 96) * 25.4,
+          // On an A5 sheet (148 mm wide), whatever the size of this screen's sheet.
+          qrMm: (qr.getBoundingClientRect().width / s.width) * 148,
           // The whole code is visible: square box, and the drawing inside reaches no further than the box.
           qrWhole:
             Math.abs(qr.getBoundingClientRect().height - qr.getBoundingClientRect().width) <= 1 &&
             qr.querySelector("svg")!.getBoundingClientRect().bottom <= qr.getBoundingClientRect().bottom + 1,
         };
       });
-      expect(fit).toMatchObject({ innerFits: true, nameAboveQr: true, nameNotClipped: true, sheetOnPage: true, qrWhole: true });
-      expect(fit.qrMm).toBeGreaterThanOrEqual(30);
+      expect(fit).toMatchObject({ innerFits: true, nameAboveQr: true, nameNotClipped: true, signAboveQr: true, footOnSheet: true, nameWords: -1, sheetOnPage: true, qrWhole: true });
+      // F2: at least 5.6 cm on A5, so it scans from a step away.
+      expect(fit.qrMm).toBeGreaterThanOrEqual(56);
       const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true });
       expect(pdfPages(pdf)).toBe(1);
       const [w, h] = pdfSize(pdf);
@@ -216,7 +272,7 @@ test.describe("S4b · poster + QR", () => {
     const p = host.page;
     await p.goto("/host/poster?lang=hi");
     await expect(p.getByTestId("poster-save")).toContainText("पोस्टर सेव या शेयर करें (PDF)", { timeout: 20_000 });
-    await expect(p.getByTestId("poster")).toContainText("पेज देखने के लिए स्कैन करें");
+    await expect(p.getByTestId("poster-scan")).toHaveText("समय और फ़ीस देखने के लिए स्कैन करें");
     expect(await noHorizontalOverflow(p)).toBe(true);
     await host.context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
   });

@@ -41,7 +41,8 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 - One radius scale everywhere: 8px chips/inputs · 14px cards · 24px sheets.
 
 ## 3. Listing / host profile page
-- Photos: a band of about a fifth of the screen (photos of the space, never children), counter pill "1 / 6"; a tap opens them all, full size. Not 40–50%: which batch, when, how much and is there a seat come first (Aditya, 24 Dec 2026; built in R3a).
+- **On top: the page's painted sign** (kind, name, "by Priya", tower or clubhouse, a drawing; `docs/DESIGN.md` › The sign; Aditya, 1 Jan 2027, built in F2). It is a board, not a button: nothing on it is tappable. The five kind colours are full surfaces there, with white letters; marigold only for lines and drawings, never text.
+- Photos **directly under the sign**: a band of about a fifth of the screen (photos of the space, never children), counter pill "1 / 6"; a tap opens them all, full size. No photo: no band and no placeholder. Not 40–50%: which batch, when, how much and is there a seat come first (Aditya, 24 Dec 2026; built in R3a).
 - Rating as one fact beside the title ("4.6 ★ from 12 parents"), rounded down. Below 5 ratings show nothing: no count, no "new".
 - Safety attributes rendered as "Host states: …" — attribution visible.
 - Sticky bottom bar: price + one CTA with specifics: "Book free trial · Thu 4:30 PM", "Pay ₹1,500 to Priya by UPI", "Order on WhatsApp". Never bare "Book"/"Submit".

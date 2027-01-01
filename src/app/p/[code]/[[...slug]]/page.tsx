@@ -10,7 +10,7 @@ import { accountOrGuest } from "@/lib/auth/guard";
 import { hasRequiredConsent } from "@/lib/consent";
 import { hasHostToday } from "@/lib/host/load";
 import { DOT, Dotted } from "@/components/aangan/Dotted";
-import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
+import { Sign, SignQuiet } from "@/components/aangan/sign/Sign";
 import { cn } from "@/lib/utils";
 import { ShareButtons } from "@/components/aangan/ShareButtons";
 import { StickyCTA } from "@/components/aangan/StickyCTA";
@@ -22,7 +22,6 @@ import { loadPublicPage } from "@/lib/host/public";
 import { shareKey } from "@/lib/host/share-facts";
 import { labelsFrom, timingsLine, timingsValid } from "@/lib/host/timings";
 import { HOST_STATE_KEYS, isOpenSource, pagePath, pageUrl, photoUrl, slugify, withSource } from "@/lib/host/rules";
-import { TYPE_TO_CARD_CATEGORY } from "@/lib/onboarding/catalog";
 import { formatINR } from "@/lib/rules/format";
 import { appOrigin } from "@/lib/site";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -31,6 +30,7 @@ import { loadWaitlistOpen } from "@/lib/waitlist/load";
 import { TrialButton } from "@/components/aangan/trials/TrialButton";
 import { loadMyChildren, loadTrialSlots } from "@/lib/trials/load";
 import { trialWay } from "@/lib/trials/road";
+import { orderWay } from "@/lib/host/order-road";
 import { phoneKey } from "@/lib/trials/who";
 import { soonest, type SavedChild } from "@/lib/trials/rules";
 import { timeRange } from "@/lib/host/time-range";
@@ -58,6 +58,9 @@ import { OpenCounter } from "./OpenCounter";
 type Params = { params: Promise<{ code: string; slug?: string[] }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export const dynamic = "force-dynamic";
+
+/** The guest's "Order on WhatsApp": WhatsApp green like the button a signed-in neighbour gets, so it is one button before and after. */
+const GUEST_ORDER = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-center text-body font-semibold text-white";
 
 async function placeText(page: { location_kind: "tower" | "clubhouse"; tower: string | null }) {
   const t = await getTranslations("listing");
@@ -111,8 +114,9 @@ export default async function PublicPageView({ params, searchParams }: Params) {
     return (
       <>
         <TopBar />
-        <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-6 pb-12">
-          <h1 className="font-display text-h1 text-ink">{t("pausedTitle")}</h1>
+        <main className="step-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
+          {/* F2: the board stays up, turned quiet: no colour, no drawing, and the plain sentence on it. */}
+          <SignQuiet kind={page.name} title={t("pausedTitle")} testId="sign-paused" />
           <p className="text-body text-ink-2">{t("pausedBody", { name: page.name })}</p>
           <Link href="/" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4">
             {t("home")}
@@ -128,8 +132,9 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   if ((slug?.length ?? 0) > 1 || have !== want) {
     // A poster QR holds /p/<code>?s=qr: keep the source through the redirect so the open is counted. And ?trial, so that
     // someone on the way back from signing in still finds their trial when the host has just renamed the page.
-    const { s, trial } = (await searchParams) ?? {};
-    const to = pagePath(page.code, page.name) + (trial === "1" || trial === "send" ? `?trial=${trial}` : "");
+    // F2: and ?order, for someone on the way back to their order.
+    const { s, trial, order } = (await searchParams) ?? {};
+    const to = pagePath(page.code, page.name) + (trial === "1" || trial === "send" ? `?trial=${trial}` : order === "1" ? "?order=1" : "");
     permanentRedirect(isOpenSource(s) ? withSource(to, s) : to);
   }
 
@@ -153,7 +158,6 @@ export default async function PublicPageView({ params, searchParams }: Params) {
   }));
   const host = page.host_first_name;
   const category = await categoryText(page);
-  const cardCat = TYPE_TO_CARD_CATEGORY[page.type];
   const tlist = await getTranslations("listing");
   const place = await placeText(page);
   const audience = page.audience.includes("everyone")
@@ -222,7 +226,6 @@ export default async function PublicPageView({ params, searchParams }: Params) {
 
   const here = pagePath(page.code, page.name);
   const signIn = `/signin?next=${encodeURIComponent(here)}`;
-  const long = page.name.length > 34;
   /** Who it's for and when, for pages that have no batches to say it. ★ R3a-b: with batches each says its own ages. */
   const facts = (
     <dl className="space-y-3">
@@ -269,39 +272,42 @@ export default async function PublicPageView({ params, searchParams }: Params) {
         }
       />
       <main className={cn("mx-auto max-w-lg", first ? "pb-48" : "pb-36")}>
-        <Gallery
-          photos={photos}
-          title={page.name}
-          empty={
-            // R1: no photo → no picture box (approved look). The words stay, as one quiet line above the name.
-            <p className="px-4 pt-1 text-small text-ink-3" data-testid="no-photo">{tlist("noPhoto")}</p>
-          }
-        />
-        <div className={cn("space-y-5 px-4", photos.length > 0 ? "pt-3" : "pt-1")}>
-          <header>
-            <HindiOffer className="-mt-2" />
-            <div className="flex items-start justify-between gap-3">
-              <PageName code={page.code}>
-                <h1 className={cn("flex min-h-11 min-w-0 items-center font-display text-ink [overflow-wrap:anywhere]", long ? "text-h2" : "text-h1")}>{page.name}</h1>
-              </PageName>
-              {!fromHost && <SaveHeart id={page.id} code={page.code} signedIn={!!user} back={here} />}
+        {/* F2: her painted sign on top (kind, name, who, where), and the photos of the room directly under it, like a
+            shop's window under its awning. Without a photo there is no picture box and no "No photo yet". */}
+        <div className="px-4 pt-1">
+          <HindiOffer className="-mt-1" />
+          <Sign
+            type={page.type}
+            category={page.category}
+            seed={page.id}
+            kind={category}
+            name={page.name}
+            by={
+              <>
+                {host && (
+                  <>
+                    {t("by", { name: host })}
+                    {DOT}
+                  </>
+                )}
+                <span className="whitespace-nowrap">{place}</span>
+              </>
+            }
+            heading
+            // It settles once for someone who came by a link or a poster; inside the app the name travels from its card.
+            hang={!fromHost && (!user || isOpenSource(typeof sp?.s === "string" ? sp.s : undefined))}
+            wrapName={(name) => <PageName code={page.code}>{name}</PageName>}
+            className={photos.length > 0 ? "sign--over" : undefined}
+          />
+          <Gallery photos={photos} title={page.name} className="overflow-hidden rounded-b-card" empty={null} />
+        </div>
+        <div className="space-y-5 px-4 pt-3">
+          <header className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <PageStars trust={page.trust} />
+              <PageFacts trust={page.trust} lead={t("society")} />
             </div>
-            <PageStars trust={page.trust} />
-            <p className="mt-0.5 text-body text-ink-2 [overflow-wrap:anywhere]" data-testid="page-who">
-              <CategoryIcon category={cardCat} className={cn("mr-1.5 inline size-4 align-[-0.125em]", categoryClasses[cardCat].ink)} />
-              <span>{category}</span>
-              {host && (
-                <>
-                  {DOT}
-                  <span>{t("by", { name: host })}</span>
-                </>
-              )}
-              {DOT}
-              <span className="font-semibold whitespace-nowrap text-ink">{place}</span>
-              {DOT}
-              <span className="whitespace-nowrap">{t("society")}</span>
-            </p>
-            <PageFacts trust={page.trust} />
+            {!fromHost && <SaveHeart id={page.id} code={page.code} signedIn={!!user} back={here} />}
           </header>
 
           {trialGone && (
@@ -405,6 +411,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
               </button>
             ) : user ? (
               <CatalogRequestButton
+                autoOpen={sp?.order === "1"}
                 label={tcat("pubCta", { kind: catKind })}
                 sheet={{
                   kind: catKind,
@@ -419,17 +426,17 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                 }}
               />
             ) : (
-              <Link
-                href={signIn}
-                data-testid="signin-to-request"
-                className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white"
-              >
-                <span className="break-words">{tcat("pubSignIn", { kind: catKind })}</span>
+              // F2 (A21): a guest's button says what it is for. Sign-in stays on the way (it keeps hosts' numbers from
+              // strangers) and brings them back here with the sheet open.
+              <Link href={orderWay(here)} data-testid="signin-to-request" className={GUEST_ORDER}>
+                <MessageCircle className="size-5 shrink-0" aria-hidden />
+                <span className="break-words">{tcat("pubCta", { kind: catKind })}</span>
               </Link>
             )
           ) : menu && tf && orderable.length > 0 ? (
             user ? (
               <FoodOrderButton
+                autoOpen={sp?.order === "1"}
                 label={tf("pubOrder")}
                 sheet={{
                   code: page.code,
@@ -441,12 +448,9 @@ export default async function PublicPageView({ params, searchParams }: Params) {
                 }}
               />
             ) : (
-              <Link
-                href={signIn}
-                data-testid="signin-to-order"
-                className="pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white"
-              >
-                <span className="break-words">{tf("pubSignIn")}</span>
+              <Link href={orderWay(here)} data-testid="signin-to-order" className={GUEST_ORDER}>
+                <MessageCircle className="size-5 shrink-0" aria-hidden />
+                <span className="break-words">{tf("pubOrder")}</span>
               </Link>
             )
           ) : first ? (

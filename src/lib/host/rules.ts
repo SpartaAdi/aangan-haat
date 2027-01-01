@@ -110,6 +110,24 @@ export const posterQrSize = (name: string) => {
   return size > 9 ? 46 : size > 8 ? 42 : 38;
 };
 
+/** F2: the drawing on the poster's sign, in the same measure: smaller when the name needs the room. */
+export const posterEmblemSize = (name: string) => {
+  const size = posterNameSize(name);
+  return size > 9 ? 13 : size > 8 ? 11.5 : size > 6.5 ? 10 : 8.5;
+};
+
+/**
+ * F2: the poster's line under the code says what a scan shows, and it must be true for that page: a class with a
+ * batch shows times and fees, a kitchen with a dish its menu, a service or maker with a priced item its prices.
+ * Anything else: the page.
+ */
+export function posterScanKey(type: string, has: { batches: number; dishes: number; priced: number }): "scan" | "scanClass" | "scanFood" | "scanItems" {
+  if (type === "class" && has.batches > 0) return "scanClass";
+  if (type === "food" && has.dishes > 0) return "scanFood";
+  if ((type === "service" || type === "made") && has.priced > 0) return "scanItems";
+  return "scan";
+}
+
 /** Public file addresses in the space-photos bucket (no Vercel image service involved). */
 export function photoUrl(supabaseUrl: string, businessId: string, photoId: string, size: "large" | "small"): string {
   return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/space-photos/${businessId}/${photoId}${size === "small" ? "_s" : ""}.jpg`;

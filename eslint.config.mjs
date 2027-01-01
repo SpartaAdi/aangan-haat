@@ -5,7 +5,7 @@ const config = [
   ...nextCoreWebVitals,
   ...nextTypescript,
   {
-    ignores: [".next/**", "node_modules/**", "public/sw.js", "public/swe-worker*.js", "playwright-report/**", "test-results/**", "coverage/**", "next-env.d.ts"],
+    ignores: [".next/**", "node_modules/**", "public/sw.js", "public/swe-worker*.js", "playwright-report/**", "test-results/**", "coverage/**", "next-env.d.ts", "docs/plans/fable/source/**"],
   },
   {
     rules: {

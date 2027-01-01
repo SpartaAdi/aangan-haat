@@ -34,6 +34,8 @@ export const AUDIT_ACTIONS = [
   "tip.published", "tip.unpublished", "tip.edited",
   // R4a becoming a host (ids only; a deleted half-finished sign-up is a number, never who)
   "page.sent", "page.accepted", "signup.expired",
+  // F2: a host changed the name of a page that is or was live (the line names the page, never the words).
+  "page.renamed",
   // S12a your data, your choice (ids and counts only; never who reported a page)
   "data.exported", "child.removed_by_parent", "trial.child_withdrawn",
   "account.delete_requested", "account.delete_cancelled", "account.deleted", "page.closed_for_delete", "account_deletion.purged",

@@ -87,7 +87,6 @@
     "ages": "उम्र {band}",
     "save": "सेव करें",
     "saved": "सेव किया",
-    "noPhoto": "अभी कोई फ़ोटो नहीं",
     "photoCount": "1/{n}",
     "ratingMixed": "{rating} ★, {count} स्टूडेंट और पेरेंट्स से"
   },
@@ -324,7 +323,10 @@
     },
     "or": "या",
     "trialAt": "ट्रायल:",
-    "trialGoes": "साइन इन होते ही आपकी रिक्वेस्ट {host} को चली जाएगी।"
+    "trialGoes": "साइन इन होते ही आपकी रिक्वेस्ट {host} को चली जाएगी।",
+    "orderAt": "आपका ऑर्डर:",
+    "requestAt": "आपकी रिक्वेस्ट:",
+    "orderWhy": "होस्ट का WhatsApp नंबर साइन इन के बाद ही दिखता है। फिर आप इसी पेज पर लौटेंगे।"
   },
   "code": {
     "emailTitle": "आपका ईमेल",
@@ -1083,9 +1085,11 @@
     "brand": "Aangan Haat",
     "society": "Tulip Violet · सेक्टर 69",
     "scan": "पेज देखने के लिए स्कैन करें",
-    "contact": "फ़ोटो, समय और WhatsApp बटन पेज पर हैं।",
     "orType": "या लिखें: {url}",
-    "preview": "प्रिव्यू — प्रिंट न करें"
+    "preview": "प्रिव्यू — प्रिंट न करें",
+    "scanClass": "समय और फ़ीस देखने के लिए स्कैन करें",
+    "scanFood": "मेन्यू देखने के लिए स्कैन करें",
+    "scanItems": "रेट देखने के लिए स्कैन करें"
   },
   "posterScreen": {
     "title": "पोस्टर",
@@ -2631,7 +2635,6 @@
     "pubMenu": "मेन्यू",
     "pubOrder": "WhatsApp पर ऑर्डर करें",
     "pubOrderNote": "ऑर्डर WhatsApp पर होता है। पैसे सीधे {name} को दें।",
-    "pubSignIn": "ऑर्डर के लिए साइन इन करें",
     "sheetTitle": "आपका ऑर्डर",
     "less": "एक कम {name}",
     "more": "एक और {name}",
@@ -2911,7 +2914,6 @@
     "pubAway": "{date} तक बाहर",
     "pubAwayNote": "उस तारीख़ के बाद रिक्वेस्ट फिर खुलेंगी। पेमेंट सीधे {name} को।",
     "pubCta": "{kind, select, service {WhatsApp पर रिक्वेस्ट करें} other {WhatsApp पर ऑर्डर करें}}",
-    "pubSignIn": "{kind, select, service {रिक्वेस्ट के लिए साइन इन करें} other {ऑर्डर के लिए साइन इन करें}}",
     "pubNote": "WhatsApp पर {name} को जाएगा। पेमेंट सीधे {name} को।",
     "reqTitle": "{kind, select, service {WhatsApp पर रिक्वेस्ट करें} other {WhatsApp पर ऑर्डर करें}}",
     "reqNote": "WhatsApp खुलेगा, {name} के लिए सब लिखा हुआ।",
@@ -4388,7 +4390,7 @@
     },
     "basicsTitle": "नाम और जगह",
     "what": "यह क्या है?",
-    "nameHint": "पड़ोसी यही नाम देखेंगे। स्पेलिंग देख लें, नाम यही रहेगा।",
+    "nameHint": "पड़ोसी यही नाम देखेंगे। बाद में बदल सकते हैं।",
     "firstTitle": {
       "class": "आपका पहला बैच",
       "food": "आपका पहला आइटम",
@@ -4633,5 +4635,13 @@
       "diwali": "दिवाली",
       "christmas": "क्रिसमस"
     }
+  },
+  "pageName": {
+    "title": "पेज का नाम",
+    "label": "साइनबोर्ड पर नाम",
+    "keeps": "आपका लिंक और QR कोड वही रहेंगे।",
+    "empty": "नाम लिखें।",
+    "long": "{max} अक्षरों तक रखें।",
+    "edit": "नाम बदलें"
   }
 }
