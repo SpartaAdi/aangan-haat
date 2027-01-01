@@ -498,7 +498,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
             </Link>
           )
         }
-        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote", { name: host ?? "" }) : user ? tcat("pubNote", { name: host ?? "" }) : tcat("pubGuestNote", { kind: catKind ?? "made", name: host ?? "" })) : menu && tf && orderable.length > 0 ? (user ? tf("pubOrderNote", { name: host ?? "" }) : tf("pubGuestNote", { name: host ?? "" })) : first ? (user ? tr2("reassure") : tr2("reassureGuest")) : user ? t("whatsappReassure") : t(priced ? "signInPay" : "signInReassure")}
+        reassurance={catalog && tcat && requestable.length > 0 ? (away ? tcat("pubAwayNote", { name: host ?? "" }) : tcat("pubNote", { name: host ?? "" })) : menu && tf && orderable.length > 0 ? tf("pubOrderNote", { name: host ?? "" }) : first ? (user ? tr2("reassure") : tr2("reassureGuest")) : user ? t("whatsappReassure") : t(priced ? "signInPay" : "signInReassure")}
       />
     </>
   );

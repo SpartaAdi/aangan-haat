@@ -2809,8 +2809,7 @@
     "removedCustomer": "हटाया गया ग्राहक",
     "statesContains": "होस्ट के अनुसार: इसमें {list} है",
     "statesNone": "होस्ट के अनुसार: नीचे लिखी 8 चीज़ों में से कोई नहीं",
-    "eight": "8 एलर्जी वाली चीज़ें: दूध, अंडा, गेहूँ (ग्लूटेन), मूँगफली, मेवे, सोया, तिल, सरसों।",
-    "pubGuestNote": "एक बार साइन इन करें, फिर WhatsApp पर ऑर्डर। पैसे सीधे {name} को दें।"
+    "eight": "8 एलर्जी वाली चीज़ें: दूध, अंडा, गेहूँ (ग्लूटेन), मूँगफली, मेवे, सोया, तिल, सरसों।"
   },
   "catalog": {
     "listTitle": "{kind, select, service {आपकी सर्विस} other {आपके आइटम}}",
@@ -2928,8 +2927,7 @@
     "placeHerNoTower": "{name} के घर",
     "placeMine": "मेरे घर पर",
     "reqNoteL": "और कुछ (ज़रूरी नहीं)",
-    "reqCopy": "{kind, select, service {रिक्वेस्ट कॉपी करें} other {ऑर्डर कॉपी करें}}",
-    "pubGuestNote": "{kind, select, service {एक बार साइन इन करें, फिर WhatsApp पर रिक्वेस्ट।} other {एक बार साइन इन करें, फिर WhatsApp पर ऑर्डर।}} पेमेंट सीधे {name} को।"
+    "reqCopy": "{kind, select, service {रिक्वेस्ट कॉपी करें} other {ऑर्डर कॉपी करें}}"
   },
   "insights": {
     "title": "इस महीने",

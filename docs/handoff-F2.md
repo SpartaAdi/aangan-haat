@@ -37,6 +37,7 @@
 
 ## The share picture
 - Drawn by the same route as before (satori). The name is set as **outlines by `harfbuzzjs`** from Baloo 2, so Devanagari joins correctly. The response says how it went in the header `x-sign-name`: `letters` (name drawn), `plain`, or `none` (a script the font doesn't have, such as Gurmukhi: the picture then shows the drawing and the kind, never a broken letter).
+- An emoji in a name is left out of the picture; the words are drawn. A name of emoji alone falls back like Gurmukhi.
 - `resvg` was tried first and rejected: it does not shape Devanagari.
 - Sizes measured: 42 to 83 KB (WhatsApp's limit is under 600 KB). 1200 × 630.
 - Links already shared get the new picture where WhatsApp asks again: `SHARE_LOOK` is part of `shareKey`.
@@ -97,9 +98,17 @@
 ## Waiting for a yes (`PLAN.md` part 12)
 ★ F2-a the sign on the event page and its picture · ★ F2-b a renamed page shows in Aditya's alert (with A28) · ★ F2-c a paler poster for black-and-white printers, as a choice · ★ F2-d the "why sign in" sentence also before a trial request.
 
+## Motion and "break it" checks (`animation-performance`, `break-ui`)
+- **Motion:** one animation in all of this run: the board hangs in (`.sign--hang`), a style-sheet animation of `transform` only, 380 ms, so it keeps running while the page's script starts. No `transition: all`, no animated variable, no blur, no `will-change`. While she types, the sign is not animated: the name follows a deferred value, and only the board's own few parts are measured again. Checked from the code; a recording on a slow phone is still owed.
+- **Tried to break the sign with:** a name of 1 letter, of 60 letters, of 60 Hindi letters, a name with an emoji and a Gurmukhi name (share picture), a long "Other" kind, 320 px, Hindi, Bigger text, computer width, no photo and six photos, a paused page.
+- **Broke, repaired:** (1) at 320 px the board pushed "seats left" under the main button: the board is now the small one under 360 px. (2) A name with an emoji lost its whole name in the share picture: the emoji is now left out and the words are drawn.
+- **Fragile, left:** one word longer than the board (about 22 letters without a space) is the only thing that breaks inside a word. A very long first name on the "by …" line was not tried.
+- **Held:** the name never overlaps the drawing; the kind line wraps; the share picture ends an over-long name with "…" and the page shows it whole; the poster's sign shrinks for long names and the code keeps its size.
+- All looks of the sign on one screen, development only: `/dev/sign`.
+
 ## Not done, said plainly
 - Not tried on a real phone, in real WhatsApp, or on paper. The code was read back from the finished PDF by a script, not by a camera.
-- `animation-performance` and `break-ui` were not run as skills; the checks they would make were done by hand and by the tests (transform only, 380 ms, reduced motion, names of 1 and 60 characters, Hindi, Bigger text, 320 px).
+- The phone checks below were made from the code, from pictures and by the tests, not on a real phone.
 - Hindi wording is mine, in the glossary's register; no native reader saw it.
 
 ## Run 2 (from DECISIONS.md)

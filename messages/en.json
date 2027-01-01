@@ -2809,8 +2809,7 @@
     "removedCustomer": "Removed customer",
     "statesContains": "Host states: contains {list}",
     "statesNone": "Host states: none of the 8 allergens listed below",
-    "eight": "The 8 allergens: milk, egg, wheat (gluten), peanuts, nuts, soy, sesame, mustard.",
-    "pubGuestNote": "Sign in once, then order on WhatsApp. Pay {name} directly."
+    "eight": "The 8 allergens: milk, egg, wheat (gluten), peanuts, nuts, soy, sesame, mustard."
   },
   "catalog": {
     "listTitle": "{kind, select, service {Your services} other {Your items}}",
@@ -2928,8 +2927,7 @@
     "placeHerNoTower": "At {name}'s home",
     "placeMine": "At my home",
     "reqNoteL": "Anything else (optional)",
-    "reqCopy": "{kind, select, service {Copy request} other {Copy order}}",
-    "pubGuestNote": "{kind, select, service {Sign in once, then request on WhatsApp.} other {Sign in once, then order on WhatsApp.}} You pay {name} directly."
+    "reqCopy": "{kind, select, service {Copy request} other {Copy order}}"
   },
   "insights": {
     "title": "This month",
