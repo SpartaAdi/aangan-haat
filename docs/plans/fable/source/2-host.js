@@ -20,7 +20,7 @@ SCREENS.today = () => {
     ${D.note ? `<div class="note">${ic("away", "sm")}<span>${D.note.n}${dot}${L("Absent today")}${dot}${L(D.note.why)}</span></div>` : ""}${btn("bk", "go", L("Mark attendance"), { arg: "attend", ic: "today" })}</div>`;
   const html = `${topBar(L("Today"), { right: pill("parent", L("Resident")) })}
     <p class="quiet">${L("Namaste, {n}", { n: "Meera" })}${dot}${DAY}</p>${lead}
-    <div class="tiles"><button class="tile press" data-a="go" data-v="fees"><b>${ic("rupee")}${L("Fees")}</b><span>${up ? `<em>${up}</em> ${L("not paid yet")}` : L("Everybody has paid")}</span></button>
+    <div class="tiles"><button class="tile press" data-a="go" data-v="fees"><b>${ic("rupee")}${L("Fees")}</b><span>${none ? L("No students yet") : up ? `<em>${up}</em> ${L("not paid yet")}` : L("Everybody has paid")}</span></button>
       <button class="tile press" data-a="go" data-v="message"><b>${ic("chat")}${L("Message")}</b><span>${D.cancelled ? L("No class on {d}", { d: D.cancelled }) : L("Parents of a batch")}</span></button></div>
     ${none ? "" : `<button class="waitc press" data-a="go" data-v="trials">${ic("gift")}<span class="grow">${L("1 trial request waits for you")}</span><span class="link">${L("Answer")}</span></button>`}
     ${S.data === "empty" ? "" : kidCard(false)}
@@ -32,15 +32,15 @@ SCREENS.today = () => {
 /* Mark attendance: tap who is absent, one button for the rest, one clear "done" */
 SCREENS.attend = () => {
   const c = counts(0), kids = inB(0).slice().sort((x, y) => (D.why[y.n] && D.note && D.note.n === y.n ? 1 : 0) - (D.why[x.n] && D.note && D.note.n === x.n ? 1 : 0));
-  const one = kids.length > 12 || kids.some((k) => k.n.length > 11);
+  const one = kids.some((k) => k.n.length > 14);
   const cell = (k) => { const m = D.mark[k.n], ask = !D.allMarked && S.undo && S.undo.kid === k.n && m === "a";
     const one1 = `<button class="kidb ${m || ""}" data-a="mark" data-v="${esc(k.n)}"><span class="dot">${m === "a" ? ic("x", "sm") : m === "p" ? ic("check", "sm") : esc(k.n[0])}</span><span class="nn">${esc(k.n)}${m ? `<span class="ss">${m === "a" ? L("Absent") + (D.why[k.n] ? dot + L(D.why[k.n]) : "") : L("Present")}</span>` : ""}</span></button>`;
     return ask ? `<div class="whyrow">${one1}<div class="chips"><span class="quiet">${L("Why?")}</span>${["Sick", "Travel", "Other"].map((w) => chip("why", w, L(w), D.why[k.n] === w)).join("")}</div></div>` : one1; };
-  const foot = D.allMarked ? "" : `<div class="foot">${btn("b1", "markrest", L("Mark other {n} present", { n: c.n }), { ic: "check", dis: !c.n })}</div>`;
+  const foot = D.allMarked || !kids.length ? "" : `<div class="foot">${btn("b1", "markrest", L("Mark other {n} present", { n: c.n }), { ic: "check", dis: !c.n })}</div>`;
   const done = D.allMarked ? `${stamp(L("All marked"), L("{p} present · {a} absent", c))}${c.a ? btn("bw", "wa", L("Tell {n} absent parents", { n: c.a }), { ic: "chat" }) : ""}<div style="height:.5rem"></div>${btn("b2", "tab", L("Back to Today"), { arg: "today" })}<p class="quiet" style="text-align:center;margin:.9rem 0 .4rem">${L("Wrong mark? Tap the name.")}</p>` : "";
   const html = `${topBar(D.batches[0].n, { back: 1 })}${done}
     ${D.allMarked ? "" : `<div class="row"><b class="grow" style="font-size:1.15rem">${L("Tap who is absent.")}</b><button class="link" data-a="noop">${ic("cal", "sm")}${L("Other day")}</button></div><p class="quiet">${L("Today")}${dot}${DAY}${dot}${D.batches[0].time}</p>`}
-    <div class="count3"><div class="p"><b>${c.p}</b><span>${L("present")}</span></div><div class="a"><b>${c.a}</b><span>${L("absent")}</span></div><div><b>${c.n}</b><span>${L("not marked")}</span></div></div>
+    ${kids.length ? "" : "<!--"}<div class="count3"><div class="p"><b>${c.p}</b><span>${L("present")}</span></div><div class="a"><b>${c.a}</b><span>${L("absent")}</span></div><div><b>${c.n}</b><span>${L("not marked")}</span></div></div>${kids.length ? "" : "-->"}
     ${kids.length ? `<div class="grid2 ${one ? "one" : ""}">${kids.map(cell).join("")}</div><button class="link" data-a="noop">${ic("plus", "sm")}${L("Someone else came")}</button>` : `<div class="plain"><i>${ic("users")}</i><h2>${L("No students yet")}</h2>${btn("b1", "noop", L("Add students"))}</div>`}${foot}`;
   return { html, tab: "today" };
 };
@@ -57,7 +57,7 @@ SCREENS.fees = () => {
   const row = (s) => {
     if (D.receipt && D.receipt.n === s.n) return "";
     const open = S.arg === s.n;
-    return `<div><div class="grow"><div class="t">${esc(s.n)}</div><div class="s"><b style="color:var(--ink)">${rs(s.fee)}</b>${dot}${esc(s.parent)}</div></div>${open ? `<div class="pay2">${btn("b1", "paid", "UPI", { arg: "UPI" })}${btn("b1", "paid", L("Cash"), { arg: "Cash" })}</div>` : `<button class="btn bt mk" data-a="payopen" data-v="${esc(s.n)}"><span class="box"></span>${L("Mark paid")}</button>`}</div>`;
+    return `<div><div class="grow"><div class="t">${esc(s.n)}</div><div class="s"><b style="color:var(--ink)">${rs(s.fee)}</b>${dot}${open ? L("How did they pay?") : esc(s.parent)}</div></div>${open ? `<div class="pay2">${btn("b1", "paid", "UPI", { arg: "UPI" })}${btn("b1", "paid", L("Cash"), { arg: "Cash" })}</div>` : `<button class="btn bt mk" data-a="payopen" data-v="${esc(s.n)}"><span class="box"></span>${L("Mark paid")}</button>`}</div>`;
   };
   const groups = D.batches.map((b, i) => { const u = inB(i).filter((s) => !s.paid); if (!u.length) return ""; return `<div class="group"><div class="ghead"><b class="grow clip">${esc(b.n)}</b><span class="tag w">${L("{n} not paid yet", { n: u.length })}</span></div><button class="link" data-a="wa">${ic("chat", "sm")}${L("Remind all {n}", { n: u.length })}</button><div class="lines">${u.map(row).join("")}</div></div>`; }).join("");
   const r = D.receipt;

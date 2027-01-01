@@ -6,8 +6,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const MISS = new Set();
 function L(en, v) { let s = en; if (S.lang === "hi") { if (HI[en] == null) MISS.add(en); else s = HI[en]; } if (v) for (const k in v) s = s.split("{" + k + "}").join(v[k]); return s; }
 /* dates: the sample's few day and month names, in Hindi where Hindi is on (text only, never attributes) */
-const DAYRE = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Dec|PM|AM)\b/g, DAYHI = { Mon: "सोम", Tue: "मंगल", Wed: "बुध", Thu: "गुरु", Fri: "शुक्र", Sat: "शनि", Sun: "रवि", Jan: "जन॰", Dec: "दिस॰", PM: "बजे शाम", AM: "बजे सुबह" };
-const hiDates = (h) => S.lang === "hi" ? h.replace(/>([^<]+)</g, (m, t) => ">" + t.replace(DAYRE, (d) => DAYHI[d]) + "<") : h;
+const DAYRE = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Dec)\b/g, DAYHI = { Mon: "सोम", Tue: "मंगल", Wed: "बुध", Thu: "गुरु", Fri: "शुक्र", Sat: "शनि", Sun: "रवि", Jan: "जन॰", Dec: "दिस॰" }, TIMERE = /(\d+(?::\d+)?(?:–\d+(?::\d+)?)?) (PM|AM)\b/g;
+const hiDates = (h) => S.lang === "hi" ? h.replace(/>([^<]+)</g, (m, t) => ">" + t.replace(TIMERE, (x, a, b) => (b === "PM" ? "शाम " : "सुबह ") + a + " बजे").replace(DAYRE, (d) => DAYHI[d]) + "<") : h;
 const rs = (n) => "₹" + Number(n).toLocaleString("en-IN");
 const dot = "\u00a0· ";
 

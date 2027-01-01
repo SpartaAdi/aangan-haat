@@ -430,8 +430,8 @@ const HI = {
 "{n} things before neighbours can see it": "पड़ोसियों को दिखने से पहले {n} काम",
 "{n} things left": "{n} काम बाकी",
 "{p} present · {a} absent": "{p} आए · {a} नहीं आए",
-"I tapped a link in WhatsApp": "मैंने WhatsApp में लिंक दबाया",
-"A parent books a free class": "एक माता-पिता फ़्री क्लास बुक करते हैं",
+"I tapped a link in WhatsApp": "WhatsApp का लिंक दबाया",
+"A parent books a free class": "फ़्री क्लास बुक करना",
 "Class host": "क्लास होस्ट",
 "Meera teaches Kathak": "Meera कथक सिखाती हैं",
 "Food host": "खाने की होस्ट",
@@ -440,7 +440,7 @@ const HI = {
 "Neighbour": "पड़ोसी",
 "Kapil looks for food": "Kapil खाना ढूँढ रहे हैं",
 "New host": "नए होस्ट",
-"Make a page from nothing": "शुरू से अपना पेज बनाएँ",
+"Make a page from nothing": "अपना पेज बनाना",
 "Switches": "स्विच",
 "in cash": "कैश में",
 "by UPI": "UPI से",
@@ -529,5 +529,6 @@ const HI = {
 "Parents are welcome to watch.": "माता-पिता बैठकर देख सकते हैं।",
 "Admissions open": "एडमिशन चालू हैं",
 "Cooking this week": "इस हफ़्ते बन रहा है",
-"Aangan": "Aangan"
+"Aangan": "Aangan",
+"How did they pay?": "पैसे कैसे मिले?"
 };

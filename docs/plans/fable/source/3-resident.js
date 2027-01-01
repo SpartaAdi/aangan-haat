@@ -17,7 +17,7 @@ function lrow(p) {
   const b = p.batches && p.kind === "class" ? p.batches[0] : null, cook = S.ideas && p.kind === "food" && (p.host !== "Sunita" || D.cooking);
   const l2 = b ? `${L(p.sub)}${dot}${b.ages} ${L("yrs")}${dot}${b.time}` : L(p.sub);
   const l3 = b ? `<b>${rs(b.fee)}</b> ${L("per month")}${b.left ? dot + L("{n} seats left", { n: b.left }) : dot + L("Full")}` : fromP(p) + (p.kind === "food" ? dot + (cook ? `<span class="tag g">${L("Cooking today")}</span>` : L("Order by {t}", { t: L(p.by) })) : "");
-  return `<button class="lst press" data-a="open" data-v="${p.id}">${mini(p)}<span class="grow"><span class="t">${esc(p.name)}</span><br><span class="s">${l2}${dot}${L("Tower {t}", { t: p.tower })}</span><br><span class="p">${l3}</span></span>${ic("chev", "sm")}</button>`;
+  return `<button class="lst press" data-a="open" data-v="${p.id}">${mini(p)}<span class="grow"><span class="tag n tw">${p.tower}</span><span class="t">${esc(p.name)}</span><br><span class="s">${l2}</span><br><span class="p">${l3}</span></span>${ic("chev", "sm")}</button>`;
 }
 const SHELF = [["class", "Classes"], ["food", "Food"], ["service", "Services"], ["made", "Made at home"]];
 function homeList() {
@@ -32,7 +32,7 @@ function homeList() {
 }
 SCREENS.home = () => {
   const who = me(), k = S.kind || "all", parent = who.kids.length > 0, t = D.trials || {};
-  const html = `<div class="top"><span class="logo" style="width:2.2rem;height:2.2rem;font-size:1.25rem" aria-hidden="true">अ</span><h1>Aangan Haat</h1>${S.role === "guest" ? "" : pill("host", L("Host"))}${aplus()}</div><div class="toran" aria-hidden="true"></div>
+  const html = `<div class="top"><span class="logo" style="width:2.2rem;height:2.2rem;font-size:1.25rem" aria-hidden="true">अ</span>${S.role === "guest" ? "<h1>Aangan Haat</h1>" : `<span class="spacer"></span>` + pill("host", L("Host"))}${aplus()}</div><div class="toran" aria-hidden="true"></div>
     <p class="quiet" style="margin-top:.5rem">${L("Namaste, {n}", { n: who.name })}${dot}${L("Tower {t}", { t: who.tower })}, Tulip Violet</p>
     ${parent && S.data !== "empty" ? kidCard(true) : ""}${Object.keys(t).map((id) => `<button class="waitc press" data-a="open" data-v="${id}">${ic("gift")}<span class="grow">${L("Free trial asked")}${dot}${esc(pages()[id].name)}${dot}${t[id].day}</span>${ic("chev", "sm")}</button>`).join("")}
     <label class="find" style="margin-top:.9rem">${ic("search")}<input id="hq" data-i="hq" value="${esc(S.q)}" placeholder="${L("Search dance, tiffin, tuition, tailoring…")}" autocomplete="off" enterkeyhint="search"></label>
@@ -70,7 +70,7 @@ SCREENS.page = (id) => {
     body = `${S.ideas ? `<div class="openb" ${cook ? "" : 'style="background:var(--sand);color:var(--ink2)"'}>${ic(cook ? "check" : "clock")}<span>${cook ? L("Cooking today") + dot + L("Order by {t}", { t: L(p.by) }) : L("Not cooking today")}</span></div>` : ""}
       <p style="margin-top:1rem"><span class="tag n">${L("FSSAI reg. no. on file")}</span></p><h2>${L("Menu")}</h2>${menuRows(p)}${photos}<h2>${L("About")}</h2><p>${esc(L(p.about))}</p>
       <h2>${L("How to order")}</h2><p>${L("You order on WhatsApp. Pay {name} directly.", { name: p.host })} ${S.ideas ? "" : L("Order by {t}", { t: L(p.by) }) + "."}</p>`;
-    cta = `${btn("bw", "wa", L("Order on WhatsApp"), { ic: "chat" })}<div class="fine">${L("You order on WhatsApp. Pay {name} directly.", { name: p.host })}</div>`;
+    cta = `${btn("bw", "wa", L("Order on WhatsApp"), { ic: "chat" })}<div class="fine">${L("You pay {name} directly.", { name: p.host })}</div>`;
   } else {
     body = `<h2>${L("Prices")}</h2>${p.items.map((m) => `<div class="batch"><div class="r1"><b>${esc(L(m.n))}</b><span><b class="num" style="font-size:1.15rem">${rs(m.p)}</b> <span class="quiet">${L(m.u)}</span></span></div></div>`).join("")}${photos}<h2>${L("About")}</h2><p>${esc(L(p.about))}</p>`;
     cta = `${btn("bw", "wa", L("Ask on WhatsApp"), { ic: "chat" })}<div class="fine">${L("You pay {name} directly.", { name: p.host })}</div>`;
@@ -82,8 +82,8 @@ const CONSENT_CLASS = "I'm {child}'s parent or guardian. I agree that Aangan kee
 const TDAYS = ["Mon, 4 Jan", "Tue, 5 Jan", "Wed, 6 Jan"];
 SHEETS.trial = (s) => {
   const p = pages()[s.pid], b = p.batches[0], who = me(), has = who.kids.length > 0, kid = has ? who.kids[0].n : (s.name || "").trim(), ok = s.agree && kid && (has || s.age);
-  return `<h2>${L("Free trial")}${dot}${esc(L(b.n))}</h2><p class="quiet">${b.time}${dot}${L("Which day?")}</p><div class="chips" style="margin:.4rem 0 .8rem">${TDAYS.map((d) => chip("tday", d, d, s.day === d)).join("")}</div>
-    ${has ? `<p class="quiet">${L("For")}</p><div class="chips" style="margin-top:.4rem">${chip("noop", "", `${who.kids[0].n}${dot}${who.kids[0].age} ${L("yrs")}`, true)}${chip("noop", "", L("Another child"), false, ic("plus", "sm"))}</div>`
+  return `<h2>${L("Free trial")}${dot}${esc(L(b.n))}</h2><p class="quiet">${b.time}${dot}${L("Which day?")}</p><div class="chips slide" style="margin-top:.4rem;margin-bottom:.7rem">${TDAYS.map((d) => chip("tday", d, d, s.day === d)).join("")}</div>
+    ${has ? `<div class="chips slide" style="align-items:center"><span class="quiet">${L("For")}</span>${chip("noop", "", `${who.kids[0].n}${dot}${who.kids[0].age} ${L("yrs")}`, true)}${chip("noop", "", L("Another child"), false, ic("plus", "sm"))}</div>`
       : `<label class="lab" for="tname" style="margin-top:0">${L("Child's first name")}</label><input id="tname" class="field" data-i="tname" value="${esc(s.name || "")}" autocomplete="off"><div class="chips" style="margin-top:.6rem">${["3–4", "5–7", "8–10", "11–13"].map((a) => chip("tage", a, a + " " + L("yrs"), s.age === a)).join("")}</div>`}
     <button class="consent" role="checkbox" aria-checked="${!!s.agree}" data-a="tagree"><span class="bx">${s.agree ? ic("check", "sm") : ""}</span><span id="tcons">${esc(L(CONSENT, { child: kid || L("my child"), host: p.host }))}</span></button>
     <p style="margin:-.6rem 0 .4rem"><button class="link" style="font-size:.95rem" data-a="noop">${L("How we keep it (Privacy)")}</button></p>
