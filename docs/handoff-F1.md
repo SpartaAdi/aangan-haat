@@ -1,23 +1,44 @@
-# Handoff · F1 · Fable reviews every screen, then designs the next Aangan Haat · started 1 Jan 2027
+# Handoff · F1 · Fable reviews every screen, then designs the next Aangan Haat · 1 Jan 2027
 
-**Status: IN PROGRESS.** Documents and a prototype only. Nothing in `src/`, `supabase/` or `messages/` may change. Branch `claude/sharp-davinci-71dwgg`.
+**Status: DONE up to the one stop. Waiting for Aditya's answers.** Documents and a prototype only. Nothing in `src/`, `supabase/` or `messages/` changed. Branch `claude/sharp-davinci-71dwgg`, draft PR (documents only, no auto-merge).
 
-## Done so far
-- All 143 screens seen in the running app on this machine (normal data at 390 px, the computer layout at 1280 px, very full data in Hindi with Bigger text at 320 px). The six tasks of `TRY-IT.md` and a new host's set-up done by tapping.
-- `docs/plans/fable/FIRST-LOOK.md`: my own verdict, committed (`6eb0423`) before I opened the old plan, `DESIGN.md`, the R5b doubts or `aangan-ui`; then "where I changed my mind".
+## What exists
+Everything is in `docs/plans/fable/`.
 
-## The design I chose (so a fresh session can go on)
-**Direction "Signboard" (नाम-पट्टी).** Every home business gets a painted signboard: its kind's colour, a small hand-drawn sign for what it does (anklet bells, a tiffin, scissors, a candle), its name in large letters, "by Priya · Tower A3". The sign is made from what the host already typed. It is the top of the page a WhatsApp link opens, the picture WhatsApp shows for the link, the card on Home, the poster and the first thing a new host sees in set-up. Photos of the space sit under it when there are any. The words "No photo yet" go.
+| File | What it is |
+|---|---|
+| `FIRST-LOOK.md` | Raw notes and my own verdict, committed (`6eb0423`) before I read the old plan; then where I changed my mind |
+| `REVIEW.md` | Today's app, worst first: a five-minute page with ten points, then a row for every screen with KEEP / IMPROVE / REDESIGN / MERGE / REMOVE |
+| `PLAN.md` | The design "Signboard": idea, four directions, structure, look, every screen tagged, taps, sizes S / M / L, challenged decisions, waiting ideas, the case against |
+| `FEATURES.md` | Six "better" and four "new" ideas, each with when, cost in simplicity, effort, privacy and advice; weaker ones in a line each |
+| `prototype.html` | One file, sample data. Built by `python3 docs/plans/fable/source/build.py` from `source/` (`proto.css`, `1-core.js` … `4-setup.js`, `5-hi.js`, `today/*.jpg`) |
+| `shots/` | Before-and-after pictures and the three directions not chosen |
+
+**Private link to the prototype** (a Claude artifact, visible to Aditya only): `https://claude.ai/artifact/RWicpESAKj6gE1rCS2QQJp`. Not on the live site. To update it after a change: build, then publish the file again to the same artifact.
+
+## The design in four lines
+- Every home business gets a signboard painted from what the host typed: kind's colour, emblem, name, "by Priya · Tower A3". It is the top of the page from a link, the share picture, the Home square, the poster. "No photo yet" goes.
 - Structure stays: four host tabs, three neighbour tabs, three big actions, UPI or Cash, tools Off at the start.
-- Other directions explored and not chosen: "Thread" (the app as a WhatsApp-like conversation), "Register" (a paper diary, one day per page), "One door" (one bar for everybody).
-- Sizes: **S** = repairs inside today's look (front door, Home under Bigger text, lists grouped by batch, a clear "done", Message opens on choices). **M** = S plus the Signboard look everywhere on today's structure. **L** = M plus: Home in shelves by kind, My page as the page itself, set-up in a new order (sign on screen 2, saved after screen 3, the rest as a list), one Today for a host who is also a parent. **My advice: M, built S first.**
-- Feature ideas (separate, each can be refused): receipt on WhatsApp after Paid · "Tap to add" link inside a WhatsApp order · a kitchen says "Cooking today, order by 6 PM" · share cards made from the sign (replaces "Create with AI") · the six switched-off features leave the launch app for good until a host asks.
+- **S** = repairs inside today's look (2 runs: S1 Front door and Home, S2 Order and done). **M** = S plus the sign everywhere (1 more run: M1). **L** = M plus Home shelves, set-up in three screens, My page edited in place, one Today for a host who is a parent, Orders with paid on the row (3 more runs).
+- **Advice: S first, then M1; L's parts only after neighbours have used the app. 7/10.**
 
-## Still to do, in order
-1. `docs/plans/fable/prototype.html` (sources in `docs/plans/fable/source/`, built by `build.py`), tested by tapping at 320 px, Hindi, Bigger text, long names, empty and overfull.
-2. `REVIEW.md`, `PLAN.md`, `FEATURES.md` in `docs/plans/fable/`.
-3. A private link to the prototype (an artifact), a draft PR (documents only, no auto-merge), the one-page report with at most five questions. Then stop.
-4. After Aditya's answers: write them into `PLAN.md` with the date, merge the PR on green, end. No building.
+## How the prototype was tested
+By a script that taps (`proto.mjs`, on this machine only, not in the repo): the six tasks of `TRY-IT.md`, set-up of a new host to "Sent for checking", finding a student, a tool switched on, a trial without a child on file, a food order sheet, every still screen, the "new ideas". 71 screens per run, each checked for sideways scroll, anything outside the screen, and tap targets under 44 px.
+- English 390 px · **Hindi, Bigger text, 320 px** · very full data, Bigger text, 320 px · long names, Hindi · computer width: **0 script errors, 0 failed steps, 0 layout findings, 0 English words left in Hindi** in the last runs.
+- With nothing in it: the screens that can exist are right (empty Today, Students, Fees, Home, My classes); the steps that need data can't run, as expected.
+- Looked at by eye: about 120 of the screenshots, in contact sheets.
+- **Not tested:** a real phone · Safari's engine · a screen reader · the link inside the Claude app (this machine can't open claude.ai) · the Hindi by a native reader (fixed sentences are copied from `messages/hi.json`; the rest is my wording).
+
+## What a fresh session does next
+1. Read Aditya's answers. Write them, with the date and word for word, into `PLAN.md` › "Aditya's answers".
+2. Update this file and `docs/STATE.md`. Mark the PR ready, merge it on green with a merge commit. Documents only.
+3. End. **Do not start building.** The first build run, if he says so, is S1 (PLAN.md part 7), in its own session, with its own questions.
+
+## Open, for whoever builds
+- Sizes and test counts in PLAN.md part 7 are estimates. Each run measures before and after (`node scripts/perf/bundle-report.mjs`).
+- Home has no room today (161.0 of 161 KB). S1 must first move the quick-filter row into the on-tap sheet.
+- L2 (set-up) needs one reading by the lawyer: "saved privately before Host states are answered".
+- The test phone numbers with a fixed code (`docs/PRE-LAUNCH-AUDIT.md`, D.11) are a launch blocker that no design run fixes.
 
 ## This machine (nothing of it is in the repo)
 Local Supabase in Docker, the app built and served on port 3100, the invented society of `supabase/try-it.sql`. The database *aangan-preview*, its "Try it · fresh start" button and `TRY-IT.md` were not touched.

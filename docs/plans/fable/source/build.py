@@ -16,9 +16,10 @@ for fam, pkg, weights in (("Baloo 2", "baloo-2", (700, 800)), ("Mukta", "mukta",
 shots = {k: f"data:image/jpeg;base64,{b64(here / 'today' / (k + '.jpg'))}" for k in ("today", "attend", "fees", "home", "page")}
 js = "\n".join((here / n).read_text() for n in ("5-hi.js", "1-core.js", "2-host.js", "3-resident.js", "4-setup.js"))
 shot_js = "const TODAY_SHOTS=" + repr(shots).replace("'", '"') + ";"
-html = f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+html = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Aangan Haat · F1 prototype (sample data)</title>
+<meta name="claude:search" content="A clickable phone prototype of a proposed design for Aangan Haat, a free app for the home businesses of one housing society. You choose a role (class host, food host, parent, neighbour, new host, or a WhatsApp link) and tap through jobs such as marking attendance, fees, a message, a free trial and set-up. Violet and cream with coloured signboards, in English and Hindi. Sample data only; a design mock-up, not the real app.">
 <style>{''.join(faces)}
 {(here / 'proto.css').read_text()}</style></head>
 <body><div id="shell"><aside id="panel"></aside><main id="phone"><div id="app"></div></main><aside id="old" hidden></aside></div>
