@@ -84,6 +84,7 @@
 4. `next start` leaves a `next-server` process behind when its parent is stopped by name. Look for it before the next run (`pgrep -af next-server`), or port 3100 is "already used".
 5. The poster's code measures 55.98 mm when the test sheet is 559 px wide. The rule is a share of the sheet (56.24 mm on A5); measure it as a share.
 6. Vitest runs page code in a browser-like room; `harfbuzzjs` needs Node. `src/test/setup.ts` has the guard.
+7. **`r5-lines.spec.ts` (blocking) holds sentences of the public page word for word, for guest and neighbour.** My own extra sentence under a guest's order button ("Sign in once, then order on WhatsApp…") turned R5-40 red and is gone again: the guest reads the same locked sentence as a neighbour. When words on a page change, run `r5-lines.spec.ts` with `phone-layout.spec.ts`.
 
 ## Decisions I made (not in the brief)
 1. The board's look comes from the page's id, not from the name, so a rename keeps it.
@@ -94,6 +95,8 @@
 6. On phones under 360 px the board is the small one.
 7. My page's live card no longer repeats the name under the sign.
 8. The month-start test repair (trap 2), under rule 14.
+9. An emoji in a name is left out of the share picture and the words are drawn.
+10. Under a guest's order button the old locked sentence stays ("You order on WhatsApp. Pay Meera directly."); why sign-in is needed is said once, on the sign-in screen.
 
 ## Waiting for a yes (`PLAN.md` part 12)
 ★ F2-a the sign on the event page and its picture · ★ F2-b a renamed page shows in Aditya's alert (with A28) · ★ F2-c a paler poster for black-and-white printers, as a choice · ★ F2-d the "why sign in" sentence also before a trial request.
