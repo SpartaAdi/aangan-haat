@@ -116,6 +116,18 @@ export async function saveBio(text: string): Promise<SaveResult> {
   return updatePage({ bio });
 }
 
+/**
+ * F2 (A22) · the page's name, from the pencil on the sign. The same road as About you: the word check here, the same
+ * check in the database, and there a line in the audit log when the page has been published (`business_renamed_log`).
+ * The page's address is its code, so her link and printed QR code open the page as before.
+ */
+export async function saveName(text: string): Promise<SaveResult> {
+  const name = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!name) return { ok: false, problem: "empty" };
+  if (name.length > 60) return { ok: false, problem: "long" };
+  return updatePage({ name });
+}
+
 /** "When": days / time / appointment / message + short note. English line saved for admin + fallback. */
 export async function saveTimings(input: Timings): Promise<SaveResult> {
   try {
@@ -143,12 +155,12 @@ export async function saveTimings(input: Timings): Promise<SaveResult> {
   }
 }
 
-async function updatePage(fields: { bio?: string }): Promise<SaveResult> {
+async function updatePage(fields: { bio?: string; name?: string }): Promise<SaveResult> {
   try {
     const supabase = await createSupabaseServer();
     const page = await loadMyPage(supabase);
     if (!page) return { ok: false, problem: "failed" };
-    const bad = contentProblem(page.type, fields.bio);
+    const bad = contentProblem(page.type, fields.bio, fields.name);
     if (bad) return { ok: false, problem: "content", content: bad };
     const { error } = await supabase.from("business").update(fields).eq("id", page.id);
     const refused = contentRefused(error);

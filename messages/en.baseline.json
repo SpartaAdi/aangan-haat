@@ -3869,7 +3869,7 @@
   "setup.example.book": "Book free trial",
   "setup.basicsTitle": "Name and place",
   "setup.what": "What is it?",
-  "setup.nameHint": "Neighbours see this name. Check the spelling: it stays.",
+  "setup.nameHint": "Neighbours see this name. You can change it later.",
   "setup.firstTitle.class": "Your first batch",
   "setup.firstTitle.food": "Your first item",
   "setup.firstTitle.service": "Your first service",
@@ -4047,5 +4047,11 @@
   "extraTools.festival.dussehra": "Dussehra",
   "extraTools.festival.karwa": "Karwa Chauth",
   "extraTools.festival.diwali": "Diwali",
-  "extraTools.festival.christmas": "Christmas"
+  "extraTools.festival.christmas": "Christmas",
+  "pageName.title": "Page name",
+  "pageName.label": "Name on your sign",
+  "pageName.keeps": "Your link and QR code stay the same.",
+  "pageName.empty": "Type a name.",
+  "pageName.long": "Keep it to {max} letters.",
+  "pageName.edit": "Change the name"
 }

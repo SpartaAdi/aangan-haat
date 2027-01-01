@@ -6,7 +6,7 @@ import type { BusinessType } from "@/lib/onboarding/catalog";
 
 export const metadata: Metadata = { title: "Sign gallery", robots: { index: false, follow: false } };
 
-/* eslint-disable i18next/no-literal-string -- SAMPLE names on a preview-only page (CLAUDE.md rule 6); never served on Production. */
+// SAMPLE names on a preview-only page (CLAUDE.md rule 6); never served on Production.
 const SAMPLES: { type: BusinessType; category: string | null; code: string; kind: string; name: string; by: string }[] = [
   { type: "class", category: "dance", code: "k7m2p", kind: "Dance", name: "Nritya Kathak Classes", by: "by Priya · Tower A3" },
   { type: "class", category: "dance", code: "q4x9d", kind: "Dance", name: "Taal Dance Studio", by: "by Meera · Tower B12" },

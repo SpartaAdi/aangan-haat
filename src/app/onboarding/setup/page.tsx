@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { OnboardingBar } from "@/components/aangan/onboarding/OnboardingBar";
 import { PhotoSending } from "@/components/aangan/onboarding/PhotoSending";
 import { PageSoFar } from "@/components/aangan/onboarding/PageSoFar";
+import { signWords } from "@/components/aangan/sign/MySign";
 import { SetupCount, SetupSteps } from "@/components/aangan/onboarding/SetupSteps";
 import { buttonVariants } from "@/components/ui/button";
 import type { Account } from "@/lib/auth/account";
@@ -19,7 +20,7 @@ import type { PublicBatch } from "@/lib/host/public";
 import { PHOTO_MIN, last4 } from "@/lib/host/rules";
 import { labelsFrom } from "@/lib/host/timings";
 import { HOST_AGREEMENT_VERSION } from "@/lib/legal/config";
-import { TYPE_TO_CARD_CATEGORY, type Category } from "@/lib/onboarding/catalog";
+import type { Category } from "@/lib/onboarding/catalog";
 import { loadSetup, type SetupState } from "@/lib/onboarding/save";
 import { SETUP_PATH, nextScreen, parseRoad, roadCode, screensFor, stepOf, type Road, type Screen } from "@/lib/onboarding/setup";
 import { batchWhen } from "@/lib/roster/format";
@@ -70,6 +71,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const { step, total } = stepOf(screen, page.type, road);
 
   const [t, tcat, tflat, tphotos, tstates] = await Promise.all([getTranslations("setup"), getTranslations("hostCategories"), getTranslations("flat"), getTranslations("photos"), getTranslations("states")]);
+  const tpub = await getTranslations("pub");
+  const first = (account.fullName ?? "").trim().split(/\s+/)[0] ?? "";
   const category = page.category === "other" ? (page.category_other ?? "") : tcat(page.category as Category);
   const kind = page.type === "event" ? "class" : page.type;
   const title = { first: t(`firstTitle.${kind}`), photos: tphotos("title"), states: tstates("title"), flat: tflat("title"), food: t("step.foodTitle"), send: t("step.sendTitle") }[screen as "first"];
@@ -80,7 +83,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <main className="mx-auto max-w-lg px-4 pb-44">
         <SetupSteps screen={screen} step={step} total={total} />
         <div className="step-fade mt-4 space-y-4">
-          {screen !== "send" && <PageSoFar category={TYPE_TO_CARD_CATEGORY[page.type]} over={t("soFar")} name={page.name} empty="" facts={await factsOf(page, category)} />}
+          {screen !== "send" && <PageSoFar type={page.type} category={page.category} seed={page.id} over={t("soFar")} name={page.name} empty="" by={[first ? tpub("by", { name: first }) : "", (await signWords(page)).place].filter(Boolean).join(" · ")} facts={await factsOf(page, category)} />}
           {screen !== "photos" && <PhotoSending pages={[page.id]} />}
           <h1 className="font-display text-h1 text-ink">{title}</h1>
           {screen === "first" && (

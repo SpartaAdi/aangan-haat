@@ -279,7 +279,7 @@ export default async function PublicPageView({ params, searchParams }: Params) {
           <Sign
             type={page.type}
             category={page.category}
-            code={page.code}
+            seed={page.id}
             kind={category}
             name={page.name}
             by={

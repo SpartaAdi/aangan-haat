@@ -26,7 +26,7 @@ const First = dynamic(() => loadRest().then((m) => m.First), { loading: blank })
 const PhonePhotos = dynamic(() => loadRest().then((m) => m.PhonePhotos), { loading: blank });
 const States = dynamic(() => loadRest().then((m) => m.States), { loading: blank });
 const SetupFoot = dynamic(() => loadRest().then((m) => m.SetupFoot));
-const SoFar = dynamic(() => loadRest().then((m) => m.SoFar), { loading: () => <div className="h-[5.25rem] rounded-card bg-surface shadow-card" aria-hidden /> });
+const SoFar = dynamic(() => loadRest().then((m) => m.SoFar), { loading: () => <div className="h-[9.75rem]" aria-hidden /> });
 
 const SCREEN: Record<number, Screen> = { 1: "kind", 2: "basics", 3: "first", 4: "photos", 5: "states" };
 const at = (s: number) => `/onboarding/host?s=${s}`;
@@ -195,7 +195,8 @@ export function HostJourney({ road, start, events, fresh, prefill, homeTower, ac
         <SetupSteps screen={screen} step={n} total={total} />
         {/* Only the screen's own part moves in: a moving parent would pin the bottom bar to it. */}
         <div key={step} className="step-enter mt-4 space-y-4">
-          {step > 1 && d?.type && <SoFar d={d} />}
+          {/* F2: on the name screen the sign stands right above the name box (in Basics), where she looks while she types. */}
+          {step > 2 && d?.type && <SoFar d={d} first={first} />}
           {title && <h1 className="font-display text-h1 text-ink">{title}</h1>}
           {step === 1 && (
             <Kind

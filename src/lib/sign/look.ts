@@ -31,12 +31,12 @@ export const RULES = [
 export type SignVariant = { frame: number; rule: number };
 
 /**
- * Two pages of one kind get different boards. The choice hangs on the page's code, which never changes, so a sign stays
- * the same through a new name and on an old poster.
+ * Two pages of one kind get different boards. The choice hangs on the page's id, which is there from the first screen of
+ * the set-up and never changes, so a sign stays the same through a new name and on an old poster.
  */
-export function signVariant(code: string | null | undefined): SignVariant {
+export function signVariant(seed: string | null | undefined): SignVariant {
   let h = 5381;
-  for (const ch of code ?? "") h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
+  for (const ch of seed ?? "") h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
   return { frame: h % FRAMES.length, rule: (h >>> 4) % RULES.length };
 }
 

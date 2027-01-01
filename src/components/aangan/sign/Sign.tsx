@@ -19,8 +19,8 @@ export function Emblem({ k, className }: { k: EmblemKey; className?: string }) {
 export type SignProps = {
   type: BusinessType;
   category: string | null | undefined;
-  /** The page's code picks the frame and the rule, so two pages of one kind differ. Without it, the plain board. */
-  code?: string | null;
+  /** The page's id picks the frame and the rule, so two pages of one kind differ. It is known from the first screen of the set-up and never changes. Without it, the plain board. */
+  seed?: string | null;
   /** "Dance", "Tiffin": the kind of work, in the reader's language. */
   kind: ReactNode;
   name: string;
@@ -43,9 +43,9 @@ export type SignProps = {
  * typed: kind, name, first name, tower or clubhouse. It is a board, not a button: nothing on it can be pressed.
  * No hooks and no language import, so a server screen ships no code for it.
  */
-export function Sign({ type, category, code, kind, name, by, size = "page", heading, hang, wrapName, className, testId = "sign" }: SignProps) {
+export function Sign({ type, category, seed, kind, name, by, size = "page", heading, hang, wrapName, className, testId = "sign" }: SignProps) {
   const fit = signFit(name || " ");
-  const v = signVariant(code);
+  const v = signVariant(seed);
   const Name = heading ? "h1" : "p";
   const title = (
     <Name className="sign-name" data-testid={`${testId}-name`}>
@@ -79,8 +79,8 @@ export function Sign({ type, category, code, kind, name, by, size = "page", head
  * The sign as a small square (Home's rows in run F3): colour, frame, drawing and up to two letters of the name, so two
  * pages of one kind can be told apart at a glance. Decoration only: the name stands beside it as text.
  */
-export function SignSquare({ type, category, code, name, className, testId = "sign-square" }: Pick<SignProps, "type" | "category" | "code" | "name" | "className" | "testId">) {
-  const v = signVariant(code);
+export function SignSquare({ type, category, seed, name, className, testId = "sign-square" }: Pick<SignProps, "type" | "category" | "seed" | "name" | "className" | "testId">) {
+  const v = signVariant(seed);
   return (
     <div className={cn("sign sign--square", `sign--${type}`, `sign--${FRAMES[v.frame]}`, className)} aria-hidden data-testid={testId} data-frame={FRAMES[v.frame]}>
       <Emblem k={emblemFor(type, category)} />

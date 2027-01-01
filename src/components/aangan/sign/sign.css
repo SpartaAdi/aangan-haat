@@ -108,6 +108,9 @@
 .sign--small .sign-emblem { width: calc(2.2 * var(--sign-u)); height: calc(2.2 * var(--sign-u)); }
 .sign--small .sign-name { font-size: clamp(calc(0.8 * var(--sign-u)), calc(100cqw / var(--sign-w, 8)), calc(min(var(--sign-max, 1.75), 1.5) * var(--sign-u))); }
 
+/* The set-up, before she has typed a name: the board is there, the words are a hint. */
+.sign--ghost .sign-name { opacity: 0.62; }
+
 /* The small square: colour, frame, drawing and two letters. */
 .sign--square {
   container-type: normal;

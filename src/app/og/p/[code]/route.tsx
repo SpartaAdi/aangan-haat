@@ -109,7 +109,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
   // The board: as wide as the room beside the photo, and taller when nothing stands under it.
   const bw = cover ? W - PHOTO - EDGE - 28 : W - 2 * EDGE;
   const bh = lines.length || price ? 404 : 476;
-  const v = signVariant(live.code);
+  const v = signVariant(live.id);
   const color = SIGN_COLORS[live.type];
   const inner = bw - 2 * PAD;
   const foot = 96;

@@ -4390,7 +4390,7 @@
     },
     "basicsTitle": "Name and place",
     "what": "What is it?",
-    "nameHint": "Neighbours see this name. Check the spelling: it stays.",
+    "nameHint": "Neighbours see this name. You can change it later.",
     "firstTitle": {
       "class": "Your first batch",
       "food": "Your first item",
@@ -4635,5 +4635,13 @@
       "diwali": "Diwali",
       "christmas": "Christmas"
     }
+  },
+  "pageName": {
+    "title": "Page name",
+    "label": "Name on your sign",
+    "keeps": "Your link and QR code stay the same.",
+    "empty": "Type a name.",
+    "long": "Keep it to {max} letters.",
+    "edit": "Change the name"
   }
 }

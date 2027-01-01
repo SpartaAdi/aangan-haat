@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarOff, Camera, ClipboardList, Clock, FileCheck2, FileText, Gift, IndianRupee, LifeBuoy, PauseCircle, Plus, QrCode, RotateCcw, ShieldCheck, Sparkles, Trash2, Users, XCircle } from "lucide-react";
+import { CalendarDays, CalendarOff, Camera, ClipboardList, Clock, FileCheck2, FileText, Gift, IndianRupee, LifeBuoy, PauseCircle, Pencil, Plus, QrCode, RotateCcw, ShieldCheck, Sparkles, Trash2, Users, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -16,6 +16,7 @@ import { PhotoSending } from "@/components/aangan/onboarding/PhotoSending";
 import { ListRow } from "@/components/aangan/ListRow";
 import { SeeMore } from "@/components/aangan/SeeMore";
 import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
+import { MySign } from "@/components/aangan/sign/MySign";
 import { TopBar } from "@/components/aangan/TopBar";
 import { Button } from "@/components/ui/button";
 import type { Account } from "@/lib/auth/account";
@@ -107,6 +108,7 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
   // S11b: a service / made-at-home page's items (and Away). Other pages skip the call.
   const catKind = page.type === "service" || page.type === "made" ? page.type : null;
   const [cat, tcat] = await Promise.all([catKind ? loadCatalogMine(supabase, page.id) : Promise.resolve(null), getTranslations("catalog")]);
+  const tn = await getTranslations("pageName");
   const catOn = cat ? cat.items.filter((i) => i.on).length : 0;
   const catCount = cat?.items.length ? tcat("itemsCount", { on: catOn, off: cat.items.length - catOn }) : undefined;
   const menuOn = menu.filter((m) => m.on).length;
@@ -242,6 +244,13 @@ export default async function HostPage({ searchParams }: { searchParams: Promise
       <TopBar main title={t("bar")} action={<ModePill account={account} />} />
       <main className="mine tab-enter mx-auto max-w-lg space-y-4 px-4 pt-2 pb-12">
         {pages.length > 1 && <PageChips pages={pages} at={page.id} />}
+
+        {/* F2: her own sign first, as neighbours see it, and one pencil: the name. */}
+        <MySign page={page} first={firstWord} size="small" testId="my-sign">
+          <Link href="/host/name" prefetch={false} aria-label={tn("edit")} className="pressable absolute top-2 right-2 grid size-11 place-items-center rounded-pill border border-black/10 bg-surface text-ink shadow-card" data-testid="edit-name">
+            <Pencil className="size-5" aria-hidden />
+          </Link>
+        </MySign>
 
         {reopened === "1" && page.status === "draft" && (
           <p className="text-body font-semibold text-success-ink" role="status" data-testid="page-reopened">

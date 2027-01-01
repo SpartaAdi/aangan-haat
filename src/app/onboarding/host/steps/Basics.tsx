@@ -2,9 +2,10 @@
 
 import { Building2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Chip } from "@/components/aangan/Chip";
 import { Ask, boxClass } from "@/components/aangan/onboarding/SetupParts";
+import { SoFar } from "./SoFar";
 import { TowerPicker } from "@/components/aangan/TowerPicker";
 import { AUDIENCE, CATEGORIES, nameKind, type AudienceBand, type BusinessType, type Category } from "@/lib/onboarding/catalog";
 import type { HostDraft } from "@/lib/onboarding/draft";
@@ -31,6 +32,7 @@ export function Basics({ d, type, update, homeTower, first, tried, refuse }: { d
     update(d.nameIsSuggested ? { ...patch, name: (page && first ? t("basics.ownedName", { first, page, kind: nameKind(next) }) : page).slice(0, 60) } : patch);
   };
   const otherProblem = refuse(d.categoryOther) ?? ((left.other || (tried && need === "other")) && !d.categoryOther.trim() ? ts("need.other") : null);
+  const sign = useRef<HTMLDivElement>(null);
   const nameProblem = refuse(d.name) ?? ((left.name || (tried && need === "name")) && !d.name.trim() ? ts("need.name") : null);
 
   return (
@@ -63,6 +65,10 @@ export function Basics({ d, type, update, homeTower, first, tried, refuse }: { d
           )}
         </Ask>
       )}
+      {/* F2: her sign, painting itself while she types: the chips above change its drawing, the box below its name. */}
+      <div ref={sign} className="scroll-mt-[calc(4rem+env(safe-area-inset-top))]">
+        <SoFar d={d} first={first} bare />
+      </div>
       <Ask need="name" label={t("basics.nameLabel")} htmlFor={`${ids}-name`} note={nameProblem ? undefined : ts("nameHint")}>
         <input
           id={`${ids}-name`}
@@ -72,6 +78,11 @@ export function Basics({ d, type, update, homeTower, first, tried, refuse }: { d
           enterKeyHint="done"
           aria-invalid={!!nameProblem}
           onChange={(e) => update({ name: e.target.value, nameIsSuggested: false })}
+          // The sign and the box together fit above a phone's keyboard: bring the sign under the top bar, after the
+          // phone has finished its own scroll to the box.
+          onFocus={() => {
+            window.setTimeout(() => sign.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 250);
+          }}
           onBlur={() => setLeft((x) => ({ ...x, name: true }))}
           className={boxClass}
         />
