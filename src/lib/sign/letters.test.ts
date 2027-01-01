@@ -34,9 +34,16 @@ describe("a name as joined letters (the share picture)", () => {
     expect(n!.width).toBeLessThanOrEqual(300);
     expect(n!.height).toBeLessThanOrEqual(101);
   });
+  it("a little picture in a name is left out and the words are drawn; a name of pictures alone gives nothing", async () => {
+    const plain = await nameLetters("Ritu's Cakes", { width: 600, height: 300, sizes: [80, 60, 40] });
+    const cake = await nameLetters("Ritu's Cakes 🎂", { width: 600, height: 300, sizes: [80, 60, 40] });
+    expect(cake).not.toBeNull();
+    expect(cake!.svg).toBe(plain!.svg);
+    expect(await nameLetters("👩🏽‍🍳 मीरा की रसोई", { width: 600, height: 300, sizes: [80, 60, 40] })).not.toBeNull();
+    expect(await nameLetters("🎂🎂", { width: 600, height: 300, sizes: [80, 60, 40] })).toBeNull();
+  });
   it("a script the font doesn't have gives nothing, so the picture falls back: a broken letter is worse than none", async () => {
     expect(await nameLetters("ਮੀਰਾ ਦੀ ਰਸੋਈ", box)).toBeNull();
-    expect(await nameLetters("Cakes 🎂", box)).toBeNull();
     expect(await nameLetters("   ", box)).toBeNull();
   });
 });

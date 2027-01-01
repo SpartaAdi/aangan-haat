@@ -56,9 +56,13 @@ const DEVANAGARI = /[\u0900-\u097f]/;
  * The name set in Baloo 2 at weight 800, white, in the largest of `sizes` at which every word fits `width` and the lines
  * fit `height`. Longer than that at the smallest size: it ends with "…" on the last line that fits.
  */
+/** Emoji, and the invisible marks that join or style them. */
+const PICTURES = /[\p{Extended_Pictographic}\u200d\ufe0e\ufe0f\u{1f3fb}-\u{1f3ff}\u{1f1e6}-\u{1f1ff}]+/gu;
+
 export async function nameLetters(name: string, o: { width: number; height: number; sizes: number[]; color?: string }): Promise<NameLetters | null> {
   const hb = await (shaper ??= start());
-  const words = name.trim().split(/\s+/).filter(Boolean);
+  // A little picture in a name ("Ritu's Cakes 🎂") isn't a letter: it is left out and the words are still drawn.
+  const words = name.replace(PICTURES, " ").trim().split(/\s+/).filter(Boolean);
   if (!hb || !words.length) return null;
   const shaped: Shaped[] = [];
   for (const w of words) {

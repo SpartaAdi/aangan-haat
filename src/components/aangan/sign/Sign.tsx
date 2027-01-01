@@ -76,7 +76,7 @@ export function Sign({ type, category, seed, kind, name, by, size = "page", head
 }
 
 /**
- * The sign as a small square (Home's rows in run F3): colour, frame, drawing and up to two letters of the name, so two
+ * The sign as a small square (for Home's rows, run 2 of DECISIONS.md): colour, frame, drawing and up to two letters of the name, so two
  * pages of one kind can be told apart at a glance. Decoration only: the name stands beside it as text.
  */
 export function SignSquare({ type, category, seed, name, className, testId = "sign-square" }: Pick<SignProps, "type" | "category" | "seed" | "name" | "className" | "testId">) {
