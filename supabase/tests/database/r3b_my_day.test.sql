@@ -110,11 +110,18 @@ select is(pg_temp.open('Riya'), pg_temp.m() || ' 1620', '@critical only that mon
 select is(pg_temp.open('Kabir'), pg_temp.m() || ' 1800', '@critical and her brother''s fee is untouched');
 update public.due set status = 'waived' where enrollment_id = pg_temp.id('e-riya') and period = pg_temp.m();
 select is(pg_temp.open('Riya'), '-', 'no fee this month: nothing is due');
+-- F2, 1 Jan 2027: on the first of a month "the first day of this month" is today, whose class was cancelled above, and the
+-- database (rightly) takes no mark for a cancelled day, so this file was red on that one day. There the cancellation
+-- steps aside for the mark, and comes back in the mark's place before the count "with a cancelled day" below. On every
+-- other day these two statements change nothing. Every check runs on every day.
+delete from public.batch_cancel where batch_id = pg_temp.id('drop') and session_date = pg_temp.m();
 insert into public.attendance (batch_id, enrollment_id, student_id, session_date, status, marked_by) values (pg_temp.id('drop'), pg_temp.id('e-riya-drop'), pg_temp.id('riya'), pg_temp.m(), 'present', pg_temp.u(1));
 select is(pg_temp.open('Riya', 'Drop-in'), '-', 'a fee per class waits until the month is over');
 select isnt(pg_temp.page('e-riya-drop'), '-', '… the class page counts it up, as before');
 insert into public.due (business_id, enrollment_id, period, base, amount, sessions) values (pg_temp.id('page'), pg_temp.id('e-riya-drop'), pg_temp.m(1), 800, 800, 4);
 select is(pg_temp.open('Riya', 'Drop-in'), pg_temp.m(1) || ' 800', '… last month''s is due');
+with gone as (delete from public.attendance where batch_id = pg_temp.id('drop') and session_date = pg_temp.m() and pg_temp.m() = private.india_today() returning 1)
+insert into public.batch_cancel (batch_id, session_date) select pg_temp.id('drop'), private.india_today() from gone;
 
 -- ---------- This month: the host's marks, counted as on the class page ----------
 create function pg_temp.count_page(e text) returns text language sql as $$
