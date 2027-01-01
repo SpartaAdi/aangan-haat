@@ -75,7 +75,11 @@
 | Change the name (new) | – | 166.7 | 170 |
 | Set-up's on-tap part | 8.9 | 8.9 | 30 |
 
-**Home has 0.0 KB of room to its own limit in practice.** Run 2 starts with A27 (send only the words a screen needs) for that reason.
+To the byte (both builds made here): **Home 161.003 → 161.047 (+44 bytes), Mark attendance 161.100 → 161.142 (+42 bytes).** The report rounds both away. The whole growth is in the loader file every page shares (`webpack-….js`, 2,872 → 2,914 bytes): its list of on-tap files has two new entries.
+- `4647` (9.4 KB): `Sign.tsx`, `art.ts`, `look.ts`, `lib/host/content.ts`, `ui/button.tsx`. The build split it off because the set-up's later steps (`steps/rest`, on tap) and "Change the name" now share that code.
+- `7315` (3.2 KB): the core of the icon package, now split off for the language sheet.
+
+**Not taken out in this run:** it was found after the test round, and a change to how code is split needs every test again. **First step of run 2:** make these two entries go (ideas: "Change the name" checks the words on the server only, so it no longer shares `content.ts` with the set-up; or name the shared part so it joins a file the loader already lists), measure with the three-decimal report (`kb` with `toFixed(3)`), then A27. Home has no room to its limit in practice, which is why A27 comes first in run 2.
 
 ## Traps this run met
 1. **A style sheet imported inside an on-tap part** makes the build add a loader for late style sheets to the script every page shares (+0.5 KB on Home and Mark attendance). `sign.css` is therefore also imported by `HostJourney.tsx`, which loads with the screen. Measure the shared base after adding any style sheet.
