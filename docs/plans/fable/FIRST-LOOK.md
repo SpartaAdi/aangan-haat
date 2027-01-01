@@ -128,3 +128,21 @@ So the daily jobs are already short. **My design may not make them longer, and i
 10. **Names and chrome eat the first screen under Bigger text.** Headers must shorten (one line, then "…"), never break inside a word, and the action must stay in view.
 
 **How sure I am (before reading the reasons behind today's design):** 7/10 on the ten points above; 9/10 on points 1, 2 and 4, which I measured in pixels. What would raise it: watching three real neighbours do the six tasks.
+
+---
+
+## After reading the old plan, `DESIGN.md`, the R5b doubts and the `aangan-ui` rules (same day, after commit `6eb0423`)
+
+**Where I changed my mind**
+1. **"Too much app for day one" was overstated.** My pictures came from `scripts/ui-audit.mjs`, which turns every tool on. At launch settings (six admin switches Off) a class host's More has four rows and her own details, and Extra tools has six entries. I looked again as the invented host of `try-it.sql` to be sure. What remains true: More is mostly a second copy of Profile, and the six switched-off features are still in the app and in the tests.
+2. **"No visual language for the four kinds" was half wrong.** Five category colours exist in `DESIGN.md`. They are used as a 16 px icon. And "violet only where you can press, marigold only for what waits" was a decision, not an accident: it is what made the app calm. So my proposal has to add colour without bringing back the noise.
+3. **"No photo yet" replaced something worse** (a 180 px empty violet box, cut in R3a). A fix must not bring the empty box back. The answer is not a placeholder for a photo. It is something that is the page's own, with or without photos.
+4. **The set-up was 21 screens before December and is 8 now,** and most of what is left is there for the law (Host states, flat, Host Agreement, checking). So: change the order, not the content. "Goes live by itself" waits for the lawyer.
+5. **The quiet line "Your child: Tara · Art" on a host's Today was chosen on purpose** (idea ★10) and making it tappable is already waiting (★ R5b-b). I go one step further than both.
+6. **Lists on lines instead of cards came from a rejected look ("Diary")** and did more for calm than any colour. I keep them.
+
+**Where my own look and the earlier doubts agree, without my having read them:** the black Undo bars over the names in Mark attendance · the paid child who leaves the list with only a short line to say so · Message starting with an empty box · the WhatsApp work that comes after the "done" feeling · names that break inside a word under Bigger text · the first kitchen at the lower edge. Two people seeing the same six things separately makes them more likely to be real: 8/10.
+
+**Where I did not change my mind:** the front door (share picture and page from a link), Home under Bigger text, the order of long lists, the quiet "done".
+
+**What the old plan settles that I will not reopen:** four host tabs and three neighbour tabs (the December scores hold, and all six tasks worked in the fewest taps), the three big actions, UPI or Cash on every payment, one question per visit, the tools that start Off, logo 1.
