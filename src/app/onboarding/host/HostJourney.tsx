@@ -17,6 +17,9 @@ import { useStored } from "@/lib/onboarding/useStored";
 import { saveSetup } from "../setup/actions";
 import { basicsNeed } from "./steps/basics-need";
 import { Kind } from "./steps/Kind";
+// F2: the sign's styles load with this screen, not with the steps that come later. A stylesheet inside a part that
+// loads on tap would add a stylesheet loader (0.5 KB) to the script every page of the app carries.
+import "@/components/aangan/sign/sign.css";
 
 // The code of screens 2 to 5 comes in one file while screen 1 is read: nobody waits for it, and the first screen stays light.
 const loadRest = () => import("./steps/rest");

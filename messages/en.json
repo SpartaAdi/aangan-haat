@@ -326,7 +326,7 @@
     "trialGoes": "Your request goes to {host} once you're signed in.",
     "orderAt": "Your order at",
     "requestAt": "Your request to",
-    "orderWhy": "A host's WhatsApp number is shown only after sign-in. Then your order opens again."
+    "orderWhy": "A host's WhatsApp number is shown only after sign-in. Then you are back on this page."
   },
   "code": {
     "emailTitle": "Your email",
@@ -1085,9 +1085,11 @@
     "brand": "Aangan Haat",
     "society": "Tulip Violet · Sector 69",
     "scan": "Scan to see the page",
-    "contact": "Photos, timings and a WhatsApp button are on the page.",
     "orType": "Or type: {url}",
-    "preview": "Preview — don’t print"
+    "preview": "Preview — don’t print",
+    "scanClass": "Scan to see times and fees",
+    "scanFood": "Scan to see the menu",
+    "scanItems": "Scan to see prices"
   },
   "posterScreen": {
     "title": "Poster",

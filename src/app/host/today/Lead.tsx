@@ -6,13 +6,15 @@ import { cn } from "@/lib/utils";
  * R2a · The one violet card on top of Today: the thing to do now, with its one white button. A plain card with links in
  * it, no script.
  */
-export function Lead({ over, side, title, children, ...rest }: { over: string; side?: ReactNode; title: ReactNode; children?: ReactNode } & Omit<ComponentProps<"section">, "title">) {
+export function Lead({ over, side, title, children, ...rest }: { over?: string; side?: ReactNode; title: ReactNode; children?: ReactNode } & Omit<ComponentProps<"section">, "title">) {
   return (
     <section className="space-y-1.5 rounded-sheet bg-lead p-4 text-white shadow-lead" {...rest}>
-      <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-small font-bold text-lead-sub">
-        <span className="min-w-0 break-words">{over}</span>
-        {side}
-      </p>
+      {(over || side) && (
+        <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-small font-bold text-lead-sub">
+          <span className="min-w-0 break-words">{over}</span>
+          {side}
+        </p>
+      )}
       {title}
       {children}
     </section>

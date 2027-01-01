@@ -54,10 +54,22 @@ From `1f925c0` (the last version before it, 24 Dec 2026) to R5b (31 Dec 2026). W
 | Trial request | after signing in | before signing in; it goes out by itself after the code |
 | Download my data · Delete my account · What you agreed to · Terms | rows on Profile | Profile → **Privacy & data**, opens in place |
 | "Run something from home?" | R3a to R5a: between the listings on Home | **R5b: one light violet strip below the last listing**, above "Need help?" |
+| **F2 (1 Jan 2027)** | | |
+| The top of a page behind a link | photo band, then the name in ink | **the page's sign** (kind, name, "by Priya · Tower B2"), photos directly under it |
+| The guest's button on a kitchen page | "Sign in to order" | **Order on WhatsApp** (sign-in is still on the way, and says why) |
+| The guest's button on a service or maker page | "Sign in to request on WhatsApp" · "Sign in to order on WhatsApp" | **Request on WhatsApp** · **Order on WhatsApp**, the signed-in person's words; the line under it: "Sign in once, then order on WhatsApp." |
+| The hint under the name at set-up | "Neighbours see this name. Check the spelling: it stays." | "Neighbours see this name. **You can change it later.**" |
+| The page's name | fixed after set-up | My page → the pencil on the sign → **Page name** (`/host/name`) |
+| The poster's top | bunting, "Aangan Haat", society, a violet panel | **the host's sign**; Aangan Haat (with the mark) and the society close the sheet |
+| The poster's line under the code | always "Scan to see the page" | "Scan to see times and fees" · "Scan to see the menu" · "Scan to see prices" · "Scan to see the page", whichever is true |
+| The live card on My page | the page's name as a small line on top | the sign above it carries the name |
 
 ## Gone
 | What | Why, and where its address lands |
 |---|---|
+| "No photo yet" on a page | F2: a page without photos shows its sign and no empty band |
+| The poster's line "Photos, timings and a WhatsApp button are on the page." | F2: the new line under the code says what a scan shows, and not every page has photos |
+| The bunting on the poster | F2: the sign is the top of the sheet (the certificate keeps its bunting) |
 | Language screen `/language` | any page opens at once; **हिं A+** is on every screen → Home |
 | Welcome cards `/welcome`, "See the welcome screens again" | → Home |
 | "What brings you here?" `/onboarding`, the resident's questions `/onboarding/resident` | → Home |
@@ -72,7 +84,7 @@ From `1f925c0` (the last version before it, 24 Dec 2026) to R5b (31 Dec 2026). W
 | "Open the design gallery" at the end of Home | only on previews, never on the live app; gone since R5b |
 
 ## New screens and addresses
-`/host/students` (tab) · `/host/message/sent` (who got it, WhatsApp one by one) · `/onboarding/setup` (host's set-up) · `/host/go/page/<id>` (opens a page of someone with several) · `/open?to=…` (R5b: a tapped alert turns to the right side of the app first).
+`/host/name` (F2: Page name) · `?order=1` on a page's address (F2: opens the order or request sheet once after sign-in) · `/host/students` (tab) · `/host/message/sent` (who got it, WhatsApp one by one) · `/onboarding/setup` (host's set-up) · `/host/go/page/<id>` (opens a page of someone with several) · `/open?to=…` (R5b: a tapped alert turns to the right side of the app first).
 
 ## Unchanged on purpose
 Every sentence a person agrees to, the food declaration, all legal pages (only `privacy.en.md` differs, each line logged in `docs/legal/CHANGES-launch-1.md`), the printed QR codes, invite links and page links.

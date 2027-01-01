@@ -152,3 +152,16 @@
   55% { transform: translateY(0) rotate(0.7deg); }
   100% { transform: none; }
 }
+
+/*
+ * A 320 px phone: the board takes the small board's measures, so the price, the seats and the next time still stand on
+ * the first screen above the main button (R3a2-15). Letters keep their size; only the room around them shrinks.
+ */
+@media (max-width: 359px) {
+  /* :where keeps this as weak as the plain board, so the square and the poster's board keep their own measures. */
+  .sign:where(:not(.sign--square)) { padding: calc(0.75 * var(--sign-u)) calc(0.9 * var(--sign-u)) calc(0.6 * var(--sign-u) + var(--sign-cut)); }
+  .sign-foot { min-height: calc(2.2 * var(--sign-u)); }
+  .sign-emblem { width: calc(2.2 * var(--sign-u)); height: calc(2.2 * var(--sign-u)); }
+  .sign-name { font-size: clamp(calc(0.8 * var(--sign-u)), calc(100cqw / var(--sign-w, 8)), calc(min(var(--sign-max, 1.75), 1.5) * var(--sign-u))); }
+  .sign-rule { margin: calc(0.4 * var(--sign-u)) 0 calc(0.3 * var(--sign-u)); }
+}

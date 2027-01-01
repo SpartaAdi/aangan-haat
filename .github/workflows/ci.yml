@@ -88,7 +88,10 @@ jobs:
           # (21 tests) to part 3, and part 3 gives r3a-trial, r3b-day and r3b-private of the Pixel (24) to part 4. The full
           # suite is cut anew: its part 6 took 10.7. Each cut is the best in the worse of two counts, the seconds of each
           # file here and GitHub's minutes per part: at most about 10 a part. Every cut stands between two files.
-          if [ "$suite" = full ]; then weights=224:170:116:183:233:244:176:266; else weights=160:162:184:234; fi
+          # F2, 1 Jan 2027: 8 new tests (f2-sign.spec.ts; 1,620 in all), 6 of them in the merge set (746). They stand early in
+          # each phone's list, so they go to the parts they fall in: the merge set's parts 1 (iPhone) and 3 (Pixel), the full
+          # suite's parts 1 and 5. Every cut stands between the same two files as before.
+          if [ "$suite" = full ]; then weights=228:170:116:183:237:244:176:266; else weights=163:162:187:234; fi
           echo "weights=$weights" >> "$GITHUB_OUTPUT"
           echo "total=$total" >> "$GITHUB_OUTPUT"
           echo "parts=$(seq -s, 1 $total | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"

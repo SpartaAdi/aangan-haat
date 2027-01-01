@@ -104,6 +104,12 @@ _R4b part 1 (28 Dec 2026): Extra tools for every host, offers with a reason, one
 - **After Mark attendance (★ R4b-b):** the reminder waits until "2 marked present · Undo" has gone, and comes only if the host has touched nothing since.
   A touch, a key or leaving: no question, and it doesn't count as asked.
 
+_F2 (1 Jan 2027), the front door: every page has a painted sign (page, WhatsApp picture, My page, poster, set-up's name step); a host can change the page's name; a guest's button on a kitchen, service or maker page says "Order on WhatsApp" and sign-in brings them back to the open order._
+- **The sign** is painted only from the kind, the name, the host's first name and the tower or clubhouse. Rules: `docs/DESIGN.md` › The sign.
+- **Changing the name** (`/host/name`): same word check and 60 letters as at set-up; the page's code never changes, so old links (they turn to the new address) and printed codes keep working; one line `page.renamed` in the audit log for a page that is or was live, without the words.
+- **The picture WhatsApp shows** (`/og/p/<code>`): the sign, the host's first live photo beside it when there is one, who it is for, days and the price as before. Names in Hindi are drawn with joined letters (`harfbuzzjs`); a name in a script the font doesn't hold is left out, never drawn wrong. Every shared link asks for the new picture once (`SHARE_LOOK`).
+- **A guest's order:** nothing is sent by sign-in. The sheet opens once; the person still picks and presses the button that opens their own WhatsApp.
+
 _R4b part 2 (29 Dec 2026): the computer's wide layout, poster and certificate in the app's look, one tip on a quiet Today._
 - **From 1024 px:** the same tabs, words, addresses and permissions, laid out in columns with the tabs on the left (PLAN.md part 7, "Wide layout").
   Nothing exists only there; below 1024 px nothing changed.
@@ -187,7 +193,8 @@ Route groups: `(resident)` has the 4-tab bottom bar; `/host/*` has the 4-tab hos
 | `/host/message` | **Message** (R2b) | class host | one screen: what to say, the next batch chosen, the ready text, one button. `?batch=` opens that batch, `?kind=cancel` No class, `?kind=holiday` Holiday. S13g1: how many people have a free trial then is said after sending |
 | `/host/message/sent?m=` | Sent (R2b) | the host who sent it | what one message reached; WhatsApp one by one, Copy, "Class is on after all". Another host gets Message |
 | `/host/batches/[id]/time` | **Change time** (S6d, R2b) | host | Only this day · Every week; Coming up with Remove. `?cancel=1` opens Message › No class |
-| `/host` | My page | host | R2a order: a chip per page · the page's state with Share, See it, Copy link · This month · What neighbours see · Page settings (UPI ID, poster, hide / close, another page). R4a: a page that isn't live shows **What's left** (only what the host still has to do, each line opens its screen), then **Being checked**, then "Go live" with Aditya's note; S10c tower card when the page's tower ≠ the confirmed flat's |
+| `/host/name` | Page name (F2) | host | her sign, one box, Save; "Your link and QR code stay the same." From the pencil on My page's sign |
+| `/host` | My page | host | **F2: starts with her sign as neighbours see it, and one pencil (the name).** R2a order: a chip per page · the page's state with Share, See it, Copy link · This month · What neighbours see · Page settings (UPI ID, poster, hide / close, another page). R4a: a page that isn't live shows **What's left** (only what the host still has to do, each line opens its screen), then **Being checked**, then "Go live" with Aditya's note; S10c tower card when the page's tower ≠ the confirmed flat's |
 | `/host/pages` | Your pages (several per login) | host | |
 | `/host/batches/new` · `/[id]` · `/[id]/edit` · `/[id]/time` · `/[id]/add` | Batches | host | `/[id]`: the batch's card, its students, changes that are coming, waitlist, archive. `/host/batches` is an old address and opens `/host/students` (R2a) |
 | `/host/bio` · `/host/when` · `/host/photos` · `/host/states` · `/host/poster` | The page's parts | host | also from My page |

@@ -45,7 +45,8 @@ export async function PageChips({ pages, at }: { pages: MyPage[]; at: string }) 
 export async function LiveCard({ page, url, see, opens, away }: { page: MyPage; url: string; see: string; opens: number | null; away: string | null }) {
   const t = await getTranslations("page");
   return (
-    <Lead over={page.name} data-testid="page-live" title={<LeadTitle>{t("liveTitle")}</LeadTitle>}>
+    // F2: her sign stands right above this card with the name on it, so the card doesn't say it again.
+    <Lead data-testid="page-live" title={<LeadTitle>{t("liveTitle")}</LeadTitle>}>
       {away && <LeadNote>{away}</LeadNote>}
       <LeadNote>{opens ? t("opened", { n: opens }) : t("liveBody")}</LeadNote>
       <div className="pt-1.5" data-testid="share-row">

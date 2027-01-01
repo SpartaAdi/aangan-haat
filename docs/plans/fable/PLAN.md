@@ -205,3 +205,14 @@ Each is complete and can be launched alone. Numbers of tests are estimates from 
 4. Four ideas are behind "With new ideas" in the prototype, not three: receipt (N1), Cooking today with dishes in search (N3, B6), share cards (B3), and the reason for an absence (N4), which I first drew into the design and then moved behind the switch because it is a feature.
 5. Hindi in the prototype: fixed sentences are copied by key from `messages/hi.json`; the rest is my own wording and needs a native reader before it is built.
 6. Invented people only. The founder's first name appears in the help line ("Need help? WhatsApp Aditya") and nowhere else.
+
+## 12. Run 1 (F2, 1 Jan 2027): built, and what waits for a yes
+Built: A1 (page, share picture, My page, poster, the set-up's name step), A2, A3, A5, A21, A22. How each is built: `docs/handoff-F2.md`.
+
+| Idea | Why | Advice |
+|---|---|---|
+| ★ F2-a The event page and the event's share picture get the sign in the event blue | Run 1 left the event picture as it is (no fact lost). The colour `#1D5FA8` and the drawings are there | With run 4 (share cards and certificate), only while Events is On |
+| ★ F2-b A changed name appears in Aditya's alert of run 4 (A28) | A rename passes the same word check as a first name, and is in the audit log, but nobody is told. A host could name a live page something the check doesn't know | Small; build with A28 |
+| ★ F2-c "Print in black and white" as a second, paler poster | The sign prints as white on dark grey, which reads well but uses much toner on a home printer | Ask the first hosts who print; not before |
+| ★ F2-d The same sentence "why sign in" before a trial request | The order's sign-in now says why (a host's number shows only after sign-in). The trial's card says where the request goes, not why | With run 2's sign-up screens (A7) |
+

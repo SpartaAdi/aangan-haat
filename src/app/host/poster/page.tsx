@@ -4,14 +4,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
-import { Toran } from "@/components/aangan/Toran";
+import { Sign } from "@/components/aangan/sign/Sign";
 import { Button } from "@/components/ui/button";
 import { resolveLocale, type Locale } from "@/i18n/config";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { usedTool } from "@/lib/host/features";
 import { loadMyPage } from "@/lib/host/load";
 import { qrBits, qrSvg } from "@/lib/host/qr";
-import { posterNameSize, posterQrSize, qrTarget, shortPageUrl } from "@/lib/host/rules";
+import { posterEmblemSize, posterNameSize, posterQrSize, posterScanKey, qrTarget, shortPageUrl } from "@/lib/host/rules";
+import { EMBLEMS, emblemFor } from "@/lib/sign/art";
+import { RULES, SIGN_COLORS, signVariant } from "@/lib/sign/look";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import type { CSSProperties } from "react";
 import { appOrigin } from "@/lib/site";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -34,10 +39,12 @@ export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ lang?: string }> };
 
 /**
- * Your page → Poster (S4b). A printable A5 poster in English or Hindi (picked here, apart from the app's
- * language): page name, category, tower, the QR and "Scan to see the page". Never a phone number, a flat
- * or a surname. The QR holds /p/<code>?s=qr — no name part, so a renamed page never breaks a poster.
- * Previews put "Preview — don't print" across the poster (their address stops working later).
+ * Your page → Poster (S4b; F2: the sign). A printable A5 poster in English or Hindi (picked here, apart from the app's
+ * language). From top to bottom on one centre line: her sign, the QR, one line that says what a scan shows, the short
+ * address, Aangan Haat with its mark, and the society. Never a phone number, a flat or a surname, and no ages, days or
+ * times: they go out of date, and a public notice shouldn't say when children are at a home.
+ * The QR holds /p/<code>?s=qr — no name part, so a renamed page never breaks a poster.
+ * Previews put "Preview — don't print" beside the code (their address stops working later).
  */
 export default async function PosterPage({ searchParams }: Props) {
   const account = await accountOrGuest();
@@ -45,7 +52,7 @@ export default async function PosterPage({ searchParams }: Props) {
   const supabase = await createSupabaseServer();
   const page = await loadMyPage(supabase);
   if (!page) redirect("/onboarding/host");
-  const [ts, appLocale, origin, sp] = await Promise.all([getTranslations("posterScreen"), getLocale(), appOrigin(), searchParams, usedTool("poster")]);
+  const [ts, appLocale, origin, sp, , markFile] = await Promise.all([getTranslations("posterScreen"), getLocale(), appOrigin(), searchParams, usedTool("poster"), readFile(join(process.cwd(), "src/app/og/mark.svg"), "utf8")]);
   const lang: Locale = sp.lang === "hi" || sp.lang === "en" ? sp.lang : resolveLocale(appLocale);
 
   if (page.status !== "live") {
@@ -71,6 +78,7 @@ export default async function PosterPage({ searchParams }: Props) {
   const tp = createTranslator({ locale: lang, messages, namespace: "poster" });
   const tl = createTranslator({ locale: lang, messages, namespace: "listing" });
   const tc = createTranslator({ locale: lang, messages, namespace: "hostCategories" });
+  const tpub = createTranslator({ locale: lang, messages, namespace: "pub" });
   const category = page.category === "other" ? (page.category_other ?? "") : tc(page.category as never);
   const place = page.location_kind === "clubhouse" ? tl("clubhouse") : tl("tower", { code: page.tower?.code ?? "" });
   const target = qrTarget(origin, page.page_code);
@@ -78,18 +86,39 @@ export default async function PosterPage({ searchParams }: Props) {
   const bits = qrBits(target);
   const preview = process.env.VERCEL_ENV !== "production";
   const shortUrl = shortPageUrl(origin, page.page_code).replace(/^https?:\/\//, "");
+  const [batches, menu, cat, fees] = await Promise.all([
+    page.type === "class" ? loadBatchTimes(supabase, page.id) : Promise.resolve([]),
+    page.type === "food" ? loadMenu(supabase, page.id) : Promise.resolve([]),
+    page.type === "service" || page.type === "made" ? loadCatalogMine(supabase, page.id) : Promise.resolve(null),
+    page.type === "class"
+      ? supabase.from("batch").select("fee_amount").eq("business_id", page.id).eq("active", true).then((r) => ((r.data ?? []) as { fee_amount: number }[]).map((b) => b.fee_amount))
+      : Promise.resolve([] as number[]),
+  ]);
+  // What a scan shows, said only when it is true for this page (her live batches, dishes or priced items).
+  const scan = tp(posterScanKey(page.type, { batches: batches.length, dishes: menu.filter((m) => m.on).length, priced: (cat?.items ?? []).filter((i) => i.on && i.price > 0).length }));
+  // First name only, exactly as neighbours see it on the public page.
+  const first = (account.fullName ?? "").trim().split(/\s+/)[0] ?? "";
+  const by = [first ? tpub("by", { name: first }) : "", place].filter(Boolean).join(" · ");
+  const v = signVariant(page.id);
+  // The app's mark, as its own outlines: the phone draws them into the PDF without loading a picture.
+  const mark = [...markFile.matchAll(/<path fill="(#[0-9A-Fa-f]{6})" d="([^"]+)"/g)].map((m) => ({ fill: m[1]!, d: m[2]! }));
   // Exactly what the screen shows, for the phone to draw the A5 PDF.
   const spec = {
     lang,
     brand: tp("brand"),
     society: tp("society"),
-    category,
+    kind: category,
     name: page.name,
     nameSize: posterNameSize(page.name),
+    emblemSize: posterEmblemSize(page.name),
     qrBox: posterQrSize(page.name),
-    place,
-    scan: tp("scan"),
-    contact: tp("contact"),
+    by,
+    color: SIGN_COLORS[page.type],
+    frame: v.frame,
+    rule: RULES[v.rule]!,
+    emblem: EMBLEMS[emblemFor(page.type, page.category)],
+    mark,
+    scan,
     url: tp("orType", { url: shortUrl }),
     preview: preview ? tp("preview") : null,
     qrBits: bits.bits,
@@ -99,14 +128,6 @@ export default async function PosterPage({ searchParams }: Props) {
   const tq = createTranslator({ locale: lang, messages, namespace: "prompts" });
   const tw = createTranslator({ locale: lang, messages, namespace: "when" });
   const L = labelsFrom((k, v) => tw(k as never, v as never));
-  const [batches, menu, cat, fees] = await Promise.all([
-    page.type === "class" ? loadBatchTimes(supabase, page.id) : Promise.resolve([]),
-    page.type === "food" ? loadMenu(supabase, page.id) : Promise.resolve([]),
-    page.type === "service" || page.type === "made" ? loadCatalogMine(supabase, page.id) : Promise.resolve(null),
-    page.type === "class"
-      ? supabase.from("batch").select("fee_amount").eq("business_id", page.id).eq("active", true).then((r) => ((r.data ?? []) as { fee_amount: number }[]).map((b) => b.fee_amount))
-      : Promise.resolve([] as number[]),
-  ]);
   const b0 = batches[0];
   // R3a: a new weekly time that starts next Monday says so here too.
   const from = b0 ? newTimesFrom(b0, indiaToday()) : null;
@@ -150,28 +171,30 @@ export default async function PosterPage({ searchParams }: Props) {
         </div>
 
         <div className="poster-frame">
-          <article className="poster" lang={lang} data-testid="poster" aria-label={page.name}>
-            <Toran className="poster-toran" />
+          <article className="poster" lang={lang} data-testid="poster" aria-label={page.name} style={{ "--poster-name": `${spec.nameSize}cqw`, "--poster-emblem": `${spec.emblemSize}cqw` } as CSSProperties}>
             <div className="poster-in">
-              <p className="poster-brand">{tp("brand")}</p>
-              <p className="poster-society">{tp("society")}</p>
-              <div className="poster-card">
-                <p className="poster-cat">{category}</p>
-                <h1 className="poster-name" style={{ fontSize: `${spec.nameSize}cqw` }} data-testid="poster-name">
-                  {page.name}
-                </h1>
-                <p className="poster-place">{place}</p>
-              </div>
+              {/* Her sign, the same board as on her page, set on the poster's centre line. */}
+              <Sign type={page.type} category={page.category} seed={page.id} kind={category} name={page.name} by={by} heading testId="poster-sign" />
               <div className="poster-middle">
                 {spec.preview && <p className="poster-preview" data-testid="poster-preview-mark">{spec.preview}</p>}
                 {/* Made on the server by our own code from our own address: safe to inline. */}
-                <div className="poster-qr" style={{ width: `${spec.qrBox}cqw` }} role="img" aria-label={tp("scan")} data-testid="poster-qr" dangerouslySetInnerHTML={{ __html: qr }} />
+                <div className="poster-qr" style={{ width: `${spec.qrBox}cqw` }} role="img" aria-label={scan} data-testid="poster-qr" dangerouslySetInnerHTML={{ __html: qr }} />
                 {spec.preview && <p className="poster-preview" aria-hidden>{spec.preview}</p>}
               </div>
               <div className="poster-words">
-                <p className="poster-scan">{tp("scan")}</p>
-                <p className="poster-contact">{tp("contact")}</p>
+                <p className="poster-scan" data-testid="poster-scan">{scan}</p>
                 <p className="poster-url">{spec.url}</p>
+              </div>
+              <div className="poster-foot">
+                <p className="poster-brand">
+                  <svg viewBox="0 0 100 100" className="poster-mark" aria-hidden focusable="false">
+                    {mark.map((m, i) => (
+                      <path key={i} fill={m.fill} d={m.d} />
+                    ))}
+                  </svg>
+                  {tp("brand")}
+                </p>
+                <p className="poster-society">{tp("society")}</p>
               </div>
             </div>
           </article>
