@@ -87,7 +87,6 @@
     "ages": "उम्र {band}",
     "save": "सेव करें",
     "saved": "सेव किया",
-    "noPhoto": "अभी कोई फ़ोटो नहीं",
     "photoCount": "1/{n}",
     "ratingMixed": "{rating} ★, {count} स्टूडेंट और पेरेंट्स से"
   },
@@ -324,7 +323,10 @@
     },
     "or": "या",
     "trialAt": "ट्रायल:",
-    "trialGoes": "साइन इन होते ही आपकी रिक्वेस्ट {host} को चली जाएगी।"
+    "trialGoes": "साइन इन होते ही आपकी रिक्वेस्ट {host} को चली जाएगी।",
+    "orderAt": "आपका ऑर्डर:",
+    "requestAt": "आपकी रिक्वेस्ट:",
+    "orderWhy": "होस्ट का WhatsApp नंबर साइन इन के बाद ही दिखता है। फिर आपका ऑर्डर दोबारा खुलेगा।"
   },
   "code": {
     "emailTitle": "आपका ईमेल",
@@ -2631,7 +2633,6 @@
     "pubMenu": "मेन्यू",
     "pubOrder": "WhatsApp पर ऑर्डर करें",
     "pubOrderNote": "ऑर्डर WhatsApp पर होता है। पैसे सीधे {name} को दें।",
-    "pubSignIn": "ऑर्डर के लिए साइन इन करें",
     "sheetTitle": "आपका ऑर्डर",
     "less": "एक कम {name}",
     "more": "एक और {name}",
@@ -2806,7 +2807,8 @@
     "removedCustomer": "हटाया गया ग्राहक",
     "statesContains": "होस्ट के अनुसार: इसमें {list} है",
     "statesNone": "होस्ट के अनुसार: नीचे लिखी 8 चीज़ों में से कोई नहीं",
-    "eight": "8 एलर्जी वाली चीज़ें: दूध, अंडा, गेहूँ (ग्लूटेन), मूँगफली, मेवे, सोया, तिल, सरसों।"
+    "eight": "8 एलर्जी वाली चीज़ें: दूध, अंडा, गेहूँ (ग्लूटेन), मूँगफली, मेवे, सोया, तिल, सरसों।",
+    "pubGuestNote": "एक बार साइन इन करें, फिर WhatsApp पर ऑर्डर। पैसे सीधे {name} को दें।"
   },
   "catalog": {
     "listTitle": "{kind, select, service {आपकी सर्विस} other {आपके आइटम}}",
@@ -2911,7 +2913,6 @@
     "pubAway": "{date} तक बाहर",
     "pubAwayNote": "उस तारीख़ के बाद रिक्वेस्ट फिर खुलेंगी। पेमेंट सीधे {name} को।",
     "pubCta": "{kind, select, service {WhatsApp पर रिक्वेस्ट करें} other {WhatsApp पर ऑर्डर करें}}",
-    "pubSignIn": "{kind, select, service {रिक्वेस्ट के लिए साइन इन करें} other {ऑर्डर के लिए साइन इन करें}}",
     "pubNote": "WhatsApp पर {name} को जाएगा। पेमेंट सीधे {name} को।",
     "reqTitle": "{kind, select, service {WhatsApp पर रिक्वेस्ट करें} other {WhatsApp पर ऑर्डर करें}}",
     "reqNote": "WhatsApp खुलेगा, {name} के लिए सब लिखा हुआ।",
@@ -2925,7 +2926,8 @@
     "placeHerNoTower": "{name} के घर",
     "placeMine": "मेरे घर पर",
     "reqNoteL": "और कुछ (ज़रूरी नहीं)",
-    "reqCopy": "{kind, select, service {रिक्वेस्ट कॉपी करें} other {ऑर्डर कॉपी करें}}"
+    "reqCopy": "{kind, select, service {रिक्वेस्ट कॉपी करें} other {ऑर्डर कॉपी करें}}",
+    "pubGuestNote": "{kind, select, service {एक बार साइन इन करें, फिर WhatsApp पर रिक्वेस्ट।} other {एक बार साइन इन करें, फिर WhatsApp पर ऑर्डर।}} पेमेंट सीधे {name} को।"
   },
   "insights": {
     "title": "इस महीने",

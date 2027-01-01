@@ -1,7 +1,8 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { forgetOrderRoad } from "@/lib/host/order-road";
 import { onTap } from "@/lib/on-tap";
 import type { FoodOrderSheetProps } from "./FoodOrderSheet";
 
@@ -11,9 +12,12 @@ const FoodOrderSheet = onTap<FoodOrderSheetProps>(() => import("./FoodOrderSheet
 const big = "pressable inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-card bg-whatsapp px-5 py-3 text-center text-body font-semibold text-white";
 
 /** S11a · "Order on WhatsApp" on a live food page (signed-in residents). The order itself happens on WhatsApp. */
-export function FoodOrderButton({ label, sheet, testId = "food-order" }: { label: string; sheet: Omit<FoodOrderSheetProps, "open" | "onOpenChange" | "mode">; testId?: string }) {
-  const [mode, setMode] = useState<null | "order" | "custom">(null); // null = never opened, nothing loaded
-  const [open, setOpen] = useState(false);
+export function FoodOrderButton({ label, sheet, testId = "food-order", autoOpen = false }: { label: string; sheet: Omit<FoodOrderSheetProps, "open" | "onOpenChange" | "mode">; testId?: string; /** F2 (A21): back from signing in (?order=1), the sheet stands open. Nothing is sent by that. */ autoOpen?: boolean }) {
+  const [mode, setMode] = useState<null | "order" | "custom">(autoOpen ? "order" : null); // null = never opened, nothing loaded
+  const [open, setOpen] = useState(autoOpen);
+  useEffect(() => {
+    if (autoOpen) forgetOrderRoad();
+  }, [autoOpen]);
   const show = (m: "order" | "custom") => {
     setMode(m);
     setOpen(true);

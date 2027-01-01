@@ -60,15 +60,17 @@ export function Sign({ type, category, code, kind, name, by, size = "page", head
       data-frame={FRAMES[v.frame]}
       data-rule={v.rule}
     >
-      <div className="sign-kind">
-        <span>{kind}</span>
+      <p className="sign-kind">{kind}</p>
+      {wrapName ? wrapName(title) : title}
+      <div className="sign-foot">
+        <div className="sign-who">
+          <svg viewBox="0 0 64 8" className="sign-rule" aria-hidden focusable="false">
+            <path d={RULES[v.rule]} />
+          </svg>
+          {by ? <p className="sign-by">{by}</p> : null}
+        </div>
         <Emblem k={emblemFor(type, category)} />
       </div>
-      {wrapName ? wrapName(title) : title}
-      <svg viewBox="0 0 64 8" className="sign-rule" aria-hidden focusable="false">
-        <path d={RULES[v.rule]} />
-      </svg>
-      {by ? <p className="sign-by">{by}</p> : null}
     </div>
   );
 }
@@ -83,6 +85,20 @@ export function SignSquare({ type, category, code, name, className, testId = "si
     <div className={cn("sign sign--square", `sign--${type}`, `sign--${FRAMES[v.frame]}`, className)} aria-hidden data-testid={testId} data-frame={FRAMES[v.frame]}>
       <Emblem k={emblemFor(type, category)} />
       <span className="sign-mono">{signMonogram(name)}</span>
+    </div>
+  );
+}
+
+/**
+ * A page that is paused or not there keeps a board, turned quiet: no colour of a kind, no drawing, only the plain words.
+ * `title` is the screen's heading.
+ */
+export function SignQuiet({ kind, title, testId = "sign-quiet" }: { kind?: ReactNode; title: string; testId?: string }) {
+  const fit = signFit(title);
+  return (
+    <div className="sign sign--quiet" style={{ "--sign-w": fit.w, "--sign-max": Math.min(fit.max, 1.45) } as CSSProperties} data-testid={testId}>
+      {kind ? <p className="sign-kind">{kind}</p> : null}
+      <h1 className="sign-name">{title}</h1>
     </div>
   );
 }

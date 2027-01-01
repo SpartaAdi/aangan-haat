@@ -14,7 +14,7 @@ export type Photo = { small: string; large: string; w: number | null; h: number 
  * under it on the first screen. A tap opens all of them, whole and full size. Native swipe with snap points (no gesture
  * JS), counter pill "1 / 6". First photo loads first.
  */
-export function Gallery({ photos, title, empty }: { photos: Photo[]; title: string; /** V2a: the "No photo yet" hero, rendered by the page (category tint + icon). */ empty: ReactNode }) {
+export function Gallery({ photos, title, empty, className }: { photos: Photo[]; title: string; /** What stands there without a photo (F2: nothing). */ empty: ReactNode; className?: string }) {
   const t = useTranslations("pub");
   const row = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -30,7 +30,7 @@ export function Gallery({ photos, title, empty }: { photos: Photo[]; title: stri
   };
 
   return (
-    <div className="relative">
+    <div className={className ? `relative ${className}` : "relative"}>
       <div
         ref={row}
         onScroll={onScroll}

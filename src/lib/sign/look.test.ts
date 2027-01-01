@@ -4,15 +4,12 @@ import { BUSINESS_TYPES, CATEGORIES } from "@/lib/onboarding/catalog";
 import { EMBLEMS, emblemFor, emblemSvg } from "./art";
 import { FRAMES, RULES, SIGN_COLORS, SIGN_GOLD, SIGN_INK, signFit, signMonogram, signVariant, wordEm } from "./look";
 
-/** WCAG 2 relative luminance and contrast. */
+/** WCAG 2 contrast between two #RRGGBB colours. */
 const lum = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * (c[0] ?? 0) + 0.7152 * (c[1] ?? 0) + 0.0722 * (c[2] ?? 0);
 };
-const contrast = (a: string, b: string) => {
-  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
+const contrast = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
 describe("the sign's colours (A3)", () => {
   it.each(BUSINESS_TYPES)("white letters reach AA on %s", (type) => {

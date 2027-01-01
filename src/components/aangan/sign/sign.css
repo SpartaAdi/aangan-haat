@@ -9,10 +9,16 @@
   --sign-u: 1rem;
   position: relative;
   container-type: inline-size;
-  margin-bottom: calc(0.7 * var(--sign-u));
-  padding: calc(0.95 * var(--sign-u)) calc(1.05 * var(--sign-u)) calc(0.8 * var(--sign-u));
+  --sign-cut: calc(0.7 * var(--sign-u));
+  padding: calc(0.85 * var(--sign-u)) calc(1.05 * var(--sign-u)) calc(0.7 * var(--sign-u) + var(--sign-cut));
   border-radius: calc(0.6 * var(--sign-u)) calc(0.6 * var(--sign-u)) 0 0;
-  background: var(--sign-c);
+  /*
+   * The board, and under it the cut lower edge of a shop's awning: this is what makes it a board and not a button.
+   * The cut edge is part of the box, so nothing around it has to leave room. `round` fits a whole number of scallops.
+   */
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 0, var(--sign-c) 95%, transparent 100%) 0 100% / calc(2 * var(--sign-cut)) var(--sign-cut) round no-repeat,
+    linear-gradient(var(--sign-c), var(--sign-c)) 0 0 / 100% calc(100% - var(--sign-cut) + 0.5px) no-repeat;
   color: #fff;
 }
 .sign--class { --sign-c: #4a22c4; }
@@ -20,44 +26,42 @@
 .sign--service { --sign-c: #0b6b5c; }
 .sign--made { --sign-c: #a61e57; }
 .sign--event { --sign-c: #1d5fa8; }
+/* Paused or not there: the board stays, without a kind's colour (ink-2; white stands at 7.6:1). */
+.sign--quiet { --sign-c: #55506a; --sign-gold: #ffffff8c; }
+/* Photos stand directly under the board: its cut edge hangs over them, like an awning over a shop window. */
+.sign--over { z-index: 1; margin-bottom: calc(-1 * var(--sign-cut)); }
 
 /* The painted line inside the edge: four kinds, so two boards of one colour differ. */
 .sign::before {
   content: "";
   position: absolute;
   --sign-fw: calc(0.09 * var(--sign-u));
-  inset: calc(0.32 * var(--sign-u)) calc(0.32 * var(--sign-u)) 0;
+  inset: calc(0.32 * var(--sign-u)) calc(0.32 * var(--sign-u)) var(--sign-cut);
   border: solid var(--sign-gold);
   border-width: var(--sign-fw) var(--sign-fw) 0;
   border-radius: calc(0.36 * var(--sign-u)) calc(0.36 * var(--sign-u)) 0 0;
   pointer-events: none;
 }
-.sign--double::before { --sign-fw: calc(0.26 * var(--sign-u)); border-style: double; inset: calc(0.26 * var(--sign-u)) calc(0.26 * var(--sign-u)) 0; }
+.sign--double::before { --sign-fw: calc(0.26 * var(--sign-u)); border-style: double; inset: calc(0.26 * var(--sign-u)) calc(0.26 * var(--sign-u)) var(--sign-cut); }
 .sign--dashed::before { border-style: dashed; }
 .sign--dotted::before { --sign-fw: calc(0.16 * var(--sign-u)); border-style: dotted; }
 
-/* The cut lower edge of a shop's awning. This is what makes it a board and not a button. */
-.sign::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 calc(-0.68 * var(--sign-u));
-  height: calc(0.7 * var(--sign-u));
-  /* `round` fits a whole number of scallops, so none is cut at the edge. */
-  background: radial-gradient(ellipse 50% 100% at 50% 0, var(--sign-c) 95%, transparent 100%) 0 0 / calc(1.4 * var(--sign-u)) 100% round no-repeat;
-  pointer-events: none;
-}
-
 .sign-kind {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(0.5 * var(--sign-u));
-  min-height: calc(2.8 * var(--sign-u));
+  color: #fff;
   font-size: calc(0.94 * var(--sign-u));
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+/* Who and where on the left; the drawing stands in the lower corner, like a painter's mark. */
+.sign-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(0.6 * var(--sign-u));
+  min-height: calc(2.8 * var(--sign-u));
+}
+.sign-who { min-width: 0; }
 .sign-emblem {
   width: calc(2.8 * var(--sign-u));
   height: calc(2.8 * var(--sign-u));
@@ -69,7 +73,9 @@
   stroke-linejoin: round;
 }
 .sign-name {
-  margin: calc(0.1 * var(--sign-u)) 0 0;
+  margin: calc(0.15 * var(--sign-u)) 0 0;
+  /* White letters on all five colours (A3); a heading's own ink must not win. */
+  color: #fff;
   font-family: var(--font-display);
   font-weight: 800;
   /* Without container units: a safe middle size. */
@@ -86,19 +92,20 @@
   display: block;
   width: calc(3.4 * var(--sign-u));
   height: calc(0.425 * var(--sign-u));
-  margin: calc(0.45 * var(--sign-u)) 0 calc(0.4 * var(--sign-u));
+  margin: calc(0.5 * var(--sign-u)) 0 calc(0.4 * var(--sign-u));
   fill: var(--sign-gold);
 }
 .sign-by {
+  color: #fff;
   font-size: calc(1 * var(--sign-u));
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-.sign--small { padding: calc(0.75 * var(--sign-u)) calc(0.9 * var(--sign-u)) calc(0.6 * var(--sign-u)); }
-.sign--small .sign-kind { min-height: calc(2.1 * var(--sign-u)); }
-.sign--small .sign-emblem { width: calc(2.1 * var(--sign-u)); height: calc(2.1 * var(--sign-u)); }
+.sign--small { padding: calc(0.75 * var(--sign-u)) calc(0.9 * var(--sign-u)) calc(0.6 * var(--sign-u) + var(--sign-cut)); }
+.sign--small .sign-foot { min-height: calc(2.2 * var(--sign-u)); }
+.sign--small .sign-emblem { width: calc(2.2 * var(--sign-u)); height: calc(2.2 * var(--sign-u)); }
 .sign--small .sign-name { font-size: clamp(calc(0.8 * var(--sign-u)), calc(100cqw / var(--sign-w, 8)), calc(min(var(--sign-max, 1.75), 1.5) * var(--sign-u))); }
 
 /* The small square: colour, frame, drawing and two letters. */
@@ -108,11 +115,10 @@
   place-items: center;
   width: calc(3.5 * var(--sign-u));
   height: calc(3.5 * var(--sign-u));
-  margin: 0;
   padding: 0;
   border-radius: calc(0.5 * var(--sign-u));
+  background: var(--sign-c);
 }
-.sign--square::after { content: none; }
 .sign--square::before { --sign-fw: calc(0.07 * var(--sign-u)); inset: calc(0.2 * var(--sign-u)); border-width: var(--sign-fw); border-radius: calc(0.32 * var(--sign-u)); }
 .sign--square.sign--double::before { --sign-fw: calc(0.2 * var(--sign-u)); }
 .sign--square.sign--dotted::before { --sign-fw: calc(0.12 * var(--sign-u)); }

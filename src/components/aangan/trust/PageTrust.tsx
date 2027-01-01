@@ -18,15 +18,16 @@ export async function PageStars({ trust }: { trust: PublicTrust | undefined }) {
 }
 
 /** One small line of facts the app has counted: since when, classes held (10+), neighbours who recommend (5+). */
-export async function PageFacts({ trust }: { trust: PublicTrust | undefined }) {
-  if (!trust) return null;
+export async function PageFacts({ trust, lead }: { trust: PublicTrust | undefined; /** F2: the society's name opens the line, so who, where and since when stand together under the sign. */ lead?: string }) {
   const [t, locale] = await Promise.all([getTranslations("trust"), getLocale()]);
-  const month = trust.since ? sinceMonth(trust.since, locale) : null;
-  const facts = [month && t("since", { month }), trust.classes && t("classes", { n: trust.classes }), trust.recommends && t("neighbours", { n: trust.recommends })].filter(Boolean);
-  if (!facts.length) return null;
+  const month = trust?.since ? sinceMonth(trust.since, locale) : null;
+  const facts = [month && t("since", { month }), trust?.classes && t("classes", { n: trust.classes }), trust?.recommends && t("neighbours", { n: trust.recommends })].filter(Boolean);
+  if (!facts.length && !lead) return null;
   return (
-    <p className="mt-1 break-words text-small text-ink-2" data-testid="page-facts">
-      {facts.join(" · ")}
+    <p className="mt-1 break-words text-small text-ink-2">
+      {lead && <span data-testid="page-who">{lead}</span>}
+      {lead && facts.length > 0 && " · "}
+      {facts.length > 0 && <span data-testid="page-facts">{facts.join(" · ")}</span>}
     </p>
   );
 }

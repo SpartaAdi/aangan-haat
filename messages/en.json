@@ -87,7 +87,6 @@
     "ages": "Ages {band}",
     "save": "Save",
     "saved": "Saved",
-    "noPhoto": "No photo yet",
     "photoCount": "1/{n}",
     "ratingMixed": "{rating} ★ from {count} students and parents"
   },
@@ -324,7 +323,10 @@
     },
     "or": "or",
     "trialAt": "Trial at",
-    "trialGoes": "Your request goes to {host} once you're signed in."
+    "trialGoes": "Your request goes to {host} once you're signed in.",
+    "orderAt": "Your order at",
+    "requestAt": "Your request to",
+    "orderWhy": "A host's WhatsApp number is shown only after sign-in. Then your order opens again."
   },
   "code": {
     "emailTitle": "Your email",
@@ -2631,7 +2633,6 @@
     "pubMenu": "Menu",
     "pubOrder": "Order on WhatsApp",
     "pubOrderNote": "You order on WhatsApp. Pay {name} directly.",
-    "pubSignIn": "Sign in to order",
     "sheetTitle": "Your order",
     "less": "One less {name}",
     "more": "One more {name}",
@@ -2806,7 +2807,8 @@
     "removedCustomer": "Removed customer",
     "statesContains": "Host states: contains {list}",
     "statesNone": "Host states: none of the 8 allergens listed below",
-    "eight": "The 8 allergens: milk, egg, wheat (gluten), peanuts, nuts, soy, sesame, mustard."
+    "eight": "The 8 allergens: milk, egg, wheat (gluten), peanuts, nuts, soy, sesame, mustard.",
+    "pubGuestNote": "Sign in once, then order on WhatsApp. Pay {name} directly."
   },
   "catalog": {
     "listTitle": "{kind, select, service {Your services} other {Your items}}",
@@ -2911,7 +2913,6 @@
     "pubAway": "Away until {date}",
     "pubAwayNote": "Requests open again after that date. You pay {name} directly.",
     "pubCta": "{kind, select, service {Request on WhatsApp} other {Order on WhatsApp}}",
-    "pubSignIn": "{kind, select, service {Sign in to request on WhatsApp} other {Sign in to order on WhatsApp}}",
     "pubNote": "Goes to {name} on WhatsApp. You pay {name} directly.",
     "reqTitle": "{kind, select, service {Request on WhatsApp} other {Order on WhatsApp}}",
     "reqNote": "WhatsApp opens with this typed out for {name}.",
@@ -2925,7 +2926,8 @@
     "placeHerNoTower": "At {name}'s home",
     "placeMine": "At my home",
     "reqNoteL": "Anything else (optional)",
-    "reqCopy": "{kind, select, service {Copy request} other {Copy order}}"
+    "reqCopy": "{kind, select, service {Copy request} other {Copy order}}",
+    "pubGuestNote": "{kind, select, service {Sign in once, then request on WhatsApp.} other {Sign in once, then order on WhatsApp.}} You pay {name} directly."
   },
   "insights": {
     "title": "This month",

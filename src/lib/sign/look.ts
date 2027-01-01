@@ -47,7 +47,7 @@ export function signMonogram(name: string): string {
     const start = w.search(/[\p{L}\p{N}]/u);
     const cps = Array.from(w.slice(start));
     // A Devanagari letter keeps its vowel sign, so "मीरा" gives "मी", not a bare "म".
-    return /[\u093e-\u094c]/.test(cps[1] ?? "") ? cps[0] + cps[1] : (cps[0] ?? "");
+    return /[\u093e-\u094c]/.test(cps[1] ?? "") ? `${cps[0]}${cps[1]}` : (cps[0] ?? "");
   };
   return words.slice(0, 2).map(first).join("").toLocaleUpperCase();
 }
@@ -63,9 +63,9 @@ export function wordEm(word: string): number {
   let w = 0;
   cps.forEach((ch, i) => {
     const c = ch.codePointAt(0) ?? 0;
-    if (c >= 32 && c < 127) w += ASCII[c - 32];
+    if (c >= 32 && c < 127) w += ASCII[c - 32] ?? 75;
     // A letter before a halant joins the next one as a half letter.
-    else if (c >= 0x900 && c <= 0x97f) w += DEVA[c - 0x900] * (cps[i + 1] === "\u094d" ? 0.7 : 1);
+    else if (c >= 0x900 && c <= 0x97f) w += (DEVA[c - 0x900] ?? 75) * (cps[i + 1] === "\u094d" ? 0.7 : 1);
     else if ((c >= 0x300 && c < 0x370) || c === 0x200c || c === 0x200d || (c >= 0xfe00 && c <= 0xfe0f)) w += 0;
     else w += c > 0xffff ? 110 : 75;
   });
