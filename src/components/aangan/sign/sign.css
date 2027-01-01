@@ -1,0 +1,145 @@
+/*
+ * F2 · the painted sign (DESIGN.md › The sign). One board for the page, My page, the set-up and the poster.
+ * Sizes hang on --sign-u (1rem in the app; the poster sets it from the paper's width), so the same part scales on paper.
+ * Its own file, so a screen without a sign carries none of it.
+ */
+.sign {
+  --sign-c: #4a22c4;
+  --sign-gold: #ffb020;
+  --sign-u: 1rem;
+  position: relative;
+  container-type: inline-size;
+  margin-bottom: calc(0.7 * var(--sign-u));
+  padding: calc(0.95 * var(--sign-u)) calc(1.05 * var(--sign-u)) calc(0.8 * var(--sign-u));
+  border-radius: calc(0.6 * var(--sign-u)) calc(0.6 * var(--sign-u)) 0 0;
+  background: var(--sign-c);
+  color: #fff;
+}
+.sign--class { --sign-c: #4a22c4; }
+.sign--food { --sign-c: #a8480a; }
+.sign--service { --sign-c: #0b6b5c; }
+.sign--made { --sign-c: #a61e57; }
+.sign--event { --sign-c: #1d5fa8; }
+
+/* The painted line inside the edge: four kinds, so two boards of one colour differ. */
+.sign::before {
+  content: "";
+  position: absolute;
+  --sign-fw: calc(0.09 * var(--sign-u));
+  inset: calc(0.32 * var(--sign-u)) calc(0.32 * var(--sign-u)) 0;
+  border: solid var(--sign-gold);
+  border-width: var(--sign-fw) var(--sign-fw) 0;
+  border-radius: calc(0.36 * var(--sign-u)) calc(0.36 * var(--sign-u)) 0 0;
+  pointer-events: none;
+}
+.sign--double::before { --sign-fw: calc(0.26 * var(--sign-u)); border-style: double; inset: calc(0.26 * var(--sign-u)) calc(0.26 * var(--sign-u)) 0; }
+.sign--dashed::before { border-style: dashed; }
+.sign--dotted::before { --sign-fw: calc(0.16 * var(--sign-u)); border-style: dotted; }
+
+/* The cut lower edge of a shop's awning. This is what makes it a board and not a button. */
+.sign::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(-0.68 * var(--sign-u));
+  height: calc(0.7 * var(--sign-u));
+  /* `round` fits a whole number of scallops, so none is cut at the edge. */
+  background: radial-gradient(ellipse 50% 100% at 50% 0, var(--sign-c) 95%, transparent 100%) 0 0 / calc(1.4 * var(--sign-u)) 100% round no-repeat;
+  pointer-events: none;
+}
+
+.sign-kind {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(0.5 * var(--sign-u));
+  min-height: calc(2.8 * var(--sign-u));
+  font-size: calc(0.94 * var(--sign-u));
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.sign-emblem {
+  width: calc(2.8 * var(--sign-u));
+  height: calc(2.8 * var(--sign-u));
+  flex: none;
+  fill: none;
+  stroke: var(--sign-gold);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sign-name {
+  margin: calc(0.1 * var(--sign-u)) 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  /* Without container units: a safe middle size. */
+  font-size: calc(1.25 * var(--sign-u));
+  /* A5: the widest word always fits the board, so a name never breaks inside a word. */
+  font-size: clamp(calc(0.8 * var(--sign-u)), calc(100cqw / var(--sign-w, 8)), calc(var(--sign-max, 1.75) * var(--sign-u)));
+  line-height: 1.14;
+  text-wrap: balance;
+  /* Only for a single word longer than any board. */
+  overflow-wrap: anywhere;
+}
+:lang(hi) .sign-name { line-height: 1.32; }
+.sign-rule {
+  display: block;
+  width: calc(3.4 * var(--sign-u));
+  height: calc(0.425 * var(--sign-u));
+  margin: calc(0.45 * var(--sign-u)) 0 calc(0.4 * var(--sign-u));
+  fill: var(--sign-gold);
+}
+.sign-by {
+  font-size: calc(1 * var(--sign-u));
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sign--small { padding: calc(0.75 * var(--sign-u)) calc(0.9 * var(--sign-u)) calc(0.6 * var(--sign-u)); }
+.sign--small .sign-kind { min-height: calc(2.1 * var(--sign-u)); }
+.sign--small .sign-emblem { width: calc(2.1 * var(--sign-u)); height: calc(2.1 * var(--sign-u)); }
+.sign--small .sign-name { font-size: clamp(calc(0.8 * var(--sign-u)), calc(100cqw / var(--sign-w, 8)), calc(min(var(--sign-max, 1.75), 1.5) * var(--sign-u))); }
+
+/* The small square: colour, frame, drawing and two letters. */
+.sign--square {
+  container-type: normal;
+  display: grid;
+  place-items: center;
+  width: calc(3.5 * var(--sign-u));
+  height: calc(3.5 * var(--sign-u));
+  margin: 0;
+  padding: 0;
+  border-radius: calc(0.5 * var(--sign-u));
+}
+.sign--square::after { content: none; }
+.sign--square::before { --sign-fw: calc(0.07 * var(--sign-u)); inset: calc(0.2 * var(--sign-u)); border-width: var(--sign-fw); border-radius: calc(0.32 * var(--sign-u)); }
+.sign--square.sign--double::before { --sign-fw: calc(0.2 * var(--sign-u)); }
+.sign--square.sign--dotted::before { --sign-fw: calc(0.12 * var(--sign-u)); }
+.sign--square .sign-emblem { width: calc(1.9 * var(--sign-u)); height: calc(1.9 * var(--sign-u)); margin-top: calc(-0.55 * var(--sign-u)); }
+.sign-mono {
+  position: absolute;
+  inset: auto 0 calc(0.32 * var(--sign-u));
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: calc(0.82 * var(--sign-u));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+/*
+ * F2 motion · a page opened from a link: the board settles once on its nails, as if just hung (0.38 s, transform only).
+ * It is there from the first frame, so it never holds back the first picture or a tap.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .sign--hang {
+    transform-origin: 50% 0;
+    animation: sign-hang 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes sign-hang {
+  0% { transform: translateY(-6px) rotate(-1.6deg); }
+  55% { transform: translateY(0) rotate(0.7deg); }
+  100% { transform: none; }
+}

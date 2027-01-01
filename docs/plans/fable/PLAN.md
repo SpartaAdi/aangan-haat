@@ -1,11 +1,13 @@
 # F1 · The design: "Signboard" (नाम-पट्टी)
 
 Fable, 1 Jan 2027. Answers `REVIEW.md`. Hold it in the hand: `prototype.html` (built from `source/`). Feature ideas are apart, in `FEATURES.md`; nothing here needs them.
-**Status: waiting for Aditya's answers.** No app code, no migration, no message file was changed in this run.
+**Status: answered on 1 Jan 2027 (`DECISIONS.md`); building in four runs, F2 to F5.** No app code, no migration, no message file was changed in the F1 run itself.
 
 ## Aditya's answers
 
-*(To be written here with the date, word for word, when they come.)*
+1 Jan 2027: 'So I think that means we are good with the Fable recommendations.' Then 'Sure', to the reading in DECISIONS.md.
+
+The reading, in two lists (ADOPT in four build runs, NOT ADOPT), with his corrections to the sign and the poster: `DECISIONS.md`. Where this plan and that file differ, that file wins.
 
 ## 1. The idea, in one paragraph
 
