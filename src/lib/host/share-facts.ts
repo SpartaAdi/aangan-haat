@@ -9,8 +9,8 @@ const t = createTranslator({ locale: "en", messages: en }) as (key: string, valu
 
 /**
  * R1 · the lines on a page's share picture: ages, days, price, all from the page's own batches. A page without batches
- * (food, services) says what kind of thing it is instead ("Tailoring & alterations"). English only: the picture's letters can't be
- * joined in Hindi, and WhatsApp draws the page's name itself, in any script.
+ * (food, services) says what kind of thing it is instead ("Tailoring & alterations"). English only: these lines go through the
+ * picture's own renderer, which can't join Hindi letters. (F2: the page's name doesn't; see `src/lib/sign/letters.ts`.)
  */
 export function shareFacts(page: Pick<Live, "batches" | "audience" | "category">): { kind: string | null; who: string | null; days: string | null; price: string | null } {
   const batches = (page.batches ?? []) as LiveBatch[];
@@ -30,9 +30,21 @@ export function shareFacts(page: Pick<Live, "batches" | "audience" | "category">
   };
 }
 
+/** The kind of work for the sign on the picture: "Dance", "Tiffin". English, or her own word when she typed one. */
+export function shareKind(page: Pick<Live, "category" | "category_other">): string | null {
+  if (page.category === "other") return page.category_other?.trim() || null;
+  return page.category ? t(`hostCategories.${page.category}`) : null;
+}
+
+/**
+ * The picture's look. A new number makes every link already shared ask for a new picture, where WhatsApp asks again.
+ * 2 = F2, the painted sign.
+ */
+export const SHARE_LOOK = 2;
+
 /** Part of the picture's address: when a fee, a day or an age changes, the picture is a new one, never yesterday's price. */
 export function shareKey(page: Pick<Live, "batches" | "audience" | "updated_at">): string {
-  const text = JSON.stringify([page.updated_at, page.audience, (page.batches ?? []).map((b) => [b.days, b.age_band, b.age_band_to, b.fee, b.cycle])]);
+  const text = JSON.stringify([SHARE_LOOK, page.updated_at, page.audience, (page.batches ?? []).map((b) => [b.days, b.age_band, b.age_band_to, b.fee, b.cycle])]);
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return h.toString(36);
