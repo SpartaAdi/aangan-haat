@@ -62,10 +62,12 @@ jobs:
             *) suite="${INPUT_SUITE:-full}"; range="" ;;
           esac
           echo "suite=$suite" >> "$GITHUB_OUTPUT"
-          # The full suite (~2.5x the merge-blocking one) runs in 9 parts so each stays well inside the 14-min limit.
+          # The full suite (~2.2x the merge-blocking one) runs in 11 parts so each stays well inside the 14-min limit.
           # (6 parts until 23 Dec 2026: the last third of the iPhone tests alone reached 14 min, run 51338063119.
           # 8 parts until 2 Jan 2027: three of them took 12.0 to 12.5 minutes in run #442, before F3's 52 new tests.)
-          if [ "$suite" = full ]; then total=9; else total=4; fi
+          # F4, 2 Jan 2027: 11 parts for the full suite (run #444: part 3 of 9 ran into the 14 minutes, see below) and
+          # 5 for the merge-blocking one (Aditya's yes to ★ F3-e; 4 until then, each about 10 minutes).
+          if [ "$suite" = full ]; then total=11; else total=5; fi
           # How many tests each full part takes (whole files stay together). 24 Dec 2026, run 51543061894: with equal
           # parts, part 3 (the iPhone's class, food and event files, the slowest) ran 13.6 of the 14 minutes. The iPhone
           # has parts 1-4, the Pixel 5-8; these numbers bring the iPhone parts to about 7 to 9 minutes each. New tests
@@ -99,7 +101,17 @@ jobs:
           # and r3a-signup (32) to part 4: about 10 to 10.5 minutes each by that run's minutes. Four parts are now full;
           # the next tests need a fifth. The full suite has 9 parts (8 before): the iPhone has parts 1-5, the Pixel 6-9,
           # about 9 to 10 minutes each by run #442's minutes. Every cut stands between two files.
-          if [ "$suite" = full ]; then weights=167:175:167:146:181:215:250:157:214; else weights=142:169:187:266; fi
+          # F4, 2 Jan 2027: 22 new tests (f4-daily.spec.ts; 1,694 in all), 16 of them in the merge set (780). Full run #444
+          # was red without a failed test: part 3 of 9 (167 tests) reached the 14 minutes. Nothing had become slow. The
+          # parts were sized by number of tests, and that part held the slowest ones (r4b-tools waits out timers: about
+          # 22 s a test against 6.5 s on average); here its tests alone took 19 minutes of test time, the quickest part 6.5.
+          # All cuts are new, by the seconds each file took here on both phone engines: the full suite has 11 parts
+          # (iPhone 1-6, Pixel 7-11), each about 8 to 10 minutes of test time here and at most about 9.5 on GitHub by the
+          # ratios of runs #443 and #444. The merge set has 5 parts (iPhone 1-3, Pixel 4-5): about 9 and 11.5 minutes of
+          # test time here, about 7 to 8 and 8.5 to 10 on GitHub. No part mixes the two phones (one phone engine at a
+          # time per database). Every cut stands between two files. tests/unit/ci-parts.test.ts holds the number of
+          # parts and proves that "Merge gate" is red when one part fails or is cancelled.
+          if [ "$suite" = full ]; then weights=157:209:69:74:178:160:161:228:68:198:192; else weights=130:98:162:167:223; fi
           echo "weights=$weights" >> "$GITHUB_OUTPUT"
           echo "total=$total" >> "$GITHUB_OUTPUT"
           echo "parts=$(seq -s, 1 $total | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
