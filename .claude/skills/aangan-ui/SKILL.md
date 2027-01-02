@@ -32,10 +32,11 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 ## 2. Resident discovery (adapted marketplace rules)
 - **Search focus is never blank:** show recent searches + "What parents are asking for" (real demand-box data) + category chips. No "personalized recommendations" until real data exists; never derived from children's data.
 - Placeholder names searchable things: "Search dance, tiffin, tuition, tailoring…".
-- Home order: search → "What are you looking for?" box → chips **Learn & Play · Food · Services & Made at home** → feed.
-- Quick-filter chips above results (age band, day, time, price band, open seats). Full filters in ONE bottom sheet. CTA shows live count: "Show 12 classes". Skip price histograms (too few listings to be meaningful).
+- Home order (F3, 2 Jan 2027): small header → search → ONE row: **Filters** first, then the chips **Learn & Play · Food · Services & Made at home** → the list. Listings come before controls: signed out, in Hindi with Bigger text at 320 × 568, at least one whole listing is on the first screen. No shelves.
+- All filters (age band, day, time, price band, open seats) in ONE bottom sheet behind the **Filters** button, which says how many are on. No quick-filter chips above results. CTA shows live count: "Show 12 classes". Skip price histograms (too few listings to be meaningful).
 - Hide filter options with zero matches rather than showing "(0)".
-- **Cards:** title/price/rating in a container BELOW the photo, never overlaid. Overlay icons (save/share/back) inside a contrast pill with 1px border.
+- **Lists are rows (F3):** on Home, Search, Saved and Trending a listing is a row on a hairline, every row the same shape: name · what, for whom and when · who and where · price and seats; a line the host gave nothing for is left out. One photo thumbnail on the right; no photo → the page's small painted sign in that place (decoration, not a button). A tap anywhere on the row opens the page.
+- **Cards** (host preview, claim): title/price/rating in a container BELOW the photo, never overlaid. Overlay icons (save/share/back) inside a contrast pill with 1px border.
 - Card content: activity, host name, tower or clubhouse, age band, timings, price or "Free", seats left, rating as one fact ("4.6 ★ from 12 parents", only from 5), interested/going/paid, "Children from your tower" count, chips (facts only).
 - Category tiles: unified icon set on soft tints. No stock photos of smiling children — real photos of the actual space only.
 - One radius scale everywhere: 8px chips/inputs · 14px cards · 24px sheets.
@@ -55,7 +56,8 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 - Progress bars start at step 1 complete (goal gradient). Host profile is pre-built by concierge → host *corrects*, not fills.
 - Let residents browse real listings before login; gate only at book/pay/order.
 - Tap-to-select cards for categorical choices, with "Other".
-- **Every empty state:** icon/illustration + helpful headline + 2–3 suggestions + one CTA. E.g. no results → "Tell us what you need" (feeds demand box).
+- **Every empty state (F3, A9):** one drawing + one sentence + one next step, on the page itself (no box). Anything more goes behind "More". Never an invented number. E.g. no results → "Tell us what you need" (feeds demand box).
+- **Joining (F3, A7/A20):** name and tower on one short screen, the choices on the next; nothing is saved before the last button; Cancel asks first where it would delete.
 - Status screens (attendance marked, order ready, paid) lead with a plain sentence and a simple timeline, with WhatsApp/call to the host — no raw IDs.
 
 ## 5. Visual system

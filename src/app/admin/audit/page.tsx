@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { adminDate, adminT as t } from "@/lib/admin/t";
 import { loadAdminGate } from "@/lib/admin/session";
@@ -12,7 +13,7 @@ const th = "px-3 py-2 text-left text-small font-semibold text-ink-2";
 const td = "px-3 py-2 align-top text-small text-ink";
 
 /** Audit log viewer: newest first, filter by action. Read-only by construction (no grants). */
-export default async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string }> }) {
+async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { action } = await searchParams;
   const filter = action && ACTIONS.includes(action) ? action : null;
@@ -82,3 +83,5 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     </section>
   );
 }
+
+export default withWords("app/admin/audit/page", AuditPage);

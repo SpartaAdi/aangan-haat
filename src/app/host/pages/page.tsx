@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import type { ReactNode } from "react";
 import { CheckCircle2, ChevronRight, Download, LifeBuoy, Plus, RotateCcw, Store, Trash2, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -33,7 +34,7 @@ const card = "rounded-card bg-surface p-4 shadow-card";
  * them for good 90 days later. A closed page doesn't count toward the 3.
  */
 type Params = { full?: string; deleted?: string; failed?: string; del?: string; close?: string; closed?: string; closeFailed?: string; reopenFull?: string; reopenFailed?: string; leaving?: string };
-export default async function MyPagesScreen({ searchParams }: { searchParams: Promise<Params> }) {
+async function MyPagesScreen({ searchParams }: { searchParams: Promise<Params> }) {
   const { full, deleted, failed, del, close, closed, closeFailed, reopenFull, reopenFailed, leaving } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/pages");
@@ -272,3 +273,5 @@ function PageLine({ page, status, type, children }: { page: HostPageItem; status
     </>
   );
 }
+
+export default withWords("app/host/pages/page", MyPagesScreen);

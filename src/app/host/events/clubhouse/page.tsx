@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { DateField } from "@/components/aangan/DateField";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -51,7 +52,7 @@ function Field({ name, label, value, ...input }: { name: Exclude<keyof Clubhouse
  * S13d2 · Ask for the clubhouse (More, or her own upcoming clubhouse event). A ready message to the society office.
  * Needs no switch, saves nothing, sends nothing. `?event=` is only the event's id; nothing she types is in the address.
  */
-export default async function ClubhousePage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
+async function ClubhousePage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const [{ event }, account] = await Promise.all([searchParams, accountOrGuest()]);
   if (!account) redirect("/signin?as=host&next=/host/events/clubhouse");
   const pages = await loadMyPagesOnce();
@@ -82,3 +83,5 @@ export default async function ClubhousePage({ searchParams }: { searchParams: Pr
     </>
   );
 }
+
+export default withWords("app/host/events/clubhouse/page", ClubhousePage);

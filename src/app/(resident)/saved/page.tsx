@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Bookmark } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import TrackOnce from "@/components/aangan/discover/TrackOnce";
@@ -25,7 +26,7 @@ const CODE = /^[A-Za-z0-9_-]{3,40}$/;
  * Saved pages (S9). A guest who tapped the heart comes back here signed in with ?add=<code>: it is saved, then the
  * marker leaves the address. A page that is paused or closed stays listed as "No longer taking students" + Remove.
  */
-export default async function SavedPage({ searchParams }: { searchParams: Promise<{ add?: string; sv?: string }> }) {
+async function SavedPage({ searchParams }: { searchParams: Promise<{ add?: string; sv?: string }> }) {
   const { add, sv } = await searchParams;
   // S9b: the list loads at the same time as the account (one wave, as on Home). Both are the caller's own rows (RLS),
   // and a guest's or a half-signed-in person's result is thrown away below.
@@ -83,3 +84,5 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   );
 }
 
+
+export default withWords("app/(resident)/saved/page", SavedPage);

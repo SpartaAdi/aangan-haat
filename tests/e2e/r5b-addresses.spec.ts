@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { hasLocalSupabase, returning, settled } from "./helpers";
 import { addDays, q, sql, tag, uuid, type Person } from "./phone-helpers";
@@ -93,6 +93,8 @@ async function walk(page: Page, who: string) {
     await settled(page);
     const u = new URL(page.url());
     const at = decodeURIComponent(u.pathname + u.search + u.hash);
+    // F3 (A9): an empty screen keeps its second sentence behind "More"; it still belongs to what the page says.
+    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
     const words = (await page.locator("body").innerText()).replace(/\s+/g, " ").trim();
     found.push([l.from, who, r?.status(), at, words.slice(0, 160)].join(" | "));
     const want = fill(l.to);

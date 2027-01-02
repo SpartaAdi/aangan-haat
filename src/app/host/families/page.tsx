@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { MessageCircle, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -23,7 +24,7 @@ const button = "pressable inline-flex min-h-12 items-center justify-center round
  * Trial requests, Waitlist or Students; a number is in the data only where it is there too (the database decides).
  * Never a flat or tower, a level, attendance or a fee.
  */
-export default async function FamiliesPage() {
+async function FamiliesPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/families");
   const [list, t, tw, tt, tr, tc, locale] = await Promise.all([
@@ -136,3 +137,5 @@ export default async function FamiliesPage() {
     </>
   );
 }
+
+export default withWords("app/host/families/page", FamiliesPage);

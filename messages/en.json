@@ -17,7 +17,8 @@
     "sample": "Sample",
     "dismissMessage": "Close message",
     "slow": "Taking longer than usual.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "more": "More"
   },
   "lang": {
     "groupLabel": "Language",
@@ -57,7 +58,8 @@
     "hello": "Namaste, {name}",
     "signIn": "Sign in",
     "hostRowTitle": "Run something from home?",
-    "hostRowBody": "Make your page. Free."
+    "hostRowBody": "Make your page. Free.",
+    "hostRowIdeas": "See ideas and starter kits"
   },
   "install": {
     "reassure": "Opens like your other apps, in one tap.",
@@ -88,7 +90,8 @@
     "save": "Save",
     "saved": "Saved",
     "photoCount": "1/{n}",
-    "ratingMixed": "{rating} ★ from {count} students and parents"
+    "ratingMixed": "{rating} ★ from {count} students and parents",
+    "onMenu": "On the menu: {dish}"
   },
   "facts": {
     "fssai": "FSSAI reg. no. on file",
@@ -326,7 +329,12 @@
     "trialGoes": "Your request goes to {host} once you're signed in.",
     "orderAt": "Your order at",
     "requestAt": "Your request to",
-    "orderWhy": "A host's WhatsApp number is shown only after sign-in. Then you are back on this page."
+    "orderWhy": "A host's WhatsApp number is shown only after sign-in. Then you are back on this page.",
+    "stopTitle": "Stop signing in?",
+    "stopBody": "You haven't agreed to anything yet, so we keep nothing. Next time you need a new code.",
+    "stopTrial": "Your trial request goes too.",
+    "stopGoOn": "Go on",
+    "stopDelete": "Stop and delete"
   },
   "code": {
     "emailTitle": "Your email",
@@ -375,7 +383,9 @@
     "number": "Just your name, please: no flat or phone number.",
     "tower": "Your tower",
     "towerPick": "Choose",
-    "towerWhy": "So pages from your tower come first."
+    "towerWhy": "So pages from your tower come first.",
+    "step": "Step {n} of 2",
+    "next": "Next"
   },
   "consent": {
     "title": "Before you start",
@@ -2173,8 +2183,8 @@
       "play": "Play & events"
     },
     "filters": {
-      "more": "More filters",
-      "clear": "Clear",
+      "button": "Filters",
+      "buttonOn": "Filters · {n}",
       "clearAll": "Clear all",
       "sheetTitle": "Filters",
       "showLoading": "Counting…",
@@ -2196,9 +2206,7 @@
       "evening": "Evening",
       "free": "Free",
       "upTo": "Up to ₹{amount}/month",
-      "seats": "Open seats",
-      "on": "on",
-      "off": "off"
+      "seats": "Open seats"
     },
     "host": "Host",
     "adults": "Adults",
@@ -2349,7 +2357,8 @@
     "nowTitle": "What happens now?",
     "nowBody": "{host} answers in My classes. If it's yes, you see the flat there.",
     "theHost": "The host",
-    "theHostIn": "the host"
+    "theHostIn": "the host",
+    "moreBelow": "More below"
   },
   "consentChild": {
     "box": "I'm {child}'s parent or guardian. I agree that Aangan keeps {child}'s first name and age group, and shares them with {host} for this trial. Attendance is kept only if we join. I can remove us any time.",

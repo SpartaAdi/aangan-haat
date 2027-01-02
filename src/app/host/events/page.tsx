@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarDays, ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
 const add = "pressable inline-flex min-h-[52px] w-full items-center justify-center rounded-card bg-brand px-5 py-3 text-center text-body font-semibold text-white";
 
 /** S13d1 · every event of her class and event pages: what's coming, then past and cancelled. Counts only here. */
-export default async function HostEventsPage() {
+async function HostEventsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/events");
   const pages = await eventPages();
@@ -98,3 +99,5 @@ export default async function HostEventsPage() {
     </>
   );
 }
+
+export default withWords("app/host/events/page", HostEventsPage);

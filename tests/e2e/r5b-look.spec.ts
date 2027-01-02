@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { settled } from "./helpers";
 import { sql, tag } from "./phone-helpers";

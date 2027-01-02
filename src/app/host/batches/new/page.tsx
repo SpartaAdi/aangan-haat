@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -11,7 +12,7 @@ import { loadFeatures, usedTool } from "@/lib/host/features";
 
 export const metadata = { title: "New batch" };
 
-export default async function NewBatchPage() {
+async function NewBatchPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/batches/new");
   const supabase = await createSupabaseServer();
@@ -30,3 +31,5 @@ export default async function NewBatchPage() {
     </>
   );
 }
+
+export default withWords("app/host/batches/new/page", NewBatchPage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ClipboardList, Download, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  * S11b Part 5 · her own job / order log: today, upcoming, and the last 7 days. Requests came in on WhatsApp; Aangan
  * only keeps her notes of them (180 days). Never public.
  */
-export default async function JobsPage({ searchParams }: { searchParams: Promise<{ added?: string }> }) {
+async function JobsPage({ searchParams }: { searchParams: Promise<{ added?: string }> }) {
   const { account, supabase, page, kind } = await chosenCatalogPage("/host/catalog/jobs");
   const [t, tf, title, jobs, mine, sp] = await Promise.all([
     getTranslations("catalog"),
@@ -83,3 +84,5 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     </>
   );
 }
+
+export default withWords("app/host/catalog/jobs/page", JobsPage);

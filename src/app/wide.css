@@ -256,10 +256,16 @@
     height: 100%;
   }
   /* The bunting hangs in several bows instead of one that is pulled wide. */
-  html:has(nav.pb-nav) main > svg[aria-hidden].h-10 {
+  html:has(nav.pb-nav) main > svg[aria-hidden].h-10,
+  html:has(nav.pb-nav) main > svg[aria-hidden].home-toran {
     background: url("/toran.svg") 0 0 / 22.5rem 100% round;
   }
-  html:has(nav.pb-nav) main > svg[aria-hidden].h-10 > * {
+  /* F3: Home's bunting is slim on a phone; here it has its full height again. */
+  html:has(nav.pb-nav) main > svg[aria-hidden].home-toran {
+    height: 2.5rem;
+  }
+  html:has(nav.pb-nav) main > svg[aria-hidden].h-10 > *,
+  html:has(nav.pb-nav) main > svg[aria-hidden].home-toran > * {
     display: none;
   }
 

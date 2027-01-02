@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -22,7 +23,7 @@ const KIT_SECTIONS = ["prepare", "timeline", "run", "group", "safety"] as const;
  * for word and always ends with the disclaimer (Terms §5 "Your class, your responsibility"). "Host this" starts a new
  * draft page on the phone with type, category and title filled in: nothing is published.
  */
-export default async function IdeaPage({ params }: { params: Promise<{ slug: string }> }) {
+async function IdeaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const idea = await loadIdea(slug);
   if (!idea) notFound();
@@ -96,3 +97,5 @@ export default async function IdeaPage({ params }: { params: Promise<{ slug: str
     </>
   );
 }
+
+export default withWords("app/(resident)/ideas/[slug]/page", IdeaPage);

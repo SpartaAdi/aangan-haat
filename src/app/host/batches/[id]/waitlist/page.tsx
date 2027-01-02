@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Hourglass } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -30,7 +31,7 @@ type Q = { offered?: string; over?: string; live?: string; cap?: string; done?: 
  * S13c run 2 · a class's waitlist, in the order people joined. Child's first name, age group, parent's first name,
  * date. Never the flat. The parent's number is in the data only after Offer seat (the database decides).
  */
-export default async function HostWaitlistPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Q> }) {
+async function HostWaitlistPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Q> }) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   if (!isUuid(id)) notFound();
   const account = await accountOrGuest();
@@ -170,3 +171,5 @@ export default async function HostWaitlistPage({ params, searchParams }: { param
     </>
   );
 }
+
+export default withWords("app/host/batches/[id]/waitlist/page", HostWaitlistPage);

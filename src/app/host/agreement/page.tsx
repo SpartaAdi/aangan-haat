@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  * Shown before a host's first publish, and once to every host who already has a live or paused page.
  * The Food Seller Declaration (§7A, S11a) stays its own screen.
  */
-export default async function HostAgreementPage({ searchParams }: { searchParams: Promise<{ next?: string; e?: string }> }) {
+async function HostAgreementPage({ searchParams }: { searchParams: Promise<{ next?: string; e?: string }> }) {
   const sp = await searchParams;
   const next = safeNext(sp.next ?? null, "/host");
   const account = await accountOrGuest();
@@ -56,3 +57,5 @@ export default async function HostAgreementPage({ searchParams }: { searchParams
     </>
   );
 }
+
+export default withWords("app/host/agreement/page", HostAgreementPage);

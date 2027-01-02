@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminT as t } from "@/lib/admin/t";
 import { adminDay, card, td, th } from "@/lib/admin/ui";
@@ -65,7 +66,7 @@ function PageFlags({ f }: { f: Flags | undefined }) {
 }
 
 /** /admin/pages (S4): host pages, live first. Pause / resume / unpublish with a reason the host sees. */
-export default async function AdminPagesPage() {
+async function AdminPagesPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const s = await createSupabaseServer();
   const [{ data }, flagged, trust, levels, families, events] = await Promise.all([s.rpc("admin_page_list"), s.rpc("admin_page_flags"), loadAdminRatings(), loadAdminLevels(), loadAdminFamilies(), loadAdminEvents()]);
@@ -184,3 +185,5 @@ export default async function AdminPagesPage() {
     </div>
   );
 }
+
+export default withWords("app/admin/pages/page", AdminPagesPage);

@@ -40,8 +40,11 @@ test("Cancel on the name screen backs out; nothing is kept before consent", asyn
   await page.getByText("We sent a code to").waitFor();
   await page.getByLabel("Enter the 6-digit code").fill("123456");
   await page.waitForURL("**/signin/name");
-  await page.getByLabel("First name").fill("Temp"); // R3a: typed on the same screen as the choices, not sent yet
+  await page.getByLabel("First name").fill("Temp"); // R3a: typed into the same form as the choices, not sent yet
+  // F3 (A20): Cancel asks first; "Stop and delete" is the way out.
   await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("heading", { name: "Stop signing in?" })).toBeVisible();
+  await page.getByRole("button", { name: "Stop and delete" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/profile");
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible(); // a guest again

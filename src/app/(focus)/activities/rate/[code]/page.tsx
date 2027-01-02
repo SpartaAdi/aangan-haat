@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CheckCircle2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -23,7 +24,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * It lives in its own route group, outside (resident): that group's loading skeleton needs JavaScript to swap in the
  * real screen, and this form has to work without it. One task, no bottom bar (like the trial and waitlist screens).
  */
-export default async function RatePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ c?: string; e?: string; done?: string }> }) {
+async function RatePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ c?: string; e?: string; done?: string }> }) {
   const [{ code }, sp] = await Promise.all([params, searchParams]);
   if (!isPageCode(code)) notFound();
   const c = sp.c && UUID.test(sp.c) ? sp.c : null;
@@ -94,3 +95,5 @@ export default async function RatePage({ params, searchParams }: { params: Promi
     </>
   );
 }
+
+export default withWords("app/(focus)/activities/rate/[code]/page", RatePage);

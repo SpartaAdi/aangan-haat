@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminTipSave } from "@/app/admin/tip-actions";
@@ -15,7 +16,7 @@ const FIELDS = [
 ] as const;
 
 /** Edit one tip's words (English + Hindi). Saving writes audit_log (tip.edited) in SQL. */
-export default async function AdminTipEditPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ e?: string }> }) {
+async function AdminTipEditPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ e?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { slug } = await params;
   const { e } = await searchParams;
@@ -51,3 +52,5 @@ export default async function AdminTipEditPage({ params, searchParams }: { param
     </div>
   );
 }
+
+export default withWords("app/admin/tips/[slug]/page", AdminTipEditPage);

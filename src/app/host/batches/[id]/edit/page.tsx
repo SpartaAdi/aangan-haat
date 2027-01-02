@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -17,7 +18,7 @@ import { batchStyles } from "../../styles";
 
 export const metadata = { title: "Edit batch" };
 
-export default async function EditBatchPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ day?: string }> }) {
+async function EditBatchPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ day?: string }> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   // S9c V-9: from Today's "Add a class today": tick this weekday (1 = Mon … 7 = Sun). The host still taps Save.
   const addDay = /^[1-7]$/.test(sp.day ?? "") ? Number(sp.day) : null;
@@ -67,3 +68,5 @@ export default async function EditBatchPage({ params, searchParams }: { params: 
     </>
   );
 }
+
+export default withWords("app/host/batches/[id]/edit/page", EditBatchPage);

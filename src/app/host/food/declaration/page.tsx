@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CheckCircle2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
  * S11a Part B4 · Food Seller Declaration (Host Agreement §7A, wording "food-1", lawyer-pending). One box per line, all
  * required; the database logs the version and time (food_declaration, append-only). A new wording asks again.
  */
-export default async function DeclarationPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+async function DeclarationPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/declaration");
   const [t, status, sp, locale] = await Promise.all([getTranslations("food"), loadFoodStatus(supabase, page.id), searchParams, getLocale()]);
   const lines = Array.from({ length: DECLARATION_LINES }, (_, i) => t(`decl${i + 1}` as "decl1"));
@@ -63,3 +64,5 @@ export default async function DeclarationPage({ searchParams }: { searchParams: 
     </>
   );
 }
+
+export default withWords("app/host/food/declaration/page", DeclarationPage);

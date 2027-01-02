@@ -2,6 +2,7 @@ import { Bookmark } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { saveToggle } from "@/app/(resident)/discover-actions";
 import { ListingCardView, type ListingCardData } from "@/components/aangan/ListingCardView";
+import { SignSquare } from "@/components/aangan/sign/Sign";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
 import { ageLabels, lowestFee, nextClass, waitingTimes, type LiveCard } from "@/lib/discovery/feed";
@@ -13,7 +14,7 @@ import { formatINR } from "@/lib/rules/format";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 /**
- * Feed cards (server-rendered, no JS): facts only, every number from the database. Next class = the soonest weekly
+ * Feed rows (server-rendered, no JS): facts only, every number from the database. Next class = the soonest weekly
  * class ("Thu 4:30 PM"), price = the lowest active fee, seats left = the batch of that next class (busiest-day rule),
  * "N children from your tower" only when the server sent a count (≥ 3, own tower, signed in). S13e: stars only when the
  * server sent them (from 5 ratings). No counts of interested / going (V1.1).
@@ -26,6 +27,7 @@ export async function FeedList({
   back,
   testId = "feed",
   anchors = true,
+  dishes,
 }: {
   cards: LiveCard[];
   kids?: Record<string, number>;
@@ -34,12 +36,15 @@ export async function FeedList({
   testId?: string;
   /** false for a second list of the same cards on one screen (Trending): ids must stay unique. */
   anchors?: boolean;
+  /** F3 (A23) · page id → the dish on its menu that the search words found. */
+  dishes?: Record<string, string>;
 }) {
-  const [t, tl, tw, tr, locale] = await Promise.all([
+  const [t, tl, tw, tr, tk, locale] = await Promise.all([
     getTranslations("discover"),
     getTranslations("listing"),
     getTranslations("when"),
     getTranslations("roster"),
+    getTranslations("hostCategories"),
     getLocale() as Promise<Locale>,
   ]);
   const L = labelsFrom((k, v) => tw(k as never, v as never));
@@ -53,6 +58,8 @@ export async function FeedList({
     const [w] = waits;
     return {
       title: c.name,
+      dish: dishes?.[c.id],
+      kind: (c.category === "other" ? c.category_other : tk.has(c.category as never) ? tk(c.category as never) : null) ?? undefined,
       hostName: c.host_first_name ?? t("host"),
       category: TYPE_TO_CARD_CATEGORY[c.type],
       place: c.location_kind === "clubhouse" ? { kind: "clubhouse" } : { kind: "tower", code: c.tower ?? "" },
@@ -72,7 +79,8 @@ export async function FeedList({
     };
   };
   return (
-    <ul className="stagger-in space-y-3" data-testid={testId}>
+    // F3: rows with a hairline between them, not boxes. Every row has the same lines in the same order.
+    <ul className="stagger-in divide-y divide-line border-y border-line" data-testid={testId}>
       {cards.map((c) => {
         const isSaved = saved.has(c.id);
         return (
@@ -80,6 +88,9 @@ export async function FeedList({
             <ListingCardView
               t={tl}
               {...toData(c)}
+              row
+              // The page's own small sign where it has no photo: kind colour, its frame, a drawing, two letters of its name.
+              sign={c.photo ? undefined : <SignSquare type={c.type} category={c.category} seed={c.id} name={c.name} />}
               testId={anchors ? "feed-card" : "trending-card"}
               travels={anchors ? c.code : undefined}
               href={pagePath(c.code, c.name)}

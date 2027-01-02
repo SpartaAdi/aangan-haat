@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
 import { Bookmark } from "lucide-react";
@@ -36,15 +37,16 @@ type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 /**
- * Resident Home (S9, simplified in S9c): one greeting line → the one search box → "Showing …" (what the feed below
- * really shows, A-1) → one row of category chips → feed of compact cards (own tower first, then clubhouse, then the
- * society; newest first inside each). One scroll, server-rendered; the view lives in the URL.
+ * Resident Home (S9, simplified in S9c, F3): one small greeting line → the one search box → one row ("Filters" and
+ * the kinds) → "Showing …" only once something is chosen → rows of listings (own tower first, then clubhouse, then
+ * the society; newest first inside each). One scroll, server-rendered; the view lives in the URL.
+ * F3's measure: signed out, in Hindi with Bigger text on a 320 × 568 phone, one whole listing is on the first screen.
  * R3a: it is also the first screen anyone ever sees: no language wall, no welcome, no questions before it.
  */
-export default async function HomePage({ searchParams }: { searchParams: Promise<SP> }) {
+async function HomePage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const view = parseView(sp);
-  const [t, tn] = await Promise.all([getTranslations("home"), getTranslations("nav")]);
+  const [t, tn, tc] = await Promise.all([getTranslations("home"), getTranslations("nav"), getTranslations("common")]);
   // S8: the updates bell's count comes in the same round trip (null = no linked child → no bell).
   const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith("sb-")) && !!supabaseConfig();
   const feed = loadFeed();
@@ -77,6 +79,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <>
       <TopBar
+        title={<span className="block text-h2 leading-tight">{tc("appName")}</span>}
         action={
           account ? (
             <>
@@ -91,10 +94,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         }
       />
       <main className="tab-enter mx-auto max-w-lg px-4 pb-32">
-        <Toran className="-mx-4 h-10 w-[calc(100%+2rem)]" />
-        {/* S9c V-1: one greeting line, no hero card. */}
+        {/* F3 · a small header: the bunting is slim and hangs only where a listing still fits under it (globals.css). */}
+        <Toran className="home-toran -mx-4 h-6 w-[calc(100%+2rem)]" />
+        {/* S9c V-1: one greeting line, no hero card. F3: one step smaller; the name of the app stands in the bar. */}
         <div className="flex items-center gap-3 pt-2">
-          <h1 className="min-w-0 flex-1 font-display text-h1 text-ink [overflow-wrap:anywhere]" data-testid="home-greeting">
+          <h1 className="min-w-0 flex-1 font-display text-h2 text-ink [overflow-wrap:anywhere]" data-testid="home-greeting">
             {first ? t("hello", { name: first }) : t("title")}
           </h1>
           {/* R3b: Saved left the bar. Up here it is always in sight; at the end of the chips it was off the screen. */}
@@ -105,7 +109,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </Link>
           )}
         </div>
-        {!account && <p className="mt-1 text-body text-ink-2">{t("subtitle")}</p>}
         <HindiOffer />
         {account && own && (
           <div className="mt-3 empty:hidden">
@@ -113,10 +116,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         )}
 
-        <div className="mt-3 space-y-3">
+        {/* F3 · listings before controls: search, ONE row (Filters and the kinds), then the list. */}
+        <div className="mt-2 space-y-3">
           <SearchBox asking={asking} />
+          <FeedControls view={view} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} />
           <ViewSummary view={view} tower={viewerTower} />
-          <FeedControls view={view} chipCards={inChip} buckets={bucketsWithPages(applyView(all, { c: "learn", b: null, f: {} }))} showFilters={inChip.length >= FILTER_MIN_PAGES} />
           {view.c && !hasFilters(view.f) && <Trending trending={trending} cards={inChip} kids={kids} saved={saved} back={back} />}
           {shown.length ? <FeedList cards={shown} kids={kids} saved={saved} back={back} /> : <Nobody whole={all.length === 0} />}
           {!account?.profile.roles.includes("host") && <HostRow />}
@@ -125,9 +129,17 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         {/* R1: one question per visit, at most: Face ID right after signing in, or the home screen from the third day. */}
         <PromptSpot passkey={!!account && (await passkeyOfferDue(account.session.userId))} className="mt-6" />
+        {/* F3: what this place is, for someone who has never been here. It stood above the search box and cost two lines. */}
+        {!account && (
+          <p className="mt-6 text-small text-ink-2" data-testid="home-about">
+            {t("subtitle")}
+          </p>
+        )}
         {/* S9c V-3: one "Need help?" → WhatsApp Aditya · Email us (no email line on Home). */}
         <NeedHelp className="mt-4 w-full" />
       </main>
     </>
   );
 }
+
+export default withWords("app/(resident)/page", HomePage);

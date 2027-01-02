@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Soup } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -18,7 +19,7 @@ const PROBLEMS = ["invalid", "expired", "own", "busy"] as const;
  * first (nothing about the kitchen is shown before that). Signed in → one tap links this subscription to them; it then
  * lives in My classes. The link works once (the database forgets it after use). Same pattern as /claim.
  */
-export default async function TiffinJoinPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ r?: string }> }) {
+async function TiffinJoinPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ r?: string }> }) {
   const [{ token }, sp, t, account] = await Promise.all([params, searchParams, getTranslations("food"), accountOrGuest()]);
   const valid = /^[A-Za-z0-9_-]{32}$/.test(token);
   const problem = PROBLEMS.find((p) => p === sp.r) ?? (valid ? null : "invalid");
@@ -57,3 +58,5 @@ export default async function TiffinJoinPage({ params, searchParams }: { params:
     </>
   );
 }
+
+export default withWords("app/tiffin/[token]/page", TiffinJoinPage);

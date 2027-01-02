@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { ToolOffer } from "@/components/aangan/tools/ToolOffer";
@@ -26,7 +27,7 @@ export const dynamic = "force-dynamic";
  * One batch in one place (R2a): its time, seats, fee, next class and coming changes with one row of actions, then who's
  * in it. Reached from the Students tab and from a class on Today. Host only.
  */
-export default async function BatchPage({ params }: { params: Promise<{ id: string }> }) {
+async function BatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?as=host&next=/host/batches/${encodeURIComponent(id)}`);
@@ -86,3 +87,5 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
     </>
   );
 }
+
+export default withWords("app/host/batches/[id]/page", BatchPage);

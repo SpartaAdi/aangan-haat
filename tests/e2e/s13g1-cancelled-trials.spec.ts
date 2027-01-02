@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { emailCode, hasLocalSupabase, noHorizontalOverflow, pushWindowPassed, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
+import { emailCode, hasLocalSupabase, noHorizontalOverflow, pushWindowPassed, randomMobile, returning, settled, signInWithMobile, untilLive, toChoices } from "./helpers";
 import { addDays, crossedMidnightCheck, digits, expectFits, istToday, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 import { openMessage, otherTime, pickDay, saveAlone, tellParents } from "./tell-helpers";
 import { totp } from "./totp";
@@ -215,13 +215,20 @@ test("136 · the consent screen says who sees a flat, in English and Hindi; the 
   await signInWithMobile(p, randomMobile());
   await p.waitForURL("**/signin/name");
   await p.getByLabel("First name").fill("Asha");
-  await p.getByLabel("Last name").fill("Menon"); // R3a: the choices stand on this same screen
+  await p.getByLabel("Last name").fill("Menon");
+  await toChoices(p); // F3 (A7): the choices are the second of two short screens
   await expect(p.getByText("Aangan never shows your flat number to neighbours or hosts, with one exception: if you're a host and accept a trial, the person who asked sees your flat.")).toBeVisible();
   await expect(p.getByText("Your flat number is never shown")).toHaveCount(0);
   await expectFits(p, info, "consent en");
   if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/consent-en-${info.project.name}.png`, fullPage: true });
   await context.addCookies([{ name: "NEXT_LOCALE", value: "hi", url: baseURL! }, { name: "aangan_text", value: "large", url: baseURL! }]);
   await p.reload();
+  await settled(p);
+  // F3 (A7): a reload starts at the first short screen again, unless the browser kept the name.
+  if (await p.getByTestId("signup-step1").isVisible()) {
+    await p.getByLabel("पहला नाम").fill("Asha");
+    await toChoices(p);
+  }
   await expect(p.getByText("Aangan आपका फ़्लैट नंबर पड़ोसियों या होस्ट को कभी नहीं दिखाता। बस एक बात: आप होस्ट हैं, तो ट्रायल मंज़ूर करने पर ट्रायल माँगने वाले को आपका फ़्लैट दिखता है।")).toBeVisible();
   await expectFits(p, info, "consent hi");
   if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/consent-hi-${info.project.name}.png`, fullPage: true });

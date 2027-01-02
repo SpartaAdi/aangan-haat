@@ -5,7 +5,7 @@ import serverMessages from "@messages/admin.server.en.json";
 
 /**
  * Admin console strings (English only, per Aditya). They live in their own file so they never ship
- * with resident pages (the app's NextIntlClientProvider sends all of en.json/hi.json to the browser).
+ * with resident pages. (Since F3 a resident page sends only its own word groups anyway: src/i18n/words.tsx.)
  */
 export const adminT = createTranslator({ locale: "en", messages, namespace: "admin" });
 export type AdminT = typeof adminT;

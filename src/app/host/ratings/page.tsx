@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CheckCircle2, ChevronRight, Circle, LifeBuoy } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -58,7 +59,7 @@ async function Score({ name, avg }: { name: (typeof SCORES)[number]; avg: number
  * S13e · Ratings and milestones, for the page she is working on (from Your page and More → Grow). Totals only: never a
  * name, date, class or single rating, no alert, no warning, no comparison with anyone. Server-rendered.
  */
-export default async function HostRatingsPage() {
+async function HostRatingsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/ratings");
   const page = await loadMyPageOnce();
@@ -112,3 +113,5 @@ export default async function HostRatingsPage() {
     </>
   );
 }
+
+export default withWords("app/host/ratings/page", HostRatingsPage);

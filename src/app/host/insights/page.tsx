@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { BarChart3, Download } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -44,7 +45,7 @@ function Cards({ views }: { views: CardView[] }) {
  * home keeps its 3 tiles). Server-rendered: every number comes from host_insights (her own records, computed on
  * read). On the 1st–7th, last month's summary sits on top with Copy / Share to WhatsApp and the page's Excel.
  */
-export default async function InsightsPage() {
+async function InsightsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/insights");
   const supabase = await createSupabaseServer();
@@ -116,3 +117,5 @@ export default async function InsightsPage() {
     </>
   );
 }
+
+export default withWords("app/host/insights/page", InsightsPage);

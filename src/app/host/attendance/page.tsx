@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarCheck, ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -24,7 +25,7 @@ export const dynamic = "force-dynamic";
  * else the next one today, else the last one today. No batch today (or ?pick=1, "Mark another day") → a picker;
  * each batch opens on its most recent class day.
  */
-export default async function AttendanceEntry({ searchParams }: { searchParams: Promise<{ pick?: string }> }) {
+async function AttendanceEntry({ searchParams }: { searchParams: Promise<{ pick?: string }> }) {
   const { pick } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/attendance");
@@ -100,3 +101,5 @@ export default async function AttendanceEntry({ searchParams }: { searchParams: 
     </>
   );
 }
+
+export default withWords("app/host/attendance/page", AttendanceEntry);

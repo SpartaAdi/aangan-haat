@@ -81,7 +81,8 @@ test.describe("S9c · Home", () => {
     void baseURL;
   });
 
-  test("S9c-2 · “Showing …” is the first thing under search and follows the chips (what the feed really shows)", async ({ browser, baseURL }) => {
+  // F3: the line moved from above the chips to directly above the list (search → chips → "Showing …" → listings).
+  test("S9c-2 · “Showing …” stands directly above the list and follows the chips (what the feed really shows)", async ({ browser, baseURL }) => {
     const p = neha.page;
     await p.goto("/");
     const summary = p.getByTestId("view-summary");
@@ -91,9 +92,11 @@ test.describe("S9c · Home", () => {
     const form = (await p.getByTestId("search-form").boundingBox())!;
     const s = (await summary.boundingBox())!;
     const chips = (await p.getByTestId("chips").boundingBox())!;
-    expect(s.y).toBeGreaterThan(form.y + form.height - 1);
-    expect(s.y - (form.y + form.height)).toBeLessThan(24); // directly under the search box
-    expect(chips.y).toBeGreaterThan(s.y);
+    const feed = (await p.getByTestId("feed").boundingBox())!;
+    expect(chips.y).toBeGreaterThan(form.y + form.height - 1);
+    expect(s.y).toBeGreaterThan(chips.y + chips.height - 1);
+    expect(feed.y - (s.y + s.height)).toBeLessThan(24); // directly above the list
+    expect(feed.y).toBeGreaterThan(s.y);
     await expect(p.getByTestId("prefs-summary")).toHaveCount(0); // the old line of welcome answers is gone
     await p.getByTestId("chip-food").click();
     await expect(summary).toHaveText(/^Showing Food · B2 first/);

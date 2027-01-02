@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarDays, CalendarX2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export const dynamic = "force-dynamic";
  * Mark attendance (S-10), a full screen. One batch, one date (today or up to 30 days back, India time). Lists the
  * students expected that day; every tap saves itself; Undo for 5 s after every change.
  */
-export default async function MarkAttendancePage({ params }: { params: Promise<{ batch: string; date: string }> }) {
+async function MarkAttendancePage({ params }: { params: Promise<{ batch: string; date: string }> }) {
   const { batch, date } = await params;
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?as=host&next=${encodeURIComponent(`/host/attendance/${batch}/${date}`)}`);
@@ -168,3 +169,5 @@ export default async function MarkAttendancePage({ params }: { params: Promise<{
     </>
   );
 }
+
+export default withWords("app/host/attendance/[batch]/[date]/page", MarkAttendancePage);

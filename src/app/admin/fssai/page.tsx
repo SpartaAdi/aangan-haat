@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ExternalLink } from "lucide-react";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminDate, adminT as t } from "@/lib/admin/t";
@@ -30,7 +31,7 @@ const FOSCOS = "https://foscos.fssai.gov.in";
 const field = "min-h-11 rounded-chip border-[1.5px] border-field bg-surface px-2 text-body text-ink";
 
 /** /admin/fssai (S11a, Q6a): food pages whose FSSAI number waits for a hand check on FoSCoS. Oldest first. */
-export default async function FssaiQueuePage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
+async function FssaiQueuePage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const supabase = await createSupabaseServer();
   const [open, done, sp] = await Promise.all([supabase.rpc("admin_fssai_list", { p_open: true }), supabase.rpc("admin_fssai_list", { p_open: false }), searchParams]);
@@ -112,3 +113,5 @@ export default async function FssaiQueuePage({ searchParams }: { searchParams: P
     </div>
   );
 }
+
+export default withWords("app/admin/fssai/page", FssaiQueuePage);

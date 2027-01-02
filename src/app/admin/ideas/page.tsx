@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import Link from "next/link";
 import { adminIdeaCreate, adminIdeaStatus } from "@/app/admin/idea-actions";
 import en from "@messages/en.json";
@@ -16,7 +17,7 @@ const OK = ["published", "unpublished", "saved"] as const;
  * it is published here. Publish / unpublish / edit write audit_log in the database. S13g2: "New idea or kit" (type and
  * category in one menu, so a kit can only be an event) opens the editor; an unfinished item can't be published.
  */
-export default async function AdminIdeasPage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
+async function AdminIdeasPage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { ok, e } = await searchParams;
   const { data } = await (await createSupabaseServer()).rpc("admin_ideas");
@@ -99,3 +100,5 @@ export default async function AdminIdeasPage({ searchParams }: { searchParams: P
     </div>
   );
 }
+
+export default withWords("app/admin/ideas/page", AdminIdeasPage);

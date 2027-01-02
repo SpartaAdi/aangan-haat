@@ -66,6 +66,14 @@ const nextConfig: NextConfig = {
     "/ideas/disclaimer": ["./content/legal/**/*.md"],
     "/ideas/[slug]": ["./content/legal/**/*.md"],
   },
+  // F3: the small loader file that EVERY page downloads first lists each on-tap file with its fingerprint. 16 letters of
+  // fingerprint per file cost every page about 9 bytes each, for 58 files. 8 letters (4 billion values, and the file's
+  // number stands in front) tell two releases of one file apart just as surely, and give Home and Mark attendance back
+  // more than run 1 took (44 and 42 bytes). Only files loaded later get the shorter name; a page's first files keep theirs.
+  webpack(config, { isServer, dev }) {
+    if (!isServer && !dev) config.output.chunkFilename = "static/chunks/[name].[contenthash:8].js";
+    return config;
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

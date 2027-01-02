@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { SafeForm } from "@/components/aangan/KeepForm";
 import { getTranslations } from "next-intl/server";
 import { PriceHelp } from "@/components/aangan/price/PriceHelp";
@@ -23,7 +24,7 @@ const chip =
  * S11a Part A · Add / edit one menu item. A plain form (no client JS): the veg/egg mark and an allergen choice are
  * required (refused here and in the database); "None of these" stands alone.
  */
-export default async function MenuItemPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+async function MenuItemPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/menu/item");
   const [t, tx, sp, items] = await Promise.all([getTranslations("food"), getTranslations("content"), searchParams, loadMenu(supabase, page.id)]);
   const item = sp.id ? items.find((m) => m.id === sp.id) : undefined;
@@ -131,3 +132,5 @@ export default async function MenuItemPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withWords("app/host/food/menu/item/page", MenuItemPage);

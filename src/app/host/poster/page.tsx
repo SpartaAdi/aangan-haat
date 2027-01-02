@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Download } from "lucide-react";
 import { createTranslator } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -46,7 +47,7 @@ type Props = { searchParams: Promise<{ lang?: string }> };
  * The QR holds /p/<code>?s=qr — no name part, so a renamed page never breaks a poster.
  * Previews put "Preview — don't print" beside the code (their address stops working later).
  */
-export default async function PosterPage({ searchParams }: Props) {
+async function PosterPage({ searchParams }: Props) {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/poster");
   const supabase = await createSupabaseServer();
@@ -241,3 +242,5 @@ export default async function PosterPage({ searchParams }: Props) {
     </>
   );
 }
+
+export default withWords("app/host/poster/page", PosterPage);

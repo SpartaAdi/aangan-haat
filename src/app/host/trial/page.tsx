@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -10,7 +11,7 @@ import { TrialSettingForm } from "./TrialSettingForm";
 export const metadata = { title: "Free first class" };
 
 /** S10 · Your page › Free first class: On/Off + an optional "What to bring" note (class pages only). */
-export default async function TrialSettingPage() {
+async function TrialSettingPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/trial");
   const supabase = await createSupabaseServer();
@@ -32,3 +33,5 @@ export default async function TrialSettingPage() {
     </>
   );
 }
+
+export default withWords("app/host/trial/page", TrialSettingPage);

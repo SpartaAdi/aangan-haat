@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
 const outline = "pressable inline-flex min-h-12 items-center justify-center rounded-card border-[1.5px] border-line bg-surface px-3 py-2 text-center text-body font-semibold text-ink";
 
 /** S13d1 · one event: how many, the ready message, who's coming (first name, tower, how many, WhatsApp). Never a flat. */
-export default async function HostEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; m?: string; e?: string }> }) {
+async function HostEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; m?: string; e?: string }> }) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/events");
@@ -100,3 +101,5 @@ export default async function HostEventPage({ params, searchParams }: { params: 
     </>
   );
 }
+
+export default withWords("app/host/events/[id]/page", HostEventPage);

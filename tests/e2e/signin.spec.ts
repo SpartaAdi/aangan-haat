@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, switchLanguage } from "./helpers";
+import { emailCode, hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, switchLanguage, toChoices } from "./helpers";
 import { sql } from "./phone-helpers";
 import { beforeSignIn, onStep } from "./setup-helpers";
 
@@ -79,7 +79,8 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
     await signInWithMobile(page, mobile);
     await page.waitForURL("**/signin/name");
     await page.getByLabel("First name").fill("Kid");
-    // R3a: the choices are on this same screen, both unticked.
+    // F3 (A7): the choices are the second short screen, both unticked.
+    await toChoices(page);
     await expect(page.getByLabel("I am 18 or older")).not.toBeChecked();
     await expect(page.getByLabel("I accept the Terms of Use and Privacy Notice")).not.toBeChecked();
     // Only account-level consents at sign-up (no photo / batch-mate toggles).
@@ -89,7 +90,7 @@ test.describe("S2 · sign-in + consent", { tag: "@critical" }, () => {
     await page.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
     await page.getByRole("button", { name: "Agree and continue" }).click();
     await expect(page.getByText("Aangan Haat accounts are for adults (18+).")).toBeVisible();
-    await expect(page).toHaveURL(/\/signin\/name$/);
+    await expect(page).toHaveURL(/\/signin\/name#choices$/); // still on the choices
     // Leaving and coming back still lands on the choices: no way around them, and nothing was agreed for them.
     await page.goto("/");
     await expect(page).toHaveURL(/\/signin\/name$/);

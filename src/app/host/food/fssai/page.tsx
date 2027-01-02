@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { SafeForm } from "@/components/aangan/KeepForm";
 import { CheckCircle2, Clock, ExternalLink, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -21,7 +22,7 @@ const ERR = { digits: "errDigits", live: "liveLocked", save: "errGeneric" } as c
  * Once the page is live the number is fixed here (changes go through Need help).
  * S13g2: the guide's words are the newest version saved at /admin/guide, or the built-in ones.
  */
-export default async function FssaiPage({ searchParams }: { searchParams: Promise<{ e?: string; sent?: string; guide?: string; from?: string }> }) {
+async function FssaiPage({ searchParams }: { searchParams: Promise<{ e?: string; sent?: string; guide?: string; from?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/fssai");
   const [t, locale, status, { guide }, sp] = await Promise.all([getTranslations("food"), getLocale(), loadFoodStatus(supabase, page.id), loadGuide(supabase), searchParams]);
   const line = (k: GuideKey) => guide?.words[locale === "hi" ? "hi" : "en"][k] ?? t(k);
@@ -110,3 +111,5 @@ export default async function FssaiPage({ searchParams }: { searchParams: Promis
     </>
   );
 }
+
+export default withWords("app/host/food/fssai/page", FssaiPage);

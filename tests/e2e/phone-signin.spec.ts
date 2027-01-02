@@ -34,7 +34,10 @@ test.describe("Phone steps · sign-in", { tag: "@critical" }, () => {
     await toCodeBox(page, mobile);
     await page.getByLabel("Enter the 6-digit code").fill(FAKE_SMS_CODE);
     await page.waitForURL("**/signin/name");
+    // F3 (A20): Cancel asks first; "Stop and delete" is the way out.
     await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByRole("heading", { name: "Stop signing in?" })).toBeVisible();
+    await page.getByRole("button", { name: "Stop and delete" }).click();
     await expect(page).toHaveURL(/\/$/); // cancelSignIn: signed out, back on Home
     await page.goto("/profile");
     await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Check, RotateCcw } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -29,7 +30,7 @@ type Sent = { page: string; batch: string | null; body: string; app: number; wha
  * R2b (part 2) · what one step did and whom it reached. Its own address, read from the database: it is still here after
  * WhatsApp closed the app, after Back and after a second tap. Only the host who sent it can open it.
  */
-export default async function SentPage({ searchParams }: { searchParams: Promise<Q> }) {
+async function SentPage({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/message");
@@ -109,3 +110,5 @@ export default async function SentPage({ searchParams }: { searchParams: Promise
     </>
   );
 }
+
+export default withWords("app/host/message/sent/page", SentPage);

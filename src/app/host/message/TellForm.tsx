@@ -82,7 +82,19 @@ export function TellForm({ state, nonce, page, say, to, locale, verb, none, add,
   /** A short screen: the button stands under the words, not on a bar at the bottom edge. */
   short?: boolean;
 }) {
-  const t = useTranslations();
+  // F3: the phone gets only the word groups a screen's parts name (scripts/words/scan.mjs), so each group is named here.
+  const tTell = useTranslations("tell");
+  const tMessage = useTranslations("message");
+  const tClassTime = useTranslations("classTime");
+  const tExtraClass = useTranslations("extraClass");
+  /** One sentence by its full name ("tell.btn.no"), from the four groups above. */
+  const t = (key: string, values?: Record<string, string | number>): string => {
+    const dot = key.indexOf(".");
+    const groups: Record<string, (key: never, values?: never) => string> = { tell: tTell, message: tMessage, classTime: tClassTime, extraClass: tExtraClass };
+    const group = groups[key.slice(0, dot)];
+    if (!group) throw new Error(`TellForm has no word group for "${key}"`);
+    return group(key.slice(dot + 1) as never, values as never);
+  };
   const { pending, now } = state;
   const { app, whatsapp } = reach(to);
   const n = app + whatsapp;

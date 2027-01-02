@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Download, Plus, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -33,7 +34,7 @@ const quiet = "pressable inline-flex min-h-11 items-center gap-1.5 text-body fon
  * R2a · Students, the second tab: everyone of all her class pages in one list, one chip per batch, and the batch's own
  * facts and actions above its names. A host without a class page has Orders or Jobs here instead.
  */
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ b?: string; s?: string }> }) {
+async function StudentsPage({ searchParams }: { searchParams: Promise<{ b?: string; s?: string }> }) {
   const { b, s } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/students");
@@ -135,3 +136,5 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withWords("app/host/students/page", StudentsPage);

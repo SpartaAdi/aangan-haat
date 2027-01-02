@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarPlus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -22,7 +23,7 @@ export const dynamic = "force-dynamic";
  * upcoming → shown for her information. She sees the child's first name, age group, the parent's first name, the
  * class and the date: never the parent's flat, tower or phone.
  */
-export default async function TrialRequestsPage() {
+async function TrialRequestsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/trials");
   const supabase = await createSupabaseServer();
@@ -45,3 +46,5 @@ export default async function TrialRequestsPage() {
     </>
   );
 }
+
+export default withWords("app/host/trials/page", TrialRequestsPage);

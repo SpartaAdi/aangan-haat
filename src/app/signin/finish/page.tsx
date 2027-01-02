@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { requireStep } from "@/lib/auth/guard";
 import { FinishSync } from "./FinishSync";
@@ -5,7 +6,7 @@ import { FinishSync } from "./FinishSync";
 export const metadata = { title: "Saving" };
 
 /** Last step: what was kept on the phone (tower, interests, ages, host draft) is saved to the account. */
-export default async function FinishPage() {
+async function FinishPage() {
   await requireStep("finish");
   const t = await getTranslations("finish");
   return (
@@ -14,3 +15,5 @@ export default async function FinishPage() {
     </main>
   );
 }
+
+export default withWords("app/signin/finish/page", FinishPage);

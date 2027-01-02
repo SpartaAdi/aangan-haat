@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { SafeForm } from "@/components/aangan/KeepForm";
 import { DateField } from "@/components/aangan/DateField";
 import { Megaphone, UtensilsCrossed } from "lucide-react";
@@ -33,7 +34,7 @@ function indiaParts(iso: string): { date: string; time: string } {
  * follower, decided on the server). After "order by" residents see "Orders closed"; after the end date the nightly job
  * switches the items off. Forms only, no client JS.
  */
-export default async function DropPage({
+async function DropPage({
   searchParams,
 }: {
   searchParams: Promise<{ e?: string; saved?: string; live?: string; ended?: string; told?: string; n?: string; od?: string; ot?: string; e2?: string }>;
@@ -144,3 +145,5 @@ export default async function DropPage({
     </>
   );
 }
+
+export default withWords("app/host/food/drop/page", DropPage);

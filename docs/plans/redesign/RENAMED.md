@@ -63,10 +63,18 @@ From `1f925c0` (the last version before it, 24 Dec 2026) to R5b (31 Dec 2026). W
 | The poster's top | bunting, "Aangan Haat", society, a violet panel | **the host's sign**; Aangan Haat (with the mark) and the society close the sheet |
 | The poster's line under the code | always "Scan to see the page" | "Scan to see times and fees" · "Scan to see the menu" · "Scan to see prices" · "Scan to see the page", whichever is true |
 | The live card on My page | the page's name as a small line on top | the sign above it carries the name |
+| Home's filters (F3, 2 Jan 2027) | a row of quick chips (age, day, time, price, open seats) and "More filters" | one button **Filters** first in the chip row; it says how many are on ("Filters · 2"); the same filters in its sheet |
+| Home's listings (F3) | boxes (cards) | **rows** on hairlines, all of one shape; the same on Search, Saved and Trending |
+| Name and "Before you start" (F3) | one screen | **two short screens of one form**: "Step 1 of 2" name and tower → **Next** → "Step 2 of 2" the choices; same words, same boxes |
+| Cancel while signing up (F3) | deleted the half-made account at one tap | asks first: **Stop signing in?** · **Go on** · **Stop and delete** |
+| An empty screen's extra sentences (F3) | small lines under the button | behind **More** |
 
 ## Gone
 | What | Why, and where its address lands |
 |---|---|
+| Home's quick-filter chips, their "Clear" and the hiding of chips with nothing behind them | F3: every filter is in the Filters sheet, which shows how many listings each choice leaves |
+| "Showing everything" as a line on Home for a guest who chose nothing | F3: it took the room of a listing; it is still read aloud, and shows as soon as something is chosen |
+| The white box around an empty screen | F3 (A9): the drawing stands on the page itself |
 | "No photo yet" on a page | F2: a page without photos shows its sign and no empty band |
 | The poster's line "Photos, timings and a WhatsApp button are on the page." | F2: the new line under the code says what a scan shows, and not every page has photos |
 | The bunting on the poster | F2: the sign is the top of the sheet (the certificate keeps its bunting) |

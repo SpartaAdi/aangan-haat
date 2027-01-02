@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight, FileText } from "lucide-react";
 import Link from "next/link";
@@ -20,7 +21,7 @@ const card = "rounded-card bg-surface p-4 shadow-card";
 const refText = (n: number) => `G-${String(n).padStart(4, "0")}`;
 
 /** Profile → Help (S3b): WhatsApp Aditya · Ask Aangan for help (hosts) · Raise a complaint · status of each. */
-export default async function HelpPage() {
+async function HelpPage() {
   const account = await accountOrGuest();
   const [t, locale] = await Promise.all([getTranslations("support"), getLocale()]);
   const tc = await getTranslations("common");
@@ -131,3 +132,5 @@ export default async function HelpPage() {
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/help/page", HelpPage);

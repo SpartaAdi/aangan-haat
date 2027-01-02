@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { MessageCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
@@ -15,7 +16,7 @@ export const metadata = { title: "Message" };
 export const dynamic = "force-dynamic";
 
 /** S11a · Message tile for a food page: today's menu (items that are on, with "left" when she set a most-per-day). */
-export default async function FoodMessagePage() {
+async function FoodMessagePage() {
   const { supabase, page } = await chosenFoodPage("/host/food/message");
   const [t, menu, origin] = await Promise.all([getTranslations("food"), loadMenu(supabase, page.id), appOrigin()]);
   const on = menu.filter((m) => m.on && m.left !== 0);
@@ -41,3 +42,5 @@ export default async function FoodMessagePage() {
     </>
   );
 }
+
+export default withWords("app/host/food/message/page", FoodMessagePage);

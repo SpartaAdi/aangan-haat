@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CheckCircle2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -28,7 +29,7 @@ const primary = "pressable inline-flex min-h-[52px] w-full items-center justify-
  * S13c run 2 · Join a full class's waitlist (from the public page, or the link the host shares). Shows only what the
  * public page already shows. No position and no number of people waiting, ever. A seat opened up → the class page.
  */
-export default async function JoinWaitlistPage({ params, searchParams }: { params: Promise<{ batch: string }>; searchParams: Promise<{ done?: string }> }) {
+async function JoinWaitlistPage({ params, searchParams }: { params: Promise<{ batch: string }>; searchParams: Promise<{ done?: string }> }) {
   const [{ batch }, { done }] = await Promise.all([params, searchParams]);
   if (!isUuid(batch)) notFound();
   const supabase = await createSupabaseServer();
@@ -116,3 +117,5 @@ export default async function JoinWaitlistPage({ params, searchParams }: { param
     </>
   );
 }
+
+export default withWords("app/waitlist/[batch]/page", JoinWaitlistPage);

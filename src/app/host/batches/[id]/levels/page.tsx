@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Pencil, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -24,7 +25,7 @@ export const dynamic = "force-dynamic";
  * S13b · One class's levels: first the list (from a ready one), then mark each student. Only with both switches On:
  * otherwise back to the class. Attendance badges aren't shown here: they are for the parent's screen.
  */
-export default async function LevelsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ edit?: string }> }) {
+async function LevelsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ edit?: string }> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!isUuid(id)) notFound();
   const account = await accountOrGuest();
@@ -84,3 +85,5 @@ export default async function LevelsPage({ params, searchParams }: { params: Pro
     </>
   );
 }
+
+export default withWords("app/host/batches/[id]/levels/page", LevelsPage);

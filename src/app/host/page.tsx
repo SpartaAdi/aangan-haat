@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarDays, CalendarOff, Camera, ClipboardList, Clock, FileCheck2, FileText, Gift, IndianRupee, LifeBuoy, PauseCircle, Pencil, Plus, QrCode, RotateCcw, ShieldCheck, Sparkles, Trash2, Users, XCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -62,7 +63,7 @@ const MAX_PAGES = 3;
  * decides what's done on a draft (business_checklist). Help, tips and the account are on More; the resident view is one
  * tap in the top bar. A host with only events has no bottom bar, so this screen keeps her doors to help and More.
  */
-export default async function HostPage({ searchParams }: { searchParams: Promise<{ reopened?: string; live?: string; oops?: string }> }) {
+async function HostPage({ searchParams }: { searchParams: Promise<{ reopened?: string; live?: string; oops?: string }> }) {
   const { reopened, live, oops } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host");
@@ -460,3 +461,5 @@ async function ClosedPage({ page, pages, account }: { page: MyPage; pages: MyPag
     </>
   );
 }
+
+export default withWords("app/host/page", HostPage);

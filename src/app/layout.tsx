@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
@@ -16,9 +15,11 @@ import "./wide.css";
 import { AnalyticsPageview } from "@/components/aangan/AnalyticsPageview";
 import { PerfTrace } from "@/components/aangan/PerfTrace";
 import { SpeedInsightsTags } from "@/components/aangan/SpeedInsightsTags";
+import { REPAIR_INLINE } from "@/lib/repair/inline";
 import { speedInsightsEnabled } from "@/lib/perf/speed";
 import { NONCE_HEADER } from "@/lib/security/csp";
 import { ToasterLazy } from "@/components/aangan/ToasterLazy";
+import { Words } from "@/i18n/words";
 import { colors } from "@/design/tokens";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 
@@ -50,17 +51,21 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Speed Insights on every screen (S9d; see src/lib/perf/speed.ts). Loads after the page appears; no app JS.
   const speed = speedInsightsEnabled();
   // S12b: this request's CSP nonce (src/proxy.ts); Next.js stamps its own scripts with it too.
-  const nonce = speed ? ((await headers()).get(NONCE_HEADER) ?? undefined) : undefined;
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   return (
     <html lang={locale} data-text={textSize}>
       <body>
+        {/* F3 (A29): a page whose script file got lost fetches it once more and takes it in (src/lib/repair/inline.ts). First in the page. */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: REPAIR_INLINE }} />
         {/*
           R3a: iPhones (WebKit) draw nothing while a page's code is still loading, unless the page already holds a
           picture of more than 32 × 32 px; words don't count. On a slow connection the screen stayed white until all code
           was there, while Android showed it at once. This empty shape is that picture. Test: r3a-signup.spec.ts, R3a-4.
         */}
         <svg width="40" height="40" aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0" />
-        <NextIntlClientProvider>
+        {/* F3: only the words of the parts drawn here and of the screens "Something went wrong", "not here" and loading.
+            Every page and layout brings its own (src/i18n/words.tsx). */}
+        <Words screen="app/layout">
           {children}
           <ToasterLazy />
           <AnalyticsPageview />
@@ -69,7 +74,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <Suspense fallback={null}>
             <PerfTrace />
           </Suspense>
-        </NextIntlClientProvider>
+        </Words>
       </body>
     </html>
   );

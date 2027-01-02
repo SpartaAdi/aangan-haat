@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -21,7 +22,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  * S11b Part 5 · log a job / order she got on WhatsApp (≤ 3 taps: Log → fill → Save): first name + tower (typed, not
  * linked to an account), flat optional and seen only by her, quantities, date, note. Made: stock goes down here.
  */
-export default async function NewJobPage({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
+async function NewJobPage({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
   const { supabase, page, kind } = await chosenCatalogPage("/host/catalog/jobs/new");
   const [t, tf, mine, sp] = await Promise.all([getTranslations("catalog"), getTranslations("food"), loadCatalogMine(supabase, page.id), searchParams]);
   if (!mine.items.length) redirect("/host/catalog");
@@ -99,3 +100,5 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
     </>
   );
 }
+
+export default withWords("app/host/catalog/jobs/new/page", NewJobPage);

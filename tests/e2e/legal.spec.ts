@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { hasLocalSupabase, nameAndConsent, noHorizontalOverflow, randomMobile, returning, settled, signInWithMobile, toChoices } from "./helpers";
 
 /**
  * S7c · Terms of Use, Privacy Notice, Complaints & contact, their links, and consent. S12b: version launch-1, plus the
@@ -23,7 +23,8 @@ async function signedIn(context: BrowserContext, page: Page, baseURL: string, op
   if (opts.consent === false) {
     await page.waitForURL("**/signin/name");
     await page.getByLabel("First name").fill("Lata");
-    await page.getByLabel("Last name").fill("K"); // R3a: the choices stand on this same screen
+    await page.getByLabel("Last name").fill("K");
+    await toChoices(page); // F3 (A7): the choices are the second of two short screens
   } else {
     await nameAndConsent(page, "Lata", "K");
     await page.waitForURL((u) => !u.pathname.startsWith("/signin"));

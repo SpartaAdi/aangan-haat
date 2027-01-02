@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { randomUUID } from "node:crypto";
 import { CalendarPlus, CalendarRange, CalendarX2, Clock, Pencil, RotateCcw } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -31,7 +32,7 @@ type Q = { kind?: string; batch?: string; date?: string; wa?: string };
  * S8 · Message (host Today's third big action), this page's parents only. R2b (part 2): one screen, the next batch
  * chosen, one button. Parents' numbers never reach this page: only first names and the last 4 digits.
  */
-export default async function MessagePage({ searchParams }: { searchParams: Promise<Q> }) {
+async function MessagePage({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/message");
@@ -120,3 +121,5 @@ export default async function MessagePage({ searchParams }: { searchParams: Prom
     </>
   );
 }
+
+export default withWords("app/host/message/page", MessagePage);

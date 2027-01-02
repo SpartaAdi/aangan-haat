@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarClock } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -19,7 +20,7 @@ const card = "rounded-card bg-surface p-4 shadow-card";
  * S12a · Profile → Privacy & data → Delete my account. What goes, what stays and why, then one confirm. While a
  * deletion is waiting (7 days), the screen shows the date and "Keep my account". No browser code.
  */
-export default async function DeletePage({ searchParams }: { searchParams: Promise<{ e?: string; kept?: string }> }) {
+async function DeletePage({ searchParams }: { searchParams: Promise<{ e?: string; kept?: string }> }) {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/delete");
   const [t, tc, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("common"), getLocale(), searchParams, createSupabaseServer()]);
@@ -96,3 +97,5 @@ export default async function DeletePage({ searchParams }: { searchParams: Promi
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/delete/page", DeletePage);

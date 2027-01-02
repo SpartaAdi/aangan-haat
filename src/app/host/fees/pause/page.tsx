@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { DateField } from "@/components/aangan/DateField";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -52,7 +53,7 @@ const outline = "pressable inline-flex min-h-12 w-full items-center justify-cent
  * S13c run 2 · Pause a monthly fee for some days of one month. Pick the dates (filled in from the parent's leave note),
  * see the sum, then save. Fee after discount × class days left ÷ class days that month. Only money changes.
  */
-export default async function PauseFeePage({ searchParams }: { searchParams: Promise<Q> }) {
+async function PauseFeePage({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
   const month = monthStart(q.m);
   if (!isUuid(q.e) || !month) redirect("/host/fees");
@@ -145,3 +146,5 @@ export default async function PauseFeePage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withWords("app/host/fees/pause/page", PauseFeePage);

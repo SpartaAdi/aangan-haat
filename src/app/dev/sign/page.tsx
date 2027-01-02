@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Sign, SignSquare } from "@/components/aangan/sign/Sign";
@@ -23,7 +24,7 @@ const SAMPLES: { type: BusinessType; category: string | null; code: string; kind
 ];
 
 /** Every look of the sign on one preview-only screen (names of 1 and 60 letters, Hindi, all five kinds). Never on Production. */
-export default function DevSignPage() {
+function DevSignPage() {
   if (!isDevGalleryEnabled()) notFound();
   return (
     <main className="mx-auto max-w-lg space-y-6 p-4" data-testid="sign-gallery">
@@ -41,3 +42,5 @@ export default function DevSignPage() {
     </main>
   );
 }
+
+export default withWords("app/dev/sign/page", DevSignPage);

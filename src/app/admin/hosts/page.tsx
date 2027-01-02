@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { loadHostBoard } from "@/lib/admin/host-board";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminT as t } from "@/lib/admin/t";
@@ -9,7 +10,7 @@ import { MessageButton } from "../MessageButton";
  * /admin/hosts (S13g1): which hosts may need a call. Read-only, flagged pages on top. Counts and dates only: no score,
  * no ranking, no parent's or child's name, no number or flat. Opening WhatsApp writes the phone opening to audit_log.
  */
-export default async function AdminHostsPage() {
+async function AdminHostsPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const rows = await loadHostBoard(await createSupabaseServer());
   const now = requestNow();
@@ -70,3 +71,5 @@ export default async function AdminHostsPage() {
     </div>
   );
 }
+
+export default withWords("app/admin/hosts/page", AdminHostsPage);

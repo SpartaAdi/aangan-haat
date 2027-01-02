@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import Link from "next/link";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminDate, adminT as t } from "@/lib/admin/t";
@@ -22,7 +23,7 @@ type Req = {
 };
 
 /** /admin/requests (S3b): "Ask Aangan for help" + "Ask Aangan to confirm" (claims). Oldest first. */
-export default async function RequestsPage() {
+async function RequestsPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const supabase = await createSupabaseServer();
   const [open, done] = await Promise.all([supabase.rpc("admin_request_list", { p_open: true }), supabase.rpc("admin_request_list", { p_open: false })]);
@@ -100,3 +101,5 @@ export default async function RequestsPage() {
     </div>
   );
 }
+
+export default withWords("app/admin/requests/page", RequestsPage);

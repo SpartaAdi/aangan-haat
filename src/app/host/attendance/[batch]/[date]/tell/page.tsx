@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { notFound, redirect } from "next/navigation";
 import { loadAbsent } from "@/lib/attendance/load";
 import { dateInWindow, indiaToday } from "@/lib/attendance/rules";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
  * WhatsApp backup for absentees (S6a). One chat per parent, with the message ready in the app's language — never a
  * group share, never a list of names, never the reason. The numbers are the host's own roster (host only).
  */
-export default async function TellPage({ params }: { params: Promise<{ batch: string; date: string }> }) {
+async function TellPage({ params }: { params: Promise<{ batch: string; date: string }> }) {
   const { batch, date } = await params;
   if (!(await accountOrGuest())) redirect("/signin?as=host&next=/host/attendance");
   if (!/^[0-9a-f-]{36}$/i.test(batch)) notFound();
@@ -23,3 +24,5 @@ export default async function TellPage({ params }: { params: Promise<{ batch: st
   if (!list) notFound();
   return <TellView list={list} date={date} today={today} base={`/host/attendance/${batch}/${date}`} storeKey={`${batch}.${date}`} />;
 }
+
+export default withWords("app/host/attendance/[batch]/[date]/tell/page", TellPage);

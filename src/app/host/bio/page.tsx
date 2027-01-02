@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -11,7 +12,7 @@ import { TextForm } from "../TextForm";
 export const metadata = { title: "About you" };
 
 /** About you (S4): templates to tap, then her own words. 20–500 characters. */
-export default async function BioPage() {
+async function BioPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/bio");
   const supabase = await createSupabaseServer();
@@ -32,3 +33,5 @@ export default async function BioPage() {
     </>
   );
 }
+
+export default withWords("app/host/bio/page", BioPage);

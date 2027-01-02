@@ -17,9 +17,12 @@ export async function Nobody({ whole, testId = "nobody" }: { whole: boolean; tes
   const th = await getTranslations("home");
   const invite = whatsappMessaging.whatsappLink(t("inviteText", { link: await appOrigin() }));
   return (
-    <section className="rounded-card bg-surface p-5 text-center shadow-card" data-testid={testId}>
-      {whole ? <Sparkles className="mx-auto size-7 text-brand" aria-hidden /> : <SearchX className="mx-auto size-7 text-ink-3" aria-hidden />}
-      <h2 className="mt-2 font-display text-h2 text-ink">{whole ? th("emptyTitle") : t("nobodyTitle")}</h2>
+    // F3 (A9): lighter, like every empty screen: no white box, the drawing on a short marigold line.
+    <section className="px-2 pt-5 pb-2 text-center" data-testid={testId}>
+      <div aria-hidden className="mx-auto grid h-14 w-20 place-items-center border-b-2 border-marigold text-brand [&_svg]:size-10 [&_svg]:stroke-[1.5]">
+        {whole ? <Sparkles /> : <SearchX />}
+      </div>
+      <h2 className="mt-4 font-display text-h2 text-ink">{whole ? th("emptyTitle") : t("nobodyTitle")}</h2>
       <p className="mt-1 text-body text-ink-2">{whole ? th("emptyBody") : t("nobodyBody")}</p>
       <div className="mt-4 flex flex-col items-stretch gap-1">
         <Link href="/search?need=1" prefetch={false} className="pressable inline-flex min-h-12 items-center justify-center rounded-card bg-brand px-4 text-body font-semibold text-white" data-testid="tell-us">

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Browser, BrowserContext, Locator, Page, Request } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { animationsDone, emailCode, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, signInWithMobile } from "./helpers";
+import { animationsDone, emailCode, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, signInWithMobile, toChoices } from "./helpers";
 import { addDays, digits, expectFits, q, sql, tag, uuid, type Person } from "./phone-helpers";
 import { newBatch, newPage, newStudent } from "./r2b-seed";
 
@@ -63,9 +63,13 @@ const open = async (p: Page, link: string) => {
   await p.getByTestId("trial-book").click();
 };
 const agree = async (p: Page, button = "Agree and send request") => {
-  await p.waitForURL("**/signin/name");
-  await p.getByLabel("First name").fill("Neha");
-  await p.getByLabel("Last name").fill("Gupta");
+  await p.waitForURL((u) => u.pathname === "/signin/name");
+  // F3 (A7): two short screens. After a reload on the second one a browser may have kept the name: then she is still there.
+  if (await p.getByTestId("signup-step1").isVisible()) {
+    await p.getByLabel("First name").fill("Neha");
+    await p.getByLabel("Last name").fill("Gupta");
+    await toChoices(p);
+  }
   await p.getByLabel(ADULT).check({ force: true });
   await p.getByLabel(TERMS).check({ force: true });
   await p.getByRole("button", { name: button }).click();
@@ -158,6 +162,8 @@ test("R3a2-1 · a link, 5 screens, one request: nothing about the child leaves t
   await p.keyboard.type("Neha");
   await tap(p.getByLabel("Last name"));
   await p.keyboard.type("Gupta");
+  await tap(p.getByTestId("signup-next")); // F3 (A7): the second of the two short screens
+  await expect(p.getByTestId("signup-step2")).toBeVisible();
   for (const label of [ADULT, TERMS]) await expect(p.getByLabel(label)).not.toBeChecked();
   await expect(p.getByRole("switch")).not.toBeChecked(); // alerts
   for (const label of [ADULT, TERMS]) await tap(p.getByLabel(label).locator("xpath=following-sibling::label[1]"));
@@ -273,6 +279,8 @@ test("R3a2-3 · back after more than half an hour: everything is filled in, the 
   await signInWithMobile(p, mobile);
   await p.waitForURL("**/signin/name");
   await settled(p);
+  await p.getByLabel("First name").fill("Neha");
+  await toChoices(p); // F3 (A7): the button that sends is on the second of the two short screens
   await expect(p.getByRole("button", { name: "Agree and send request" })).toBeVisible();
   // They put the phone away here. 40 minutes later the button no longer promises to send, and nothing is sent by itself.
   await p.evaluate((k) => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)!), at: Date.now() - 40 * 60_000 })), KEY);
@@ -546,6 +554,7 @@ test("R3a2-12 · the name screen works without the page's code too: the form is 
   await p.route("**/_next/static/chunks/**", (r) => r.abort());
   await p.goto("/signin/name", { waitUntil: "commit" });
   await p.getByLabel("First name").fill("Neha");
+  await toChoices(p); // a plain link: it works without the page's scripts
   for (const label of [ADULT, TERMS]) await p.getByLabel(label).locator("xpath=following-sibling::label[1]").click();
   await p.unrouteAll({ behavior: "ignoreErrors" });
   await p.getByRole("button", { name: "Agree and send request" }).click();
@@ -741,6 +750,8 @@ test("R3a2-18 · every screen of the trial fits and reads well: 320 px, English,
     await p.waitForURL("**/signin/name");
     await fits("name");
     await p.locator("input[autocomplete=given-name]").fill("Neha");
+    await toChoices(p);
+    await fits("choices");
     for (const box of await p.locator("form input[type=checkbox][required]").all()) await box.check({ force: true });
     await p.locator("form:has(input[autocomplete=given-name]) button[type=submit]").last().click();
     await expect(p.getByTestId("trial-sent")).toBeVisible();

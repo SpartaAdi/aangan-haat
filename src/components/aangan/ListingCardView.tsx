@@ -18,6 +18,10 @@ export type ListingCardData = {
   title: string;
   hostName: string;
   category: CategoryKey;
+  /** F3 · the kind of work in words ("Dance", "Tiffin"), first on the line that says what, for whom and when. */
+  kind?: string;
+  /** F3 (A23) · the dish on this kitchen's menu that the search found ("On the menu: Rajma chawal"). */
+  dish?: string;
   /** Public surfaces show the tower, never the flat (CLAUDE.md rule 10). There is no flat field on purpose. */
   place: { kind: "tower"; code: string } | { kind: "clubhouse" };
   ageBand?: string;
@@ -59,6 +63,16 @@ export type ListingCardProps = ListingCardData & {
   testId?: string;
   /** R1: the page's code, so its name can travel from the card to the page. Once per screen, or left out. */
   travels?: string;
+  /**
+   * F3 · a row of a list (Home, Search, Saved): no box, a hairline between rows, and the lines always in one order:
+   * name · what, for whom and when · who and where · price and seats. A line the host gave nothing for is left out.
+   */
+  row?: boolean;
+  /**
+   * F3 · the page's small painted sign (SignSquare), drawn on the server and handed in. It stands where a photo would
+   * stand, only when there is none. Decoration: the name is beside it as text.
+   */
+  sign?: ReactNode;
 };
 
 const OPEN_PAGE = ["open-page"];
@@ -77,7 +91,7 @@ export function PageName({ code, children }: { code?: string; children: ReactNod
 }
 
 /**
- * ListingCardView — S9c V-2: a compact rectangle (about 3 per screen at 320 px). Text on the left, one photo
+ * ListingCardView — S9c V-2: a compact rectangle (about 3 per screen at 320 px). F3: in a list it is a `row` (see the prop). Text on the left, one photo
  * thumbnail on the right. R1: without a photo there is no picture box, only the category's small sign beside the host's name.
  * The whole card opens the page; the big gallery lives there. R1: Save stands at the bottom right of
  * the card, never on a photo. Every number shown comes from props.
@@ -85,23 +99,29 @@ export function PageName({ code, children }: { code?: string; children: ReactNod
  * server-rendered feed ships no JS for it. Client screens use ListingCard, which passes useTranslations' t.
  */
 export function ListingCardView({ t, ...props }: ListingCardProps & { t: ListingT }) {
-  const { title, hostName, category, place, ageBand, when, newTimes, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId, travels } = props;
+  const { title, hostName, category, place, ageBand, when, newTimes, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId, travels, row, kind, dish, sign } = props;
   const c = categoryClasses[category];
   const hasSave = !!saveSlot || !!onSaveChange;
   const showRating = rating && rating.count >= MIN_RATINGS;
+  const what = [kind, ageBand && t("ages", { band: ageBand }), when].filter(Boolean).join(" · ");
+  const whatLine = what ? <p className="text-small text-ink-2 break-words">{what}</p> : null;
+  const square = !photoUrl && sign ? sign : null;
+  const lastLine = !!price || seatsLeft !== undefined || (hasSave && !!photoUrl);
+  const after = row ? "after:absolute after:inset-0 after:content-['']" : "after:absolute after:inset-0 after:rounded-card after:content-['']";
 
   return (
-    <article className={cn("relative rounded-card bg-surface p-4 shadow-card", className)} data-testid={testId}>
+    // With a sign and no last line, the row stays tall enough for the sign (3.5rem) and the Save button below it.
+    <article className={cn("relative", row ? "py-3" : "rounded-card bg-surface p-4 shadow-card", square && hasSave && !lastLine && "min-h-29", className)} data-testid={testId}>
       <div className="flex gap-3">
-        <div className={cn("min-w-0 flex-1 space-y-0.5", hasSave && !price && seatsLeft === undefined && !photoUrl && "pr-10")}>
+        <div className={cn("min-w-0 flex-1 space-y-0.5", hasSave && !price && seatsLeft === undefined && !photoUrl && !square && "pr-10")}>
           <PageName code={travels}>
             <h3 className="line-clamp-2 font-display text-h2 leading-snug text-ink break-words">
               {href ? (
-                <Link href={href} prefetch={false} transitionTypes={travels ? OPEN_PAGE : undefined} className="after:absolute after:inset-0 after:rounded-card after:content-['']">
+                <Link href={href} prefetch={false} transitionTypes={travels ? OPEN_PAGE : undefined} className={after}>
                   {title}
                 </Link>
               ) : onOpen ? (
-                <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:rounded-card after:content-['']">
+                <button type="button" onClick={onOpen} className={cn("text-left", after)}>
                   {title}
                 </button>
               ) : (
@@ -109,6 +129,14 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
               )}
             </h3>
           </PageName>
+
+          {dish && (
+            <p className="text-small font-semibold text-ink break-words" data-testid="card-dish">
+              {t("onMenu", { dish })}
+            </p>
+          )}
+
+          {row && whatLine}
 
           <p className="flex flex-wrap items-center gap-x-1.5 text-small text-ink-3">
             <CategoryIcon category={category} className={cn("size-4 shrink-0", c.ink)} strokeWidth={2} />
@@ -122,7 +150,7 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
 
           {note && <p className="text-small font-semibold text-warn-ink">{note}</p>}
 
-          {(ageBand || when) && <p className="text-small text-ink-2 break-words">{[ageBand && t("ages", { band: ageBand }), when].filter(Boolean).join(" · ")}</p>}
+          {!row && whatLine}
 
           {newTimes && <p className="text-small font-semibold text-ink break-words" data-testid="card-from">{newTimes}</p>}
 
@@ -145,7 +173,8 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
           )}
         </div>
         {photoUrl ? (
-          <div className={cn("relative size-21 shrink-0 self-start overflow-hidden rounded-chip", c.tint)} data-testid="card-thumb">
+          // F3: a tap on the photo is a tap on the row (the photo used to lie on top of the row's link and swallow it).
+          <div className={cn("pointer-events-none relative size-21 shrink-0 self-start overflow-hidden rounded-chip", c.tint)} data-testid="card-thumb">
             {/* eslint-disable-next-line @next/next/no-img-element -- remote space photos arrive in S4 via the storage adapter */}
             <img src={photoUrl} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
             {photoCount !== undefined && photoCount >= 2 && (
@@ -154,9 +183,13 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
               </span>
             )}
           </div>
+        ) : square ? (
+          <div className="pointer-events-none shrink-0 self-start" data-testid="card-sign">
+            {square}
+          </div>
         ) : null}
       </div>
-      {(price || seatsLeft !== undefined || (hasSave && photoUrl)) && (
+      {lastLine && (
         // The Save button stands at the end of this line, so the line keeps its height and leaves room for it.
         <div className={cn("flex flex-wrap items-baseline gap-x-2 pt-1", hasSave && "min-h-8 pr-11")}>
           {price === "free" ? (
@@ -170,9 +203,9 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
           {seatsLeft !== undefined && <span className={cn("text-small font-semibold", seatsLeft <= 2 ? "text-warn-ink" : "text-ink-2")}>{t("seatsLeft", { count: seatsLeft })}</span>}
         </div>
       )}
-      {saveSlot && <div className="absolute right-1 bottom-1 z-10">{saveSlot}</div>}
+      {saveSlot && <div className={cn("absolute bottom-1 z-10", row ? "-right-2" : "right-1")}>{saveSlot}</div>}
       {!saveSlot && onSaveChange && (
-        <button type="button" aria-pressed={saved} aria-label={saved ? t("saved") : t("save")} onClick={() => onSaveChange(!saved)} className="pressable absolute right-1 bottom-1 z-10 grid size-11 place-items-center rounded-pill text-ink-2">
+        <button type="button" aria-pressed={saved} aria-label={saved ? t("saved") : t("save")} onClick={() => onSaveChange(!saved)} className={cn("pressable absolute bottom-1 z-10 grid size-11 place-items-center rounded-pill text-ink-2", row ? "-right-2" : "right-1")}>
           <Bookmark className={cn("size-6", saved && "fill-brand text-brand")} aria-hidden />
         </button>
       )}

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { StatTile } from "@/components/aangan/StatTile";
@@ -33,7 +34,7 @@ type Dash = {
 const n = (v: number | undefined) => new Intl.NumberFormat("en-IN").format(v ?? 0);
 
 /** /admin home (S3b): overdue complaints first (red), then counts only — every number from the database. */
-export default async function AdminHome() {
+async function AdminHome() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const supabase = await createSupabaseServer();
   const [dash, griev, reps, csp, board] = await Promise.all([
@@ -166,3 +167,5 @@ export default async function AdminHome() {
     </div>
   );
 }
+
+export default withWords("app/admin/page", AdminHome);

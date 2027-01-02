@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
  * S13b run 2 · one offer, written once and shared from the host's own WhatsApp, a family at a time. The server only
  * answers who it may go to (numbers she already sees on Students). The words never reach the server, and nothing is saved.
  */
-export default async function CampaignsPage() {
+async function CampaignsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/campaigns");
   const [people, page, t, tf, tc] = await Promise.all([loadOfferPeople(), createSupabaseServer().then(loadMyPage), getTranslations("campaign"), getTranslations("families"), getTranslations("common"), usedTool("families_campaigns")]);
@@ -38,3 +39,5 @@ export default async function CampaignsPage() {
     </>
   );
 }
+
+export default withWords("app/host/campaigns/page", CampaignsPage);

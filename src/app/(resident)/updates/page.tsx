@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Ban, CalendarCheck, CalendarClock, CalendarX2, CheckCircle2, ChevronDown, ChevronRight, MessageCircle } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -37,7 +38,7 @@ const FIRST_DAYS = 3;
  * R3b: what needs the parent first ("Is that you?", a fee that is due), then the news, each on its own; "marked present"
  * takes one line per day. A cancelled class, a new time or a host's message is never folded away.
  */
-export default async function UpdatesPage() {
+async function UpdatesPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/updates");
   const supabase = await createSupabaseServer();
@@ -188,3 +189,5 @@ export default async function UpdatesPage() {
     </>
   );
 }
+
+export default withWords("app/(resident)/updates/page", UpdatesPage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Lightbulb } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -15,7 +16,7 @@ export const metadata = { title: "Learn for hosts" };
 export const dynamic = "force-dynamic";
 
 /** S13a Part 5 · every published growth tip (Q5: drafted by Aangan, published by an admin). */
-export default async function TipsPage() {
+async function TipsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/tips");
   const supabase = await createSupabaseServer();
@@ -42,3 +43,5 @@ export default async function TipsPage() {
     </>
   );
 }
+
+export default withWords("app/host/tips/page", TipsPage);

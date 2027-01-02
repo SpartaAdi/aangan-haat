@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ChevronRight, Star } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -20,7 +21,7 @@ const link = "pressable inline-flex min-h-11 min-w-11 items-center text-body fon
  * S13e · Profile → Privacy & data → Your ratings and recommendations: what this person gave (also while a switch is
  * Off, so they can always remove it) and the classes they can rate, including ones they left.
  */
-export default async function MyRatingsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
+async function MyRatingsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/ratings");
   const [mine, t, tc, locale, sp] = await Promise.all([loadMyTrust(), getTranslations("trust"), getTranslations("common"), getLocale(), searchParams]);
@@ -107,3 +108,5 @@ export default async function MyRatingsPage({ searchParams }: { searchParams: Pr
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/ratings/page", MyRatingsPage);

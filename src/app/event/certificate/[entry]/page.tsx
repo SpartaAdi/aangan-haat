@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
  * "not here" (the database decides). First name, what was recorded, event, date and who recorded it. Nothing more:
  * never a surname, age, tower, flat, photo, seal or signature, and no word that Aangan judged or checked it.
  */
-export default async function CertificatePage({ params }: { params: Promise<{ entry: string }> }) {
+async function CertificatePage({ params }: { params: Promise<{ entry: string }> }) {
   const { entry } = await params;
   if (!isUuid(entry)) notFound();
   if (!(await accountOrGuest())) redirect(`/signin?next=${certificatePath(entry)}`);
@@ -59,3 +60,5 @@ export default async function CertificatePage({ params }: { params: Promise<{ en
     </>
   );
 }
+
+export default withWords("app/event/certificate/[entry]/page", CertificatePage);

@@ -27,12 +27,14 @@ const PAUSED = `₹${Math.round((2000 * (DAYS - 9)) / DAYS).toLocaleString("en-I
 /**
  * The names of the app's own code files in this build ("webpack-c651111599e1507b.js"). Each holds 16 random digits and
  * letters, and in CI run 413 (26 Dec 2026) those held Neha's flat number by chance.
+ * F3: a file that loads on a tap has 8 of them since 2 Jan 2027 ("mark.d94e3c19.js"); still only exact names of files
+ * that stand in this build are taken out.
  */
 const codeFiles = () =>
   ["chunks", "css"].flatMap((dir) =>
     readdirSync(path.join(process.cwd(), ".next/static", dir), { recursive: true, encoding: "utf8" })
       .map((f) => path.basename(f))
-      .filter((f) => /[-.]?[0-9a-f]{16}\.(js|css)$/.test(f)),
+      .filter((f) => /[-.]?(?:[0-9a-f]{8}){1,2}\.(js|css)$/.test(f)),
   );
 /** A page's source without those exact names. Everything else stays: text, links, and the data inside its scripts. */
 const withoutCodeFiles = (source: string, names = codeFiles()) => names.reduce((s, name) => s.replaceAll(name, "[code file]"), source);

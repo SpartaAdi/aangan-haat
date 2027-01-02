@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { adminDate, adminST, adminT as t } from "@/lib/admin/t";
 import { loadAdminGate } from "@/lib/admin/session";
@@ -27,7 +28,7 @@ const th = "px-3 py-2 text-left text-small font-semibold text-ink-2";
 const td = "px-3 py-3 align-top text-body text-ink";
 
 /** Flat checks: waiting (oldest first) + recent decisions. */
-export default async function AdminFlatsPage() {
+async function AdminFlatsPage() {
   // The layout shows the code screen instead; the database would refuse the reads anyway.
   if ((await loadAdminGate()).gate !== "ok") return null;
   const supabase = await createSupabaseServer();
@@ -163,3 +164,5 @@ export default async function AdminFlatsPage() {
     </div>
   );
 }
+
+export default withWords("app/admin/flats/page", AdminFlatsPage);

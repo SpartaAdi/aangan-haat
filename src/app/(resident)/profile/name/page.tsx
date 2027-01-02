@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { BackToAccount } from "@/components/aangan/BackToAccount";
@@ -8,7 +9,7 @@ import { accountOrGuest } from "@/lib/auth/guard";
 export const metadata = { title: "Your name" };
 
 /** Profile → Edit profile: the name (same form as sign-up; Save returns to Profile) + how you sign in. */
-export default async function EditNamePage() {
+async function EditNamePage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/name");
   const [t, tn] = await Promise.all([getTranslations("profile"), getTranslations("name")]);
@@ -34,3 +35,5 @@ export default async function EditNamePage() {
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/name/page", EditNamePage);
