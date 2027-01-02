@@ -963,3 +963,14 @@ label.rounded-pill:has(input:checked) input {
 html:has(.quick-sheet[open]) {
   overflow: hidden;
 }
+
+/* F3 · Home's bunting: decoration comes after listings. It hangs only on a screen tall enough for it and never with
+   Bigger text, where every line counts (the measure: one whole listing on a 320 × 568 phone in Hindi, Bigger text). */
+.home-toran {
+  display: none;
+}
+@media (min-height: 640px) {
+  html:not([data-text="large"]) .home-toran {
+    display: block;
+  }
+}

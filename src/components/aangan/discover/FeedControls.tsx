@@ -1,4 +1,4 @@
-import { Check, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { CategoryIcon, categoryClasses } from "@/components/aangan/CategoryIcon";
@@ -8,13 +8,9 @@ import {
   FILTER_GROUPS,
   PRICE_FILTERS,
   TIME_FILTERS,
-  applyView,
-  hasFilters,
   viewHref,
   type Bucket,
   type FilterGroup,
-  type Filters,
-  type LiveCard,
   type View,
 } from "@/lib/discovery/feed";
 import { cn } from "@/lib/utils";
@@ -25,7 +21,7 @@ const CHIP_ICON = { learn: "learn", food: "food", services: "services" } as cons
 
 export type FilterOption = { group: FilterGroup; value: string; label: string };
 
-/** Every quick-filter option in display order, labelled. Single days live in the sheet only. */
+/** Every filter option in display order, labelled. */
 export async function filterOptions(): Promise<FilterOption[]> {
   const t = await getTranslations("discover.filters");
   const tw = await getTranslations("when");
@@ -40,74 +36,78 @@ export async function filterOptions(): Promise<FilterOption[]> {
   ];
 }
 
-const isOn = (f: Filters, o: FilterOption) => (o.group === "seats" ? !!f.seats : f[o.group] === o.value);
-
-/** Adds the one-off "fu" (filter used) marker the page turns into one analytics event. */
-const withFu = (href: string, group: FilterGroup) => `${href}${href.includes("?") ? "&" : "?"}fu=${group}`;
-
-function toggled(v: View, o: FilterOption): View {
-  const f: Filters = { ...v.f };
-  if (isOn(f, o)) delete f[o.group];
-  else if (o.group === "seats") f.seats = true;
-  else (f as Record<string, string>)[o.group] = o.value;
-  return { ...v, f };
-}
-
 /**
- * The 3 big chips, Learn & Play's bucket row (only buckets with a live page) and, when the view has ≥ 6 live pages,
- * one row of quick filters (options with no match are hidden, never "(0)") + "More filters" (sheet loads on tap).
- * All links: server-rendered, the view lives in the URL.
+ * F3 · one row: "Filters" (only when the view has ≥ 6 live pages; it says how many are on, and the sheet loads on the
+ * tap) and the 3 big chips. Under it, inside Learn & Play, the bucket row (only buckets with a live page).
+ * Until 2 Jan 2027 a third row of quick-filter chips stood here and pushed the first listing off a small phone's
+ * first screen; every one of those filters is in the sheet. Chips are links: server-rendered, the view lives in the URL.
  */
-export async function FeedControls({ view, chipCards, buckets, showFilters }: { view: View; /** Live pages in the current chip + bucket, before filters. */ chipCards: LiveCard[]; buckets: Bucket[]; showFilters: boolean }) {
+export async function FeedControls({ view, buckets, showFilters }: { view: View; buckets: Bucket[]; showFilters: boolean }) {
   const [t, tc] = await Promise.all([getTranslations("discover"), getTranslations("categories")]);
   const chipLabel = { learn: tc("learn"), food: tc("food"), services: tc("servicesMade") };
-  const opts = showFilters ? await filterOptions() : [];
-  const quick = opts.filter((o) => o.group !== "day" || o.value === "weekdays" || o.value === "weekend");
-  const visible = quick.filter((o) => isOn(view.f, o) || applyView(chipCards, { c: null, b: null, f: toggled(view, o).f }).length > 0);
+  const on = FILTER_GROUPS.filter((g) => view.f[g] !== undefined).length;
   return (
     <div className="space-y-3">
-      <nav aria-label={t("chipsLabel")}>
-        {/* S9c V-13: one row of small chips (one line each, ≥ 44 px). R3a: it moves sideways like the row under it, as in
-            the approved prototype; wrapped, it pushed the first page off a phone's first screen. */}
-        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-testid="chips">
-          {CHIPS.map((c) => {
-            const on = view.c === c;
-            return (
-              <li key={c} className="shrink-0">
-                <Link
-                  href={viewHref({ c: on ? null : c, b: null, f: {} })}
-                  scroll={false}
-                  prefetch={false}
-                  aria-current={on ? "page" : undefined}
-                  data-testid={`chip-${c}`}
-                  className={cn(
-                    "pressable inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] px-3 py-1 text-small font-semibold leading-tight",
-                    // R1: chosen = solid violet, like every chip in the app; the category keeps its colour in the icon.
-                    on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
-                  )}
-                >
-                  <CategoryIcon category={CHIP_ICON[c]} className={cn("size-5 shrink-0", !on && categoryClasses[CHIP_ICON[c]].ink)} />
-                  <span>{chipLabel[c]}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      {/* S9c V-13: one row of small chips (one line each, ≥ 44 px). R3a: it moves sideways; wrapped, it pushed the
+          first page off a phone's first screen. */}
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        {showFilters && (
+          <MoreFilters
+            view={view}
+            options={await filterOptions()}
+            groups={FILTER_GROUPS.map((g) => ({ group: g, label: t(`filters.group.${g}`) }))}
+            className={cn(
+              "pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] px-3 text-small font-semibold",
+              on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
+            )}
+          >
+            <SlidersHorizontal aria-hidden className="size-4" />
+            <span data-testid="filters-on" data-n={on}>
+              {on ? t("filters.buttonOn", { n: on }) : t("filters.button")}
+            </span>
+          </MoreFilters>
+        )}
+        <nav aria-label={t("chipsLabel")} className="shrink-0">
+          <ul className="flex gap-2" data-testid="chips">
+            {CHIPS.map((c) => {
+              const chosen = view.c === c;
+              return (
+                <li key={c} className="shrink-0">
+                  <Link
+                    href={viewHref({ c: chosen ? null : c, b: null, f: {} })}
+                    scroll={false}
+                    prefetch={false}
+                    aria-current={chosen ? "page" : undefined}
+                    data-testid={`chip-${c}`}
+                    className={cn(
+                      "pressable inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] px-3 py-1 text-small font-semibold leading-tight",
+                      // R1: chosen = solid violet, like every chip in the app; the category keeps its colour in the icon.
+                      chosen ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink",
+                    )}
+                  >
+                    <CategoryIcon category={CHIP_ICON[c]} className={cn("size-5 shrink-0", !chosen && categoryClasses[CHIP_ICON[c]].ink)} />
+                    <span>{chipLabel[c]}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
 
       {view.c === "learn" && buckets.length > 0 && (
         <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t("bucketsLabel")} data-testid="buckets">
           {buckets.map((b) => {
-            const on = view.b === b;
+            const chosen = view.b === b;
             return (
               <li key={b} className="shrink-0">
                 <Link
-                  href={viewHref({ c: "learn", b: on ? null : b, f: view.f })}
+                  href={viewHref({ c: "learn", b: chosen ? null : b, f: view.f })}
                   scroll={false}
                   prefetch={false}
-                  aria-current={on ? "page" : undefined}
+                  aria-current={chosen ? "page" : undefined}
                   data-testid={`bucket-${b}`}
-                  className={cn("pressable inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border px-3.5 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
+                  className={cn("pressable inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border px-3.5 text-small font-semibold", chosen ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
                 >
                   {t(`buckets.${b}`)}
                 </Link>
@@ -115,45 +115,6 @@ export async function FeedControls({ view, chipCards, buckets, showFilters }: { 
             );
           })}
         </ul>
-      )}
-
-      {showFilters && (
-        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1" data-testid="quick-filters">
-          <MoreFilters
-            view={view}
-            options={opts}
-            groups={FILTER_GROUPS.map((g) => ({ group: g, label: t(`filters.group.${g}`) }))}
-          >
-            <SlidersHorizontal aria-hidden className="size-4" />
-            {t("filters.more")}
-          </MoreFilters>
-          {visible.map((o) => {
-            const on = isOn(view.f, o);
-            return (
-              <Link
-                key={`${o.group}-${o.value}`}
-                href={on ? viewHref(toggled(view, o)) : withFu(viewHref(toggled(view, o)), o.group)}
-                scroll={false}
-                prefetch={false}
-                aria-current={on ? "true" : undefined}
-                data-testid={`qf-${o.group}-${o.value}`}
-                // `relative`: the hidden word stays inside its chip, so the page can't scroll sideways.
-                className={cn("pressable relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-pill border-[1.5px] px-3 text-small font-semibold", on ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}
-              >
-                {on && <Check className="-ml-0.5 mr-1 size-4" strokeWidth={3} aria-hidden />}
-                {o.label}
-                {/* G.4: these are links, so "pressed" isn't theirs to say; the word is. */}
-                {" "}
-                <span className="sr-only">{t(on ? "filters.on" : "filters.off")}</span>
-              </Link>
-            );
-          })}
-          {hasFilters(view.f) && (
-            <Link href={viewHref({ ...view, f: {} })} scroll={false} prefetch={false} className="pressable inline-flex min-h-11 shrink-0 items-center px-2 text-small font-semibold text-brand underline underline-offset-4" data-testid="qf-clear">
-              {t("filters.clear")}
-            </Link>
-          )}
-        </div>
       )}
     </div>
   );

@@ -88,7 +88,8 @@
     "save": "Save",
     "saved": "Saved",
     "photoCount": "1/{n}",
-    "ratingMixed": "{rating} ★ from {count} students and parents"
+    "ratingMixed": "{rating} ★ from {count} students and parents",
+    "onMenu": "On the menu: {dish}"
   },
   "facts": {
     "fssai": "FSSAI reg. no. on file",
@@ -2173,8 +2174,8 @@
       "play": "Play & events"
     },
     "filters": {
-      "more": "More filters",
-      "clear": "Clear",
+      "button": "Filters",
+      "buttonOn": "Filters · {n}",
       "clearAll": "Clear all",
       "sheetTitle": "Filters",
       "showLoading": "Counting…",
@@ -2196,9 +2197,7 @@
       "evening": "Evening",
       "free": "Free",
       "upTo": "Up to ₹{amount}/month",
-      "seats": "Open seats",
-      "on": "on",
-      "off": "off"
+      "seats": "Open seats"
     },
     "host": "Host",
     "adults": "Adults",

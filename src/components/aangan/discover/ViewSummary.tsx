@@ -1,7 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { hasFilters, viewHref, type View } from "@/lib/discovery/feed";
+import { viewHref, type View } from "@/lib/discovery/feed";
 import { filterOptions } from "./FeedControls";
 
 /**
@@ -19,17 +19,23 @@ export async function ViewSummary({ view, tower }: { view: View; /** Signed-in t
   const narrowed = parts.length > 0;
   const what = narrowed ? parts.join(" · ") : t("everything");
   const line = tower ? `${t("showing", { what })} · ${t("towerFirst", { tower })}` : t("showing", { what });
+  // F3: with nothing chosen the line is no box any more: small words when the feed puts a tower first, and for a
+  // guest only read aloud ("Showing everything" says nothing the list doesn't). Chosen something: the box, with the way back.
+  if (!narrowed)
+    return (
+      <p className={tower ? "text-small text-ink-2" : "sr-only"} data-testid="view-summary" aria-live="polite">
+        {line}
+      </p>
+    );
   return (
     <div className="flex items-center gap-2.5 rounded-card bg-brand-tint px-3.5 py-2" data-testid="view-summary">
       <SlidersHorizontal className="size-5 shrink-0 text-brand" aria-hidden />
       <p className="min-w-0 flex-1 break-words text-small font-semibold text-ink" aria-live="polite">
         {line}
       </p>
-      {(narrowed || hasFilters(view.f)) && (
-        <Link href={viewHref({ c: null, b: null, f: {} })} scroll={false} prefetch={false} className="pressable inline-flex min-h-11 shrink-0 items-center px-1 text-small font-semibold text-brand underline underline-offset-4" data-testid="view-clear">
-          {t("clear")}
-        </Link>
-      )}
+      <Link href={viewHref({ c: null, b: null, f: {} })} scroll={false} prefetch={false} className="pressable inline-flex min-h-11 shrink-0 items-center px-1 text-small font-semibold text-brand underline underline-offset-4" data-testid="view-clear">
+        {t("clear")}
+      </Link>
     </div>
   );
 }

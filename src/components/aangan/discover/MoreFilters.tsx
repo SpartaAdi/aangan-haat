@@ -12,7 +12,7 @@ const FilterSheet = dynamic(() => loadFilters(), { ssr: false });
 // S9d · preload on intent: pressing starts the download. Not mounted early: the sheet copies the filters when it mounts.
 const warmFilters = () => void loadFilters().catch(() => {});
 
-export function MoreFilters({ view, options, groups, children }: { /** Icon and word, drawn on the server. */ children: ReactNode; view: View; options: FilterOption[]; groups: { group: FilterGroup; label: string }[] }) {
+export function MoreFilters({ view, options, groups, children, className }: { /** Icon and word ("Filters · 2"), drawn on the server. */ children: ReactNode; /** Its look, from the server too: solid when a filter is on. */ className: string; view: View; options: FilterOption[]; groups: { group: FilterGroup; label: string }[] }) {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   return (
@@ -24,7 +24,7 @@ export function MoreFilters({ view, options, groups, children }: { /** Icon and 
           setLoaded(true);
           setOpen(true);
         }}
-        className="pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] border-line bg-surface px-3 text-small font-semibold text-ink-2"
+        className={className}
         data-testid="more-filters"
       >
         {children}

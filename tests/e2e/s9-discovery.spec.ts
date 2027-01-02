@@ -104,15 +104,16 @@ test.describe("S9 · resident discovery", () => {
     }
   });
 
-  // S9c: the "What are you looking for?" box left Home (one search box); the line saying what the feed shows sits under search.
-  test("S9-1 · Home: search → Showing… → 3 chips → feed, in that order (guest and signed in)", { tag: "@smoke" }, async ({ browser, baseURL }) => {
+  // S9c: the "What are you looking for?" box left Home (one search box). F3: the line saying what the feed shows stands
+  // under the chips, directly above the list (for a guest with nothing chosen it is only read aloud).
+  test("S9-1 · Home: search → 3 chips → Showing… → feed, in that order (guest and signed in)", { tag: "@smoke" }, async ({ browser, baseURL }) => {
     const g = await guest(browser, baseURL!);
     for (const p of [g.page, neha.page]) {
       await p.goto("/");
       await expect(p.getByTestId("search-form"), p.url()).toBeVisible();
       const ys = [];
       await expect(p.getByTestId("demand-box")).toHaveCount(0);
-      for (const id of ["search-form", "view-summary", "chips", "feed"]) ys.push((await p.getByTestId(id).boundingBox())!.y);
+      for (const id of ["search-form", "chips", "view-summary", "feed"]) ys.push((await p.getByTestId(id).boundingBox())!.y);
       expect(ys, "order on Home").toEqual([...ys].sort((a, b) => a - b));
       await expect(p.getByTestId("chips").getByRole("link")).toHaveText(["Learn & Play", "Food", "Services & Made at home"]);
       await expect(p.getByPlaceholder("Search dance, tiffin, tuition, tailoring…")).toBeVisible();
@@ -274,8 +275,10 @@ test.describe("S9 · resident discovery", () => {
     const p = g.page;
     await p.goto("/?c=learn&b=growing");
     await expect(p.getByTestId("feed-card")).toHaveCount(6);
-    await expect(p.getByTestId("quick-filters")).toBeVisible();
+    // F3: one "Filters" button in the chip row; the row of quick chips is gone, every filter is in the sheet.
+    await expect(p.getByTestId("quick-filters")).toHaveCount(0);
     const more = p.getByTestId("more-filters");
+    await expect(more).toHaveText("Filters");
     await untilLive(more);
     await more.click();
     await p.getByTestId("sf-age-5-7").click();
@@ -286,14 +289,23 @@ test.describe("S9 · resident discovery", () => {
     await p.waitForURL((u) => u.searchParams.get("age") === "5-7" && u.searchParams.get("day") === "weekdays");
     await expect(p.getByTestId("feed-card")).toHaveCount(3);
     expect((await cardNames(p)).sort()).toEqual([GROWING(1), GROWING(2), GROWING(3)].sort());
-    // A quick chip works without the sheet too, and Clear brings all back.
-    await p.getByTestId("qf-clear").click();
+    // The button says how many are on, and the line above the list says which.
+    await expect(more).toHaveText("Filters · 2");
+    await expect(p.getByTestId("view-summary")).toContainText("5–7 yrs · Weekdays");
+    // "Clear all" in the sheet brings all back.
+    await untilLive(more);
+    await more.click();
+    await expect(p.getByTestId("sf-age-5-7")).toHaveAttribute("aria-pressed", "true");
+    await p.getByTestId("filter-clear-all").click();
+    await expect(show).toHaveText("Show 6 classes");
+    await show.click();
+    await p.waitForURL((u) => !u.searchParams.has("age") && !u.searchParams.has("day"));
     await expect(p.getByTestId("feed-card")).toHaveCount(6);
-    // One page paused → 5 live → the filter row is gone.
+    await expect(more).toHaveText("Filters");
+    // One page paused → 5 live → the Filters button is gone.
     sql(`update public.business set status = 'paused', status_reason = 'host_asked' where id = '${growingIds[5]}'`);
     await p.goto("/?c=learn&b=growing");
     await expect(p.getByTestId("feed-card")).toHaveCount(5);
-    await expect(p.getByTestId("quick-filters")).toHaveCount(0);
     await expect(p.getByTestId("more-filters")).toHaveCount(0);
     await g.context.close();
   });

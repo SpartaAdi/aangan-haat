@@ -88,7 +88,8 @@
     "save": "सेव करें",
     "saved": "सेव किया",
     "photoCount": "1/{n}",
-    "ratingMixed": "{rating} ★, {count} स्टूडेंट और पेरेंट्स से"
+    "ratingMixed": "{rating} ★, {count} स्टूडेंट और पेरेंट्स से",
+    "onMenu": "मेन्यू में: {dish}"
   },
   "facts": {
     "fssai": "FSSAI रजि. नंबर रिकॉर्ड में है",
@@ -2173,8 +2174,8 @@
       "play": "खेल और इवेंट"
     },
     "filters": {
-      "more": "और फ़िल्टर",
-      "clear": "हटाएँ",
+      "button": "फ़िल्टर",
+      "buttonOn": "फ़िल्टर · {n}",
       "clearAll": "सब हटाएँ",
       "sheetTitle": "फ़िल्टर",
       "showLoading": "गिन रहे हैं…",
@@ -2196,9 +2197,7 @@
       "evening": "शाम",
       "free": "फ़्री",
       "upTo": "₹{amount}/महीना तक",
-      "seats": "सीट खाली है",
-      "on": "चुना हुआ",
-      "off": "नहीं चुना"
+      "seats": "सीट खाली है"
     },
     "host": "होस्ट",
     "adults": "बड़ों के लिए",
