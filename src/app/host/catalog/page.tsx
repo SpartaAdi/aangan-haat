@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarOff, ChevronRight, Package, Plus, Scissors } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -24,7 +25,7 @@ const check =
  * S11b · Your services / Your items: what she offers and what it costs (each On / Off), then where (services) and
  * Away until. A page can't go live with no item on (business_publish); a live page with none says "Ask on WhatsApp".
  */
-export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ saved?: string; where?: string; away?: string; e?: string }> }) {
+async function CatalogPage({ searchParams }: { searchParams: Promise<{ saved?: string; where?: string; away?: string; e?: string }> }) {
   const { supabase, page, kind } = await chosenCatalogPage("/host/catalog");
   const [t, tf, locale, mine, sp] = await Promise.all([getTranslations("catalog"), getTranslations("food"), getLocale() as Promise<Locale>, loadCatalogMine(supabase, page.id), searchParams]);
   const title = t("listTitle", { kind });
@@ -121,3 +122,5 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     </>
   );
 }
+
+export default withWords("app/host/catalog/page", CatalogPage);

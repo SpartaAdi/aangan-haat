@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ClipboardList, Download, Plus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -32,7 +33,7 @@ const quiet = "pressable inline-flex min-h-11 items-center gap-1.5 text-body fon
  * S11a Part D, R2a · her own orders of one day, the second tab of a food host: the orders by pickup time, Collected in one
  * tap, and what to make. Orders came in on WhatsApp; Aangan only keeps her notes of them (180 days). Never public.
  */
-export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ d?: string; added?: string }> }) {
+async function OrdersPage({ searchParams }: { searchParams: Promise<{ d?: string; added?: string }> }) {
   const { account, supabase, page } = await chosenFoodPage("/host/food/orders");
   const sp = await searchParams;
   const today = indiaToday();
@@ -169,3 +170,5 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     </>
   );
 }
+
+export default withWords("app/host/food/orders/page", OrdersPage);

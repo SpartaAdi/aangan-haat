@@ -1,0 +1,769 @@
+{
+ "app/(focus)/activities/progress/[enrollment]/page": [
+  "common",
+  "lang"
+ ],
+ "app/(focus)/activities/rate/[code]/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/activities/[enrollment]/page": [
+  "alerts",
+  "attendance",
+  "common",
+  "dateField",
+  "day",
+  "fees",
+  "install",
+  "lang",
+  "myClasses",
+  "parentClass",
+  "pub",
+  "push"
+ ],
+ "app/(resident)/activities/page": [
+  "attendance",
+  "common",
+  "consentChild",
+  "dateField",
+  "day",
+  "fees",
+  "lang",
+  "match",
+  "message",
+  "myTrials",
+  "parentClass",
+  "pub"
+ ],
+ "app/(resident)/ideas/[slug]/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/ideas/disclaimer/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/ideas/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/layout": [
+  "common",
+  "lang",
+  "problemScreen"
+ ],
+ "app/(resident)/page": [
+  "alerts",
+  "attendance",
+  "common",
+  "dateField",
+  "day",
+  "discover.filters",
+  "fees",
+  "help",
+  "install",
+  "lang",
+  "parentClass",
+  "passkey",
+  "push"
+ ],
+ "app/(resident)/profile/alerts/page": [
+  "alerts",
+  "common",
+  "install",
+  "lang",
+  "push"
+ ],
+ "app/(resident)/profile/consents/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/profile/data/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/profile/delete/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/profile/flat/page": [
+  "common",
+  "flat",
+  "lang",
+  "setup",
+  "tower"
+ ],
+ "app/(resident)/profile/help/page": [
+  "common",
+  "lang",
+  "support"
+ ],
+ "app/(resident)/profile/legal/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/profile/name/page": [
+  "common",
+  "lang",
+  "name"
+ ],
+ "app/(resident)/profile/page": [
+  "common",
+  "help",
+  "lang",
+  "profile",
+  "tower"
+ ],
+ "app/(resident)/profile/ratings/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/profile/settings/page": [
+  "alerts",
+  "common",
+  "install",
+  "lang",
+  "passkey",
+  "push",
+  "signin"
+ ],
+ "app/(resident)/saved/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/search/page": [
+  "common",
+  "lang"
+ ],
+ "app/(resident)/updates/page": [
+  "alerts",
+  "common",
+  "consentChild",
+  "day",
+  "fees",
+  "install",
+  "lang",
+  "match",
+  "push"
+ ],
+ "app/~offline/page": [],
+ "app/admin/audit/page": [],
+ "app/admin/demand/page": [],
+ "app/admin/drafts/[id]/page": [],
+ "app/admin/drafts/new/page": [],
+ "app/admin/drafts/page": [],
+ "app/admin/flats/page": [],
+ "app/admin/fssai/page": [],
+ "app/admin/grievances/page": [],
+ "app/admin/guide/page": [],
+ "app/admin/hosts/page": [],
+ "app/admin/ideas/[slug]/page": [],
+ "app/admin/ideas/page": [],
+ "app/admin/import/page": [],
+ "app/admin/layout": [],
+ "app/admin/page": [],
+ "app/admin/pages/page": [],
+ "app/admin/photos/page": [],
+ "app/admin/reports/page": [],
+ "app/admin/requests/page": [],
+ "app/admin/rwa/page": [],
+ "app/admin/tips/[slug]/page": [],
+ "app/admin/tips/page": [],
+ "app/claim/[token]/page": [
+  "claim",
+  "common",
+  "hostCategories",
+  "lang",
+  "listing"
+ ],
+ "app/contact/page": [
+  "common",
+  "lang"
+ ],
+ "app/dev/sign/page": [],
+ "app/dev/ui/page": [
+  "categories",
+  "choice",
+  "common",
+  "cta",
+  "devui",
+  "empty",
+  "facts",
+  "lang",
+  "listing",
+  "otp",
+  "progress",
+  "tower",
+  "units"
+ ],
+ "app/event/[id]/page": [
+  "common",
+  "lang",
+  "share"
+ ],
+ "app/event/certificate/[entry]/page": [
+  "common",
+  "lang"
+ ],
+ "app/host-agreement/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/agreement/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/attendance/[batch]/[date]/class/[slot]/page": [
+  "attendance",
+  "common",
+  "lang"
+ ],
+ "app/host/attendance/[batch]/[date]/class/[slot]/tell/page": [
+  "attendance",
+  "common",
+  "lang",
+  "message"
+ ],
+ "app/host/attendance/[batch]/[date]/page": [
+  "attendance",
+  "common",
+  "lang"
+ ],
+ "app/host/attendance/[batch]/[date]/tell/page": [
+  "attendance",
+  "common",
+  "lang",
+  "message"
+ ],
+ "app/host/attendance/layout": [],
+ "app/host/attendance/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/batches/[id]/add/page": [
+  "common",
+  "dateField",
+  "lang",
+  "roster"
+ ],
+ "app/host/batches/[id]/edit/page": [
+  "common",
+  "content",
+  "extraTools",
+  "lang",
+  "price",
+  "roster",
+  "when"
+ ],
+ "app/host/batches/[id]/levels/page": [
+  "common",
+  "hostWaitlist",
+  "lang",
+  "levels",
+  "message",
+  "myProgress",
+  "roster"
+ ],
+ "app/host/batches/[id]/page": [
+  "card",
+  "common",
+  "dateField",
+  "extraTools",
+  "feePause",
+  "fees",
+  "lang",
+  "message",
+  "move",
+  "pay",
+  "roster",
+  "students",
+  "when"
+ ],
+ "app/host/batches/[id]/time/page": [
+  "classTime",
+  "common",
+  "dateField",
+  "extraClass",
+  "lang",
+  "message",
+  "pay",
+  "roster",
+  "tell"
+ ],
+ "app/host/batches/[id]/waitlist/page": [
+  "common",
+  "lang",
+  "message"
+ ],
+ "app/host/batches/new/page": [
+  "common",
+  "content",
+  "extraTools",
+  "lang",
+  "price",
+  "roster",
+  "when"
+ ],
+ "app/host/batches/page": [],
+ "app/host/bio/page": [
+  "bio",
+  "common",
+  "content",
+  "lang",
+  "page"
+ ],
+ "app/host/campaigns/page": [
+  "campaign",
+  "common",
+  "lang",
+  "message",
+  "roster"
+ ],
+ "app/host/catalog/away/page": [
+  "common",
+  "dateField",
+  "lang"
+ ],
+ "app/host/catalog/item/page": [
+  "common",
+  "lang",
+  "price"
+ ],
+ "app/host/catalog/jobs/new/page": [
+  "common",
+  "dateField",
+  "lang"
+ ],
+ "app/host/catalog/jobs/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/catalog/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/catalog/payments/page": [],
+ "app/host/catalog/share/page": [
+  "common",
+  "lang",
+  "message"
+ ],
+ "app/host/events/[id]/edit/page": [
+  "common",
+  "dateField",
+  "lang"
+ ],
+ "app/host/events/[id]/page": [
+  "campaign",
+  "common",
+  "event",
+  "events",
+  "lang",
+  "listing",
+  "message",
+  "roster",
+  "share"
+ ],
+ "app/host/events/[id]/results/page": [
+  "common",
+  "lang",
+  "message"
+ ],
+ "app/host/events/clubhouse/page": [
+  "clubhouse",
+  "common",
+  "dateField",
+  "lang",
+  "message",
+  "posterScreen"
+ ],
+ "app/host/events/new/page": [
+  "common",
+  "dateField",
+  "lang"
+ ],
+ "app/host/events/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/families/page": [
+  "common",
+  "families",
+  "lang"
+ ],
+ "app/host/fees/layout": [],
+ "app/host/fees/page": [
+  "attendance",
+  "card",
+  "catalog",
+  "common",
+  "dateField",
+  "extraTools",
+  "feePause",
+  "fees",
+  "food",
+  "lang",
+  "message",
+  "move",
+  "pay",
+  "remind",
+  "roster",
+  "when"
+ ],
+ "app/host/fees/pause/page": [
+  "common",
+  "dateField",
+  "lang"
+ ],
+ "app/host/food/declaration/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/food/drop/page": [
+  "common",
+  "dateField",
+  "lang"
+ ],
+ "app/host/food/fssai/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/food/menu/item/page": [
+  "common",
+  "lang",
+  "price"
+ ],
+ "app/host/food/menu/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/food/message/page": [
+  "common",
+  "lang",
+  "message"
+ ],
+ "app/host/food/orders/new/page": [
+  "common",
+  "dateField",
+  "lang"
+ ],
+ "app/host/food/orders/page": [
+  "common",
+  "dateField",
+  "extraTools",
+  "lang",
+  "message"
+ ],
+ "app/host/food/payments/page": [],
+ "app/host/food/tiffin/page": [
+  "common",
+  "dateField",
+  "lang",
+  "message"
+ ],
+ "app/host/insights/page": [
+  "common",
+  "lang",
+  "message"
+ ],
+ "app/host/layout": [
+  "common",
+  "lang",
+  "problemScreen"
+ ],
+ "app/host/message/layout": [],
+ "app/host/message/page": [
+  "classTime",
+  "common",
+  "dateField",
+  "extraClass",
+  "extraTools",
+  "lang",
+  "message",
+  "pay",
+  "tell"
+ ],
+ "app/host/message/sent/page": [
+  "common",
+  "lang",
+  "message",
+  "pay",
+  "tell"
+ ],
+ "app/host/more/page": [
+  "common",
+  "help",
+  "lang",
+  "profile",
+  "tower"
+ ],
+ "app/host/more/tools/page": [
+  "common",
+  "extraTools",
+  "lang"
+ ],
+ "app/host/name/page": [
+  "common",
+  "content",
+  "lang",
+  "page",
+  "pageName"
+ ],
+ "app/host/page": [
+  "common",
+  "extraTools",
+  "help",
+  "lang",
+  "page",
+  "passkey",
+  "photos",
+  "setup.photo",
+  "share",
+  "signin"
+ ],
+ "app/host/pages/page": [
+  "common",
+  "lang",
+  "myPages"
+ ],
+ "app/host/photos/page": [
+  "common",
+  "lang",
+  "photos",
+  "setup.photo"
+ ],
+ "app/host/poster/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/publish/page": [
+  "common",
+  "content",
+  "lang",
+  "listing",
+  "page",
+  "publish",
+  "share"
+ ],
+ "app/host/ratings/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/states/page": [
+  "common",
+  "lang",
+  "page",
+  "states"
+ ],
+ "app/host/students/page": [
+  "card",
+  "common",
+  "dateField",
+  "extraTools",
+  "feePause",
+  "fees",
+  "lang",
+  "message",
+  "move",
+  "pay",
+  "roster",
+  "students",
+  "when"
+ ],
+ "app/host/tips/page": [
+  "common",
+  "lang"
+ ],
+ "app/host/today/add/page": [],
+ "app/host/today/extra/page": [
+  "classTime",
+  "common",
+  "dateField",
+  "extraClass",
+  "extraTools",
+  "lang",
+  "message",
+  "pay",
+  "roster",
+  "slot",
+  "tell",
+  "today"
+ ],
+ "app/host/today/layout": [],
+ "app/host/today/page": [
+  "alerts",
+  "card",
+  "common",
+  "dateField",
+  "extraTools",
+  "feePause",
+  "fees",
+  "hostTrials",
+  "insights",
+  "install",
+  "lang",
+  "message",
+  "move",
+  "passkey",
+  "pay",
+  "push",
+  "roster",
+  "share",
+  "when"
+ ],
+ "app/host/trial/page": [
+  "common",
+  "content",
+  "hostTrials",
+  "lang"
+ ],
+ "app/host/trials/layout": [],
+ "app/host/trials/page": [
+  "common",
+  "extraTools",
+  "hostTrials",
+  "lang"
+ ],
+ "app/host/when/page": [
+  "common",
+  "content",
+  "lang",
+  "page",
+  "setup",
+  "when"
+ ],
+ "app/join/[token]/page": [
+  "common",
+  "consentChild",
+  "join",
+  "lang",
+  "safariHint"
+ ],
+ "app/layout": [
+  "common",
+  "lang",
+  "problemScreen"
+ ],
+ "app/onboarding/host/page": [
+  "catalog",
+  "common",
+  "content",
+  "food",
+  "host",
+  "hostCategories",
+  "lang",
+  "listing",
+  "photos",
+  "pub",
+  "roster",
+  "setup",
+  "states",
+  "tower",
+  "when"
+ ],
+ "app/onboarding/setup/page": [
+  "bio",
+  "catalog",
+  "common",
+  "content",
+  "flat",
+  "food",
+  "host",
+  "hostAgreement",
+  "lang",
+  "photos",
+  "publish",
+  "roster",
+  "setup",
+  "states",
+  "tower",
+  "when"
+ ],
+ "app/p/[code]/[[...slug]]/page": [
+  "alerts",
+  "catalog",
+  "common",
+  "consentChild",
+  "dateField",
+  "food",
+  "install",
+  "lang",
+  "pub",
+  "push",
+  "safariHint",
+  "share",
+  "trial"
+ ],
+ "app/privacy/page": [
+  "common",
+  "lang"
+ ],
+ "app/report/[code]/page": [
+  "common",
+  "lang"
+ ],
+ "app/signin/consent/page": [
+  "common",
+  "consent",
+  "lang",
+  "name",
+  "tower"
+ ],
+ "app/signin/continue/page": [],
+ "app/signin/email/page": [
+  "authErrors",
+  "code",
+  "common",
+  "host",
+  "lang",
+  "otp",
+  "signin"
+ ],
+ "app/signin/finish/page": [],
+ "app/signin/mobile/page": [
+  "authErrors",
+  "code",
+  "common",
+  "host",
+  "lang",
+  "otp",
+  "signin"
+ ],
+ "app/signin/name/page": [
+  "common",
+  "consent",
+  "host",
+  "lang",
+  "name",
+  "tower"
+ ],
+ "app/signin/page": [
+  "authErrors",
+  "code",
+  "common",
+  "host",
+  "lang",
+  "otp",
+  "passkey",
+  "signin"
+ ],
+ "app/signin/updated/page": [
+  "common",
+  "lang"
+ ],
+ "app/terms/page": [
+  "common",
+  "lang"
+ ],
+ "app/tiffin/[token]/page": [
+  "common",
+  "lang"
+ ],
+ "app/waitlist/[batch]/page": [
+  "common",
+  "consentChild",
+  "lang",
+  "trial",
+  "waitlist"
+ ]
+}

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { SafeForm } from "@/components/aangan/KeepForm";
 import { getTranslations } from "next-intl/server";
 import { PriceHelp } from "@/components/aangan/price/PriceHelp";
@@ -33,7 +34,7 @@ const chip =
  * S11b · Add / edit one service or made-at-home item. A plain form (no client JS). Made: "N in stock" or "Made to
  * order · ready in N days" (exactly one), and optionally one of the page's own photos (Qa: shown once approved).
  */
-export default async function CatalogItemPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+async function CatalogItemPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { supabase, page, kind } = await chosenCatalogPage("/host/catalog/item");
   const [t, tf, tx, sp, mine] = await Promise.all([getTranslations("catalog"), getTranslations("food"), getTranslations("content"), searchParams, loadCatalogMine(supabase, page.id)]);
   const item = sp.id ? mine.items.find((m) => m.id === sp.id) : undefined;
@@ -142,3 +143,5 @@ export default async function CatalogItemPage({ searchParams }: { searchParams: 
     </>
   );
 }
+
+export default withWords("app/host/catalog/item/page", CatalogItemPage);

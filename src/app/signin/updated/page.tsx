@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ const PAGES = ["terms", "privacy", "host"] as const;
  * (draft-1 / pilot-1). "I agree" logs the two required purposes at the current wording, so both sentences are shown
  * above the button (S-AUDIT 2a), and goes back to where they were; "Not now" signs out (no half-access). Plain forms: no client JS of its own.
  */
-export default async function UpdatedTermsPage({ searchParams }: { searchParams: Promise<{ next?: string; failed?: string }> }) {
+async function UpdatedTermsPage({ searchParams }: { searchParams: Promise<{ next?: string; failed?: string }> }) {
   await requireStep("reaccept");
   const sp = await searchParams;
   // R3a: without an address of its own, back to what the person was on the way to (their trial).
@@ -78,3 +79,5 @@ export default async function UpdatedTermsPage({ searchParams }: { searchParams:
     </>
   );
 }
+
+export default withWords("app/signin/updated/page", UpdatedTermsPage);

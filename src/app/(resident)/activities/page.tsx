@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarCheck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
@@ -57,7 +58,7 @@ type Raw = {
  * My classes (S5: the classes a host added her child to, once she confirmed the invite; linked rows only). R3b: what
  * waits for an answer first, then today, the classes, the waitlist, the week, trials, events and orders.
  */
-export default async function ActivitiesPage({ searchParams }: { searchParams: Promise<{ ts?: string; tk?: string; tf?: string; tt?: string; te?: string }> }) {
+async function ActivitiesPage({ searchParams }: { searchParams: Promise<{ ts?: string; tk?: string; tf?: string; tt?: string; te?: string }> }) {
   const sp = await searchParams;
   const account = await accountOrGuest();
   // S9b: in host view this tab isn't on the bar; a stale link lands on Today. (An alert's /activities/<id> still opens.)
@@ -197,3 +198,5 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withWords("app/(resident)/activities/page", ActivitiesPage);

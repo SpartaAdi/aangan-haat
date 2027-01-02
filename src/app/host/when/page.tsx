@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -14,7 +15,7 @@ export const metadata = { title: "When" };
  * "Message me to fix a time", plus an optional note. A live preview shows the line neighbours read.
  * Real batches with seats and fees come in S5.
  */
-export default async function WhenPage() {
+async function WhenPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/when");
   const supabase = await createSupabaseServer();
@@ -31,3 +32,5 @@ export default async function WhenPage() {
     </>
   );
 }
+
+export default withWords("app/host/when/page", WhenPage);

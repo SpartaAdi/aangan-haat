@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { ContactButton } from "@/app/p/[code]/[[...slug]]/ContactButton";
@@ -63,7 +64,7 @@ type Raw = {
  * for the last 90 days. R3b: Now, Fees, This month, on about two screens and drawn on the server. Only the confirmed parent of a trial / active enrolment gets anything; everyone
  * else gets "not found" — nothing about the child or the class.
  */
-export default async function ParentClassPage({ params }: { params: Promise<{ enrollment: string }> }) {
+async function ParentClassPage({ params }: { params: Promise<{ enrollment: string }> }) {
   const { enrollment } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(enrollment)) notFound();
   const account = await accountOrGuest();
@@ -187,3 +188,5 @@ export default async function ParentClassPage({ params }: { params: Promise<{ en
     </>
   );
 }
+
+export default withWords("app/(resident)/activities/[enrollment]/page", ParentClassPage);

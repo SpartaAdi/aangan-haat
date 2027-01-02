@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { hasLocalSupabase, returning, settled } from "./helpers";
 import { addDays, q, sql, tag, uuid, type Person } from "./phone-helpers";

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
@@ -19,6 +18,7 @@ import { SpeedInsightsTags } from "@/components/aangan/SpeedInsightsTags";
 import { speedInsightsEnabled } from "@/lib/perf/speed";
 import { NONCE_HEADER } from "@/lib/security/csp";
 import { ToasterLazy } from "@/components/aangan/ToasterLazy";
+import { Words } from "@/i18n/words";
 import { colors } from "@/design/tokens";
 import { TEXT_SIZE_COOKIE } from "@/lib/auth/flow";
 
@@ -60,7 +60,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           was there, while Android showed it at once. This empty shape is that picture. Test: r3a-signup.spec.ts, R3a-4.
         */}
         <svg width="40" height="40" aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0" />
-        <NextIntlClientProvider>
+        {/* F3: only the words of the parts drawn here and of the screens "Something went wrong", "not here" and loading.
+            Every page and layout brings its own (src/i18n/words.tsx). */}
+        <Words screen="app/layout">
           {children}
           <ToasterLazy />
           <AnalyticsPageview />
@@ -69,7 +71,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <Suspense fallback={null}>
             <PerfTrace />
           </Suspense>
-        </NextIntlClientProvider>
+        </Words>
       </body>
     </html>
   );

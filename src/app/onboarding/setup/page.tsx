@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Check, CheckCircle2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -43,7 +44,7 @@ const STEPS: readonly Screen[] = ["first", "photos", "states", "flat", "food", "
  * FSSAI number with the six lines, then "Check and send". An older draft also finds here what it never was asked for.
  * The database says what is left (my_setup); an address without a screen opens the first one that still needs something.
  */
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ s?: string; r?: string }> }) {
+async function SetupPage({ searchParams }: { searchParams: Promise<{ s?: string; r?: string }> }) {
   const sp = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/onboarding/host");
@@ -257,3 +258,5 @@ async function Sent({ page }: { page: MyPage }) {
     </>
   );
 }
+
+export default withWords("app/onboarding/setup/page", SetupPage);

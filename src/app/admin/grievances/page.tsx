@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import { KINDS, VIEWS, asKind, asView, loadGrievances, refText, type Grievance, type Kind, type Note, type View } from "@/lib/admin/grievances";
@@ -24,7 +25,7 @@ const OPEN_NOTES = 2;
  * S13g2: To do / Overdue / Resolved / All and the category, in the address; and private notes under each complaint, in a
  * row of their own, tinted and with a lock, so they can't be taken for the reply the person sees.
  */
-export default async function GrievancesPage({ searchParams }: { searchParams: Promise<{ view?: string; kind?: string }> }) {
+async function GrievancesPage({ searchParams }: { searchParams: Promise<{ view?: string; kind?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const sp = await searchParams;
   const view = asView(sp.view);
@@ -164,3 +165,5 @@ export default async function GrievancesPage({ searchParams }: { searchParams: P
     </section>
   );
 }
+
+export default withWords("app/admin/grievances/page", GrievancesPage);

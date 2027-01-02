@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { UserCheck } from "lucide-react";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
@@ -23,7 +24,7 @@ type Peek = { state: "ok" | "mine" | "used" | "expired" | "revoked" | "locked" |
  * and the host's first name (roster_invite_peek). Signed in → "Yes, confirm" → linked only if her confirmed
  * mobile matches the number the host added. Nothing else about the batch, child or phone is ever shown here.
  */
-export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
+async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const t = await getTranslations("join");
   let peek: Peek = { state: "invalid", business_name: null, host_first_name: null };
@@ -95,3 +96,5 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
     </>,
   );
 }
+
+export default withWords("app/join/[token]/page", JoinPage);

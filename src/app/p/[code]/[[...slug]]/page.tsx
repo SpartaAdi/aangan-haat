@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Clock, MessageCircle, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -104,7 +105,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * R3a: written for a neighbour who has never seen Aangan. Who, ages, days, price with its unit, tower and seats stand on
  * the first screen of a small phone; the one main button says what and when.
  */
-export default async function PublicPageView({ params, searchParams }: Params) {
+async function PublicPageView({ params, searchParams }: Params) {
   const { code, slug } = await params;
   const page = await loadPublicPage(code);
   if (page.state === "gone") notFound();
@@ -503,3 +504,5 @@ export default async function PublicPageView({ params, searchParams }: Params) {
     </>
   );
 }
+
+export default withWords("app/p/[code]/[[...slug]]/page", PublicPageView);

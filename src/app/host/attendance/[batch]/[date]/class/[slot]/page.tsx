@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarDays } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
@@ -23,7 +24,7 @@ export const dynamic = "force-dynamic";
  * its own save (bound to this class here, on the server), so nothing done here can reach the normal class's marks.
  * The date and batch pickers go to the normal class of the day picked, as before.
  */
-export default async function MarkSlotPage({ params }: { params: Promise<{ batch: string; date: string; slot: string }> }) {
+async function MarkSlotPage({ params }: { params: Promise<{ batch: string; date: string; slot: string }> }) {
   const { batch, date, slot } = await params;
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?as=host&next=/host/attendance`);
@@ -87,3 +88,5 @@ export default async function MarkSlotPage({ params }: { params: Promise<{ batch
     </>
   );
 }
+
+export default withWords("app/host/attendance/[batch]/[date]/class/[slot]/page", MarkSlotPage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { KeyRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  * Signed out → sign in first (nothing about the business is shown before that). Signed in →
  * "Is this your business?" → Yes (only if her verified mobile matches) / Not mine.
  */
-export default async function ClaimPage({ params }: { params: Promise<{ token: string }> }) {
+async function ClaimPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const t = await getTranslations("claim");
   const account = await accountOrGuest();
@@ -63,3 +64,5 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
     </>
   );
 }
+
+export default withWords("app/claim/[token]/page", ClaimPage);

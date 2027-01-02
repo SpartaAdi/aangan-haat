@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { LangToggle } from "@/components/aangan/LangToggle";
@@ -12,7 +13,7 @@ import { HostJourney, type HostPrefill } from "./HostJourney";
 export const metadata = { title: "I run something from home" };
 
 /** R4a · Becoming a host, screens 1 to 5: build first, sign in to save (PLAN.md part 8). The rest is at /onboarding/setup. */
-export default async function HostJourneyPage({ searchParams }: { searchParams: Promise<{ new?: string; idea?: string; s?: string }> }) {
+async function HostJourneyPage({ searchParams }: { searchParams: Promise<{ new?: string; idea?: string; s?: string }> }) {
   const { new: fresh, idea: ideaSlug, s } = await searchParams;
   const account = await accountOrGuest().catch(() => null);
   // S9 Part B "Host this": a new draft with the idea's type, category and title filled in (nothing is published).
@@ -40,3 +41,5 @@ export default async function HostJourneyPage({ searchParams }: { searchParams: 
     </HostJourney>
   );
 }
+
+export default withWords("app/onboarding/host/page", HostJourneyPage);

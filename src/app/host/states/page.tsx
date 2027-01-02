@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -14,7 +15,7 @@ export const metadata = { title: "Host states" };
  * Host states (S4, Aditya 2 Dec, revised after his test): Yes / No for each item, shown publicly either
  * way as "Host states: …" (her words, not checked by Aangan). No verification-sounding or location items.
  */
-export default async function StatesPage() {
+async function StatesPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/states");
   const supabase = await createSupabaseServer();
@@ -35,3 +36,5 @@ export default async function StatesPage() {
     </>
   );
 }
+
+export default withWords("app/host/states/page", StatesPage);

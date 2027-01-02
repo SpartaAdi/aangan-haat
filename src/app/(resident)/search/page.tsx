@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import TrackOnce from "@/components/aangan/discover/TrackOnce";
 import { cookies } from "next/headers";
@@ -31,7 +32,7 @@ export const metadata = { title: "Search" };
  * /search?q=… (DESIGN S-08): live pages only, matched on the server (name, category label EN/HI, type, bio + synonyms).
  * The text is only ever the q of this request: never logged, never stored; "Recent" lives on this phone only.
  */
-export default async function SearchPage({ searchParams }: { searchParams: Promise<SP> }) {
+async function SearchPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const q = (one(sp.q) ?? "").trim().slice(0, 80);
   const t = await getTranslations("discover");
@@ -84,3 +85,5 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     </>
   );
 }
+
+export default withWords("app/(resident)/search/page", SearchPage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Plus, UtensilsCrossed } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
  * S11a Part A · Your menu. One standing menu (Q3): each item On / Off, an optional most-per-day, veg/egg mark and
  * allergens always shown. Meat, fish and baby food are refused by the database (private.food_blocked).
  */
-export default async function MenuPage({ searchParams }: { searchParams: Promise<{ saved?: string; told?: string; e?: string }> }) {
+async function MenuPage({ searchParams }: { searchParams: Promise<{ saved?: string; told?: string; e?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/menu");
   const [t, items, followers, sp] = await Promise.all([getTranslations("food"), loadMenu(supabase, page.id), loadFollowCount(supabase, page.id), searchParams]);
   return (
@@ -82,3 +83,5 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
     </>
   );
 }
+
+export default withWords("app/host/food/menu/page", MenuPage);

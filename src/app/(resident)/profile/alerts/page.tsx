@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { AlertsPanel } from "@/components/aangan/alerts/AlertsPanel";
@@ -9,7 +10,7 @@ import { pushMode, vapidPublicKey } from "@/lib/push/config";
 export const metadata = { title: "Phone alerts" };
 
 /** S8 · Profile (host "More") → Phone alerts: the one Alerts switch for this phone. Its own screen, so Profile adds no code. */
-export default async function ProfileAlertsPage() {
+async function ProfileAlertsPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/alerts");
   const [t, tc] = await Promise.all([getTranslations("alerts"), getTranslations("common")]);
@@ -32,3 +33,5 @@ export default async function ProfileAlertsPage() {
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/alerts/page", ProfileAlertsPage);

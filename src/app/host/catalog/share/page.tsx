@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Share2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/aangan/EmptyState";
@@ -13,7 +14,7 @@ export const metadata = { title: "Share" };
 export const dynamic = "force-dynamic";
 
 /** S11b · Share my page: one line + the page link, Copy and Share to WhatsApp (product rule 3). The poster / QR stays under More. */
-export default async function CatalogSharePage() {
+async function CatalogSharePage() {
   const { page, kind } = await chosenCatalogPage("/host/catalog/share");
   const [t, origin] = await Promise.all([getTranslations("catalog"), appOrigin()]);
   const text = t("shareText", { kind, page: page.name, url: pageUrl(origin, page.page_code, page.name) });
@@ -37,3 +38,5 @@ export default async function CatalogSharePage() {
     </>
   );
 }
+
+export default withWords("app/host/catalog/share/page", CatalogSharePage);

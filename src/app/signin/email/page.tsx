@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { SetupSignIn } from "@/components/aangan/onboarding/SetupSignIn";
@@ -10,7 +11,7 @@ import { EmailFlow } from "./EmailFlow";
 
 export const metadata = { title: "Email" };
 
-export default async function EmailSignIn({ searchParams }: { searchParams: Promise<{ as?: string; next?: string }> }) {
+async function EmailSignIn({ searchParams }: { searchParams: Promise<{ as?: string; next?: string }> }) {
   const sp = await searchParams;
   const account = await loadAccount().catch(() => null);
   const road = trialRoad(sp.next);
@@ -30,3 +31,5 @@ export default async function EmailSignIn({ searchParams }: { searchParams: Prom
     </>
   );
 }
+
+export default withWords("app/signin/email/page", EmailSignIn);

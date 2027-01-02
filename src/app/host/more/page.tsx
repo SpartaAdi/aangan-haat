@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ALargeSmall, BellRing, Building2, CalendarDays, FileText, Landmark, LayoutGrid, Lightbulb, LogOut, Megaphone, Plus, ShieldCheck, UserRound, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -40,7 +41,7 @@ const Group = ({ title, id, children }: { title?: string; id: string; children: 
  * the page (its state, its numbers, its poster) is on My page. A tool that is Off, or can't be used, is not named here.
  * The private rows sit behind one door that opens in place. Server-rendered; the only script of its own counts row taps.
  */
-export default async function HostMorePage() {
+async function HostMorePage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/more");
   // Host view only: in resident view (or for a resident) Profile is the account screen.
@@ -126,3 +127,5 @@ export default async function HostMorePage() {
     </>
   );
 }
+
+export default withWords("app/host/more/page", HostMorePage);

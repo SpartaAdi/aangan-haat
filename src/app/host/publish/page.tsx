@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -37,7 +38,7 @@ const ITEM_LABEL = { photos: "photos", bio: "bio", when: "when", host_states: "s
  * Publish (S4). R4a: only for a page that was live before; a new page goes "Send for checking" → "Go live". Shows what's left (each a link), or the preview + who can reach her + one button.
  * The database re-checks everything on publish.
  */
-export default async function PublishPage() {
+async function PublishPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/publish");
   const supabase = await createSupabaseServer();
@@ -118,3 +119,5 @@ export default async function PublishPage() {
     </>
   );
 }
+
+export default withWords("app/host/publish/page", PublishPage);

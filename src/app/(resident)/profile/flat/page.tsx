@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CheckCircle2, Clock, FileX2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -15,7 +16,7 @@ const card = "rounded-card bg-surface p-4 shadow-card";
  * Profile → Confirm your flat (S3a). Status first; the form only when there's something to do.
  * The flat number is shown only here, to its owner.
  */
-export default async function FlatPage() {
+async function FlatPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/flat");
   const [t, locale, view] = await Promise.all([getTranslations("flat"), getLocale(), loadFlatView(account)]);
@@ -82,3 +83,5 @@ export default async function FlatPage() {
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/flat/page", FlatPage);

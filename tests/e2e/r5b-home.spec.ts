@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { animationsDone, hasLocalSupabase, noHorizontalOverflow, returning, settled } from "./helpers";
 import { sql, tag } from "./phone-helpers";

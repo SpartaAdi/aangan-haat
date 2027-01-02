@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { randomUUID } from "node:crypto";
 import { Undo2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -32,7 +33,7 @@ type Coming = { date: string; line: string; off?: boolean; undo: string; key: st
  * parents are told in the same step. Below: what is coming up in this batch, each taken back with "Remove", which shows
  * the message first. Cancelling one day lives in Message › No class.
  */
-export default async function TimeChangePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Q> }) {
+async function TimeChangePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Q> }) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?as=host&next=/host/batches/${encodeURIComponent(id)}/time`);
@@ -157,3 +158,5 @@ function takeBack(q: Q, ahead: Ahead, batch: BatchRow): { say: "on" | "back" | "
   const x = (q.undo === "xoff" ? ahead.extras : q.undo === "soff" ? ahead.slots : []).find((e) => e.id === q.id);
   return x ? { say: q.undo as "xoff" | "soff", date: x.date, usual: timeOnDate(x.date, batch), time: [x.start, x.end], picked: x.picked === true } : null;
 }
+
+export default withWords("app/host/batches/[id]/time/page", TimeChangePage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { randomUUID } from "node:crypto";
 import { ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -39,7 +40,7 @@ function rightAfter([start, end]: Times, from: string): Times {
  * S10b · Extra class: one class on one date; the batch's weekdays never change. R2b (part 2): save and tell the parents
  * in one step. The batches of every class page of hers, as on Today; the message goes to the chosen batch only.
  */
-export default async function ExtraClassPage({ searchParams }: { searchParams: Promise<Q> }) {
+async function ExtraClassPage({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/today/extra");
@@ -133,3 +134,5 @@ export default async function ExtraClassPage({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export default withWords("app/host/today/extra/page", ExtraClassPage);

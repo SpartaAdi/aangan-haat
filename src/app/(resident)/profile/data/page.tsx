@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Download, TriangleAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -12,7 +13,7 @@ export const metadata = { title: "Download my data" };
  * S12a · Profile → Privacy & data → Download my data. A plain form POST (no browser code): the server builds the
  * Excel file and the phone saves it. Errors come back as ?e=limit|failed.
  */
-export default async function MyDataPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+async function MyDataPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/data");
   const [t, tc, sp] = await Promise.all([getTranslations("myData"), getTranslations("common"), searchParams]);
@@ -42,3 +43,5 @@ export default async function MyDataPage({ searchParams }: { searchParams: Promi
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/data/page", MyDataPage);

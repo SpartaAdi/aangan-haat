@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ChevronRight, FileText, Handshake, Lightbulb, MessageSquareWarning, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { BackToAccount } from "@/components/aangan/BackToAccount";
@@ -9,7 +10,7 @@ export const metadata = { title: "Terms, privacy & complaints" };
 const ICON = { terms: FileText, privacy: ShieldCheck, contact: MessageSquareWarning, host: Handshake, disclaimer: Lightbulb } as const;
 
 /** S7c · Profile → "Terms, privacy & complaints": the legal pages (S12b: five), each opening with ← back to here. */
-export default async function ProfileLegalPage() {
+async function ProfileLegalPage() {
   const [t, tc] = await Promise.all([getTranslations("legalDoc"), getTranslations("common")]);
   return (
     <>
@@ -39,3 +40,5 @@ export default async function ProfileLegalPage() {
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/legal/page", ProfileLegalPage);

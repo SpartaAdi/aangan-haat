@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminIdeaDelete, adminIdeaSave } from "@/app/admin/idea-actions";
@@ -16,7 +17,7 @@ const CATEGORY = en.hostCategories as Record<string, string>;
  * type and category (S13g2: delete the draft and start again). A draft saves half-written; a published one can't lose a
  * line it needs. Delete works on drafts only.
  */
-export default async function AdminIdeaEditPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ e?: string; ok?: string; m?: string }> }) {
+async function AdminIdeaEditPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ e?: string; ok?: string; m?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { slug } = await params;
   const { e, ok, m } = await searchParams;
@@ -92,3 +93,5 @@ export default async function AdminIdeaEditPage({ params, searchParams }: { para
     </div>
   );
 }
+
+export default withWords("app/admin/ideas/[slug]/page", AdminIdeaEditPage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -32,7 +33,7 @@ function Or({ children }: { children: ReactNode }) {
  * parent on WhatsApp; Google and email are under it. Whoever used Google last on this phone finds it on top, and Face ID
  * comes before everything on a phone that has used it. No passwords anywhere.
  */
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; expired?: string; error?: string; why?: string; e2e?: string }> }) {
+async function SignInPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; expired?: string; error?: string; why?: string; e2e?: string }> }) {
   const sp = await searchParams;
   const account = await loadAccount().catch(() => null);
   const road = trialRoad(sp.next);
@@ -106,3 +107,5 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     </>
   );
 }
+
+export default withWords("app/signin/page", SignInPage);

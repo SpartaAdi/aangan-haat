@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
 import { Bookmark } from "lucide-react";
@@ -41,7 +42,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
  * society; newest first inside each). One scroll, server-rendered; the view lives in the URL.
  * R3a: it is also the first screen anyone ever sees: no language wall, no welcome, no questions before it.
  */
-export default async function HomePage({ searchParams }: { searchParams: Promise<SP> }) {
+async function HomePage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const view = parseView(sp);
   const [t, tn] = await Promise.all([getTranslations("home"), getTranslations("nav")]);
@@ -131,3 +132,5 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     </>
   );
 }
+
+export default withWords("app/(resident)/page", HomePage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ShieldAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
  * Photos of the space (S4): 2–6, no children. Live photos come from the public bucket; photos under
  * review are shown to her only, through 2-minute signed links from the private review bucket.
  */
-export default async function PhotosPage() {
+async function PhotosPage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/photos");
   const supabase = await createSupabaseServer();
@@ -53,3 +54,5 @@ export default async function PhotosPage() {
     </>
   );
 }
+
+export default withWords("app/host/photos/page", PhotosPage);

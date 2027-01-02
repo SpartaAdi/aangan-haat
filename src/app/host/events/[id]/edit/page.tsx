@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
@@ -11,7 +12,7 @@ export const metadata = { title: "Change event" };
 export const dynamic = "force-dynamic";
 
 /** S13d1 · change an event that is still on (and whose page is live). */
-export default async function EditEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+async function EditEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   if (!(await accountOrGuest())) redirect("/signin?as=host&next=/host/events");
   const [event, pages] = await Promise.all([isUuid(id) ? loadHostEvent(id) : null, eventPages()]);
@@ -28,3 +29,5 @@ export default async function EditEventPage({ params, searchParams }: { params: 
     </>
   );
 }
+
+export default withWords("app/host/events/[id]/edit/page", EditEventPage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { DateField } from "@/components/aangan/DateField";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -23,7 +24,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  * S11a Part D · log an order she got on WhatsApp: first name + tower (typed, not linked to an account: Q4), flat
  * optional and seen only by her, quantities from her menu, pickup date. One screen, one Save.
  */
-export default async function NewOrderPage({ searchParams }: { searchParams: Promise<{ d?: string; r?: string }> }) {
+async function NewOrderPage({ searchParams }: { searchParams: Promise<{ d?: string; r?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/orders/new");
   const [t, to, menu, sp] = await Promise.all([getTranslations("food"), getTranslations("orders"), loadMenu(supabase, page.id), searchParams]);
   if (!menu.length) redirect("/host/food/menu");
@@ -129,3 +130,5 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withWords("app/host/food/orders/new/page", NewOrderPage);

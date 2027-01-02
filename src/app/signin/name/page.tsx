@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { SetupSignIn } from "@/components/aangan/onboarding/SetupSignIn";
 import { SignInBar } from "@/components/aangan/signin/SignInBar";
@@ -16,7 +17,7 @@ export const metadata = { title: "Your name" };
  * finds the optional tower and the consent choices here, on one screen. Someone who agreed before (and has no name) is
  * never asked to tick again: the name alone.
  */
-export default async function NamePage() {
+async function NamePage() {
   const account = await requireStep("name");
   const t = await getTranslations("name");
   const full = (account.fullName ?? account.session.suggestedName ?? "").trim();
@@ -37,3 +38,5 @@ export default async function NamePage() {
     </>
   );
 }
+
+export default withWords("app/signin/name/page", NamePage);

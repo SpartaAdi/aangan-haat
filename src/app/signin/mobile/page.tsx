@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { AddPhoneFallback, RecaptchaNote, phoneScreen } from "@/components/aangan/signin/PhoneExtras";
 import { SetupSignIn } from "@/components/aangan/onboarding/SetupSignIn";
@@ -11,7 +12,7 @@ import { AddMobileFlow } from "./AddMobileFlow";
 export const metadata = { title: "Mobile number" };
 
 /** Google / email accounts add a mobile: hosts must (parents reach them on WhatsApp), residents may skip. */
-export default async function AddMobilePage({ searchParams }: { searchParams: Promise<{ e2e?: string }> }) {
+async function AddMobilePage({ searchParams }: { searchParams: Promise<{ e2e?: string }> }) {
   const account = await requireStep("mobile");
   const intent = await readIntent();
   const t = await getTranslations("addMobile");
@@ -38,3 +39,5 @@ export default async function AddMobilePage({ searchParams }: { searchParams: Pr
     </>
   );
 }
+
+export default withWords("app/signin/mobile/page", AddMobilePage);

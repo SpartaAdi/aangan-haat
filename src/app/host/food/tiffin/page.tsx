@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { SafeForm } from "@/components/aangan/KeepForm";
 import { DateField } from "@/components/aangan/DateField";
 import { Check, Soup } from "lucide-react";
@@ -33,7 +34,7 @@ const small = "pressable inline-flex min-h-11 items-center rounded-card border-[
  * tower; flat optional and only here) · an invite link per subscriber (works once, 30 days) · skips / pauses, from the
  * subscriber's phone or added here. Counts go to the prep list; dues to Payments. Forms only, no client JS.
  */
-export default async function TiffinPage({ searchParams }: { searchParams: Promise<{ e?: string; n?: string; ok?: string; invite?: string; sub?: string }> }) {
+async function TiffinPage({ searchParams }: { searchParams: Promise<{ e?: string; n?: string; ok?: string; invite?: string; sub?: string }> }) {
   const { supabase, page } = await chosenFoodPage("/host/food/tiffin");
   const [t, tx, locale, roster, sp, origin] = await Promise.all([getTranslations("food"), getTranslations("content"), getLocale() as Promise<Locale>, loadTiffinRoster(supabase, page.id), searchParams, appOrigin(), usedTool("tiffin_list")]);
   const bad = sp.e === "content" ? contentProblem("food", sp.n?.slice(0, 40)) : null;
@@ -243,3 +244,5 @@ export default async function TiffinPage({ searchParams }: { searchParams: Promi
     </>
   );
 }
+
+export default withWords("app/host/food/tiffin/page", TiffinPage);

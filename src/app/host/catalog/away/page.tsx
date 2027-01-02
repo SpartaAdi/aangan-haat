@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { DateField } from "@/components/aangan/DateField";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SafeForm } from "@/components/aangan/KeepForm";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  * S11b Part 3 · Away until a date: the page shows "Away until 2 Jan" and the request button is off. It ends by itself
  * after that date (read-time check, no job). Food and class pages don't have it.
  */
-export default async function AwayPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+async function AwayPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { supabase, page } = await chosenCatalogPage("/host/catalog/away");
   const [t, tf, locale, mine, sp] = await Promise.all([getTranslations("catalog"), getTranslations("food"), getLocale() as Promise<Locale>, loadCatalogMine(supabase, page.id), searchParams]);
   const today = indiaToday();
@@ -51,3 +52,5 @@ export default async function AwayPage({ searchParams }: { searchParams: Promise
     </>
   );
 }
+
+export default withWords("app/host/catalog/away/page", AwayPage);

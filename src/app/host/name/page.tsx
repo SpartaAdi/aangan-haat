@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -11,7 +12,7 @@ import { NameForm } from "./NameForm";
 export const metadata = { title: "Page name" };
 
 /** F2 (A22) · My page › the pencil on the sign: change the page's name. She sees the sign repaint as she types. */
-export default async function NamePage() {
+async function NamePage() {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/name");
   const supabase = await createSupabaseServer();
@@ -29,3 +30,5 @@ export default async function NamePage() {
     </>
   );
 }
+
+export default withWords("app/host/name/page", NamePage);

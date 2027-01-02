@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Bell, CalendarClock, LogOut } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -27,7 +28,7 @@ const card = "rounded-card bg-surface px-4 py-1 shadow-card";
  * page yet) · Need help? · help and complaints · Privacy & data, which opens in place. A host's switch stands above them,
  * kitchens you follow below, signing out last. Language lives in "हिं A+" at the top of every screen.
  */
-export default async function ProfilePage() {
+async function ProfilePage() {
   const account = await accountOrGuest();
   const t = await getTranslations("profile");
   const large = (await cookies()).get(TEXT_SIZE_COOKIE)?.value === "large";
@@ -128,3 +129,5 @@ export default async function ProfilePage() {
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/page", ProfilePage);

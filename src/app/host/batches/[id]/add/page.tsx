@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { TopBar } from "@/components/aangan/TopBar";
@@ -13,7 +14,7 @@ export const metadata = { title: "Add students" };
 export const dynamic = "force-dynamic";
 
 /** Add students to one batch — a full screen, not a sheet, so the iPhone keyboard behaves (Aditya, 4 Dec). */
-export default async function AddStudentsPage({ params }: { params: Promise<{ id: string }> }) {
+async function AddStudentsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?as=host&next=/host/batches/${encodeURIComponent(id)}/add`);
@@ -38,3 +39,5 @@ export default async function AddStudentsPage({ params }: { params: Promise<{ id
     </>
   );
 }
+
+export default withWords("app/host/batches/[id]/add/page", AddStudentsPage);

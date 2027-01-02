@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ChevronRight, Lightbulb } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export const metadata = { title: "Ideas and kits" };
  * them in /admin/ideas). Server-rendered, no client JS of its own. No earnings, prices or promises, ever. Demand (S13f):
  * real counts only, from 2 or more people; a tower only from 3 people in it, and only for signed-in people.
  */
-export default async function IdeasPage() {
+async function IdeasPage() {
   const [t, tc, td, items, asking] = await Promise.all([getTranslations("ideas"), getTranslations("common"), getTranslations("discover"), loadIdeas(), loadDemandTerms()]);
   const ideas = items.filter((x) => x.kind === "idea");
   const kits = items.filter((x) => x.kind === "kit");
@@ -78,3 +79,5 @@ export default async function IdeasPage() {
     </>
   );
 }
+
+export default withWords("app/(resident)/ideas/page", IdeasPage);

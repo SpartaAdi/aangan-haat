@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminDate, adminT as t } from "@/lib/admin/t";
 import { card, requestNow, span, td, th } from "@/lib/admin/ui";
@@ -30,7 +31,7 @@ const btn = "inline-flex min-h-11 items-center rounded-chip border-[1.5px] px-3 
  * /admin/reports (S12a Part 6): open reports first, child safety first, by the clock. Never the reporter.
  * S12c: why a child-safety report didn't pause (page or reporter on hold, red) and "Overdue" past the 6/24 h clock.
  */
-export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
+async function ReportsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const [{ data }, sp] = await Promise.all([(await createSupabaseServer()).rpc("admin_page_reports_v2"), searchParams]);
   const rows = (data ?? []) as R[];
@@ -119,3 +120,5 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     </section>
   );
 }
+
+export default withWords("app/admin/reports/page", ReportsPage);

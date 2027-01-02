@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { SupabaseStorageAdapter } from "@/lib/adapters/storage/supabase";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminDate, adminT as t } from "@/lib/admin/t";
@@ -25,7 +26,7 @@ type Item = {
  * /admin/photos (S4): photos waiting (oldest first, hidden from the public until approved), the
  * "New photos" list for post mode, and the review switch. Previews are 2-minute signed links.
  */
-export default async function AdminPhotosPage() {
+async function AdminPhotosPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const supabase = await createSupabaseServer();
   const [queue, mode] = await Promise.all([supabase.rpc("admin_photo_queue"), supabase.rpc("admin_photo_review_mode")]);
@@ -117,3 +118,5 @@ export default async function AdminPhotosPage() {
     </div>
   );
 }
+
+export default withWords("app/admin/photos/page", AdminPhotosPage);

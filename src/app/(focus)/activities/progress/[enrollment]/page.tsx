@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CheckCircle2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -36,7 +37,7 @@ function Fact({ text, note, date, id }: { text: string; note?: string | null; da
  * one unticked box (child-3) and Save. Server-rendered plain forms, so it works without JavaScript; like the Rate
  * screen it sits outside (resident), with no bottom bar. Anyone else gets "not found". Nothing counts down or compares.
  */
-export default async function ProgressPage({ params, searchParams }: { params: Promise<{ enrollment: string }>; searchParams: Promise<{ e?: string; done?: string }> }) {
+async function ProgressPage({ params, searchParams }: { params: Promise<{ enrollment: string }>; searchParams: Promise<{ e?: string; done?: string }> }) {
   const [{ enrollment }, sp] = await Promise.all([params, searchParams]);
   if (!isUuid(enrollment)) notFound();
   if (!(await accountOrGuest())) redirect(`/signin?next=${progressPath(enrollment)}`);
@@ -136,3 +137,5 @@ export default async function ProgressPage({ params, searchParams }: { params: P
     </>
   );
 }
+
+export default withWords("app/(focus)/activities/progress/[enrollment]/page", ProgressPage);

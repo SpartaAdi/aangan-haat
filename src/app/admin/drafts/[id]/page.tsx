@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categoryLabels } from "@/lib/admin/categories";
@@ -9,7 +10,7 @@ import { MessageButton } from "../../MessageButton";
 import { DraftForm } from "../DraftForm";
 
 /** /admin/drafts/[id] (S3b): edit / delete an unclaimed draft, and send its claim link. */
-export default async function DraftPage({ params }: { params: Promise<{ id: string }> }) {
+async function DraftPage({ params }: { params: Promise<{ id: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { id } = await params;
   const d = (await loadDrafts()).find((x) => x.id === id);
@@ -82,3 +83,5 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
     </section>
   );
 }
+
+export default withWords("app/admin/drafts/[id]/page", DraftPage);

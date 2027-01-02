@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
  * with the parent's first name and tower. Never a flat, an age or a ranking; no export of this list. After Save, one
  * ready message per family with the certificate's link, never the place. She sends it; Aangan sends nothing.
  */
-export default async function ResultsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ done?: string; e?: string }> }) {
+async function ResultsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ done?: string; e?: string }> }) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   if (!(await accountOrGuest())) redirect("/signin?as=host&next=/host/events");
   const e = isUuid(id) ? await loadHostEvent(id) : null;
@@ -110,3 +111,5 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
     </>
   );
 }
+
+export default withWords("app/host/events/[id]/results/page", ResultsPage);

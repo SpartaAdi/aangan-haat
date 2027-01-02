@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -28,7 +29,7 @@ type Paid = { orders: unknown[]; dues: TiffinDue[] };
  * others the last 30 days. The app never touches money: people pay the host's own UPI ID of that page, or cash, and
  * "paid" is her own note. ?m= the month, ?p= one page (old Payments links land here with it).
  */
-export default async function FeesPage({ searchParams }: { searchParams: Promise<{ m?: string; p?: string }> }) {
+async function FeesPage({ searchParams }: { searchParams: Promise<{ m?: string; p?: string }> }) {
   const { m, p } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/fees");
@@ -116,3 +117,5 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     return { ...page, kind: x.type as "food" | "service" | "made", closed: !!x.closed_at, items, earlier: [], received: sum(true), toCome: sum(false) };
   }
 }
+
+export default withWords("app/host/fees/page", FeesPage);

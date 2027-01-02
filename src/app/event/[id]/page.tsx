@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { CalendarDays, CheckCircle2, MapPin, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -56,7 +57,7 @@ const quiet = "pressable inline-flex min-h-11 items-center text-body font-semibo
  * Never public: who is going, how many, the host's flat or number. Going needs sign-in and a mobile; Interested needs
  * sign-in only. Seats are claimed in the database, so the last seat goes once.
  */
-export default async function EventPage({ params, searchParams }: Params) {
+async function EventPage({ params, searchParams }: Params) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   const e = await load(id);
   if (!e) notFound();
@@ -249,3 +250,5 @@ export default async function EventPage({ params, searchParams }: Params) {
     </>
   );
 }
+
+export default withWords("app/event/[id]/page", EventPage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminST as ts, adminT as t } from "@/lib/admin/t";
 import { card, td, th } from "@/lib/admin/ui";
@@ -18,7 +19,7 @@ const dayText = (d: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric"
  * S13g2: "Draft an idea" stands only beside our 32 fixed words and sends that word. A typed text has no such button: the
  * clean-up can miss a child's name it has never seen, so those words never go anywhere else.
  */
-export default async function DemandPage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
+async function DemandPage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
   const sp = await searchParams;
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { data } = await (await createSupabaseServer()).rpc("admin_demand");
@@ -125,3 +126,5 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
     </div>
   );
 }
+
+export default withWords("app/admin/demand/page", DemandPage);

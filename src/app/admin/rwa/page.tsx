@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import type { Metadata } from "next";
 import { loadRwaMonth } from "@/lib/admin/rwa";
 import { loadAdminGate } from "@/lib/admin/session";
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * pages were live on an older date. Aangan stores and sends nothing; Aditya decides whether to hand it over (Host
  * Agreement §3: hosts are told, "you will be asked first" stays for anything about a host).
  */
-export default async function AdminRwaPage() {
+async function AdminRwaPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const report = await loadRwaMonth(await createSupabaseServer());
   if (!report) return <p role="alert" className="text-body font-semibold text-danger">{t("common.failed")}</p>;
@@ -30,3 +31,5 @@ export default async function AdminRwaPage() {
     </div>
   );
 }
+
+export default withWords("app/admin/rwa/page", AdminRwaPage);

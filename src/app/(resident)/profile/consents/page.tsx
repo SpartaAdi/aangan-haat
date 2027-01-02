@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { BackToAccount } from "@/components/aangan/BackToAccount";
@@ -28,7 +29,7 @@ const card = "rounded-card bg-surface px-4 py-1 shadow-card";
  * S12a · Profile → Privacy & data → What you agreed to. Every choice with its date and wording version; each optional
  * one and each child's details can be taken back with one tap + one confirm (no browser code: <details> + form).
  */
-export default async function ConsentsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
+async function ConsentsPage({ searchParams }: { searchParams: Promise<{ done?: string; e?: string }> }) {
   const account = await accountOrGuest();
   if (!account) redirect("/signin?next=/profile/consents");
   const [t, tp, te, tc, tl, locale, sp, supabase] = await Promise.all([getTranslations("myData"), getTranslations("myProgress"), getTranslations("event.entry"), getTranslations("common"), getTranslations("legalDoc"), getLocale(), searchParams, createSupabaseServer()]);
@@ -162,3 +163,5 @@ export default async function ConsentsPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withWords("app/(resident)/profile/consents/page", ConsentsPage);

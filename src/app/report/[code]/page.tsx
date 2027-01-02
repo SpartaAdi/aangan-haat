@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { Flag } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -25,7 +26,7 @@ const chip =
  * admin inbox. Works without JavaScript (plain form + server action).
  * S12c: limit_child (2 child-safety reports a day) shows the 112 line and the Grievance Officer link.
  */
-export default async function ReportPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ r?: string; ref?: string }> }) {
+async function ReportPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ r?: string; ref?: string }> }) {
   const [{ code }, sp, t, account] = await Promise.all([params, searchParams, getTranslations("report"), accountOrGuest()]);
   const page = isPageCode(code) ? await loadPublicPage(code) : ({ state: "gone" } as const);
   const done = DONE.find((d) => d === sp.r);
@@ -117,3 +118,5 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
     </>
   );
 }
+
+export default withWords("app/report/[code]/page", ReportPage);

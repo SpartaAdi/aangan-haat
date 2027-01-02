@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ export const dynamic = "force-dynamic";
  * /admin (S3a). Desktop-first, English only, unlinked. Anyone who isn't an admin gets the normal
  * 404 page. An admin without a fresh authenticator code (aal2, < 12 h) sees only the code screens.
  */
-export default async function AdminLayout({ children }: { children: ReactNode }) {
+async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await loadAdminGate();
   if (session.gate === "hidden") notFound();
   // S12b: an admin who agreed only to an older wording re-accepts first, like everyone else.
@@ -103,3 +104,5 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
   return shell(children, true);
 }
+
+export default withWords("app/admin/layout", AdminLayout);

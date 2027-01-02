@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import Link from "next/link";
 import { categoryLabels } from "@/lib/admin/categories";
 import { loadAdminGate } from "@/lib/admin/session";
@@ -6,7 +7,7 @@ import { todayIST } from "@/lib/concierge/parse";
 import { DraftForm } from "../DraftForm";
 
 /** /admin/drafts/new (S3b): a draft page for a host who asked. Private until she claims it. */
-export default async function NewDraftPage() {
+async function NewDraftPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   return (
     <section className="max-w-4xl space-y-4">
@@ -24,3 +25,5 @@ export default async function NewDraftPage() {
     </section>
   );
 }
+
+export default withWords("app/admin/drafts/new/page", NewDraftPage);

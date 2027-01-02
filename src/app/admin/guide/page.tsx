@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { loadAdminGate } from "@/lib/admin/session";
 import { adminST as ts, adminT as t } from "@/lib/admin/t";
 import { card } from "@/lib/admin/ui";
@@ -13,7 +14,7 @@ import { GuideForm } from "./GuideForm";
  * old ones are kept, because sellers tick "I have read the FSSAI guide in Aangan Haat". Not here on purpose: the FoSCoS
  * link, the 14-digit rule and the Food Seller Declaration.
  */
-export default async function AdminGuidePage() {
+async function AdminGuidePage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { guide, failed } = await loadGuide(await createSupabaseServer());
   const now = { en: guide?.words.en ?? en.food, hi: guide?.words.hi ?? hi.food };
@@ -59,3 +60,5 @@ export default async function AdminGuidePage() {
     </div>
   );
 }
+
+export default withWords("app/admin/guide/page", AdminGuidePage);

@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { ChevronRight, Info, IndianRupee, MessageCircle, Share2, UserRound } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -75,7 +76,7 @@ function NotLive({ page, title, note, cta, named, setup = false, testId }: { pag
  * needs it. One card with the next thing to do and the first big action; Fees and Message; what waits for her; the rest
  * of today; the next days. Server-rendered: the only scripts are the ones that were here before.
  */
-export default async function TodayPage({ searchParams }: { searchParams: Promise<{ live?: string; oops?: string }> }) {
+async function TodayPage({ searchParams }: { searchParams: Promise<{ live?: string; oops?: string }> }) {
   const { live, oops } = await searchParams;
   const account = await accountOrGuest();
   if (!account) redirect("/signin?as=host&next=/host/today");
@@ -383,3 +384,5 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     </>
   );
 }
+
+export default withWords("app/host/today/page", TodayPage);

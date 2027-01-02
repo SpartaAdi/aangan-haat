@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import Link from "next/link";
 import { loadDrafts } from "@/lib/admin/drafts";
 import { loadAdminGate } from "@/lib/admin/session";
@@ -5,7 +6,7 @@ import { adminT as t } from "@/lib/admin/t";
 import { adminDay, card, td, th } from "@/lib/admin/ui";
 
 /** /admin/drafts (S3b): private drafts, unclaimed first (flagged "Not mine" at the top). */
-export default async function DraftsPage() {
+async function DraftsPage() {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const drafts = await loadDrafts();
   return (
@@ -62,3 +63,5 @@ export default async function DraftsPage() {
     </section>
   );
 }
+
+export default withWords("app/admin/drafts/page", DraftsPage);

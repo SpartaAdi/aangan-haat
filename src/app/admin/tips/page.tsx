@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import Link from "next/link";
 import { adminTipStatus } from "@/app/admin/tip-actions";
 import { loadAdminGate } from "@/lib/admin/session";
@@ -8,7 +9,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 export type AdminTip = { slug: string; title_en: string; body_en: string; title_hi: string; body_hi: string; status: "draft" | "published"; updated_at: string };
 
 /** /admin/tips (S13a): growth tips for hosts. Drafts until published here; every change writes audit_log in SQL. */
-export default async function AdminTipsPage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
+async function AdminTipsPage({ searchParams }: { searchParams: Promise<{ ok?: string; e?: string }> }) {
   if ((await loadAdminGate()).gate !== "ok") return null;
   const { ok, e } = await searchParams;
   const { data } = await (await createSupabaseServer()).rpc("admin_tips");
@@ -61,3 +62,5 @@ export default async function AdminTipsPage({ searchParams }: { searchParams: Pr
     </div>
   );
 }
+
+export default withWords("app/admin/tips/page", AdminTipsPage);

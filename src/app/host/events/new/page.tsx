@@ -1,3 +1,4 @@
+import { withWords } from "@/i18n/words";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { BackLink } from "@/components/aangan/BackLink";
@@ -10,7 +11,7 @@ export const metadata = { title: "Add an event" };
 export const dynamic = "force-dynamic";
 
 /** S13d1 · add an event to one live page (?p=). */
-export default async function NewEventPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+async function NewEventPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const q = await searchParams;
   if (!(await accountOrGuest())) redirect("/signin?as=host&next=/host/events");
   const page = (await eventPages()).find((p) => p.id === q.p && p.status === "live");
@@ -28,3 +29,5 @@ export default async function NewEventPage({ searchParams }: { searchParams: Pro
     </>
   );
 }
+
+export default withWords("app/host/events/new/page", NewEventPage);
