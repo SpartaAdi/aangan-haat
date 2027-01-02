@@ -216,3 +216,16 @@ Built: A1 (page, share picture, My page, poster, the set-up's name step), A2, A3
 | ★ F2-c "Print in black and white" as a second, paler poster | The sign prints as white on dark grey, which reads well but uses much toner on a home printer | Ask the first hosts who print; not before |
 | ★ F2-d The same sentence "why sign in" before a trial request | The order's sign-in now says why (a host's number shows only after sign-in). The trial's card says where the request goes, not why | With run 2's sign-up screens (A7) |
 
+
+## 13. Run 2 (F3, 2 Jan 2027): built, and what waits for a yes
+Built: A27 (words per screen), A4 (Home: listings before controls, rows, Filters button, the small sign in its own commit), A23 (search finds dishes), A7 (joining in two short screens), A20 (Cancel asks first), A6 (the trial's tick in view), A9 (lighter empty screens), A29 (a page repairs itself once). How each is built: `docs/handoff-F3.md`.
+
+| Idea | Why | Advice |
+|---|---|---|
+| ★ F2-d The sentence "why sign in" before a trial request | Still open: no "yes to F2-d" in run 2, so it was not built | Small; any run |
+| ★ F3-a Cancel on the very first sign-in screen asks too when a trial request waits | Today only the name screen asks. On the first screen (mobile number or Google) Cancel forgets the waiting request at one tap; no account exists yet, so nothing else is lost | Small; build with run 3 or 4 |
+| ★ F3-b The question "Stop signing in?" also works before the page's scripts arrive | Today a tap on Cancel does nothing in those first seconds (and deletes nothing). The browser's own pop-up could open without scripts on new phones | Small; only if a neighbour says "Cancel doesn't react" |
+| ★ F3-c A price on a kitchen's row ("from ₹80") | Rows show a price only for classes, where the feed carries a fee. For food it needs a new database function that gives the lowest price of the dishes that are on | Small to medium, one additive migration; with run 4 ("Cooking today") |
+| ★ F3-d Send only the sentences a screen reads, not its whole groups | A27 sends a screen its message groups (Home: 30.8 KB of page text, was 82.3). Picking single sentences would save roughly another third, but needs every screen's keys known at build time | Medium; only if the first opening on a slow phone is still felt |
+| ★ F3-e Five blocking test parts on GitHub in place of four | The four parts are balanced at about 10 minutes each (limit 14). Runs 3 and 4 add tests, and the only room left is a fifth part | Ask before run 3: it changes the number of checks a pull request shows |
+| ★ F3-f Home shows the first 60 listings, then "Show more" | Home draws every live listing at once. With 300 invented ones it still opened in 0.7 s here, but the page text was 2.3 MB before compression. Tulip Violet has 30 to 60 home businesses, so nobody meets this today | Only when the list passes about 100. A new button on Home, so it needs a yes |
