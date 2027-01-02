@@ -16,7 +16,8 @@ test.describe.configure({ mode: "serial" });
 const RUN = tag();
 // No kitchen's NAME or bio holds a dish word: only the menu can find them.
 const OPEN = `Annapoorna Ghar ${RUN}`;
-const HINDI = `Sharma Rasoi ${RUN}`;
+// No family name in a page's name: the privacy tests of other files (phone-resident R9) watch Home for "Sharma" and "Gupta".
+const HINDI = `Apni Rasoi ${RUN}`;
 const PAUSED = `Band Rasoi ${RUN}`;
 const DRAFT = `Kachcha Rasoi ${RUN}`;
 const NAMED = `Rajma House ${RUN}`;
@@ -40,7 +41,8 @@ async function search(p: Page, text: string) {
 }
 const row = (p: Page, name: string) => p.getByTestId("feed-card").filter({ hasText: name });
 
-test("setup: five kitchens of one host: open, Hindi menu, paused, draft, and one with the dish in its name", async ({ browser, baseURL }) => {
+// The setup carries the tag too: the merge-blocking run takes only tagged tests, and F3-30 and F3-31 need these kitchens.
+test("setup: five kitchens of one host: open, Hindi menu, paused, draft, and one with the dish in its name", { tag: "@critical" }, async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
   host = await fastSignIn(browser, baseURL!, "Sunita", "Rao", true);
   ids.open = newPage(host.id, "food", "tiffin", OPEN);
@@ -59,7 +61,7 @@ test("setup: five kitchens of one host: open, Hindi menu, paused, draft, and one
   sql(`update public.business set status = 'draft', published_at = null where id = '${ids.draft}'`);
 });
 
-test("F3-30 · “rajma” finds the kitchens that cook it, in the spellings people type, and each row says which dish; a paused or draft kitchen and a switched-off dish are never found @critical", async ({ browser, baseURL }) => {
+test("F3-30 · “rajma” finds the kitchens that cook it, in the spellings people type, and each row says which dish; a paused or draft kitchen and a switched-off dish are never found", { tag: "@critical" }, async ({ browser, baseURL }) => {
   const p = await guest(browser, baseURL!);
   for (const typed of ["rajma", "Rajmah", "राजमा", "rajma chawal"]) {
     await search(p, typed);
@@ -102,7 +104,7 @@ test("F3-30 · “rajma” finds the kitchens that cook it, in the spellings peo
   await p.context().close();
 });
 
-test("F3-31 · the moment a kitchen pauses or switches the dish off, search stops finding it @critical", async ({ browser, baseURL }) => {
+test("F3-31 · the moment a kitchen pauses or switches the dish off, search stops finding it", { tag: "@critical" }, async ({ browser, baseURL }) => {
   const p = await guest(browser, baseURL!);
   await search(p, "thepla");
   await expect(row(p, OPEN)).toHaveCount(1);

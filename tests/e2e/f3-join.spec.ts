@@ -322,7 +322,8 @@ test("F3-45 · the trial sheet: the consent tick is in view without scrolling; o
     const more = p.getByTestId("trial-more-below");
     await expect(more).toBeVisible();
     await expect(more).toHaveText("नीचे और है");
-    expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // (rounded: while the sheet is still sliding in, the engine reports 43.99997 for a 44 px button)
+    expect(Math.round((await more.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
     expect(await inView(p)).toBe(false);
     // One tap brings the tick up, and the pointer goes away. It ticked nothing.
     await more.click();
