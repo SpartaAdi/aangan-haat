@@ -19,3 +19,26 @@ eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=
   grep SEND_SMS_HOOK_SECRET supabase/.env
   echo "CRON_SECRET=$(openssl rand -hex 24)"
 } > .env.local
+
+# F3 (2 Jan 2027): the sign-in service fetches its email pages from the gateway (kong) when it starts. When the gateway
+# isn't up yet ("connection refused"), a page is missing and that mail goes out without the 6-digit code in its subject:
+# "no email code arrived" in the first admin test (seen twice in a row on one machine). Then the sign-in service is
+# started once more, and we wait until it has read its pages. Never fails the job; not needed without the email catcher.
+case ",${1:-}," in
+  *,mailpit,*) ;;
+  *)
+    auth=$(docker ps --format '{{.Names}}' 2>/dev/null | grep -m1 '^supabase_auth_' || true)
+    log=$([ -n "$auth" ] && docker logs "$auth" 2>&1 || true)
+    if grep -q templatemailer_template_body_http_error <<<"$log"; then
+      echo "::warning::the sign-in service missed an email page at start; starting it once more"
+      since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+      docker restart "$auth" >/dev/null 2>&1 || true
+      for _ in $(seq 1 30); do
+        log=$(docker logs --since "$since" "$auth" 2>&1 || true)
+        if grep -q "reloaded template type: magic_link" <<<"$log"; then break; fi
+        sleep 2
+      done
+      if grep -q templatemailer_template_body_http_error <<<"$log"; then echo "::warning::it missed an email page again"; fi
+    fi
+    ;;
+esac

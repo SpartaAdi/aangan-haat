@@ -3,7 +3,7 @@ name: CI
 # S-INFRA (Aditya, 15 Dec 2026):
 # - Pull request: lint, typecheck, unit, database rules (pgTAP) and the @critical phone tests (sign-in, consent,
 #   privacy, permissions, money, attendance) in 4 parallel parts. Only these block a merge ("Merge gate").
-# - Push to main (after a merge): the same checks plus the FULL phone suite in 8 parts. A failure there is reported
+# - Push to main (after a merge): the same checks plus the FULL phone suite in 9 parts. A failure there is reported
 #   (red run on main) and fixed by the next segment; it never blocks a merge.
 # - Docs-only changes (docs/**, *.md, prompts/**) run no tests at all.
 # - Phone tests run inside the official Playwright image (browsers + system packages included: no install step).
@@ -62,9 +62,10 @@ jobs:
             *) suite="${INPUT_SUITE:-full}"; range="" ;;
           esac
           echo "suite=$suite" >> "$GITHUB_OUTPUT"
-          # The full suite (~2.5x the merge-blocking one) runs in 8 parts so each stays well inside the 14-min limit.
-          # (6 parts until 23 Dec 2026: the last third of the iPhone tests alone reached 14 min, run 51338063119.)
-          if [ "$suite" = full ]; then total=8; else total=4; fi
+          # The full suite (~2.5x the merge-blocking one) runs in 9 parts so each stays well inside the 14-min limit.
+          # (6 parts until 23 Dec 2026: the last third of the iPhone tests alone reached 14 min, run 51338063119.
+          # 8 parts until 2 Jan 2027: three of them took 12.0 to 12.5 minutes in run #442, before F3's 52 new tests.)
+          if [ "$suite" = full ]; then total=9; else total=4; fi
           # How many tests each full part takes (whole files stay together). 24 Dec 2026, run 51543061894: with equal
           # parts, part 3 (the iPhone's class, food and event files, the slowest) ran 13.6 of the 14 minutes. The iPhone
           # has parts 1-4, the Pixel 5-8; these numbers bring the iPhone parts to about 7 to 9 minutes each. New tests
@@ -91,7 +92,14 @@ jobs:
           # F2, 1 Jan 2027: 8 new tests (f2-sign.spec.ts; 1,620 in all), 6 of them in the merge set (746). They stand early in
           # each phone's list, so they go to the parts they fall in: the merge set's parts 1 (iPhone) and 3 (Pixel), the full
           # suite's parts 1 and 5. Every cut stands between the same two files as before.
-          if [ "$suite" = full ]; then weights=228:170:116:183:237:244:176:266; else weights=163:162:187:234; fi
+          # F3, 2 Jan 2027: 52 new tests (f3-*.spec.ts; 1,672 in all), 18 of them in the merge set (764). The merge set's
+          # part 1 took 11.3 minutes in run #441, parts 2 to 4 took 9.4, 9.9 and 9.0. Now part 1 (with 9 new tests) gives
+          # the iPhone's r3a-signup, r3a-trial, r3b-day and r3b-private (30 tests) to part 2; part 2 gives s13c-scheduling,
+          # s13c-waitlist-pause and s13d1-events (23) to part 3; part 3 gives the Pixel's r2b-card, r2b-fees, r2b-message
+          # and r3a-signup (32) to part 4: about 10 to 10.5 minutes each by that run's minutes. Four parts are now full;
+          # the next tests need a fifth. The full suite has 9 parts (8 before): the iPhone has parts 1-5, the Pixel 6-9,
+          # about 9 to 10 minutes each by run #442's minutes. Every cut stands between two files.
+          if [ "$suite" = full ]; then weights=167:175:167:146:181:215:250:157:214; else weights=142:169:187:266; fi
           echo "weights=$weights" >> "$GITHUB_OUTPUT"
           echo "total=$total" >> "$GITHUB_OUTPUT"
           echo "parts=$(seq -s, 1 $total | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
