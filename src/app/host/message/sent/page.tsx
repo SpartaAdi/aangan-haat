@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f-]{36}$/i;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 type Q = Partial<Record<"m" | "did" | "on" | "from" | "to" | "days" | "slots" | "still", string>>;
-type Sent = { page: string; batch: string | null; body: string; app: number; whatsapp: WaRow[] };
+type Sent = { page: string; batch: string | null; kind: string; at: string; body: string; app: number; whatsapp: WaRow[] };
 
 /**
  * R2b (part 2) · what one step did and whom it reached. Its own address, read from the database: it is still here after
@@ -59,18 +59,33 @@ async function SentPage({ searchParams }: { searchParams: Promise<Q> }) {
           : t("did.own");
 
   // S13g1: someone with a free trial on a day that has just changed. Aangan shows them the change.
-  const [waiting, cancelled] = await Promise.all([
+  const [waiting, cancelled, lastOwn] = await Promise.all([
     trialsWaiting(supabase, { did, page: m.page, batch: m.batch, on, from, to }),
     did === "no" && on && on >= indiaToday() && m.batch ? supabase.from("batch_cancel").select("session_date").eq("batch_id", m.batch).eq("session_date", on).maybeSingle() : null,
+    m.kind === "custom" ? supabase.rpc("message_last", { p_business: m.page }) : null,
   ]);
+  // F4 (A12) · Did it go to a whole batch? Only then is the class group offered, and first. The database says so, never
+  // the address: "No class", a new time and a holiday always go to the whole batch (tell.ts lets her pick a few only for
+  // her own words and for an extra class); her own words count when the database kept them as "to the whole batch"
+  // (message_last gives only those). Anything else, a note to one or some parents above all, never offers the group.
+  const whole =
+    m.kind === "cancel" || m.kind === "time" || m.kind === "holiday" || ((lastOwn?.data ?? []) as { batch: string | null; at: string }[]).some((l) => l.at === m.at && l.batch === m.batch);
+  const each = m.whatsapp.length > 0 && (
+    <section data-testid="msg-wa">
+      <h2 className="text-body-strong text-ink">{tm("notOnApp", { n: m.whatsapp.length })}</h2>
+      <p className="mt-0.5 text-small text-ink-2">{tm(whole ? "eachOne" : "notOnAppTip")}</p>
+      <WaRows message={q.m} rows={m.whatsapp} />
+    </section>
+  );
 
   return (
     <>
       <TopBar title={tm("title")} start={<BackToToday />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-12" data-testid="msg-sent" data-did={did}>
         <header className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-pill bg-success-tint text-success-ink">
-            <Check className="size-6" strokeWidth={3} aria-hidden />
+          {/* F4 (A14): the same "done" stamp as after attendance and a payment. */}
+          <span aria-hidden className="stamp">
+            <Check strokeWidth={3} />
           </span>
           <div className="min-w-0 flex-1 pt-1.5">
             <h1 className="font-display text-h2 break-words text-ink" data-testid="msg-did">{title}</h1>
@@ -84,16 +99,21 @@ async function SentPage({ searchParams }: { searchParams: Promise<Q> }) {
         {waiting > 0 && (
           <p className="text-body break-words text-ink-2" data-testid="msg-trials">{tm(did === "hol" ? "trialNoteHoliday" : "trialNote", { n: waiting })}</p>
         )}
-        <section className="space-y-3">
-          <Bubble testId="msg-body">{m.body}</Bubble>
-          <AskButtons ask={{ text: m.body, phone: null }} label={tm("share")} testId="msg-share" />
-        </section>
-        {m.whatsapp.length > 0 && (
-          <section data-testid="msg-wa">
-            <h2 className="text-body-strong text-ink">{tm("notOnApp", { n: m.whatsapp.length })}</h2>
-            <p className="mt-0.5 text-small text-ink-2">{tm("notOnAppTip")}</p>
-            <WaRows message={q.m} rows={m.whatsapp} />
-          </section>
+        {whole ? (
+          <>
+            <section className="space-y-3" data-testid="msg-group">
+              <Bubble testId="msg-body">{m.body}</Bubble>
+              <p className="text-body text-ink-2">{tm("groupTip")}</p>
+              <AskButtons ask={{ text: m.body, phone: null }} label={tm("shareGroup")} testId="msg-share" />
+            </section>
+            {each}
+          </>
+        ) : (
+          <>
+            <Bubble testId="msg-body">{m.body}</Bubble>
+            {each}
+            <AskButtons ask={{ text: m.body, phone: null }} label={tm("share")} quiet testId="msg-share" />
+          </>
         )}
         <div className="space-y-1">
           <Button asChild variant="secondary">

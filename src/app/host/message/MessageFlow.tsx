@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DayChips, Pick, pickChip } from "@/components/aangan/PickChips";
 import { Segmented } from "@/components/aangan/Segmented";
 import type { Locale } from "@/i18n/config";
@@ -22,6 +22,8 @@ export type Last = { batch: string; body: string; old: { said: string; text: str
 type Kind = "own" | "no" | "hol";
 type Who = "all" | "some" | "one";
 const ALL = "all";
+/** What the address calls each choice (`/host/message?kind=…`, page.tsx). */
+const ADDRESS: Record<Kind, string> = { no: "cancel", hol: "holiday", own: "own" };
 const later = () => import("./later");
 const HolidayDates = onTap(() => later().then((m) => m.HolidayDates));
 const People = onTap(() => later().then((m) => m.People));
@@ -38,8 +40,9 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
   batches: FlowBatch[];
   last: Last[];
   /** Drawn by the server: as code here they would travel twice. */
-  icons: Record<Kind | "time" | "extra" | "last", ReactNode>;
-  kind: Kind;
+  icons: Record<Kind | "time" | "extra" | "last" | "go", ReactNode>;
+  /** null = no address named a choice: the screen opens on the five choices (F4, A12). */
+  kind: Kind | null;
   batch: string;
   date?: IsoDate;
   today: IsoDate;
@@ -50,7 +53,7 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
   const tc = useTranslations("classTime");
   const state = useTell();
   const kept = state.kept;
-  const [kind, setKind] = useState<Kind>((kept?.say as Kind) ?? kind0);
+  const [kind, setKind] = useState<Kind | null>((kept?.say as Kind) ?? kind0);
   const [batchId, setBatch] = useState(kept?.batch || batch0);
   const [who, setWho] = useState<Who>("all");
   const [chosen, setChosen] = useState<string[]>([]);
@@ -58,6 +61,13 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
   const [[from, to], setDates] = useState<[IsoDate, IsoDate]>(["", ""]);
   const [text, setText] = useState(kept?.text ?? "");
   const box = useRef<HTMLTextAreaElement>(null);
+  // "Write my own" on the start screen: the box takes the cursor with that same tap, so she types at once (the phone
+  // opens its keyboard only for a focus that comes with a tap, hence before the screen is drawn).
+  const toBox = useRef(false);
+  useLayoutEffect(() => {
+    if (kind === "own" && toBox.current) box.current?.focus();
+    toBox.current = false;
+  }, [kind]);
 
   const all = batchId === ALL && kind !== "no";
   const batch = batches.find((b) => b.id === batchId) ?? batches[0]!;
@@ -76,7 +86,8 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
   const inside = (b: FlowBatch) => Object.entries(b.on).filter(([d, c]) => d >= from && d <= to && !c.x && !(b.marked && d === today)).length;
   const daysOff = badDates ? 0 : (all ? batches : [batch]).reduce((n, b) => n + inside(b), 0);
 
-  const again = kind === "own" ? last.find((l) => l.batch === (all ? ALL : batch.id)) : undefined;
+  const lastHere = last.find((l) => l.batch === (all ? ALL : batch.id));
+  const again = kind === "own" ? lastHere : undefined;
   const old = again?.old.filter((o) => text.includes(o.said)) ?? [];
 
   const pickBatch = (id: string) => {
@@ -93,12 +104,13 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
     return badDates === "long" ? "longHoliday" : badDates;
   };
 
+  // F4 (A12): what changes a class comes first; "Write my own" is one of the five.
   const kinds: { v: Kind | "time" | "extra"; href?: string }[] = [
-    { v: "own" },
     { v: "no" },
     { v: "time", href: `/host/batches/${batch.id}/time?from=message` },
     { v: "extra", href: `/host/today/extra?batch=${batch.id}&from=message` },
     { v: "hol" },
+    { v: "own" },
   ];
   const label = (k: (typeof kinds)[number]) => (
     <span className="flex items-center gap-1.5">
@@ -106,6 +118,99 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
       {t(`say.${k.v}`)}
     </span>
   );
+
+  const toWhom =
+    batches.length > 1 ? (
+      <fieldset className="min-w-0">
+        <legend className="mb-1.5 text-body font-semibold text-ink">{t("to")}</legend>
+        <div className="snap-row -mx-4 flex items-center scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5" data-testid="msg-to">
+          <Pick
+            // "All my classes" is no choice for one day off: the row starts again on a batch.
+            key={kind === "no" ? "one" : "all"}
+            row
+            name="batch"
+            value={all ? ALL : batch.id}
+            options={[...batches.map((b) => ({ v: b.id, label: b.name })), ...(kind === "no" ? [] : [{ v: ALL, label: tm("allClasses") }])]}
+            onPick={pickBatch}
+            testId="msg-batch"
+          />
+        </div>
+        {all && <p className="mt-1.5 text-small break-words text-ink-2" data-testid="msg-all-classes">{t("toAll", { page: page.name })}</p>}
+      </fieldset>
+    ) : (
+      <p className="text-body break-words text-ink-2">
+        <input type="hidden" name="batch" value={batch.id} />
+        {t("to")}: <span className="font-semibold text-ink">{batch.name}</span>
+      </p>
+    );
+
+  // F4 (A12) · Message opens on the five choices. Nothing to type and no button yet: one tap says what this is about.
+  if (!kind)
+    return (
+      <div className="space-y-5" data-testid="msg-start">
+        {toWhom}
+        <section aria-labelledby="say-h">
+          <h2 id="say-h" className="mb-1.5 text-body font-semibold text-ink">{t("sayLabel")}</h2>
+          <ul className="lines" onPointerDown={HolidayDates.warm} data-testid="msg-kinds">
+            {kinds.map((k) => {
+              const row = (
+                <>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand">{icons[k.v]}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-body-strong text-ink">{t(`say.${k.v}`)}</span>
+                    <span className="block break-words text-small text-ink-2">{t(`sayHint.${k.v}`)}</span>
+                  </span>
+                  {icons.go}
+                </>
+              );
+              const cls = "pressable flex min-h-16 w-full items-center gap-3 py-2 text-left";
+              return (
+                <li key={k.v}>
+                  {k.href ? (
+                    <Link href={k.href} prefetch={false} className={cls} data-testid={`msg-kind-${k.v}`}>
+                      {row}
+                    </Link>
+                  ) : (
+                    // A real address, so the row also works before the page's code has arrived (or when it never does).
+                    <a
+                      href={`/host/message?kind=${ADDRESS[k.v as Kind]}&batch=${batch.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        toBox.current = k.v === "own";
+                        setKind(k.v as Kind);
+                      }}
+                      className={cls}
+                      data-testid={`msg-kind-${k.v}`}
+                    >
+                      {row}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        {lastHere && (
+          // Her own last message to this batch: still one tap from the start, as it was before the five choices came first.
+          <a
+            href={`/host/message?kind=own&batch=${batch.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              setText(lastHere.body);
+              setKind("own");
+            }}
+            className="pressable flex w-full items-start gap-2.5 rounded-card border-[1.5px] border-line bg-surface p-3 text-left text-body text-ink"
+            data-testid="msg-last"
+          >
+            {icons.last}
+            <span className="min-w-0">
+              <span className="block font-semibold">{t("last")}</span>
+              <span className="line-clamp-3 break-words text-ink-2">{lastHere.body}</span>
+            </span>
+          </a>
+        )}
+      </div>
+    );
 
   return (
     <TellForm
@@ -119,29 +224,7 @@ export function MessageFlow({ nonce, page, batches, last, icons, kind: kind0, ba
       none={kind === "own" && !all && who !== "all" && batch.people.length ? tm("pickWho") : undefined}
       add={kind === "own" && !all && !batch.people.length ? `/host/batches/${batch.id}/add` : undefined}
     >
-      {batches.length > 1 ? (
-        <fieldset className="min-w-0">
-          <legend className="mb-1.5 text-body font-semibold text-ink">{t("to")}</legend>
-          <div className="snap-row -mx-4 flex items-center scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5" data-testid="msg-to">
-            <Pick
-              // "All my classes" is no choice for one day off: the row starts again on a batch.
-              key={kind === "no" ? "one" : "all"}
-              row
-              name="batch"
-              value={all ? ALL : batch.id}
-              options={[...batches.map((b) => ({ v: b.id, label: b.name })), ...(kind === "no" ? [] : [{ v: ALL, label: tm("allClasses") }])]}
-              onPick={pickBatch}
-              testId="msg-batch"
-            />
-          </div>
-          {all && <p className="mt-1.5 text-small break-words text-ink-2" data-testid="msg-all-classes">{t("toAll", { page: page.name })}</p>}
-        </fieldset>
-      ) : (
-        <p className="text-body break-words text-ink-2">
-          <input type="hidden" name="batch" value={batch.id} />
-          {t("to")}: <span className="font-semibold text-ink">{batch.name}</span>
-        </p>
-      )}
+      {toWhom}
 
       <fieldset className="min-w-0">
         <legend className="mb-1.5 text-body font-semibold text-ink">{t("sayLabel")}</legend>
