@@ -123,11 +123,12 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
         }],
         `/host/batches/${batchId}/add`,
         // R2b (part 2): each thing she can say, Extra class, and the screen after sending.
-        "/host/message",
+        "/host/message", // F4: the five choices
+        "/host/message?kind=own",
         "/host/message?kind=cancel",
         "/host/message?kind=holiday",
         "/host/today/extra",
-        ["/host/message", async (p) => {
+        ["/host/message?kind=own", async (p) => {
           await untilLive(p.getByTestId("msg-send"));
           await p.getByTestId("msg-text").fill("कल क्लास में घुँघरू और पानी की बोतल ज़रूर लाइए।");
           await tellParents(p);
@@ -227,27 +228,31 @@ test.describe("Phone steps · nothing cut off (हिं + Bigger text)", () => 
     await context.close();
   });
 
-  test("R8 · Mark attendance in हिं (320 px): the Undo message has a ✕ after “वापस लें”; ✕ closes it and the mark stays", async ({ browser, baseURL }) => {
+  // F4: Undo is no longer a message that floats and goes (with a ✕); it is a line in the button bar, and it stays.
+  test("R8 · Mark attendance in हिं (320 px): “वापस लें” stands in the button bar beside what was done, 44 px, inside the screen; it stays, and the mark stays", async ({ browser, baseURL }) => {
     const { context, page } = await sameUser(browser, baseURL!, host, { width: 320, locale: "hi", large: true });
     const day = addDays(TODAY, -1);
     await page.goto(`/host/attendance/${batchId}/${day}`);
     await settled(page);
+    const bar = page.getByTestId("att-bar");
+    const before = (await bar.boundingBox())!;
     await page.getByTestId("att-row").filter({ hasText: "Bina" }).getByRole("button", { name: /^Bina/ }).click();
-    const toast = page.locator("[data-sonner-toast]").last();
-    const undo = toast.getByRole("button", { name: "वापस लें" });
-    const close = toast.getByRole("button", { name: "मैसेज बंद करें" });
+    const undo = bar.getByRole("button", { name: /^वापस लें: Bina/ });
     await expect(undo).toBeVisible();
-    await expect(close).toBeVisible();
-    const [u, c, t] = [await undo.boundingBox(), await close.boundingBox(), await toast.boundingBox()];
-    expect(c!.x).toBeGreaterThanOrEqual(u!.x + u!.width - 1); // after Undo
-    expect(c!.x + c!.width).toBeLessThanOrEqual(t!.x + t!.width + 1); // inside the message
-    expect(c!.width).toBeGreaterThanOrEqual(44);
+    await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
     const status = () => sql(`select coalesce(max(a.status), '-') from public.attendance a join public.student s on s.id = a.student_id where a.batch_id = '${batchId}' and a.session_date = '${day}' and s.child_first_name = 'Bina'`);
     await expect.poll(status).not.toBe("-");
     const marked = status();
-    await close.click();
-    await expect(toast).toHaveCount(0);
-    expect(status()).toBe(marked);
+    const [u, said, b] = [(await undo.boundingBox())!, (await page.getByTestId("att-said").boundingBox())!, (await bar.boundingBox())!];
+    expect(u.height).toBeGreaterThanOrEqual(44);
+    expect(u.x + u.width).toBeLessThanOrEqual(320);
+    expect(u.x).toBeGreaterThanOrEqual(said.x + 40); // after the words, not on them
+    // The line had its place before the tap: the bar grew only by the button for the absent child's parents, if at all.
+    const tell = await page.getByTestId("tell-parents").boundingBox();
+    expect(before.y - b.y).toBeLessThanOrEqual((tell?.height ?? 0) + 12); // the button and the gap above it
+    // It stays: nothing takes it away after the 5 seconds the old message had.
+    await expect.poll(status).toBe(marked);
+    await expect(undo).toBeVisible();
     await context.close();
   });
 

@@ -5,18 +5,24 @@ import { useRef, useState, useTransition } from "react";
 import { MarkBox } from "@/components/aangan/MarkBox";
 import type { Locale } from "@/i18n/config";
 import { track } from "@/lib/adapters/analytics/track";
-import type { Payable, PayFrom, PayHow } from "@/lib/fees/pay";
+import type { Payable, PayFrom, PayHow, PayItem } from "@/lib/fees/pay";
+import { onTap } from "@/lib/on-tap";
 import { formatINR } from "@/lib/rules/format";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { pay, reopen, unpay } from "./actions";
 
 export type Pay = ReturnType<typeof usePay>;
+/** Something that can be paid, with the note for afterwards when it has one (a class fee). */
+type Paid = Payable & Pick<PayItem, "note">;
+
+/** F4: what stands after "Paid" (the stamp, Undo, the note). Its code comes with the first "Mark paid". */
+export const PaidBar = onTap(() => import("./PaidBar").then((m) => m.PaidBar));
 
 /**
- * R2b · "Paid", the same everywhere: Mark paid → UPI or Cash → a line that says who, how much and how, with Undo for six
- * seconds. Never one tap. One mark at a time: a second tap while the first is on its way does nothing, and the database
- * refuses a second one anyway.
+ * R2b · "Paid", the same everywhere: Mark paid → UPI or Cash → a line that says who, how much and how, with Undo. Never
+ * one tap. One mark at a time: a second tap while the first is on its way does nothing, and the database refuses a
+ * second one anyway. F4: that line is `last` (shown by PaidBar), and it stays until the next payment or Undo.
  */
 export function usePay(from: PayFrom, /** After anything was saved, an Undo too. */ onSaved?: (p: Payable) => void | Promise<void>) {
   const t = useTranslations("pay");
@@ -25,6 +31,7 @@ export function usePay(from: PayFrom, /** After anything was saved, an Undo too.
   /** The line that shows UPI and Cash right now. */
   const [asking, ask] = useState<string | null>(null);
   const [chosen, setChosen] = useState<{ id: string; how: PayHow } | null>(null);
+  const [last, setLast] = useState<{ p: Paid; how: PayHow } | null>(null);
   const [, start] = useTransition();
   const busy = useRef(false);
 
@@ -57,29 +64,31 @@ export function usePay(from: PayFrom, /** After anything was saved, an Undo too.
   /** Undo right after a mark brings back exactly what was there. Later, "Mark as not paid" starts the month again. */
   const back = (p: Payable, how: PayHow, after?: () => void, later = true) =>
     run(p, how, () => (later ? reopen : unpay)(p.kind, p.id, how), () => {
+      setLast(null);
       void notify(t("undone", { name: p.name }));
       after?.();
     });
-  const mark = (p: Payable, how: PayHow, after?: () => void) =>
+  const mark = (p: Paid, how: PayHow, after?: () => void) =>
     run(p, how, () => pay(p.kind, p.id, how, p.amount), () => {
       if (p.kind === "fee" && how !== "waived") track("fee_marked", { method: how, from });
-      void notify(t(`done.${how}`, { name: p.name, amount: p.money }), { duration: 6000, action: { label: t("undo"), onClick: () => back(p, how, undefined, false) } });
+      setLast({ p, how });
       after?.();
     });
 
-  return { asking, ask, chosen, mark, back };
+  return { asking, ask, chosen, mark, back, last };
 }
 
 const key = "pressable inline-flex min-h-12 items-center justify-center gap-2 rounded-card px-4 text-body font-bold whitespace-nowrap";
 
 /** "☐ Mark paid", and in its place UPI | Cash. `yes` = the parent says they've paid, so the button answers them. */
-export function PayButtons({ item, pay, yes = false, className }: { item: Payable; pay: Pay; yes?: boolean; className?: string }) {
+export function PayButtons({ item, pay, yes = false, className }: { item: Paid; pay: Pay; yes?: boolean; className?: string }) {
   const t = useTranslations("pay");
   const { name, money } = item;
   if (pay.asking !== item.id)
     return (
       <button
         type="button"
+        onPointerDown={PaidBar.warm}
         onClick={() => pay.ask(item.id)}
         aria-label={yes ? t("yesLabel", { name, amount: money }) : t("markLabel", { name })}
         className={cn(key, yes ? "bg-surface text-ink ring-[1.5px] ring-line ring-inset" : "bg-brand-tint px-3 text-lead-ink", className)}

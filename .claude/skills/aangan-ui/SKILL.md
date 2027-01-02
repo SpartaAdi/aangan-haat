@@ -25,7 +25,11 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 - One primary action per screen; core flows ≤3 taps.
 - Hindi/English toggle always reachable. Body ≥16px, primary buttons ≥48px tall, tap targets ≥44×44.
 - Templates over blank forms. Smart defaults pre-filled.
-- **Copy** and **Share to WhatsApp** on every message/poster.
+- **Copy** and **Share to WhatsApp** on every message/poster. After a message to a whole batch, "Share to the class group" comes first; after one to a single parent or a few, the group is never offered. Nothing meant for a group holds a child's name, a fee or a flat (F4).
+- **A finished job says so (F4):** the green stamp (a tick that lands once), one sentence, the next step as a button. Never while something isn't saved. **One Undo**, where the last change is confirmed (the pinned bar), never over a name, and it stays until the next change.
+- **The payment note is never a receipt** ("रसीद"): "Send a note on WhatsApp", sent by the host herself.
+- **Extra tools are switches** that stay on the list. Never "locked", "unlock", "upgrade".
+- **Lists in groups:** Fees and Students stand batch by batch; what is true for many ("3 parents haven't joined") is said once per group, and a row carries only what is special about that child.
 - Test for every host screen: *could someone who only uses WhatsApp do this without help?* If not, simplify the screen, not the instructions.
 - Marketplace conversion patterns (histograms, tier cards, anchoring) do NOT apply to host screens.
 
@@ -58,7 +62,7 @@ When a rule here conflicts with a generic UX framework (uxpeak, Baymard, Dribbbl
 - Tap-to-select cards for categorical choices, with "Other".
 - **Every empty state (F3, A9):** one drawing + one sentence + one next step, on the page itself (no box). Anything more goes behind "More". Never an invented number. E.g. no results → "Tell us what you need" (feeds demand box).
 - **Joining (F3, A7/A20):** name and tower on one short screen, the choices on the next; nothing is saved before the last button; Cancel asks first where it would delete.
-- Status screens (attendance marked, order ready, paid) lead with a plain sentence and a simple timeline, with WhatsApp/call to the host — no raw IDs.
+- Status screens (attendance marked, order ready, paid) lead with a plain sentence and a simple timeline, with WhatsApp/call to the host — no raw IDs. On a host's screens that sentence stands beside the stamp (§1).
 
 ## 5. Visual system
 - One font family (Inter or similar; must render Devanagari well — pair with Noto Sans Devanagari). Hierarchy via size/weight/colour.

@@ -91,7 +91,23 @@ From `1f925c0` (the last version before it, 24 Dec 2026) to R5b (31 Dec 2026). W
 | "Only you see the discount" | was not true; nowhere any more |
 | "Open the design gallery" at the end of Home | only on previews, never on the live app; gone since R5b |
 
+## Run 3 of the Signboard design (F4, 2 Jan 2027): moved, renamed, gone
+| Before | Now | Where |
+|---|---|---|
+| "2 marked present · Undo", a message at the top for 5 seconds | The last change and **Undo** in the bar at the bottom, until the next change | Mark attendance |
+| "Kabir · ₹1,500 paid by UPI · Undo", a message at the top for 6 seconds | A bar above the host bar with the same words, Undo and **Send a note on WhatsApp** | Fees, Today, the child's card |
+| Class fees as one list per page, the batch in the small line | Under each batch's name: "Beginners · 3 not paid yet", plus **Remind 3** | Fees |
+| "parent hasn't joined" on every row | "3 parents haven't joined · **Send the link**" once per batch | Students (the batch's own screen still says it per row) |
+| Message opens on "Write my own" with its box | Message opens on five rows; "Write my own" is the fifth | Message (`?kind=own` opens the box at once) |
+| "Share to WhatsApp" under every sent message | **Share to the class group** first, after a message to a whole batch; otherwise "Share to WhatsApp" last | After a message |
+| "Paid" behind a tap on the order's line | **Paid** beside "Collected" / "Done" (a tap on the line still opens the same choices) | Orders, Jobs, Today |
+| The green "Paid" chip beside an order's amount | The ticked **Paid** button (amber "Not paid" stays while unpaid) | Orders, Jobs, Today |
+| **Turn on** (tinted pill) that opened the tool's first step | A switch; **Open it now** under the row | Extra tools |
+| Six action chips on a batch | Three, then **More** | Batch card |
+| "Your child: …" as plain words | Each child is a link to their class | Today |
+
 ## New screens and addresses
+`/activities/<id>?from=today` (F4: Back returns to the host's Today) · `/host/message?kind=own` (F4: opens "Write my own" at once) ·
 `/host/name` (F2: Page name) · `?order=1` on a page's address (F2: opens the order or request sheet once after sign-in) · `/host/students` (tab) · `/host/message/sent` (who got it, WhatsApp one by one) · `/onboarding/setup` (host's set-up) · `/host/go/page/<id>` (opens a page of someone with several) · `/open?to=…` (R5b: a tapped alert turns to the right side of the app first).
 
 ## Unchanged on purpose

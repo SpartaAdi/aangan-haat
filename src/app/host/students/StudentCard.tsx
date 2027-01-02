@@ -23,7 +23,8 @@ import { cn } from "@/lib/utils";
 import { deleteStudent, makeInvite, revokeInvite, saveStudent } from "../batches/actions";
 import { openTool } from "../features/actions";
 import { AskButtons } from "../fees/AskButtons";
-import { PayButtons, usePay, type Pay } from "../fees/usePay";
+import { PayNote } from "../fees/PaidBar";
+import { PaidBar, PayButtons, usePay, type Pay } from "../fees/usePay";
 import { loadCard } from "./actions";
 import type { RosterBatch } from "./StudentRow";
 
@@ -188,6 +189,8 @@ export function StudentCard({ enrollment, name, fee, row: seedRow, batch: seedBa
             <p className="rounded-card bg-wait px-4 py-3 text-body font-semibold text-ink" data-testid="card-not-them">{tr("notThem")}</p>
           )}
 
+          {/* F4: right after "Paid" the stamp stands here with the one Undo and the note. */}
+          {pay.last && <PaidBar pay={pay} inline />}
           {main ? (
             <FeeBox item={main} pay={pay} pause={data?.pause ?? null} onDiscount={data?.discounts && !left ? openDiscount : undefined} discountNew={data?.discountsNew} />
           ) : row?.status === "trial" ? (
@@ -390,6 +393,8 @@ function FeeBox({ item, pay, pause, onDiscount, discountNew }: { item: PayItem; 
       </div>
       {item.state === "said" && <p className="rounded-card bg-wait px-3 py-2 text-small font-semibold text-ink" data-testid="card-said">{tf("saidNote")}</p>}
       {!settled && item.ask && <AskButtons ask={item.ask} quiet={item.state === "said"} testId="fee-remind" />}
+      {/* F4 (A24): paid, so she can tell the parent; also later. Undo takes it away. Right after "Paid" it stands on the stamp. */}
+      {item.state === "paid" && item.how && item.note && pay.last?.p.id !== item.id && <PayNote note={item.note} how={item.how} testId="card-note" />}
       <div className="flex flex-wrap gap-x-5 empty:hidden">
         {!settled && (
           <>

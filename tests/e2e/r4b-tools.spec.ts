@@ -79,7 +79,7 @@ async function job(p: Page, before?: () => Promise<unknown>) {
   await p.mouse.move(2, 2); // The finger is off the glass. A pointer resting on the message would stop its clock.
   await p.waitForURL((u) => u.pathname === "/host/today");
 }
-/** ★ R4b-b: the reminder comes only once the line with "Undo" (5 seconds) has gone. */
+/** ★ R4b-b: the reminder comes only after a rest on Today, as long as the line with "Undo" used to stay (F4: REST_MS). */
 const comes = (p: Page) => expect(sheet(p)).toBeVisible({ timeout: 15_000 });
 const again = (batch: string) => sql(`delete from public.attendance where batch_id = '${batch}' and session_date = '${TODAY}'`);
 
@@ -115,7 +115,7 @@ test("R4b-1 · host_extra: signed out, a parent and another host get nothing and
   await expect(parent.page.getByTestId("tools-list")).toHaveCount(0);
 });
 
-test("R4b-2 · More → Extra tools → Turn on: 3 taps to the tool's first step; New until opened; Undo and Off delete nothing", async ({ browser, baseURL }) => {
+test("R4b-2 · More → Extra tools → the switch: On in 3 taps and she stays on the list, the first step is the next tap; New until opened; Undo and Off delete nothing", async ({ browser, baseURL }) => {
   const { host, p, batch } = await busyHost(browser, baseURL!);
   await p.goto("/host/today");
   const c = counted();
@@ -126,13 +126,22 @@ test("R4b-2 · More → Extra tools → Turn on: 3 taps to the tool's first step
   await p.waitForURL("**/host/more/tools");
   await expect(p.getByText("Free, like everything here.")).toHaveCount(1);
   await expect(p.locator("main")).not.toContainText(/locked|unlock|upgrade|premium|₹/i);
-  await expect(p.getByRole("switch")).toHaveCount(0); // all Off: a switch comes with On
+  // F4 (A15): every tool is a switch, also while Off; nothing on this list jumps to another screen.
+  await expect(p.getByRole("switch")).toHaveCount(await p.locator('[data-testid^="tool-"][data-on]').count());
+  for (const sw of await p.getByRole("switch").all()) await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect(p.getByTestId("tool-first")).toHaveCount(0);
   await c.tap(tool(p, "waitlist").getByTestId("tool-turn-on"));
-  await p.waitForURL((u) => u.pathname === `/host/batches/${batch}/waitlist`); // the full batch, where a waitlist starts
-  await expect(p.getByTestId("wait-empty")).toBeVisible();
   expect(c.taps()).toBe(3);
   await expect(toast(p, "Waitlist is on")).toBeVisible();
-  expect(extraOn(host.id, "waitlist")).toBe("true");
+  await expect.poll(() => extraOn(host.id, "waitlist")).toBe("true");
+  expect(new URL(p.url()).pathname, "she stays on the list").toBe("/host/more/tools");
+  await expect(tool(p, "waitlist").getByRole("switch")).toHaveAttribute("aria-checked", "true");
+  await expect(tool(p, "waitlist").getByTestId("tool-note")).toHaveText("On the batch"); // where the tool is now
+  await expect(p.getByTestId("tool-first")).toHaveCount(1);
+  await c.tap(tool(p, "waitlist").getByTestId("tool-first")); // its first step: one tap away
+  await p.waitForURL((u) => u.pathname === `/host/batches/${batch}/waitlist`); // the full batch, where a waitlist starts
+  await expect(p.getByTestId("wait-empty")).toBeVisible();
+  expect(c.taps()).toBe(4);
 
   // Discounts waits on a student's card: the row says where, and "New" stays until it was opened there.
   await p.goto("/host/more/tools");
@@ -325,7 +334,8 @@ test("R4b-6 · the reminder: not on opening the app, not on Mark attendance, not
   again(batch);
   await newVisit(p);
   await job(p, async () => {
-    await undoIsGone(p);
+    await expect(p.getByTestId("att-undo")).toBeVisible(); // F4: the one Undo stays here
+    await undoIsGone(p, true);
     await staysAway(sheet(p));
   });
   await comes(p);
@@ -406,8 +416,8 @@ function askedLater(host: Person, p: Page, batch: string) {
     await job(p);
     await expect(p.getByTestId("host-today")).toBeVisible();
   };
-  const unasked = async (why: string) => {
-    await undoIsGone(p);
+  const unasked = async (why: string, /** She stands on Mark attendance, where Undo stays (F4). */ onSheet = false) => {
+    await undoIsGone(p, onSheet);
     await staysAway(sheet(p), why);
     expect(row(host, "reminder", "count(*)"), `${why}: its 15 days have not begun`).toBe("0");
     expect(await p.evaluate(() => JSON.parse(localStorage.getItem("aangan.prompts.v1") ?? "{}").asked ?? ""), `${why}: the visit's place is free`).not.toContain("tools");
@@ -415,43 +425,58 @@ function askedLater(host: Person, p: Page, batch: string) {
   return { back, unasked };
 }
 
-test("R4b-11 · the reminder waits for Undo: it can be tapped the whole time and nothing covers it; the question comes afterwards; a touch or leaving keeps it away and doesn't count", async ({ browser, baseURL }) => {
+test("R4b-11 · the reminder never meets Undo: Undo stays in Mark attendance's bar, free to tap the whole time; the question comes on Today after a rest; a touch or leaving keeps it away and doesn't count", async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
   const { host, p, batch } = await busyHost(browser, baseURL!);
-  const undo = toast(p, "marked present").getByRole("button", { name: "Undo", exact: true });
   const { back, unasked } = askedLater(host, p, batch);
+  const marked = () => sql(`select count(*) from public.attendance where batch_id = '${batch}' and session_date = '${TODAY}' and status is not null`);
 
-  // She changes her mind: from the first moment on Today until the line goes, a tap on Undo lands on Undo.
-  await back();
-  let looks = 0;
-  while (await undo.isVisible().catch(() => false)) {
-    // null = the line has gone meanwhile, or is fading out.
-    const there = await undo.evaluate((b) => { if (b.closest("[data-sonner-toast]")?.getAttribute("data-removed") === "true") return null; const r = b.getBoundingClientRect(); return { free: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), sheet: !!document.querySelector('[data-testid="tool-reminder"]') }; }, null, { timeout: 500 }).catch(() => null);
-    if (there && (await undo.isVisible().catch(() => false))) expect(there, `look ${looks}`).toEqual({ free: true, sheet: false });
-    looks++;
-    await frames(p, 9);
-  }
-  expect(looks, "Undo stood there for a while").toBeGreaterThan(10);
+  // F4: she changes her mind while the stamp stands there. Undo is in the button bar, a tap on it lands on it, and no
+  // question comes on this screen, however long she looks at it.
+  again(batch);
+  await newVisit(p);
+  await job(p, async () => {
+    const undo = p.getByTestId("att-undo");
+    await expect(undo).toBeVisible();
+    for (let look = 0; look < 40; look++) {
+      const there = await undo.evaluate((b) => { const r = b.getBoundingClientRect(); return { free: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), sheet: !!document.querySelector('[data-testid="tool-reminder"]'), toast: !!document.querySelector("[data-sonner-toast]") }; });
+      expect(there, `look ${look}`).toEqual({ free: true, sheet: false, toast: false });
+      await frames(p, 9);
+    }
+  });
+  // Back on Today no Undo is left to reach for, and the question still rests first, as long as the line used to stay.
+  await expect(p.locator("[data-undo], [data-sonner-toast]")).toHaveCount(0);
+  await staysAway(sheet(p), "right after coming back");
   await comes(p); // and only now the question
   expect(row(host, "reminder", "count(*)")).toBe("1");
   sql(`delete from public.host_extra where profile_id = '${host.id}'`);
 
-  // Undo itself: the marks go back, and nobody asks.
-  await back();
-  await undo.click();
-  await expect.poll(() => sql(`select count(*) from public.attendance where batch_id = '${batch}' and session_date = '${TODAY}' and status is not null`)).toBe("0");
-  await unasked("after Undo");
+  // Undo itself: the marks go back, she is still on Mark attendance, and nobody asks.
+  again(batch);
+  await newVisit(p);
+  await job(p, async () => {
+    await expect.poll(marked).toBe("2");
+    await p.getByTestId("att-undo").click();
+    await expect.poll(marked).toBe("0");
+    await expect(p.getByTestId("att-said")).toHaveText("Undone");
+    await staysAway(sheet(p), "after Undo");
+    expect(row(host, "reminder", "count(*)"), "after Undo: its 15 days have not begun").toBe("0");
+    await p.getByTestId("all-present").click();
+  });
+  await p.getByTestId("today-date").click();
+  await unasked("after Undo and a touch");
 
   // A touch anywhere, also one that does nothing.
   await back();
   await p.getByTestId("today-date").click();
   await unasked("after a touch");
 
-  // A touch right after the line has gone: the finger was on its way.
+  // A touch well into the rest, when she has looked at Today for a while: the finger was on its way.
   await back();
-  await expect(p.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 15_000 });
+  await staysAway(sheet(p), "while she rests");
+  await staysAway(sheet(p), "while she rests");
   await p.getByTestId("today-date").click();
-  await unasked("after a touch in the last moment");
+  await unasked("after a touch late in the rest");
 
   // She goes on to Fees, or puts the app away.
   await back();
@@ -485,7 +510,8 @@ test("R4b-12 · a key, the wheel or the phone's Back keeps the reminder away too
   await back();
   await p.evaluate(() => history.back()); // Leaving without a touch: the swipe from the edge.
   await expect(p.getByTestId("host-today")).toHaveCount(0);
-  await unasked("after Back");
+  await expect(p.getByTestId("att-undo")).toBeVisible(); // Back's kept copy of Mark attendance still offers Undo
+  await unasked("after Back", true);
   await back();
   await comes(p); // the check itself finds a question that is there
 });

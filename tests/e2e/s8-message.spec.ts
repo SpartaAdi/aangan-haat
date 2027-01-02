@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { cantCome, hasLocalSupabase, noHorizontalOverflow, randomMobile, untilLive } from "./helpers";
+import { batchAction, cantCome, hasLocalSupabase, noHorizontalOverflow, randomMobile, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { openMessage, otherTime, pickDay, tellParents } from "./tell-helpers";
 
@@ -99,8 +99,13 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
     await p.waitForURL("**/host/message");
     await expect(p.getByTestId("msg-kinds")).toBeVisible();
     expect(await noHorizontalOverflow(p)).toBe(true);
+    // F4 (A12): the five choices first, and nothing to send yet; "Write my own" is one tap.
+    await untilLive(p.getByTestId("msg-kind-own"));
+    await expect(p.getByTestId("msg-kinds").locator("li")).toHaveCount(5);
+    await expect(p.getByTestId("msg-send")).toHaveCount(0);
+    await p.getByTestId("msg-kind-own").click();
     await untilLive(p.getByTestId("msg-send"));
-    await expect(p.getByTestId("msg-kind-own").locator("input")).toBeChecked(); // R2b: nothing to pick first
+    await expect(p.getByTestId("msg-kind-own").locator("input")).toBeChecked();
     await expect(p.getByRole("button", { name: "Whole class" })).toHaveAttribute("aria-pressed", "true");
     await p.getByTestId("msg-text").fill(`Bring your ghungroo tomorrow. ${RUN}`);
     await expect(p.getByTestId("msg-reach")).toHaveText("1 on Aangan · 2 on WhatsApp");
@@ -163,7 +168,7 @@ test.describe("S8 · Message tile, cancel one day, holidays", () => {
   test("S8-5 · 4 · No class → the ready text → one tap cancels and tells; Today “Cancelled”; Mark attendance “Cancelled today”", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
-    await p.getByTestId("cancel-day-link").click();
+    await batchAction(p, "cancel-day-link");
     await p.waitForURL((u) => u.pathname === "/host/message" && u.searchParams.get("batch") === batchId);
     await expect(p.getByTestId("time-from")).toHaveCount(0); // no time pickers when cancelling
     await pickDay(p, TODAY);

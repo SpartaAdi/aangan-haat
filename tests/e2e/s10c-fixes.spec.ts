@@ -175,7 +175,7 @@ test.describe("S10c · fixes from the 13 Dec phone test", () => {
     await expect.poll(() => statusOf("Aarav")).toBe("absent");
     await aarav().getByTestId("reason-none").click();
     await expect.poll(() => statusOf("Aarav")).toBe("none");
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Aarav · not marked" })).toBeVisible();
+    await expect(p.getByTestId("att-said")).toContainText("Aarav · not marked");
     await expect(p.getByTestId("att-counter")).toContainText("2 not marked");
     // Absent → Not marked (Isha).
     const isha = () => p.getByTestId("att-row").filter({ hasText: "Isha" });

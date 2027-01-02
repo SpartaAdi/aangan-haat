@@ -132,8 +132,8 @@ test.describe("S9d · bundle diet", () => {
       await page.goto(path);
       await pageSettled(page);
       if (path === sheetUrl()) {
-        await page.getByRole("button", { name: /^Aarav\b.*(Present|Absent|Not marked)/ }).click(); // the first tap loads the Undo bar
-        await expect(page.locator("[data-sonner-toast]")).toBeVisible();
+        await page.getByRole("button", { name: /^Aarav\b.*(Present|Absent|Not marked)/ }).click(); // the first tap brings the line with Undo
+        await expect(page.getByTestId("att-undo")).toBeVisible(); // F4: in the button bar, no longer a message over the list
       }
       const bodies = await Promise.all(got.map((g) => g.body));
       expect(got.length, `${path}: scripts seen`).toBeGreaterThan(3);
@@ -158,10 +158,10 @@ test.describe("S9d · bundle diet", () => {
     await expect(p.getByTestId("att-row")).toHaveCount(2);
     await settled(got);
     // ★ R1-b: the two lists are in the page already, so opening them asks the network for no code at all.
-    // (The first finger on the screen also fetches the message box, for "Saved" and Undo; that is taken out first.)
+    // F4: the first finger on the screen fetches nothing either: Undo is a line in the bar, so no message box is loaded.
     await p.getByTestId("att-row").first().dispatchEvent("pointerdown");
-    await expect(p.locator('section[aria-live="polite"][aria-relevant]')).toBeAttached(); // the message box stands: its code is here
     await settled(got);
+    await expect(p.locator('section[aria-live="polite"][aria-relevant]')).toHaveCount(0);
     const before = got.length;
     const ms: Record<string, number[]> = {};
     for (const id of ["date-switch", "batch-switch", "add-makeup"] as const) {
@@ -221,12 +221,14 @@ test.describe("S9d · bundle diet", () => {
     const row = p.getByTestId("att-row").filter({ hasText: "Bina" });
     const t0 = Date.now();
     await row.getByRole("button", { name: /^Bina\b.*(Present|Absent|Not marked)/ }).click();
-    const toast = p.locator("[data-sonner-toast]").filter({ hasText: "Bina" });
+    // F4: the Undo bar is the line in the button bar; no message box is fetched for it.
+    const toast = p.getByTestId("att-bar").getByRole("button", { name: /^Undo: Bina/ });
     await expect(toast).toBeVisible();
     console.log(`S9d-3 · tap → Undo bar: ${Date.now() - t0} ms (${cdp ? "slow 4G" : "no throttle"})`);
     await expect(row).toHaveAttribute("data-status", "absent");
-    await toast.getByRole("button", { name: "Undo" }).click();
+    await toast.click();
     await expect(row).toHaveAttribute("data-status", "none");
+    await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
     await cdp?.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     await expect.poll(() => sql(`select count(*) from public.attendance a join public.enrollment e on e.id = a.enrollment_id join public.student s on s.id = e.student_id where a.batch_id = '${batchId}' and s.child_first_name = 'Bina'`)).toBe("0");
   });

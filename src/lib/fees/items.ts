@@ -55,6 +55,8 @@ export async function feeItems(rows: (FeeRow & { period?: string })[], page: Fee
     const tpl = t.raw(r.parent ? (r.child ? "wa.withChild" : "wa.noChild") : r.child ? "wa.noParent" : "wa.nobody") as string;
     const text = [fillTemplate(tpl, v), page.upi ? fillTemplate(t.raw("wa.upi") as string, v) : null, fillTemplate(t.raw("wa.sign") as string, v)].filter(Boolean).join("\n");
     const none = r.status === "waived" || (r.status === "due" && !isOpen(r));
+    // F4 (A24): the payment note, in the reminders' language. {how} stays open until it is known how it was paid.
+    const note = [fillTemplate(t.raw(r.child ? "note.withChild" : "note.noChild") as string, { ...v, month: monthName(period, locale), amount: money, how: "{how}" }), host ? fillTemplate(t.raw("wa.sign") as string, v) : null].filter(Boolean).join("\n");
     const facts = [
       severalMonths ? monthName(period, locale) : null,
       none ? formatINR(0, locale) : money,
@@ -82,16 +84,18 @@ export async function feeItems(rows: (FeeRow & { period?: string })[], page: Fee
       student: r.phone ? r.enrollment : null,
       period,
       month: monthWord(period, indiaToday(), locale),
+      batch: r.batch,
+      note: r.phone && !none ? { text: note, phone: r.phone } : null,
     } satisfies PayItem;
   });
 }
 
 /** R2b · "Neha says paid" on Today: who says so, and for whom, how much and which class. An earlier month is named. */
-export async function saidItems(rows: (FeeRow & { period?: string })[], month: string): Promise<(PayItem & { title: string })[]> {
+export async function saidItems(rows: (FeeRow & { period?: string })[], month: string, host = ""): Promise<(PayItem & { title: string })[]> {
   if (!rows.length) return [];
   const t = await getTranslations("queue");
   // The page's UPI ID isn't at hand here, so no reminder: the card brings it with the right one.
-  const items = await feeItems(rows, { id: "", name: "", upi: null }, month, "");
+  const items = await feeItems(rows, { id: "", name: "", upi: null }, month, host);
   return items.map((i, k) => {
     const r = rows[k]!;
     return {

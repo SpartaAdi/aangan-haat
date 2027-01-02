@@ -1,6 +1,6 @@
 import { withWords } from "@/i18n/words";
 import { randomUUID } from "node:crypto";
-import { CalendarPlus, CalendarRange, CalendarX2, Clock, Pencil, RotateCcw } from "lucide-react";
+import { CalendarPlus, CalendarRange, CalendarX2, ChevronRight, Clock, Pencil, RotateCcw } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -95,8 +95,10 @@ async function MessagePage({ searchParams }: { searchParams: Promise<Q> }) {
               extra: <CalendarPlus className={small} aria-hidden />,
               hol: <CalendarRange className={small} aria-hidden />,
               last: <RotateCcw className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />,
+              go: <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />,
             }}
-            kind={q.kind === "cancel" ? "no" : q.kind === "holiday" ? "hol" : "own"}
+            // F4 (A12): an address that names a choice opens right there; any other opens on the five choices.
+            kind={q.kind === "cancel" ? "no" : q.kind === "holiday" ? "hol" : q.kind === "own" ? "own" : null}
             batch={first!}
             date={q.date && isIsoDate(q.date) && q.date >= today && q.date <= addDays(today, AHEAD_DAYS) ? q.date : undefined}
             today={today}

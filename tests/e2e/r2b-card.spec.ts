@@ -125,8 +125,12 @@ test("R2b-21 · the card's fee: UPI or Cash, Undo while the card is open, anothe
   await expect.poll(() => dueOf(kid.Zoya!)).toBe("paid upi 1500");
   expect(dueOf(kid.Zoya!, BEFORE), "the earlier month is its own").toBe("due 1500");
   await expect(fee).toHaveAttribute("data-status", "paid");
-  // The card stays open, and Undo can be tapped above it.
-  await undo(p, "Zoya").click();
+  // The card stays open; F4: what was paid and its Undo stand in the card itself, with the note for the parent.
+  await expect(card(p).getByTestId("paid-said")).toContainText("Zoya · ₹1,500 paid by UPI");
+  await expect(card(p).getByTestId("paid-note-wa")).toBeVisible();
+  await card(p).getByTestId("paid-undo").click();
+  await expect(card(p).getByTestId("paid-said")).toHaveCount(0);
+  await expect(card(p).getByTestId("paid-note-wa")).toHaveCount(0);
   await expect.poll(() => dueOf(kid.Zoya!)).toBe("due 1500");
   await expect(fee).toHaveAttribute("data-status", "due");
   await expect(card(p)).toBeVisible();

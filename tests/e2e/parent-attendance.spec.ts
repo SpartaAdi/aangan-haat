@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { animationsDone, cantCome, hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled, speedBound } from "./helpers";
+import { cantCome, hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled, speedBound } from "./helpers";
 import { crossedMidnightCheck, notNearIstMidnight } from "./phone-helpers";
 import { fastSignIn } from "./fast-signin";
 
@@ -64,19 +64,6 @@ const parentUrl = (child: string) => `/activities/${enrol(child)}`;
 async function person(browser: Browser, baseURL: string, first: string, last: string, asHost: boolean): Promise<Person> {
   // S-TEST: set-up only, so no sign-in screens (tests/e2e/fast-signin.ts).
   return fastSignIn(browser, baseURL, first, last, asHost);
-}
-
-/** Bottom of a toast vs. the top of Mark attendance's button bar (the Undo message sits just above it). */
-async function toastAboveBar(p: Page, text: string) {
-  const toast = p.locator("[data-sonner-toast]").filter({ hasText: text });
-  await expect(toast).toBeVisible();
-  await expect(toast).toHaveAttribute("data-mounted", "true");
-  await animationsDone(toast, { subtree: false }); // S-TEST: the toast's entry animation has ended (was a 450 ms sleep)
-  const t = (await toast.boundingBox())!;
-  const bar = (await p.getByTestId("att-bar").boundingBox())!;
-  const vh = p.viewportSize()!.height;
-  expect(t.y).toBeGreaterThan(vh / 2); // at the bottom, not the top
-  expect(t.y + t.height).toBeLessThanOrEqual(bar.y + 1); // never over the two buttons
 }
 
 test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
@@ -172,7 +159,11 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     await expect(aarav.getByTestId("reason-from-parent")).toBeVisible();
     await expect.poll(() => statusOf("Aarav")).toBe("absent:sick:parent");
     await expect.poll(() => statusOf("Bina")).toBe("present");
-    await toastAboveBar(p, "marked present");
+    // F4: the last change and its Undo stand in the button bar itself; no message floats over the list.
+    const [said, bar] = [(await p.getByTestId("att-said").boundingBox())!, (await p.getByTestId("att-bar").boundingBox())!];
+    expect(said.y).toBeGreaterThanOrEqual(bar.y);
+    await expect(p.getByRole("button", { name: /^Undo: \d+ marked present$/ })).toBeVisible();
+    await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
   });
 
   test("4 · parent sees “Seen ✓”; “I'm coming after all” → gone from host Today; host's mark unchanged", async () => {
@@ -331,7 +322,10 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     await chirag.getByTestId("remove-makeup").click();
     await expect(p.getByTestId("att-row").filter({ hasText: "Chirag" })).toHaveCount(0);
     await expect.poll(() => sql(`select count(*) from public.attendance where enrollment_id = '${enrol("Chirag")}'`)).toBe("0");
-    await toastAboveBar(p, "Make-up removed");
+    // F4: said in the button bar, with its Undo; no message floats over the list.
+    await expect(p.getByTestId("att-said")).toContainText("Make-up removed");
+    await expect(p.getByTestId("att-bar").getByRole("button", { name: "Undo: Make-up removed" })).toBeVisible();
+    await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
   });
 
   test("10b · make-up for the parent's own child on a day the child doesn't come → student sheet and parent see “Make-ups this month: 1”", async () => {
@@ -383,6 +377,7 @@ test.describe("S6b · Parent side of attendance", { tag: "@critical" }, () => {
     await p.waitForURL("**/host/students");
     await p.getByTestId("batch-open").click();
     await p.waitForURL(`**/host/batches/${batchId}`);
+    await p.getByTestId("batch-more").click(); // F4: three actions on the card, the rest under "More"
     await expect(p.getByRole("link", { name: "Edit batch" })).toBeVisible();
     const ctx = await browser.newContext();
     await returning(ctx, baseURL!);

@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useId, useOptimistic, useRef } from "react";
+import { useId, useOptimistic, useState } from "react";
 import { NewTag } from "@/components/aangan/NewTag";
 import { Switch } from "@/components/aangan/Switch";
 import { ToolIcon } from "@/components/aangan/tools/ToolIcon";
@@ -14,15 +14,17 @@ export type ToolRow = {
   tool: Tool;
   on: boolean;
   fresh: boolean;
-  /** Its first step, opened by "Turn on". Without one the row itself says where the tool lives now. */
+  /** Its first step: one tap away once she has switched it on here. Without one the row itself says where the tool lives now. */
   first?: string;
   /** Where it lives, opened by a tap on the row while it is On. */
   place: string;
 };
 
 /**
- * R4b · one line per tool (PLAN.md §12). Off: what it does, and "Turn on". On: where it lives, and a switch. The switch
- * moves at once; when it can't be saved it goes back and says so.
+ * R4b · one line per tool (PLAN.md §12). Off: what it does. On: where it lives. The switch moves at once; when it can't
+ * be saved it goes back and says so.
+ * F4 (A15) · always a switch, and a switch never jumps to another screen: she stays on this list, the row says where the
+ * tool is now, and its first step stands under it, one tap away, until she leaves.
  */
 export function ToolsList({ rows }: { rows: ToolRow[] }) {
   return (
@@ -38,14 +40,14 @@ function Row({ tool, on: saved, fresh, first, place }: ToolRow) {
   const { t, turn, pending, problem } = useTool("tools");
   const [on, setOn] = useOptimistic(saved);
   const id = useId();
-  const li = useRef<HTMLLIElement>(null);
+  /** Switched on in this visit, and saved. */
+  const [started, setStarted] = useState(false);
   const name = t(`name.${tool}`);
   const go = (next: boolean) => {
     if (pending) return;
-    turn(tool, next, { first, now: () => setOn(next) });
-    // The button and the switch take each other's place: a keyboard stays where it was.
-    requestAnimationFrame(() => li.current?.querySelector<HTMLElement>("[data-turn], [role=switch]")?.focus({ preventScroll: true }));
+    turn(tool, next, { now: () => setOn(next), done: () => setStarted(next) });
   };
+  const step = "pressable mb-3 ml-13 inline-flex min-h-11 items-center gap-1 rounded-pill bg-brand-tint px-4 text-body font-semibold text-lead-ink";
   const words = (
     <>
       <span className="grid size-10 shrink-0 place-items-center rounded-pill bg-brand-tint text-brand [&_svg]:size-5" aria-hidden>
@@ -65,7 +67,7 @@ function Row({ tool, on: saved, fresh, first, place }: ToolRow) {
   );
   const box = "flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3";
   return (
-    <li ref={li} className="flex items-center gap-3" data-testid={`tool-${tool}`} data-on={on} data-saved={!pending}>
+    <li className="flex flex-wrap items-center gap-x-3" data-testid={`tool-${tool}`} data-on={on} data-saved={!pending}>
       {on ? (
         <Link href={place} prefetch={false} className={cn("pressable", box)} data-testid="tool-place">
           {words}
@@ -73,19 +75,22 @@ function Row({ tool, on: saved, fresh, first, place }: ToolRow) {
       ) : (
         <div className={box}>{words}</div>
       )}
-      {on ? (
-        <Switch checked onChange={() => go(false)} labelledBy={`${id}-t`} describedBy={`${id}-d`} />
-      ) : (
-        <button
-          type="button"
-          data-turn
-          onClick={() => go(true)}
-          aria-label={t("turnOnTool", { tool: name })}
-          className="pressable inline-flex min-h-11 shrink-0 items-center rounded-pill bg-brand-tint px-4 text-body font-semibold text-lead-ink"
-          data-testid="tool-turn-on"
-        >
-          {t("turnOn")}
-        </button>
+      <Switch checked={on} onChange={go} labelledBy={`${id}-t`} describedBy={`${id}-d`} testId={on ? "tool-switch" : "tool-turn-on"} />
+      {on && started && first && (
+        <span className="basis-full">
+          {/* A door chooses a page first: always a full load (PageLink). */}
+          {first.startsWith("/host/go/") ? (
+            <a href={first} className={step} data-testid="tool-first">
+              {t("openNow")}
+              <ChevronRight className="size-5 shrink-0" aria-hidden />
+            </a>
+          ) : (
+            <Link href={first} prefetch={false} className={step} data-testid="tool-first">
+              {t("openNow")}
+              <ChevronRight className="size-5 shrink-0" aria-hidden />
+            </Link>
+          )}
+        </span>
       )}
     </li>
   );

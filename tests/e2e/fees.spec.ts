@@ -154,7 +154,7 @@ test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {
     await expect(p.getByTestId("card-said")).toBeVisible();
     await p.getByTestId("card-fee").getByTestId("pay-ask").click();
     await p.getByTestId("card-fee").getByTestId("pay-upi").click();
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Aarav · ₹1,350 paid by UPI" })).toBeVisible();
+    await expect(p.getByTestId("paid-said")).toHaveText("Aarav · ₹1,350 paid by UPI");
     await expect.poll(() => due(aarav, "status") + ":" + due(aarav, "paid_method")).toBe("paid:upi");
     await expect(p.getByTestId("fees-received")).toContainText("₹1,350");
     await p.keyboard.press("Escape"); // R2b: the student card stays open after paying
@@ -174,7 +174,7 @@ test.describe("S7 · Fees + UPI + ledger", { tag: "@critical" }, () => {
     expect(text).toContain("— Priya");
     await p.getByTestId("card-fee").getByTestId("pay-ask").click();
     await p.getByTestId("card-fee").getByTestId("pay-cash").click();
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Bina · ₹1,500 paid in cash" })).toBeVisible();
+    await expect(p.getByTestId("paid-said")).toHaveText("Bina · ₹1,500 paid in cash");
     await expect(p.getByTestId("fees-to-come")).toContainText("₹0");
     await expect(p.getByTestId("fees-received")).toContainText("₹2,850");
     await p.keyboard.press("Escape");

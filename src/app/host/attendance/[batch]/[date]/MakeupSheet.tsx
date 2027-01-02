@@ -12,7 +12,6 @@ import { notify } from "@/lib/toast";
 import { addMakeup, removeMakeup } from "../../actions";
 import type { Row } from "./MarkSheet";
 
-const BOTTOM = { position: "bottom-center" } as const;
 
 /** What the make-up code needs from Mark attendance. */
 export type MakeupCtx = {
@@ -22,6 +21,8 @@ export type MakeupCtx = {
   nameOf: (r: Pick<Row, "child" | "parent" | "tail">) => string;
   setRows: (f: (cur: Row[]) => Row[]) => void;
   setOthers: Dispatch<SetStateAction<OtherRow[]>>;
+  /** F4: says what was done in the button bar; with `undo`, beside the screen's one Undo. */
+  say: (text: string, undo?: () => void) => void;
 };
 
 const byName = (a: Row, b: Row) => (a.child ?? a.parent ?? "~").toLowerCase().localeCompare((b.child ?? b.parent ?? "~").toLowerCase());
@@ -34,39 +35,29 @@ function putMakeup(c: MakeupCtx, o: OtherRow, id: string): Row {
   return row;
 }
 
-/** Added from the sheet: on the list, with Undo (= remove it) for 5 s. */
+/** Added from the sheet: on the list, said in the button bar with Undo (= remove it). */
 function onMakeupAdded(c: MakeupCtx, o: OtherRow, id: string) {
   const row = putMakeup(c, o, id);
   track("makeup_added");
-  void notify(c.t("toastMakeup", { name: c.nameOf(row) }), {
-    ...BOTTOM,
-    duration: 5000,
-    action: { label: c.t("undo"), onClick: () => void dropMakeup(c, row, false) },
-  });
+  c.say(c.t("toastMakeup", { name: c.nameOf(row) }), () => void dropMakeup(c, row, false));
 }
 
 /** Remove make-up (only that row). offerUndo: Undo adds it back (the host already said yes to the seats). */
 export async function dropMakeup(c: MakeupCtx, r: Row, offerUndo: boolean) {
-  if (!r.a || !(await removeMakeup(r.a).catch(() => false))) return void notify(c.t("notSaved"), BOTTOM);
+  if (!r.a || !(await removeMakeup(r.a).catch(() => false))) return void notify(c.t("notSaved"));
   c.setRows((cur) => cur.filter((x) => x.e !== r.e));
   c.setOthers((cur) => [...cur, { e: r.e, child: r.child, parent: r.parent, tail: r.tail, age_band: r.age_band }]);
-  void notify(c.t(offerUndo ? "toastMakeupRemoved" : "undone"), {
-    ...BOTTOM,
-    duration: offerUndo ? 5000 : 2000,
-    ...(offerUndo
-      ? {
-          action: {
-            label: c.t("undo"),
-            onClick: () =>
-              void addMakeup(c.batchId, r.e, c.date, true).then((res) => {
-                if (!res.ok) return void notify(c.t("notSaved"), BOTTOM);
-                putMakeup(c, r, res.id);
-                void notify(c.t("undone"), { ...BOTTOM, duration: 2000 });
-              }),
-          },
-        }
-      : {}),
-  });
+  c.say(
+    c.t(offerUndo ? "toastMakeupRemoved" : "undone"),
+    offerUndo
+      ? () =>
+          void addMakeup(c.batchId, r.e, c.date, true).then((res) => {
+            if (!res.ok) return void notify(c.t("notSaved"));
+            putMakeup(c, r, res.id);
+            c.say(c.t("undone"));
+          })
+      : undefined,
+  );
 }
 
 /**

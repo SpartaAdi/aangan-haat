@@ -19,24 +19,30 @@ describe("Extra tools (R4b)", () => {
     push.mockReset();
   });
 
-  it("Off: what it does and Turn on, no switch. On: where it lives and a switch; New until it was opened", () => {
+  it("always a switch (F4, A15). Off: what it does. On: where it lives; New until it was opened", () => {
     renderWithIntl(<ToolsList rows={[row, { tool: "waitlist", on: true, fresh: true, place: "/host/students" }, { tool: "discounts", on: true, fresh: false, place: "/host/students" }]} />);
     const poster = within(screen.getByTestId("tool-poster"));
     expect(poster.getByText("Print it for the notice board")).toBeInTheDocument();
-    expect(poster.getByRole("button", { name: "Turn on: Poster and QR" })).toBeInTheDocument();
-    expect(poster.queryByRole("switch")).toBeNull();
+    expect(poster.getByRole("switch", { name: "Poster and QR" })).not.toBeChecked();
+    expect(poster.queryByRole("link")).toBeNull();
+    expect(poster.queryByTestId("tool-first")).toBeNull();
     const wait = within(screen.getByTestId("tool-waitlist"));
     expect(wait.getByRole("switch", { name: "Waitlist" })).toBeChecked();
     expect(wait.getByRole("link")).toHaveAttribute("href", "/host/students");
     expect(wait.getByTestId("tool-new")).toHaveTextContent("New");
+    // On before this visit: no "Open it now" under it.
+    expect(wait.queryByTestId("tool-first")).toBeNull();
     expect(within(screen.getByTestId("tool-discounts")).queryByTestId("tool-new")).toBeNull();
   });
 
-  it("Turn on is one tap: saved, then its first step, with Undo in the note", async () => {
+  it("the switch is one tap and jumps nowhere: saved, she stays on the list, the first step stands under it, Undo in the note", async () => {
     renderWithIntl(<ToolsList rows={[row]} />);
     fireEvent.click(screen.getByTestId("tool-turn-on"));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/host/poster"));
+    await waitFor(() => expect(screen.getByTestId("tool-first")).toHaveAttribute("href", "/host/poster"));
+    expect(screen.getByTestId("tool-first")).toHaveTextContent("Open it now");
+    expect(push, "a switch never opens another screen").not.toHaveBeenCalled();
     expect(setTool.mock.calls).toEqual([["poster", true]]);
+    expect(screen.getByTestId("tool-note")).toHaveTextContent("On My page");
     expect(notify.mock.calls[0]![0]).toBe("Poster and QR is on");
     notify.mock.calls[0]![1].action.onClick();
     expect(setTool).toHaveBeenLastCalledWith("poster", false);
@@ -48,6 +54,7 @@ describe("Extra tools (R4b)", () => {
     fireEvent.click(screen.getByTestId("tool-turn-on"));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save. Try again."));
     expect(push).not.toHaveBeenCalled();
-    await waitFor(() => expect(screen.getByTestId("tool-turn-on")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId("tool-turn-on")).not.toBeChecked());
+    expect(screen.queryByTestId("tool-first")).toBeNull();
   });
 });

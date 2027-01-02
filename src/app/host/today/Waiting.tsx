@@ -41,9 +41,11 @@ export async function Waiting({ trials, said, photo, locale }: { trials: HostTri
   const names = (rows: HostTrial[]) => rows.slice(0, 2).map(nameOf).join(", ") + (rows.length > 2 ? ` +${rows.length - 2}` : "");
   const first = asked[0];
   const wait = asked.length > 0 || after.length > 0 || said.length > 0 || photo;
-  if (!wait && !coming.length && !off.length) return null;
+  // F4: with nothing waiting this is no box at all (`contents`), but it keeps its place: the line "paid, Undo" of the
+  // last "says paid" lives in it (Said.tsx) and must not go when the card does.
+  const any = wait || coming.length > 0 || off.length > 0;
   return (
-    <section className="space-y-2" aria-labelledby={wait ? "waiting-h" : undefined} data-testid="waiting">
+    <section className={any ? "space-y-2" : "contents"} aria-labelledby={wait ? "waiting-h" : undefined} data-testid={any ? "waiting" : undefined}>
       {wait && <h2 id="waiting-h" className="font-display text-h2 text-ink">{t("waiting")}</h2>}
       {first && (
         <Row href="/host/trials" testId="today-trials" title={tt("todayCard", { n: asked.length })} action={t("answer")}>
@@ -64,7 +66,7 @@ export async function Waiting({ trials, said, photo, locale }: { trials: HostTri
         </Row>
       )}
       {after.length > 0 && <AfterTrials rows={after} locale={locale} only="after" />}
-      {said.length > 0 && <Said items={said.slice(0, SAID)} />}
+      <Said items={said.slice(0, SAID)} />
       {said.length > SAID && (
         <Link href="/host/fees" prefetch={false} className="pressable inline-flex min-h-11 items-center text-body font-semibold text-brand underline underline-offset-4" data-testid="today-said-more">
           {t("more", { n: said.length - SAID })}

@@ -86,7 +86,7 @@ async function StudentsPage({ searchParams }: { searchParams: Promise<{ b?: stri
   // A child who moved: the old batch's line says where they are now.
   const nowIn = new Map(list.flatMap((x) => (rows.get(x.id) ?? []).filter((r) => r.status !== "left").map((r) => [r.student.id, x.name] as const)));
   const items: StudentItem[] = list.flatMap((batch) =>
-    (rows.get(batch.id) ?? []).map((row) => ({ row, batch, facts: <StudentFacts key={row.enrollment_id} row={row} batch={batch} fee={fees.states.get(row.enrollment_id) ?? null} locale={locale} now={row.status === "left" ? (nowIn.get(row.student.id) ?? null) : null} /> })),
+    (rows.get(batch.id) ?? []).map((row) => ({ row, batch, facts: <StudentFacts key={row.enrollment_id} joinSaid row={row} batch={batch} fee={fees.states.get(row.enrollment_id) ?? null} locale={locale} now={row.status === "left" ? (nowIn.get(row.student.id) ?? null) : null} /> })),
   );
 
   return (

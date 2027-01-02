@@ -75,4 +75,3 @@ export async function excel(p: Page, button: Locator): Promise<(string | number)
 }
 
 export const toast = (p: Page, text: string | RegExp) => p.locator("[data-sonner-toast]").filter({ hasText: text }).first();
-export const undo = (p: Page, text: string | RegExp) => toast(p, text).getByRole("button", { name: "Undo" });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { hasLocalSupabase, untilLive } from "./helpers";
+import { batchAction, hasLocalSupabase, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { pickDay, saveAlone } from "./tell-helpers";
 import { addDays, digits, expectFits, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
@@ -98,9 +98,10 @@ test.describe("S10d · host home two taps", () => {
     // The Chess batch's own screen, though Kathak's page was in use.
     await card.getByTestId("batch-open").click();
     await p.waitForURL(`**/host/batches/${chess}`);
+    await p.getByTestId("batch-more").click();
     await expect(p.getByTestId("extra-class-link")).toBeVisible();
     await p.goto(`/host/students?b=${kathak}`);
-    await p.getByTestId("batch-card").getByTestId("edit-batch-link").click();
+    await batchAction(p.getByTestId("batch-card"), "edit-batch-link");
     await p.waitForURL(`**/host/batches/${kathak}/edit`);
     await expect(p.getByTestId("save-batch")).toBeVisible();
   });
@@ -108,7 +109,7 @@ test.describe("S10d · host home two taps", () => {
   test("S10d-2 · Extra class from a batch card: 60 days ahead saves; 61 is refused", async () => {
     const p = host.page;
     await p.goto(`/host/students?b=${chess}`);
-    await p.getByTestId("batch-card").getByTestId("extra-class-link").click();
+    await batchAction(p.getByTestId("batch-card"), "extra-class-link");
     await p.waitForURL((u) => u.pathname === "/host/today/extra" && u.searchParams.get("batch") === chess);
     const later = p.getByTestId("day-other");
     await expect(later).toHaveAttribute("max", addDays(TODAY, 60));
@@ -225,7 +226,8 @@ test.describe("S10d · host home two taps", () => {
     await expect(card.getByTestId("tool-discounts")).toHaveAttribute("data-on", "true"); // it waits on a student's card: she stays here
     await expect.poll(() => extraOn(host.id, "discounts")).toBe("true");
     await card.getByTestId("tool-poster").getByTestId("tool-turn-on").click();
-    await p.waitForURL((u) => u.pathname === "/host/poster"); // its first step
+    await card.getByTestId("tool-poster").getByTestId("tool-first").click(); // F4: she stays on the list; its first step is one tap away
+    await p.waitForURL((u) => u.pathname === "/host/poster");
     await expect.poll(() => sql(`select count(*) from public.profile_feature where profile_id = '${host.id}' and enabled`)).toBe("2");
     await p.goto(`/host/batches/${kathak}`);
     await p.getByTestId("roster").getByTestId("student-row").filter({ hasText: "Diya" }).click();

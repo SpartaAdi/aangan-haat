@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
-import { hasLocalSupabase, noHorizontalOverflow } from "./helpers";
+import { batchAction, hasLocalSupabase, noHorizontalOverflow } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { otherTime, pickDay, tellParents } from "./tell-helpers";
 
@@ -99,7 +99,7 @@ test.describe("S6d · Class time changes", () => {
   test("2 · Change time for one day (day after tomorrow) → the message has the new and the usual time; one tap saves and tells", async () => {
     const p = host.page;
     await p.goto(`/host/batches/${batchId}`);
-    await p.getByTestId("change-time-link").click();
+    await batchAction(p, "change-time-link");
     await p.waitForURL(`**/host/batches/${batchId}/time`);
     await expect(p.getByTestId("time-none")).toBeVisible();
     await pickDay(p, addDays(TODAY, 2));

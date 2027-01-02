@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { AFTER_UNDO_MS } from "../../src/components/aangan/tools/when-quiet";
+import { AFTER_UNDO_MS, REST_MS } from "../../src/components/aangan/tools/when-quiet";
 import type { Tool } from "../../src/lib/host/tools";
 import { settled } from "./helpers";
 import { sql } from "./phone-helpers";
@@ -39,17 +39,17 @@ export async function neverNamed(page: Page, who: string, tool: "levels_badges" 
  * ★ R4b-b · After Mark attendance the reminder waits until "2 marked present · Undo" has gone (5 seconds), and then a
  * moment more (AFTER_UNDO_MS). Whoever proves that it stays away must first wait that long, or the check sees nothing.
  */
-export async function undoIsGone(page: Page) {
+export async function undoIsGone(page: Page, /** F4: on Mark attendance the one Undo stays; only the time is waited there. */ undoStays = false) {
   await page.mouse.move(2, 2); // A pointer resting on the message stops its clock; a finger doesn't rest there.
   await page.evaluate(() => void delete (window as unknown as { quietSince?: number }).quietSince);
   await page.waitForFunction(
-    (quiet) => {
+    ([quiet, line]) => {
       const w = window as unknown as { quietSince?: number };
-      if (document.querySelector("[data-sonner-toast]")) w.quietSince = undefined; // a new line: count again
+      if (document.querySelector(line)) w.quietSince = undefined; // a new line: count again
       else w.quietSince ??= performance.now();
       return w.quietSince !== undefined && performance.now() - w.quietSince > quiet;
     },
-    AFTER_UNDO_MS + 300,
+    [REST_MS + AFTER_UNDO_MS + 300, undoStays ? "[data-sonner-toast]" : "[data-sonner-toast], [data-undo]"] as const, // F4: no Undo line on Today any more; the question rests as long as it used to stay
     { timeout: 20_000 },
   );
 }

@@ -134,7 +134,9 @@ test("D-2 Today, Fees and Home use the width; below 1024 px one column as before
   // marked: a paid row leaves the list while it is being looked at.)
   await p.setViewportSize({ width: 390, height: 844 });
   await expect(p.getByTestId("fee-heads").first()).toBeHidden();
-  expect(await p.getByTestId("fees-due").getByTestId("fee-row").evaluateAll((all) => all.map((r) => getComputedStyle(r).borderTopWidth))).toEqual(["0px", "1px"]);
+  // F4: the two children are in two batches, so each stands first under its own batch's name: two headings, no line above either.
+  await expect(p.getByTestId("fees-batch").locator("h3")).toHaveCount(2);
+  expect(await p.getByTestId("fees-due").getByTestId("fee-row").evaluateAll((all) => all.map((r) => getComputedStyle(r).borderTopWidth))).toEqual(["0px", "0px"]);
   await p.setViewportSize(WIDE);
   await untilLive(kabir.getByRole("button", { name: /Mark paid/ }));
   await kabir.getByRole("button", { name: /Mark paid/ }).click();

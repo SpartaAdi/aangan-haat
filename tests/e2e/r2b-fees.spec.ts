@@ -37,8 +37,12 @@ const phone: Record<string, string> = {};
 let far = "";
 
 const toast = (p: Page, text: string | RegExp) => p.locator("[data-sonner-toast]").filter({ hasText: text }).first();
-const undo = (p: Page, text: string | RegExp) => toast(p, text).getByRole("button", { name: "Undo" });
-const rowOf = (p: Page, list: string, name: string, more = "") => p.getByTestId(list).getByTestId("fee-row").filter({ has: p.getByText(name, { exact: true }), hasText: more });
+/** A fee line by the child's name and one more word on it. F4: a class fee stands under its batch's name, so `more` may be that heading instead. */
+const rowOf = (p: Page, list: string, name: string, more = "") => {
+  const rows = (scope: import("@playwright/test").Locator) => scope.getByTestId("fee-row").filter({ has: p.getByText(name, { exact: true }) });
+  const onLine = rows(p.getByTestId(list)).filter({ hasText: more });
+  return more ? onLine.or(rows(p.getByTestId(list).getByRole("group", { name: more }))) : onLine;
+};
 const counted = () => {
   let taps = 0;
   return { tap: async (l: Locator) => { taps++; await l.click(); }, taps: () => taps };
@@ -102,14 +106,14 @@ test("R2b-1 · one fee paid: 3 taps, never one; the right child, month, amount a
   await expect(line.getByTestId("pay-how").getByRole("button")).toHaveText(["UPI", "Cash"]);
   expect(dueOf(kid.twin!), "one tap marks nothing").toBe("due 1500");
   await job.tap(line.getByTestId("pay-upi"));
-  await expect(toast(p, "Aarav · ₹1,500 paid by UPI")).toBeVisible();
+  await expect(p.getByTestId("paid-said")).toHaveText("Aarav · ₹1,500 paid by UPI");
   expect(job.taps()).toBe(3);
   await expect.poll(() => dueOf(kid.twin!)).toBe("paid upi 1500");
   expect(dueOf(kid.Aarav!), "the other Aarav is untouched").toBe("due 1500");
   expect(sql(`select count(*) from public.due where business_id = '${dance}' and status = 'paid'`)).toBe("1");
   expect(sql(`select marked_by = '${host.id}' from public.due where enrollment_id = '${kid.twin}' and period = '${MONTH}'`)).toBe("t");
   await expect(line).toHaveCount(0);
-  await undo(p, "Aarav · ₹1,500 paid by UPI").click();
+  await p.getByTestId("paid-undo").click();
   await expect.poll(() => dueOf(kid.twin!)).toBe("due 1500");
   expect(sql(`select marked_by is null and marked_at is null from public.due where enrollment_id = '${kid.twin}' and period = '${MONTH}'`)).toBe("t");
   await expect(line).toHaveCount(1);
@@ -133,10 +137,10 @@ test("R2b-2 · “Neha says paid” on Today: UPI or cash is asked, 2 taps; Undo
   expect(dueOf(kid.Diya!), "“Yes” alone marks nothing: she says how").toBe("due 1350 said");
   await job.tap(line.getByTestId("pay-cash"));
   expect(job.taps()).toBe(2);
-  await expect(toast(p, "Diya · ₹1,350 paid in cash")).toBeVisible();
+  await expect(p.getByTestId("paid-said")).toHaveText("Diya · ₹1,350 paid in cash");
   await expect.poll(() => dueOf(kid.Diya!)).toBe("paid cash 1350 said");
   await expect(line).toHaveCount(0);
-  await undo(p, "Diya").click();
+  await p.getByTestId("paid-undo").click();
   await expect.poll(() => dueOf(kid.Diya!)).toBe("due 1350 said");
   await expect(line).toHaveCount(1);
   // First on Fees too, with the same two buttons.
@@ -232,7 +236,8 @@ test("R2b-5 · two unpaid months: paid and taken back one by one", { tag: "@crit
   expect(dueOf(kid.Zoya!), "this month stays unpaid").toBe("due 1500");
   await expect(p.getByTestId("fees-earlier")).toHaveCount(0);
   expect(await amounts(p), "an earlier month is not in this month's sums").toEqual(total);
-  await undo(p, "Zoya").click();
+  await expect(p.getByTestId("paid-said")).toContainText("Zoya");
+  await p.getByTestId("paid-undo").click();
   await expect.poll(() => dueOf(kid.Zoya!, BEFORE)).toBe("due 1500");
   await now.getByTestId("pay-ask").click();
   await now.getByTestId("pay-upi").click();
@@ -392,7 +397,8 @@ test("R2b-9 · another host and a parent see nothing and change nothing", { tag:
   const [sent] = await Promise.all([p.waitForRequest((r) => r.method() === "POST" && r.url().includes("/host/fees")), line.getByTestId("pay-upi").click()]);
   await expect.poll(() => sql(`select count(*) from public.due where business_id = '${dance}' and period = '${MONTH}' and status = 'due'`)).toBe("5");
   const id = /[0-9a-f]{8}-[0-9a-f-]{27}/.exec(sent.postData()!)![0];
-  await undo(p, "paid by UPI").click();
+  await expect(p.getByTestId("paid-said")).toContainText("paid by UPI");
+  await p.getByTestId("paid-undo").click();
   await expect.poll(() => sql(`select status from public.due where id = '${id}'`)).toBe("due");
   // The very same tap, sent by someone else.
   const headers = Object.fromEntries(Object.entries(await sent.allHeaders()).filter(([k]) => /^(next-|accept$|content-type$|origin$)/.test(k)));
@@ -479,7 +485,8 @@ test("R2b-11 · Add job keeps every typed word too; the made-at-home page has it
   await meena.getByTestId("pay-ask").click();
   await meena.getByTestId("pay-cash").click();
   await expect.poll(() => sql(`select paid_method from public.catalog_job where business_id = '${made}' and customer_name = 'Meena'`)).toBe("cash");
-  await undo(p, "Meena · ₹500 paid in cash").click();
+  await expect(p.getByTestId("paid-said")).toHaveText("Meena · ₹500 paid in cash");
+  await p.getByTestId("paid-undo").click();
   await expect.poll(() => sql(`select coalesce(paid_method, 'none') from public.catalog_job where business_id = '${made}' and customer_name = 'Meena'`)).toBe("none");
 });
 

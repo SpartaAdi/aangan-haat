@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { PayItem } from "@/lib/fees/pay";
 import { onTap } from "@/lib/on-tap";
 import { cn } from "@/lib/utils";
-import { PayButtons, usePay } from "../fees/usePay";
+import { PaidBar, PayButtons, usePay } from "../fees/usePay";
 
 const StudentCard = onTap(() => import("../students/StudentCard").then((m) => m.StudentCard));
 
@@ -20,6 +20,8 @@ export function SaidRows({ items }: { items: SaidItem[] }) {
   const pay = usePay("today");
   const [openId, setOpenId] = useState<string | null>(null);
   const open = items.find((i) => i.id === openId);
+  // The last line was answered: the card is gone, what was just done stays (F4).
+  if (items.length === 0) return pay.last ? <PaidBar pay={pay} /> : null;
   return (
     <div className="rounded-card bg-wait px-4 py-3" data-testid="today-said-card">
       <ul className="lines">
@@ -34,6 +36,7 @@ export function SaidRows({ items }: { items: SaidItem[] }) {
         ))}
       </ul>
       <p className="pt-1 text-small text-ink-2">{t("check")}</p>
+      {pay.last && <PaidBar pay={pay} />}
       {open?.student && <StudentCard key={open.id} enrollment={open.student} name={open.name} fee={open} onClose={() => setOpenId(null)} />}
     </div>
   );
