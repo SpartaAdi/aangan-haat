@@ -13,7 +13,7 @@ export async function HostRow() {
   const t = await getTranslations("home");
   return (
     <div className="rounded-card bg-brand-tint">
-      <Link href="/onboarding/host?s=1" prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card px-4 py-3" data-testid="host-row">
+      <Link href="/onboarding/host?s=1" prefetch={false} className="pressable flex min-h-16 items-center gap-3 rounded-card bg-brand-tint px-4 py-3" data-testid="host-row">
         <span className="grid size-10 shrink-0 place-items-center rounded-pill bg-surface text-brand">
           <Store className="size-5" aria-hidden />
         </span>
