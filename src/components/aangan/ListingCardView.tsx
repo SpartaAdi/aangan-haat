@@ -68,6 +68,11 @@ export type ListingCardProps = ListingCardData & {
    * name · what, for whom and when · who and where · price and seats. A line the host gave nothing for is left out.
    */
   row?: boolean;
+  /**
+   * F3 · the page's small painted sign (SignSquare), drawn on the server and handed in. It stands where a photo would
+   * stand, only when there is none. Decoration: the name is beside it as text.
+   */
+  sign?: ReactNode;
 };
 
 const OPEN_PAGE = ["open-page"];
@@ -94,18 +99,21 @@ export function PageName({ code, children }: { code?: string; children: ReactNod
  * server-rendered feed ships no JS for it. Client screens use ListingCard, which passes useTranslations' t.
  */
 export function ListingCardView({ t, ...props }: ListingCardProps & { t: ListingT }) {
-  const { title, hostName, category, place, ageBand, when, newTimes, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId, travels, row, kind, dish } = props;
+  const { title, hostName, category, place, ageBand, when, newTimes, price, seatsLeft, rating, counts, towerKids, facts = [], photoUrl, photoCount, saved = false, onSaveChange, onOpen, href, saveSlot, note, className, testId, travels, row, kind, dish, sign } = props;
   const c = categoryClasses[category];
   const hasSave = !!saveSlot || !!onSaveChange;
   const showRating = rating && rating.count >= MIN_RATINGS;
   const what = [kind, ageBand && t("ages", { band: ageBand }), when].filter(Boolean).join(" · ");
   const whatLine = what ? <p className="text-small text-ink-2 break-words">{what}</p> : null;
+  const square = !photoUrl && sign ? sign : null;
+  const lastLine = !!price || seatsLeft !== undefined || (hasSave && !!photoUrl);
   const after = row ? "after:absolute after:inset-0 after:content-['']" : "after:absolute after:inset-0 after:rounded-card after:content-['']";
 
   return (
-    <article className={cn("relative", row ? "py-3" : "rounded-card bg-surface p-4 shadow-card", className)} data-testid={testId}>
+    // With a sign and no last line, the row stays tall enough for the sign (3.5rem) and the Save button below it.
+    <article className={cn("relative", row ? "py-3" : "rounded-card bg-surface p-4 shadow-card", square && hasSave && !lastLine && "min-h-29", className)} data-testid={testId}>
       <div className="flex gap-3">
-        <div className={cn("min-w-0 flex-1 space-y-0.5", hasSave && !price && seatsLeft === undefined && !photoUrl && "pr-10")}>
+        <div className={cn("min-w-0 flex-1 space-y-0.5", hasSave && !price && seatsLeft === undefined && !photoUrl && !square && "pr-10")}>
           <PageName code={travels}>
             <h3 className="line-clamp-2 font-display text-h2 leading-snug text-ink break-words">
               {href ? (
@@ -175,9 +183,13 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
               </span>
             )}
           </div>
+        ) : square ? (
+          <div className="pointer-events-none shrink-0 self-start" data-testid="card-sign">
+            {square}
+          </div>
         ) : null}
       </div>
-      {(price || seatsLeft !== undefined || (hasSave && photoUrl)) && (
+      {lastLine && (
         // The Save button stands at the end of this line, so the line keeps its height and leaves room for it.
         <div className={cn("flex flex-wrap items-baseline gap-x-2 pt-1", hasSave && "min-h-8 pr-11")}>
           {price === "free" ? (

@@ -2,6 +2,7 @@ import { Bookmark } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { saveToggle } from "@/app/(resident)/discover-actions";
 import { ListingCardView, type ListingCardData } from "@/components/aangan/ListingCardView";
+import { SignSquare } from "@/components/aangan/sign/Sign";
 import type { Locale } from "@/i18n/config";
 import { dayDate } from "@/lib/attendance/format";
 import { ageLabels, lowestFee, nextClass, waitingTimes, type LiveCard } from "@/lib/discovery/feed";
@@ -88,6 +89,8 @@ export async function FeedList({
               t={tl}
               {...toData(c)}
               row
+              // The page's own small sign where it has no photo: kind colour, its frame, a drawing, two letters of its name.
+              sign={c.photo ? undefined : <SignSquare type={c.type} category={c.category} seed={c.id} name={c.name} />}
               testId={anchors ? "feed-card" : "trending-card"}
               travels={anchors ? c.code : undefined}
               href={pagePath(c.code, c.name)}
