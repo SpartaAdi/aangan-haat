@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 
 /** On/off switch (role="switch"). Thumb moves with transform only. 44px tap target. */
-export function Switch({ checked, onChange, labelledBy, describedBy, disabled }: { checked: boolean; onChange: (on: boolean) => void; labelledBy: string; describedBy?: string; disabled?: boolean }) {
+export function Switch({ checked, onChange, labelledBy, describedBy, disabled, testId }: { checked: boolean; onChange: (on: boolean) => void; labelledBy: string; describedBy?: string; disabled?: boolean; testId?: string }) {
   return (
     <button
       type="button"
@@ -12,6 +12,7 @@ export function Switch({ checked, onChange, labelledBy, describedBy, disabled }:
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       disabled={disabled}
+      data-testid={testId}
       onClick={() => onChange(!checked)}
       className="pressable grid min-h-11 min-w-14 shrink-0 place-items-center disabled:opacity-50"
     >
