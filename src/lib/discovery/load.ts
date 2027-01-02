@@ -28,6 +28,18 @@ export async function loadSearch(words: string[], categories: string[]): Promise
   return error ? [] : asCards(data);
 }
 
+/**
+ * F3 (A23) · kitchens that have a dish with one of these words on their menu. Each row is the feed's own card plus the
+ * name of ONE dish that is switched on (the public page shows it to everybody). Live, checked kitchens only.
+ */
+export async function loadDishes(words: string[]): Promise<Array<{ card: LiveCard; dish: string }>> {
+  const s = await db();
+  if (!s || !words.length) return [];
+  const { data, error } = await s.rpc("search_dishes", { p_words: words });
+  if (error || !Array.isArray(data)) return [];
+  return (data as Array<{ card?: LiveCard | null; dish?: unknown }>).flatMap((r) => (r.card && typeof r.dish === "string" && r.dish ? [{ card: r.card, dish: r.dish }] : []));
+}
+
 /** page id → children from the viewer's own tower (only counts ≥ 3 ever come back). Guests: none. */
 export async function loadTowerKids(signedIn: boolean): Promise<Record<string, number>> {
   if (!signedIn) return {};

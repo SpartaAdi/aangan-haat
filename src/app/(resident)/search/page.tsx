@@ -11,7 +11,8 @@ import { RememberSearch } from "@/components/aangan/discover/SearchExtras";
 import { StartOwnLink } from "@/components/aangan/discover/StartOwnLink";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { orderFeed } from "@/lib/discovery/feed";
-import { loadDemandTerms, loadSavedIds, loadSearch, loadTowerKids } from "@/lib/discovery/load";
+import { dishWords } from "@/lib/discovery/dishes";
+import { loadDemandTerms, loadDishes, loadSavedIds, loadSearch, loadTowerKids } from "@/lib/discovery/load";
 import { expandQuery, type CategoryLabel } from "@/lib/discovery/synonyms";
 import { withQuery } from "@/lib/discovery/url";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -30,6 +31,7 @@ export const metadata = { title: "Search" };
 
 /**
  * /search?q=… (DESIGN S-08): live pages only, matched on the server (name, category label EN/HI, type, bio + synonyms).
+ * F3 (A23): also a kitchen that has the dish on its menu ("rajma"); its row says which dish matched.
  * The text is only ever the q of this request: never logged, never stored; "Recent" lives on this phone only.
  */
 async function SearchPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -39,14 +41,19 @@ async function SearchPage({ searchParams }: { searchParams: Promise<SP> }) {
   const tc = await getTranslations("common");
   const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith("sb-")) && !!supabaseConfig();
   const { words, categories } = expandQuery(q, LABELS);
-  const [account, found, kids, saved, asking] = await Promise.all([
+  const [account, found, dishes, kids, saved, asking] = await Promise.all([
     accountOrGuest(),
     loadSearch(words, categories),
+    loadDishes(dishWords(q)),
     loadTowerKids(signedIn),
     loadSavedIds(signedIn),
     loadDemandTerms(),
   ]);
-  const cards = orderFeed(found, account?.profile.tower?.code ?? null);
+  // One row per page: a kitchen found by its name and by a dish stands once, with the dish named.
+  const dishOf: Record<string, string> = {};
+  for (const d of dishes) dishOf[d.card.id] = d.dish;
+  const known = new Set(found.map((c) => c.id));
+  const cards = orderFeed([...found, ...dishes.map((d) => d.card).filter((c) => !known.has(c.id))], account?.profile.tower?.code ?? null);
   const back = withQuery("/search", { q: q || null });
   const n = cards.length;
   const results = n === 0 ? "0" : n <= 3 ? "1-3" : "4+";
@@ -67,7 +74,7 @@ async function SearchPage({ searchParams }: { searchParams: Promise<SP> }) {
             <p className="text-small text-ink-2" data-testid="search-count">
               {t("resultsN", { n })}
             </p>
-            <FeedList cards={cards} kids={kids} saved={saved} back={back} testId="search-results" />
+            <FeedList cards={cards} kids={kids} saved={saved} back={back} testId="search-results" dishes={dishOf} />
           </>
         )}
         {q && n === 0 && (
