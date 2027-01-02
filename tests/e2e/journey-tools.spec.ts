@@ -48,6 +48,7 @@ test("J6 · extra tools: the offer, on, its first step; the reminder waits for U
     await o.getByTestId("tile-attendance").click();
     await untilLive(o.getByTestId("all-present"));
     await o.getByTestId("all-present").click();
+    await expect(o.getByTestId("att-undo")).toBeVisible(); // F4: the one Undo, beside the stamp
     await o.getByTestId("att-done").click();
     await o.mouse.move(2, 2);
     await o.waitForURL("**/host/today");
@@ -69,14 +70,13 @@ test("J6 · extra tools: the offer, on, its first step; the reminder waits for U
   await p.waitForURL(`**/host/batches/${batch}/waitlist*`); // the tap itself leads there (R5b: opening it a second time collided with that)
   await expect(p.getByTestId("wait-empty")).toBeVisible();
 
-  // 2 · After a job "Undo" has its five seconds first; then one question, about a tool she doesn't have.
+  // 2 · After a job: Undo stood in Mark attendance's bar (F4), so on Today nothing floats over the page; the question
+  //     rests first, then comes once, about a tool she doesn't have.
   await later(16);
   await job();
-  const back = p.locator("[data-sonner-toast]").getByRole("button", { name: "Undo" });
-  await expect(back).toBeVisible();
-  await expect(reminder).toHaveCount(0);
+  await expect(p.locator("[data-sonner-toast], [data-undo]")).toHaveCount(0);
+  await staysAway(reminder, "right after coming back");
   await expect(reminder).toBeVisible({ timeout: 20_000 });
-  await expect(back).toHaveCount(0);
   await expect(reminder).toHaveAttribute("data-tool", "discounts");
   await reminder.getByTestId("reminder-not-now").click();
   await expect(reminder).toBeHidden();

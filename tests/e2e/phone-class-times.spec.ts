@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { cantCome, hasLocalSupabase, untilLive } from "./helpers";
+import { batchAction, cantCome, hasLocalSupabase, untilLive } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { otherTime, pickDay, tellParents } from "./tell-helpers";
 import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
@@ -87,7 +87,7 @@ test.describe("Phone steps · class time changes", () => {
     const p = host.page;
     const day = addDays(TODAY, 2);
     await p.goto(`/host/batches/${batchId}`);
-    await p.getByTestId("change-time-link").click();
+    await batchAction(p, "change-time-link");
     await p.waitForURL(`**/host/batches/${batchId}/time`);
     await pickDay(p, day);
     await expect(p.getByTestId("time-usual")).toHaveText("Usually 5–6 PM"); // T4: before saving

@@ -123,7 +123,7 @@ test.describe("Phone steps · Fees", { tag: "@critical" }, () => {
     await expect(said).toContainText("Aarav");
     await said.getByTestId("pay-ask").click();
     await said.getByTestId("pay-upi").click();
-    await expect(p.locator("[data-sonner-toast]").filter({ hasText: "Aarav · ₹1,350 paid by UPI" })).toBeVisible();
+    await expect(p.getByTestId("paid-said")).toHaveText("Aarav · ₹1,350 paid by UPI");
     await expect(total(p, "Collected")).toContainText("₹1,350");
     await expect(total(p, "Not paid yet")).toContainText("₹3,000");
     await expect.poll(() => dueOf("Aarav", "status") + ":" + dueOf("Aarav", "paid_method")).toBe("paid:upi");

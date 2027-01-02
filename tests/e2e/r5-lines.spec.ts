@@ -180,6 +180,7 @@ test("R5-41 · a class host reads what is hers alone, what is deleted and what A
   await p.getByTestId("remove-student").click();
   await p.getByRole("button", { name: say("en", "roster.removeYes") }).click();
   await expect.poll(() => sql(`select count(*) from public.student where id = '${student}' or parent_phone = '${aarav.phone}'`)).toBe("0");
+  await expect(p.getByTestId("student-card")).toHaveCount(0); // the card has closed (its own step back), before anybody goes on
 
   sql(`update public.business set status = 'draft', status_reason = 'wrong_details', status_at = now() where id = '${biz}'`);
   const reason = { en: say("en", "page.reason.wrong_details"), hi: say("hi", "page.reason.wrong_details") };

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { animationsDone, hasLocalSupabase } from "./helpers";
+import { hasLocalSupabase } from "./helpers";
 import { fastSignIn } from "./fast-signin";
 import { addDays, istToday, crossedMidnightCheck, notNearIstMidnight, q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 
@@ -135,8 +135,12 @@ test.describe("S9c · host", () => {
     expect(sql(`select start_time || '-' || end_time from public.batch where name = ${q(`Long class ${RUN}`)}`)).toBe("10:30-20:30");
     // R2a: the batch screen's actions stand together under its facts (Attendance only on a class day).
     const rows = p.getByTestId("batch-actions").getByRole("link");
+    // F4 (A18): three on the card, the rest under "More", in the order a host needs them.
+    await expect(p.getByTestId("batch-actions").locator("> a")).toHaveCount(3);
+    await expect(p.getByTestId("edit-batch-link")).toBeHidden();
+    await p.getByTestId("batch-more").click();
     const ids = await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
-    expect(ids.filter((x) => x !== "attendance-link")).toEqual(["change-time-link", "cancel-day-link", "extra-class-link", "message-link", "edit-batch-link"]);
+    expect(ids.filter((x) => x !== "attendance-link")).toEqual(["message-link", "cancel-day-link", "change-time-link", "extra-class-link", "edit-batch-link"]);
     // 44 px, measured to a hundredth: the browser reports 43.99998 for a 44 px row at some positions.
     for (let i = 0; i < ids.length; i++) expect((await rows.nth(i).boundingBox())!.height).toBeGreaterThan(43.99);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
@@ -155,7 +159,7 @@ test.describe("S9c · host", () => {
     await link.click({ force: true });
     await expect(p.getByRole("dialog")).toHaveCount(0);
 
-    // Someone from another day → the link works; a toast shown before opening goes away when the sheet opens.
+    // Someone from another day → the link works. F4: after a mark nothing floats over it any more (Undo is in the bar).
     student(bid, "Mira", [OTHER]);
     await p.reload();
     await expect(link).toBeEnabled();
@@ -163,33 +167,29 @@ test.describe("S9c · host", () => {
     await expect(p.getByTestId("makeup-hint")).toBeVisible();
     await expect(p.getByTestId("makeup-none")).toBeHidden();
     await p.getByTestId("att-row").filter({ hasText: "Ravi" }).getByRole("button").first().click();
-    await expect(p.locator("[data-sonner-toast]")).toBeVisible();
-    // S-INFRA: on a 390 × 664 screen the settled Undo toast sits right on top of this link (5 s), so a real click
-    // only got through while the toast was still sliding in (WebKit lost it ~1 in 30: pointer up landed on the toast).
-    // This step checks the sheet clears an earlier toast, so it opens the link directly.
-    await link.dispatchEvent("click");
+    await expect(p.getByTestId("att-undo")).toBeVisible();
+    await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
+    await link.click(); // a real tap now: nothing lies on the link
     await expect(p.getByRole("dialog", { name: "Someone else came" })).toBeVisible();
     await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
     sql(`update public.batch set active = false, archived_at = now() where business_id = '${businessId}'`);
   });
 
-  test("S9c-7 (S10e) · the Undo toast never covers “Someone else came”: short list, and long list scrolled to the end", async () => {
+  test("S9c-7 (S10e) · the bar with Undo never covers “Someone else came”: short list, and long list scrolled to the end", async () => {
     const p = host.page;
     const clear = async (bid: string) => {
       await p.goto(`/host/attendance/${bid}/${TODAY}`);
       const link = p.getByTestId("add-makeup");
       await expect(link).toBeEnabled();
       await p.getByTestId("att-row").first().getByRole("button").first().click();
-      const toast = p.locator("[data-sonner-toast]");
-      await expect(toast).toBeVisible();
-      await expect(toast).toHaveAttribute("data-mounted", "true");
-      await animationsDone(toast, { subtree: false }); // S-TEST: the toast's entry animation has ended (was a 450 ms sleep)
+      const toast = p.getByTestId("att-bar"); // F4: Undo stands in the button bar
+      await expect(toast.getByTestId("att-undo")).toBeVisible();
       await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       // S-TEST: scrolled to the end (was a 100 ms sleep).
       await expect.poll(() => p.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1)).toBe(true);
       const l = (await link.boundingBox())!;
       const t = (await toast.boundingBox())!;
-      expect(l.y + l.height).toBeLessThanOrEqual(t.y); // the link is fully above the toast
+      expect(l.y + l.height).toBeLessThanOrEqual(t.y); // the link is fully above the bar
     };
     const short = batch(`Kathak short ${RUN}`, [1, 2, 3, 4, 5, 6, 7]);
     student(short, "Ravi");
@@ -199,7 +199,7 @@ test.describe("S9c · host", () => {
     for (const c of ["Aarav", "Bina", "Chirag", "Diya", "Esha", "Farhan", "Gita", "Hari", "Isha"]) student(long, c);
     student(long, "Mira", [OTHER]);
     await clear(long);
-    // Bigger text + Hindi: taller rows, a taller toast and bar.
+    // Bigger text + Hindi: taller rows and a taller bar.
     await host.context.addCookies([{ name: "aangan_text", value: "large", url: new URL(p.url()).origin }, { name: "NEXT_LOCALE", value: "hi", url: new URL(p.url()).origin }]);
     await clear(long);
     await host.context.addCookies([{ name: "aangan_text", value: "normal", url: new URL(p.url()).origin }, { name: "NEXT_LOCALE", value: "en", url: new URL(p.url()).origin }]);

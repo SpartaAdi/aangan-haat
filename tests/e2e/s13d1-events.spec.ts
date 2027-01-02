@@ -179,7 +179,8 @@ test.describe("S13d1 · Events, workshops and camps", () => {
     const on = h.getByTestId("tool-events").getByTestId("tool-turn-on");
     await untilLive(on);
     await on.click();
-    await h.waitForURL((u) => u.pathname === "/host/events"); // R4b: its first step
+    await h.getByTestId("tool-events").getByTestId("tool-first").click(); // F4: its first step is one tap away
+    await h.waitForURL((u) => u.pathname === "/host/events");
     await expect.poll(() => sql(`select enabled from public.host_tool where profile_id = '${host.id}' and tool = 'events'`)).toBe("t");
     await h.goto("/host/more");
     // R2a: no "Families & events" heading; the row stands right under Extra tools.

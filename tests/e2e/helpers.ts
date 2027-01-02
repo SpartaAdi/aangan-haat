@@ -288,3 +288,13 @@ export async function pushWindowPassed(page: Page) {
   // allowed: the server's alert delay has no event to wait for (see above).
   await page.waitForTimeout(PUSH_DELAY_MS + 3_000);
 }
+
+/**
+ * F4 (A18) · a batch card shows three actions, the rest stand under "More". Taps the action wherever it is: a test that
+ * is about the next screen doesn't care which side of "More" the link stands on.
+ */
+export async function batchAction(scope: Page | import("@playwright/test").Locator, testId: string) {
+  const link = scope.getByTestId(testId).first();
+  if (!(await link.isVisible())) await scope.getByTestId("batch-more").first().click();
+  await link.click();
+}

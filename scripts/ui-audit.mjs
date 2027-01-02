@@ -69,6 +69,9 @@ async function signIn(mobile, first, last, upTo) {
   if (upTo === "name") return (await p.close(), { ctx, mobile });
   await p.getByLabel("First name").fill(first);
   await p.getByLabel("Last name").fill(last);
+  // F3 (A7): the name is the first of two short screens; "Next" shows the choices.
+  await p.getByTestId("signup-next").click();
+  await p.getByTestId("signup-step2").waitFor();
   await p.getByLabel("I am 18 or older").check({ force: true });
   await p.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
   await p.getByRole("button", { name: "Agree and continue" }).click();

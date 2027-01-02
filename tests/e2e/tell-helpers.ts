@@ -26,11 +26,13 @@ export async function tellParents(p: Page) {
   await p.waitForURL((u) => u.pathname === "/host/message/sent");
   await expect(p.getByTestId("msg-did")).toBeVisible();
 }
-/** Message with one thing to say already chosen. */
-export async function openMessage(p: Page, kind?: "no" | "hol") {
+/** Message with one thing to say chosen. F4: it opens on the five choices; without `kind` this taps "Write my own". */
+export async function openMessage(p: Page, kind: "no" | "hol" | "own" = "own") {
   await p.goto("/host/message");
+  await untilLive(p.getByTestId(`msg-kind-${kind}`));
+  await expect(p.getByTestId("msg-send"), "nothing to send before she has chosen").toHaveCount(0);
+  await p.getByTestId(`msg-kind-${kind}`).click();
   await untilLive(p.getByTestId("msg-send"));
-  if (kind) await p.getByTestId(`msg-kind-${kind}`).click();
 }
 /** The one button for a class with nobody in it: saved, and nobody to tell. */
 export async function saveAlone(p: Page) {

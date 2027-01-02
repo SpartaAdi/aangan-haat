@@ -51,7 +51,8 @@ const fromToday = async (p: Page) => {
   const job = counted();
   await job.tap(p.getByTestId("tile-message"));
   await p.waitForURL((u) => u.pathname === "/host/message");
-  await untilLive(p.getByTestId("msg-send"));
+  await untilLive(p.getByTestId("msg-kind-own")); // F4: the five choices
+  await expect(p.getByTestId("msg-send")).toHaveCount(0);
   return job;
 };
 const useDance = async (p: Page) => {
@@ -113,8 +114,11 @@ test("R2b2-1 · a message goes only to the parents of the page and the batch sho
   await openMessage(p);
   for (const [name, id] of [[MUSIC, music], [DANCE, dance], [MUSIC, music]] as const) {
     await p.getByTestId("door-switch").getByRole("link", { name }).click();
-    await expect(p.locator('input[name="page"]')).toHaveValue(id);
     await expect(p.getByTestId("door-switch").getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+    // F4: the other page opens on its five choices; "Write my own" there writes to that page.
+    await expect(p.getByTestId("msg-send")).toHaveCount(0);
+    await p.getByTestId("msg-kind-own").click();
+    await expect(p.locator('input[name="page"]')).toHaveValue(id);
   }
   await untilLive(p.getByTestId("msg-send"));
   await p.getByTestId("msg-text").fill(`Sa re ga ${RUN}`);
@@ -205,6 +209,10 @@ test("R2b2-3 · words typed before the page's code has loaded are sent, also whe
     await p.route("**/_next/static/chunks/**", async (r) => (await gate, never ? r.abort() : r.continue()));
     if (never) go();
     await p.goto("/host/message", { waitUntil: "domcontentloaded" });
+    // F4: the five choices come first. Each is a real address, so "Write my own" opens without the page's code too.
+    await p.getByTestId("msg-kind-own").click();
+    // (Not "load": the page's code is held back on purpose, and "load" would wait for it.)
+    await p.waitForURL((u) => u.pathname === "/host/message" && u.searchParams.get("kind") === "own", { waitUntil: "domcontentloaded" });
     await p.getByTestId("msg-text").fill(body);
     await p.locator(`[data-testid="msg-batch"][data-v="${junior}"]`).click();
     if (!never) {
@@ -241,7 +249,8 @@ test("R2b2-4b · own words: 3 taps from Today, the next batch is chosen already"
   const p = host.page;
   const words = `Bring a water bottle ${RUN}`;
   const job = await fromToday(p);
-  await job.tap(p.getByTestId("msg-text"));
+  await job.tap(p.getByTestId("msg-kind-own")); // F4: this tap also puts the cursor in the box
+  await expect(p.getByTestId("msg-text")).toBeFocused();
   await p.keyboard.type(words);
   await job.done(p);
   expect(job.taps()).toBe(3);
@@ -279,7 +288,7 @@ test("R2b2-6 · part 18, row 29 · Every week: 5 taps; this week keeps its times
   const p = host.page;
   const code = sql(`select page_code from public.business where id = '${dance}'`);
   await p.goto(`/host/message?batch=${kathak}`);
-  await untilLive(p.getByTestId("msg-send"));
+  await untilLive(p.getByTestId("msg-kind-time"));
   const job = counted();
   await job.tap(p.getByTestId("msg-kind-time")); // after "Message" on Today
   await p.waitForURL((u) => u.pathname === `/host/batches/${kathak}/time`);
@@ -370,7 +379,7 @@ test("R2b2-9 · ★8 Last time: 3 taps; only the host's own words to the whole b
   put(`Aarav: fee is late ${RUN}`, "null", 2); // to one parent
   put(`For Junior ${RUN}`, "true", 1, junior);
   await p.goto(`/host/message?batch=${kathak}`);
-  await untilLive(p.getByTestId("msg-send"));
+  await untilLive(p.getByTestId("msg-last")); // F4: on the start screen, under the five choices: still one tap
   const job = counted();
   await expect(p.getByTestId("msg-last")).toContainText(`Shoes on ${said}`);
   await expect(p.locator("main")).not.toContainText("fee is late");
@@ -386,6 +395,10 @@ test("R2b2-9 · ★8 Last time: 3 taps; only the host's own words to the whole b
   await p.goto(`/host/message?batch=${junior}`);
   await expect(p.getByTestId("msg-last")).toContainText(`For Junior ${RUN}`);
   await other.page.goto("/host/message");
+  await expect(other.page.getByTestId("msg-kinds")).toBeVisible();
+  await expect(other.page.getByTestId("msg-last")).toHaveCount(0);
+  await untilLive(other.page.getByTestId("msg-kind-own"));
+  await other.page.getByTestId("msg-kind-own").click();
   await expect(other.page.getByTestId("msg-text")).toBeVisible();
   await expect(other.page.getByTestId("msg-last")).toHaveCount(0);
 });

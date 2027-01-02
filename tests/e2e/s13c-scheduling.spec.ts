@@ -74,11 +74,12 @@ test.describe("S13c · Scheduling", () => {
     await expect(p.getByTestId("extra-people")).toHaveCount(0);
     for (const v of await p.getByTestId("day-chip").locator("input").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))) expect(v).not.toBe(TODAY);
     await p.goto("/host/more/tools");
-    // R4b: a tool of its own. Off = no switch, only "Turn on"; one tap turns it on and opens Extra class with the choice.
+    // R4b: a tool of its own. F4: a switch turns it on and she stays on the list; "Open it now" opens Extra class with the choice.
     const row = p.getByTestId("tool-second_class");
     await expect(row).toHaveAttribute("data-on", "false");
     await untilLive(row.getByTestId("tool-turn-on"));
     await row.getByTestId("tool-turn-on").click();
+    await row.getByTestId("tool-first").click();
     await p.waitForURL((u) => u.pathname === "/host/today/extra");
     await expect(p.getByTestId("extra-who")).toBeVisible();
     expect(extraOn(host.id, "second_class")).toBe("true");

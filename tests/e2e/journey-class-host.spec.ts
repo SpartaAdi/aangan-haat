@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
 import { hasLocalSupabase, nameAndConsent, randomMobile, returning, settled, signInWithMobile, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, digits, istToday, notNearIstMidnight, sql, tag, uuid } from "./phone-helpers";
-import { excel, openConsole, passPage, undo } from "./journey-helpers";
+import { excel, openConsole, passPage } from "./journey-helpers";
 import { MONTH, dueOf } from "./r2b-seed";
 import { answerStates, checkAndSend, next, onStep, pageOf, sendFlat, twoPhotos } from "./setup-helpers";
 import { openMessage, otherTime, tellParents } from "./tell-helpers";
@@ -114,7 +114,7 @@ test("J1 · a new class host: set-up, a closed app, the check, live, students, t
   await untilLive(p.getByTestId("all-present"));
   await p.getByTestId("all-present").click();
   await expect.poll(marks).toBe("present,present,present");
-  await undo(p, "3 marked present").click();
+  await p.getByRole("button", { name: "Undo: 3 marked present" }).click();
   await expect.poll(marks).toBe("");
   await expect(p.getByTestId("att-row")).toHaveCount(3);
   await p.getByTestId("att-row").filter({ hasText: "Ritu" }).getByRole("button").first().click();

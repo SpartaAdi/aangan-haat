@@ -152,7 +152,14 @@ test("R5-5 · Mark attendance: two names beside each other, one below the other 
   await p.goto("/host/students");
   // On the list: who hasn't joined, and nothing beside the one who has. "Active" is on nobody.
   const row = (name: string) => p.getByRole("button", { name: new RegExp(name) }).first();
-  await expect(row("Diya")).toContainText("parent hasn't joined");
+  // F4 (A11): said once for the batch, with the names behind one tap; a row carries only what is special about that child.
+  await expect(row("Diya")).not.toContainText("hasn't joined");
+  await expect(p.getByTestId("not-joined")).toHaveCount(1);
+  await expect(p.getByTestId("not-joined")).toContainText(/\d+ parents haven't joined/);
+  await p.getByTestId("not-joined").locator("summary").click();
+  await expect(p.getByTestId("not-joined")).toContainText("Diya");
+  await expect(p.getByTestId("not-joined")).not.toContainText("Riya");
+  await p.getByTestId("not-joined").locator("summary").click();
   await expect(row("Riya")).not.toContainText(/hasn't joined|Active/);
   await expect(p.locator("main")).not.toContainText(/\bActive\b/);
   await untilLive(row("Diya"));

@@ -143,9 +143,12 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     expect(sql(`select count(distinct marked_by) || ':' || min(marked_by::text) from public.attendance where batch_id = '${batchId}'`)).toBe(`1:${host.id}`);
   });
 
-  test("5 · Undo on the toast → that child goes back to present; mark absent again", async () => {
+  test("5 · Undo in the button bar → that child goes back to present; mark absent again", async () => {
     const p = host.page;
-    await p.locator("[data-sonner-toast]").filter({ hasText: "Isha · absent" }).getByRole("button", { name: "Undo" }).click();
+    // Everyone is marked, so the line is the stamp's; the one Undo still names the last change.
+    await expect(p.getByTestId("att-said")).toContainText("Everyone is marked");
+    await expect(p.getByRole("button", { name: "Undo: Isha · absent" })).toBeVisible();
+    await p.getByTestId("att-undo").click();
     await expect(p.getByTestId("att-row").filter({ hasText: "Isha" })).toHaveAttribute("data-status", "present");
     await expect(p.getByTestId("att-counter")).toHaveText("9 present · 0 absent · 0 not marked");
     await expect.poll(() => statusOf("Isha")).toBe("present");
@@ -160,27 +163,26 @@ test.describe("S6a · Today + attendance", { tag: "@critical" }, () => {
     await p.getByTestId("all-present").click();
     await expect(p.getByTestId("att-counter")).toHaveText("9 present · 0 absent · 0 not marked");
     await expect.poll(() => sql(`select count(*) from public.attendance where batch_id = '${batchId}' and session_date = '${addDays(TODAY, -2)}'`)).toBe("9");
-    await p.locator("[data-sonner-toast]").filter({ hasText: "9 marked present" }).getByRole("button", { name: "Undo" }).click();
+    await expect(p.getByTestId("att-said")).toContainText("Everyone is marked");
+    await expect(p.getByRole("button", { name: "Undo: 9 marked present" })).toBeVisible();
+    await p.getByTestId("att-undo").click();
     await expect(p.getByTestId("att-counter")).toHaveText("0 present · 0 absent · 9 not marked");
     await expect.poll(() => sql(`select count(*) from public.attendance where batch_id = '${batchId}' and session_date = '${addDays(TODAY, -2)}'`)).toBe("0");
   });
 
-  test("the Undo toast's ✕ sits above the button bar and closes the toast; the mark stays", async () => {
+  test("F4 · the last change and its Undo stand in the button bar, on no name; no message floats over the list; the mark stays", async () => {
     const p = host.page;
     const day = addDays(TODAY, -2);
     await p.getByTestId("all-present").click();
     await p.getByTestId("att-row").filter({ hasText: "Isha" }).getByRole("button", { name: /^Isha\b.*(Present|Absent|Not marked)/ }).click();
-    const toast = p.locator("[data-sonner-toast]").filter({ hasText: "Isha · absent" });
-    const close = toast.getByRole("button", { name: "Close message" });
-    await expect(close).toBeVisible();
-    // Sonner slides the toast up from below; once it has settled its bottom edge is at or above the bar's top.
-    const gap = async () => {
-      const [box, bar] = [await toast.boundingBox(), await p.getByTestId("att-bar").boundingBox()];
-      return bar!.y - (box!.y + box!.height);
-    };
-    await expect.poll(gap).toBeGreaterThanOrEqual(-1);
-    await close.click();
-    await expect(toast).toHaveCount(0);
+    const said = p.getByTestId("att-said");
+    await expect(said).toContainText("Isha · absent");
+    // The line is a part of the pinned bar: inside its box, so it lies on no name. Nothing floats over the list.
+    const [box, bar] = [await said.boundingBox(), await p.getByTestId("att-bar").boundingBox()];
+    expect(box!.y).toBeGreaterThanOrEqual(bar!.y - 1);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + bar!.height + 1);
+    await expect(p.locator("[data-sonner-toast]")).toHaveCount(0);
+    await expect(p.getByTestId("att-undo")).toBeVisible();
     await expect(p.getByTestId("att-counter")).toHaveText("8 present · 1 absent · 0 not marked");
     await expect.poll(() => statusOf("Isha", day)).toBe("absent");
     // Leave that day as it was: nothing marked.
