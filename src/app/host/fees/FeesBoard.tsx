@@ -10,7 +10,7 @@ import type { PayItem } from "@/lib/fees/pay";
 import type { SameUpi } from "@/lib/host/upi";
 import { formatINR } from "@/lib/rules/format";
 import { cn } from "@/lib/utils";
-import { PayButtons, usePay, type Pay } from "./usePay";
+import { PaidBar, PayButtons, usePay, type Pay } from "./usePay";
 
 // What opens on a tap loads on the first tap.
 const StudentCard = onTap(() => import("../students/StudentCard").then((m) => m.StudentCard));
@@ -107,10 +107,10 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
       </a>
     </li>
   );
-  const lines = (of: PayItem[], testId?: string) => (
+  const lines = (of: PayItem[], testId?: string, inBatch = false) => (
     <ul className="fee-table lines" data-testid={testId}>
       {heads}
-      {of.map((i) => <PayRow key={i.id} item={i} pay={pay} onOpen={() => setOpenId(i.id)} />)}
+      {of.map((i) => <PayRow key={i.id} item={i} pay={pay} inBatch={inBatch} onOpen={() => setOpenId(i.id)} />)}
     </ul>
   );
   const money = (r: number, o: number, className?: string) => (
@@ -157,6 +157,7 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
       {classes.map((p) => {
         const due = p.items.filter((i) => i.state === "due");
         const ask = due.filter((i) => i.ask);
+        const batches = [...new Set(due.map((i) => i.batch))];
         if (!due.length) return null;
         return (
           <section key={p.id} className="space-y-1" aria-labelledby={`due-${p.id}`} data-testid="fees-due" data-page={p.id}>
@@ -167,7 +168,27 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
                 {ask.length === 1 ? t("remind") : t("remindAll", { n: ask.length })}
               </button>
             )}
-            {lines(due)}
+            {/* F4 (A10): a page with several batches says each batch once, with how many haven't paid; the lines under
+                it don't repeat its name. One batch: no heading, as before. */}
+            {batches.length < 2
+              ? lines(due)
+              : batches.map((b) => {
+                  const of = due.filter((i) => i.batch === b);
+                  const askB = of.filter((i) => i.ask);
+                  return (
+                    <div key={b} className="pt-2" role="group" aria-label={b} data-testid="fees-batch">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <h3 className="min-w-0 break-words text-body-strong text-ink">{t("batchOpen", { batch: b ?? "", n: of.length })}</h3>
+                        {askB.length > 1 && askB.length < ask.length && (
+                          <button type="button" onPointerDown={RemindSheet.warm} onClick={() => remindAll(askB)} className={cn(link, "min-h-11 text-small")} data-testid="remind-batch">
+                            {t("remindN", { n: askB.length })}
+                          </button>
+                        )}
+                      </div>
+                      {lines(of, undefined, true)}
+                    </div>
+                  );
+                })}
           </section>
         );
       })}
@@ -302,6 +323,7 @@ export function FeesBoard({ pages, start, month, monthName, thisMonth, months, o
         ) : (
           <PaySheet item={open} pay={pay} onClose={() => setOpenId(null)} />
         ))}
+      {pay.last && <PaidBar pay={pay} />}
       {remind && <RemindSheet items={remind} onClose={() => setRemind(null)} />}
       {upiPage && <UpiSheet pageId={upiPage.id} page={several ? upiPage.name : undefined} upi={upiPage.upi} same={upiPage.same} onClose={() => setUpiOf(null)} />}
     </>
@@ -315,11 +337,11 @@ const Title = ({ id, n, children }: { id: string; n: number; children: ReactNode
 );
 
 /** One line: the name and the facts open the details; how it was paid stands beside, or below when a long name needs the width. */
-function PayRow({ item, pay, said = false, onOpen }: { item: PayItem; pay: Pay; said?: boolean; onOpen: () => void }) {
+function PayRow({ item, pay, said = false, inBatch = false, onOpen }: { item: PayItem; pay: Pay; said?: boolean; /** Under its batch's heading: the line doesn't say the batch again. */ inBatch?: boolean; onOpen: () => void }) {
   const tf = useTranslations("fees");
   const done = item.state === "paid" || item.state === "waived";
   // Amount and dot in parts of their own: on a wide screen the amount is a column (src/app/wide.css).
-  const [before, sum, dot, ...rest] = item.facts.split(/(₹[\d,.]+)(\u00a0· )?/);
+  const [before, sum, dot, ...rest] = (inBatch ? item.facts.replace(`\u00a0· ${item.batch}`, "") : item.facts).split(/(₹[\d,.]+)(\u00a0· )?/);
   return (
     <li
       className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2", said && "rounded-card bg-wait px-4 py-3", pay.chosen?.id === item.id && "opacity-60 transition-opacity duration-200")}

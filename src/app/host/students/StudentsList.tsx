@@ -1,10 +1,12 @@
 "use client";
 
-import { Search, UserPlus, X } from "lucide-react";
+import { ChevronDown, MessageCircle, Search, UserPlus, X } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { makeInvite } from "../batches/actions";
 import { findStudents } from "./find";
 import { StudentCard, StudentRow, useFreshList, type RosterBatch, type StudentItem } from "./StudentRow";
 
@@ -43,6 +45,56 @@ export function StudentsList({ batches, items, strips, start, card = null }: { b
     window.history.replaceState(null, "", id ? `?b=${id}` : window.location.pathname);
   };
   const q = asked.trim().toLowerCase();
+  const lang = useLocale() as "en" | "hi";
+  // F4 (A11) · "3 parents haven't joined", once per batch, with the link one tap away. Each parent gets their own link, in
+  // their own chat: the same invite as on the child's card (where the language, Copy and "stop the link" still are).
+  const send = (i: StudentItem) =>
+    void makeInvite(i.batch.id, i.row.student.id, lang).then(
+      (r) => (r.ok ? window.location.assign(r.whatsapp) : void notify(t(`inviteProblem.${r.problem === "paused" || r.problem === "busy" || r.problem === "confirmed" ? r.problem : "failed"}`))),
+      () => void notify(t("inviteProblem.failed")),
+    );
+  const sendBtn = (i: StudentItem) => (
+    <button type="button" onClick={() => send(i)} aria-label={`${ts("sendLink")}: ${nameOf(i)}`} className="pressable inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill bg-whatsapp-tint px-3 text-small font-bold text-ink" data-testid="send-link">
+      <MessageCircle className="size-4.5 shrink-0" aria-hidden />
+      {ts("sendLink")}
+    </button>
+  );
+  const nameOf = (i: StudentItem) => i.row.student.child_first_name ?? i.row.student.parent_name ?? t("nameMissing");
+  const notJoined = (of: StudentItem[]) => {
+    const away = of.filter((i) => i.row.student.consent_state !== "parent_confirmed" && i.row.student.parent_phone);
+    if (!away.length) return null;
+    const said = ts(away.every((i) => i.row.student.age_band === "adults") ? "notJoinedAdultN" : "notJoinedN", { n: away.length });
+    const who = (i: StudentItem) => (
+      <span className="flex items-center justify-between gap-3 py-1">
+        <span className="min-w-0 break-words text-body text-ink">{nameOf(i)}</span>
+        {sendBtn(i)}
+      </span>
+    );
+    return away.length === 1 ? (
+      <div className="rounded-card bg-wait px-3 py-1" data-testid="not-joined">
+        <p className="text-small font-semibold text-warn-ink">{said}</p>
+        {who(away[0]!)}
+      </div>
+    ) : (
+      <details className="group/away rounded-card bg-wait px-3" data-testid="not-joined">
+        <summary className="pressable flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-small font-semibold text-warn-ink [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 break-words">
+            {said} · <span className="underline underline-offset-4">{ts("sendLink")}</span>
+          </span>
+          <ChevronDown className="size-5 shrink-0 transition-transform duration-200 ease-out group-open/away:rotate-180" aria-hidden />
+        </summary>
+        <ul className="lines pb-1">
+          {away.map((i) => (
+            <li key={i.row.enrollment_id}>{who(i)}</li>
+          ))}
+        </ul>
+        <p className="pb-2 text-small text-ink-2">{ts("ownLink")}</p>
+      </details>
+    );
+  };
+  // Everyone, several batches, nothing typed: batch by batch, each under its name. A row then doesn't name its batch.
+  const grouped = !only && !asked && batches.length > 1;
+  const visible = here.slice(0, shown);
   const row = (i: StudentItem) => (
     <StudentRow key={i.row.enrollment_id} facts={i.facts} byParent={!!q && !i.row.student.child_first_name?.toLowerCase().includes(q)} open={openId === i.row.enrollment_id} onOpen={() => setOpenId(i.row.enrollment_id)} />
   );
@@ -140,10 +192,31 @@ export function StudentsList({ batches, items, strips, start, card = null }: { b
             </details>
           )}
         </div>
-        {here.length > 0 ? (
-          <ul className="group/list lines" data-all={!only || undefined} data-testid="students">
-            {here.slice(0, shown).map(row)}
-          </ul>
+        {here.length > 0 && grouped ? (
+          <div className="space-y-4" data-testid="students">
+            {batches.map((b) => {
+              const of = here.filter((i) => i.batch.id === b.id);
+              const rows = visible.filter((i) => i.batch.id === b.id);
+              return (
+                rows.length > 0 && (
+                  <section key={b.id} className="space-y-1" aria-label={b.name} data-testid="students-batch">
+                    <h3 className="break-words pt-1 font-display text-h2 text-ink">
+                      {b.name} <span className="text-ink-2 tabular-nums">{of.length}</span>
+                    </h3>
+                    {notJoined(of)}
+                    <ul className="group/list lines">{rows.map(row)}</ul>
+                  </section>
+                )
+              );
+            })}
+          </div>
+        ) : here.length > 0 ? (
+          <>
+            {!asked && notJoined(here)}
+            <ul className="group/list lines" data-all={!only || undefined} data-testid="students">
+              {visible.map(row)}
+            </ul>
+          </>
         ) : asked ? (
           left.length === 0 && <p className="py-3 text-body text-ink-2" data-testid="find-nobody">{ts("nobody")}</p>
         ) : (

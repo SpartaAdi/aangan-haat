@@ -27,7 +27,18 @@ export type PayItem = Payable & {
   /** A fee's month: "2026-12-01", and "December". */
   period?: string;
   month?: string;
+  /** A class fee's batch, by name: Fees groups by it (F4, A10). */
+  batch?: string;
+  /**
+   * F4 (A24) · the note she can send on WhatsApp once it is paid: "Received ₹1,500{how} for Kabir, January." The amount
+   * and the month are this due's own (the database saves no other amount than the one on the line); `{how}` is filled
+   * with the way it was saved. A note, never a receipt (Terms). null = nobody to send it to, or no fee.
+   */
+  note?: { text: string; phone: string } | null;
 };
+
+/** The note with the way it was paid: " by UPI", " in cash", or nothing for another way. */
+export const noteText = (text: string, how: string) => text.replace("{how}", how && ` ${how}`);
 
 export type PayResult = { ok: true; again?: boolean } | { ok: false; problem: "settled"; how: PayHow } | { ok: false; problem: "amount"; amount: number } | { ok: false; problem: "gone" | "failed" };
 
