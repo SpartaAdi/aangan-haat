@@ -53,3 +53,22 @@ F1's clean layout, with three corrections: everything aligned on one axis · the
 3. Real photos stand directly under it: a photo of the room builds trust.
 4. Logo 1 stays (`src/app/og/mark.svg`). The address is **aanganhaat.com**; the prototype's ".in" is wrong.
 5. Nothing of today's page is lost: Save, Share, WhatsApp beside the trial button, "On Aangan since", the stars line when Ratings is on, "Coming up", the legal links, Report.
+
+### Aditya's answers of 2 January 2027 (from the F4 brief, version 2)
+Recorded in run 3 (F4). **None of these was built in run 3.**
+
+| | What | Answer |
+|---|---|---|
+| ★ F2-d | One line "why sign in" before a trial request, on the sign-in screen, not on the trial sheet | **yes, run 4** |
+| ★ F3-a | Cancel on the first sign-in screen asks when a trial waits. No account exists there, so the question doesn't say "delete" | **yes, run 4** |
+| ★ F3-c | A price on a kitchen's row, only from dishes that are switched on | **yes, run 4**, with "Cooking today" |
+| ★ F3-b | Cancel works before scripts arrive | later |
+| ★ F3-f | 60 listings, then "Show more" | later, near 100 listings |
+| ★ F3-e | A fifth blocking test part on GitHub | **yes**; done in run 3 |
+| ★ F2-a, F2-b, F2-c, F3-d | Sign on the event page; a changed name in my alert; paler poster; single sentences | no answer yet |
+
+**Run 4 holds:** share cards, certificate, My classes, "Cooking today", quick orders, my alerts, and the three "yes, run 4" rows above.
+
+**Refused for good (said again on 2 January):** attendance without Undo · a promise that marks work without internet · a large child card on Today · Payments merged into Orders · a class note · "three absences in a row".
+
+**Said with run 3:** the payment note is never called a receipt, in English or Hindi (no "रसीद"): the Terms say "Mark paid" is a note, not a receipt · a reminder goes to each parent alone, never to the class group · nothing meant for a group holds a child's name, a fee or a flat · the words "Extra tools" stay; never "locked", "unlock" or "upgrade".
