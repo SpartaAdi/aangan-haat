@@ -102,6 +102,12 @@ test("R3b-P1 · Home shows a child's day to their own parent only: not to anothe
     await settled(p);
     await expectNothingPrivate(read, [f.child, FLAT, f.neha.mobile]);
   }
+  // F4: the recorders from Home are still listening on these three phones, so they saw the class screen as well. Read
+  // them once more, for the same secrets, before the phones close. (Without this a body that such a recorder was still
+  // fetching when its phone closed failed the test on the Android engine: "Request context disposed".)
+  await expectNothingPrivate(hers, [f.child, FLAT, f.neha.mobile, f.host.mobile, "Gupta"]);
+  await expectNothingPrivate(theirs, [f.child, other, FLAT, f.neha.mobile, tina.mobile]);
+  await expectNothingPrivate(guest, [f.child, other, FLAT, f.neha.mobile, f.host.mobile, tina.mobile]);
   await ctx.close();
   await closeAll(f.host, f.neha, tina);
 });
