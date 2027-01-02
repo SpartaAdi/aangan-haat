@@ -56,6 +56,16 @@ export async function signInWithMobile(page: Page, mobile: string) {
   await page.getByLabel("Enter the 6-digit code").fill(FAKE_SMS_CODE);
 }
 
+/**
+ * F3 (A29): a page whose script files got lost loads itself once more (src/lib/repair/inline.ts). A test that loses
+ * them on purpose waits here until that one repair is over, as a person would who hasn't touched the page yet.
+ */
+export async function repaired(page: Page) {
+  await expect
+    .poll(() => page.evaluate(() => (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload" && document.readyState !== "loading").catch(() => false), { timeout: 15_000 })
+    .toBe(true);
+}
+
 /** F3 (A7): the name is the first of two short screens. "Next" shows the second one, with the choices. */
 export async function toChoices(page: Page) {
   await page.getByTestId("signup-next").click();

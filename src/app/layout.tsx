@@ -15,6 +15,7 @@ import "./wide.css";
 import { AnalyticsPageview } from "@/components/aangan/AnalyticsPageview";
 import { PerfTrace } from "@/components/aangan/PerfTrace";
 import { SpeedInsightsTags } from "@/components/aangan/SpeedInsightsTags";
+import { REPAIR_INLINE } from "@/lib/repair/inline";
 import { speedInsightsEnabled } from "@/lib/perf/speed";
 import { NONCE_HEADER } from "@/lib/security/csp";
 import { ToasterLazy } from "@/components/aangan/ToasterLazy";
@@ -50,10 +51,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Speed Insights on every screen (S9d; see src/lib/perf/speed.ts). Loads after the page appears; no app JS.
   const speed = speedInsightsEnabled();
   // S12b: this request's CSP nonce (src/proxy.ts); Next.js stamps its own scripts with it too.
-  const nonce = speed ? ((await headers()).get(NONCE_HEADER) ?? undefined) : undefined;
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   return (
     <html lang={locale} data-text={textSize}>
       <body>
+        {/* F3 (A29): a page whose script file got lost loads itself once more (src/lib/repair/inline.ts). First in the page. */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: REPAIR_INLINE }} />
         {/*
           R3a: iPhones (WebKit) draw nothing while a page's code is still loading, unless the page already holds a
           picture of more than 32 × 32 px; words don't count. On a slow connection the screen stayed white until all code
