@@ -4,13 +4,11 @@ import { Check, MessageCircle, RotateCw, UserPlus, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { track } from "@/lib/adapters/analytics/track";
 import type { OtherRow, SheetRow } from "@/lib/attendance/load";
 import { allPresentChanges } from "@/lib/attendance/host-notices";
 import { counts, nextMark, REASONS, type IsoDate, type Reason } from "@/lib/attendance/rules";
-import { notify } from "@/lib/toast";
-import { TOAST_HOST_EVENT } from "@/lib/toast-event";
 import { cn } from "@/lib/utils";
 import { optional } from "@/lib/optional";
 import type { MarkChange, SaveMarksResult } from "../../actions";
@@ -18,23 +16,27 @@ import type { MakeupCtx } from "./MakeupSheet";
 
 // R2a: the day and batch lists are in the page already (DaySheets), so they open without loading anything.
 // S6b: the make-up picker (and its "full that day" question) loads on first open; S9d: the download starts when its
-// button is pressed. The Undo bar's code comes on the first touch of the screen (below). Never on load: 170 KB rule.
+// button is pressed. F4: the one Undo is a line in the button bar (below), so this screen loads no toast code at all.
 const loadMakeup = () => import(/* webpackChunkName: "mark" */ "./MakeupSheet");
 const MakeupSheet = dynamic(() => loadMakeup().then((m) => m.MakeupSheet), { ssr: false });
-// The Undo bar: the first touch asks the app's toast host (components/aangan/ToasterLazy) to load and mount now; it
-// draws nothing until a toast, and the first Undo bar then doesn't wait for Sonner (9.9 KB).
-const warmToasts = () => void dispatchEvent(new Event(TOAST_HOST_EVENT));
 // Only needed when a parent's notice is on the list / nobody comes that day: loaded then, not before.
 const SeenMarker = dynamic(() => optional(import("../../SeenMarker").then((m) => m.SeenMarker)), { ssr: false });
 const EmptyState = dynamic(() => import(/* webpackChunkName: "mark" */ "@/components/aangan/EmptyState").then((m) => m.EmptyState));
-// S6b: Undo messages on this screen sit at the bottom, just above the button bar (Aditya, 10 Dec, pick 1a).
-const BOTTOM = { position: "bottom-center" } as const;
 
 export type Row = SheetRow & { failed?: boolean };
 
 // R5a · what was marked on a list since it came from the server. Back shows the phone's kept copy of the screen, with the
 // list as it first came: it said "3 not marked" for a marked class, and "All present" then made an absent child present.
 const marked = new WeakMap<Row[], Row[]>();
+
+/**
+ * F4 (A13) · the last change, said in the button bar with the one Undo. It stays until the next change: nothing hides it
+ * after 5 seconds, and it never lies on a name. `before` is what the changed rows were (Undo puts back exactly that, also
+ * after "All present"); `fn` is a make-up's own way back.
+ */
+type Last = { text: string; before?: MarkChange[]; fn?: () => void };
+// Kept like the marks, so Back (the phone's kept copy) still offers the Undo of the last mark.
+const said = new WeakMap<Row[], Last>();
 
 // The button bar's two buttons: the shared Button's exact classes (components/ui/button.tsx, size lg), written out
 // so this screen doesn't load Radix Slot + cva for two buttons (S6b, 170 KB budget after the first tap).
@@ -43,6 +45,9 @@ const BAR_BTN =
 const BAR_PRIMARY = "bg-brand text-white hover:bg-brand-press active:bg-brand-press";
 const BAR_SECONDARY = "border-[1.5px] border-line bg-surface text-ink hover:bg-brand-tint active:bg-brand-tint";
 const BAR_WHATSAPP = "bg-whatsapp text-white active:brightness-95";
+
+// The circle before a name that isn't marked yet: the first letter with its vowel sign ("का"), never half a letter.
+const INITIAL = /^\p{L}[^\P{M}\u094d]*/u;
 
 const chip = (on: boolean) =>
   cn(
@@ -104,8 +109,18 @@ export function MarkSheet({
   const [others, setOthers] = useState<OtherRow[]>(initialOthers);
   // null = never opened (make-up code not loaded yet).
   const [makeup, setMakeup] = useState<boolean | null>(null);
-  const bar = useRef<HTMLDivElement>(null);
+  const [last, showLast] = useState(() => said.get(initial));
+  const say = (text: string, before?: MarkChange[], fn?: () => void) => {
+    const l = { text, before, fn };
+    // A make-up's way back belongs to this visit of the screen; a mark's is data and survives Back.
+    if (fn) said.delete(initial);
+    else said.set(initial, l);
+    showLast(l);
+  };
+  // Saves on their way. "Everyone is marked" is only said when this is 0 and nothing failed.
+  const [busy, setBusy] = useState(0);
   const c = counts(rows);
+  const done = c.unmarked + busy === 0 && rows.length > 0 && !rows.some((r) => r.failed);
   // S10d 3.9: children whose parent sent a note today come first (not pre-marked); otherwise the saved order.
   const shown = [...rows].sort((a, b) => +!!b.notice - +!!a.notice);
   // All present (Aditya, 10 Dec, Q1 a): a child whose parent said Absent today / On leave is marked Absent with the
@@ -114,20 +129,6 @@ export function MarkSheet({
   // S10d 3.8: "Mark other {n} present": n = the children the button marks present.
   const otherN = rest.filter((x) => x.s === "present").length;
   const showBar = rows.length > 0;
-
-  // The bottom Undo message sits above the button bar: tell the toast host the bar's height (safe area included).
-  useEffect(() => {
-    const root = document.documentElement.style;
-    const el = bar.current;
-    if (!el) return;
-    // S10d: the bar now sits on top of the host bar, so toasts go above both. (The observer speaks once at the start.)
-    const ro = new ResizeObserver(() => root.setProperty("--toast-above", `calc(${el.offsetHeight}px + var(--host-nav-h, 0px))`));
-    ro.observe(el);
-    return () => {
-      ro.disconnect();
-      root.removeProperty("--toast-above");
-    };
-  }, [showBar]);
 
   const nameOf = (r: Pick<SheetRow, "child" | "parent" | "tail">) => r.child ?? r.parent ?? t("noName", { tail: r.tail ?? "" });
   // One age group for all of them stands in the line above; mixed ages stand on the names.
@@ -147,10 +148,12 @@ export function MarkSheet({
 
   const send = (changes: MarkChange[]) => {
     const ids = new Set(changes.map((x) => x.e));
+    setBusy((n) => n + 1);
     queue.current = queue.current.then(async () => {
       const ok = await save(changes).then((r) => r.ok, () => false);
       // Never lose a tap silently: a failed save stays on screen as "Not saved · Retry".
       setRows((cur) => cur.map((r) => (ids.has(r.e) ? { ...r, failed: !ok } : r)));
+      setBusy((n) => n - 1);
       if (ok && !tracked.current) {
         tracked.current = true;
         track("attendance_marked");
@@ -158,22 +161,17 @@ export function MarkSheet({
     });
   };
 
-  /** Every change: show it now, save it, offer Undo for 5 s. */
+  /** Every change: show it now, save it, say it with Undo. */
   const commit = (changes: MarkChange[], before: MarkChange[], message: string) => {
     apply(changes);
     send(changes);
-    void notify(message, {
-      ...BOTTOM,
-      duration: 5000,
-      action: {
-        label: t("undo"),
-        onClick: () => {
-          apply(before);
-          send(before);
-          void notify(t("undone"), { ...BOTTOM, duration: 2000 });
-        },
-      },
-    });
+    say(message, before);
+  };
+  const undo = () => {
+    if (last?.fn) return last.fn();
+    apply(last!.before!);
+    send(last!.before!);
+    say(t("undone"));
   };
 
   const toggle = (r: Row) => {
@@ -185,7 +183,7 @@ export function MarkSheet({
   const undoOf = (r: Row): MarkChange => ({ e: r.e, s: r.status, r: r.reason, ...(r.reason && r.reason_by === "parent" ? { b: "parent" as const } : {}) });
 
   // S6b: make-up add / remove / undo live in the make-up chunk (loaded on first use, not before the first tap).
-  const mk: MakeupCtx = { batchId: batch.id, date, t, nameOf, setRows, setOthers };
+  const mk: MakeupCtx = { batchId: batch.id, date, t, nameOf, setRows, setOthers, say: (text, fn) => say(text, undefined, fn) };
   const dropMakeup = (r: Row) => void loadMakeup().then((m) => m.dropMakeup(mk, r, true));
 
   const setReason = (r: Row, k: Reason) => {
@@ -202,7 +200,7 @@ export function MarkSheet({
 
   return (
     <>
-      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48" onPointerDownCapture={warmToasts}>
+      <main className="mx-auto max-w-lg space-y-4 px-4 pt-2 pb-48">
         <header>
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <p className="text-body-strong text-ink">{showBar && t(c.unmarked > 0 ? "hint" : "hintDone")}</p>
@@ -213,8 +211,8 @@ export function MarkSheet({
             {["", batch.when, ...(showBar && !mixed ? [band(rows[0]!.age_band)] : [])].join(" · ")}
           </p>
           {showBar && (
-            <p className={cn("flex items-center gap-1.5 text-small font-semibold", c.unmarked > 0 ? "text-ink-2" : "text-success-ink")} aria-live="polite">
-              {c.unmarked === 0 && <Check className="size-5 shrink-0" strokeWidth={3} aria-hidden />}
+            <p className={cn("flex items-center gap-1.5 text-small font-semibold", done ? "text-success-ink" : "text-ink-2")} aria-live="polite">
+              {done && <Check className="size-5 shrink-0" strokeWidth={3} aria-hidden />}
               <span data-testid="att-counter">{t("counter", c)}</span>
             </p>
           )}
@@ -235,7 +233,7 @@ export function MarkSheet({
                 <div className="name-cell">
                   <button type="button" onClick={() => toggle(r)} className="pressable flex w-full flex-1 items-center gap-2 px-2.5 py-1.5 text-left">
                     <span aria-hidden className="name-mark">
-                      {r.status === "present" ? <Check className="size-4.5" strokeWidth={3} /> : r.status === "absent" ? <X className="size-4.5" strokeWidth={3} /> : null}
+                      {r.status === "present" ? <Check className="size-4.5" strokeWidth={3} /> : r.status === "absent" ? <X className="size-4.5" strokeWidth={3} /> : INITIAL.exec(r.child ?? r.parent ?? "")?.[0]}
                     </span>
                     <span className="min-w-0 flex-1 text-small leading-tight">
                       <span className={cn("block break-words text-body-strong leading-tight", r.child || r.parent ? "text-ink" : "text-ink-3")} data-testid="att-name">
@@ -328,8 +326,27 @@ export function MarkSheet({
       </main>
 
       {showBar && (
-        <div ref={bar} className="above-host-nav fixed inset-x-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm" data-testid="att-bar">
+        <div className="above-host-nav fixed inset-x-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-sm" data-testid="att-bar">
           <div className="mx-auto max-w-lg space-y-2 pb-3">
+            {/* F4 · what was just done, and the one Undo. When every mark is saved, the stamp says so (never before).
+                Its place is kept from the start (empty until the first change; the counts stand on top), so the bar
+                doesn't grow over the name she has just tapped: at 320 px in Hindi with Bigger text it did. */}
+            <div className="flex min-h-7 items-center gap-3" role="status" data-testid="att-said">
+              {done && (
+                <span aria-hidden className="stamp" data-testid="att-stamp">
+                  <Check strokeWidth={3} />
+                </span>
+              )}
+              <p className="min-w-0 flex-1 text-small text-ink-2">
+                {done && <b className="block text-body-strong text-ink">{t("allDone")}</b>}
+                {done ? (last?.text ?? t("stampSub", c)) : last?.text}
+              </p>
+              {last && (last.before || last.fn) && (
+                <button type="button" onClick={undo} aria-label={`${t("undo")}: ${last.text}`} className="pressable -my-2 min-h-11 shrink-0 px-2 text-body font-semibold text-brand underline underline-offset-4" data-undo data-testid="att-undo">
+                  {t("undo")}
+                </button>
+              )}
+            </div>
             {c.absent > 0 && (
               // A plain link: the list loads only when opened.
               <Link
@@ -343,12 +360,12 @@ export function MarkSheet({
               </Link>
             )}
             {c.unmarked > 0 && (
-              <button type="button" onClick={() => commit(rest, rest.map((x) => ({ e: x.e, s: null, r: null })), t("toastAll", { n: otherN }))} className={cn(BAR_BTN, BAR_PRIMARY)} data-testid="all-present">
+              <button type="button" onClick={() => commit(rest, rows.filter((r) => r.status === null).map(undoOf), t("toastAll", { n: otherN }))} className={cn(BAR_BTN, BAR_PRIMARY)} data-testid="all-present">
                 <Check aria-hidden />
                 {otherN === rows.length ? t("markAll", { n: otherN }) : otherN > 0 ? t("markOther", { n: otherN }) : t("save")}
               </button>
             )}
-            {c.unmarked + c.absent === 0 && (
+            {done && c.absent === 0 && (
               <Link href="/host/today" prefetch={false} className={cn(BAR_BTN, BAR_SECONDARY)} data-testid="att-done">
                 {t("back")}
               </Link>

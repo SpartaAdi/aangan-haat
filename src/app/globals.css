@@ -795,21 +795,64 @@ body > output {
 }
 
 /*
- * S10e Part C3 · Mark attendance: the Undo message sits just above the button bar (--toast-above). Scrolled to the
- * end, the page leaves room for that message too, so "Add a child from another day" is never under it. CSS only
- * (+0 KB on Mark attendance). Unlayered, so it wins over the screen's pb-48.
+ * Mark attendance: scrolled to the end, the page leaves room for the pinned button bar at its tallest (the stamp or the
+ * last change with Undo, and two buttons), so "Add a child from another day" is never under it. F4: the Undo is a line
+ * in that bar now, not a message floating over the names. Unlayered, so it wins over the screen's pb-48.
  */
 main:has(~ [data-testid="att-bar"]) {
-  padding-bottom: calc(var(--toast-above, 13rem) + 6rem);
+  padding-bottom: calc(var(--host-nav-h, 0px) + 15rem);
+}
+
+/* F4 · Fees and Today: while "paid, Undo, send a note" is pinned above the host bar, the page leaves room for it. */
+html:has([data-testid="paid-bar"].fixed) main {
+  padding-bottom: calc(var(--host-nav-h, 0px) + 11rem);
+}
+
+/*
+ * F4 (A14) · the "done" stamp: a green tick that lands like a rubber stamp, once, when a job is finished and saved.
+ * transform + opacity only; with reduced motion it only fades in.
+ */
+.stamp {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-success);
+  color: #fff;
+  box-shadow: 0 0 0 0.25rem var(--color-success-tint);
+  animation: aangan-stamp 320ms var(--ease-out) both;
+}
+.stamp > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.stamp[data-big] {
+  width: 4.5rem;
+  height: 4.5rem;
+  box-shadow: 0 0 0 0.4rem var(--color-success-tint);
+}
+.stamp[data-big] > svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+@keyframes aangan-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-12deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: aangan-fade-in 160ms both;
+  }
 }
 /*
  * R5a · Few lines fit on the screen (the browser's text at 200%, or a phone held sideways): the pinned buttons covered
  * two thirds of it. There they stand below the list instead. rem here is the browser's own text size.
  */
 @media (max-height: 27rem) {
-  :root {
-    --toast-above: var(--host-nav-h, 0px) !important;
-  }
   .above-host-nav {
     position: static;
     margin-bottom: var(--host-nav-h, 0px);
@@ -885,9 +928,13 @@ label.rounded-pill:has(input:checked) input {
   height: 1.75rem;
   flex-shrink: 0;
   place-items: center;
-  border: 2px dashed var(--color-field);
   border-radius: 999px;
-  color: #fff;
+  /* Not marked yet: the child's initial on sand (F4). Marked: a white tick or cross on green or red. */
+  background: var(--color-chip-neutral);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
 }
 [data-status="present"] > .name-cell {
   border-color: var(--color-success);
@@ -898,12 +945,12 @@ label.rounded-pill:has(input:checked) input {
   background: var(--color-danger-tint);
 }
 [data-status="present"] .name-mark {
-  border: 0;
   background: var(--color-success);
+  color: #fff;
 }
 [data-status="absent"] .name-mark {
-  border: 0;
   background: var(--color-danger);
+  color: #fff;
 }
 
 /* A sheet that is already in the page (QuickSheet): the browser's <dialog>, looking like the other sheets. Up in 160 ms;
