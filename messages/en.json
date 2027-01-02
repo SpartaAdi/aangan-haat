@@ -17,7 +17,8 @@
     "sample": "Sample",
     "dismissMessage": "Close message",
     "slow": "Taking longer than usual.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "more": "More"
   },
   "lang": {
     "groupLabel": "Language",
@@ -57,7 +58,8 @@
     "hello": "Namaste, {name}",
     "signIn": "Sign in",
     "hostRowTitle": "Run something from home?",
-    "hostRowBody": "Make your page. Free."
+    "hostRowBody": "Make your page. Free.",
+    "hostRowIdeas": "See ideas and starter kits"
   },
   "install": {
     "reassure": "Opens like your other apps, in one tap.",

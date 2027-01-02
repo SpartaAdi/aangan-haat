@@ -221,3 +221,49 @@ test("F3-23 · nothing of Home is lost: what this place is, the search, Saved, �
   await expect(rowOf(q, LONG).getByTestId("save-heart")).toHaveAttribute("aria-pressed", "true");
   expect(sql(`select count(*) from public.saved_listing where profile_id = '${parent.id}'`)).toBe("1");
 });
+
+test("F3-24 · an empty screen is light: one drawing, one sentence, one button, the rest behind “More”; Ideas and kits is linked from “Run something from home?”", async ({ browser, baseURL }) => {
+  // A neighbour who has saved nothing.
+  const who = await fastSignIn(browser, baseURL!, "Kamala", "Devi");
+  const p = who.page;
+  await p.goto("/saved");
+  await settled(p);
+  const empty = p.locator("[data-empty]");
+  await expect(empty).toHaveCount(1);
+  await expect(empty.getByRole("heading", { level: 2 })).toHaveText("Nothing saved yet");
+  // One sentence is on the screen; the second one waits behind "More". Nothing that was said before is gone.
+  await expect(empty.getByText("Tap the bookmark on any class or kitchen to keep it here.")).toBeVisible();
+  await expect(empty.getByText("Saved pages stay on your account, on any phone.")).toBeHidden();
+  await expect(empty.getByTestId("empty-cta")).toHaveText("Look around");
+  await expect(empty.getByRole("link")).toHaveCount(1); // one next step
+  expect((await empty.getByText("More").boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await empty.getByText("More").click();
+  await expect(empty.getByText("Saved pages stay on your account, on any phone.")).toBeVisible();
+  // No white box around it: it stands on the page itself.
+  expect(await empty.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).boxShadow])).toEqual(["rgba(0, 0, 0, 0)", "none"]);
+  expect(await noHorizontalOverflow(p)).toBe(true);
+  // No number on it, invented or not.
+  expect(await empty.innerText()).not.toMatch(/\d/);
+
+  // Home: the strip for somebody without a page of their own also leads to Ideas and kits.
+  await p.goto("/");
+  await settled(p);
+  const ideas = p.getByTestId("host-row-ideas");
+  await expect(ideas).toHaveText("See ideas and starter kits");
+  await expect(ideas).toHaveAttribute("href", "/ideas");
+  expect((await ideas.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(p.getByTestId("host-row")).toHaveAttribute("href", "/onboarding/host?s=1");
+  await ideas.click();
+  await p.waitForURL("**/ideas");
+  await who.context.close();
+  // The same in Hindi with Bigger text at 320 px: the strip keeps both links, nothing runs off the side.
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 } });
+  await returning(context, baseURL!, "hi");
+  await context.addCookies([{ name: "aangan_text", value: "large", url: baseURL! }]);
+  const q = await context.newPage();
+  await q.goto("/");
+  await settled(q);
+  await expect(q.getByTestId("host-row-ideas")).toHaveText("आइडिया और स्टार्टर किट देखें");
+  expect(await noHorizontalOverflow(q)).toBe(true);
+  await context.close();
+});
