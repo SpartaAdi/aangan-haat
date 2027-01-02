@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarPlus, CalendarX2, ChevronRight, Clock, ListChecks, ListOrdered, MessageCircle, Pencil } from "lucide-react";
+import { CalendarCheck, CalendarPlus, CalendarX2, ChevronDown, ChevronRight, Clock, ListChecks, ListOrdered, MessageCircle, Pencil } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
@@ -56,14 +56,24 @@ export async function BatchCard({ batch: b, next, coming, today, locale, page, f
     return c.kind === "off" ? ts("offDay", v) : c.kind === "time" ? ts("newTime", v) : c.kind === "extra" ? ts("extraDay", v) : ts(c.picked ? "secondPicked" : "secondDay", v);
   };
   const edit = `/host/batches/${b.id}`;
+  // F4 (A18) · three actions on the card, the rest under "More", in the order a host needs them: attendance every class
+  // day, a message most weeks, "No class" whenever someone is ill or it rains; a new time or an extra class a few times a
+  // term; the batch's own details hardly ever.
   const actions = [
     ...(full && classOn(b.days, coming, today) ? [{ href: `/host/attendance/${b.id}/${today}`, icon: CalendarCheck, label: ts("attendance"), testId: "attendance-link" }] : []),
-    { href: `${edit}/time`, icon: Clock, label: ts("changeTime"), testId: "change-time-link" },
-    ...(full ? [{ href: `/host/message?kind=cancel&batch=${b.id}`, icon: CalendarX2, label: ts("noClass"), testId: "cancel-day-link" }] : []),
-    { href: `/host/today/extra?batch=${b.id}&from=${full ? "batch" : "students"}`, icon: CalendarPlus, label: ts("extra"), testId: "extra-class-link" },
     { href: `/host/message?batch=${b.id}`, icon: MessageCircle, label: ts("message"), testId: "message-link" },
+    ...(full ? [{ href: `/host/message?kind=cancel&batch=${b.id}`, icon: CalendarX2, label: ts("noClass"), testId: "cancel-day-link" }] : []),
+    { href: `${edit}/time`, icon: Clock, label: ts("changeTime"), testId: "change-time-link" },
+    { href: `/host/today/extra?batch=${b.id}&from=${full ? "batch" : "students"}`, icon: CalendarPlus, label: ts("extra"), testId: "extra-class-link" },
     { href: `${edit}/edit`, icon: Pencil, label: ts("editBatch"), testId: "edit-batch-link" },
   ];
+  const chipCls = "pressable inline-flex min-h-11 items-center gap-1.5 rounded-pill border-[1.5px] border-line bg-surface px-3 py-1 text-small font-semibold text-ink";
+  const chip = ({ href, icon: I, label, testId }: (typeof actions)[number]) => (
+    <Link key={testId} href={href} prefetch={false} className={chipCls} data-testid={testId}>
+      <I className="size-4.5 shrink-0 text-brand" aria-hidden />
+      {label}
+    </Link>
+  );
   const rows = [
     ...(waiting !== null ? [{ href: `${edit}/waitlist`, icon: ListOrdered, label: twl("row", { n: waiting }), testId: "waitlist-link", isNew: fresh?.waitlist?.fresh }] : []),
     ...(levels ? [{ href: levelsPath(b.id), icon: ListChecks, label: tl("row"), testId: "levels-link", isNew: fresh?.levels_badges?.fresh }] : []),
@@ -123,16 +133,19 @@ export async function BatchCard({ batch: b, next, coming, today, locale, page, f
           </Link>
         </div>
       )}
-      <ul className="mt-3 flex flex-wrap gap-2" data-testid="batch-actions">
-        {actions.map(({ href, icon: I, label, testId }) => (
-          <li key={testId}>
-            <Link href={href} prefetch={false} className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-pill border-[1.5px] border-line bg-surface px-3 py-1 text-small font-semibold text-ink" data-testid={testId}>
-              <I className="size-4.5 shrink-0 text-brand" aria-hidden />
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {/* Plain <details>: "More" opens before any script has loaded, and costs none. */}
+      <div className="mt-3 flex flex-wrap gap-2" data-testid="batch-actions">
+        {actions.slice(0, 3).map(chip)}
+        <details className="group/more peer/more">
+          <summary className={cn(chipCls, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")} data-testid="batch-more">
+            {ts("moreActions")}
+            <ChevronDown className="size-4.5 shrink-0 text-ink-3 transition-transform duration-150 ease-out group-open/more:rotate-180 motion-reduce:transition-none" aria-hidden />
+          </summary>
+        </details>
+        <div className="hidden basis-full flex-wrap gap-2 peer-open/more:flex" data-testid="batch-more-actions">
+          {actions.slice(3).map(chip)}
+        </div>
+      </div>
       {rows.length > 0 && (
         <ul className="lines mt-2">
           {rows.map(({ href, icon: I, label, testId, isNew }) => (
