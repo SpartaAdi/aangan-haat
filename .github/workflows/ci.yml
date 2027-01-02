@@ -189,6 +189,11 @@ jobs:
         # S-DOMAIN: built with the Production address set (as on Vercel); tests prove local runs still use their own.
         env:
           NEXT_PUBLIC_SITE_ORIGIN: https://aanganhaat.com
+      # F3: on 1 Jan 2027 every test was green and Vercel still refused the Production build ("invalid_zip_file": a file
+      # listed below node_modules/harfbuzzjs, which is a link with pnpm). This reads the lists Next.js wrote for each
+      # route and turns red when a listed file lies below a linked folder. Part of the "Merge gate" with this job.
+      - name: No traced file below a linked folder (Vercel refuses such a package)
+        run: node scripts/check-traced-links.mjs
       - name: Playwright image ready
         timeout-minutes: 4
         run: docker pull -q "$PW_IMAGE"

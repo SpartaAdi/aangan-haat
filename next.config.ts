@@ -53,8 +53,12 @@ const nextConfig: NextConfig = {
   // The WhatsApp preview picture reads its two fonts from disk at run time.
   // S7c: the legal pages read their text (content/legal/<version>/*.md) from disk at run time.
   outputFileTracingIncludes: {
-    // F2: and the font with Devanagari plus the shaper's own file, for a Hindi name on the picture.
-    "/og/p/[code]": ["./src/app/og/fonts/*.woff", "./src/app/og/fonts/*.ttf", "./src/app/og/mark.svg", "./node_modules/harfbuzzjs/dist/*"],
+    // F2: and the font with Devanagari, for a Hindi name on the picture.
+    // F3: never a path through node_modules/<package>/ here. With pnpm that folder is a link, and Vercel refuses a
+    // package that holds a link and files "inside" it (Production failed so on 1 Jan 2027: invalid_zip_file). Next.js
+    // finds the shaper's real files (harfbuzz.js, harfbuzz.wasm, index.mjs under .pnpm) by itself.
+    // scripts/check-traced-links.mjs holds this in CI.
+    "/og/p/[code]": ["./src/app/og/fonts/*.woff", "./src/app/og/fonts/*.ttf", "./src/app/og/mark.svg"],
     "/terms": ["./content/legal/**/*.md"],
     "/privacy": ["./content/legal/**/*.md"],
     "/contact": ["./content/legal/**/*.md"],
