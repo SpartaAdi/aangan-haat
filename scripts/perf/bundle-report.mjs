@@ -2,7 +2,8 @@
 // shared chunks and the biggest modules in each, so the numbers can be re-run after any change.
 //
 // Usage:  ANALYZE=true pnpm build   (writes .next/analyze/client.json; ANALYZE is off in CI and on Vercel)
-//         node scripts/perf/bundle-report.mjs [--routes host/attendance,host/today] [--modules 5] [--lazy]
+//         node scripts/perf/bundle-report.mjs [--routes host/attendance,host/today] [--modules 5] [--lazy] [--exact]
+// --exact prints three decimals (bytes matter: F2 grew Home by 44 bytes and the one-decimal report rounded it away).
 //
 // "First load" here = the chunks Next.js lists as initial for a route's page + its layouts + the app runtime,
 // gzip -9 of the files on disk (same compression as scripts/measure-js.mjs). It does NOT include chunks a screen
@@ -34,7 +35,8 @@ if (!existsSync(report)) {
   process.exit(1);
 }
 const chunks = JSON.parse(readFileSync(report, "utf8"));
-const kb = (b) => (b / 1024).toFixed(1);
+const exact = args.includes("--exact");
+const kb = (b) => (b / 1024).toFixed(exact ? 3 : 1);
 
 const gzCache = new Map();
 function gz(label) {
