@@ -1,13 +1,13 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { KeepPairs } from "@/components/aangan/KeepPairs";
 import { Switch } from "@/components/aangan/Switch";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { setLocale } from "@/i18n/actions";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { cn } from "@/lib/utils";
@@ -44,10 +44,22 @@ function Tick({ id, name, onChange, invalid, children }: { id: string; name: str
 
 type Missing = { first?: "needFirst" | "number"; adult?: boolean; terms?: boolean };
 
+/** Back to the first of the two screens without a step in the phone's history. Only a real change of the "#…" part
+ *  makes the style sheet let go of the second screen; the line after it takes the bare "#" out of the address again. */
+const toFirst = () => {
+  location.replace("#");
+  history.replaceState(history.state, "", location.pathname + location.search);
+};
+
 /**
- * R3a · the last screen of a new account: name, optional tower, and the choices of the consent screen, word for word as
- * they were on their own screen, unticked and in the same order. One button. Someone who already has a name gets only
- * the choices (`name` = null).
+ * R3a · the last step of a new account: name, optional tower, and the choices of the consent screen, word for word as
+ * they were on their own screen, unticked and in the same order. Someone who already has a name gets only the choices
+ * (`name` = null).
+ *
+ * F3 (A7) · two short screens: first the name and the tower, then the choices. It is still ONE form and ONE save:
+ * nothing she types reaches the server before she has said yes. Which of the two shows is decided by the address
+ * ("#choices", see globals.css › .su-1 / .su-2), not by React: so "Next" works before the page's scripts have come, the
+ * phone's own Back key returns to the name, and nothing typed or ticked is lost on the way, in either direction.
  *
  * The boxes belong to the browser, not to React: whatever was typed or ticked before the scripts came stays, and is
  * read from the form itself. Before that moment the button posts the form (postSignUp).
@@ -59,11 +71,14 @@ export function SignUpForm({ name, sends = false }: { name: { first: string; las
   const t = useTranslations("consent");
   const tn = useTranslations("name");
   const tt = useTranslations("tower");
+  const tc = useTranslations("common");
   const w = useTranslations(`consent.${CONSENT_VERSION}`);
   const locale = useLocale();
   const router = useRouter();
   const id = useId();
   const box = useRef<HTMLFormElement>(null);
+  const choices = useRef<HTMLHeadingElement>(null);
+  const byNext = useRef(false);
   const [alerts, setAlerts] = useState(false);
   const [missing, setMissing] = useState<Missing>({});
   const [failed, setFailed] = useState(false);
@@ -79,12 +94,49 @@ export function SignUpForm({ name, sends = false }: { name: { first: string; las
     const tower = form.elements.namedItem("tower");
     // A tower given earlier on this phone (the old questions, or a host's draft) is already chosen; it can be changed.
     if (tower instanceof HTMLSelectElement && !tower.value) tower.value = towerOnPhone();
+    // Each of the two screens starts at its top, and a screen reader hears the new heading.
+    const moved = () => {
+      window.scrollTo(0, 0);
+      if (location.hash === "#choices") choices.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener("hashchange", moved);
+    // Opened again on the second screen (a reload) with the name gone: back to the first.
+    const first = form.elements.namedItem("first");
+    if (location.hash === "#choices" && first instanceof HTMLInputElement && !first.value.trim()) toFirst();
+    return () => window.removeEventListener("hashchange", moved);
   }, []);
+
+  /** "Next": not without a first name. The link itself does the rest. (On the box around the link: with an empty
+   *  name the style sheet takes the tap away from the link, so that it is dead before the scripts too.) */
+  const toChoices = (e: MouseEvent<HTMLElement>) => {
+    const first = box.current?.elements.namedItem("first");
+    if (first instanceof HTMLInputElement && !first.value.trim()) {
+      e.preventDefault();
+      setMissing({ first: "needFirst" });
+      return show("first");
+    }
+    byNext.current = true;
+  };
+  /** The keyboard's "Go" in a name box means Next, not "send the form": the choices come first. */
+  const enter = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement)) return;
+    e.preventDefault();
+    e.target.blur();
+    box.current?.querySelector<HTMLAnchorElement>('[data-testid="signup-next"]')?.click();
+  };
+  /** "Back" to the name: the same step the phone's Back key takes, so no second copy of the screen piles up behind. */
+  const toName = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (byNext.current) history.back();
+    else toFirst();
+  };
 
   /** Brings the first box that needs something into the middle of the screen. */
   const show = (key: "first" | "adult" | "terms") => {
     const el = box.current?.elements.namedItem(key);
     if (!(el instanceof HTMLInputElement)) return;
+    // The name is on the first of the two screens.
+    if (key === "first" && location.hash === "#choices") toFirst();
     el.focus({ preventScroll: true });
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     (el.parentElement ?? el).scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
@@ -133,20 +185,26 @@ export function SignUpForm({ name, sends = false }: { name: { first: string; las
   const ok = (key: keyof Missing) => () => setMissing((m) => (m[key] ? { ...m, [key]: undefined } : m));
 
   return (
-    <form ref={box} action={postSignUp} onSubmit={submit} className="mt-6" data-testid="signup-form">
+    <form ref={box} action={postSignUp} onSubmit={submit} className={name ? "mt-4" : "mt-6"} data-testid="signup-form">
       {name && (
-        <div className="space-y-4">
+        <div className="su-1 space-y-4" onKeyDown={enter} data-testid="signup-step1">
+          <div>
+            <p className="text-small font-semibold text-ink-3">{tn("step", { n: 1 })}</p>
+            <h1 className="mt-1 font-display text-h1 text-ink">{tn("title")}</h1>
+            <p className="mt-1 text-body text-ink-2">{tn("body")}</p>
+          </div>
           <div>
             <label htmlFor={`${id}-f`} className="block text-body font-semibold text-ink">
               {tn("first")}
             </label>
-            <input id={`${id}-f`} name="first" defaultValue={name.first} onChange={ok("first")} required maxLength={40} autoComplete="given-name" autoCapitalize="words" aria-invalid={!!missing.first || undefined} aria-describedby={missing.first ? `${id}-name-err` : undefined} className={field} />
+            {/* placeholder=" ": the style sheet can tell an empty box (no second screen without a first name, scripts or not). */}
+            <input id={`${id}-f`} name="first" defaultValue={name.first} onChange={ok("first")} aria-required placeholder=" " maxLength={40} autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" aria-invalid={!!missing.first || undefined} aria-describedby={missing.first ? `${id}-name-err` : undefined} className={field} />
           </div>
           <div>
             <label htmlFor={`${id}-l`} className="block text-body font-semibold text-ink">
               {tn("last")}
             </label>
-            <input id={`${id}-l`} name="last" defaultValue={name.last} onChange={ok("first")} maxLength={39} autoComplete="family-name" autoCapitalize="words" className={field} />
+            <input id={`${id}-l`} name="last" defaultValue={name.last} onChange={ok("first")} maxLength={39} autoComplete="family-name" autoCapitalize="words" enterKeyHint="next" className={field} />
           </div>
           {missing.first && (
             <p id={`${id}-name-err`} role="alert" className="text-small text-danger">
@@ -175,13 +233,29 @@ export function SignUpForm({ name, sends = false }: { name: { first: string; las
               {tn("towerWhy")}
             </p>
           </div>
-          <div className="pt-4">
-            <h2 className="font-display text-h2 text-ink">{t("title")}</h2>
-            <p className="mt-1 text-body text-ink-2">{t("body")}</p>
+          <div className="su-next pt-2" onClick={toChoices}>
+            {/* A link, not a button: it works before the scripts have come, and the phone's Back key undoes it. */}
+            <a href="#choices" className={buttonVariants()} data-testid="signup-next">
+              {tn("next")}
+            </a>
           </div>
         </div>
       )}
 
+      <div className={name ? "su-2" : undefined} data-testid="signup-step2">
+      {name && (
+        <div className="mb-4">
+          <a href="#" onClick={toName} className="pressable -ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 text-body font-semibold text-brand" data-testid="signup-back">
+            <ArrowLeft className="size-5" aria-hidden />
+            {tc("back")}
+          </a>
+          <p className="mt-2 text-small font-semibold text-ink-3">{tn("step", { n: 2 })}</p>
+          <h1 ref={choices} tabIndex={-1} className="mt-1 font-display text-h1 text-ink outline-none">
+            {t("title")}
+          </h1>
+          <p className="mt-1 text-body text-ink-2">{t("body")}</p>
+        </div>
+      )}
       <div className="space-y-3">
         <button
           type="button"
@@ -256,6 +330,7 @@ export function SignUpForm({ name, sends = false }: { name: { first: string; las
           {t(send ? "ctaSend" : "cta")}
         </Button>
         <p className="mt-2 text-center text-small text-ink-3">{t("reassure")}</p>
+      </div>
       </div>
     </form>
   );

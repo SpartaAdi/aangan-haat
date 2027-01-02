@@ -18,6 +18,8 @@ export type BottomSheetProps = {
   dismissible?: boolean;
   /** Called when the dimmed background is tapped (use with dismissible=false to keep that one way out). */
   onBackdropTap?: () => void;
+  /** F3 (A6): a sheet with a consent tick at its end may use almost the whole screen, so the tick is in view. */
+  tall?: boolean;
 };
 
 /**
@@ -25,7 +27,7 @@ export type BottomSheetProps = {
  * Timing is overridden in globals.css to 300ms in / 220ms out (DESIGN.md §2).
  * R4b: on a wide screen a window in the middle (src/app/wide.css), with a ✕ for the mouse in place of the grip.
  */
-export function BottomSheet({ open, onOpenChange, title, description, children, footer, dismissible = true, onBackdropTap }: BottomSheetProps) {
+export function BottomSheet({ open, onOpenChange, title, description, children, footer, dismissible = true, onBackdropTap, tall = false }: BottomSheetProps) {
   const t = useTranslations("common");
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} dismissible={dismissible}>
@@ -35,7 +37,8 @@ export function BottomSheet({ open, onOpenChange, title, description, children, 
           // R2b: a tap on a note above the sheet (Undo, ✕) is not a tap outside: the sheet stays.
           onPointerDownOutside={(e) => (e.detail.originalEvent.target as Element | null)?.closest?.("[data-sonner-toaster]") && e.preventDefault()}
           className={cn(
-            "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-lg flex-col rounded-t-sheet bg-bg shadow-sheet outline-none",
+            "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-lg flex-col rounded-t-sheet bg-bg shadow-sheet outline-none",
+            tall ? "max-h-[calc(100dvh-1.25rem)]" : "max-h-[88dvh]",
           )}
         >
           <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-pill bg-ink/15" />

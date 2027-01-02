@@ -974,3 +974,24 @@ html:has(.quick-sheet[open]) {
     display: block;
   }
 }
+
+/* F3 (A7) · Joining in two short screens: the name, then the choices. Both are in the page, inside one form. The
+   address decides which one shows: "#choices" is the second. So "Next" is a plain link that works before the page's
+   scripts have come, the phone's Back key returns to the name, and nothing typed or ticked ever leaves the form.
+   No second screen without a first name (the link, the button and the server each check it). */
+.su-2 {
+  display: none;
+}
+#choices:target ~ form .su-1 {
+  display: none;
+}
+#choices:target ~ form .su-2 {
+  display: block;
+}
+/* Without a first name "Next" takes no tap (the scripts, once there, say why). Never "show the name again when it is
+   empty": that rule would swap the two screens under her finger at the first letter she types. */
+@supports selector(:has(*)) {
+  form:has(input[name="first"]:placeholder-shown) .su-next a {
+    pointer-events: none;
+  }
+}

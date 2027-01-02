@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { FAKE_SMS_CODE, emailCode, hasLocalSupabase, randomMobile, returning, settled, watchRequests } from "./helpers";
+import { FAKE_SMS_CODE, emailCode, hasLocalSupabase, randomMobile, returning, settled, watchRequests, toChoices } from "./helpers";
 import { q, sameUser, sql, tag, uuid, type Person } from "./phone-helpers";
 import { newBatch, newPage } from "./r2b-seed";
 import { beforeSignIn, checkAndSend, onStep, pageOf, sendFlat, tapTooEarly, taps } from "./setup-helpers";
@@ -70,7 +70,7 @@ async function sentPage(browser: Browser, baseURL: string, first: string, kind: 
   return { ...h, biz: pageOf(h.id) };
 }
 
-test("R4a-20 · a neighbour, never signed in: “I teach dance at home” → sent for checking in one sitting, 27 taps, once", { tag: "@critical" }, async ({ context, baseURL }) => {
+test("R4a-20 · a neighbour, never signed in: “I teach dance at home” → sent for checking in one sitting, 28 taps, once", { tag: "@critical" }, async ({ context, baseURL }) => {
   test.setTimeout(120_000);
   await returning(context, baseURL!);
   // Every "setup_step" the screens count on the way (Privacy: "how far you got when setting up a page").
@@ -99,6 +99,8 @@ test("R4a-20 · a neighbour, never signed in: “I teach dance at home” → se
   await p.waitForURL("**/signin/name");
   await settled(p);
   await p.getByLabel("First name").fill("Meera");
+  taps.n += 1; // F3 (A7): "Next", to the second of the two short screens
+  await toChoices(p);
   // Consent as before: two ticks, by hand, never made for them.
   for (const name of ["I am 18 or older", "I accept the Terms of Use and Privacy Notice"]) {
     await expect(p.getByLabel(name)).not.toBeChecked();
@@ -135,7 +137,8 @@ test("R4a-20 · a neighbour, never signed in: “I teach dance at home” → se
   await p.getByTestId("setup-send").dblclick();
   await expect(p.getByTestId("setup-sent")).toBeVisible({ timeout: 20_000 });
   await expect(p.getByTestId("setup-sent")).toContainText("You get a WhatsApp message when it's ready. Then tap Go live.");
-  expect(taps.n, "taps from the first screen to “Sent”").toBeLessThanOrEqual(27);
+  // F3 (A7): 28, one more than R4a's 27. Name and choices are two short screens now, with "Next" between them.
+  expect(taps.n, "taps from the first screen to “Sent”").toBeLessThanOrEqual(28);
   // The count: each screen by its name, from the first to "sent", and nothing about the page or the person.
   await expect.poll(() => [...new Set(counted)]).toEqual(["kind", "basics", "first", "photos", "states", "signin", "flat", "send", "sent"].map((step) => JSON.stringify({ step })));
 
@@ -460,6 +463,7 @@ test("R4a-28 · without the 18+ tick and the terms there is no set-up, no page a
   }
   await settled(p);
   await p.getByLabel("First name").fill("Meera");
+  await toChoices(p);
   await p.getByRole("button", { name: "Agree and continue" }).click({ force: true });
   await expect(p).toHaveURL(/\/signin\/name/);
   expect(sql(`select count(*) from public.business where owner_id = '${uuid(id)}'`)).toBe("0");

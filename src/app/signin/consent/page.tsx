@@ -19,7 +19,8 @@ async function ConsentPage() {
   const t = await getTranslations("consent");
   return (
     <>
-      <SignInBar cancel />
+      {/* F3 (A20): someone who never agreed loses the half-made account with Cancel, so it asks first. */}
+      <SignInBar cancel={account.consents.length > 0 ? true : "ask"} trial={!!trialRoad(next)} />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
         {trialRoad(next) && <WhatFor next={next} user={account.session.userId} />}
         <h1 className="mt-4 font-display text-h1 text-ink">{t("title")}</h1>

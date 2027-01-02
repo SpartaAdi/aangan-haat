@@ -1,12 +1,13 @@
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { FAKE_SMS_CODE, hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled } from "./helpers";
+import { FAKE_SMS_CODE, hasLocalSupabase, noHorizontalOverflow, randomMobile, returning, settled, toChoices } from "./helpers";
 import { addDays, istToday, layoutProblems, sql, tag, uuid } from "./phone-helpers";
 import { newBatch, newPage } from "./r2b-seed";
 
 /**
- * Redesign R3a, part 1 · sign-in with the mobile number first, then name, optional tower and the choices on one screen.
+ * Redesign R3a, part 1 · sign-in with the mobile number first, then name, optional tower and the choices in one form.
+ * F3 (A7): that form is two short screens now, the name and tower first, "Next", then the choices. Still one save.
  *  1. The way in, counted: a visitor saves a page and ends on Saved (PLAN.md part 18, row 36).
  *  2. What is logged for each choice is what was logged before R3a: which text, which language, yes or no, one row each.
  *  3. Words and ticks from before the page's scripts have loaded are kept, and the button works without them.
@@ -53,7 +54,7 @@ async function slowScripts(p: Page) {
   return () => go();
 }
 
-test("R3a-1 · a visitor saves a page: heart → mobile → code → name and ticks → Saved, with the page in it: 5 taps", async ({ browser, baseURL }) => {
+test("R3a-1 · a visitor saves a page: heart → mobile → code → name → ticks → Saved, with the page in it: 6 taps", async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
   const host = await fastSignIn(browser, baseURL!, "Meera", "Iyer", true);
   const name = `Kathak ${RUN}`;
@@ -76,12 +77,13 @@ test("R3a-1 · a visitor saves a page: heart → mobile → code → name and ti
   await p.waitForURL("**/signin/name");
   await settled(p);
   await p.getByLabel("First name").fill("Neha");
+  await tap(p.getByTestId("signup-next")); // F3 (A7): two short screens, so one tap more than the 5 of R3a
   await tap(square(p, ADULT));
   await tap(square(p, TERMS));
   await tap(p.getByRole("button", { name: "Agree and continue" }));
   await p.waitForURL((u) => u.pathname === "/saved");
   await expect(p.getByTestId("saved-list")).toContainText(name);
-  expect(taps()).toBe(5);
+  expect(taps()).toBe(6);
   expect(sql(`select count(*) from public.saved_listing s join public.profile p on p.id = s.profile_id where p.phone = '91${mobile}'`)).toBe("1");
   // Mobile and Google people alike: this phone doesn't ask for the language again after a sign-in.
   await expect(p.getByTestId("hindi-offer")).toHaveCount(0);
@@ -95,8 +97,10 @@ test("R3a-2 · each choice is logged as before: its own row, launch-1, the langu
   const a = await toName(en, baseURL!);
   // Nothing is chosen for them, and nothing is logged while they look, type or tick.
   for (const label of [ADULT, TERMS]) await expect(a.p.getByLabel(label)).not.toBeChecked();
-  await expect(a.p.getByRole("switch")).toHaveAttribute("aria-checked", "false");
   await a.p.getByLabel("First name").fill("Asha");
+  await toChoices(a.p);
+  for (const label of [ADULT, TERMS]) await expect(a.p.getByLabel(label)).not.toBeChecked();
+  await expect(a.p.getByRole("switch")).toHaveAttribute("aria-checked", "false");
   // One tick is not enough, whichever it is, and says so at the box.
   const go = a.p.getByRole("button", { name: "Agree and continue" });
   await a.p.getByLabel(ADULT).check({ force: true });
@@ -121,6 +125,7 @@ test("R3a-2 · each choice is logged as before: its own row, launch-1, the langu
   const hi = await browser.newContext();
   const b = await toName(hi, baseURL!, { locale: "hi" });
   await b.p.getByLabel(HI.first).fill("आशा");
+  await toChoices(b.p);
   await b.p.getByLabel(HI.adult).check({ force: true });
   await b.p.getByLabel(HI.terms).check({ force: true });
   await b.p.getByRole("switch").click();
@@ -135,8 +140,10 @@ test("R3a-3 · “हिंदी में पढ़ें” on this screen ke
   const { p, mobile } = await toName(context, baseURL!);
   await settled(p);
   await p.getByLabel("First name").fill("Asha");
+  await toChoices(p);
   await p.getByLabel(ADULT).check({ force: true });
   await p.getByRole("button", { name: "हिंदी में पढ़ें" }).click();
+  await expect(p.getByTestId("signup-step2")).toBeVisible(); // F3: she stays on the second screen
   await expect(p.getByLabel(HI.first)).toHaveValue("Asha");
   await expect(p.getByLabel(HI.adult)).toBeChecked();
   await expect(p.getByLabel(HI.terms)).not.toBeChecked();
@@ -153,6 +160,7 @@ test("R3a-4 · a slow phone: name, tower and ticks made before the page is ready
   await p.getByLabel("First name").fill("Kavita");
   await p.getByLabel("Last name").fill("Rao");
   await p.getByLabel("Your tower").selectOption("A4");
+  await toChoices(p); // "Next" is a plain link: it works before the page is ready
   await square(p, ADULT).click();
   await square(p, TERMS).click();
   await expect(p.getByLabel(ADULT)).toBeChecked();
@@ -172,6 +180,7 @@ test("R3a-5 · the button works before the page is ready too, and still not with
   await slowScripts(p); // no script file ever arrives
   await p.goto("/signin/name", { waitUntil: "commit" });
   await p.getByLabel("First name").fill("Kavita");
+  await toChoices(p);
   await square(p, ADULT).click();
   const button = p.getByRole("button", { name: "Agree and continue" });
   await button.click(); // the phone itself stops this: a needed tick is missing
@@ -245,6 +254,7 @@ test("R3a-7 · the tower is optional, says why, and nobody sees it who couldn't 
   await expect(a.p.getByText("Public pages show your name and tower — never your flat number.")).toBeVisible();
   expect(await a.p.getByLabel("Your tower").locator("option").count()).toBe(31); // "Choose" and the 30 towers
   await a.p.getByLabel("First name").fill("Asha");
+  await toChoices(a.p);
   await a.p.getByLabel(ADULT).check({ force: true });
   await a.p.getByLabel(TERMS).check({ force: true });
   await a.p.getByRole("button", { name: "Agree and continue" }).click();
@@ -257,6 +267,7 @@ test("R3a-7 · the tower is optional, says why, and nobody sees it who couldn't 
   const b = await toName(c2, baseURL!);
   await b.p.getByLabel("First name").fill("Neha");
   await b.p.getByLabel("Your tower").selectOption("A5");
+  await toChoices(b.p);
   await b.p.getByLabel(ADULT).check({ force: true });
   await b.p.getByLabel(TERMS).check({ force: true });
   await b.p.getByRole("button", { name: "Agree and continue" }).click();
@@ -359,11 +370,21 @@ async function look(browser: Browser, baseURL: string, o: { width: number; local
   if (o.large) await context.addCookies([{ name: "aangan_text", value: "large", url: baseURL }]);
   const { p } = await toName(context, baseURL, { locale: o.locale, next: "/saved" });
   await settled(p);
-  await p.getByRole("button", { name: o.locale === "hi" ? HI.go : "Agree and continue" }).click(); // every message shown at once
-  await expect(p.getByRole("main").getByRole("alert")).toHaveCount(3);
-  const problems = await layoutProblems(p, { narrow: o.width < 360 });
-  expect(problems.errors, JSON.stringify(o)).toEqual([]);
-  expect(await noHorizontalOverflow(p)).toBe(true);
+  const fits = async (screen: string) => {
+    const problems = await layoutProblems(p, { narrow: o.width < 360 });
+    expect(problems.errors, `${screen} ${JSON.stringify(o)}`).toEqual([]);
+    expect(await noHorizontalOverflow(p), screen).toBe(true);
+  };
+  // F3 (A7): two short screens, each with every message it can show. Three messages, as before.
+  await p.getByTestId("signup-next").click({ force: true }); // no name yet: it says so, and stays (the tap lands on the box around the link)
+  await expect(p.getByTestId("signup-step1")).toBeVisible();
+  await expect(p.getByRole("main").getByRole("alert")).toHaveCount(1);
+  await fits("name");
+  await p.getByLabel(o.locale === "hi" ? HI.first : "First name").fill("Kamala");
+  await toChoices(p);
+  await p.getByRole("button", { name: o.locale === "hi" ? HI.go : "Agree and continue" }).click();
+  await expect(p.getByRole("main").getByRole("alert")).toHaveCount(2);
+  await fits("choices");
   await context.close();
 }
 test("R3a-11 · name and choices fit with every message shown: 320 and 390 px, Hindi, Bigger text", async ({ browser, baseURL }) => {
@@ -380,6 +401,7 @@ test("R3a-13 · the longest name the two boxes take is saved, and doesn't push H
   // As someone types it: the boxes themselves stop at their limit.
   await p.getByLabel("First name").pressSequentially("W".repeat(45));
   await p.getByLabel(/^Last name/).pressSequentially("M".repeat(45));
+  await toChoices(p);
   await square(p, ADULT).click();
   await square(p, TERMS).click();
   await p.getByRole("button", { name: "Agree and continue" }).click();

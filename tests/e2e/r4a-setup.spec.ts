@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { animationsDone, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, untilLive } from "./helpers";
+import { animationsDone, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, untilLive, toChoices } from "./helpers";
 import { expectFits, q, sameUser, sql, tag, uuid } from "./phone-helpers";
 import { beforeSignIn, next, nextButton, onStep, sendFlat, tapTooEarly, twoPhotos } from "./setup-helpers";
 
@@ -298,6 +298,7 @@ test("R4a-7 · a photo that can't go up stays on the phone and says so; “Try a
   await p.waitForURL("**/signin/name");
   await settled(p);
   await p.getByLabel("First name").fill("Meera");
+  await toChoices(p);
   await p.getByLabel("I am 18 or older").check({ force: true });
   await p.getByLabel("I accept the Terms of Use and Privacy Notice").check({ force: true });
   await p.getByRole("button", { name: "Agree and continue" }).click();

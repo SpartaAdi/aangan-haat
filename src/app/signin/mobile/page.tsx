@@ -23,7 +23,9 @@ async function AddMobilePage({ searchParams }: { searchParams: Promise<{ e2e?: s
   const why = trial ? (await getTranslations("trial"))("needMobileBody") : host ? t("bodyHost") : t("body");
   return (
     <>
-      <SignInBar cancel />
+      {/* F3 (A20): where "Skip for now" is the way out there is no Cancel. A host or a trial has no Skip, so Cancel stays
+          (it deletes nothing here: this person has a name and has agreed). */}
+      <SignInBar cancel={host || trial} />
       <main className="step-enter mx-auto max-w-lg px-4 pb-10">
         <SetupSignIn next={intent.next} />
         {trial && <WhatFor next={intent.next} last user={account.session.userId} />}

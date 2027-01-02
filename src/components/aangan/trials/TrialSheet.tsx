@@ -1,7 +1,7 @@
 "use client";
 
 import { inRange, rangeText } from "@/lib/rules/age-range";
-import { Check } from "lucide-react";
+import { ArrowDown, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,6 +20,10 @@ import { forgetTrial, goesByItself, keepTrial, takeTrial } from "@/lib/trials/ke
 import { trialWay } from "@/lib/trials/road";
 import { bandText, CHILD_BANDS, childNameOk, slotShort, type RequestProblem, type SavedChild, type Slot, type TrialBatch } from "@/lib/trials/rules";
 import { cn } from "@/lib/utils";
+
+/** F3 (A6): the days and the age groups each stand in ONE row that moves sideways, so the consent tick comes up into view. */
+const row = "-mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1"; // the padding is room for a focus ring; the margin takes it back
+const one = "shrink-0 whitespace-nowrap";
 
 const chip = (on: boolean) =>
   cn(
@@ -187,6 +191,28 @@ export function TrialSheet(p: TrialSheetProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // F3 (A6): is the consent tick below the edge of the sheet? Then the sheet says so ("More below").
+  const [below, setBelow] = useState(false);
+  // To the top of the sheet, not its middle: with Bigger text the sentence is taller than the sheet, and the tick is at its start.
+  const toTick = () => document.querySelector('[data-testid="trial-consent"]')?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  useEffect(() => {
+    if (!p.open || phase === "sent") return;
+    let area: HTMLElement | null = null;
+    const look = () => {
+      const tickBox = document.querySelector('[data-testid="trial-consent-box"]');
+      area ??= tickBox?.closest<HTMLElement>(".overflow-y-auto") ?? null;
+      setBelow(!!tickBox && !!area && tickBox.getBoundingClientRect().bottom > area.getBoundingClientRect().bottom);
+    };
+    // The sheet is drawn a moment after it opens, and it slides up: look again when it has settled.
+    const timers = [0, 350, 800].map((ms) => window.setTimeout(() => (look(), area?.addEventListener("scroll", look, { passive: true })), ms));
+    window.addEventListener("resize", look);
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener("resize", look);
+      area?.removeEventListener("scroll", look);
+    };
+  }, [p.open, phase, picked, batch.id]);
+
   const ask = () => {
     if (leaving || busy.current) return;
     if (!slot) return setProblem("gone");
@@ -195,7 +221,7 @@ export function TrialSheet(p: TrialSheetProps) {
       if (!band) return setProblem("band");
       if (!tick) {
         // The box may be below the fold of the sheet: bring it into view so the parent sees what to tick.
-        document.querySelector('[data-testid="trial-consent"]')?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        toTick();
         return setProblem("consent");
       }
     }
@@ -242,10 +268,18 @@ export function TrialSheet(p: TrialSheetProps) {
     <BottomSheet
       open={p.open}
       onOpenChange={p.onOpenChange}
+      tall
       title={t("sheetTitle")}
       description={p.host ? t("sheetBody", { host: p.host }) : t("sheetBodyNoHost")}
       footer={
         <div className="pb-1">
+          {/* F3 (A6): where the tick can't be on the first screen (a small phone, Bigger text), say that something is below. */}
+          {below && !problem && (
+            <button type="button" onClick={toTick} className="pressable -mt-2 mb-1 flex min-h-11 w-full items-center justify-center gap-1.5 text-body font-semibold text-brand" data-testid="trial-more-below">
+              <ArrowDown className="size-5" aria-hidden />
+              {t("moreBelow")}
+            </button>
+          )}
           {problem && (
             <p role="alert" className="mb-2 break-words text-body font-semibold text-danger" data-testid="trial-problem" data-problem={problem === "moved" ? "slot" : problem}>
               {problemText(problem)}
@@ -265,7 +299,7 @@ export function TrialSheet(p: TrialSheetProps) {
         </div>
       }
     >
-      <div className="space-y-5" data-testid="trial-sheet">
+      <div className="space-y-3" data-testid="trial-sheet">
         {p.batches.length > 1 && (
           <fieldset>
             <legend className="mb-2 text-body-strong text-ink">{t("pickBatch")}</legend>
@@ -279,13 +313,13 @@ export function TrialSheet(p: TrialSheetProps) {
           </fieldset>
         )}
 
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-2 text-body-strong text-ink">{t("pickDay")}</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className={row} data-testid="trial-days">
             {batch.slots.map((s) => {
               const full = taken.includes(`${batch.id} ${s.date}`);
               return (
-                <button key={s.date} type="button" disabled={full} className={cn(chip(s.date === slot?.date), full && "text-ink-3 line-through")} aria-pressed={s.date === slot?.date} onClick={() => { setDate(s.date); setProblem(null); }} data-testid="trial-slot">
+                <button key={s.date} type="button" disabled={full} className={cn(chip(s.date === slot?.date), one, full && "text-ink-3 line-through")} aria-pressed={s.date === slot?.date} onClick={() => { setDate(s.date); setProblem(null); }} data-testid="trial-slot">
                   <span>
                     <Dotted text={`${dayDate(s.date, p.locale)} · ${timeRange(s.start, s.end)}`} />
                   </span>
@@ -301,8 +335,9 @@ export function TrialSheet(p: TrialSheetProps) {
             <p className="mt-1 text-body text-ink-2">{t("forYouBody")}</p>
           </section>
         ) : (
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-body-strong text-ink">{t("whoTitle")}</legend>
+          <fieldset className="min-w-0 space-y-3">
+            {/* F3 (A6): with no saved child the box below already says whose name it is; the heading is only read out. */}
+            <legend className={p.children.length > 0 ? "mb-2 text-body-strong text-ink" : "sr-only"}>{t("whoTitle")}</legend>
             {p.children.length > 0 && (
               <div className="flex flex-wrap gap-2" aria-label={t("pickChild")}>
                 {p.children.map((c) => (
@@ -349,9 +384,9 @@ export function TrialSheet(p: TrialSheetProps) {
             )}
             <div>
               <p className="mb-2 text-body text-ink">{t("ageGroup")}</p>
-              <div className="flex flex-wrap gap-2">
+              <div className={row} data-testid="trial-bands">
                 {CHILD_BANDS.map((b) => (
-                  <button key={b} type="button" className={chip(band === b)} aria-pressed={band === b} onClick={() => { setBand(b); if (problem === "band") setProblem(null); }} data-testid="trial-band">
+                  <button key={b} type="button" className={cn(chip(band === b), one)} aria-pressed={band === b} onClick={() => { setBand(b); if (problem === "band") setProblem(null); }} data-testid="trial-band">
                     {t("band", { band: bandText(b) })}
                   </button>
                 ))}
