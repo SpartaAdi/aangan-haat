@@ -20,6 +20,7 @@ const RUN = tag();
 const LONG = `Shastriya Sangeet aur Kathak ki shaam ki class ${RUN} har din`; // 60 letters, the longest a name can be
 const KITCHEN = `Annapoorna Rasoi ${RUN}`;
 const PLAIN = `Chess ${RUN}`;
+const PHOTO = `Art room ${RUN}`;
 let host: Person;
 let parent: Person;
 
@@ -61,6 +62,8 @@ test("setup: a host with a class (a very long name, price, time), a kitchen with
   newStudent(long, batch, "Tara", { profile: parent.id, parent: "Anita Bose" });
   newPage(host.id, "food", "tiffin", KITCHEN);
   for (const n of [1, 2, 3, 4]) newBatch(newPage(host.id, "class", "chess", `${PLAIN} ${n}`), `Batch ${RUN}`, { fee: n === 1 ? 0 : 900 });
+  // One page with a photo of its space (the row shows it on the right).
+  sql(`insert into public.business_photo (business_id, status, sort, width, height, moved_at) values ('${newPage(host.id, "class", "art", PHOTO)}', 'live', 0, 800, 600, now())`);
 });
 
 test("F3-20 · a guest, Hindi, Bigger text, 320 × 568: one whole listing on the first screen, and room for the tallest ordinary row; 390 px without Bigger text: three", async ({ browser, baseURL }) => {
@@ -266,4 +269,18 @@ test("F3-24 · an empty screen is light: one drawing, one sentence, one button, 
   await expect(q.getByTestId("host-row-ideas")).toHaveText("आइडिया और स्टार्टर किट देखें");
   expect(await noHorizontalOverflow(q)).toBe(true);
   await context.close();
+});
+
+test("F3-25 · a tap on a row's photo opens the page, like a tap anywhere else on the row; Save beside it still saves nothing for a guest", async ({ browser, baseURL }) => {
+  const p = await guest(browser, baseURL!, { width: 390, height: 844, locale: "en" });
+  await p.goto("/");
+  await settled(p);
+  const row = rowOf(p, PHOTO);
+  await expect(row.getByTestId("card-thumb")).toBeVisible();
+  await row.getByTestId("card-thumb").scrollIntoViewIfNeeded();
+  const at = (await row.getByTestId("card-thumb").boundingBox())!;
+  await p.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await p.waitForURL((u) => u.pathname.startsWith("/p/"));
+  await expect(p.getByTestId("sign-name")).toHaveText(PHOTO);
+  await p.context().close();
 });

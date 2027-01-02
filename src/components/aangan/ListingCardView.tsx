@@ -165,7 +165,8 @@ export function ListingCardView({ t, ...props }: ListingCardProps & { t: Listing
           )}
         </div>
         {photoUrl ? (
-          <div className={cn("relative size-21 shrink-0 self-start overflow-hidden rounded-chip", c.tint)} data-testid="card-thumb">
+          // F3: a tap on the photo is a tap on the row (the photo used to lie on top of the row's link and swallow it).
+          <div className={cn("pointer-events-none relative size-21 shrink-0 self-start overflow-hidden rounded-chip", c.tint)} data-testid="card-thumb">
             {/* eslint-disable-next-line @next/next/no-img-element -- remote space photos arrive in S4 via the storage adapter */}
             <img src={photoUrl} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
             {photoCount !== undefined && photoCount >= 2 && (
