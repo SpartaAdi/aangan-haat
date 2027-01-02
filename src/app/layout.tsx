@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} data-text={textSize}>
       <body>
-        {/* F3 (A29): a page whose script file got lost loads itself once more (src/lib/repair/inline.ts). First in the page. */}
+        {/* F3 (A29): a page whose script file got lost fetches it once more and takes it in (src/lib/repair/inline.ts). First in the page. */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: REPAIR_INLINE }} />
         {/*
           R3a: iPhones (WebKit) draw nothing while a page's code is still loading, unless the page already holds a

@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { hasLocalSupabase, settled, untilLive, repaired } from "./helpers";
+import { hasLocalSupabase, settled, untilLive } from "./helpers";
 import { addDays, crossedMidnightCheck, notNearIstMidnight, sql, tag, uuid, type Person } from "./phone-helpers";
 import { MONTH, NAMES, TODAY, newBatch, newDue, newPage, newStudent } from "./r2b-seed";
 import { openMessage, otherTime, pickDay, tellParents } from "./tell-helpers";
@@ -205,7 +205,6 @@ test("R2b2-3 · words typed before the page's code has loaded are sent, also whe
     await p.route("**/_next/static/chunks/**", async (r) => (await gate, never ? r.abort() : r.continue()));
     if (never) go();
     await p.goto("/host/message", { waitUntil: "domcontentloaded" });
-    if (never) await repaired(p); // F3 (A29): the page tries once more by itself; the files are lost again, and it stays as it is
     await p.getByTestId("msg-text").fill(body);
     await p.locator(`[data-testid="msg-batch"][data-v="${junior}"]`).click();
     if (!never) {

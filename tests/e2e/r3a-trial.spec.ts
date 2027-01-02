@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Browser, BrowserContext, Locator, Page, Request } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { fastSignIn } from "./fast-signin";
-import { animationsDone, emailCode, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, signInWithMobile, toChoices, repaired } from "./helpers";
+import { animationsDone, emailCode, FAKE_SMS_CODE, hasLocalSupabase, randomMobile, returning, settled, signInWithMobile, toChoices } from "./helpers";
 import { addDays, digits, expectFits, q, sql, tag, uuid, type Person } from "./phone-helpers";
 import { newBatch, newPage, newStudent } from "./r2b-seed";
 
@@ -553,7 +553,6 @@ test("R3a2-12 · the name screen works without the page's code too: the form is 
   await p.waitForURL("**/signin/name");
   await p.route("**/_next/static/chunks/**", (r) => r.abort());
   await p.goto("/signin/name", { waitUntil: "commit" });
-  await repaired(p); // F3 (A29): the page tries once more by itself; the files are lost again, and it stays as it is
   await p.getByLabel("First name").fill("Neha");
   await toChoices(p); // a plain link: it works without the page's scripts
   for (const label of [ADULT, TERMS]) await p.getByLabel(label).locator("xpath=following-sibling::label[1]").click();
