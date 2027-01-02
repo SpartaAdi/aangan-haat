@@ -47,11 +47,6 @@
   "common",
   "lang"
  ],
- "app/(resident)/layout": [
-  "common",
-  "lang",
-  "problemScreen"
- ],
  "app/(resident)/page": [
   "alerts",
   "attendance",
@@ -160,7 +155,6 @@
  "app/admin/ideas/[slug]/page": [],
  "app/admin/ideas/page": [],
  "app/admin/import/page": [],
- "app/admin/layout": [],
  "app/admin/page": [],
  "app/admin/pages/page": [],
  "app/admin/photos/page": [],
@@ -235,7 +229,6 @@
   "lang",
   "message"
  ],
- "app/host/attendance/layout": [],
  "app/host/attendance/page": [
   "common",
   "lang"
@@ -391,7 +384,6 @@
   "families",
   "lang"
  ],
- "app/host/fees/layout": [],
  "app/host/fees/page": [
   "attendance",
   "card",
@@ -466,12 +458,6 @@
   "lang",
   "message"
  ],
- "app/host/layout": [
-  "common",
-  "lang",
-  "problemScreen"
- ],
- "app/host/message/layout": [],
  "app/host/message/page": [
   "classTime",
   "common",
@@ -589,7 +575,6 @@
   "tell",
   "today"
  ],
- "app/host/today/layout": [],
  "app/host/today/page": [
   "alerts",
   "card",
@@ -617,7 +602,6 @@
   "hostTrials",
   "lang"
  ],
- "app/host/trials/layout": [],
  "app/host/trials/page": [
   "common",
   "extraTools",

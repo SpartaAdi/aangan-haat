@@ -12,7 +12,8 @@
 //    words from the same place.
 //  - In every file that runs on the phone it collects the group named in `useTranslations("group")`.
 //  - A page gets the groups of its own parts. A layout gets its own plus those of every error, not-found and loading
-//    screen below it (they are drawn inside the layout, outside the page), down to the next layout.
+//    screen below it (they are drawn inside the layout, outside the page), down to the next layout. A layout whose
+//    groups the layouts above it already hand out gets no list and is not wrapped.
 //
 // The danger is a forgotten sentence, shown as a raw key. So this script is strict:
 //  - `useTranslations()` without a group, or with a group it can't read, stops it (exit 1).
@@ -162,6 +163,20 @@ export function scan(root = REPO) {
     if (!INSIDE_LAYOUT.includes(kind)) continue;
     const layout = path.join(layoutOf(file), "layout.tsx");
     for (const g of groupsFrom(file, problems)) byEntry.get(layout).add(g);
+  }
+  // A layout whose groups the layouts above it already hand out needs no list of its own: its parts read the words
+  // from there. (Each list costs every page below it about 65 bytes of script, so an unneeded one is left out.)
+  const ROOT_LAYOUT = path.join(APP, "layout.tsx");
+  const given = new Map([[APP, tidy(byEntry.get(ROOT_LAYOUT))]]);
+  const covered = (group, have) => have.some((h) => group === h || group.startsWith(`${h}.`));
+  for (const dir of layouts.filter((d) => d !== APP).sort((a, b) => a.length - b.length)) {
+    const file = path.join(dir, "layout.tsx");
+    const above = given.get(layoutOf(path.dirname(dir) + path.sep + "x"));
+    const own = tidy(byEntry.get(file));
+    if (own.every((g) => covered(g, above))) {
+      byEntry.delete(file);
+      given.set(dir, above);
+    } else given.set(dir, own);
   }
   const list = {};
   for (const [file, groups] of [...byEntry].sort((a, b) => keyOf(a[0]).localeCompare(keyOf(b[0])))) list[keyOf(file)] = tidy(groups);

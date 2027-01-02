@@ -39,8 +39,10 @@ describe("the words each screen sends to the phone (src/i18n/words.gen.json)", (
     expect(unknown).toEqual([]);
   });
 
-  it("every page and layout is wrapped with its own key, so its parts get their words", () => {
+  it("every page, and every layout with words of its own, is wrapped with its own key, so its parts get their words", () => {
     const wrong: string[] = [];
+    const listed = new Set(Object.keys(real.list));
+    const seen: string[] = [];
     for (const file of APP_FILES) {
       const name = path.basename(file);
       if (name !== "page.tsx" && name !== "layout.tsx") continue;
@@ -48,13 +50,23 @@ describe("the words each screen sends to the phone (src/i18n/words.gen.json)", (
       const text = readFileSync(file, "utf8");
       if (file === "src/app/layout.tsx") {
         if (!text.includes('<Words screen="app/layout">')) wrong.push(file);
+        seen.push(key);
         continue;
       }
+      // A layout whose words the layouts above it already hand out has no list and must not carry the sender:
+      // each one costs every page below it about 65 bytes of script.
+      if (name === "layout.tsx" && !listed.has(key)) {
+        if (/withWords|<Words/.test(text)) wrong.push(`${file} (wrapped, but it has no words of its own)`);
+        continue;
+      }
+      seen.push(key);
       if (!new RegExp(`^export default withWords\\("${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}", \\w+\\);$`, "m").test(text)) wrong.push(file);
       if ((text.match(/export default/g) ?? []).length !== 1) wrong.push(`${file} (two default exports)`);
     }
     expect(wrong).toEqual([]);
-    expect(Object.keys(real.list).sort()).toEqual(APP_FILES.filter((f) => /\/(page|layout)\.tsx$/.test(f)).map((f) => f.replace(/^src\//, "").replace(/\.tsx$/, "")).sort());
+    expect([...listed].sort()).toEqual(seen.sort());
+    // Every page has a list, always.
+    expect(APP_FILES.filter((f) => /\/page\.tsx$/.test(f)).map((f) => f.replace(/^src\//, "").replace(/\.tsx$/, "")).filter((k) => !listed.has(k))).toEqual([]);
   });
 
   it("nothing hands the phone every word again", () => {
@@ -72,7 +84,7 @@ describe("the words each screen sends to the phone (src/i18n/words.gen.json)", (
 
   it("sends far less than everything: Home under a fifth of all words", () => {
     const size = (tree: WordTree) => JSON.stringify(tree).length;
-    const home = size(pickWords(en as WordTree, [...real.list["app/layout"]!, ...real.list["app/(resident)/layout"]!, ...real.list["app/(resident)/page"]!]));
+    const home = size(pickWords(en as WordTree, [...real.list["app/layout"]!, ...real.list["app/(resident)/page"]!]));
     expect(home).toBeLessThan(size(en as WordTree) / 5);
   });
 });
@@ -136,6 +148,16 @@ describe("scripts/words/scan.mjs reads", () => {
     expect(list["app/layout"]).toEqual(["bar", "problem"]);
     expect(list["app/host/layout"]).toEqual(["wait"]);
     expect(list["app/host/page"]).toEqual([]);
+    // A layout with nothing beyond what the layouts above it hand out gets no list (and is not wrapped)…
+    put("src/app/shop/layout.tsx", `import { Bar } from "@/parts/Bar";\nexport default function L({ children }: { children: unknown }) { return <>{children}<Bar /></>; }`);
+    put("src/app/shop/inner/layout.tsx", `export default function L({ children }: { children: unknown }) { return children; }`);
+    put("src/app/shop/inner/error.tsx", `"use client";\nimport { useTranslations } from "next-intl";\nexport default function E() { return useTranslations("problem")("x"); }`);
+    // …but one below a layout with a list of its own is measured against THAT list: "bar" is not handed out under /host.
+    put("src/app/host/side/layout.tsx", `import { Bar } from "@/parts/Bar";\nexport default function L({ children }: { children: unknown }) { return <>{children}<Bar /></>; }`);
+    const more = (scan(root) as Scan).list;
+    expect("app/shop/layout" in more).toBe(false);
+    expect("app/shop/inner/layout" in more).toBe(false);
+    expect(more["app/host/side/layout"]).toEqual(["bar"]);
   });
 
   it("stops when a part asks for words without naming the group, or asks for all of them", () => {
