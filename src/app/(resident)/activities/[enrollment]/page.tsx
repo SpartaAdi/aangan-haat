@@ -64,8 +64,10 @@ type Raw = {
  * for the last 90 days. R3b: Now, Fees, This month, on about two screens and drawn on the server. Only the confirmed parent of a trial / active enrolment gets anything; everyone
  * else gets "not found" — nothing about the child or the class.
  */
-async function ParentClassPage({ params }: { params: Promise<{ enrollment: string }> }) {
+async function ParentClassPage({ params, searchParams }: { params: Promise<{ enrollment: string }>; searchParams: Promise<{ from?: string }> }) {
   const { enrollment } = await params;
+  // F4 (A16): a host who came from "Your child: …" on Today goes back there, still in the host view.
+  const back = (await searchParams).from === "today" ? "/host/today" : "/activities";
   if (!/^[0-9a-f-]{36}$/i.test(enrollment)) notFound();
   const account = await accountOrGuest();
   if (!account) redirect(`/signin?next=/activities/${enrollment}`);
@@ -147,7 +149,7 @@ async function ParentClassPage({ params }: { params: Promise<{ enrollment: strin
 
   return (
     <>
-      <TopBar title={t("title")} start={<BackLink href="/activities" label={t("back")} />} />
+      <TopBar title={t("title")} start={<BackLink href={back} label={t("back")} />} />
       <main className="step-enter mx-auto max-w-lg space-y-5 px-4 pt-2 pb-32">
         <div className="space-y-2.5" data-testid="class-now">
           <header className="space-y-3 rounded-sheet bg-lead p-4 text-white shadow-lead">

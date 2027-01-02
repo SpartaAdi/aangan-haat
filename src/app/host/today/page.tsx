@@ -15,7 +15,7 @@ import { loadDayBatches, loadHostNotices } from "@/lib/attendance/load";
 import { addDays, firstName, indiaMinutes, indiaToday, weekday } from "@/lib/attendance/rules";
 import { accountOrGuest } from "@/lib/auth/guard";
 import { loadCatalogJobs, loadCatalogMine, loadCatalogUnpaid } from "@/lib/catalog/load";
-import { saidItems } from "@/lib/fees/items";
+import { hostFirstName, saidItems } from "@/lib/fees/items";
 import { loadFeeStates } from "@/lib/fees/open";
 import { loadFoodDay, loadFoodUnpaid, loadMenu, loadTiffinDues } from "@/lib/food/load";
 import { loadClassesAndChanges } from "@/lib/host/classes-load";
@@ -239,7 +239,7 @@ async function TodayPage({ searchParams }: { searchParams: Promise<{ live?: stri
             </>
           );
   const payDoor = "/host/fees";
-  const said = await saidItems(fees.said, `${today.slice(0, 7)}-01`);
+  const said = await saidItems(fees.said, `${today.slice(0, 7)}-01`, hostFirstName(account.profile.full_name));
   const sayDoor = hasClasses ? "/host/message" : (sideDoors(open)[0]?.href ?? "/host");
   const onlyShare = !hasClasses && !foods.length;
   const sayNote = hasClasses
@@ -299,7 +299,8 @@ async function TodayPage({ searchParams }: { searchParams: Promise<{ live?: stri
           {first}
         </div>
         {/* R4b: on a wide screen this part stands beside the classes (src/app/wide.css); on a phone nothing changes. */}
-        <div className="day-side space-y-5">
+        {/* A column with gaps, not margins: "Waiting for you" keeps its place when nothing waits, and takes no room. */}
+        <div className="day-side flex flex-col gap-5">
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <Tile href={payDoor} icon={<IndianRupee aria-hidden />} title={hasClasses ? tt("tileFees") : tf("tilePayments")} note={payNote} testId={hasClasses ? "tile-fees" : "tile-payments"} />
@@ -361,9 +362,23 @@ async function TodayPage({ searchParams }: { searchParams: Promise<{ live?: stri
           <div className="space-y-1">
             {/* ★10: a host who is a parent too sees their own child's class without switching sides. Theirs alone. */}
             {mine.length > 0 && (
+              // F4 (A16): still a line, and each child's class can be tapped: it opens that class, where "Can't come?" is.
+              // Back there returns here. The database (my_week) gives only this person's own children.
               <p className="flex items-start gap-2 text-body text-ink-2" data-testid="your-child">
-                <UserRound className="mt-0.5 size-5 shrink-0" aria-hidden />
-                <span className="min-w-0 break-words">{t("child", { list: mine.slice(0, 3).map((w) => `${w.child} · ${w.title}, ${timeRange(w.start)}`).join(" · ") })}</span>
+                <UserRound className="mt-3 size-5 shrink-0" aria-hidden />
+                <span className="flex min-w-0 flex-wrap items-center gap-x-2.5">
+                  <span>{t("child", { list: "" }).trim()}</span>
+                  {mine.slice(0, 3).map((w) => {
+                    const words = `${w.child} · ${w.title}, ${timeRange(w.start)}`;
+                    return w.kind === "trial" || w.kind === "event" ? (
+                      <span key={`${w.thing}${w.start}`} className="min-w-0 break-words">{words}</span>
+                    ) : (
+                      <Link key={`${w.thing}${w.start}`} href={`/activities/${w.thing}?from=today`} prefetch={false} className="pressable inline-flex min-h-11 min-w-0 items-center break-words font-semibold text-ink underline underline-offset-4" data-testid="your-child-link">
+                        {words}
+                      </Link>
+                    );
+                  })}
+                </span>
               </p>
             )}
             {queue.lead && next && nextWords && (
